@@ -1,6 +1,16 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`、`JPMorganChase 2 檔`、`Mastercard 2 檔`、`Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+
+## 2026-11-27 這批 (Senior / Staff / EM)
+
+`選取方式`: 不以單一排行榜的前 50 名當硬名單 (Singapore's Best Employers 2026 前段含航空, 食品, 教育, 多數沒有軟體職缺). 改以新加坡有工程組織的大型雇主為池: 銀行與支付, 全球科技, 區域超級 app, 半導體與 GovTech. 職稱限 Senior / Staff / Principal software engineer, Engineering Manager, 或等同的 Lead. 仲介代貼不收. 與庫內同一 URL 或同一職務的檔不另建.
+
+`這批有建檔的雇主`: Google, Apple, Microsoft, Amazon, ByteDance, Grab, DBS, JPMorganChase, Citibank, Standard Chartered, Visa, Stripe, Airwallex, OKX, Binance, Adyen, GovTech, Monetary Authority of Singapore, Autodesk, Rakuten, Singapore Airlines, Motional, Coupang, Agoda, Databricks, Zscaler, Snowflake, NTT, Keysight, ST Engineering.
+
+`公開 API 當日沒有可收的 Senior / Staff / EM 全文` (所以這 50 檔沒有它們): Meta (`metacareers.com` 仍對非瀏覽器回 400), Shopee / Sea (職缺站是前端殼, 無公開 JSON), OCBC, UOB, Singtel, NVIDIA, Goldman Sachs, HSBC, Morgan Stanley, SAP, Salesforce, PayPal (先前已查證新加坡無工程職缺). Amazon 新加坡當日沒有傳統 SDE, 只收到 `Sr Forward Deployed Engineer`.
+
+`同公司多檔`: Airwallex 7, GovTech 5, Grab 3, OKX 3. 其餘多數一公司一到兩檔. 目標是 50 份職缺, 不是 50 家各一檔.
 
 ## 已完成的公司 (Covered)
 
