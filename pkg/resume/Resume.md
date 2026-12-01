@@ -1,6 +1,6 @@
 # Liu, Teng-Yuan (Shuk Liu)
 
-<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-09-10.
+<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-01.
 
 > Singapore Permanent Resident (PR), currently based in Singapore. 12+ years of experience, focused on
 > system architecture (organisation design included) and AI orchestration. Familiar with the majority of
@@ -19,9 +19,9 @@ Tools matter less than the patterns and concepts behind them.
 | Area            | Detail                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Certificate     | AWS Solutions Architect – Associate (2018/08) · TOEIC 830 (2019/01)                                   |
-| Language        | Java 4.5 yrs — Spring Boot, Spring Batch, Spring Data, MVC; authored a shared EventBus framework and a Spring Secret Manager plugin. Golang, JavaScript, HTML5, Bash, SQL |
+| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and a Lambda framework. JavaScript, HTML5, Bash, SQL |
 | Test            | Unit test (mock), integration test, stress test; coverage above 90%                                   |
-| Infra / Tooling | AWS, Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, EFK, Docker, Linux, GitLab, Azure DevOps, RDB, Elasticsearch, MongoDB, Redis |
+| Infra / Tooling | AWS, Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, EFK, Docker, Linux, GitLab, Azure DevOps, RDB, Elasticsearch, MongoDB, Redis, gRPC (Kitex) |
 | Concept         | Microservice, event-driven, HA, scalability, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, MLOps (GPU scheduling for inference serving) |
 | Methodology     | Scrum, Agile, Lean                                                                                    |
 
@@ -38,7 +38,8 @@ Tools matter less than the patterns and concepts behind them.
 ### Senior Software Engineer (Tech Lead) — ByteDance (TikTok PTE. LTD.), Singapore · 2023/01 ~ 2026/08
 
 Owned the wallet data architecture roadmap and its data SDLC, turning "where data lives" from one-off
-migration projects into a platform property.
+migration projects into a platform property. Built Go microservices with Kitex/gRPC on the wallet data
+layer.
 
 - Aligned internal and external services onto a new data centre, coordinating across teams to land the
   region before any of the data work could start.
@@ -48,10 +49,10 @@ migration projects into a platform property.
   lines outside wallet rather than staying a wallet-only tool.
 - Defined the data SDLC behind it, so residency, retention and compliance consistency became a lifecycle
   property instead of a per-project checklist.
-- Redesigned the cross-data-centre channels, consolidating the one-off ones left by the deadline-driven
-  phase into a single transport.
-- Designed transaction data redundancy across data centres, lowering implementation and maintenance
-  effort by 2 job grades.
+- Designed and built the data-layer remote data-centre backup (cross-DC redundancy) framework:
+  consolidated the one-off cross-data-centre channels left by the deadline-driven phase into a single
+  transport, and designed transaction data redundancy across data centres, lowering implementation and
+  maintenance effort by 2 job grades.
 
 ### Senior Engineer — TSMC, Hsinchu, TW · 2022/03 ~ 2022/07
 
@@ -75,7 +76,7 @@ US healthcare company (remote).
 Stack: Scrum, AWS, Golang, Java (Spring Boot, MVC, Batch, Data), Elasticsearch, React.
 
 - Managed 5 people, coordinated across teams and assessed candidates over 30+ interview rounds.
-- Created shared frameworks for Lambda, event annotation, a Spring Secret Manager plugin and EventBus.
+- Authored shared frameworks: a Lambda framework, event annotation, a Spring Secret Manager plugin and EventBus.
 - Designed and resolved security issues: email unsubscribe with JWT, KMS in Jenkins CI, Fortify findings.
 - Projects: async file event batch processing (S3), user engagement service (Pinpoint, CloudFront),
   log alerting (CloudWatch, SNS), enterprise solutions migration (AWS, Apigee).
