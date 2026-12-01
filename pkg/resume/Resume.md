@@ -19,7 +19,7 @@ Tools matter less than the patterns and concepts behind them.
 | Area            | Detail                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Certificate     | AWS Solutions Architect – Associate (2018/08) · TOEIC 830 (2019/01)                                   |
-| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and a Lambda framework. JavaScript, HTML5, Bash, SQL |
+| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and an AWS Lambda framework. JavaScript, HTML5, Bash, SQL |
 | Test            | Unit test (mock), integration test, stress test; coverage above 90%                                   |
 | Infra / Tooling | AWS, Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, EFK, Docker, Linux, GitLab, Azure DevOps, RDB, Elasticsearch, MongoDB, Redis, gRPC (Kitex) |
 | Concept         | Microservice, event-driven, HA, scalability, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, MLOps (GPU scheduling for inference serving) |
@@ -76,7 +76,7 @@ US healthcare company (remote).
 Stack: Scrum, AWS, Golang, Java (Spring Boot, MVC, Batch, Data), Elasticsearch, React.
 
 - Managed 5 people, coordinated across teams and assessed candidates over 30+ interview rounds.
-- Authored shared frameworks: a Lambda framework, event annotation, a Spring Secret Manager plugin and EventBus.
+- Authored shared frameworks: an AWS Lambda framework that removed repeated boilerplate across functions, event annotation, a Spring Secret Manager plugin and EventBus.
 - Designed and resolved security issues: email unsubscribe with JWT, KMS in Jenkins CI, Fortify findings.
 - Projects: async file event batch processing (S3), user engagement service (Pinpoint, CloudFront),
   log alerting (CloudWatch, SNS), enterprise solutions migration (AWS, Apigee).
