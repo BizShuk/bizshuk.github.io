@@ -1,6 +1,6 @@
 # Liu, Teng-Yuan (Shuk Liu)
 
-<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-01.
+<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-03.
 
 > Singapore Permanent Resident (PR), currently based in Singapore. 12+ years of experience, focused on
 > system architecture (organisation design included) and AI orchestration. Familiar with the majority of
@@ -19,10 +19,11 @@ Tools matter less than the patterns and concepts behind them.
 | Area            | Detail                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Certificate     | AWS Solutions Architect – Associate (2018/08) · TOEIC 830 (2019/01)                                   |
-| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and an AWS Lambda framework. JavaScript, HTML5, Bash, SQL |
-| Test            | Unit test (mock), integration test, stress test; coverage above 90%                                   |
-| Infra / Tooling | AWS, Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, EFK, Docker, Linux, GitLab, Azure DevOps, RDB, Elasticsearch, MongoDB, Redis, gRPC (Kitex) |
-| Concept         | Microservice, event-driven, HA, scalability, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, MLOps (GPU scheduling for inference serving) |
+| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and an AWS Lambda framework. JavaScript, HTML5, Bash, SQL, Python |
+| Test            | Unit test (mock), integration test, stress / load testing, capacity planning; coverage above 90%      |
+| Infra / Tooling | AWS (EC2, S3, RDS, SQS, SNS), Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, Docker, Linux, GitLab, Azure DevOps, MySQL, PostgreSQL, Redis, MongoDB, DynamoDB, Elasticsearch, Kafka, RocketMQ, RabbitMQ, DataDog, Prometheus, Grafana, EFK, distributed tracing (Jaeger) |
+| Concept         | Microservice decomposition and service governance, event-driven, HA, high concurrency (10k+ QPS), scalability, payments / wallet, sharding and read/write splitting, SQL tuning and index design, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, SLO / SLA, on-call and incident handling, MLOps (GPU scheduling for inference serving) |
+| Engineering     | Code review standards, technical design docs (RFC), interviewing / hiring, cross-team coordination and tech selection |
 | Methodology     | Scrum, Agile, Lean                                                                                    |
 
 ## Work Experience
