@@ -3,8 +3,8 @@
 <biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-03.
 
 > Singapore Permanent Resident (PR), currently based in Singapore. 12+ years of experience, focused on
-> system architecture (organisation design included) and AI orchestration. Familiar with the majority of
-> the tech stack, the SDLC and its methodologies.
+> system architecture (organisation design included) and AI orchestration; interviewed ~100 engineers.
+> Familiar with the majority of the tech stack, the SDLC and its methodologies.
 
 ## Education
 
@@ -19,7 +19,7 @@ Tools matter less than the patterns and concepts behind them.
 | Area            | Detail                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Certificate     | AWS Solutions Architect – Associate (2018/08) · TOEIC 830 (2019/01)                                   |
-| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and an AWS Lambda framework. JavaScript, HTML5, Bash, SQL, Python |
+| Language        | Golang, gRPC (Kitex); Java (Spring Boot, Spring Batch, Spring Data, MVC); authored a shared EventBus framework, a Spring Secret Manager plugin and an AWS Lambda framework. JavaScript, HTML5, Bash, SQL, Python (scripting, simple functional tests) |
 | Test            | Unit test (mock), integration test, stress / load testing, capacity planning; coverage above 90%      |
 | Infra / Tooling | AWS (EC2, S3, RDS, SQS, SNS), Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, Docker, Linux, GitLab, Azure DevOps, MySQL, PostgreSQL, Redis, MongoDB, DynamoDB, Elasticsearch, Kafka, RocketMQ, RabbitMQ, DataDog, Prometheus, Grafana, EFK, distributed tracing (Jaeger) |
 | Concept         | Microservice decomposition and service governance, event-driven, HA, high concurrency (10k+ QPS), scalability, payments / wallet, sharding and read/write splitting, SQL tuning and index design, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, SLO / SLA, on-call and incident handling, MLOps (GPU scheduling for inference serving) |
@@ -40,7 +40,7 @@ Tools matter less than the patterns and concepts behind them.
 
 Owned the wallet data architecture roadmap and its data SDLC, turning "where data lives" from one-off
 migration projects into a platform property. Built Go microservices with Kitex/gRPC on the wallet data
-layer.
+layer, including reconciliation and transaction consistency.
 
 - Aligned internal and external services onto a new data centre, coordinating across teams to land the
   region before any of the data work could start.
@@ -54,6 +54,11 @@ layer.
   consolidated the one-off cross-data-centre channels left by the deadline-driven phase into a single
   transport, and designed transaction data redundancy across data centres, lowering implementation and
   maintenance effort by 2 job grades.
+- Sharded the wallet data layer mostly by user id, with special cases by order id, under peak traffic of
+  ~5M QPS system-wide; carried Kafka / RocketMQ messaging at up to 100k QPS.
+- Set a 99.99% availability SLO that held except in whole single-datacentre infrastructure failures;
+  load-tested the data layer at 2x traffic (~2M QPS) and, under resource constraints, expanded
+  data-centre capacity by only ~50%.
 
 ### Senior Engineer — TSMC, Hsinchu, TW · 2022/03 ~ 2022/07
 
@@ -62,9 +67,8 @@ Stack: Kubernetes (Docker, Istio, EFK, Prometheus, Grafana, Argo CD, NATS), Terr
 
 - Acted as technical project manager: broke work into tasks and set target schedules against goals.
 - Architected the AI platform to make scope explicit, drive direction and align with business needs.
-- Set a high project standard: functions under 30 lines, testing coverage above 90%.
-- Ran platform delivery as GitOps: Argo CD reconciled cluster state from Git, with Terraform describing the
-  underlying cloud and cluster resources so environments stayed reproducible and reviewable.
+- Set a high project standard: functions under 30 lines, testing coverage above 90%; established code review standards.
+- Deployed services with GitOps (Argo CD) and Terraform so environments stayed reproducible and reviewable.
 - Owned MLOps for the inference tier: a GPU job scheduler that packs n queued inference tasks onto m GPU
   resources and immediately admits the next task whenever one finishes, keeping the pool saturated and
   the queue draining under a fixed accelerator budget.
@@ -76,7 +80,7 @@ Stack: Kubernetes (Docker, Istio, EFK, Prometheus, Grafana, Argo CD, NATS), Terr
 US healthcare company (remote).
 Stack: Scrum, AWS, Golang, Java (Spring Boot, MVC, Batch, Data), Elasticsearch, React.
 
-- Managed 5 people, coordinated across teams and assessed candidates over 30+ interview rounds.
+- Managed 5 people, coordinated across teams, established code review standards, and assessed candidates over 30+ interview rounds.
 - Authored shared frameworks: an AWS Lambda framework that removed repeated boilerplate across functions, event annotation, a Spring Secret Manager plugin and EventBus.
 - Designed and resolved security issues: email unsubscribe with JWT, KMS in Jenkins CI, Fortify findings.
 - Projects: async file event batch processing (S3), user engagement service (Pinpoint, CloudFront),
@@ -89,8 +93,8 @@ Internet company, 500+ people, spanning device hardware to backend as a cloud ap
 Stack: Bash, Lua, Linux, Nginx, Docker, Jenkins, Terraform, Ansible, Kubernetes, MongoDB, PostgreSQL.
 
 - Modelled the CI/CD of a Backend-as-a-Service platform by integrating Jenkins, Docker and Kubernetes.
-- Codified infrastructure with Terraform and Ansible, and made Git the single source of truth for
-  environment state so every change to the platform landed through review rather than manual steps.
+- Deployed and configured environments with Terraform and Ansible, using Git as the single source of
+  truth so every change to the platform landed through review rather than manual steps.
 - Built an end-to-end test framework with syntax checks, API detection and request profiling.
 - Shipped a CLI that gives users linear version control over their own code.
 
