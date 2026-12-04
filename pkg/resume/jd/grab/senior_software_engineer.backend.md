@@ -15,8 +15,8 @@ created: 2026-11-27
 min_years: 5
 education: bachelor_cs
 score: 86
-status: not_applied
-status_updated: 2026-11-27
+status: applied
+status_updated: 2026-12-04
 ---
 # Grab - Senior Software Engineer, Backend
 
