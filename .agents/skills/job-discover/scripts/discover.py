@@ -2,6 +2,10 @@
 """discover.py - search the job sites in job-discover/references/job.site that work headlessly,
 prefilter by title, and drop postings already in the JD library.
 
+Company careers pages live in references/company.site, with ATS and API notes in
+references/companies.md. This script does not yet query those boards; follow
+SKILL.md section "Company careers source" and companies.md when scanning them.
+
 Subcommands:
   search  query the sources and print candidate JSON lines (no scoring, no file writes)
   fetch   print the full JD text of one posting URL (MyCareersFuture, LinkedIn guest, Built In)

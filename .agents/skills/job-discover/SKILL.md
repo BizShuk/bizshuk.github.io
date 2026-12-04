@@ -1,6 +1,6 @@
 ---
 name: job-discover
-description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-discover/references/job.site and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
+description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-discover/references/job.site, the company careers pages in job-discover/references/company.site, and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -9,11 +9,11 @@ metadata:
 
 ## Overview
 
-從 [job.site](references/job.site) 列出的網站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
+從 [job.site](references/job.site) 列出的職缺網站, [company.site](references/company.site) 列出的目標公司職缺站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
 
 | 做什麼 | 誰負責 |
 | --- | --- |
-| 搜尋各網站與 Gmail `Work/job`, 去重, 初篩, 讀全文, 判斷匹配 | `job-discover` (本檔) |
+| 搜尋各網站, 目標公司職缺站, 與 Gmail `Work/job`, 去重, 初篩, 讀全文, 判斷匹配 | `job-discover` (本檔) |
 | 建 JD 檔, 評分區間, 排序總表, 投遞追蹤, 封存 | `job-analyze` |
 | 投遞, 求職信 | 不屬於本 skill |
 
@@ -45,9 +45,9 @@ metadata:
 
 ## Workflow
 
-1. `前置檢查`: 確認 repo 路徑, 讀 `job.site`, `Resume.md`, `jd/README.md`, `_coverage_notes.md`. `job.site` 是網站來源清單的單一事實來源, 清單變動時以它為準, 並更新 [references/sites.md](references/sites.md) 的狀態表. 若這次要掃 Gmail, 一併讀下節 `Gmail source`.
+1. `前置檢查`: 確認 repo 路徑, 讀 `job.site`, `company.site`, `Resume.md`, `jd/README.md`, `_coverage_notes.md`. `job.site` 是職缺網站來源清單的單一事實來源, `company.site` 是目標公司職缺站清單的單一事實來源, 清單變動時以它們為準, 並分別更新 [references/sites.md](references/sites.md) 與 [references/companies.md](references/companies.md) 的狀態表. 若這次要掃 Gmail, 一併讀下節 `Gmail source`.
 2. `建搜尋詞`: 預設詞組在 `scripts/discover.py` 的 `DEFAULT_QUERIES` (senior backend engineer, tech lead, engineering manager, staff engineer, software architect, payments engineer, platform engineer, distributed systems, golang 等). 使用者給了方向 (如 `只看支付`, `只看 EM`) 就用 `--query` 覆蓋. 地點固定新加坡, 遠端職缺只收 Worldwide / APAC / Singapore 可應徵者.
-3. `搜尋 + 去重 + 初篩`: 跑腳本, 見下節. 腳本做的事: 各來源搜尋, 標題初篩 (資深以上且領域相關, 排除初階, 前端, 行動端, QA, .NET, C++/嵌入式 等), 排除仲介代貼, 與庫內 (含 `archived/`) 以 URL, `job_post_id`, 同公司近似標題去重, 依標題算 `pre_score` 排序. `pre_score` 只是讀全文的優先序, `不是`匹配分數.
+3. `搜尋 + 去重 + 初篩`: 跑腳本掃 `job.site` 裡已接上的來源, 並依 [references/companies.md](references/companies.md) 掃 `company.site` 的公司職缺站, 見下節. 要做的事: 各來源搜尋, 標題初篩 (資深以上且領域相關, 排除初階, 前端, 行動端, QA, .NET, C++/嵌入式 等), 排除仲介代貼, 與庫內 (含 `archived/`) 以 URL, `job_post_id`, 同公司近似標題去重, 依標題算 `pre_score` 排序. `pre_score` 只是讀全文的優先序, `不是`匹配分數.
 4. `讀全文`: 取 `pre_score` 前 15-25 筆, 用 `discover.py fetch <url>` 取全文. 取不到全文的記入 `未建檔`. 發佈超過 `30 天` 或已過 `expiry` 的略過.
 5. `匹配判斷`: 逐筆依 job-analyze 的 `Scoring` 與 jd/README 的 `分數的意義` 區間, 對照 Profile Hard Rules 給分. 給分後在 README 排序總表找上下鄰居確認相對位置, 與庫內同類職缺比較.
 6. `門檻`:
@@ -88,6 +88,20 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 - 只用標準函式庫, 不需安裝. 需要不同來源時改 `--sources` (`mcf`, `linkedin`, `builtin`, `remotive`).
 
 各網站的實測方法與限制見 [references/sites.md](references/sites.md).
+
+## Company careers source (`company.site`)
+
+`job.site` 是聚合職缺站, `company.site` 是職缺庫裡各目標公司的官方職缺入口, 用來補聚合站漏掉或延遲的職缺. 兩份清單都要掃, 不是只在使用者點名某家公司時才看公司站.
+
+`做法`:
+
+1. 讀 [company.site](references/company.site) 與 [references/companies.md](references/companies.md). 後者有每家公司的 ATS 類型, API, 與本輪實測.
+2. 先走有公開 JSON 的板: Greenhouse `boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true`, Ashby `api.ashbyhq.com/posting-api/job-board/<slug>`, SmartRecruiters `api.smartrecruiters.com/v1/companies/<X>/postings`, Workable `apply.workable.com/api/v1/widget/accounts/<slug>`, Rippling `ats.rippling.com/api/v2/board/<slug>/jobs`, Recruitee `<host>/api/offers`, Amazon `www.amazon.jobs/en/search.json`, 以及 GovTech 的 Greenhouse `govtech` 板. 查詢細節與 slug 以 `companies.md` 為準, 不要猜板名 (例如 Squarepoint 是 `squarepointcapital`, SHIELD 是 Workable `shield-1`, 不是 Ashby `shield`).
+3. Workday CXS 依 `companies.md` 的路徑查, 遇到 `429` 就記錄並換下一家, 不要連打.
+4. 沒有穩定 JSON 的站 (Meta, Longbridge 在非瀏覽器被擋, Sea, Shopify, ByteDance / TikTok, SuccessFactors, Eightfold, Oracle Cloud 等) 能解析列表就解析, 否則列入回報的阻擋清單, 需要時走 job-analyze 的桌面操作層.
+5. 只收 Worldwide / APAC / Singapore 可應徵者. 之後與網站搜尋走同一條路: 去重, 標題初篩, `fetch` 全文, 評分, 門檻. 建檔時 `source` 仍依職缺所在平台, 不要自創 `company-site` 欄位.
+
+`discover.py` 目前只接上 `job.site` 裡的 `mcf`, `linkedin`, `builtin`, `remotive`. 掃公司站時依本節與 `companies.md` 直接查各 ATS, 新的穩定來源再補進腳本.
 
 
 ## Gmail source (`Work/job`)
@@ -136,3 +150,5 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 - `只讀信件純文字`: LinkedIn / Built In 通知的職缺連結在 `href` 裡, 要用 `FULL_CONTENT` 的 `htmlBody`.
 - `把投遞回條當新職缺`: 已投的確認信不要再建成 `not_applied`.
 - `改到 Gmail 標籤`: 本來源是只讀, 掃完也不要幫信件加標或封存.
+- `只掃 job.site, 不掃公司站`: `company.site` 是預設來源, 不是使用者點名公司才用. 聚合站會漏掉或延遲公司官網職缺.
+- `用錯 ATS 板名`: 以 `companies.md` 的 slug 為準. 不要把 Ashby `shield` 當成 SHIELD, 也不要把 NTT Limited 的職缺當成 NTT DATA.

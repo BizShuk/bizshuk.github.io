@@ -20,16 +20,24 @@
 | `jobcube.sg` | `瀏覽器` | 頁面 `200`, 職缺為前端渲染; 它是 Jooble 聚合 (`/<Keyword>-jobs-in-Singapore`) | 聚合別站職缺, 與 MCF / LinkedIn 重疊, 不處理 |
 | `my.greenhouse.io` | `登入` | `406` / `302` 到登入頁, 是求職者後台不是搜尋站 | 不處理. 要看個別公司職缺走 Greenhouse 板 API (見下) |
 
-## 針對目標公司的補充來源
+## 目標公司職缺站
 
-已知目標公司在 Greenhouse / Ashby 上時, 比聚合站更完整, 且是 job-analyze `access.md` 已驗證的管道:
+公司職缺站是預設來源, 與上面的聚合站一起掃, 不是只在使用者點名公司時才用. 來源清單: [company.site](company.site). 每家公司的 ATS, API, slug, 與本輪實測見 [companies.md](companies.md).
 
-| ATS | 端點 | 實測 |
+常見公開 API (細節與例外以 `companies.md` 為準):
+
+| ATS | 端點 | 本輪實測摘要 |
 | --- | --- | --- |
-| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<company>/jobs?content=true` | OKX `200` |
-| Ashby | `https://api.ashbyhq.com/posting-api/job-board/<company>` | Airwallex `200` (回應很大, 約 8 MB) |
+| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/<slug>/jobs?content=true` | Adyen, Agoda, Ambiq, Anthropic, Binance, Coupang, Databricks, DRW, GovTech, Jump Trading, Motional, OKX, Squarepoint, StraitsX, Stripe, Thunes, Tower Research, Workato, Zscaler 等 `200` |
+| Ashby | `https://api.ashbyhq.com/posting-api/job-board/<slug>` | Airwallex, OpenAI, RevenueCat, Snowflake `200` (部分回應很大). 不要用 `shield` 這塊板 (是別家公司) |
+| SmartRecruiters | `https://api.smartrecruiters.com/v1/companies/<X>/postings` | Grab, Wise, Delivery Hero (foodpanda) `200` |
+| Workable | `https://apply.workable.com/api/v1/widget/accounts/<slug>` | YouTrip `youtrip`, SHIELD `shield-1` `200` |
+| Workday CXS | `POST https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs` | 本輪 Visa, Tencent, DBS, Rakuten, Mastercard, Red Hat, NTT Limited 都 `429`; Visa 先前已驗證可用 |
+| Rippling | `https://ats.rippling.com/api/v2/board/<slug>/jobs` | Flo Energy `flo-energy` `200` |
+| Recruitee | `https://<host>/api/offers` | OGP `careers.open.gov.sg/api/offers` `200` |
+| Amazon Jobs | `https://www.amazon.jobs/en/search.json?loc_query=Singapore&normalized_country_code[]=SGP` | `200`, 本輪新加坡 `hits=121` |
 
-公司清單見 `job-analyze/references/access.md` 的 `公司職缺入口`. 這些不在預設搜尋流程內, 使用者指定公司時才用: 取清單, 篩 `Singapore`, 其餘步驟相同.
+取清單後篩新加坡 / APAC / Worldwide, 其餘步驟與網站來源相同.
 
 ## 擴充一個來源
 
