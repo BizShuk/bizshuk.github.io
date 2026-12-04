@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `116` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `117` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -20,6 +20,7 @@
 | 📤 | `86` | Lead Software Engineer | JPMorganChase | Lead | 金融科技 | [檔案](jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) |
 | ⬜ | `86` | Senior Software Engineer, Backend | Grab | IC | - | [檔案](grab/senior_software_engineer.backend.md) |
 | 📤 | `85` | Engineering Lead, Infrastructure (Data & AI) | Airwallex | Lead | Data / AI | [檔案](airwallex/engineering_lead.data_ai_infrastructure.md) |
+| ⬜ | `85` | Senior Software Engineer, Backend (FundsCore Recon Platform) | Grab | IC | 支付 | [檔案](grab/senior_software_engineer.fundscore_recon.md) |
 | 📤 | `84` | Software Development Engineering Manager | Apple | Manager | - | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
 | 📤 | `84` | Senior Software Engineer | Apple | IC | 雲平台 | [檔案](apple/senior_software_engineer.singapore.md) |
 | ⬜ | `84` | Senior Software Engineer, Global Payments | Airwallex | IC | 支付 | [檔案](airwallex/senior_software_engineer.global_payments.md) |
@@ -268,6 +269,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 
 ## 已封存 (Archived)
 
+- [Grab - Senior Software Engineer, Backend (FundsCore Payments)](archived/grab/senior_software_engineer.fundscore_payments.md) (`83`) - 2026-12-04 建檔時 SmartRecruiters 已顯示過期, 不列入排序總表
 - [xingyun_gpu_cloud_infra_manager.md](xingyun_gpu_cloud_infra_manager.md) - 行雲集團 GPU 雲與 AI 基礎設施技術經理 (馬來西亞常駐)
 - [xingyun_gap_analysis_and_study_map.md](xingyun_gap_analysis_and_study_map.md) - 對應的缺口分析與學習地圖
 - [Apple - Senior Site Reliability Engineer](archived/apple/senior_site_reliability_engineer.b2b_engineering.md) (`85`)

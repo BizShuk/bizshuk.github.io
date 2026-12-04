@@ -3,6 +3,17 @@
 `蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔, 同日再以 LinkedIn 職缺通知搜尋頁乾跑追加 `3` 檔 (TikTok Open Platform, OGP HealthTech TLM, GovTech BookingSG). 同日再以 LinkedIn 訪客 API 對 `Senior Software Engineer` / `Senior Backend Engineer` (新加坡) 乾跑追加 `19` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
 
 
+## 2026-12-04 追加 Grab FundsCore 兩檔 (SmartRecruiters)
+
+`選取方式`: 使用者指定兩筆 Grab FundsCore Senior Software Engineer, Backend, 依 job-analyze 只建檔評分. 全文來自 SmartRecruiters 公開 API `https://api.smartrecruiters.com/v1/companies/Grab/postings/<id>`, 並用 grab.careers 與職缺頁核對是否仍開放. `source` 寫 `direct`.
+
+`新建檔`:
+
+- FundsCore Recon Platform (`744000162024008`, `REF6137K`, `85`, `not_applied`). 2026-12-04 API `active: true` / `PUBLIC`, grab.careers 與 SmartRecruiters 頁仍開. 原始連結用 [grab.careers](https://www.grab.careers/en/jobs/744000162024008/senior-software-engineer-backend/). 與庫內 Demand Experiences SSE 同職稱不同團隊, 分開建檔.
+- FundsCore Payments (`744000161018529`, `REF5888L`, `83`). 建檔當日已下架: API `active: false` / `visibility: INTERNAL` (導向的 `744000161112556` 相同), SmartRecruiters 頁顯示 `This job has expired`, grab.careers 回 404, 公司公開搜尋沒有這筆. 依庫規則寫 `status: closed` 並直接放入 `archived/grab/`, 不進排序總表. 全文仍保留, 供職缺重開時對照.
+
+`管道`: Grab 官方職缺可走 `api.smartrecruiters.com` 與 `www.grab.careers`, 不需登入即可讀公開職缺. 已下架職缺的 API 仍可能回 200 與全文, 必須看 `active` / `visibility` 與頁面過期用語, 不能只憑 HTTP 200.
+
 ## 2026-12-04 這批 (job-discover 乾跑建檔)
 
 `選取方式`: 依 `.agents/skills/job-discover` 對 `job.site` 來源做乾跑, 去重後讀全文評分, 使用者核准把前 `10` 檔達門檻職缺以 job-analyze `只建檔評分` 模式寫入. 全文於 2026-12-04 重抓, 十檔當日皆仍開放.
