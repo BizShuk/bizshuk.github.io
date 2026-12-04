@@ -1,6 +1,19 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API). 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+
+
+## 2026-12-04 這批 (job-discover 乾跑建檔)
+
+`選取方式`: 依 `.agents/skills/job-discover` 對 `job.site` 來源做乾跑, 去重後讀全文評分, 使用者核准把前 `10` 檔達門檻職缺以 job-analyze `只建檔評分` 模式寫入. 全文於 2026-12-04 重抓, 十檔當日皆仍開放.
+
+`來源`: MyCareersFuture API `2` 檔 (Grab EM II Transaction Platform, Airwallex Engineering Lead Billing); LinkedIn 訪客職缺 API `8` 檔 (StraitsX, Airwallex Global Payments, Shopify, Coupang, Longbridge, Workato, ByteDance SRE, Rakuten Incentive Platform). Built In 與 Remotive 有掃到重複或低相關, 本批未另建檔. JobStreet / Indeed / FlexJobs 等來源維持阻擋, 見 skill 的 [sites.md](../../.agents/skills/job-discover/references/sites.md).
+
+`新建檔的雇主`: StraitsX, Shopify, Longbridge, Workato 為庫內新公司; Airwallex, Grab, Coupang, ByteDance, Rakuten 為既有公司加檔. Airwallex Billing Lead 與已封存的 Senior / Staff Billing IC 不是同一職級, 分開建檔. Coupang Senior Staff (Pricing) 與庫內兩檔 Staff Backend 不是同一職缺.
+
+`伴隨封存`: 建檔後依 archive_stale 規則 (created 早於 2026-09-04 且非進行中) 移入 archived/ 共 `11` 檔: Airwallex Financial Platform EM, Airwallex IAM EM, OKX AI Application Architect, OKX Kubernetes Staff, OpenAI FDE, OpenAI Applied AI Architect, OpenAI Applied AI Engineer Cyber, Squarepoint Trade Flow Support Lead, Jump Trading SSE, Tower Research Core EM, DRW SSE. 排序總表與相關相對連結已同步.
+
+`注意`: Airwallex Engineering Lead, Billing 的 MCF 截止日為 `2026-12-12`. ByteDance SRE 一檔, 履歷前一份工作即 ByteDance (至 2026/08), 再任政策需先確認.
 
 ## 2026-11-27 這批 (Senior / Staff / EM)
 

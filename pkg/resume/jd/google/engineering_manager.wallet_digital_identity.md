@@ -149,7 +149,7 @@ status_updated: 2026-11-27
 ## 機會 (Opportunities)
 
 - `能力資產`: 若做成, 會多出正式 EM 職稱, identity 路線圖, 以及數位憑證產品. 這三樣履歷現在都沒有.
-- `軌道轉換`: 從資料平台 Tech Lead 轉到身分產品 EM. 庫內相鄰是 [Airwallex IAM EM](../airwallex/engineering_manager.iam_account_infrastructure.md) (`70`), 那檔沒有這條 mobile 硬性.
+- `軌道轉換`: 從資料平台 Tech Lead 轉到身分產品 EM. 庫內相鄰是 [Airwallex IAM EM](../archived/airwallex/engineering_manager.iam_account_infrastructure.md) (`70`), 那檔沒有這條 mobile 硬性.
 - `市場訊號`: 庫內 Google EM 舊檔有 App Ads (`74`) 與 Cloud security (`62`), 都已封存. 這檔是 Wallet identity, 同職級不同技術門檻.
 - `槓桿與網絡`: Google 與 Wallet 品牌. 前提是進得了門. 以目前 mobile 缺口, 這個槓桿還沒發生.
 

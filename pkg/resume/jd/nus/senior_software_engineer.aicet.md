@@ -163,7 +163,7 @@ EdTech 領域熟悉度, 以及`我是真的想做這件事`的動機證明.
 ## 機會 (Opportunities)
 
 - `能力資產`: LLM 自動回饋與評分系統在`真實課堂規模`的上線與評估經驗, 補上履歷目前 AI 經歷全是自主專案的舉證缺口.
-- `軌道轉換`: 打開 `AI 教育應用 (AI EdTech)` 軌道; 本庫同為 AI 應用層的相鄰職缺是 [OKX AI Application Architect](../okx/ai_application_architect.ai_platform.md) 與 [Meta Business Support Engineer](../meta/business_support_engineer.business_agents.md), 但兩者皆無教育場景.
+- `軌道轉換`: 打開 `AI 教育應用 (AI EdTech)` 軌道; 本庫同為 AI 應用層的相鄰職缺是 [OKX AI Application Architect](../archived/okx/ai_application_architect.ai_platform.md) 與 [Meta Business Support Engineer](../meta/business_support_engineer.business_agents.md), 但兩者皆無教育場景.
 - `市場訊號`: 本庫 `data_ai` 領域 16 檔中, 此為唯一教育或公部門場景; 屬低競爭的利基, 而非擴張中的主流職缺類型.
 - `槓桿與網絡`: NUS 雇主品牌, 與 MOE 專案的接觸, 以及 AICET 專案轉為新創時的早期參與機會 (`推論`, 需面試確認是否有此前例).
 
