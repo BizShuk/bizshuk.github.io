@@ -15,8 +15,8 @@ created: 2026-11-27
 min_years: 3
 education: null
 score: 84
-status: not_applied
-status_updated: 2026-11-27
+status: applied
+status_updated: 2026-12-04
 ---
 # Apple - Senior Software Engineer
 
@@ -68,7 +68,7 @@ status_updated: 2026-11-27
 | 薪酬 (Package) | `SGD 10000-20000 / 月` |
 | 最低年資 (Min Experience) | MCF `3 年`. 原文最小資格沒有另寫年資數字 |
 | 學歷要求 (Min Qualification) | 未載明 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-04) |
 | 抓取日期 (Fetched) | 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 

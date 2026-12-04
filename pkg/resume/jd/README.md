@@ -21,7 +21,7 @@
 | ⬜ | `86` | Senior Software Engineer, Backend | Grab | IC | - | [檔案](grab/senior_software_engineer.backend.md) |
 | 📤 | `85` | Engineering Lead, Infrastructure (Data & AI) | Airwallex | Lead | Data / AI | [檔案](airwallex/engineering_lead.data_ai_infrastructure.md) |
 | 📤 | `84` | Software Development Engineering Manager | Apple | Manager | - | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
-| ⬜ | `84` | Senior Software Engineer | Apple | IC | 雲平台 | [檔案](apple/senior_software_engineer.singapore.md) |
+| 📤 | `84` | Senior Software Engineer | Apple | IC | 雲平台 | [檔案](apple/senior_software_engineer.singapore.md) |
 | 📤 | `83` | Lead Software Engineer - Post Trade Technology | JPMorganChase | Lead | 金融科技 | [檔案](jpmorgan_chase/lead_software_engineer.post_trade_technology.md) |
 | 📤 | `82` | Application Architect, Java | OKX | Architect | 加密貨幣 | [檔案](okx/application_architect.java_platform.md) |
 | ⬜ | `82` | Information Technology - Lead Software Engineer (AI, Ops and Resilience) | Singapore Airlines | Lead | Data / AI | [檔案](singapore_airlines/lead_software_engineer.ai_ops_resilience.md) |
@@ -114,6 +114,7 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-04 | `84` | Senior Software Engineer | Apple | `Application` | [檔案](apple/senior_software_engineer.singapore.md) |
 | 📤 | 2026-12-04 | `80` | Lead Software Engineer, Backend | Grab | `Application` | [檔案](grab/lead_software_engineer.backend_flip.md) |
 | 📤 | 2026-12-04 | `74` | Team Lead - Software Engineer | Adyen | `Application` | [檔案](adyen/team_lead_software_engineer.md) |
 | 📤 | 2026-12-04 | `74` | Engineering Manager, Issuing Platform | Airwallex | `Application` | [檔案](airwallex/engineering_manager.issuing_platform.md) |
