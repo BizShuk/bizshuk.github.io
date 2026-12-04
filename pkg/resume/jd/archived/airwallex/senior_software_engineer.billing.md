@@ -20,6 +20,9 @@ status_updated: 2026-11-24
 ---
 # Airwallex - Senior Software Engineer, Billing
 
+> 2026-12-04 註記: 同一 Billing 團隊其後在 Ashby 重新掛出 Senior Software Engineer Backend, Billing (`9e064013-6286-4984-9541-7bd702286d64`). 本檔維持封存與 `closed`, 不回到排序總表. 新檔見 [../../airwallex/senior_software_engineer.billing.md](../../airwallex/senior_software_engineer.billing.md), 分數 `70`.
+
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-03, 對照 [Resume.md](../../Resume.md)

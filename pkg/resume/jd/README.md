@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `97` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `116` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -33,6 +33,9 @@
 | 📤 | `80` | Lead Software Engineer, Backend | Grab | Lead | 雲平台 | [檔案](grab/lead_software_engineer.backend_flip.md) `+缺口分析` |
 | 🔎 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | IC | Data / AI | [檔案](nus/senior_software_engineer.aicet.md) `+缺口分析` |
 | ⬜ | `80` | Software Engineering Manager II - Transaction Platform | Grab | Manager | Data / AI | [檔案](grab/software_engineering_manager_ii.transaction_platform.md) |
+| ⬜ | `80` | Senior Backend Engineer, Spend | Airwallex | IC | 支付 | [檔案](airwallex/senior_backend_engineer.spend.md) |
+| ⬜ | `80` | Senior Software Engineer - Cards API team | Wise | IC | 支付 | [檔案](wise/senior_software_engineer.cards_api.md) |
+| ⬜ | `80` | Senior Backend Engineer – Global Payment | ByteDance | IC | 支付 | [檔案](bytedance/senior_backend_engineer.global_payment.md) |
 | ⬜ | `79` | Engineering Lead, Billing | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.billing.md) |
 | ⬜ | `78` | Lead Engineer, Site Reliability Engineering | Mastercard | Lead | 雲平台 | [檔案](mastercard/lead_engineer_sre.payments_network.md) |
 | ⬜ | `78` | IT DevOps Manager | TSMC | Manager | 雲平台 | [檔案](tsmc/it_devops_manager.it_product_development.md) |
@@ -40,6 +43,7 @@
 | ⬜ | `78` | Staff Backend Engineer(Infrastructure) | Coupang | Staff IC | 雲平台 | [檔案](coupang/staff_backend_engineer.infrastructure.md) |
 | ⬜ | `78` | Senior/Staff/Principal Software Engineer (Backend) | Cettire | Staff IC | 雲平台 | [檔案](cettire/senior_staff_principal_software_engineer.backend.md) |
 | ⬜ | `78` | Senior Staff Back-End Engineer | Coupang | Staff IC | - | [檔案](coupang/senior_staff_backend_engineer.pricing.md) |
+| ⬜ | `78` | Staff Software Engineer (YouBiz) | YouTrip | Staff IC | 支付 | [檔案](youtrip/staff_software_engineer.youbiz.md) |
 | ⬜ | `77` | Engineering Lead, Lending | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending.md) |
 | ⬜ | `77` | Engineering Lead, Lending Platform | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending_platform.md) |
 | ⬜ | `77` | Staff Software Engineer, GenAI | Agoda | Staff IC | Data / AI | [檔案](agoda/staff_software_engineer.genai.md) |
@@ -48,6 +52,9 @@
 | ⬜ | `76` | Lead Software Engineer, Backend | Grab | Lead | 資安 | [檔案](grab/lead_software_engineer.backend_anti_abuse.md) |
 | ⬜ | `76` | Senior Software Engineer Distributed Systems (Singapore / China) | Standard Chartered | IC | 支付 | [檔案](standard_chartered/senior_software_engineer.distributed_systems.md) |
 | ⬜ | `76` | Senior Software Development Engineer | NTT | IC | - | [檔案](ntt/senior_software_development_engineer.md) |
+| ⬜ | `76` | Senior Software Engineer (Core) | Thunes | IC | 支付 | [檔案](thunes/senior_software_engineer.core.md) |
+| ⬜ | `76` | Senior Software Engineer (Backend) | Shield | IC | 資安 | [檔案](shield/senior_software_engineer.backend.md) |
+| ⬜ | `76` | Senior Backend Engineer (Payment Product and Solution) - Global Payment | ByteDance | IC | 支付 | [檔案](bytedance/senior_backend_engineer.payment_product_solution.md) |
 | ⬜ | `75` | WD102022 Senior Software Engineer, Streaming Platform | Autodesk | IC | Data / AI | [檔案](autodesk/senior_software_engineer.streaming_platform.md) |
 | ⬜ | `74` | Senior Backend Engineer - AML Engine Orchestration | ByteDance | IC | ML Infra | [檔案](bytedance/senior_backend_engineer.aml_engine_orchestration.md) |
 | ⬜ | `74` | Senior Associate, Backend Developer, Consumer Banking Technology, Gro... | DBS Bank | IC | 支付 | [檔案](dbs/senior_associate_backend_developer.consumer_banking.md) |
@@ -57,10 +64,15 @@
 | ⬜ | `74` | Senior Software Engineer - Data Platform | Motional | IC | Data / AI | [檔案](motional/senior_software_engineer.data_platform.md) |
 | ⬜ | `74` | Senior Backend Engineer (Golang) | Longbridge | IC | - | [檔案](longbridge/senior_backend_engineer.wealth_management.md) |
 | ⬜ | `74` | Software Architect - Open Platform | TikTok | Architect | - | [檔案](tiktok/software_architect.open_platform.md) |
+| ⬜ | `74` | Senior Software Engineer - APAC Expansion | Wise | IC | 支付 | [檔案](wise/senior_software_engineer.apac_expansion.md) |
+| ⬜ | `74` | Senior Software Engineer, Backend | Flo Energy | IC | - | [檔案](flo_energy/senior_software_engineer.backend.md) |
+| ⬜ | `74` | Senior Product Engineer - Backend Focused | Sea | IC | - | [檔案](sea/senior_product_engineer.backend.md) |
+| ⬜ | `74` | Senior Software Engineer, Cross-Border Payment Systems | Tencent | IC | 支付 | [檔案](tencent/senior_software_engineer.cross_border_payment_systems.md) |
 | ⬜ | `73` | Staff Software Engineer | Visa | Staff IC | Data / AI | [檔案](visa/staff_software_engineer.singapore.md) |
 | ⬜ | `72` | Site Reliability Engineer - SWE | RevenueCat | IC | 支付 | [檔案](revenuecat/site_reliability_engineer.swe.md) |
 | ⬜ | `72` | Staff Backend Engineer | Coupang | Staff IC | 資安 | [檔案](coupang/staff_backend_engineer.md) |
 | ⬜ | `72` | Senior Software Engineer (Golang - Platform team) | Workato | IC | 雲平台 | [檔案](workato/senior_software_engineer.golang_platform.md) |
+| ⬜ | `72` | Senior Software Engineer, Singpass | GovTech | IC | 資安 | [檔案](govtech/senior_software_engineer.singpass.md) |
 | ⬜ | `71` | Lead Software Engineer, Infrastructure Platforms | JPMorganChase | Lead | 雲平台 | [檔案](jpmorgan_chase/lead_software_engineer.infrastructure_platforms.md) |
 | ⬜ | `71` | Senior/Staff Engineer, Core Infrastructure | OKX | Staff IC | 雲平台 | [檔案](okx/senior_staff_engineer.core_infrastructure.md) |
 | 📤 | `70` | Technical Lead | CarHarbor | Lead | 加密貨幣 | [檔案](carharbor/technical_lead.web3_marketplace.md) `+缺口分析` |
@@ -68,9 +80,16 @@
 | ⬜ | `70` | Senior Software Engineer, Infrastructure | Airwallex | IC | 雲平台 | [檔案](airwallex/senior_software_engineer.infrastructure.md) |
 | ⬜ | `70` | Senior Software Engineer – Developer Experience & Supply Chain Security | Binance | IC | 資安 | [檔案](binance/senior_software_engineer.developer_experience.md) `+缺口分析` |
 | ⬜ | `70` | Backend Software Engineer (SRE) - Cloud Infrastructure | ByteDance | IC | 雲平台 | [檔案](bytedance/backend_software_engineer.sre_cloud_infrastructure.md) |
+| ⬜ | `70` | Senior Software Engineer, Backend - Org & Identity, SG | Airwallex | IC | 資安 | [檔案](airwallex/senior_software_engineer.org_identity.md) |
+| ⬜ | `70` | Senior Software Engineer Backend, Billing | Airwallex | IC | 支付 | [檔案](airwallex/senior_software_engineer.billing.md) |
+| ⬜ | `70` | Senior Backend Software Engineer I | foodpanda | IC | - | [檔案](foodpanda/senior_backend_software_engineer_i.md) |
+| ⬜ | `70` | Senior Software Engineer, Global Payments | PayerMax | IC | 支付 | [檔案](payermax/senior_software_engineer.global_payments.md) |
+| ⬜ | `70` | Senior Backend Software Engineer, LBS - Local Service | TikTok | IC | - | [檔案](tiktok/senior_backend_software_engineer.lbs_local_service.md) |
+| ⬜ | `70` | Senior Software Engineer | Rakuten | IC | - | [檔案](rakuten/senior_software_engineer.java_spring.md) |
 | ⬜ | `68` | Business Support Engineer - AdTech | Meta | IC / 客戶面向 | - | [檔案](meta/business_support_engineer.adtech.md) |
 | ⬜ | `68` | Senior Software Engineer, DevOps | Airwallex | IC | 雲平台 | [檔案](airwallex/senior_software_engineer.devops.md) |
 | ⬜ | `68` | Technical Lead, Incentive Platform Department | Rakuten | Lead | - | [檔案](rakuten/technical_lead.incentive_platform.md) |
+| ⬜ | `68` | Senior Software Engineer, Cloud GPU | Google | IC | ML Infra | [檔案](google/senior_software_engineer.cloud_gpu.md) |
 | ⬜ | `67` | Equity Derivatives Senior Java Developer | Citibank | IC | 低延遲交易 | [檔案](citibank/senior_java_developer.equity_derivatives.md) `+缺口分析` |
 | ⬜ | `66` | Senior Backend Engineer - G&A Solutions Engineering | Apple | Lead | - | [檔案](apple/senior_backend_engineer.ga_solutions_engineering.md) |
 | ⬜ | `66` | Senior Software Development Engineer - NoSQL (Graph) | ByteDance | IC | - | [檔案](bytedance/senior_software_development_engineer.nosql_graph.md) |

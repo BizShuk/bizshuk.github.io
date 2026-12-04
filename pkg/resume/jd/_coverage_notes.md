@@ -1,6 +1,6 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔, 同日再以 LinkedIn 職缺通知搜尋頁乾跑追加 `3` 檔 (TikTok Open Platform, OGP HealthTech TLM, GovTech BookingSG). 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔, 同日再以 LinkedIn 職缺通知搜尋頁乾跑追加 `3` 檔 (TikTok Open Platform, OGP HealthTech TLM, GovTech BookingSG). 同日再以 LinkedIn 訪客 API 對 `Senior Software Engineer` / `Senior Backend Engineer` (新加坡) 乾跑追加 `19` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
 
 
 ## 2026-12-04 這批 (job-discover 乾跑建檔)
@@ -16,6 +16,37 @@
 `注意`: Airwallex Engineering Lead, Billing 的 MCF 截止日為 `2026-12-12`. ByteDance SRE 一檔, 履歷前一份工作即 ByteDance (至 2026/08), 再任政策需先確認.
 
 
+
+## 2026-12-04 追加 (LinkedIn Senior Software Engineer / Senior Backend Engineer 乾跑建檔)
+
+`選取方式`: 以 job-discover 的 LinkedIn 訪客 API 對關鍵字 `Senior Software Engineer` 與 `Senior Backend Engineer`, `geoId` `103804675` (新加坡), 7 天與 30 天窗翻頁做乾跑, 去重並評分. 使用者核准把分數 `65` 以上且尚未入庫的 `19` 檔以 job-analyze `只建檔評分` 模式寫入, 明確超過慣例每輪 `10` 檔上限. 2026-12-04 對官方 ATS 或稍早已取回的 LinkedIn 全文確認開放狀態, `19` 檔皆未確認下架, 全部建檔.
+
+`來源與開放狀態` (2026-12-04):
+
+- Airwallex Spend, Org & Identity, Billing: 官方 Ashby 仍開, `source` 寫 `ashby`. Billing 是已封存 MCF 檔 (`MCF-2026-1304649`, `68`, `closed`, 到期 2026-10-01) 的再開, 新檔走 Ashby `9e064013-6286-4984-9541-7bd702286d64`, 不把封存檔搬回排序總表, 並在兩檔互相標註.
+- Thunes Core: Greenhouse boards-api `7869355003` 仍開, `source` 寫 `greenhouse`.
+- Wise Cards API 與 APAC Expansion: 官方 SmartRecruiters 仍開, `source` 寫 `direct`.
+- YouTrip Staff (YouBiz) 與 Shield Backend: 官方 Workable 仍開, `source` 寫 `direct`.
+- ByteDance Global Payment (`A25530`) 與 Payment Product and Solution (`A224815`): 官方 `joinbytedance.com` 仍開, `source` 寫 `direct`. 兩檔同一 Global Payment 團隊, 不是同一職缺.
+- Flo Energy Backend: 官方 Rippling 仍開, `source` 寫 `direct`. 外部 aggregator 曾寫 2026-10-20 下架, 以官方頁為準.
+- Sea Senior Product Engineer, Backend Focused: 官方 `career.sea.com` `J02195563` 仍開, `source` 寫 `direct`. 頁面 Entry Level 標籤與正文 `5` 年要求不符, 以正文為準.
+- Tencent Cross-Border Payment Systems: LinkedIn 訪客 API 仍回全文; 官方 Workday `R107240` 作為申請連結, 但 CXS 當日 429, `source` 寫 `direct`.
+- GovTech Senior Software Engineer, Singpass: 官方 Careers@Gov / Greenhouse `4002025201` 仍開, `source` 寫 `greenhouse`. 與庫內 Singpass Platform Engineering (`4007355201`, `63`) 不是同一職缺.
+- foodpanda Senior Backend Software Engineer I: 官方 Delivery Hero SmartRecruiters 仍開, `source` 寫 `direct`.
+- TikTok LBS Local Service: 官方 `lifeattiktok.com` `7503412653746899208` 仍開, `source` 寫 `direct`.
+- Google Cloud GPU: 官方 Google Careers `91206930462057158` 仍開, `source` 寫 `direct`. 頁面同時會列出其他搜尋結果卡片, 評分以本職缺正文為準.
+- PayerMax Global Payments 與 Rakuten Java / Spring SSE: 未確認獨立官方 ATS, `source` 寫 `direct`, 連結用 LinkedIn. 稍後複查遇到 429, 但稍早已取回全文且無下架用語, 視為仍開. Rakuten 可能相關的 Workday `1039727` 未核對為同一職缺, 不採用.
+
+`分數相對乾跑有調整` (以官方 Essentials / Preferred 為準):
+
+- Airwallex Org & Identity: `76` 調到 `70`, 因為官方 Essentials 含 IAM (SSO, MFA) 與實作 OAuth2 / OIDC / SAML, LinkedIn 摘錄沒寫到這層.
+- Airwallex Billing: `66` 調到 `70`, 因為國際清算 / 結算或外匯在官方 Ashby 是 Preferred, 不是 Essential. 主要缺口仍是 Java 8 / NIO.
+- Thunes Core: `80` 調到 `76`, 因為官方 looking-for 含 frontend / Vue 與 Full Stack Engineer, 不是單純加分.
+- ByteDance Global Payment: `78` 調到 `80`, 因為官方最低要求明文接受錢包產品.
+
+`注意`: ByteDance 兩檔與 TikTok LBS, 履歷前一份工作是 ByteDance (`TikTok PTE. LTD.`, 至 2026/08), 再任不進分數, 但必須先問政策. `Kubernetes` 只到部署層, foodpanda 與 Airwallex Spend 等檔若寫 deploying and managing, 不得主張叢集管理.
+
+`新建檔的雇主`: Thunes, Wise, YouTrip, Shield, Flo Energy, Sea, Tencent, foodpanda, PayerMax 為庫內新公司; Airwallex, ByteDance, TikTok, GovTech, Rakuten, Google 為既有公司加檔.
 
 ## 2026-12-04 追加 (LinkedIn Lead Software Architect 職缺通知搜尋)
 
