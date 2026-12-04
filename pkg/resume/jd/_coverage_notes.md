@@ -1,6 +1,6 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API). 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
 
 
 ## 2026-12-04 這批 (job-discover 乾跑建檔)
@@ -14,6 +14,15 @@
 `伴隨封存`: 建檔後依 archive_stale 規則 (created 早於 2026-09-04 且非進行中) 移入 archived/ 共 `11` 檔: Airwallex Financial Platform EM, Airwallex IAM EM, OKX AI Application Architect, OKX Kubernetes Staff, OpenAI FDE, OpenAI Applied AI Architect, OpenAI Applied AI Engineer Cyber, Squarepoint Trade Flow Support Lead, Jump Trading SSE, Tower Research Core EM, DRW SSE. 排序總表與相關相對連結已同步.
 
 `注意`: Airwallex Engineering Lead, Billing 的 MCF 截止日為 `2026-12-12`. ByteDance SRE 一檔, 履歷前一份工作即 ByteDance (至 2026/08), 再任政策需先確認.
+
+
+## 2026-12-04 這批 (job-discover Gmail `Work/job` 建檔)
+
+`選取方式`: 依 `.agents/skills/job-discover` 對 Gmail 標籤 `Work/job` 近 30 天信件做乾跑, 抽出職缺連結並解析追蹤轉向, 讀全文評分. 使用者核准把分數 `65` 以上且尚未入庫的 `5` 檔以 job-analyze `只建檔評分` 模式寫入. 全文於 2026-12-04 重抓, 五檔當日皆仍開放. 未寫入的 `50-64` 與收據 / 行銷信見該次乾跑回報, 本批不建檔.
+
+`來源`: 五檔原始連結皆為 LinkedIn (Gmail 職缺通知), `source` 寫 `direct`. Apple G&A 另以 `jobs.apple.com` en-sg 詳情頁確認地點為新加坡 (職缺編號 `200673539-3278`).
+
+`新建檔`: Grab Lead Backend (Grab For Business, LinkedIn `4496900796`) 與庫內已投的 FLIP Lead, 以及未投的 anti-abuse Lead, 是同職稱不同團隊, 分開建檔. Airwallex Engineering Lead, Lending (`4490884212`) 與 Engineering Lead, Lending Platform (`4490880475`) 職務描述本文除標題與編號外逐字相同, 依使用者核准兩檔都建, 並在檔內互相標成同一角色的兩個掛法. Google Pay Growth and Communications, 以及 Apple G&A Senior Backend / Integrations Lead, 為既有公司加檔; 後者與已封存的同團隊 Full Stack EM 不是同一職缺.
 
 ## 2026-11-27 這批 (Senior / Staff / EM)
 

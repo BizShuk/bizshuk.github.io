@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `88` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `93` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -23,6 +23,7 @@
 | 📤 | `84` | Software Development Engineering Manager | Apple | Manager | - | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
 | 📤 | `84` | Senior Software Engineer | Apple | IC | 雲平台 | [檔案](apple/senior_software_engineer.singapore.md) |
 | ⬜ | `84` | Senior Software Engineer, Global Payments | Airwallex | IC | 支付 | [檔案](airwallex/senior_software_engineer.global_payments.md) |
+| ⬜ | `84` | Lead Software Engineer, Backend (Grab For Business) | Grab | Lead | - | [檔案](grab/lead_software_engineer.backend_grab_for_business.md) |
 | 📤 | `83` | Lead Software Engineer - Post Trade Technology | JPMorganChase | Lead | 金融科技 | [檔案](jpmorgan_chase/lead_software_engineer.post_trade_technology.md) |
 | 📤 | `82` | Application Architect, Java | OKX | Architect | 加密貨幣 | [檔案](okx/application_architect.java_platform.md) |
 | ⬜ | `82` | Information Technology - Lead Software Engineer (AI, Ops and Resilience) | Singapore Airlines | Lead | Data / AI | [檔案](singapore_airlines/lead_software_engineer.ai_ops_resilience.md) |
@@ -39,7 +40,10 @@
 | ⬜ | `78` | Staff Backend Engineer(Infrastructure) | Coupang | Staff IC | 雲平台 | [檔案](coupang/staff_backend_engineer.infrastructure.md) |
 | ⬜ | `78` | Senior/Staff/Principal Software Engineer (Backend) | Cettire | Staff IC | 雲平台 | [檔案](cettire/senior_staff_principal_software_engineer.backend.md) |
 | ⬜ | `78` | Senior Staff Back-End Engineer | Coupang | Staff IC | - | [檔案](coupang/senior_staff_backend_engineer.pricing.md) |
+| ⬜ | `77` | Engineering Lead, Lending | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending.md) |
+| ⬜ | `77` | Engineering Lead, Lending Platform | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending_platform.md) |
 | ⬜ | `77` | Staff Software Engineer, GenAI | Agoda | Staff IC | Data / AI | [檔案](agoda/staff_software_engineer.genai.md) |
+| ⬜ | `76` | Senior Software Engineer, Google Pay, Growth and Communications | Google | IC | 支付 | [檔案](google/senior_software_engineer.google_pay_growth_communications.md) |
 | ⬜ | `76` | Senior Software Engineer, Ask Maps, Geo - Singapore | Google | IC | Data / AI | [檔案](google/senior_software_engineer.ask_maps_geo.md) |
 | ⬜ | `76` | Lead Software Engineer, Backend | Grab | Lead | 資安 | [檔案](grab/lead_software_engineer.backend_anti_abuse.md) |
 | ⬜ | `76` | Senior Software Engineer Distributed Systems (Singapore / China) | Standard Chartered | IC | 支付 | [檔案](standard_chartered/senior_software_engineer.distributed_systems.md) |
@@ -66,6 +70,7 @@
 | ⬜ | `68` | Senior Software Engineer, DevOps | Airwallex | IC | 雲平台 | [檔案](airwallex/senior_software_engineer.devops.md) |
 | ⬜ | `68` | Technical Lead, Incentive Platform Department | Rakuten | Lead | - | [檔案](rakuten/technical_lead.incentive_platform.md) |
 | ⬜ | `67` | Equity Derivatives Senior Java Developer | Citibank | IC | 低延遲交易 | [檔案](citibank/senior_java_developer.equity_derivatives.md) `+缺口分析` |
+| ⬜ | `66` | Senior Backend Engineer - G&A Solutions Engineering | Apple | Lead | - | [檔案](apple/senior_backend_engineer.ga_solutions_engineering.md) |
 | ⬜ | `66` | Senior Software Development Engineer - NoSQL (Graph) | ByteDance | IC | - | [檔案](bytedance/senior_software_development_engineer.nosql_graph.md) |
 | ⬜ | `66` | Senior Software Engineer (MEPS+) (Contract) | Monetary Authority of Singapore | IC | 支付 | [檔案](monetary_authority_of_singapore/senior_software_engineer.meps.md) |
 | ⬜ | `66` | Staff Software Development Engineer | Zscaler | Staff IC | 資安 | [檔案](zscaler/staff_software_development_engineer.md) |
