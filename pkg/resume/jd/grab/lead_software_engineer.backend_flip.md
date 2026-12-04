@@ -15,8 +15,8 @@ created: 2026-09-08
 min_years: 7
 education: null
 score: 80
-status: not_applied
-status_updated: 2026-09-08
+status: applied
+status_updated: 2026-12-04
 ---
 # Grab - Lead Software Engineer, Backend (新加坡)
 
@@ -69,7 +69,7 @@ status_updated: 2026-09-08
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `7 年` 軟體開發 |
 | 匯報對象 (Reports To) | Senior Engineering Manager (同樣位於新加坡辦公室) |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-09-08) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-04) |
 | 抓取日期 (Fetched) | 2026-09-08 |
 
 ## 團隊背景 (Team Context)

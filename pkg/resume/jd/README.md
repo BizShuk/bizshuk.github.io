@@ -26,7 +26,7 @@
 | 📤 | `82` | Application Architect, Java | OKX | Architect | 加密貨幣 | [檔案](okx/application_architect.java_platform.md) |
 | ⬜ | `82` | Information Technology - Lead Software Engineer (AI, Ops and Resilience) | Singapore Airlines | Lead | Data / AI | [檔案](singapore_airlines/lead_software_engineer.ai_ops_resilience.md) |
 | 📤 | `80` | Infrastructure Stability Architect | OKX | Architect | 雲平台 | [檔案](okx/infrastructure_stability_architect.infrastructure.md) |
-| ⬜ | `80` | Lead Software Engineer, Backend | Grab | Lead | 雲平台 | [檔案](grab/lead_software_engineer.backend_flip.md) `+缺口分析` |
+| 📤 | `80` | Lead Software Engineer, Backend | Grab | Lead | 雲平台 | [檔案](grab/lead_software_engineer.backend_flip.md) `+缺口分析` |
 | 🔎 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | IC | Data / AI | [檔案](nus/senior_software_engineer.aicet.md) `+缺口分析` |
 | ⬜ | `79` | AI Application Architect | OKX | Architect | Data / AI | [檔案](okx/ai_application_architect.ai_platform.md) |
 | ⬜ | `78` | Lead Engineer, Site Reliability Engineering | Mastercard | Lead | 雲平台 | [檔案](mastercard/lead_engineer_sre.payments_network.md) |
@@ -43,7 +43,7 @@
 | ⬜ | `74` | Senior Backend Engineer - AML Engine Orchestration | ByteDance | IC | ML Infra | [檔案](bytedance/senior_backend_engineer.aml_engine_orchestration.md) |
 | ⬜ | `74` | Senior Associate, Backend Developer, Consumer Banking Technology, Gro... | DBS Bank | IC | 支付 | [檔案](dbs/senior_associate_backend_developer.consumer_banking.md) |
 | ⬜ | `74` | Staff AI Engineer | Airwallex | Staff IC | Data / AI | [檔案](airwallex/staff_ai_engineer.ai.md) |
-| ⬜ | `74` | Engineering Manager, Issuing Platform | Airwallex | Manager | 支付 | [檔案](airwallex/engineering_manager.issuing_platform.md) |
+| 📤 | `74` | Engineering Manager, Issuing Platform | Airwallex | Manager | 支付 | [檔案](airwallex/engineering_manager.issuing_platform.md) |
 | ⬜ | `74` | Team Lead - Software Engineer | Adyen | Lead | 支付 | [檔案](adyen/team_lead_software_engineer.md) |
 | ⬜ | `74` | Senior Software Engineer - Data Platform | Motional | IC | Data / AI | [檔案](motional/senior_software_engineer.data_platform.md) |
 | ⬜ | `73` | Staff Software Engineer | Visa | Staff IC | Data / AI | [檔案](visa/staff_software_engineer.singapore.md) |
@@ -114,6 +114,8 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-04 | `80` | Lead Software Engineer, Backend | Grab | `Application` | [檔案](grab/lead_software_engineer.backend_flip.md) |
+| 📤 | 2026-12-04 | `74` | Engineering Manager, Issuing Platform | Airwallex | `Application` | [檔案](airwallex/engineering_manager.issuing_platform.md) |
 | 📤 | 2026-09-24 | `86` | Lead Software Engineer | JPMorganChase | `Application` | [檔案](jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) |
 | 📤 | 2026-09-24 | `85` | Engineering Lead, Infrastructure (Data & AI) | Airwallex | `Application` | [檔案](airwallex/engineering_lead.data_ai_infrastructure.md) |
 | 📤 | 2026-09-24 | `84` | Software Development Engineering Manager | Apple | `Application` | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |

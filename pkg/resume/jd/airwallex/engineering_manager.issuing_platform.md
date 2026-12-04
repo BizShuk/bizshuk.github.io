@@ -15,8 +15,8 @@ created: 2026-11-27
 min_years: 10
 education: bachelor_cs
 score: 74
-status: not_applied
-status_updated: 2026-11-27
+status: applied
+status_updated: 2026-12-04
 ---
 # Airwallex - Engineering Manager, Issuing Platform
 
@@ -70,7 +70,7 @@ status_updated: 2026-11-27
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `10 年`, 其中 `2 年`直接管理工程師. 由正文抽出 |
 | 學歷要求 (Min Qualification) | 學士, CS, Software Engineering 或相鄰 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-04) |
 | 抓取日期 (Fetched) | 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
