@@ -41,7 +41,7 @@ agent-desktop scroll ... / press space                          # 翻頁後再�
 
 ## 已知網站
 
-搜尋來源清單見 [job.site](job.site).
+搜尋來源清單見 [job.site](../../job-discover/references/job.site).
 
 | 網站 | 第 1 層 | 備註 |
 | --- | --- | --- |

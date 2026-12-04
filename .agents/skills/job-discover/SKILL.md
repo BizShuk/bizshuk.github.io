@@ -1,6 +1,6 @@
 ---
 name: job-discover
-description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-analyze/references/job.site and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
+description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-discover/references/job.site and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-從 [job.site](../job-analyze/references/job.site) 列出的網站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
+從 [job.site](references/job.site) 列出的網站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
 
 | 做什麼 | 誰負責 |
 | --- | --- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""discover.py - search the job sites in job-analyze/references/job.site that work headlessly,
+"""discover.py - search the job sites in job-discover/references/job.site that work headlessly,
 prefilter by title, and drop postings already in the JD library.
 
 Subcommands:
