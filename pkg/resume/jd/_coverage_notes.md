@@ -1,6 +1,6 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔, 同日再以 LinkedIn 職缺通知搜尋頁乾跑追加 `3` 檔 (TikTok Open Platform, OGP HealthTech TLM, GovTech BookingSG). 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
 
 
 ## 2026-12-04 這批 (job-discover 乾跑建檔)
@@ -16,6 +16,18 @@
 `注意`: Airwallex Engineering Lead, Billing 的 MCF 截止日為 `2026-12-12`. ByteDance SRE 一檔, 履歷前一份工作即 ByteDance (至 2026/08), 再任政策需先確認.
 
 
+
+## 2026-12-04 追加 (LinkedIn Lead Software Architect 職缺通知搜尋)
+
+`選取方式`: 使用者分享 LinkedIn 已登入職缺通知搜尋頁 (關鍵字 `Lead Software Architect`, `geoId` `103804675` = 新加坡). 以 job-discover 的 LinkedIn 訪客 API 重現搜尋 (7 天與 30 天窗, 翻頁), 並強制取 `4498299618` 與 `4498119030` 全文, 去重後評分. 乾跑不建檔. 使用者其後指定把分數 `74` / `66` / `62` 的三檔以 job-analyze `只建檔評分` 模式寫入; GovTech 一檔低於慣例 `65` 建檔門檻, 屬指定入庫.
+
+`來源與開放狀態` (2026-12-04 重抓, 三檔當日皆仍開放):
+
+- TikTok Software Architect, Open Platform: LinkedIn 訪客 API 仍回全文, 無下架用語. 官方 `careers.tiktok.com` / `lifeattiktok.com` 當日未能以無頭方式對上同一編號, `source` 寫 `direct`, 原始連結用 LinkedIn `4491409656`.
+- Open Government Products Lead Software Engineer (Technical Lead Manager), HealthTech: 官方 `careers.open.gov.sg` 職缺頁與職缺板仍列出, Recruitee offer `2602405`, Hybrid, 新加坡. `source` 寫 `direct` (Recruitee 不在 schema 列舉值內). LinkedIn `4465608628` 寫入 `job_post_id` 以便後續去重.
+- GovTech Technical Lead, ECMP, BookingSG: 官方 Careers@Gov / Greenhouse `https://jobs.careers.gov.sg/jobs/greenhouse/4005036201` 仍開放, `source` 寫 `greenhouse`, `job_post_id` `4005036201`. LinkedIn `4489251978` 寫在檔內.
+
+`新建檔`: 三檔皆為新公司或既有公司加檔. TikTok 與庫內 ByteDance 檔是同一集團, 履歷前一份是 ByteDance (`TikTok PTE. LTD.`, 至 2026/08), 再任不進分數, 但必須先問政策. OGP 是新公司資料夾, 與 GovTech 分開建檔 (不同雇主). GovTech BookingSG 與庫內 Singpass / MOE / TradeNet 等檔不同產品線, 分開建檔, 並內嵌缺口分析.
 
 ## 2026-12-04 追加 (RevenueCat SRE, Dynamite Jobs / Ashby)
 

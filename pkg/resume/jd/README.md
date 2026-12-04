@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `94` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `97` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -56,6 +56,7 @@
 | 📤 | `74` | Team Lead - Software Engineer | Adyen | Lead | 支付 | [檔案](adyen/team_lead_software_engineer.md) |
 | ⬜ | `74` | Senior Software Engineer - Data Platform | Motional | IC | Data / AI | [檔案](motional/senior_software_engineer.data_platform.md) |
 | ⬜ | `74` | Senior Backend Engineer (Golang) | Longbridge | IC | - | [檔案](longbridge/senior_backend_engineer.wealth_management.md) |
+| ⬜ | `74` | Software Architect - Open Platform | TikTok | Architect | - | [檔案](tiktok/software_architect.open_platform.md) |
 | ⬜ | `73` | Staff Software Engineer | Visa | Staff IC | Data / AI | [檔案](visa/staff_software_engineer.singapore.md) |
 | ⬜ | `72` | Site Reliability Engineer - SWE | RevenueCat | IC | 支付 | [檔案](revenuecat/site_reliability_engineer.swe.md) |
 | ⬜ | `72` | Staff Backend Engineer | Coupang | Staff IC | 資安 | [檔案](coupang/staff_backend_engineer.md) |
@@ -75,12 +76,14 @@
 | ⬜ | `66` | Senior Software Development Engineer - NoSQL (Graph) | ByteDance | IC | - | [檔案](bytedance/senior_software_development_engineer.nosql_graph.md) |
 | ⬜ | `66` | Senior Software Engineer (MEPS+) (Contract) | Monetary Authority of Singapore | IC | 支付 | [檔案](monetary_authority_of_singapore/senior_software_engineer.meps.md) |
 | ⬜ | `66` | Staff Software Development Engineer | Zscaler | Staff IC | 資安 | [檔案](zscaler/staff_software_development_engineer.md) |
+| ⬜ | `66` | Lead Software Engineer (Technical Lead Manager), HealthTech | Open Government Products | Lead | - | [檔案](ogp/lead_software_engineer.healthtech.md) |
 | ⬜ | `63` | Senior Software Engineering Manager | Grab | Manager | 資安 | [檔案](grab/senior_software_engineering_manager.md) `+缺口分析` |
 | ⬜ | `63` | Staff / Principal Software Engineer, Ministry of Education | GovTech | Staff IC | 雲平台 | [檔案](govtech/staff_principal_software_engineer.ministry_of_education.md) `+缺口分析` |
 | ⬜ | `63` | Senior/Staff Software Engineer, Platform Engineering, Singpass | GovTech | Staff IC | 雲平台 | [檔案](govtech/senior_staff_software_engineer.singpass_platform.md) `+缺口分析` |
 | ⬜ | `63` | Sr Forward Deployed Engineer, AWS Forward Deployed Engineering | Amazon Web Services | IC / 客戶面向 | 交付 | [檔案](amazon/senior_forward_deployed_engineer.aws.md) `+缺口分析` |
 | ⬜ | `62` | Lead AI Engineer | Airwallex | Lead | Data / AI | [檔案](airwallex/lead_ai_engineer.ai.md) `+缺口分析` |
 | ⬜ | `62` | Engineering Manager, Money as a Service (MaaS) | Stripe | Manager | 支付 | [檔案](stripe/engineering_manager.money_as_a_service.md) `+缺口分析` |
+| ⬜ | `62` | Technical Lead, ECMP, BookingSG | GovTech | Lead | 雲平台 | [檔案](govtech/technical_lead.ecmp_bookingsg.md) `+缺口分析` |
 | ⬜ | `60` | Google Wallet Digital Identity Engineering Manager - Singapore | Google | Manager | 資安 | [檔案](google/engineering_manager.wallet_digital_identity.md) `+缺口分析` |
 | ⬜ | `60` | Senior Software Engineer | Microsoft | IC / 客戶面向 | 交付 | [檔案](microsoft/senior_software_engineer.singapore.md) `+缺口分析` |
 | ⬜ | `58` | Sr. Staff Forward Deployed Engineer | Databricks | Staff IC / 客戶面向 | 交付 | [檔案](databricks/senior_staff_forward_deployed_engineer.md) `+缺口分析` |
@@ -213,6 +216,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Databricks - Sr. Staff Forward Deployed Engineer](databricks/senior_staff_forward_deployed_engineer.md) - 2026-11-27 新收, 分數 `58`
 - [GovTech - Engineering Manager, Cloud Programme](govtech/engineering_manager.cloud_programme.md) - 2026-11-27 新收, 分數 `53`
 - [GovTech - Principal Platform Infrastructure Engineer](govtech/principal_platform_infrastructure_engineer.md) - 2026-11-27 新收, 分數 `58`
+- [GovTech - Technical Lead, ECMP, BookingSG](govtech/technical_lead.ecmp_bookingsg.md) - 2026-12-04 新收, 分數 `62`, 近年生產級 `React` / `Next.js` 網頁應用缺口 (公共部門產品 Technical Lead, 非職級兩級跨越)
 - [GovTech - Senior/Staff Software Engineer, Platform Engineering, Singpass](govtech/senior_staff_software_engineer.singpass_platform.md) - 2026-11-27 新收, 分數 `63`
 - [OKX - Principal AI Engineer, AI Agent Development](okx/principal_ai_engineer.ai_agent_development.md) - 2026-11-27 新收, 分數 `54`
 - [Snowflake - Senior AI/ML Architect, Applied Field Engineering/Field CTO](snowflake/senior_ai_ml_architect.applied_field_engineering.md) - 2026-11-27 新收, 分數 `44`
