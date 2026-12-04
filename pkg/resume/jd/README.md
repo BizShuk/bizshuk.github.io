@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `93` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `94` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -57,6 +57,7 @@
 | ⬜ | `74` | Senior Software Engineer - Data Platform | Motional | IC | Data / AI | [檔案](motional/senior_software_engineer.data_platform.md) |
 | ⬜ | `74` | Senior Backend Engineer (Golang) | Longbridge | IC | - | [檔案](longbridge/senior_backend_engineer.wealth_management.md) |
 | ⬜ | `73` | Staff Software Engineer | Visa | Staff IC | Data / AI | [檔案](visa/staff_software_engineer.singapore.md) |
+| ⬜ | `72` | Site Reliability Engineer - SWE | RevenueCat | IC | 支付 | [檔案](revenuecat/site_reliability_engineer.swe.md) |
 | ⬜ | `72` | Staff Backend Engineer | Coupang | Staff IC | 資安 | [檔案](coupang/staff_backend_engineer.md) |
 | ⬜ | `72` | Senior Software Engineer (Golang - Platform team) | Workato | IC | 雲平台 | [檔案](workato/senior_software_engineer.golang_platform.md) |
 | ⬜ | `71` | Lead Software Engineer, Infrastructure Platforms | JPMorganChase | Lead | 雲平台 | [檔案](jpmorgan_chase/lead_software_engineer.infrastructure_platforms.md) |

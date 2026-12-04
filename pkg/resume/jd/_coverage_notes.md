@@ -1,6 +1,6 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
 
 
 ## 2026-12-04 這批 (job-discover 乾跑建檔)
@@ -15,6 +15,11 @@
 
 `注意`: Airwallex Engineering Lead, Billing 的 MCF 截止日為 `2026-12-12`. ByteDance SRE 一檔, 履歷前一份工作即 ByteDance (至 2026/08), 再任政策需先確認.
 
+
+
+## 2026-12-04 追加 (RevenueCat SRE, Dynamite Jobs / Ashby)
+
+`選取方式`: 使用者指定 Dynamite Jobs 遠端職缺, 以官方 Ashby 職缺頁與職缺板確認全文, 開放狀態與 APAC 遠端資格後, 以 job-analyze `只建檔評分` 模式寫入 `1` 檔. `source` 依官方 ATS 寫 `ashby`. 2026-12-04 職缺板上仍開放, 薪酬級距 `$230K • Offers Equity`, 地點 Remote (EMEA, Americas EST only, APAC).
 
 ## 2026-12-04 這批 (job-discover Gmail `Work/job` 建檔)
 
