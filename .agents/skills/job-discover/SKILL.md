@@ -1,6 +1,6 @@
 ---
 name: job-discover
-description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-analyze/references/job.site, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze.
+description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-analyze/references/job.site and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -9,11 +9,11 @@ metadata:
 
 ## Overview
 
-從 [job.site](../job-analyze/references/job.site) 列出的網站找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
+從 [job.site](../job-analyze/references/job.site) 列出的網站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
 
 | 做什麼 | 誰負責 |
 | --- | --- |
-| 搜尋各網站, 去重, 初篩, 讀全文, 判斷匹配 | `job-discover` (本檔) |
+| 搜尋各網站與 Gmail `Work/job`, 去重, 初篩, 讀全文, 判斷匹配 | `job-discover` (本檔) |
 | 建 JD 檔, 評分區間, 排序總表, 投遞追蹤, 封存 | `job-analyze` |
 | 投遞, 求職信 | 不屬於本 skill |
 
@@ -26,6 +26,7 @@ metadata:
 - `不得杜撰`: JD 只寫原文有的內容; 匹配判斷只引用 `Resume.md` 有的事實. 抓不到全文的職缺不建檔, 只列在回報的`未建檔`清單, 不用搜尋摘要補齊要求.
 - `不繞過`: 網站回 403, bot check, 要求登入時, 記錄為阻擋並換下一個來源. 不偽造登入, 不用站內非公開 API, 不代填帳密. 需要使用者登入的網站交給 `job-analyze` 的桌面操作層, 由使用者處理登入.
 - `不碰投遞`: 本 skill 不送出任何申請, 不寄訊息. 建檔時 `status: not_applied`.
+- `Gmail 只讀`: 搜尋與讀信只用 `list_labels`, `search_emails`, `read_email`, `get_thread`. 不寄信, 不建草稿, 不改標籤, 不刪, 不標記垃圾信.
 - `分數不放水`: 分數是履歷對硬性要求的覆蓋率 (見 job-analyze `Scoring`), 不因為職缺剛好符合搜尋詞或公司有名而加分.
 - `格式`: 不使用粗體, 一律 backtick 強調; 半形標點.
 
@@ -44,7 +45,7 @@ metadata:
 
 ## Workflow
 
-1. `前置檢查`: 確認 repo 路徑, 讀 `job.site`, `Resume.md`, `jd/README.md`, `_coverage_notes.md`. `job.site` 是來源清單的單一事實來源, 清單變動時以它為準, 並更新 [references/sites.md](references/sites.md) 的狀態表.
+1. `前置檢查`: 確認 repo 路徑, 讀 `job.site`, `Resume.md`, `jd/README.md`, `_coverage_notes.md`. `job.site` 是網站來源清單的單一事實來源, 清單變動時以它為準, 並更新 [references/sites.md](references/sites.md) 的狀態表. 若這次要掃 Gmail, 一併讀下節 `Gmail source`.
 2. `建搜尋詞`: 預設詞組在 `scripts/discover.py` 的 `DEFAULT_QUERIES` (senior backend engineer, tech lead, engineering manager, staff engineer, software architect, payments engineer, platform engineer, distributed systems, golang 等). 使用者給了方向 (如 `只看支付`, `只看 EM`) 就用 `--query` 覆蓋. 地點固定新加坡, 遠端職缺只收 Worldwide / APAC / Singapore 可應徵者.
 3. `搜尋 + 去重 + 初篩`: 跑腳本, 見下節. 腳本做的事: 各來源搜尋, 標題初篩 (資深以上且領域相關, 排除初階, 前端, 行動端, QA, .NET, C++/嵌入式 等), 排除仲介代貼, 與庫內 (含 `archived/`) 以 URL, `job_post_id`, 同公司近似標題去重, 依標題算 `pre_score` 排序. `pre_score` 只是讀全文的優先序, `不是`匹配分數.
 4. `讀全文`: 取 `pre_score` 前 15-25 筆, 用 `discover.py fetch <url>` 取全文. 取不到全文的記入 `未建檔`. 發佈超過 `30 天` 或已過 `expiry` 的略過.
@@ -74,9 +75,11 @@ metadata:
 ```bash
 S=.agents/skills/job-discover/scripts/discover.py
 python3 $S known                                  # 庫內索引筆數, 確認去重基準
-python3 $S search > /tmp/cands.jsonl              # 全部來源, 預設詞組, 約 2 分鐘
+python3 $S search > /tmp/cands.jsonl              # 全部網站來源, 預設詞組, 約 2 分鐘
 python3 $S search --sources mcf,linkedin --query "engineering manager payments" --limit 50
-python3 $S fetch "<url or MCF uuid>"              # 取單筆全文
+python3 $S fetch "<url or MCF uuid>"              # 取單筆全文; 追蹤連結會先解析最終 URL
+python3 $S resolve "<tracking url>"               # 只展開重新導向, 印 START / REDIRECT / FINAL
+python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽出 http(s) 連結
 ```
 
 - 標準輸出每行一筆 JSON: `source`, `source_site`, `id`, `title`, `company`, `location`, `posted`, `url`, `pre_score`, `same_company_in_library`. 統計 (原始筆數, 各篩選層丟掉幾筆) 在 stderr.
@@ -85,6 +88,31 @@ python3 $S fetch "<url or MCF uuid>"              # 取單筆全文
 - 只用標準函式庫, 不需安裝. 需要不同來源時改 `--sources` (`mcf`, `linkedin`, `builtin`, `remotive`).
 
 各網站的實測方法與限制見 [references/sites.md](references/sites.md).
+
+
+## Gmail source (`Work/job`)
+
+職缺通知與招募信是網站搜尋的補充來源, 不是取代. 預設查最近 `30 天` (`newer_than:30d`), 使用者另指定期間則依指定.
+
+`標籤`: 使用者 Gmail 的實際名稱是 `Work/job` (巢狀在 `Work` 底下, 實測 label id `Label_6126934370334071579`). 查詢時兩種寫法都試: `label:"Work/job"` 與 `label:Work-job` (Gmail 會把 `/` 收成 `-`). 用 MCP 時也可把 id 放進 `search_emails` 的 `labelIds`. 先 `list_labels` 確認名稱, 不要假設 id 永遠不變.
+
+`工具` (Gmail MCP, 只讀):
+
+1. `list_labels` 確認 `Work/job`.
+2. `search_emails`, query 例如 `label:"Work/job" newer_than:30d`, `maxResults` 25, 用 `nextPageToken` 翻頁.
+3. 職缺通知或招募信用 `read_email` (`messageFormat: FULL_CONTENT`) 取 `htmlBody`, 因為純文字常會丢掉 `href`. 執行緒才用 `get_thread`.
+
+`要讀的信`: LinkedIn Job Alerts, Built In 配對信, Google Careers 配對, 雇主職缺通知 (例如 Standard Chartered jobs2web), 以及招募員主動來的信.
+
+`略過, 不當新職缺`: 投遞回條 (`thank you for applying`), 面試行程確認, 評測 / HackerRank 邀請, Jobstreet / SEEK / FlexJobs / Remote Jobs Finder 行銷信, Exponent 面試題電子報. 這些最多在回報裡一句帶過.
+
+`抽連結`: 從 `htmlBody` (兼內文) 抽出 `http(s)` 與 `href`. 常見包裝:
+
+- LinkedIn: `https://www.linkedin.com/comm/jobs/view/<id>/...`, 改寫成 `https://www.linkedin.com/jobs/view/<id>` 再 `fetch`.
+- Built In: AWS 追蹤網址 `awstrack.me/L0/https:%2F%2Fbuiltin.com%2Fjob%2F...`, 先 URL-decode 出 `https://builtin.com/job/<slug>/<id>`, 或對原追蹤網址跑 `resolve`.
+- 雇主職缺站直連 (例如 `jobs.standardchartered.com/job/.../<reqid>-en_GB`).
+
+`後續`: 解析後的 URL 與網站搜尋走同一條路: 去重, 標題初篩, `fetch` 全文, 評分, 門檻. 建檔時 `source` 仍依職缺所在平台 (LinkedIn 寫 `direct`, Built In 寫 `builtin`, MCF 寫 `mycareersfuture`), 不要自創 `gmail` 欄位. 回報時附上來源信件的日期與主旨.
 
 ## Reply to the user
 
@@ -105,3 +133,6 @@ python3 $S fetch "<url or MCF uuid>"              # 取單筆全文
 - `海外職缺當成不需簽證`: PR 只涵蓋新加坡.
 - `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `_coverage_notes.md` 都要同步.
 - `把相鄰經驗寫成命中`: payment scheme, card issuing, clearing 這類只能寫缺口.
+- `只讀信件純文字`: LinkedIn / Built In 通知的職缺連結在 `href` 裡, 要用 `FULL_CONTENT` 的 `htmlBody`.
+- `把投遞回條當新職缺`: 已投的確認信不要再建成 `not_applied`.
+- `改到 Gmail 標籤`: 本來源是只讀, 掃完也不要幫信件加標或封存.

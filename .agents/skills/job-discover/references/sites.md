@@ -36,3 +36,18 @@
 1. 先用 `curl` 確認不被擋 (`200` 且內容有職缺, 不是 Cloudflare 頁).
 2. 在 `scripts/discover.py` 新增 `src_<name>(queries, limit, **_)`, 回傳含 `source`, `source_site`, `id`, `title`, `company`, `location`, `posted`, `url`, `agency` 的 dict 清單, 並加進 `SOURCES`.
 3. 在 `fetch` 加全文解析, 更新本表.
+
+## Gmail `Work/job` (職缺通知與招募信)
+
+最後實測: 2026-12-04. 這不是 `job.site` 裡的網站, 是網站搜尋的補充來源, 做法見 [SKILL.md](../SKILL.md) 的 `Gmail source`.
+
+| 項目 | 實測 |
+| --- | --- |
+| 標籤名稱 | `Work/job` (巢狀在 `Work` 底下) |
+| label id | `Label_6126934370334071579` (會變, 掃之前先 `list_labels`) |
+| 查詢 | `label:"Work/job" newer_than:30d` 與 `label:Work-job newer_than:30d` 皆可用; MCP 也可把 id 放進 `labelIds` |
+| 權限 | 只讀. 不寄信, 不改標籤 |
+| 信件類型 | LinkedIn Job Alerts, Built In 每日配對, Google Careers 配對, Standard Chartered jobs2web 通知, 招募員來信. 投遞回條與行銷信略過 |
+| 連結 | LinkedIn `/comm/jobs/view/<id>` 可改寫成 `/jobs/view/<id>`; Built In 常包在 `awstrack.me` 裡, 先 decode 或用 `discover.py resolve`; 追蹤連結用 `discover.py fetch` 也會先解析最終 URL |
+
+`30 天窗口` 在 2026-12-04 實測約 `91` 封 (估計值可能偏高, 以翻頁到沒有 `nextPageToken` 為止).

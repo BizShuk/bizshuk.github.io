@@ -49,6 +49,14 @@ AGENCY = re.compile(r"(recruit|staffing|randstad|hays\b|robert half|michael page
                     r"morgan mckinley|spring professional|nlb recruit)", re.I)
 
 
+class HttpResult(str):
+    """Decoded body that also carries the final URL after redirects."""
+    def __new__(cls, body, url):
+        obj = str.__new__(cls, body)
+        obj.url = url
+        return obj
+
+
 def http(url, data=None, headers=None, retries=3, timeout=30):
     h = {"User-Agent": UA, "Accept-Language": "en-SG,en;q=0.9"}
     h.update(headers or {})
@@ -59,7 +67,7 @@ def http(url, data=None, headers=None, retries=3, timeout=30):
         try:
             req = urllib.request.Request(url, data=body, headers=h)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode("utf-8", "replace")
+                return HttpResult(r.read().decode("utf-8", "replace"), r.geturl())
         except urllib.error.HTTPError as e:
             if e.code == 429 and i < retries - 1:
                 time.sleep(4 * (i + 1))
@@ -296,8 +304,50 @@ def cmd_search(a):
         print(json.dumps(c, ensure_ascii=False))
 
 
+def cmd_resolve(a):
+    """Follow redirects (tracking links from job-alert emails) and print the chain's final URL."""
+    class Catch(urllib.request.HTTPRedirectHandler):
+        def __init__(self):
+            self.chain = []
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            self.chain.append((code, newurl))
+            return urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
+    catch = Catch()
+    opener = urllib.request.build_opener(catch)
+    req = urllib.request.Request(a.url, headers={"User-Agent": UA, "Accept-Language": "en-SG,en;q=0.9"})
+    with opener.open(req, timeout=30) as r:
+        final = r.geturl()
+        print("START:", a.url)
+        for code, u in catch.chain:
+            print("REDIRECT %s:" % code, u)
+        print("FINAL:", final)
+        print("STATUS:", r.status)
+
+
+def cmd_extract_urls(a):
+    """Read stdin (email body or HTML) and print unique http(s) URLs, one per line."""
+    text = sys.stdin.read()
+    found = re.findall(r'https?://[^\s<>"\']+', text)
+    found += re.findall(r'href=["\'](https?://[^"\']+)["\']', text, re.I)
+    seen = set()
+    for u in found:
+        u = html.unescape(u).rstrip('.,;:)>]"\'')
+        if u not in seen:
+            seen.add(u)
+            print(u)
+
+
 def cmd_fetch(a):
     u = a.url
+    # Follow one hop first when the input looks like an email tracking / redirector link
+    if not re.search(r"(mycareersfuture\.gov\.sg|linkedin\.com|builtin\.com|remotive\.com|greenhouse\.io|ashbyhq\.com)", u) or "lnkd.in" in u or "/comm/" in u:
+        try:
+            hop = http(u)
+            if getattr(hop, "url", u) != u:
+                print("FINAL_URL:", hop.url)
+                u = hop.url
+        except Exception as e:
+            print("RESOLVE_ERROR:", e, file=sys.stderr)
     if "mycareersfuture.gov.sg" in u or re.fullmatch(r"[0-9a-f]{32}", u):
         uuid = u if len(u) == 32 else re.search(r"([0-9a-f]{32})", u).group(1)
         d = json.loads(http("https://api.mycareersfuture.gov.sg/v2/jobs/" + uuid))
@@ -352,6 +402,11 @@ def main():
     f = sp.add_parser("fetch")
     f.add_argument("url")
     f.set_defaults(fn=cmd_fetch)
+    r = sp.add_parser("resolve")
+    r.add_argument("url")
+    r.set_defaults(fn=cmd_resolve)
+    e = sp.add_parser("extract-urls")
+    e.set_defaults(fn=cmd_extract_urls)
     k = sp.add_parser("known")
     k.set_defaults(fn=cmd_known)
     a = p.parse_args()
