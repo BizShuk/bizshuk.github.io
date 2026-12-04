@@ -15,8 +15,8 @@ created: 2026-11-27
 min_years: null
 education: null
 score: 74
-status: not_applied
-status_updated: 2026-11-27
+status: applied
+status_updated: 2026-12-04
 ---
 # Adyen - Team Lead - Software Engineer
 
@@ -68,7 +68,7 @@ status_updated: 2026-11-27
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | 正文未寫年數 |
 | 學歷要求 (Min Qualification) | 正文未寫學位 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-04) |
 | 抓取日期 (Fetched) | 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
