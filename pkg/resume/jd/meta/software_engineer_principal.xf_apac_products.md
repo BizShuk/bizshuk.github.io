@@ -130,7 +130,7 @@ status_updated: 2026-09-10
 
 `怎麼補`: 最高槓桿的動作是`把 AI-native 工程工作流做成可公開展示的作品`. 這一步同時解掉三條 - 產業級影響力, AI 工具的可量測影響, 以及`重新設計產品開發工作流`這個團隊命題本身. 其次是重寫 TikTok 那一段, 把四個並列的項目符號改成一條`從單資料中心到全球合規備援`的多年期路線, 並明確標出`哪些部門採用了這個框架`.
 
-`值不值得轉向`: `不需要轉向, 但不應列為主投`. 這一檔與履歷的既有重心 (平台架構 + 跨部門推動 + AI 編排) 方向一致, 缺的是`級距`而非`軌道`, 因此它的價值在於`定錨`: 它標示出從目前位置到 Principal 還差什麼, 而這份清單同時適用於本庫內所有 Staff 以上的職缺. 實際投遞應以 [OKX AI Application Architect](../archived/okx/ai_application_architect.ai_platform.md) 與 [Airwallex Engineering Lead, Data & AI](../airwallex/engineering_lead.data_ai_infrastructure.md) 這類`同軌道但低一級`的職缺為主, 本檔作為`拉伸投遞`與面試情報來源.
+`值不值得轉向`: `不需要轉向, 但不應列為主投`. 這一檔與履歷的既有重心 (平台架構 + 跨部門推動 + AI 編排) 方向一致, 缺的是`級距`而非`軌道`, 因此它的價值在於`定錨`: 它標示出從目前位置到 Principal 還差什麼, 而這份清單同時適用於本庫內所有 Staff 以上的職缺. 實際投遞應以 [OKX AI Application Architect](../archived/okx/ai_application_architect.ai_platform.md) 與 [Airwallex Engineering Lead, Data & AI](../archived/airwallex/engineering_lead.data_ai_infrastructure.md) 這類`同軌道但低一級`的職缺為主, 本檔作為`拉伸投遞`與面試情報來源.
 
 ## 我的對位敘事 (Positioning Angle)
 

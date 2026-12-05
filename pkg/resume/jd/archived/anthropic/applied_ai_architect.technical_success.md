@@ -15,8 +15,8 @@ created: 2026-09-02
 min_years: 10
 education: bachelor
 score: 48
-status: applied
-status_updated: 2026-09-17
+status: closed
+status_updated: 2026-12-05
 ---
 # Anthropic - Applied AI Architect (Singapore)
 
@@ -64,7 +64,7 @@ status_updated: 2026-09-17
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `10 年以上` (技術客戶面向角色) |
 | 學歷要求 (Min Qualification) | `bachelor` (相關領域學士或同等實務經驗) |
-| 投遞狀態 (Status) | `applied` (更新於 2026-09-17) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-05; 僅有 2026-09-17 收件確認, Greenhouse 無候選人狀態入口, 已逾 30 天) |
 | 抓取日期 (Fetched) | 2026-09-17 |
 | 建立日期 (Created) | 2026-09-02 |
 

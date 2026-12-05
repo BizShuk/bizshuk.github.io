@@ -49,7 +49,7 @@ status_updated: 2026-12-04
 >
 > - Tech Lead 管 5 人的經歷是否被承認為滿足 `2 年 people manager`. 不承認就不要假設過篩率.
 > - 與 [Engineering Lead, Lending](engineering_lead.lending.md) 是否同一招聘池. 兩份 LinkedIn 本文除標題外逐字相同, 不要當成兩條職缺各投一次.
-> - 一週五天到新加坡辦公室是否為硬性, 以及與已投的 [Infrastructure (Data & AI) Lead](engineering_lead.data_ai_infrastructure.md) 是否同一招聘池.
+> - 一週五天到新加坡辦公室是否為硬性, 以及與已投的 [Infrastructure (Data & AI) Lead](../archived/airwallex/engineering_lead.data_ai_infrastructure.md) 是否同一招聘池.
 > - 職責是否會碰到支付清算或 scheme, 界線在哪; 這些履歷不能主張.
 >
 ## 基本資訊 (Basics)

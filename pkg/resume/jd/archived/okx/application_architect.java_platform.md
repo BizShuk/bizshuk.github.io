@@ -15,8 +15,8 @@ created: 2026-09-02
 min_years: 7
 education: bachelor_cs
 score: 82
-status: applied
-status_updated: 2026-09-24
+status: closed
+status_updated: 2026-12-05
 ---
 # OKX - Application Architect, Java
 
@@ -65,7 +65,7 @@ status_updated: 2026-09-24
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `7 年以上` |
 | 學歷要求 (Min Qualification) | 資訊工程相關學士以上 |
-| 投遞狀態 (Status) | `applied` (更新於 2026-09-24) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-05; 僅有 2026-09-24 收件確認, Greenhouse 無候選人狀態入口, 已逾 30 天) |
 | 抓取日期 (Fetched) | 2026-09-02 |
 
 ## 崗位職責 (Responsibilities)

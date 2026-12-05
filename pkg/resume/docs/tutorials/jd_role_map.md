@@ -35,8 +35,8 @@
 
 ```bash
 cd pkg/resume/jd
-sed -n '1,20p' okx/application_architect.java_platform.md   # front matter
-grep -n '^## ' okx/application_architect.java_platform.md    # 本文區塊順序
+sed -n '1,20p' archived/okx/application_architect.java_platform.md   # front matter
+grep -n '^## ' archived/okx/application_architect.java_platform.md    # 本文區塊順序
 ```
 
 `預期結果`: front matter 是`單一事實來源`, 排序總表由它產生; 本文區塊順序固定為

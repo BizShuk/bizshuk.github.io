@@ -3,7 +3,7 @@ company: OKX
 role: Application Architect, Java
 recipient: Hiring Team
 date: 2026-09-24
-jd: pkg/resume/jd/okx/application_architect.java_platform.md
+jd: pkg/resume/jd/archived/okx/application_architect.java_platform.md
 ---
 
 Dear Hiring Team,

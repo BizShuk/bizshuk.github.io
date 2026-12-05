@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-11-27 · 共 `117` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-12-05 · 共 `111` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -19,18 +19,14 @@
 | :---: | ---: | --- | --- | --- | --- | --- |
 | 📤 | `86` | Lead Software Engineer | JPMorganChase | Lead | 金融科技 | [檔案](jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) |
 | ⬜ | `86` | Senior Software Engineer, Backend | Grab | IC | - | [檔案](grab/senior_software_engineer.backend.md) |
-| 📤 | `85` | Engineering Lead, Infrastructure (Data & AI) | Airwallex | Lead | Data / AI | [檔案](airwallex/engineering_lead.data_ai_infrastructure.md) |
 | ⬜ | `85` | Senior Software Engineer, Backend (FundsCore Recon Platform) | Grab | IC | 支付 | [檔案](grab/senior_software_engineer.fundscore_recon.md) |
 | 📤 | `84` | Software Development Engineering Manager | Apple | Manager | - | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
 | 📤 | `84` | Senior Software Engineer | Apple | IC | 雲平台 | [檔案](apple/senior_software_engineer.singapore.md) |
 | ⬜ | `84` | Senior Software Engineer, Global Payments | Airwallex | IC | 支付 | [檔案](airwallex/senior_software_engineer.global_payments.md) |
 | ⬜ | `84` | Lead Software Engineer, Backend (Grab For Business) | Grab | Lead | - | [檔案](grab/lead_software_engineer.backend_grab_for_business.md) |
-| 📤 | `83` | Lead Software Engineer - Post Trade Technology | JPMorganChase | Lead | 金融科技 | [檔案](jpmorgan_chase/lead_software_engineer.post_trade_technology.md) |
-| 📤 | `82` | Application Architect, Java | OKX | Architect | 加密貨幣 | [檔案](okx/application_architect.java_platform.md) |
 | ⬜ | `82` | Information Technology - Lead Software Engineer (AI, Ops and Resilience) | Singapore Airlines | Lead | Data / AI | [檔案](singapore_airlines/lead_software_engineer.ai_ops_resilience.md) |
 | ⬜ | `82` | Senior Software Engineer / Tech Lead, Transaction Monitoring Platform | StraitsX | Lead | 支付 | [檔案](straitsx/senior_software_engineer_tech_lead.transaction_monitoring.md) |
 | ⬜ | `82` | Senior Software Engineer - Payments (Singapore, APAC) | Shopify | IC | 支付 | [檔案](shopify/senior_software_engineer.payments_apac.md) |
-| 📤 | `80` | Infrastructure Stability Architect | OKX | Architect | 雲平台 | [檔案](okx/infrastructure_stability_architect.infrastructure.md) |
 | 📤 | `80` | Lead Software Engineer, Backend | Grab | Lead | 雲平台 | [檔案](grab/lead_software_engineer.backend_flip.md) `+缺口分析` |
 | 🔎 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | IC | Data / AI | [檔案](nus/senior_software_engineer.aicet.md) `+缺口分析` |
 | ⬜ | `80` | Software Engineering Manager II - Transaction Platform | Grab | Manager | Data / AI | [檔案](grab/software_engineering_manager_ii.transaction_platform.md) |
@@ -76,7 +72,6 @@
 | ⬜ | `72` | Senior Software Engineer, Singpass | GovTech | IC | 資安 | [檔案](govtech/senior_software_engineer.singpass.md) |
 | ⬜ | `71` | Lead Software Engineer, Infrastructure Platforms | JPMorganChase | Lead | 雲平台 | [檔案](jpmorgan_chase/lead_software_engineer.infrastructure_platforms.md) |
 | ⬜ | `71` | Senior/Staff Engineer, Core Infrastructure | OKX | Staff IC | 雲平台 | [檔案](okx/senior_staff_engineer.core_infrastructure.md) |
-| 📤 | `70` | Technical Lead | CarHarbor | Lead | 加密貨幣 | [檔案](carharbor/technical_lead.web3_marketplace.md) `+缺口分析` |
 | ⬜ | `70` | Business Support Engineer - Meta Business Agents | Meta | IC / 客戶面向 | Data / AI | [檔案](meta/business_support_engineer.business_agents.md) `+缺口分析` |
 | ⬜ | `70` | Senior Software Engineer, Infrastructure | Airwallex | IC | 雲平台 | [檔案](airwallex/senior_software_engineer.infrastructure.md) |
 | ⬜ | `70` | Senior Software Engineer – Developer Experience & Supply Chain Security | Binance | IC | 資安 | [檔案](binance/senior_software_engineer.developer_experience.md) `+缺口分析` |
@@ -120,7 +115,6 @@
 | 📤 | `52` | Software Engineer, Principal | Meta | Staff IC | Data / AI | [檔案](meta/software_engineer_principal.xf_apac_products.md) `+缺口分析` |
 | ⬜ | `52` | AI Manager | TSMC | Manager | Data / AI | [檔案](tsmc/ai_manager.ai_platform.md) |
 | ⬜ | `51` | Principal Software Engineer - Data & ML Systems (Behaviors) | Motional | Staff IC | ML Infra | [檔案](motional/principal_software_engineer.data_ml_systems.md) `+缺口分析` |
-| 📤 | `48` | Applied AI Architect | Anthropic | Architect / 客戶面向 | Data / AI | [檔案](anthropic/applied_ai_architect.technical_success.md) `+缺口分析` |
 | ⬜ | `46` | Principal Engineer, Agent Infrastructure & Memory Architecture | OKX | Staff IC | Data / AI | [檔案](okx/principal_engineer.agent_infrastructure_memory.md) |
 | ⬜ | `44` | Senior AI/ML Architect, Applied Field Engineering/Field CTO | Snowflake | Pre-sales / 客戶面向 | Data / AI | [檔案](snowflake/senior_ai_ml_architect.applied_field_engineering.md) `+缺口分析` |
 | ⬜ | `42` | IT Security Technical Manager | TSMC | Manager | 資安 | [檔案](tsmc/it_security_technical_manager.information_security.md) |
@@ -147,14 +141,8 @@
 | 📤 | 2026-12-04 | `74` | Team Lead - Software Engineer | Adyen | `Application` | [檔案](adyen/team_lead_software_engineer.md) |
 | 📤 | 2026-12-04 | `74` | Engineering Manager, Issuing Platform | Airwallex | `Application` | [檔案](airwallex/engineering_manager.issuing_platform.md) |
 | 📤 | 2026-09-24 | `86` | Lead Software Engineer | JPMorganChase | `Application` | [檔案](jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) |
-| 📤 | 2026-09-24 | `85` | Engineering Lead, Infrastructure (Data & AI) | Airwallex | `Application` | [檔案](airwallex/engineering_lead.data_ai_infrastructure.md) |
 | 📤 | 2026-09-24 | `84` | Software Development Engineering Manager | Apple | `Application` | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
-| 📤 | 2026-09-24 | `83` | Lead Software Engineer - Post Trade Technology | JPMorganChase | `Application` | [檔案](jpmorgan_chase/lead_software_engineer.post_trade_technology.md) |
-| 📤 | 2026-09-24 | `82` | Application Architect, Java | OKX | `Application` | [檔案](okx/application_architect.java_platform.md) |
-| 📤 | 2026-09-24 | `80` | Infrastructure Stability Architect | OKX | `Application` | [檔案](okx/infrastructure_stability_architect.infrastructure.md) |
-| 📤 | 2026-09-19 | `70` | Technical Lead | CarHarbor | `Application` | [檔案](carharbor/technical_lead.web3_marketplace.md) |
 | 🔎 | 2026-09-17 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | `Screening` | [檔案](nus/senior_software_engineer.aicet.md) |
-| 📤 | 2026-09-17 | `48` | Applied AI Architect | Anthropic | `Application` | [檔案](anthropic/applied_ai_architect.technical_success.md) |
 | 📤 | 2026-09-10 | `52` | Software Engineer, Principal | Meta | `Application` | [檔案](meta/software_engineer_principal.xf_apac_products.md) |
 
 `已知重疊`: Forward Deployed Engineer, Enterprise AI 的 Senior 與 Staff 兩檔已同時投遞.
@@ -210,12 +198,12 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [archived/redhat/ai_specialist_solution_architect.apac_technology_sales.md](archived/redhat/ai_specialist_solution_architect.apac_technology_sales.md) - Red Hat AI SSA 推論服務層缺口 (AI 平台軌道), 補齊教材見 [docs/tutorials/ai_inference_serving.md](../docs/tutorials/ai_inference_serving.md)
 - [tsmc/ai_hpc_manager.ai_hpc_platform.md](tsmc/ai_hpc_manager.ai_hpc_platform.md) - TSMC AI HPC 的 HPC 本業技術棧缺口 (MPI, CUDA 與運算層 vs 排程層之別)
 - [meta/software_engineer_principal.xf_apac_products.md](meta/software_engineer_principal.xf_apac_products.md) - Meta Principal 的組織級 scope 與產品變現領域缺口 (職級幅度而非軌道)
-- [carharbor/technical_lead.web3_marketplace.md](carharbor/technical_lead.web3_marketplace.md) - CarHarbor Web3 車輛市集的 TypeScript 棧與鏈上所有權一致性缺口 (本庫第一條 Web3 / 鏈上軌道, 另含雇主可查證性的盡職調查前提)
+- [archived/carharbor/technical_lead.web3_marketplace.md](archived/carharbor/technical_lead.web3_marketplace.md) - CarHarbor Web3 車輛市集的 TypeScript 棧與鏈上所有權一致性缺口 (本庫第一條 Web3 / 鏈上軌道, 另含雇主可查證性的盡職調查前提)
 - [meta/business_support_engineer.business_agents.md](meta/business_support_engineer.business_agents.md) - Meta 支援工程軌道的 PyTorch 微調與夥伴面向缺口 (本庫第一組 Support Engineering 職缺, AdTech 版共用此結論)
 - [meta/director_compliance_assurance.regulatory_compliance_programs.md](meta/director_compliance_assurance.regulatory_compliance_programs.md) - Meta RCP Director 的第二道防線軌道缺口與七年路徑圖 (GRC / Trust & Safety 軌道)
 - [meta/ai_data_center_development_manager.data_center_strategy.md](meta/ai_data_center_development_manager.data_center_strategy.md) - Meta 實體資料中心選址開發的不動產與公用事業軌道缺口 (與 Google Geo Expansion Lead 同一條線索的兩個端點), 電力側教材見 [pkg/dc_energy](../../../../pkg/dc_energy/)
 - [nus/senior_software_engineer.aicet.md](nus/senior_software_engineer.aicet.md) - NUS AICET 的 Rails 工具缺口與職級錯位 (本庫第一檔大學研究中心 / AI EdTech 軌道, 含 1 年合約的角色價值判斷)
-- [anthropic/applied_ai_architect.technical_success.md](anthropic/applied_ai_architect.technical_success.md) - Anthropic Applied AI Architect 的 10+ 年 Pre-Sales 客戶面向架構師與企業採購週期缺口 (AI Lab GTM 客戶面向軌道)
+- [archived/anthropic/applied_ai_architect.technical_success.md](archived/anthropic/applied_ai_architect.technical_success.md) - Anthropic Applied AI Architect 的 10+ 年 Pre-Sales 客戶面向架構師與企業採購週期缺口 (AI Lab GTM 客戶面向軌道)
 - [archived/google/senior_forward_deployed_engineer.google_cloud_ai.md](archived/google/senior_forward_deployed_engineer.google_cloud_ai.md) - Google Cloud GenAI FDE 大中華區戰略客戶落地與外部交付舉證 (前線部署工程軌道)
 
 - [Google - Google Wallet Digital Identity Engineering Manager - Singapore](google/engineering_manager.wallet_digital_identity.md) - 2026-11-27 新收, 分數 `60`
@@ -269,6 +257,12 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 
 ## 已封存 (Archived)
 
+- [Airwallex - Engineering Lead, Infrastructure (Data & AI)](archived/airwallex/engineering_lead.data_ai_infrastructure.md) (`85`, `rejected`) - 2026-12-05 Ashby 郵件決定不進入下一關
+- [JPMorganChase - Lead Software Engineer - Post Trade Technology](archived/jpmorgan_chase/lead_software_engineer.post_trade_technology.md) (`83`, `rejected`) - 2026-12-05 郵件通知改走其他候選人
+- [OKX - Application Architect, Java](archived/okx/application_architect.java_platform.md) (`82`, `closed`) - 2026-12-05 僅有收件確認, 無候選人狀態入口, 已逾 30 天
+- [OKX - Infrastructure Stability Architect](archived/okx/infrastructure_stability_architect.infrastructure.md) (`80`, `closed`) - 2026-12-05 信箱無此職缺來信, 無候選人狀態入口, 已逾 30 天
+- [CarHarbor - Technical Lead](archived/carharbor/technical_lead.web3_marketplace.md) (`70`, `closed`) - 2026-12-05 無官方職缺站與後續郵件, 已逾 30 天
+- [Anthropic - Applied AI Architect](archived/anthropic/applied_ai_architect.technical_success.md) (`48`, `closed`) - 2026-12-05 僅有收件確認, 無候選人狀態入口, 已逾 30 天
 - [Grab - Senior Software Engineer, Backend (FundsCore Payments)](archived/grab/senior_software_engineer.fundscore_payments.md) (`83`) - 2026-12-04 建檔時 SmartRecruiters 已顯示過期, 不列入排序總表
 - [xingyun_gpu_cloud_infra_manager.md](xingyun_gpu_cloud_infra_manager.md) - 行雲集團 GPU 雲與 AI 基礎設施技術經理 (馬來西亞常駐)
 - [xingyun_gap_analysis_and_study_map.md](xingyun_gap_analysis_and_study_map.md) - 對應的缺口分析與學習地圖

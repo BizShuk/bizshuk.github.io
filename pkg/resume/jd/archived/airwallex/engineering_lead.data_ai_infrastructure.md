@@ -15,8 +15,8 @@ created: 2026-09-02
 min_years: 6
 education: bachelor_cs
 score: 85
-status: applied
-status_updated: 2026-09-24
+status: rejected
+status_updated: 2026-12-05
 ---
 
 # Airwallex - Engineering Lead, Infrastructure (Data & AI)
@@ -61,7 +61,7 @@ status_updated: 2026-09-24
 | 薪酬 (Package)               | 未公開. Glassdoor 參考: Airwallex 新加坡 Senior Software Engineer 中位數約 SGD 210,750/年 (自陳資料, 非官方) |
 | 最低年資 (Min Experience)    | `6 年以上`                                                                                                   |
 | 學歷要求 (Min Qualification) | 資訊工程相關學士以上                                                                                         |
-| 投遞狀態 (Status)            | `applied` (更新於 2026-09-24)                                                                                |
+| 投遞狀態 (Status)            | `rejected` (更新於 2026-12-05; Ashby 郵件: After reviewing your resume, we've decided not to proceed with your application at this time.) |
 | 抓取日期 (Fetched)           | 2026-09-02                                                                                                   |
 
 ## 崗位職責 (Responsibilities)

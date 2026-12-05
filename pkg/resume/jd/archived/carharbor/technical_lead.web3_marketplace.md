@@ -15,8 +15,8 @@ created: 2026-09-11
 min_years: 6
 education: null
 score: 70
-status: applied
-status_updated: 2026-09-19
+status: closed
+status_updated: 2026-12-05
 ---
 # CarHarbor - Technical Lead
 
@@ -74,7 +74,7 @@ status_updated: 2026-09-19
 | 最低年資 (Min Experience) | `6 年以上`, 且需有 Technical Lead 或 Staff 級 ownership |
 | 學歷要求 (Min Qualification) | 未載明 |
 | 工作型態 (Work Model) | 全職優先, 可接受兼職 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-09-11) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-05; 無官方職缺站與候選人入口, 信箱無來信, 已逾 30 天) |
 | 抓取日期 (Fetched) | 2026-09-11 |
 
 ## 團隊背景 (Team Context)

@@ -15,8 +15,8 @@ created: 2026-09-22
 min_years: 5
 education: bachelor_cs
 score: 83
-status: applied
-status_updated: 2026-09-24
+status: rejected
+status_updated: 2026-12-05
 application_url: "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile"
 ---
 # JPMorganChase - Lead Software Engineer (Post Trade Technology)
@@ -62,7 +62,7 @@ application_url: "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/s
 | 薪酬 (Package) | 未公開（新加坡 CIB VP/Lead 同級行情約 SGD 162k - 222k 底薪 + 2-4.5 個月獎金） |
 | 最低年資 (Min Experience) | 5 年以上應用開發與架構經驗 |
 | 學歷要求 (Min Qualification) | Bachelor's in CS 或同等學歷 |
-| 投遞狀態 (Status) | `applied` (更新於 2026-09-24) |
+| 投遞狀態 (Status) | `rejected` (更新於 2026-12-05; 郵件: At this time, we are sorry to let you know we're moving forward with other candidates.) |
 | 投遞入口 (Application Portal) | <https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile> |
 | 抓取日期 (Fetched) | 2026-09-22 |
 

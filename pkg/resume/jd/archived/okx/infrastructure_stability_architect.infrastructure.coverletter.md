@@ -3,7 +3,7 @@ company: OKX
 role: Infrastructure Stability Architect
 recipient: Hiring Team
 date: 2026-09-24
-jd: pkg/resume/jd/okx/infrastructure_stability_architect.infrastructure.md
+jd: pkg/resume/jd/archived/okx/infrastructure_stability_architect.infrastructure.md
 ---
 
 Dear Hiring Team,
