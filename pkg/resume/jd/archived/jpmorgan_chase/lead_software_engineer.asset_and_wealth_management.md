@@ -15,15 +15,15 @@ created: 2026-09-22
 min_years: 5
 education: bachelor_cs
 score: 86
-status: applied
-status_updated: 2026-09-24
+status: closed
+status_updated: 2026-12-05
 application_url: "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile"
 ---
 # JPMorganChase - Lead Software Engineer (Asset and Wealth Management)
 
 > ## 評估摘要 (Evaluation Summary)
 >
-> `評估日期`: 2026-09-22, 對照 [Resume.md](../../Resume.md)
+> `評估日期`: 2026-09-22, 對照 [Resume.md](../../../Resume.md)
 >
 > `匹配度 (Profile Matching Score)`: `86 / 100`
 >
@@ -59,12 +59,12 @@ application_url: "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/s
 | 部門 (Department) | Asset and Wealth Management (AWM) Technology |
 | 角色類型 (Role Type) | `lead` · `internal` · `fintech` |
 | 地點 (Location) | 新加坡 (One@Changi City, Changi Business Park Central 1, Singapore 486036) |
-| 職缺編號 (Job Post ID) | `11274262` |
+| 職缺編號 (Job Post ID) | Built In `11274262`; 官方 Oracle HCM `210789443` |
 | 原始連結 (Original Link) | <https://builtin.com/job/lead-software-engineer/11274262> |
 | 薪酬 (Package) | 未公開（新加坡 JPMC VP/Lead 同級行情約 SGD 156k - 210k 底薪 + 2-4 個月獎金） |
 | 最低年資 (Min Experience) | 5 年以上商業實務經驗 |
 | 學歷要求 (Min Qualification) | Bachelor's in CS / Engineering / Math 或同等學歷 |
-| 投遞狀態 (Status) | `applied` (更新於 2026-09-24) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-05; 無法登入 JPMC 候選人入口核對狀態, 僅有收件確認, 已逾 30 天) |
 | 投遞入口 (Application Portal) | <https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile> |
 | 抓取日期 (Fetched) | 2026-09-22 |
 

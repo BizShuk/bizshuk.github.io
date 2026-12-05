@@ -10,7 +10,7 @@ url: "https://www.mycareersfuture.gov.sg/job/banking-finance/lead-software-engin
 source: mycareersfuture
 posted: 2026-11-26
 expiry: 2026-12-10
-fetched: 2026-11-27
+fetched: 2026-12-05
 created: 2026-11-27
 min_years: 8
 education: bachelor_cs
@@ -63,18 +63,18 @@ status_updated: 2026-11-27
 | 部門 (Department) | Infrastructure Platforms, Enterprise Production Automation Services (EPAS) |
 | 角色類型 (Role Type) | `lead` · `internal` · `cloud_platform` |
 | 地點 (Location) | 新加坡, MCF 地點 `Islandwide`. Permanent, Full Time. 職級 `Senior Executive`. 職缺數 1. MCF 狀態 Re-open |
-| 職缺編號 (Job Post ID) | `MCF-2026-2106296` |
-| 原始連結 (Original Link) | https://www.mycareersfuture.gov.sg/job/banking-finance/lead-software-engineer-infrastructure-platforms-jpmorgan-chase-bank-na-3f6e3d040f4486186fb0ee3a283249bf |
+| 職缺編號 (Job Post ID) | `MCF-2026-2106296`; 官方 Oracle HCM `210804768` |
+| 原始連結 (Original Link) | [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/banking-finance/lead-software-engineer-infrastructure-platforms-jpmorgan-chase-bank-na-3f6e3d040f4486186fb0ee3a283249bf) · [官方職缺頁](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210804768) |
 | 薪酬 (Package) | `SGD 12000-24000 / 月` |
 | 最低年資 (Min Experience) | `8 年` |
 | 學歷要求 (Min Qualification) | 學士, computer science, Engineering, Mathematics 或相關 |
 | 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
-| 抓取日期 (Fetched) | 2026-11-27 |
+| 抓取日期 (Fetched) | 2026-12-05 (2026-11-27 首抓; 2026-12-05 以官方 API 核對仍開放) |
 | 建立日期 (Created) | 2026-11-27 |
 
 ## 團隊背景 (Team Context)
 
-Enterprise Production Automation Services (EPAS) 在 Infrastructure Platforms 裡做流程與事件驅動自動化, 使用者觸發的 runbook, workflow orchestration, 微服務 API, 以及 AI/ML 能力, 屬於更大的 hyperautomation 組合. 產品組合原文包含 Automation as a Service, Ansible Automation Platform, AutoM8, 混合雲自動化, 公有雲與 mainframe 啟用, SRE 與可觀測性, 以及 AI 驅動的服務管理加速器. 角色強調把被核准的 AI 模式用在 Java 與 Go 裡, 不是訓練基礎模型.
+Enterprise Production Automation Services (EPAS) 在 Infrastructure Platforms 裡做流程與事件驅動自動化, 使用者觸發的 runbook, workflow orchestration, 微服務 API, 以及 AI/ML 能力, 屬於更大的 hyperautomation 組合. 產品組合原文包含 Automation as a Service, Ansible Automation Platform, AutoM8, 混合雲自動化, 公有雲與 mainframe 啟用, SRE 與可觀測性, 以及 AI 驅動的服務管理加速器. 角色強調把被核准的 AI 模式用在 Java 與 Go 裡, 不是訓練基礎模型. 2026-12-05 在 Oracle HCM 仍可讀到同一份 EPAS 職缺 (`210804768`, 刊登日 2026-11-24, 未列截止日). MCF 頁截止日仍是 2026-12-10, 投遞改走官方頁較穩.
 
 ## 崗位職責 (Responsibilities)
 

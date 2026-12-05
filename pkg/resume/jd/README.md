@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-04 · `最近一次狀態盤點`: 2026-12-05 · 共 `111` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-05 · `最近一次狀態盤點`: 2026-12-05 · 共 `111` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -17,7 +17,6 @@
 
 | 狀態 | 分數 | 職缺 | 公司 | 類型 | 領域 | 檔案 |
 | :---: | ---: | --- | --- | --- | --- | --- |
-| 📤 | `86` | Lead Software Engineer | JPMorganChase | Lead | 金融科技 | [檔案](jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) |
 | ⬜ | `86` | Senior Software Engineer, Backend | Grab | IC | - | [檔案](grab/senior_software_engineer.backend.md) |
 | ⬜ | `85` | Senior Software Engineer, Backend (FundsCore Recon Platform) | Grab | IC | 支付 | [檔案](grab/senior_software_engineer.fundscore_recon.md) |
 | 📤 | `84` | Software Development Engineering Manager | Apple | Manager | - | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
@@ -92,6 +91,7 @@
 | ⬜ | `66` | Senior Software Engineer (MEPS+) (Contract) | Monetary Authority of Singapore | IC | 支付 | [檔案](monetary_authority_of_singapore/senior_software_engineer.meps.md) |
 | ⬜ | `66` | Staff Software Development Engineer | Zscaler | Staff IC | 資安 | [檔案](zscaler/staff_software_development_engineer.md) |
 | ⬜ | `66` | Lead Software Engineer (Technical Lead Manager), HealthTech | Open Government Products | Lead | - | [檔案](ogp/lead_software_engineer.healthtech.md) |
+| ⬜ | `66` | Software Security Engineer III - Full Stack Developer | JPMorganChase | IC | 資安 | [檔案](jpmorgan_chase/software_security_engineer_iii.cybersecurity_technology_controls.md) |
 | ⬜ | `63` | Senior Software Engineering Manager | Grab | Manager | 資安 | [檔案](grab/senior_software_engineering_manager.md) `+缺口分析` |
 | ⬜ | `63` | Staff / Principal Software Engineer, Ministry of Education | GovTech | Staff IC | 雲平台 | [檔案](govtech/staff_principal_software_engineer.ministry_of_education.md) `+缺口分析` |
 | ⬜ | `63` | Senior/Staff Software Engineer, Platform Engineering, Singpass | GovTech | Staff IC | 雲平台 | [檔案](govtech/senior_staff_software_engineer.singpass_platform.md) `+缺口分析` |
@@ -140,7 +140,6 @@
 | 📤 | 2026-12-04 | `80` | Lead Software Engineer, Backend | Grab | `Application` | [檔案](grab/lead_software_engineer.backend_flip.md) |
 | 📤 | 2026-12-04 | `74` | Team Lead - Software Engineer | Adyen | `Application` | [檔案](adyen/team_lead_software_engineer.md) |
 | 📤 | 2026-12-04 | `74` | Engineering Manager, Issuing Platform | Airwallex | `Application` | [檔案](airwallex/engineering_manager.issuing_platform.md) |
-| 📤 | 2026-09-24 | `86` | Lead Software Engineer | JPMorganChase | `Application` | [檔案](jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) |
 | 📤 | 2026-09-24 | `84` | Software Development Engineering Manager | Apple | `Application` | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
 | 🔎 | 2026-09-17 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | `Screening` | [檔案](nus/senior_software_engineer.aicet.md) |
 | 📤 | 2026-09-10 | `52` | Software Engineer, Principal | Meta | `Application` | [檔案](meta/software_engineer_principal.xf_apac_products.md) |
@@ -257,6 +256,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 
 ## 已封存 (Archived)
 
+- [JPMorganChase - Lead Software Engineer](archived/jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) (`86`, `closed`) - 2026-12-05 無法登入候選人入口核對狀態, 僅有收件確認, 已逾 30 天
 - [Airwallex - Engineering Lead, Infrastructure (Data & AI)](archived/airwallex/engineering_lead.data_ai_infrastructure.md) (`85`, `rejected`) - 2026-12-05 Ashby 郵件決定不進入下一關
 - [JPMorganChase - Lead Software Engineer - Post Trade Technology](archived/jpmorgan_chase/lead_software_engineer.post_trade_technology.md) (`83`, `rejected`) - 2026-12-05 郵件通知改走其他候選人
 - [OKX - Application Architect, Java](archived/okx/application_architect.java_platform.md) (`82`, `closed`) - 2026-12-05 僅有收件確認, 無候選人狀態入口, 已逾 30 天

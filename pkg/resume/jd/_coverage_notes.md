@@ -1,7 +1,29 @@
 # 蒐集覆蓋範圍與缺口 (Coverage and Gaps)
 
-`蒐集日期`: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔, 同日再以 LinkedIn 職缺通知搜尋頁乾跑追加 `3` 檔 (TikTok Open Platform, OGP HealthTech TLM, GovTech BookingSG). 同日再以 LinkedIn 訪客 API 對 `Senior Software Engineer` / `Senior Backend Engineer` (新加坡) 乾跑追加 `19` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
+`蒐集日期`: 2026-12-05 以 JPMorganChase Oracle HCM 公開 API 追加 `1` 檔, 並關閉已投的 AWM Lead Software Engineer. 先前: 2026-12-04 以 job-discover 追加 `10` 檔 (MCF + LinkedIn 訪客 API), 其後再以 Gmail `Work/job` 來源追加 `5` 檔, 同日另以 Dynamite Jobs / Ashby 追加 RevenueCat Site Reliability Engineer - SWE `1` 檔, 同日再以 LinkedIn 職缺通知搜尋頁乾跑追加 `3` 檔 (TikTok Open Platform, OGP HealthTech TLM, GovTech BookingSG). 同日再以 LinkedIn 訪客 API 對 `Senior Software Engineer` / `Senior Backend Engineer` (新加坡) 乾跑追加 `19` 檔. 先前: 2026-11-27 追加新加坡大型雇主 Senior / Staff / Engineering Manager `50` 檔 (全文來自 MyCareersFuture, Greenhouse, Ashby, Amazon jobs JSON). 先前: 2026-09-02 (2026-09-03 追加 Societe Generale 與 Airwallex Billing 兩檔, 2026-09-07 追加 Red Hat 一檔, 2026-09-08 追加 Grab 一檔與 `TSMC 台灣 14 檔`, 2026-09-10 追加 `Meta 6 檔`, 2026-09-11 追加 `CarHarbor 1 檔`, 2026-09-14 追加 `Visa 1 檔`, 2026-09-22 追加 Built In 來源之 `Airwallex 1 檔`, `JPMorganChase 2 檔`, `Mastercard 2 檔`, `Ambiq 1 檔` 與 Google 官方直取之 `Google 1 檔`)
 
+
+## 2026-12-05 追加 JPMorganChase 官方職缺站 (Oracle HCM)
+
+`選取方式`: 使用者無法登入 JPMC 候選人入口後, 改掃官方職缺站找適合的新加坡職缺, 依 job-discover 評分門檻與 job-analyze 只建檔評分寫入.
+
+`來源`: Oracle HCM 公開 REST `recruitingCEJobRequisitions` / `recruitingCEJobRequisitionDetails`, `siteNumber=CX_1001`, 新加坡 `locationId=300000000289639`. 官網職場類型 faceted 結果全是 On-site, 沒有可應徵新加坡的遠端職缺. 工作地點含 CapitaSpring 與 One@Changi.
+
+`結果`: 新加坡全站 `138` 筆, 其中 Software Engineering `26` 筆. 依規則略過刊登超過 30 天或已過期者後, 新鮮且相關、需讀全文的剩 4 筆軟體/基礎設施職缺 (另有資料中心設施 Director 與支援職, 職涯類型不符, 分數在 `50` 以下, 不建檔).
+
+`新建檔`:
+
+- Software Security Engineer III - Full Stack Developer (`210805725`, `66`, `not_applied`). Cybersecurity & Technology Controls, 2026-11-08 刊登, 2026-12-05 仍開放. 硬性的 Java / 年資 / 基本資安知識達標, 缺口是安全工程本業與企業安全 AI 工作流.
+
+`只列回報, 未建檔 (50-64)`:
+
+- Software Engineer III - Python/Front Office Commodities (`210807117`, `62`). CIB Precious Metals and Agriculture, Athena / Python 前台交易. 硬性接受 Java, 但職稱與團隊以 Python 為主語言 (履歷 Python 只到腳本), 且沒有商品或前台交易經驗. 對照庫內 [Citibank Equity Derivatives Senior Java Developer](citibank/senior_java_developer.equity_derivatives.md) (`67`) 同屬交易領域但語言是 Java, 所以這檔低 5 分, 不過寫入門檻.
+
+`去重 / 合併`: Lead Software Engineer, Infrastructure Platforms 官方編號 `210804768` (2026-11-24 刊登, 未列截止日) 與庫內已有的 MCF 檔 (`MCF-2026-2106296`, `71`, 截止 2026-12-10) 是同一職缺, 就地補上官方連結, 不另建檔.
+
+`伴隨關閉`: Lead Software Engineer, Asset and Wealth Management (Built In `11274262`, 官方 `210789443`, `86`, 2026-09-24 已投). 使用者無法登入候選人入口, 信箱只有收件確認, 已逾 30 天, 依既定規則改 `closed` 並移入 `archived/jpmorgan_chase/`. 官方頁 2026-12-05 仍可讀到這份職缺, 關閉的是申請狀態追蹤, 不是判斷職缺已下架.
+
+`管道`: JPMC 職缺列表與全文可用上述公開 REST, 不需登入. 申請狀態與 my-profile 仍要登入, 本次登入失敗, 沒有改走非公開 API.
 
 ## 2026-12-04 追加 Grab FundsCore 兩檔 (SmartRecruiters)
 
