@@ -14,7 +14,7 @@ fetched: 2026-11-27
 created: 2026-11-27
 min_years: 5
 education: null
-score: 56
+score: 58
 status: not_applied
 status_updated: 2026-11-27
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-27
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `56 / 100`
+> `匹配度 (Profile Matching Score)`: `58 / 100`
 >
-> `結論`: 這是 AILab 的 people manager, 要對生產環境的 agent 生命週期負責, 不是 demo 團隊. 年資與帶人年數過得了正文門檻, 但 `Principal` 與 Tech Lead 跨兩級, 而且硬性要求明寫生產 LLM 不得是 pilot, 並要自有 eval. 個人 Agent SDK 只能當相鄰作品, 不能當成已達標.
+> `結論`: 這是 AILab 的 people manager, 要對生產環境的 agent 生命週期負責, 不是 demo 團隊. 年資與帶人年數過得了正文門檻, 但 `Principal` 與 Tech Lead 跨兩級, 而且硬性要求明寫生產 LLM 不得是 pilot, 並要自有 eval. 通用的 `Python and/or TypeScript` 依 2026-12-06 規則算命中. 個人 Agent SDK 只能當相鄰作品, 不能當成已達標.
 >
 > `符合的部分`:
 >
@@ -34,13 +34,13 @@ status_updated: 2026-11-27
 > - `3+ 年管理工程師, 或對等的 tech lead 帶人`: Change Healthcare (2017/02-2021/09) 管 5 人, 並做過 30+ 輪面試. ByteDance (2023/01-2026/08) 職稱是 Tech Lead, 正文未要求這段必須掛 EM.
 > - `分散式系統與後端基本功` (API, queuing, idempotency, observability, on-call): wallet 跨機房通道, 交易資料冗餘, event-driven 與 CloudWatch / EFK. `推論`: 履歷沒有把 on-call 寫成職務, 只證明做過可營運的後端.
 > - `在模糊需求下交付, 並會砍 scope`: EU wallet 遷移先趕上期限, 再收成跨業務線可用的 change-region 流程.
+> - `Python and/or TypeScript` 的程式能力, 仍要能讀寫生產程式: 依 2026-12-06 規則, 這是或條件, 通用 Python 要求算命中. 敘事只寫腳本與簡單測試, 不得寫成 Python 生產主力; TypeScript 沒有, 但不必兩邊都有.
 >
 > `不符合的部分`:
 >
 > - `Shipped and operated production LLM applications - not pilots`: Agent SDK, iOS 工具與 voice agent 是個人作品, 沒有企業流量, 失敗模式與量測. 這條是硬性, 不是加分.
 > - `Agentic 深度` (tool calling, multi-step orchestration, state / context): 個人 SDK 有多 provider 介面, 沒有生產環境的狀態與上下文所有權.
 > - `Evaluation frameworks`: 履歷沒有 offline eval, LLM-as-judge, human review loop, CI regression gating.
-> - `Python and/or TypeScript` 的生產程式能力: 主語言是 Java (4.5 年) 與 Go. Python 非主語言, 履歷未列 TypeScript.
 > - `Principal Engineering Manager` 的職級幅度: 直屬管理停在約 5 人且已隔數年, 之後沒有大型 EM 職稱. 這是跨兩級的結構性缺口, 不是工具可自學就能拉回 80.
 >
 > `投遞前必問`:

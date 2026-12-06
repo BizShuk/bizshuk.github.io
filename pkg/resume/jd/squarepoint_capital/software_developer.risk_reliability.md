@@ -14,7 +14,7 @@ fetched: 2026-12-06
 created: 2026-12-06
 min_years: 4
 education: bachelor_cs
-score: 53
+score: 67
 status: not_applied
 status_updated: 2026-12-06
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-12-06
 >
 > `評估日期`: 2026-12-06, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `53 / 100`
+> `匹配度 (Profile Matching Score)`: `67 / 100`
 >
-> `結論`: Squarepoint Risk 團隊的可靠性軟體工程師, 新加坡在地點內. 團隊負責部位管理, 損益計算, 庫存 / locate 與內部訂單路由, 這一檔的日常是建置全公司的可觀測性, 功能 / 效能迴歸防範與作業自動化平台, 並在營業時間每週約一天輪 L2 支援. 年資, Linux, 自動化工具, 事故處理與 Preferred 的 Kafka / PostgreSQL 對得上; 硬性要求的 Python 開發在履歷只是腳本層級, L2 支援也只是部分覆蓋. 分軌: `infra`.
+> `結論`: Squarepoint Risk 團隊的可靠性軟體工程師, 新加坡在地點內. 團隊負責部位管理, 損益計算, 庫存 / locate 與內部訂單路由, 這一檔的日常是建置全公司的可觀測性, 功能 / 效能迴歸防範與作業自動化平台, 並在營業時間每週約一天輪 L2 支援. 年資, Linux, 自動化工具, 事故處理, 以及通用的 Python 開發要求都達標 (2026-12-06 起, 未指定專門函式庫或高效能用法的 Python 要求算命中; 敘事仍只寫腳本與簡單測試). Preferred 的 Kafka / PostgreSQL 也對得上. 剩下是 L2 支援只部分覆蓋, 以及 Risk 交易領域. 分軌: `infra`.
 >
 > `符合的部分`:
 >
@@ -38,11 +38,11 @@ status_updated: 2026-12-06
 > - Preferred 的 `PostgreSQL`: 有實務.
 > - Preferred 的 `Kubernetes`: 只算部署使用, 不可主張擁有權, 只能當弱加分.
 > - 學士與碩士符合.
+> - `Experience of developing in Python`, and git: 依 2026-12-06 評分規則, 未指定專門函式庫或高效能用法的 Python 開發要求算命中. 敘事只寫腳本與簡單功能測試, 不得寫成 Python 生產開發.
 > - 職責中的健康檢查平台, 基準測試自動化, 事故根因與改善, 與履歷的可觀測性, 測試與 on-call 方向接近.
 >
 > `不符合的部分`:
 >
-> - `Experience of developing in Python`: Python 只用在腳本與簡單功能測試, 沒有 Python 生產開發經驗, 不可主張.
 > - `providing L2 support` 寫在年資要求裡: 有生產 on-call 與事故處理, 但不是正式 L2 支援輪值職務, 算部分覆蓋.
 > - Risk 平台領域 (部位, 損益, 庫存, 內部路由) 與高頻交易資料沒有經驗.
 > - Preferred 的 `AMPS`, `Slurm`, `Clickhouse`, `KDB/q` 沒有.
@@ -50,7 +50,7 @@ status_updated: 2026-12-06
 >
 > `投遞前必問`:
 >
-> - 是否接受 Go / Java 為主力、Python 用於自動化腳本, 還是 Python 開發為硬性過篩條件.
+> - 面試 coding 是否必須用 Python, 深度會到什麼程度.
 > - L2 支援是否限營業時間, 每週一天是否為新加坡時段, 交易時段壓力如何.
 > - 新加坡薪幅與獎金 (JD 未揭露).
 > - Greenhouse 顯示此職缺 earliest published 為 2023-09-25, 屬長期掛著的常設職缺, 要問是否仍在招新加坡名額.
@@ -116,17 +116,16 @@ status_updated: 2026-12-06
 
 | 缺口 | 類型 | 補法 | 可補期 |
 | --- | --- | --- | --- |
-| `Experience of developing in Python` (硬性) | 技能 | Python 只用在腳本與簡單功能測試, 沒有 Python 生產開發經驗 | 6 個月以上, 且短期難以舉證 |
 | 硬性的 L2 support 經驗 | 舉證 | 有 on-call 與事故處理, 但不是正式的 L2 支援輪值職務 | 難以把職涯改寫成支援 |
 | Risk 領域 (部位, 損益, 庫存, 內部路由) 與交易資料 | 技能 | 沒有 | 不補 |
 | Preferred 的 `Clickhouse` 或 `KDB/q` | 工具 | 沒有; Kafka 與 PostgreSQL 對得上 | 不補 |
 
-`缺了會怎樣`: 自動化, 可觀測性, Linux, 事故處理與 Kafka 都對得上, 工作內容 (健康檢查平台, 基準測試自動化, Jira 自助流程) 也接近履歷的平台工程; 但硬性要求包含 Python 開發與 L2 支援, Python 是履歷篩的實質風險.
+`缺了會怎樣`: 硬性語言條在新規則下已算命中, 履歷篩不應再因通用 Python 被擋. 面試若深入 Python 生產開發, 或追問 Risk 領域與正式 L2 年資, 仍可能被卡住.
 
-`怎麼補`: 最高槓桿的單一動作: 投遞前問招募人員是否接受 Go / Java 為主力、Python 只用在自動化腳本的候選人. 若 Python 是硬篩, 不值得把這檔當主力.
+`怎麼補`: 最高槓桿的單一動作: 先問 L2 是否限營業時間、新加坡時段怎麼排, 以及 coding 面試是否必須用 Python. 不要把 Python 說成生產主力.
 
-`值不值得轉向`: 只在想進交易公司做可靠性 / 平台自動化, 且對方願意放寬 Python 時才值得; 不建議為此轉向 Python 主力或 Risk 領域.
+`值不值得轉向`: 可考慮. 可靠性與自動化平台接近履歷, 通用 Python 已算命中; 仍要接受每週約一天的 L2, 以及沒有 Risk 領域經驗.
 
 ## 我的對位敘事 (Positioning Angle)
 
-主軸走 `自動化工具, 可觀測性, 事故處理, Linux, Kafka, PostgreSQL`, 對上平台工程與 L2 的部分覆蓋. Python 的誠實說法是 `用在自動化與功能測試, 主力是 Go 與 Java`, 不可主張 Python 生產開發. Risk 領域承認沒做過, 用高流量, 高可用與資料一致性來類比, 不要說成交易風控系統經驗. 先問清楚語言門檻再投.
+主軸走 `自動化工具, 可觀測性, 事故處理, Linux, Kafka, PostgreSQL`, 對上平台工程與 L2 的部分覆蓋. Python 只說 `用在自動化與功能測試, 主力是 Go 與 Java`, 不可主張 Python 生產開發. Risk 領域承認沒做過, 用高流量, 高可用與資料一致性來類比, 不要說成交易風控系統經驗.

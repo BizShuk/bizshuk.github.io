@@ -9,14 +9,14 @@ job_post_id: "MCF-2026-1952996"
 url: "https://www.mycareersfuture.gov.sg/job/engineering/senior-rd-ai-software-development-engineer-keysight-technologies-singapore-b73a0ac5fbef304c480b78cfb6cce72c"
 source: mycareersfuture
 posted: 2026-11-03
-expiry: 2026-12-03
+expiry: 2027-01-03
 fetched: 2026-11-27
 created: 2026-11-27
 min_years: 6
 education: null
-score: 54
+score: 58
 status: not_applied
-status_updated: 2026-11-27
+status_updated: 2026-12-06
 ---
 # Keysight - Senior R&D AI Software Development Engineer
 
@@ -24,9 +24,9 @@ status_updated: 2026-11-27
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `54 / 100`
+> `匹配度 (Profile Matching Score)`: `58 / 100`
 >
-> `結論`: 拉伸, 不主投. 職缺是把 LLM agent 接進 Keysight 的 EDA 與模擬流程, 硬性技能是 Python 生產服務, agent / copilot, 以及 `MCP`. 履歷有個人 Agent SDK, 沒有 MCP, Python 不是主語言, 也沒有 EDA, 信號完整性或電源完整性. 分數落在結構性缺口區間, 是覆蓋率不是錄取機率.
+> `結論`: 拉伸, 不主投. 職缺是把 LLM agent 接進 Keysight 的 EDA 與模擬流程, 硬性技能是 Python 生產服務, agent / copilot, 以及 `MCP`. 履歷有個人 Agent SDK, 沒有 MCP, 也沒有 EDA, 信號完整性或電源完整性. 通用的 Python 生產服務 / 自動化 / API 要求依 2026-12-06 規則算命中, 敘事仍只寫腳本與簡單測試, 不得寫成生產主力. MCP, 神經網路與 EDA 領域仍是結構性缺口, 分數是覆蓋率不是錄取機率.
 >
 > `符合的部分`:
 >
@@ -36,10 +36,10 @@ status_updated: 2026-11-27
 > - `雲端部署` (加分, 部分): AWS, Kubernetes, Terraform.
 > - `JavaScript` (加分): 有. `C++` 只有解題與自學, `C#` 與 TypeScript 沒有.
 > - 年資: MCF 最低 6 年, 履歷 12+ 年. 正文 Qualifications 沒有另寫年數.
+> - `Python` 軟體工程, 做過生產級服務, 函式庫, 自動化工具或開發者 API: 依 2026-12-06 規則, 未指定專門函式庫或高效能用法的 Python 要求算命中. 敘事只寫腳本, 簡單測試與自動化, 不得寫成 Python 生產主力. 產品 API 與桌面應用自動化仍見不符合.
 >
 > `不符合的部分`:
 >
-> - `Python 生產級服務, 函式庫, 自動化工具或開發者 API`: Python 出現在 LeetCode, 不是職務主語言. 這是硬性第一條.
 > - `MCP` 的 server, client, tools, resources, prompts, schema, 安全呼叫與部署: 履歷沒有 MCP.
 > - `神經網路`相關: surrogate model, embeddings, vector search, 向量資料庫, deep learning. 履歷的 ML 是 TSMC 的 GPU 推論排程, 不是這些模型技術.
 > - `EDA`, `CAD`, 模擬, 高速數位, 信號完整性, 電源完整性, `RF` / microwave, photonics (加分, 但是團隊的領域): 沒有.

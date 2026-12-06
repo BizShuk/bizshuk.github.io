@@ -318,3 +318,13 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `結果`: 新增 `3` 檔: Trading Infrastructure Support (`6420505`, `54`, infra), Risk Reliability (`5384579`, `53`, infra), Data Reliability (`8092644`, `51`, infra). 移回 Support Lead (`7709566`, `65`, infra). 檔數由 `116` 增為 `120`.
 
 `未建檔 (分數 50 以下)`: Data Platform (`8092777`, `46`, 強 Python 為必須); Data Products and Services (`4346989`, `44`, Python 與全端 web); Core Data (`1468761`, `40`, Python 或 kdb+/q); Trading Application Support (`2167156`, `36`, 交易流支援與 FIX 為必須); Risk Technology (`6212106`, `28`, `4+` 年 C++ Linux 開發為必須).
+
+## 2026-12-06 依新 Python 評分規則重評
+
+`規則`: 通用 Python 硬性要求 (如 `strong Python`, `Python development experience`, `3+ years Python`) 算命中; 敘事仍只寫腳本與簡單功能測試, 不得寫成生產主力. 特定函式庫或專門用法才算缺口 (pandas / NumPy, Django / FastAPI, 高效能或優化 Python, ML 函式庫). C++ 仍是硬缺口. 規則已寫入 job-discover Profile Hard Rules, job-analyze Scoring, 以及 jd/README 分數的意義.
+
+`Squarepoint 新加坡九檔 + ICF Python (4906785)`: Data Reliability `51`→`70`; Risk Reliability `53`→`67`; Data Platform 新檔 `68` (原報告 `46`); Core Data 新檔 `66` (原報告 `40`, `Python and/or kdb+/q` 由通用 Python 滿足); Data Products and Services 新檔 `60` (原報告 `44`, web / 全端仍是缺口). 不變: TIS Lead `65`, TIS IC `54`, ICF Python `52` (`high-performance Python` 視為專門用法), Trading Application Support `36` (FIX), Risk Technology `28` (C++).
+
+`庫內其他因通用 Python 而壓分、本次重評`: Motional Data Platform `74`→`78`; Jump Trading SSE (仍開, 已從封存移回) `45`→`66` (`C++ or Python` 或條件); Keysight Senior R&D AI SDE `54`→`58` (MCF 狀態 Re-open, expiry 改為 2027-01-03); Rakuten Principal Engineering Manager `56`→`58` (`Python and/or TypeScript`). 未改分的例子: Motional Principal Data & ML Systems (科學計算函式庫與 binding), Visa Staff (pandas / NumPy 為加分專門用法), Snowflake AI/ML Architect (LangChain / pandas / PyTorch), Coupang Staff Infra (Java 與 Python 專家級含並行與記憶體, 視為優化用法), Zscaler Staff (Rust 仍是並列硬缺口), RevenueCat SRE (GIL / PyO3 為加分).
+
+`檔數`: 新建 Squarepoint `3` 檔, 移回 Jump Trading `1` 檔, 由 `120` 增為 `124`.

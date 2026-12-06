@@ -14,7 +14,7 @@ fetched: 2026-11-27
 created: 2026-11-27
 min_years: 3
 education: bachelor_cs
-score: 74
+score: 78
 status: not_applied
 status_updated: 2026-11-27
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-27
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `74 / 100`
+> `匹配度 (Profile Matching Score)`: `78 / 100`
 >
-> `結論`: 標題是 Senior Software Engineer - Data Platform, 不是 Staff. 職級與履歷的 Senior 對得上, 不構成跨兩級. 硬性要求裡的分散式系統, 資工學歷, 持續交付都命中, AWS 只命中一部分. 領域缺口是資料工程: 履歷厚的是 wallet 資料架構與資料生命週期, 不是每月處理 petabyte 的管線工程師, 而且 Python 不是主語言. 值得投, 面試要改口說資料平台, 不要說自己做過自動駕駛資料湖.
+> `結論`: 標題是 Senior Software Engineer - Data Platform, 不是 Staff. 職級與履歷的 Senior 對得上, 不構成跨兩級. 硬性要求裡的分散式系統, 資工學歷, 持續交付都命中, AWS 只命中一部分. 領域缺口是資料工程: 履歷厚的是 wallet 資料架構與資料生命週期, 不是每月處理 petabyte 的管線工程師. `Python` 與 `SQL` 的扎實開發這條, 依 2026-12-06 規則, 未指定專門函式庫的 Python 要求算命中; 敘事仍只寫腳本與簡單測試, 不得寫成生產主力. 值得投, 面試要改口說資料平台, 不要說自己做過自動駕駛資料湖.
 >
 > `符合的部分`:
 >
@@ -37,12 +37,12 @@ status_updated: 2026-11-27
 > - 加分的基礎設施監控: TSMC 棧含 Prometheus, Grafana, EFK.
 > - 加分的跨職能: ByteDance 跨團隊對齊新資料中心, Change Healthcare 帶 5 人並做過 30+ 輪面試.
 > - 加分的 agentic workflow 只有個人規模: 2026/06 起的 Agent SDK 與語音 agent 原型.
+> - `Strong development experience with Python and SQL`: SQL 在履歷 Language 欄. 依 2026-12-06 評分規則, 未指定專門函式庫或高效能用法的 Python 開發要求算命中. 敘事只寫腳本與簡單測試, 不得寫成 Python 生產主力.
 > - 新加坡 PR, 職缺地點在 Singapore.
 >
 > `不符合的部分`:
 >
 > - `3+ years` 作為 data engineer 或 data pipeline engineer: 沒有這個職稱的連續三年. Gamesofa 2012/11-2015/04 做過 analytics 與 data pipeline, 距今久. ByteDance 三年多是 wallet 資料架構, 不是 ETL 職稱.
-> - `Strong development experience with Python and SQL`: SQL 在履歷 Language 欄. Python 不是主語言, 只在 LeetCode.
 > - `AWS` 的 `EKS` 與 `ETL` 沒有點名經驗. Kubernetes 出現在 TSMC 五個月與 Droi, 沒有寫 EKS. 沒有 petabyte ETL 的事實.
 > - 每月 petabyte, vector datastore, data warehouse, data lineage 被全公司採用: 履歷沒有這些系統.
 > - 自動駕駛或 robotaxi: 沒有. 這是加分不是硬性要求.

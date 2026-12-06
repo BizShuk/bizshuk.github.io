@@ -75,6 +75,7 @@ metadata:
 | 台灣職缺 | `不`因地點折抵分數, 但搬遷與再任前提寫進`我的對位敘事` |
 | 同雇主多職級掛同一份 JD | 投薪幅高的那一檔, 低薪版不提高錄取率只壓低錨點 |
 | 履歷有相鄰工具經驗 (EFK vs DataDog) | 算命中, 於面試準備註明等價概念即可 |
+| 通用 Python 硬性要求 (`strong Python`, `Python development experience`, `3+ years Python` 等) | 算命中. 履歷 Python 是腳本與簡單功能測試, 敘事不得寫成生產主力. 特定函式庫或專門用法才算缺口: pandas / NumPy 數值計算, 具名框架 (`Django`, `FastAPI`), 高效能或優化 Python, 機器學習函式庫 (`PyTorch`, `scikit-learn` 等). C++ 仍是硬缺口. (2026-12-06) |
 
 ## Gap Analysis
 

@@ -38,7 +38,7 @@ metadata:
 | --- | --- |
 | 工作權 | 新加坡 PR, 新加坡職缺不需簽證與擔保; 其他國家職缺要求當地工作權時, 標為地點缺口, 不當成已滿足 |
 | Kubernetes, Terraform | 只算`部署使用`, 沒有叢集擁有權. JD 要求 cluster operation, 自建 control plane, IaC 模組設計為主時, 算部分覆蓋 |
-| Python | 只算腳本與簡單功能測試. 以 Python 為主要開發語言的職缺, 語言列算缺口 |
+| Python | 履歷的 Python 是腳本與簡單功能測試, 評分與敘事都不得寫成生產主力. 通用的 Python 硬性要求算命中, 例如 `strong Python`, `Python development experience`, `3+ years Python`. 只有 JD 要求特定函式庫或專門用法時, 語言列才算缺口: 例如 pandas / NumPy 數值計算, 具名框架 (`Django`, `FastAPI`), 高效能或優化 Python, 或機器學習函式庫 (`PyTorch`, `scikit-learn` 等). C++ 仍是硬缺口. (2026-12-06 修訂) |
 | 不得宣稱的領域 | Crossplane, X509, payment scheme / APM, card issuing, clearing, Temporal / DBOS, core banking. JD 硬性要求這些時, 在`不符合的部分`明寫為缺口, 不用相鄰經驗頂替成`命中` |
 | 主力 | Go (Kitex/gRPC), Java (Spring), 錢包與支付資料層, 資料中心遷移與合規, 分片與高併發 (萬至百萬 QPS), 99.99% SLO, 容量規劃, 技術面試與團隊管理 |
 | 數字 | 只用 `Resume.md` 內已有的數字 (12+ 年, 約 100 位面試, 5M QPS, 99.99%, 2x 壓測, 50% 擴容, 管 5 人) |
@@ -146,6 +146,7 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 - `收仲介代貼`: 庫的慣例不收. 腳本已排除常見仲介, 沒擋到的 (公司名看不出仲介) 讀全文時補擋.
 - `海外職缺當成不需簽證`: PR 只涵蓋新加坡.
 - `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `_coverage_notes.md` 都要同步.
+- `把通用 Python 要求當成缺口`: `strong Python` 或 `3+ years Python` 從 2026-12-06 起算命中; 不得因此把分數壓低. 相反, 也不得把高效能 Python, `FastAPI` / `Django`, pandas / NumPy, 或 ML 函式庫當成已滿足.
 - `把相鄰經驗寫成命中`: payment scheme, card issuing, clearing 這類只能寫缺口.
 - `只讀信件純文字`: LinkedIn / Built In 通知的職缺連結在 `href` 裡, 要用 `FULL_CONTENT` 的 `htmlBody`.
 - `把投遞回條當新職缺`: 已投的確認信不要再建成 `not_applied`.
