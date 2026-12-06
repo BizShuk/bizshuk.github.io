@@ -354,3 +354,17 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `新建 2 檔 (Squarepoint 50+ 才建檔)`: ICF C++ (`4992227`) `68`, `strong proficiency in C++` 無年資門檻, 給 `80%`, 分軌 `infra`; ICF Rust (`5986280`) `62`, C++ 前提給 `80%`, 加分項 Rust 給 `60%`, Kubernetes 生產微服務只到部署, 分軌 `infra`. 兩檔新加坡都在地點內, Greenhouse 2026-12-07 仍回 `200`.
 
 `檔數`: 由 `124` 增為 `126`.
+
+## 2026-12-07 Google 職缺批次 (Shuk 貼入 22 個官方職缺連結)
+
+`來源`: Shuk 貼入 26 條 Google Careers 連結 (含查詢字串與重複), 以職缺編號去重得 `22` 筆. 全部以官方 Google Careers 詳情頁取得全文 (HTTP 200, 有 Apply 按鈕, 無下架用語), 地點與級別取自頁首. 新加坡 `17` 筆, 台北 `5` 筆 (另 TSE Infrastructure 可選新加坡, 班加羅爾, 彰化).
+
+`規則`: 依 2026-12-07 修訂後的語言評分 (commit `bbd9a66`) 評分, 履歷未列的 C++ 給 `80%`, Python 為腳本層級; Kubernetes 與 Terraform 僅部署使用. 級別桶只顯示 `Mid` 或 `Advanced`, Senior 職稱也顯示 `Mid`, 不能單看標籤; SWE III 與最低年資 `2` 年的職缺另標可能降級. TSE, CSE, FDE, Customer Engineer, Data and Analytics Lead 另標客戶面向 / 技術支援職系.
+
+`庫內既有 5 檔`: Cloud GPU `68`→`70` (官方頁全文比原檔精簡版多出 Master's, `5` 年資料結構與演算法, `1` 年技術領導, 普通話, 以及 `3` 年測試 / 上線與 `1` 年設計的最低資格, 全數重寫任職要求, `created` 不變); Cloud Networking `64`, GKE APAC `52`, Consumer Payments Growth `78` 內容與官方頁一致, 不改; Google Pay Growth and Communications `76` 內容一致, 只把 `job_post_id` 與原始連結由 LinkedIn `4478419418` 改為官方 `83852637560021702` (LinkedIn 編號保留在基本資訊).
+
+`新建 11 檔 (50 分以上)`: SWE III Payments Growth `74`; Finance and Growth Platform `72`; SWE III Emergent AI Infrastructure `72` (台北); Google Ads `70`; SWE III Full Stack `66`; CSE Infrastructure `58`; TSE Infrastructure `56`; Cloud Diagnostics Manager `54` (台北); FDE Manager Applied AI `54`; TSE Cloud Billing `54`; FDE GenAI `52`. 50-64 分的 `6` 檔附缺口分析.
+
+`未建檔 (低於 50)`: Staff SWE BMC Software `18` (最低資格 `8` 年嵌入式或 Linux 驅動, 領域硬缺口); Staff Information Security Engineer, Product Security `34` (`8` 年資安工程, 威脅建模); AI Customer Engineer `32` (`10` 年客戶面向雲原生架構, 搜尋系統, RAG); Data and Analytics Lead, Professional Services `40` (`8` 年客戶端 Web 技術, 專業服務); Staff Partner FDE GenAI `46` (RAG, 客戶上線, 技術探索, Staff 級); AI Outcome Customer Engineer `46` (`5` 年客戶面向雲原生架構).
+
+`檔數`: 由 `126` 增為 `137`.

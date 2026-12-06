@@ -5,8 +5,8 @@ department: "Google Pay, Growth and Communications"
 role_type: ic
 role_facing: internal
 domain: payments
-job_post_id: "4478419418"
-url: "https://www.linkedin.com/jobs/view/4478419418"
+job_post_id: "83852637560021702"
+url: "https://www.google.com/about/careers/applications/jobs/results/83852637560021702-senior-software-engineer-google-pay-growth-and-communications/"
 source: direct
 posted: null
 expiry: null
@@ -58,8 +58,8 @@ status_updated: 2026-12-04
 | 部門 (Department) | Google Pay, Growth and Communications |
 | 角色類型 (Role Type) | `ic` · `internal` · `payments` |
 | 地點 (Location) | 新加坡. 優先考慮已有工作權、不需簽證擔保的申請人 |
-| 職缺編號 (Job Post ID) | LinkedIn `4478419418` |
-| 原始連結 (Original Link) | [LinkedIn](https://www.linkedin.com/jobs/view/4478419418) |
+| 職缺編號 (Job Post ID) | Google Careers `83852637560021702`; LinkedIn `4478419418` |
+| 原始連結 (Original Link) | [Google Careers](https://www.google.com/about/careers/applications/jobs/results/83852637560021702-senior-software-engineer-google-pay-growth-and-communications/) · [LinkedIn](https://www.linkedin.com/jobs/view/4478419418) |
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `5` 年程式開發; 另要求 `3` 年測試 / 維護 / 上線, 以及 `1` 年設計與架構 |
 | 學歷要求 (Min Qualification) | 學士或同等實務經驗 |

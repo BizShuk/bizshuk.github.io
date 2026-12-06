@@ -1,7 +1,7 @@
 ---
 company: "Google"
 title: "Senior Software Engineer, Cloud GPU"
-department: "Cloud GPU"
+department: "Google Cloud, Cloud GPU"
 role_type: ic
 role_facing: internal
 domain: ml_infra
@@ -10,39 +10,43 @@ url: "https://www.google.com/about/careers/applications/jobs/results/91206930462
 source: direct
 posted: null
 expiry: null
-fetched: 2026-12-04
+fetched: 2026-12-07
 created: 2026-12-04
 min_years: 5
-education: null
-score: 68
+education: bachelor_cs
+score: 70
 status: not_applied
-status_updated: 2026-12-04
+status_updated: 2026-12-07
 ---
 # Google - Senior Software Engineer, Cloud GPU
 
 > ## 評估摘要 (Evaluation Summary)
 >
-> `評估日期`: 2026-12-04, 對照 [Resume.md](../../Resume.md)
+> `評估日期`: 2026-12-07, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `68 / 100`
+> `匹配度 (Profile Matching Score)`: `70 / 100`
 >
-> `結論`: Google Cloud GPU 相關的 Senior 軟體工程職缺, 在新加坡. 最低要求是 `5` 年軟體開發, 以及用一種或多種語言 (含 Java) 做過程式, 加上設計, 開發與測試經驗. 這些達標. 加分才是 GPU / 雲基礎設施經驗, 以及普通話. 普通話可以對上, GPU / 加速器基礎設施沒有, 這是主要領域缺口, 所以分數停在 `68`. 新加坡 PR, 不需要工作簽證. 官方 Google Careers 2026-12-04 仍開, 頁面同時會列出其他搜尋結果卡片, 但本職缺詳情在同一頁, 已用來確認.
+> `結論`: Google Cloud GPU 團隊的 Senior SWE, 在新加坡, 負責 GPU 機隊與 AI 平台的軟體: 在 Google Compute Engine 整合新 GPU, 擴充既有機隊, 並處理加速器的生產問題. 最低資格 (`5` 年開發, `3` 年測試與上線, `1` 年設計與架構) 全部達標, Preferred 的 Master's, `5` 年資料結構與演算法, `1` 年技術領導, 英語與普通話也對得上. 2026-12-07 依官方頁全文重評: 缺的是 GPU 機隊與加速器基礎設施本身 (TSMC 的 GPU 推論排程只有 5 個月), 以及面向客戶排障, 所以從 `68` 調到 `70`. 這是新加坡且為 Senior 職稱的職缺.
 >
 > `符合的部分`:
 >
-> - `5` 年軟體開發經驗, 能用 Java 等語言寫程式, 並做設計, 開發與測試: 12+ 年, Java 有生產經驗, 系統設計與測試都有.
-> - Preferred 的普通話: 可對上.
-> - 新加坡工作資格: PR, 不需要簽證.
+> - `5 years` 軟體開發 (官方範例 Python, C, C++, Java, JavaScript): 12+ 年, Java, Go 與 JavaScript 生產經驗.
+> - `3 years` 測試 / 維護 / 上線與 `1 year` 設計與架構: 單元 / 整合 / 壓力測試, 覆蓋率 `90%` 以上, RFC 與架構經驗.
+> - Preferred 的 Master's degree 與 `5 years` 資料結構與演算法: M.S. Computer Science, 演算法優化與 LeetCode.
+> - Preferred 的 `1 year` 技術領導並指導初階工程師: ByteDance Tech Lead, Change Healthcare 帶 5 人, code review 標準.
+> - Preferred 的 `large-scale Cloud Infrastructure, Cloud Services, or GPUs`: AWS 與全球約 `5M QPS` 雲端服務; GPU 方面有 TSMC 的 GPU 推論排程器 (5 個月).
+> - Preferred 的英語與普通話: 可對上 (投遞前再確認個人語言能力聲明).
+> - 新加坡 PR, 不需要簽證.
 >
 > `不符合的部分`:
 >
-> - Preferred 的 GPU 或雲基礎設施 / 加速器經驗沒有. 不要主張 ML infra 或 GPU 叢集.
-> - 這是雲端 GPU 產品或基礎設施方向, 不是履歷主軸的高流量業務後端.
-> - Java 不是近年日常主語言; 若面試以 C++ / GPU 運作為主, 缺口會更大.
+> - GPU 機隊與加速器基礎設施 (整合新 GPU 到 Google Compute Engine, 機隊擴充, 加速器除錯): 只有 TSMC 的 GPU 推論排程 (5 個月, 軟體層), 不可主張 GPU 叢集或 ML infra 營運.
+> - 職責的 `analyzing their root causes and impact on hardware, network, and service operations` 與面向客戶排障: 履歷偏內部服務, 沒有硬體與網路層根因分析.
+> - 這是 AI 基礎設施產品, 不是履歷主軸的高流量業務後端 (錢包資料層).
 >
 > `投遞前必問`:
 >
-> - 這個角色日常是產品後端, 還是 GPU / 加速器基礎設施.
+> - 日常是產品後端, 還是 GPU / 加速器基礎設施.
 > - GPU 經驗是不是實際過篩條件.
 > - 薪帶未公開, 投遞前要問範圍.
 
@@ -52,45 +56,53 @@ status_updated: 2026-12-04
 | --- | --- |
 | 公司 (Company) | Google |
 | 職稱 (Title) | Senior Software Engineer, Cloud GPU |
-| 部門 (Department) | Cloud GPU |
+| 部門 (Department) | Google Cloud, Cloud GPU |
 | 角色類型 (Role Type) | `ic` · `internal` · `ml_infra` |
+| 分軌 (Track) | `infra` (GPU 機隊與 AI 平台軟體) |
+| 職級 (Level) | `Mid` 級別桶 (Senior 職稱) |
 | 地點 (Location) | 新加坡 |
 | 職缺編號 (Job Post ID) | Google Careers `91206930462057158`; LinkedIn `4495984677` |
 | 原始連結 (Original Link) | [Google Careers](https://www.google.com/about/careers/applications/jobs/results/91206930462057158-senior-software-engineer/) · [LinkedIn](https://www.linkedin.com/jobs/view/4495984677) |
 | 薪酬 (Package) | 未公開 |
-| 最低年資 (Min Experience) | `5` 年 |
-| 學歷要求 (Min Qualification) | 未另寫死的學位門檻, 以官方頁為準 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-04) |
-| 抓取日期 (Fetched) | 2026-12-04 |
+| 最低年資 (Min Experience) | `5` 年軟體開發; `3` 年測試 / 維護 / 上線; `1` 年軟體設計與架構 |
+| 學歷要求 (Min Qualification) | Bachelor's degree (Computer Science) 或同等實務經驗 |
+| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-07) |
+| 抓取日期 (Fetched) | 2026-12-07 |
 | 建立日期 (Created) | 2026-12-04 |
 
 ## 團隊背景 (Team Context)
 
-角色與 Google Cloud 的 GPU 相關軟體工程有關. 官方頁在職缺詳情之外也可能渲染其他搜尋結果, 評分以本職缺編號 `91206930462057158` 的正文為準.
+Cloud GPU 團隊是 Google AI 創新的核心, 負責打造並維護業界領先的 GPU 機隊與 AI 平台, 為最複雜的訓練與推論客戶提供運算資源. 團隊負責 Google Cloud 內 GPU 產品的完整生命週期, 從新 GPU 系列上線到維持可靠度與營運卓越, 工作位於硬體, 軟體, 資料科學與應用 AI 的交界.
 
 ## 崗位職責 (Responsibilities)
 
-- 設計, 開發並測試與 Cloud GPU 相關的軟體系統.
-- 與相關產品或基礎設施團隊合作, 把方案做成可上線系統.
-- 其餘條目以官方 Google Careers 正文為準.
+- 設計並實作高擴充性軟體方案與機器學習基礎設施, 支援 Google Compute Engine 整合新 GPU 並擴充既有 Cloud GPU 機隊.
+- 撰寫, 測試並審查複雜產品程式碼與技術規格, 透過設計與 code review 確保架構, 正確性, 可測試性與效率.
+- 維護並支援既有加速器方案, 主動分類, 除錯並解決複雜生產問題, 分析根因及對硬體, 網路與服務營運的影響.
+- 與客戶合作排除問題, 確保 AI 工作負載的可靠度與營運卓越.
+- 貢獻技術文件, 並依產品更新與使用者回饋調整教學內容.
 
 ## 任職要求 (Requirements)
 
-`硬性要求 (Must-have)` — 依官方最低資格:
+`硬性要求 (Must-have)` — 原文 `Minimum qualifications`:
 
-- `5 years` of software development experience.
-- Experience programming in one or more languages, including Java.
-- Experience with design, development, and testing.
+- Bachelor’s degree in Computer Science or equivalent practical experience.
+- 5 years of experience with software development in one or more programming languages (e.g., Python, C, C++, Java, JavaScript).
+- 3 years of experience testing, maintaining, or launching software products, and 1 year of experience with software design and architecture.
 
-`加分要求 (Preferred)`:
+`加分要求 (Preferred)` — 原文 `Preferred qualifications`:
 
-- Experience with GPU or cloud infrastructure / accelerators.
-- Mandarin language ability.
+- Master's degree or PhD in Computer Science or a related technical field.
+- 5 years of experience with data structures and algorithms.
+- 1 year of experience in a technical leadership role, including a track record of coaching and mentoring junior engineers.
+- Experience with large-scale Cloud Infrastructure, Cloud Services, or GPUs.
+- Ability to communicate fluently in English and Mandarin to effectively support client management in the region.
 
 `其他條件 (Other)`:
 
-- 新加坡據點. 2026-12-04 以官方 Google Careers 確認仍開放. `source` 寫 `direct`.
+- 官方頁: Google will be prioritizing applicants who have a current right to work in Singapore, and do not require Google's sponsorship of a visa. 新加坡 PR 符合.
+- `source` 寫 `direct`, 2026-12-07 以官方 Google Careers 全文重新核對 (先前版本的任職要求較精簡), 頁面仍可開啟.
 
 ## 我的對位敘事 (Positioning Angle)
 
-主軸走 `5 年以上後端 + Java 與系統設計`, 不要把 GPU 或加速器基礎設施說成做過. 開場用年資, Java, 設計與測試, 以及高流量生產系統, 對上最低要求. 普通話可以作為加分補充. Cloud GPU 領域用`能接手新的雲端後端系統並把品質做到生產`來接, 同時承認沒有 GPU / ML infra 經驗. 若對方面試重心在加速器或低階效能, 這檔吸引力會下降, 投遞前先問清楚日常工作內容.
+主軸走 `5 年以上後端 + 設計與測試 + 技術領導`, 對上最低與 Preferred 的多數項目; GPU 方面只講 TSMC 的 GPU 推論排程 (n 個推論任務排進 m 個 GPU, 5 個月), 並承認沒有 GPU 機隊或加速器營運經驗. 普通話與英語並列為溝通優勢. 若面試重心在加速器或低階效能, 這檔吸引力會下降, 投遞前先問清楚日常工作內容.
