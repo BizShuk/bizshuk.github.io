@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-05 · `最近一次狀態盤點`: 2026-12-05 · 共 `111` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-06 · `最近一次狀態盤點`: 2026-12-05 · 共 `116` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -40,6 +40,7 @@
 | ⬜ | `78` | Senior/Staff/Principal Software Engineer (Backend) | Cettire | Staff IC | 雲平台 | [檔案](cettire/senior_staff_principal_software_engineer.backend.md) |
 | ⬜ | `78` | Senior Staff Back-End Engineer | Coupang | Staff IC | - | [檔案](coupang/senior_staff_backend_engineer.pricing.md) |
 | ⬜ | `78` | Staff Software Engineer (YouBiz) | YouTrip | Staff IC | 支付 | [檔案](youtrip/staff_software_engineer.youbiz.md) |
+| ⬜ | `78` | Staff Software Engineer, Consumer Payments (Growth) | Google | Staff IC | 支付 | [檔案](google/staff_software_engineer.consumer_payments_growth.md) |
 | ⬜ | `77` | Engineering Lead, Lending | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending.md) |
 | ⬜ | `77` | Engineering Lead, Lending Platform | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending_platform.md) |
 | ⬜ | `77` | Staff Software Engineer, GenAI | Agoda | Staff IC | Data / AI | [檔案](agoda/staff_software_engineer.genai.md) |
@@ -92,6 +93,7 @@
 | ⬜ | `66` | Staff Software Development Engineer | Zscaler | Staff IC | 資安 | [檔案](zscaler/staff_software_development_engineer.md) |
 | ⬜ | `66` | Lead Software Engineer (Technical Lead Manager), HealthTech | Open Government Products | Lead | - | [檔案](ogp/lead_software_engineer.healthtech.md) |
 | ⬜ | `66` | Software Security Engineer III - Full Stack Developer | JPMorganChase | IC | 資安 | [檔案](jpmorgan_chase/software_security_engineer_iii.cybersecurity_technology_controls.md) |
+| ⬜ | `64` | Senior Software Engineer, Cloud Networking (Mandarin, English) | Google | IC | 雲平台 | [檔案](google/senior_software_engineer.cloud_networking_interconnect.md) `+缺口分析` |
 | ⬜ | `63` | Senior Software Engineering Manager | Grab | Manager | 資安 | [檔案](grab/senior_software_engineering_manager.md) `+缺口分析` |
 | ⬜ | `63` | Staff / Principal Software Engineer, Ministry of Education | GovTech | Staff IC | 雲平台 | [檔案](govtech/staff_principal_software_engineer.ministry_of_education.md) `+缺口分析` |
 | ⬜ | `63` | Senior/Staff Software Engineer, Platform Engineering, Singpass | GovTech | Staff IC | 雲平台 | [檔案](govtech/senior_staff_software_engineer.singpass_platform.md) `+缺口分析` |
@@ -108,12 +110,15 @@
 | ⬜ | `55` | Principal Software Engineer | Microsoft | Staff IC / 客戶面向 | 交付 | [檔案](microsoft/principal_software_engineer.singapore.md) `+缺口分析` |
 | ⬜ | `55` | Principal Software Engineer - TradeNet | GovTech | Architect | - | [檔案](govtech/principal_software_engineer.tradenet.md) `+缺口分析` |
 | ⬜ | `55` | Senior Software Engineer, Machine Learning Platform | Airwallex | IC | ML Infra | [檔案](airwallex/senior_software_engineer.machine_learning_platform.md) `+缺口分析` |
+| ⬜ | `55` | Senior Software Engineer, Android Trust | Google | IC | 資安 | [檔案](google/senior_software_engineer.android_trust.md) `+缺口分析` |
+| ⬜ | `55` | Platform Compute Specialist | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/platform_compute_specialist.platform_compute.md) `+缺口分析` |
 | ⬜ | `54` | Machine Learning Engineering Manager | Apple | Manager | Data / AI | [檔案](apple/machine_learning_engineering_manager.md) `+缺口分析` |
 | ⬜ | `54` | Senior R&D AI Software Development Engineer | Keysight | IC | Data / AI | [檔案](keysight/senior_rd_ai_software_engineer.md) `+缺口分析` |
 | ⬜ | `54` | Principal AI Engineer, AI Agent Development | OKX | Staff IC | Data / AI | [檔案](okx/principal_ai_engineer.ai_agent_development.md) `+缺口分析` |
 | ⬜ | `53` | Engineering Manager, Cloud Programme | GovTech | Director | 雲平台 | [檔案](govtech/engineering_manager.cloud_programme.md) `+缺口分析` |
 | 📤 | `52` | Software Engineer, Principal | Meta | Staff IC | Data / AI | [檔案](meta/software_engineer_principal.xf_apac_products.md) `+缺口分析` |
 | ⬜ | `52` | AI Manager | TSMC | Manager | Data / AI | [檔案](tsmc/ai_manager.ai_platform.md) |
+| ⬜ | `52` | Software Developer - Internal Compute Frameworks (Python) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) `+缺口分析` |
 | ⬜ | `51` | Principal Software Engineer - Data & ML Systems (Behaviors) | Motional | Staff IC | ML Infra | [檔案](motional/principal_software_engineer.data_ml_systems.md) `+缺口分析` |
 | ⬜ | `46` | Principal Engineer, Agent Infrastructure & Memory Architecture | OKX | Staff IC | Data / AI | [檔案](okx/principal_engineer.agent_infrastructure_memory.md) |
 | ⬜ | `44` | Senior AI/ML Architect, Applied Field Engineering/Field CTO | Snowflake | Pre-sales / 客戶面向 | Data / AI | [檔案](snowflake/senior_ai_ml_architect.applied_field_engineering.md) `+缺口分析` |
@@ -203,8 +208,17 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [meta/ai_data_center_development_manager.data_center_strategy.md](meta/ai_data_center_development_manager.data_center_strategy.md) - Meta 實體資料中心選址開發的不動產與公用事業軌道缺口 (與 Google Geo Expansion Lead 同一條線索的兩個端點), 電力側教材見 [pkg/dc_energy](../../../../pkg/dc_energy/)
 - [nus/senior_software_engineer.aicet.md](nus/senior_software_engineer.aicet.md) - NUS AICET 的 Rails 工具缺口與職級錯位 (本庫第一檔大學研究中心 / AI EdTech 軌道, 含 1 年合約的角色價值判斷)
 - [archived/anthropic/applied_ai_architect.technical_success.md](archived/anthropic/applied_ai_architect.technical_success.md) - Anthropic Applied AI Architect 的 10+ 年 Pre-Sales 客戶面向架構師與企業採購週期缺口 (AI Lab GTM 客戶面向軌道)
+- [google/senior_software_engineer.cloud_networking_interconnect.md](google/senior_software_engineer.cloud_networking_interconnect.md) - Google Cloud Interconnect 的 SDN / BGP 網路控制面領域缺口 (雲網路基礎設施軌道)
+- [google/senior_software_engineer.android_trust.md](google/senior_software_engineer.android_trust.md) - Google Android Trust 的 Android 與資安逆向領域缺口 (App 安全分析平台軌道)
+- [squarepoint_capital/platform_compute_specialist.platform_compute.md](squarepoint_capital/platform_compute_specialist.platform_compute.md) - Squarepoint Platform Compute 的 Linux fleet 與 IaC 擁有權缺口 (交易公司基礎設施軌道)
+- [squarepoint_capital/software_developer.internal_compute_frameworks_python.md](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - Squarepoint ICF 的高效能 Python 語言缺口 (交易公司內部平台軌道)
 - [archived/google/senior_forward_deployed_engineer.google_cloud_ai.md](archived/google/senior_forward_deployed_engineer.google_cloud_ai.md) - Google Cloud GenAI FDE 大中華區戰略客戶落地與外部交付舉證 (前線部署工程軌道)
 
+- [Google - Staff Software Engineer, Consumer Payments (Growth)](google/staff_software_engineer.consumer_payments_growth.md) - 2026-12-06 新收, 分數 `78`, 分軌 `business`
+- [Google - Senior Software Engineer, Cloud Networking (Mandarin, English)](google/senior_software_engineer.cloud_networking_interconnect.md) - 2026-12-06 新收, 分數 `64`, 分軌 `infra`
+- [Google - Senior Software Engineer, Android Trust](google/senior_software_engineer.android_trust.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
+- [Squarepoint Capital - Platform Compute Specialist](squarepoint_capital/platform_compute_specialist.platform_compute.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
+- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Python)](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - 2026-12-06 新收, 分數 `52`, 分軌 `infra`
 - [Google - Google Wallet Digital Identity Engineering Manager - Singapore](google/engineering_manager.wallet_digital_identity.md) - 2026-11-27 新收, 分數 `60`
 - [Apple - Machine Learning Engineering Manager](apple/machine_learning_engineering_manager.md) - 2026-11-27 新收, 分數 `54`
 - [Microsoft - Senior Software Engineer](microsoft/senior_software_engineer.singapore.md) - 2026-11-27 新收, 分數 `60`

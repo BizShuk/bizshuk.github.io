@@ -81,7 +81,7 @@
 | Singapore Airlines | `https://careers.singaporeair.com/sia` | SuccessFactors | 行銷頁 `https://www.singaporeair.com/en_UK/sg/careers/` 也 `200`. 無公開 JSON | 入口 `200` | active |
 | Snowflake | `https://jobs.ashbyhq.com/snowflake` | Ashby `snowflake` | `api.ashbyhq.com/posting-api/job-board/snowflake` (回應很大) | 入口 `200` | active |
 | Societe Generale | `https://careers.societegenerale.com/en` | 自建職缺站 | 可搜新加坡職缺. 本輪未找到與 Greenhouse 同級的公開 JSON | 入口 `200` | archived |
-| Squarepoint Capital | `https://www.squarepoint-capital.com/open-opportunities` | Greenhouse `squarepointcapital` | `boards-api.greenhouse.io/v1/boards/squarepointcapital/jobs` (88 筆). slug 是 `squarepointcapital`, 不是 `squarepoint` | 入口 `200` (需允許壓縮) | archived |
+| Squarepoint Capital | `https://www.squarepoint-capital.com/open-opportunities` | Greenhouse `squarepointcapital` | `boards-api.greenhouse.io/v1/boards/squarepointcapital/jobs` (88 筆). slug 是 `squarepointcapital`, 不是 `squarepoint` | 入口 `200` (需允許壓縮) | active (2026-12-06 建檔 2 檔; 新加坡技術職缺多為 Software Developer / Specialist 中階職稱) |
 | ST Engineering | `https://careers.stengg.com` | SuccessFactors | 頁內有 `career10.successfactors.com` (`company=singaporet`). 行銷頁 `https://www.stengg.com/en/careers/` 也 `200` | 入口 `200` | active |
 | Standard Chartered | `https://jobs.standardchartered.com` | 自建 (jobs2web) | 公開職缺站, 本輪 `200`. `www.sc.com/en/global-careers/` 本輪 `403`, 不要用 | 入口 `200` | active |
 | StraitsX | `https://job-boards.greenhouse.io/straitsx` | Greenhouse `straitsx` | `boards-api.greenhouse.io/v1/boards/straitsx/jobs` (38 筆) | 入口 `200` | active |

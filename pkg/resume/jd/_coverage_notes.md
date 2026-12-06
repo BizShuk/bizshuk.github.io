@@ -282,3 +282,17 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 - TSMC 的 `Manager / Executive` 職類中, 真正屬於軟體工程領導軌道的只有 `IT DevOps Manager`
   與 `Solutions Architect` 兩檔; 其餘多為`領域專業職` (資安本業, HR/財會產品, 半導體設備),
   缺口屬領域資格而非工具層, 無法以工程經驗替代.
+
+## 2026-12-06 追加 Google 與 Squarepoint Capital (資深 / Lead, 新加坡)
+
+`選取方式`: 使用者點名 Google 資深工程師職缺與 Squarepoint Capital 資深 / Lead 職缺, 並要求分 `infra` 與 `business` 兩軌. 本輪依使用者例外指示, 凡分數 `50` 以上都建檔 (一般規則為 `65` 以上), 分軌寫在 JD 本文的 `基本資訊` 表 `分軌 (Track)` 列, 不新增 front matter 欄位.
+
+`來源`: Google Careers 官方搜尋頁 (`location=Singapore`, 多組關鍵字與 `target_level=ADVANCED`, 共約 `130` 個新加坡職缺) 與各職缺頁全文; Squarepoint Greenhouse board API `squarepointcapital` (`87` 筆, 其中含新加坡的技術職缺 約 `25` 筆).
+
+`結果`: 新增 `5` 檔: Google `3` (Staff Consumer Payments Growth `78` business, Cloud Networking `64` infra, Android Trust `55` infra), Squarepoint `2` (Platform Compute Specialist `55` infra, ICF Python `52` infra). Squarepoint 的新加坡技術職缺幾乎沒有 Senior / Lead 職稱 (多為 Software Developer / Specialist, `4-6` 年), 沒有 business 軌分數 `50` 以上者.
+
+`重複略過`: Google Cloud GPU (`91206930462057158`), Google Pay Growth and Communications, Ask Maps Geo, Wallet Digital Identity EM 已在庫內; Squarepoint Trading Infrastructure Support Lead (`7709566`) 已封存在 `archived/squarepoint/`.
+
+`未建檔 (分數 50 以下或職級不符)`: Google Staff ML TPU Workload Optimization (ML infra, 約 `35`), Staff Information Security Engineer (約 `20`), Technical Lead Manager Applied AI DeepMind (約 `30`), Staff Research Engineer Applied AI DeepMind (約 `25`), Engineering Manager Android DAX (約 `40`); Software Engineer III Payments Growth / Full Stack (Google Pay 卡 token) 與 Software Engineer Finance and Growth Platform 因最低年資只要 `2` 年, 職級低於履歷. Squarepoint Data Reliability (`8092644`), Platform Application Specialist (`6212084`), Risk Reliability (`5384579`) 約 `50-52` 但為 `4+` 年中階職稱, 未建檔; Data Platform / Core Data / Data Products 為 Python 或 kdb+ 資料開發 (約 `40-48`); ICF C++ / Rust, Risk Technology 要求 C++ (約 `25-35`); Platform Storage, Sr InfoSec Engineer 領域不符.
+
+`日期注意`: Google 職缺頁不顯示發佈日期. Squarepoint Greenhouse 的 first_published 多為 2023-2025, updated_at 為 2026-10-28 全站整批更新; 官網列表仍在顯示, 視為常設職缺, 未以 30 天規則剔除, 兩檔 JD 內已註明.
