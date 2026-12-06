@@ -15,8 +15,8 @@ created: 2026-09-10
 min_years: 12
 education: null
 score: 52
-status: applied
-status_updated: 2026-09-10
+status: closed
+status_updated: 2026-12-06
 ---
 # Meta - Software Engineer, Principal
 
