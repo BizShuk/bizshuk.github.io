@@ -38,8 +38,8 @@ metadata:
 | --- | --- |
 | 工作權 | 新加坡 PR, 新加坡職缺不需簽證與擔保; 其他國家職缺要求當地工作權時, 標為地點缺口, 不當成已滿足 |
 | Kubernetes, Terraform | 只算`部署使用`, 沒有叢集擁有權. JD 要求 cluster operation, 自建 control plane, IaC 模組設計為主時, 算部分覆蓋 |
-| Python | 履歷的 Python 是腳本與簡單功能測試, 評分與敘事都不得寫成生產主力. 通用的 Python 要求算命中, 完整給分, 例如 `strong Python`, `Python development experience`, `3+ years Python`. 高效能或優化 Python 是部分扣分, 該條目給 `50%` 覆蓋. 具名函式庫或框架 (pandas / NumPy 數值計算, `Django`, `FastAPI`, `PyTorch`, `scikit-learn` 等) 仍算缺口. (2026-12-06 定稿) |
-| 履歷未列的語言 | 履歷已列的語言 (Golang, Java, JavaScript, Bash, SQL, Node.js, PHP, Perl, Lua) 完整給分. 履歷未列的語言 (Rust, Kotlin, Scala, C#, TypeScript, Ruby, C++ 等), 只要 JD 沒設為硬性限制, 也沒綁定特定領域或用法, 該語言條目給 `80%` 覆蓋; 只列在加分項同樣 `80%`. 例外: 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 只給 `60%` (必要項不適用). 硬性限制 (如 `4+ years C++`) 與綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 仍算缺口. `判讀`: `strong` / `expert` / `精通` 層級的必要項, 以及語言是職稱或唯一必要項, 視同硬性限制. Kubernetes 與 Terraform 維持 deploy-only, 不適用 80%. 只改評分, 不改敘事, 不得宣稱沒有的經驗. (2026-12-06 定稿) |
+| Python | 履歷的 Python 是腳本與簡單功能測試, 評分與敘事都不得寫成生產主力. 通用的 Python 要求算命中, 完整給分, 例如 `strong Python`, `Python development experience`, `3+ years Python`. 高效能或優化 Python 是部分扣分, 該條目給 `60%` 覆蓋. 具名函式庫或框架 (pandas / NumPy 數值計算, `Django`, `FastAPI`, `PyTorch`, `scikit-learn` 等) 仍算缺口. (2026-12-07 修訂) |
+| 履歷未列的語言 | 履歷已列的語言 (Golang, Java, JavaScript, Bash, SQL, Node.js, PHP, Perl, Lua) 完整給分. 履歷未列的語言 (Rust, Kotlin, Scala, C#, TypeScript, Ruby, C++ 等), 只要 JD 沒設為硬性限制, 也沒綁定特定領域或用法, 該語言條目給 `80%` 覆蓋; 只列在加分項同樣 `80%`. 例外: 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 只給 `60%` (必要項不適用). `strong` / `expert` / `精通`, 以及語言出現在職稱裡, 都不算硬性限制, 仍依上述規則給 `80%` (或交易公司加分項 C++ / Rust 的 `60%`). 硬性限制只在有明示門檻時成立, 例如 `4+ years C++`; 綁定特定領域或用法仍算缺口, 例如低延遲 C++, kdb+/q, 具名函式庫或框架. Kubernetes 與 Terraform 維持 deploy-only, 不適用 80%. 只改評分, 不改敘事, 不得宣稱沒有的經驗. (2026-12-07 修訂) |
 | 不得宣稱的領域 | Crossplane, X509, payment scheme / APM, card issuing, clearing, Temporal / DBOS, core banking. JD 硬性要求這些時, 在`不符合的部分`明寫為缺口, 不用相鄰經驗頂替成`命中` |
 | 主力 | Go (Kitex/gRPC), Java (Spring), 錢包與支付資料層, 資料中心遷移與合規, 分片與高併發 (萬至百萬 QPS), 99.99% SLO, 容量規劃, 技術面試與團隊管理 |
 | 數字 | 只用 `Resume.md` 內已有的數字 (12+ 年, 約 100 位面試, 5M QPS, 99.99%, 2x 壓測, 50% 擴容, 管 5 人) |
@@ -147,8 +147,8 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 - `收仲介代貼`: 庫的慣例不收. 腳本已排除常見仲介, 沒擋到的 (公司名看不出仲介) 讀全文時補擋.
 - `海外職缺當成不需簽證`: PR 只涵蓋新加坡.
 - `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `_coverage_notes.md` 都要同步.
-- `把通用 Python 要求當成缺口`: `strong Python` 或 `3+ years Python` 算命中, 不得因此壓分. 高效能或優化 Python 只給 `50%`, 不能整條當缺口, 也不能當成已滿足; `FastAPI` / `Django`, pandas / NumPy, ML 函式庫仍是缺口.
-- `把非硬性的非履歷語言整條當缺口`: 履歷未列的語言若只在加分項, 或硬性要求寫成或條件 / `such as`, 給 `80%` 覆蓋 (量化或交易公司的加分項 C++ / Rust 給 `60%`). 反過來, `4+ years C++`, 低延遲 C++, kdb+/q, 具名函式庫或框架仍是缺口, Kubernetes 與 Terraform 不適用.
+- `把通用 Python 要求當成缺口`: `strong Python` 或 `3+ years Python` 算命中, 不得因此壓分. 高效能或優化 Python 只給 `60%`, 不能整條當缺口, 也不能當成已滿足; `FastAPI` / `Django`, pandas / NumPy, ML 函式庫仍是缺口.
+- `把非硬性的非履歷語言整條當缺口`: 履歷未列的語言若只在加分項, 或硬性要求寫成或條件 / `such as`, 給 `80%` 覆蓋 (量化或交易公司的加分項 C++ / Rust 給 `60%`). `strong` / `expert` / `精通` 或職稱裡的語言都不算硬性限制. 反過來, 只有明示門檻 (`4+ years C++`), 或綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 才是缺口, Kubernetes 與 Terraform 不適用.
 - `把相鄰經驗寫成命中`: payment scheme, card issuing, clearing 這類只能寫缺口.
 - `只讀信件純文字`: LinkedIn / Built In 通知的職缺連結在 `href` 裡, 要用 `FULL_CONTENT` 的 `htmlBody`.
 - `把投遞回條當新職缺`: 已投的確認信不要再建成 `not_applied`.

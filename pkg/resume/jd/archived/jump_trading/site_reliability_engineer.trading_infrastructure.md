@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-02
 min_years: 5
 education: null
-score: 40
+score: 66
 status: closed
 status_updated: 2026-11-24
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `40 / 100`
+> `匹配度 (Profile Matching Score)`: `66 / 100`
 >
-> `結論`: `不建議優先投遞`. SRE 的職責敘述 (SLI/SLO, 可觀測性, 部署工具, 事故指揮, 根因分析) 幾乎全中, 但要求清單第三條是 `C++ 專家級精通 (Expert level proficiency in C++)`, 這對一個 SRE 職缺是不尋常的高門檻, 也是履歷的硬缺口.
+> `結論`: SRE 的職責敘述 (SLI/SLO, 可觀測性, 部署工具, 事故指揮, 根因分析) 幾乎全中. 要求清單第三條是 `C++ 專家級精通 (Expert level proficiency in C++)`, 對 SRE 職缺不尋常. 依 2026-12-07 修訂, `expert` / 精通沒有明示年資門檻, 也沒寫低延遲 C++, 不算硬性限制, C++ 履歷未列給 `80%`, 不可主張生產 C++. 其餘缺口是交易網路 (multicast, LLDP) 與 Linux 核心內部. 分數進入 `65-79`, 若仍開應值得問 C++ 實際深度; 本檔已封存, 不重開.
 >
 > `符合的部分`:
 >
@@ -39,7 +39,7 @@ status_updated: 2026-11-24
 >
 > `不符合的部分`:
 >
-> - `C++ 專家級精通`: 硬缺口.
+> - `C++ 專家級精通`: 履歷沒有生產 C++ (只有 LeetCode 與 2016 年 Google C++ 課程), 不可主張. 依 2026-12-07 修訂, 無年資門檻且未綁定低延遲 C++, 該條目給 `80%`, 不再是整條硬缺口. 面試仍會以 C++ 來考.
 > - `對網路概念的深入理解: routing, multicast, LLDP, VLAN, Ethernet`: multicast 與 LLDP 為交易環境特有, 未涉及.
 > - `Linux 核心內部與排程`: 未達專家級.
 > - `能承擔共用維運與週期性 on-call 職責`: 需評估生活型態.

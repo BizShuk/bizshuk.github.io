@@ -14,7 +14,7 @@ fetched: 2026-11-27
 created: 2026-11-27
 min_years: 7
 education: null
-score: 66
+score: 72
 status: not_applied
 status_updated: 2026-11-27
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-27
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `66 / 100`
+> `匹配度 (Profile Matching Score)`: `72 / 100`
 >
-> `結論`: 這是新加坡 hybrid 的 Staff IC, 向 Director of Software Engineering 匯報, 做的是讓企業能安全採用 AI 應用與 agent 的安全產品, 不是客戶駐點. 年資, 跨團隊推進, 分散式後端與 AWS 都對得上, 但硬性要求把 `Go`, `Rust`, `Python` 寫成並列, 履歷只有未標年資的 Golang, 沒有 Rust, Python 也不是主語言. 安全產品本身是領域缺口, 個人 Agent SDK 不能當成企業級 AI security. 可投, 不是主投.
+> `結論`: 這是新加坡 hybrid 的 Staff IC, 向 Director of Software Engineering 匯報, 做的是讓企業能安全採用 AI 應用與 agent 的安全產品, 不是客戶駐點. 年資, 跨團隊推進, 分散式後端與 AWS 都對得上, 硬性要求把 `Go`, `Rust`, `Python` 寫成並列. Golang 履歷有列, 完整給分; Python 通用算命中 (不得寫成主力); Rust 履歷未列, 條文是 `strong proficiency` / 精通, 沒有年資門檻也不是特定領域用法, 依 2026-12-07 修訂給 `80%`. 安全產品本身仍是領域缺口, 個人 Agent SDK 不能當成企業級 AI security. 可投, 不是主投.
 >
 > `符合的部分`:
 >
@@ -38,7 +38,7 @@ status_updated: 2026-11-27
 >
 > `不符合的部分`:
 >
-> - `strong proficiency in Go, Rust, and Python` 是同一條最低要求. Rust 履歷沒有. Python 只出現在 LeetCode, 不是主語言. Golang 列在 Language 欄但沒有年資與公開作品.
+> - `strong proficiency in Go, Rust, and Python` 是同一條最低要求. Golang 履歷有列, 完整給分, 但沒有年資與公開作品, 面試仍會問深度. Python 通用算命中 (履歷只有腳本與簡單功能測試, 不得寫成主力). Rust 履歷未列; `strong` / 精通不算硬性門檻, 依 2026-12-07 修訂給 `80%`, 不可主張寫過 Rust.
 > - `security engineering` 與 endpoint 軟體不是履歷主軸. 既有安全工作是應用層修補, 不是 Zscaler 這種 inline cloud security 產品.
 > - `leveraging, securing, or positioning AI-driven solutions`: 沒有把 AI 方案放進安全控制面或對客戶定位的經歷. 個人 SDK 會被追問規模.
 > - 加分的 Windows, macOS, Linux endpoint, 以及 security policy, detection, software supply-chain: 沒有對應事實.

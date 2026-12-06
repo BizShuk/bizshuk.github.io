@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-03
 min_years: 6
 education: bachelor_stem
-score: 35
+score: 52
 status: closed
 status_updated: 2026-11-24
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-03, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `35 / 100`
+> `匹配度 (Profile Matching Score)`: `52 / 100`
 >
-> `結論`: `薪幅吸引, 但硬性門檻直接卡死`. 這是坐在交易大廳上的 front office 開發職, 唯一的技術硬性要求是 `C 語言的紮實經驗`, 履歷完全沒有 C 或 C++ 的生產級經驗. 職級為 `Executive (IC)`, 不含帶人或架構治理範圍, 與履歷往 lead / architect 發展的方向相反. 缺口分析與補法見 [gap_analysis_and_study_map.md](gap_analysis_and_study_map.md).
+> `結論`: 這是坐在交易大廳上的 front office 開發職. 唯一點名的技術要求是 `C 語言的紮實經驗` (`Solid experience with C`); 依 2026-12-07 修訂, `solid` / 紮實沒有明示年資門檻, 也沒寫成低延遲 C, 該條目給 `80%`, 不可主張生產 C 或 C++ (只有 LeetCode 與 2016 年 Google C++ 課程). 低延遲並行, socket, FIC 交易領域與 Windows 仍是完整缺口. 職級為 `Executive (IC)`, 與往 lead / architect 的方向相反. 分數進入 `50-64`, 屬拉伸, 不建議主投; 本檔已封存, 不重開. 缺口分析與補法見 [gap_analysis_and_study_map.md](gap_analysis_and_study_map.md).
 >
 > `符合的部分`:
 >
@@ -39,7 +39,7 @@ status_updated: 2026-11-24
 >
 > `不符合的部分`:
 >
-> - `C 語言的紮實經驗` — `唯一的硬性技術要求, 直接不符`. 履歷的 C++ 僅止於 2016 年的 LeetCode 與 Google C++ education.
+> - `C 語言的紮實經驗`: 履歷沒有生產 C 或 C++. 依 2026-12-07 修訂, 無年資門檻且未綁定低延遲 C, 該條目給 `80%`, 不再是整條硬缺口, 仍不可主張.
 > - `多執行緒與並行問題`: 只有 Go 的 goroutine 與事件驅動層級, 沒有 lock-free, memory ordering, cache line 這類低延遲語境的並行經驗.
 > - `網路協定與 socket 程式設計`: 停留在 Nginx, Istio, 跨資料中心通道的應用層, 沒有直接寫過 socket.
 > - `股票與衍生性商品產品知識`, `交易演算法與策略開發`: 完全空白.

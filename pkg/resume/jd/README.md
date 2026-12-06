@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-06 · `最近一次狀態盤點`: 2026-12-06 · 共 `124` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-07 · `最近一次狀態盤點`: 2026-12-07 · 共 `126` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -70,6 +70,7 @@
 | ⬜ | `72` | Staff Backend Engineer | Coupang | Staff IC | 資安 | [檔案](coupang/staff_backend_engineer.md) |
 | ⬜ | `72` | Senior Software Engineer (Golang - Platform team) | Workato | IC | 雲平台 | [檔案](workato/senior_software_engineer.golang_platform.md) |
 | ⬜ | `72` | Senior Software Engineer, Singpass | GovTech | IC | 資安 | [檔案](govtech/senior_software_engineer.singpass.md) |
+| ⬜ | `72` | Staff Software Development Engineer | Zscaler | Staff IC | 資安 | [檔案](zscaler/staff_software_development_engineer.md) |
 | ⬜ | `71` | Lead Software Engineer, Infrastructure Platforms | JPMorganChase | Lead | 雲平台 | [檔案](jpmorgan_chase/lead_software_engineer.infrastructure_platforms.md) |
 | ⬜ | `71` | Senior/Staff Engineer, Core Infrastructure | OKX | Staff IC | 雲平台 | [檔案](okx/senior_staff_engineer.core_infrastructure.md) |
 | ⬜ | `71` | Business Support Engineer - AdTech | Meta | IC / 客戶面向 | - | [檔案](meta/business_support_engineer.adtech.md) |
@@ -87,18 +88,19 @@
 | ⬜ | `68` | Technical Lead, Incentive Platform Department | Rakuten | Lead | - | [檔案](rakuten/technical_lead.incentive_platform.md) |
 | ⬜ | `68` | Senior Software Engineer, Cloud GPU | Google | IC | ML Infra | [檔案](google/senior_software_engineer.cloud_gpu.md) |
 | ⬜ | `68` | Software Developer - Data Platform | Squarepoint Capital | IC | Data / AI | [檔案](squarepoint_capital/software_developer.data_platform.md) |
+| ⬜ | `68` | Software Developer - Internal Compute Frameworks (C++) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_cpp.md) `+缺口分析` |
 | ⬜ | `67` | Equity Derivatives Senior Java Developer | Citibank | IC | 低延遲交易 | [檔案](citibank/senior_java_developer.equity_derivatives.md) `+缺口分析` |
 | ⬜ | `67` | Software Developer - Risk Reliability | Squarepoint Capital | IC | 低延遲交易 | [檔案](squarepoint_capital/software_developer.risk_reliability.md) `+缺口分析` |
 | ⬜ | `66` | Senior Backend Engineer - G&A Solutions Engineering | Apple | Lead | - | [檔案](apple/senior_backend_engineer.ga_solutions_engineering.md) |
 | ⬜ | `66` | Senior Software Development Engineer - NoSQL (Graph) | ByteDance | IC | - | [檔案](bytedance/senior_software_development_engineer.nosql_graph.md) |
 | ⬜ | `66` | Senior Software Engineer (MEPS+) (Contract) | Monetary Authority of Singapore | IC | 支付 | [檔案](monetary_authority_of_singapore/senior_software_engineer.meps.md) |
-| ⬜ | `66` | Staff Software Development Engineer | Zscaler | Staff IC | 資安 | [檔案](zscaler/staff_software_development_engineer.md) |
 | ⬜ | `66` | Lead Software Engineer (Technical Lead Manager), HealthTech | Open Government Products | Lead | - | [檔案](ogp/lead_software_engineer.healthtech.md) |
 | ⬜ | `66` | Software Security Engineer III - Full Stack Developer | JPMorganChase | IC | 資安 | [檔案](jpmorgan_chase/software_security_engineer_iii.cybersecurity_technology_controls.md) |
 | ⬜ | `66` | Software Developer - Core Data | Squarepoint Capital | IC | Data / AI | [檔案](squarepoint_capital/software_developer.core_data.md) |
 | ⬜ | `66` | Senior Software Engineer | Jump Trading Group | IC | 低延遲交易 | [檔案](jump_trading/senior_software_engineer.core_development.md) |
 | ⬜ | `65` | Trade Flow Support - Trading Infrastructure Support Lead | Squarepoint Capital | Lead | 低延遲交易 | [檔案](squarepoint_capital/trading_infrastructure_support_lead.trade_flow_support.md) |
 | ⬜ | `64` | Senior Software Engineer, Cloud Networking (Mandarin, English) | Google | IC | 雲平台 | [檔案](google/senior_software_engineer.cloud_networking_interconnect.md) `+缺口分析` |
+| ⬜ | `64` | Software Developer - Internal Compute Frameworks (Python) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) `+缺口分析` |
 | ⬜ | `63` | Senior Software Engineering Manager | Grab | Manager | 資安 | [檔案](grab/senior_software_engineering_manager.md) `+缺口分析` |
 | ⬜ | `63` | Staff / Principal Software Engineer, Ministry of Education | GovTech | Staff IC | 雲平台 | [檔案](govtech/staff_principal_software_engineer.ministry_of_education.md) `+缺口分析` |
 | ⬜ | `63` | Senior/Staff Software Engineer, Platform Engineering, Singpass | GovTech | Staff IC | 雲平台 | [檔案](govtech/senior_staff_software_engineer.singpass_platform.md) `+缺口分析` |
@@ -106,7 +108,7 @@
 | ⬜ | `62` | Lead AI Engineer | Airwallex | Lead | Data / AI | [檔案](airwallex/lead_ai_engineer.ai.md) `+缺口分析` |
 | ⬜ | `62` | Engineering Manager, Money as a Service (MaaS) | Stripe | Manager | 支付 | [檔案](stripe/engineering_manager.money_as_a_service.md) `+缺口分析` |
 | ⬜ | `62` | Technical Lead, ECMP, BookingSG | GovTech | Lead | 雲平台 | [檔案](govtech/technical_lead.ecmp_bookingsg.md) `+缺口分析` |
-| ⬜ | `62` | Software Developer - Internal Compute Frameworks (Python) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) `+缺口分析` |
+| ⬜ | `62` | Software Developer - Internal Compute Frameworks (Rust) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_rust.md) `+缺口分析` |
 | ⬜ | `61` | Software Developer - Data Products and Services | Squarepoint Capital | IC | Data / AI | [檔案](squarepoint_capital/software_developer.data_products_and_services.md) `+缺口分析` |
 | ⬜ | `61` | Sr. Staff Forward Deployed Engineer | Databricks | Staff IC / 客戶面向 | 交付 | [檔案](databricks/senior_staff_forward_deployed_engineer.md) `+缺口分析` |
 | ⬜ | `60` | Senior Software Engineer | Microsoft | IC / 客戶面向 | 交付 | [檔案](microsoft/senior_software_engineer.singapore.md) `+缺口分析` |
@@ -173,7 +175,7 @@
 | `50 - 64` | 有一項結構性缺口 (客戶面向經驗, 管理幅度), 屬拉伸型, 面試本身有情報價值 |
 | `50 以下` | 缺口為職涯類型或核心語言等級, 不建議投遞, 保留作為門檻參照 |
 
-`語言評分 (2026-12-06 定稿)`: 履歷已列的語言完整給分; 通用 Python 要求算命中 (敘事仍只寫腳本與簡單功能測試, 不得寫成生產主力), 高效能或優化 Python 只給 `50%`, 具名函式庫或框架 (pandas / NumPy, `Django`, `FastAPI`, ML 函式庫) 仍是缺口. 履歷未列的語言, 只要 JD 沒設為硬性限制也沒綁定特定領域或用法, 給 `80%` 覆蓋; 只列在加分項同樣 `80%`; 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 給 `60%`. 硬性門檻 (`4+ years C++`) 與綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 仍是缺口; Kubernetes 與 Terraform 維持 deploy-only. 只改評分, 不改敘事.
+`語言評分 (2026-12-07 修訂)`: 履歷已列的語言完整給分; 通用 Python 要求算命中 (敘事仍只寫腳本與簡單功能測試, 不得寫成生產主力), 高效能或優化 Python 只給 `60%`, 具名函式庫或框架 (pandas / NumPy, `Django`, `FastAPI`, ML 函式庫) 仍是缺口. 履歷未列的語言, 只要 JD 沒設為硬性限制也沒綁定特定領域或用法, 給 `80%` 覆蓋; 只列在加分項同樣 `80%`; 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 給 `60%`. `strong` / `expert` / `精通`, 以及語言出現在職稱裡, 都不算硬性限制. 硬性門檻只在有明示年資或數量門檻時成立 (如 `4+ years C++`); 綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 仍是缺口; Kubernetes 與 Terraform 維持 deploy-only. 只改評分, 不改敘事.
 
 
 ## 台灣職缺的地點前提 (Taiwan Postings)
@@ -226,7 +228,9 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [squarepoint_capital/software_developer.data_reliability.md](squarepoint_capital/software_developer.data_reliability.md) - Squarepoint Data Reliability 的金融資料上線缺口; 通用 Python 年資已於 2026-12-06 改為命中 (資料生態系可靠性軌道)
 - [squarepoint_capital/software_developer.data_products_and_services.md](squarepoint_capital/software_developer.data_products_and_services.md) - Squarepoint Data Products 的 web / 全端舉證缺口; 通用 Python 已算命中 (資料產品全端軌道)
 - [squarepoint_capital/platform_compute_specialist.platform_compute.md](squarepoint_capital/platform_compute_specialist.platform_compute.md) - Squarepoint Platform Compute 的 Linux fleet 與 IaC 擁有權缺口 (交易公司基礎設施軌道)
-- [squarepoint_capital/software_developer.internal_compute_frameworks_python.md](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - Squarepoint ICF 的高效能 Python 語言缺口 (交易公司內部平台軌道)
+- [squarepoint_capital/software_developer.internal_compute_frameworks_python.md](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - Squarepoint ICF 的高效能 Python 部分缺口 (評分 `60%`) (交易公司內部平台軌道)
+- [squarepoint_capital/software_developer.internal_compute_frameworks_cpp.md](squarepoint_capital/software_developer.internal_compute_frameworks_cpp.md) - Squarepoint ICF C++ 版; `strong` 不算硬性門檻, 語言條目給 `80%` (交易公司內部平台軌道)
+- [squarepoint_capital/software_developer.internal_compute_frameworks_rust.md](squarepoint_capital/software_developer.internal_compute_frameworks_rust.md) - Squarepoint ICF Rust 版; C++ 前提給 `80%`, 加分項 Rust 給 `60%`, K8s 只到部署 (交易公司內部平台軌道)
 - [archived/google/senior_forward_deployed_engineer.google_cloud_ai.md](archived/google/senior_forward_deployed_engineer.google_cloud_ai.md) - Google Cloud GenAI FDE 大中華區戰略客戶落地與外部交付舉證 (前線部署工程軌道)
 
 - [Google - Staff Software Engineer, Consumer Payments (Growth)](google/staff_software_engineer.consumer_payments_growth.md) - 2026-12-06 新收, 分數 `78`, 分軌 `business`
@@ -240,7 +244,9 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Squarepoint Capital - Software Developer - Core Data](squarepoint_capital/software_developer.core_data.md) - 2026-12-06 新收, 分數 `66`, 分軌 `business`
 - [Squarepoint Capital - Software Developer - Data Products and Services](squarepoint_capital/software_developer.data_products_and_services.md) - 2026-12-06 新收, 分數 `61`, 分軌 `business`
 - [Squarepoint Capital - Platform Compute Specialist](squarepoint_capital/platform_compute_specialist.platform_compute.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
-- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Python)](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - 2026-12-06 新收, 分數 `62`, 分軌 `infra`
+- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Python)](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - 2026-12-06 新收, 分數 `64`, 分軌 `infra`
+- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (C++)](squarepoint_capital/software_developer.internal_compute_frameworks_cpp.md) - 2026-12-07 新收, 分數 `68`, 分軌 `infra`
+- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Rust)](squarepoint_capital/software_developer.internal_compute_frameworks_rust.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
 - [Jump Trading Group - Senior Software Engineer](jump_trading/senior_software_engineer.core_development.md) - 2026-12-06 確認仍開並從封存移回, 依通用 Python 規則 (C++ 或 Python) 重評為 `66`
 - [Google - Senior Software Engineer, Cloud AI/ML Infrastructure](google/senior_software_engineer.cloud_aiml_infrastructure.md) - 2026-12-06 新收, 分數 `58`, 分軌 `infra`, 地點台北 (需搬遷)
 - [Google - Senior Software Engineering Manager, GKE APAC](google/senior_software_engineering_manager.gke_apac.md) - 2026-12-06 新收, 分數 `52`, 分軌 `infra`, 地點台北 (需搬遷)
@@ -301,7 +307,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [JPMorganChase - Lead Software Engineer - Post Trade Technology](archived/jpmorgan_chase/lead_software_engineer.post_trade_technology.md) (`83`, `rejected`) - 2026-12-05 郵件通知改走其他候選人
 - [OKX - Application Architect, Java](archived/okx/application_architect.java_platform.md) (`82`, `closed`) - 2026-12-05 僅有收件確認, 無候選人狀態入口, 已逾 30 天
 - [OKX - Infrastructure Stability Architect](archived/okx/infrastructure_stability_architect.infrastructure.md) (`80`, `closed`) - 2026-12-05 信箱無此職缺來信, 無候選人狀態入口, 已逾 30 天
-- [CarHarbor - Technical Lead](archived/carharbor/technical_lead.web3_marketplace.md) (`70`, `closed`) - 2026-12-05 無官方職缺站與後續郵件, 已逾 30 天
+- [CarHarbor - Technical Lead](archived/carharbor/technical_lead.web3_marketplace.md) (`78`, `closed`) - 2026-12-05 無官方職缺站與後續郵件, 已逾 30 天
 - [Anthropic - Applied AI Architect](archived/anthropic/applied_ai_architect.technical_success.md) (`48`, `closed`) - 2026-12-05 僅有收件確認, 無候選人狀態入口, 已逾 30 天
 - [Grab - Senior Software Engineer, Backend (FundsCore Payments)](archived/grab/senior_software_engineer.fundscore_payments.md) (`83`) - 2026-12-04 建檔時 SmartRecruiters 已顯示過期, 不列入排序總表
 - [xingyun_gpu_cloud_infra_manager.md](xingyun_gpu_cloud_infra_manager.md) - 行雲集團 GPU 雲與 AI 基礎設施技術經理 (馬來西亞常駐)
@@ -326,19 +332,19 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [OKX - Staff/Senior Staff Engineer, Kubernetes](archived/okx/staff_engineer.kubernetes_platform.md) (`68`)
 - [OpenAI - Forward Deployed Engineer](archived/openai/forward_deployed_engineer.forward_deployed_engineering.md) (`68`)
 - [Airwallex - Staff Software Engineer, Billing](archived/airwallex/staff_software_engineer.billing.md) (`66`)
+- [Jump Trading Group - Site Reliability Engineer](archived/jump_trading/site_reliability_engineer.trading_infrastructure.md) (`66`)
 - [Google - Software Engineering Manager, Cloud and Third-Party Platform Security](archived/google/software_engineering_manager.cloud_third_party_platform_security.md) (`62`)
 - [OpenAI - Applied AI Architect](archived/openai/applied_ai_architect.technical_success.md) (`60`)
 - [Google - Forward Deployed Engineering Manager, AI, Google Cloud](archived/google/forward_deployed_engineering_manager.google_cloud_ai.md) (`58`)
 - [Airwallex - Engineering Director, Global Treasury and Payment Network](archived/airwallex/engineering_director.global_treasury_payment_network.md) (`55`)
 - [OpenAI - Technical Deployment Lead](archived/openai/technical_deployment_lead.forward_deployed_engineering.md) (`55`)
+- [Societe Generale - Front Office Software Engineer - FIC Automated Trading](archived/societe_generale/front_office_software_engineer.fic_automated_trading.md) (`52`)
 - [Google - Applied Solutions Architect Manager](archived/google/applied_solutions_architect_manager.google_cloud.md) (`50`)
 - [Stripe - Specialist Solutions Architect, Payments](archived/stripe/specialist_solutions_architect.payments.md) (`45`)
 - [OpenAI - Applied AI Engineer, Cyber](archived/openai/applied_ai_engineer.cyber.md) (`42`)
 - [Google - Geo Expansion Lead, Google Cloud](archived/google/geo_expansion_lead.google_cloud.md) (`40`)
-- [Jump Trading Group - Site Reliability Engineer](archived/jump_trading/site_reliability_engineer.trading_infrastructure.md) (`40`)
 - [Tower Research Capital - Core Engineering Manager, C++](archived/tower_research/core_engineering_manager.core_engineering_markets.md) (`40`)
 - [Google - Senior Staff Tech Lead Manager, TPU Workload Onboarding and Optimization](archived/google/senior_staff_tech_lead_manager.tpu_workload_optimization.md) (`35`)
-- [Societe Generale - Front Office Software Engineer - FIC Automated Trading](archived/societe_generale/front_office_software_engineer.fic_automated_trading.md) (`35`)
 - [Ambiq - Senior Staff Engineer, Analog Design](archived/ambiq/senior_staff_engineer.analog_design.md) (`25`)
 - [DRW - Senior Software Engineer](archived/drw/senior_software_engineer.core_infrastructure.md) (`25`)
 - [TSMC - Manager, AI Change Management](archived/tsmc/manager_ai_change_management.enterprise_transformation.md) (`46`)
@@ -346,7 +352,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Red Hat - AI Specialist Solution Architect, Southeast Asia](archived/redhat/ai_specialist_solution_architect.apac_technology_sales.md) (`40`)
 - [Dell Technologies - Senior Principal Engineer, Solutions Architecture](archived/dell/senior_principal_solutions_architect.hyperscale_ai_infrastructure.md) (`35`)
 - [Meta - Software Engineer, Infrastructure (Singapore)](archived/meta/software_engineer_infrastructure.singapore.md) (`82`, `rejected`)
-- [Thoughtworks - Lead Developer(NodeJS)](archived/thoughtworks/lead_developer_nodejs.delivery_engineering.md) (`76`, `rejected`)
+- [Thoughtworks - Lead Developer(NodeJS)](archived/thoughtworks/lead_developer_nodejs.delivery_engineering.md) (`80`, `rejected`)
 - [TSMC - Solutions Architect](archived/tsmc/solutions_architect.it_platform_services.md) (`76`, `rejected`)
 - [Meta - Forward Deployed Engineer, Enterprise AI (Senior)](archived/meta/forward_deployed_engineer_senior.enterprise_ai.md) (`72`, `rejected`)
 - [Meta - Software Engineer, Product (Singapore)](archived/meta/software_engineer_product.singapore.md) (`70`, `rejected`)

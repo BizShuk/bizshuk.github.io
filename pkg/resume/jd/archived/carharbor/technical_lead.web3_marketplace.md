@@ -14,7 +14,7 @@ fetched: 2026-09-11
 created: 2026-09-11
 min_years: 6
 education: null
-score: 70
+score: 78
 status: closed
 status_updated: 2026-12-05
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-12-05
 >
 > `評估日期`: 2026-09-11, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `70 / 100`
+> `匹配度 (Profile Matching Score)`: `78 / 100`
 >
-> `結論`: 職級與職責形狀`完全對位` - 這是一個要同時擁有架構決策, 工程領導與交付對齊的 hands-on Tech Lead, 履歷有兩段同形狀的任職紀錄. 扣分全部集中在`技術棧的字面`: JD 把 `TypeScript` 寫進硬性要求而履歷從未出現過這個字, Web3 則是整個職缺庫的`第一條鏈上軌道`. 另有一組`分數之外`的風險 - 這是一家 MVP 階段, 未附公司連結與法人資訊的遠端新創, 盡職調查的重要性高於匹配度本身.
+> `結論`: 職級與職責形狀`完全對位` - 這是一個要同時擁有架構決策, 工程領導與交付對齊的 hands-on Tech Lead, 履歷有兩段同形狀的任職紀錄. 語言條目方面, JD 把 `TypeScript` 的強生產經驗寫進硬性要求, 履歷從未出現這個字; 依 2026-12-07 修訂, `強` / 紮實沒有明示年資門檻, 該條目給 `80%`, 不可主張寫過 TypeScript. Web3 仍是整個職缺庫的`第一條鏈上軌道`, 是主要領域缺口. 另有一組`分數之外`的風險 - 這是一家 MVP 階段, 未附公司連結與法人資訊的遠端新創, 盡職調查的重要性高於匹配度本身.
 >
 > `符合的部分`:
 >
@@ -42,7 +42,7 @@ status_updated: 2026-12-05
 >
 > `不符合的部分`:
 >
-> - `TypeScript 的強生產經驗` 是硬性要求, 而 `TypeScript` 在履歷中`一次也沒有出現`. 履歷有 JavaScript, React, AngularJS, HTML5, 但近十年主力是 `Golang` 與 `Java`. 這是本檔最需要處理的缺口, 且因為 CarHarbor 前後端都是 TS, 無法用`語言概念可遷移`帶過.
+> - `TypeScript 的強生產經驗` 履歷中一次也沒有出現. 履歷有 JavaScript, React, AngularJS, HTML5, 但近十年主力是 `Golang` 與 `Java`. 依 2026-12-07 修訂, `強` 不算硬性門檻, 該條目給 `80%`, 不可主張寫過 TypeScript. 前後端都是 TS, 到職上手成本仍在, 面試會被追問.
 > - `React 前端系統與 Node.js 後端服務的實證經驗`: React 只出現在 Change Healthcare 的技術棧列與 2015 年的個人網站; Node.js 只出現在 TSMC 那`五個月`. 是舉證缺口而非能力缺口, 但規模落差會被追問.
 > - `Web3 經驗` (錢包整合, 合約互動模式, escrow 交易流程): 零覆蓋. 需特別留意一個`容易被誤讀成命中`的點 - 履歷的 ByteDance `wallet` 是支付錢包 (帳務與交易資料), 不是 `crypto wallet`; 若在面試中含混帶過, 被拆穿的代價高於直接承認.
 > - `Polygon / Ethereum 生態的取捨` 與智能合約互動: 零覆蓋. JD 把 Web3 列為三條主軌之一, 即使它寫在 Preferred, 實際權重高於一般加分項.

@@ -342,3 +342,15 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `Squarepoint 未建檔的兩檔`: ICF C++ (`4992227`, `Strong proficiency in C++` 加 `5+` 年, 新加坡在地點內) 與 ICF Rust (`5986280`, 以 C++ 熟練為前提, Rust 經驗非必要) 依定稿規則仍是硬性前提, 估分遠低於 `50`, 不建檔.
 
 `檔數`: 無新增或移動檔案, 仍為 `124`.
+
+## 2026-12-07 依 Shuk 兩項判讀修訂語言評分並重評
+
+`規則修訂`: (a) `strong` / `expert` / `精通`, 以及語言出現在職稱裡, 都不算硬性限制; 履歷未列的語言仍給 `80%` (交易公司加分項 C++ / Rust 給 `60%`). 只有明示門檻 (如 `4+ years C++`) 或綁定特定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 才是硬性缺口. (b) 高效能或優化 Python 的部分覆蓋由 `50%` 改為 `60%`. Kubernetes 與 Terraform 維持 deploy-only. 只改評分, 不改敘事. 規則已寫入 job-analyze Scoring, job-discover Profile Hard Rules 與 Common Mistakes, 以及 jd/README 語言評分.
+
+`改分 (6 檔)`: Squarepoint ICF Python `62`→`64` (高效能 Python `50%`→`60%`); Zscaler Staff SDE `66`→`72` (`strong proficiency` 的 Rust 給 `80%`). 已封存只改分數、不重開: Thoughtworks Lead Developer (NodeJS) `76`→`80` (職稱裡的 Node.js 履歷有列, 完整給分); CarHarbor Technical Lead `70`→`78` (TypeScript 強生產經驗給 `80%`); Jump Trading SRE `40`→`66` (C++ 專家級無年資門檻, 給 `80%`); Societe Generale FIC Automated Trading `35`→`52` (`Solid experience with C` 給 `80%`, 低延遲並行與 FIC 領域仍是缺口).
+
+`未改分但檢視過`: Coupang Staff Infra 與 RevenueCat SRE 的優化 Python 由 `50%` 改套 `60%`, 回補量不足 1 分, 整數分數不變. Squarepoint Risk Technology (`4+ years C++` 明示門檻) 仍為 `28`; Trading Application Support 語言 (Bash 與 Python 或 Perl) 履歷已列, 分數仍為 `36`, 主缺口是 FIX 與交易流支援. Tower (`10+` 年 C++), DRW (`5+` 年且極嚴格延遲), ST Engineering (`6` 年 C/C++) 維持明示門檻, 不變.
+
+`新建 2 檔 (Squarepoint 50+ 才建檔)`: ICF C++ (`4992227`) `68`, `strong proficiency in C++` 無年資門檻, 給 `80%`, 分軌 `infra`; ICF Rust (`5986280`) `62`, C++ 前提給 `80%`, 加分項 Rust 給 `60%`, Kubernetes 生產微服務只到部署, 分軌 `infra`. 兩檔新加坡都在地點內, Greenhouse 2026-12-07 仍回 `200`.
+
+`檔數`: 由 `124` 增為 `126`.

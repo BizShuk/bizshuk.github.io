@@ -14,7 +14,7 @@ fetched: 2026-12-06
 created: 2026-12-06
 min_years: 6
 education: null
-score: 62
+score: 64
 status: not_applied
 status_updated: 2026-12-06
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-12-06
 >
 > `評估日期`: 2026-12-06, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `62 / 100`
+> `匹配度 (Profile Matching Score)`: `64 / 100`
 >
-> `結論`: Squarepoint 內部運算框架 (ICF) 團隊的 Python 版 Software Developer, 新加坡在地點內, 要求 `6+` 年, 高效能 Python, 分散式系統與容器. 年資與分散式系統面對得上. 核心語言 `high-performance Python` 在履歷只有腳本層級; 依 2026-12-06 定稿規則, 通用 Python 算命中, 高效能部分只給 `50%` 覆蓋, 是部分缺口, 不再是整條缺口. 其餘缺口是交易公司領域, 以及 Kubernetes 只到部署. 分軌: `infra` (內部平台與框架).
+> `結論`: Squarepoint 內部運算框架 (ICF) 團隊的 Python 版 Software Developer, 新加坡在地點內, 要求 `6+` 年, 高效能 Python, 分散式系統與容器. 年資與分散式系統面對得上. 核心語言 `high-performance Python` 在履歷只有腳本層級; 依 2026-12-07 修訂, 通用 Python 算命中, 高效能或優化 Python 給 `60%` 覆蓋, 是部分缺口, 不再是整條缺口. 其餘缺口是交易公司領域, 以及 Kubernetes 只到部署. 分軌: `infra` (內部平台與框架).
 >
 > `符合的部分`:
 >
@@ -40,7 +40,7 @@ status_updated: 2026-12-06
 >
 > `不符合的部分`:
 >
-> - `Strong proficiency in high-performance Python, with deep understanding of its ecosystems`: Python 只用在腳本與簡單功能測試, 沒有高效能 Python 生產經驗; 這是第一條必要條件, 不可主張. 依定稿規則, 高效能或優化 Python 是部分扣分 (`50%` 覆蓋), 不是整條缺口.
+> - `Strong proficiency in high-performance Python, with deep understanding of its ecosystems`: Python 只用在腳本與簡單功能測試, 沒有高效能 Python 生產經驗; 這是第一條必要條件, 不可主張. 依 2026-12-07 修訂, 高效能或優化 Python 是部分扣分 (`60%` 覆蓋), 不是整條缺口.
 > - Kubernetes 只算部署使用, 沒有叢集擁有權.
 > - 無金融交易 / 量化投資平台經驗, 不熟悉其運算, 批次排程與資料工作負載.
 > - JD 沒有說明團隊在新加坡的規模, 與全球團隊的協作模式不明.
@@ -73,7 +73,7 @@ status_updated: 2026-12-06
 
 ## 團隊背景 (Team Context)
 
-官方頁沒有顯示發佈日期 (`posted: null`). Greenhouse API 的 first_published 為 2023-12-15, updated_at 為 2026-10-28 (全站整批更新); 這是長期掛著的常設職缺. ICF 團隊另有 C++ (`4992227`, `Strong proficiency in C++` 加 `5+` 年) 與 Rust (`5986280`, 以 C++ 熟練為前提) 版本. 2026-12-06 依定稿規則重評, C++ 是硬性門檻與必要前提, 兩檔仍遠低於 `50`, 未建檔.
+官方頁沒有顯示發佈日期 (`posted: null`). Greenhouse API 的 first_published 為 2023-12-15, updated_at 為 2026-10-28 (全站整批更新); 這是長期掛著的常設職缺. ICF 團隊另有 C++ 版 ([4992227](software_developer.internal_compute_frameworks_cpp.md), `68`) 與 Rust 版 ([5986280](software_developer.internal_compute_frameworks_rust.md), `62`). 2026-12-07 依修訂規則, `strong` 與職稱裡的語言都不算硬性門檻, 兩檔已建檔.
 
 ## 崗位職責 (Responsibilities)
 
@@ -111,13 +111,13 @@ status_updated: 2026-12-06
 
 | 缺口 | 類型 | 補法 | 可補期 |
 | --- | --- | --- | --- |
-| `high-performance Python` 深度與其生態 (這是第一條硬性要求, 評分給 `50%`) | 技能 | Python 只用於腳本與簡單測試, 沒有高效能 Python 生產經驗 | 6 個月以上, 且短期難以舉證 |
+| `high-performance Python` 深度與其生態 (這是第一條硬性要求, 評分給 `60%`) | 技能 | Python 只用於腳本與簡單測試, 沒有高效能 Python 生產經驗 | 6 個月以上, 且短期難以舉證 |
 | 內部平台 / 開發者生產力工具的產品經驗 | 舉證 | 有自製框架 (EventBus, Lambda framework) 但不是 Python | 可補述 |
 | 交易公司領域 | 舉證 | 無 | 不補 |
 
 `缺了會怎樣`: 第一條硬性要求就是 `Strong proficiency in high-performance Python`, 履歷的 Python 只到腳本層級, 履歷篩與技術面都很可能卡在這裡; 其餘要求 (6 年, 分散式系統, 容器, Linux, CI/CD, JVM 加分) 都命中.
 
-`怎麼補`: 最高槓桿的單一動作: 若真要投, 先問招募人員是否接受 Go / Java 背景轉 Python (團隊其實還有 C++ 與 Rust 版本, 同樣不匹配).
+`怎麼補`: 最高槓桿的單一動作: 若真要投, 先問招募人員是否接受 Go / Java 背景轉 Python. 團隊還有 C++ 與 Rust 版本, 見同目錄對應檔; C++ 版分數較高, 但仍不可主張生產 C++.
 
 `值不值得轉向`: 拉伸, 不主投. 語言只剩部分缺口, 但高效能 Python 面試仍會被追問; 先問招募人員是否接受 Go / Java 背景, 再決定是否以交易公司平台工程為跳板.
 
