@@ -76,6 +76,7 @@ metadata:
 | 同雇主多職級掛同一份 JD | 投薪幅高的那一檔, 低薪版不提高錄取率只壓低錨點 |
 | 履歷有相鄰工具經驗 (EFK vs DataDog) | 算命中, 於面試準備註明等價概念即可 |
 | 通用 Python 硬性要求 (`strong Python`, `Python development experience`, `3+ years Python` 等) | 算命中. 履歷 Python 是腳本與簡單功能測試, 敘事不得寫成生產主力. 特定函式庫或專門用法才算缺口: pandas / NumPy 數值計算, 具名框架 (`Django`, `FastAPI`), 高效能或優化 Python, 機器學習函式庫 (`PyTorch`, `scikit-learn` 等). C++ 仍是硬缺口. (2026-12-06) |
+| 程式語言非硬性限制, 且未指定特定領域或用法 (如語言只列在加分項, 寫 `such as` / `or similar` / `any modern language`, 或硬性要求只寫通用語言能力) | 以履歷既有語言組合 (以履歷列出的語言為準) 給該語言條目 `80%` 覆蓋, 不算缺口. 若語言是硬性門檻 (如 `4+ years C++`), 或綁定特定領域或用法 (低延遲 C++, kdb+/q, 特定函式庫或框架, 高效能優化), 則不適用, 仍依原規則判缺口. (2026-12-06) |
 
 ## Gap Analysis
 
