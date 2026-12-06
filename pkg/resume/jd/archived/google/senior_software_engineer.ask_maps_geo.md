@@ -15,14 +15,14 @@ created: 2026-11-27
 min_years: 5
 education: bachelor
 score: 76
-status: not_applied
-status_updated: 2026-11-27
+status: closed
+status_updated: 2026-12-06
 ---
 # Google - Senior Software Engineer, Ask Maps, Geo
 
 > ## 評估摘要 (Evaluation Summary)
 >
-> `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
+> `評估日期`: 2026-11-27, 對照 [Resume.md](../../../Resume.md)
 >
 > `匹配度 (Profile Matching Score)`: `76 / 100`
 >
@@ -66,7 +66,7 @@ status_updated: 2026-11-27
 | 薪酬 (Package) | `SGD 11000-22000 / 月` |
 | 最低年資 (Min Experience) | MCF `5 年`. 原文另要求 3 年 full stack, 3 年測試或上線, 1 年設計與架構 |
 | 學歷要求 (Min Qualification) | 學士或同等實務經驗. Preferred 為 CS 或相關碩士 / PhD |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-06) |
 | 抓取日期 (Fetched) | 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 

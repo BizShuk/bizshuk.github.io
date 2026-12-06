@@ -15,14 +15,14 @@ created: 2026-11-27
 min_years: 8
 education: bachelor
 score: 60
-status: not_applied
-status_updated: 2026-11-27
+status: closed
+status_updated: 2026-12-06
 ---
 # Google - Google Wallet Digital Identity Engineering Manager
 
 > ## 評估摘要 (Evaluation Summary)
 >
-> `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
+> `評估日期`: 2026-11-27, 對照 [Resume.md](../../../Resume.md)
 >
 > `匹配度 (Profile Matching Score)`: `60 / 100`
 >
@@ -66,7 +66,7 @@ status_updated: 2026-11-27
 | 薪酬 (Package) | `SGD 15000-30000 / 月` |
 | 最低年資 (Min Experience) | MCF `8 年`. 原文為 8 年軟體開發, 另加 2 年 mobile systems 與 2 年帶人 |
 | 學歷要求 (Min Qualification) | 學士或同等實務經驗. Preferred 為 CS 或相關碩士 / PhD |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-06) |
 | 抓取日期 (Fetched) | 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 

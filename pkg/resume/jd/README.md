@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-06 · `最近一次狀態盤點`: 2026-12-05 · 共 `116` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-06 · `最近一次狀態盤點`: 2026-12-06 · 共 `116` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## 排序總表 (Ranked)
 
@@ -45,7 +45,6 @@
 | ⬜ | `77` | Engineering Lead, Lending Platform | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.lending_platform.md) |
 | ⬜ | `77` | Staff Software Engineer, GenAI | Agoda | Staff IC | Data / AI | [檔案](agoda/staff_software_engineer.genai.md) |
 | ⬜ | `76` | Senior Software Engineer, Google Pay, Growth and Communications | Google | IC | 支付 | [檔案](google/senior_software_engineer.google_pay_growth_communications.md) |
-| ⬜ | `76` | Senior Software Engineer, Ask Maps, Geo - Singapore | Google | IC | Data / AI | [檔案](google/senior_software_engineer.ask_maps_geo.md) |
 | ⬜ | `76` | Lead Software Engineer, Backend | Grab | Lead | 資安 | [檔案](grab/lead_software_engineer.backend_anti_abuse.md) |
 | ⬜ | `76` | Senior Software Engineer Distributed Systems (Singapore / China) | Standard Chartered | IC | 支付 | [檔案](standard_chartered/senior_software_engineer.distributed_systems.md) |
 | ⬜ | `76` | Senior Software Development Engineer | NTT | IC | - | [檔案](ntt/senior_software_development_engineer.md) |
@@ -101,10 +100,10 @@
 | ⬜ | `62` | Lead AI Engineer | Airwallex | Lead | Data / AI | [檔案](airwallex/lead_ai_engineer.ai.md) `+缺口分析` |
 | ⬜ | `62` | Engineering Manager, Money as a Service (MaaS) | Stripe | Manager | 支付 | [檔案](stripe/engineering_manager.money_as_a_service.md) `+缺口分析` |
 | ⬜ | `62` | Technical Lead, ECMP, BookingSG | GovTech | Lead | 雲平台 | [檔案](govtech/technical_lead.ecmp_bookingsg.md) `+缺口分析` |
-| ⬜ | `60` | Google Wallet Digital Identity Engineering Manager - Singapore | Google | Manager | 資安 | [檔案](google/engineering_manager.wallet_digital_identity.md) `+缺口分析` |
 | ⬜ | `60` | Senior Software Engineer | Microsoft | IC / 客戶面向 | 交付 | [檔案](microsoft/senior_software_engineer.singapore.md) `+缺口分析` |
 | ⬜ | `58` | Sr. Staff Forward Deployed Engineer | Databricks | Staff IC / 客戶面向 | 交付 | [檔案](databricks/senior_staff_forward_deployed_engineer.md) `+缺口分析` |
 | ⬜ | `58` | Principal Platform Infrastructure Engineer | GovTech | Staff IC | 雲平台 | [檔案](govtech/principal_platform_infrastructure_engineer.md) `+缺口分析` |
+| ⬜ | `58` | Senior Software Engineer, Cloud AI/ML Infrastructure | Google | IC | ML Infra | [檔案](google/senior_software_engineer.cloud_aiml_infrastructure.md) `+缺口分析` |
 | ⬜ | `56` | AI HPC Manager | TSMC | Manager | ML Infra | [檔案](tsmc/ai_hpc_manager.ai_hpc_platform.md) `+缺口分析` |
 | ⬜ | `56` | Principal Engineering Manager | Rakuten | Manager | Data / AI | [檔案](rakuten/principal_engineering_manager.md) `+缺口分析` |
 | ⬜ | `55` | Principal Software Engineer | Microsoft | Staff IC / 客戶面向 | 交付 | [檔案](microsoft/principal_software_engineer.singapore.md) `+缺口分析` |
@@ -119,6 +118,7 @@
 | 📤 | `52` | Software Engineer, Principal | Meta | Staff IC | Data / AI | [檔案](meta/software_engineer_principal.xf_apac_products.md) `+缺口分析` |
 | ⬜ | `52` | AI Manager | TSMC | Manager | Data / AI | [檔案](tsmc/ai_manager.ai_platform.md) |
 | ⬜ | `52` | Software Developer - Internal Compute Frameworks (Python) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) `+缺口分析` |
+| ⬜ | `52` | Senior Software Engineering Manager, GKE APAC, Google Cloud (Mandarin, English) | Google | Manager | 雲平台 | [檔案](google/senior_software_engineering_manager.gke_apac.md) `+缺口分析` |
 | ⬜ | `51` | Principal Software Engineer - Data & ML Systems (Behaviors) | Motional | Staff IC | ML Infra | [檔案](motional/principal_software_engineer.data_ml_systems.md) `+缺口分析` |
 | ⬜ | `46` | Principal Engineer, Agent Infrastructure & Memory Architecture | OKX | Staff IC | Data / AI | [檔案](okx/principal_engineer.agent_infrastructure_memory.md) |
 | ⬜ | `44` | Senior AI/ML Architect, Applied Field Engineering/Field CTO | Snowflake | Pre-sales / 客戶面向 | Data / AI | [檔案](snowflake/senior_ai_ml_architect.applied_field_engineering.md) `+缺口分析` |
@@ -168,14 +168,12 @@
 ## 台灣職缺的地點前提 (Taiwan Postings)
 
 本庫預設以`新加坡`為工作地點, 因為履歷現況是新加坡 PR 且常駐新加坡.
-`tsmc/` 底下 14 檔是唯一的例外, 工作地點全部在`台灣` (部分明列新竹廠區).
+`tsmc/` 底下的台灣職缺, 以及 2026-12-06 收入的 Google 台灣職缺 (台北 / 板橋), 是例外, 工作地點在`台灣`.
 
 這批的評分`仍然只計算履歷對 JD 硬性要求的覆蓋率`, 不因地點折抵, 以維持與其他檔案的可比性.
-但實際投遞前必須額外處理兩件事, 兩者都寫在各檔的 `我的對位敘事`:
-
-- `搬遷`: 薪酬需以台灣計價, 且涉及放棄新加坡在地累積, 這是分數之外的獨立決策.
-- `再任 (rehire)`: 履歷有 2022 年 3 月至 7 月在 TSMC 任職 5 個月的紀錄 (離職原因為文化契合度,
-  主管與部門經理皆給予肯定). 這段一定會被內部系統標記, 應主動說明而非迴避.
+實際投遞前必須處理 `搬遷`: 薪酬需以台灣計價, 且涉及放棄新加坡在地累積, 這是分數之外的獨立決策, 寫在各檔的 `我的對位敘事`.
+`tsmc/` 各檔另外還有 `再任 (rehire)`: 履歷有 2022 年 3 月至 7 月在 TSMC 任職 5 個月的紀錄 (離職原因為文化契合度,
+  主管與部門經理皆給予肯定). 這段一定會被內部系統標記, 應主動說明而非迴避. 這條只適用 TSMC, 不適用 Google 台灣職缺.
 
 ## 同一份 JD 的多職級版本 (Duplicate Postings)
 
@@ -208,6 +206,8 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [meta/ai_data_center_development_manager.data_center_strategy.md](meta/ai_data_center_development_manager.data_center_strategy.md) - Meta 實體資料中心選址開發的不動產與公用事業軌道缺口 (與 Google Geo Expansion Lead 同一條線索的兩個端點), 電力側教材見 [pkg/dc_energy](../../../../pkg/dc_energy/)
 - [nus/senior_software_engineer.aicet.md](nus/senior_software_engineer.aicet.md) - NUS AICET 的 Rails 工具缺口與職級錯位 (本庫第一檔大學研究中心 / AI EdTech 軌道, 含 1 年合約的角色價值判斷)
 - [archived/anthropic/applied_ai_architect.technical_success.md](archived/anthropic/applied_ai_architect.technical_success.md) - Anthropic Applied AI Architect 的 10+ 年 Pre-Sales 客戶面向架構師與企業採購週期缺口 (AI Lab GTM 客戶面向軌道)
+- [google/senior_software_engineer.cloud_aiml_infrastructure.md](google/senior_software_engineer.cloud_aiml_infrastructure.md) - Google Cloud 台北 AI/ML 基礎設施的 3 年端到端 ML 硬性缺口, 以及新加坡搬遷決策 (雲 ML infra 軌道)
+- [google/senior_software_engineering_manager.gke_apac.md](google/senior_software_engineering_manager.gke_apac.md) - Google Cloud 台北 GKE APAC 經理職的 Kubernetes 擁有權與 AI/ML 基礎設施年數缺口, 以及搬遷決策 (容器平台管理軌道)
 - [google/senior_software_engineer.cloud_networking_interconnect.md](google/senior_software_engineer.cloud_networking_interconnect.md) - Google Cloud Interconnect 的 SDN / BGP 網路控制面領域缺口 (雲網路基礎設施軌道)
 - [google/senior_software_engineer.android_trust.md](google/senior_software_engineer.android_trust.md) - Google Android Trust 的 Android 與資安逆向領域缺口 (App 安全分析平台軌道)
 - [squarepoint_capital/platform_compute_specialist.platform_compute.md](squarepoint_capital/platform_compute_specialist.platform_compute.md) - Squarepoint Platform Compute 的 Linux fleet 與 IaC 擁有權缺口 (交易公司基礎設施軌道)
@@ -219,7 +219,8 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Google - Senior Software Engineer, Android Trust](google/senior_software_engineer.android_trust.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
 - [Squarepoint Capital - Platform Compute Specialist](squarepoint_capital/platform_compute_specialist.platform_compute.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
 - [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Python)](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - 2026-12-06 新收, 分數 `52`, 分軌 `infra`
-- [Google - Google Wallet Digital Identity Engineering Manager - Singapore](google/engineering_manager.wallet_digital_identity.md) - 2026-11-27 新收, 分數 `60`
+- [Google - Senior Software Engineer, Cloud AI/ML Infrastructure](google/senior_software_engineer.cloud_aiml_infrastructure.md) - 2026-12-06 新收, 分數 `58`, 分軌 `infra`, 地點台北 (需搬遷)
+- [Google - Senior Software Engineering Manager, GKE APAC](google/senior_software_engineering_manager.gke_apac.md) - 2026-12-06 新收, 分數 `52`, 分軌 `infra`, 地點台北 (需搬遷)
 - [Apple - Machine Learning Engineering Manager](apple/machine_learning_engineering_manager.md) - 2026-11-27 新收, 分數 `54`
 - [Microsoft - Senior Software Engineer](microsoft/senior_software_engineer.singapore.md) - 2026-11-27 新收, 分數 `60`
 - [Microsoft - Principal Software Engineer](microsoft/principal_software_engineer.singapore.md) - 2026-11-27 新收, 分數 `55`
@@ -270,6 +271,8 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 
 ## 已封存 (Archived)
 
+- [Google - Senior Software Engineer, Ask Maps, Geo - Singapore](archived/google/senior_software_engineer.ask_maps_geo.md) (`76`, `closed`) - 2026-12-06 MyCareersFuture 顯示 Closed, 到期 2026-12-03, 官方 Google Careers 已無此職缺
+- [Google - Google Wallet Digital Identity Engineering Manager - Singapore](archived/google/engineering_manager.wallet_digital_identity.md) (`60`, `closed`) - 2026-12-06 MyCareersFuture 顯示 Closed, 到期 2026-11-27, 官方 Google Careers 已無此職缺
 - [JPMorganChase - Lead Software Engineer](archived/jpmorgan_chase/lead_software_engineer.asset_and_wealth_management.md) (`86`, `closed`) - 2026-12-05 無法登入候選人入口核對狀態, 僅有收件確認, 已逾 30 天
 - [Airwallex - Engineering Lead, Infrastructure (Data & AI)](archived/airwallex/engineering_lead.data_ai_infrastructure.md) (`85`, `rejected`) - 2026-12-05 Ashby 郵件決定不進入下一關
 - [JPMorganChase - Lead Software Engineer - Post Trade Technology](archived/jpmorgan_chase/lead_software_engineer.post_trade_technology.md) (`83`, `rejected`) - 2026-12-05 郵件通知改走其他候選人

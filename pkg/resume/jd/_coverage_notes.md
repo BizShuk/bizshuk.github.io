@@ -296,3 +296,15 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `未建檔 (分數 50 以下或職級不符)`: Google Staff ML TPU Workload Optimization (ML infra, 約 `35`), Staff Information Security Engineer (約 `20`), Technical Lead Manager Applied AI DeepMind (約 `30`), Staff Research Engineer Applied AI DeepMind (約 `25`), Engineering Manager Android DAX (約 `40`); Software Engineer III Payments Growth / Full Stack (Google Pay 卡 token) 與 Software Engineer Finance and Growth Platform 因最低年資只要 `2` 年, 職級低於履歷. Squarepoint Data Reliability (`8092644`), Platform Application Specialist (`6212084`), Risk Reliability (`5384579`) 約 `50-52` 但為 `4+` 年中階職稱, 未建檔; Data Platform / Core Data / Data Products 為 Python 或 kdb+ 資料開發 (約 `40-48`); ICF C++ / Rust, Risk Technology 要求 C++ (約 `25-35`); Platform Storage, Sr InfoSec Engineer 領域不符.
 
 `日期注意`: Google 職缺頁不顯示發佈日期. Squarepoint Greenhouse 的 first_published 多為 2023-2025, updated_at 為 2026-10-28 全站整批更新; 官網列表仍在顯示, 視為常設職缺, 未以 30 天規則剔除, 兩檔 JD 內已註明.
+
+## 2026-12-06 追加 Google 台灣職缺, 並核對新加坡 Google 職缺是否仍開
+
+`選取方式`: 使用者要求把 Google 職缺依台灣與新加坡分開核對. 台灣搜尋官方 Careers (`location=Taiwan` / `Taipei` / `Banqiao` / `New Taipei`), 針對 Senior SWE, Staff SWE, 資深 SRE, TLM / EM. 分數 `50` 以上建檔, 分軌寫在 `基本資訊` 的 `分軌 (Track)` 列. 庫內原本沒有 Google 台灣檔.
+
+`來源`: Google Careers 官方搜尋頁與職缺頁全文. 台灣相關結果約 `50` 筆, 其中資深軟體 / 工程管理約 `10` 筆需讀全文; 其餘為硬體, RTL, 銷售, 實習, 供應鏈或職級過低的 Software Engineer II / III.
+
+`結果`: 新增台灣 `2` 檔, 皆為 `infra`, 地點台北, 需從新加坡搬遷 (分數不因地點折抵, 搬遷寫在對位敘事): Senior Software Engineer, Cloud AI/ML Infrastructure (`120081008824328902`, `58`); Senior Software Engineering Manager, GKE APAC (`103016038605431494`, `52`). 台灣沒有分數 `50` 以上的 `business` 軌職缺, 也沒有資深 SRE.
+
+`新加坡核對 (2026-12-06)`: Cloud GPU (`91206930462057158`), Google Pay Growth and Communications (官方頁 `83852637560021702`), Staff Consumer Payments Growth (`108547211305853638`), Cloud Networking (`124775266344936134`), Android Trust (`100581706976633542`) 官方頁仍開 (`200`). Ask Maps Geo (MCF-2026-1615949) 與 Wallet Digital Identity EM (MCF-2026-2015587) 在 MyCareersFuture 均為 Closed (分別到期 2026-12-03 與 2026-11-27), 官方 Google Careers 已搜不到對應工程職缺, 已標 `closed` 並移入 `archived/google/`. 檔數加減後仍為 `116`.
+
+`台灣未建檔 (分數 50 以下或職級 / 領域不符)`: Software Engineering Manager, Cloud Diagnostics (硬體診斷為硬性要求); Software Engineering Manager, Embedded Software; Software Engineering Manager, Pixel Storage UFS; Software Engineering Manager, Server System, Cloud Platforms Infrastructure; Staff Software Engineer, BMC Software; Director, Platforms System Development Site Lead (Director 職級跨度); Software Engineer, XR Platform Automation Infra (3 年嵌入式作業系統為硬性缺口); Software Engineer, Android Laptops and Tablets Camera (2 年 Android 開發為硬性缺口); Software Engineer III, AI Infrastructure / Networking / Emergent AI Infrastructure (最低年資 2 年, 職級低於履歷); Manager, AI and Infrastructure Strategic Initiatives (供應鏈 / 策略營運, 不是工程職).
