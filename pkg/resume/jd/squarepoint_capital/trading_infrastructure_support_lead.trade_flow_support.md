@@ -6,17 +6,17 @@ role_type: lead
 role_facing: internal
 domain: low_latency_trading
 job_post_id: "7709566"
-url: "https://www.squarepoint-capital.com/open-opportunities?id=7709566&gh_jid=7709566"
+url: "https://www.squarepoint-capital.com/opportunity-details?id=7709566"
 source: greenhouse
 posted: null
 expiry: null
-fetched: 2026-11-24
+fetched: 2026-12-06
 created: 2026-09-02
 min_years: 5
 education: bachelor_cs
 score: 65
 status: not_applied
-status_updated: 2026-09-03
+status_updated: 2026-12-06
 ---
 # Squarepoint Capital - Trading Infrastructure Support Lead
 
@@ -59,14 +59,15 @@ status_updated: 2026-09-03
 | 職稱 (Title) | Trade Flow Support - Trading Infrastructure Support Lead |
 | 部門 (Department) | Trade Flow Support / Trading Infrastructure Support (TIS) |
 | 角色類型 (Role Type) | `lead` · `internal` · `low_latency_trading` |
+| 分軌 (Track) | `infra` (交易基礎設施支援 lead) |
 | 地點 (Location) | 蒙特婁, 倫敦, 紐約, 新加坡 (Montreal, London, New York, Singapore) 四地擇一 |
 | 職缺編號 (Job Post ID) | `7709566` |
-| 原始連結 (Original Link) | <https://www.squarepoint-capital.com/open-opportunities?id=7709566&gh_jid=7709566> |
+| 原始連結 (Original Link) | <https://www.squarepoint-capital.com/opportunity-details?id=7709566> |
 | 薪酬 (Package) | JD 註明 `位於紐約者最低 base 為 USD 100,000`, 另有可觀的酌情獎金. 新加坡薪幅未載明. |
 | 最低年資 (Min Experience) | `5 年以上` |
 | 學歷要求 (Min Qualification) | 資訊工程相關學士以上 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-09-03) |
-| 抓取日期 (Fetched) | 2026-09-02 |
+| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-06; 同日確認職缺仍開) |
+| 抓取日期 (Fetched) | 2026-12-06 (初抓 2026-09-02, 確認仍開) |
 
 ## 崗位職責 (Responsibilities)
 

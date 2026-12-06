@@ -308,3 +308,13 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `新加坡核對 (2026-12-06)`: Cloud GPU (`91206930462057158`), Google Pay Growth and Communications (官方頁 `83852637560021702`), Staff Consumer Payments Growth (`108547211305853638`), Cloud Networking (`124775266344936134`), Android Trust (`100581706976633542`) 官方頁仍開 (`200`). Ask Maps Geo (MCF-2026-1615949) 與 Wallet Digital Identity EM (MCF-2026-2015587) 在 MyCareersFuture 均為 Closed (分別到期 2026-12-03 與 2026-11-27), 官方 Google Careers 已搜不到對應工程職缺, 已標 `closed` 並移入 `archived/google/`. 檔數加減後仍為 `116`.
 
 `台灣未建檔 (分數 50 以下或職級 / 領域不符)`: Software Engineering Manager, Cloud Diagnostics (硬體診斷為硬性要求); Software Engineering Manager, Embedded Software; Software Engineering Manager, Pixel Storage UFS; Software Engineering Manager, Server System, Cloud Platforms Infrastructure; Staff Software Engineer, BMC Software; Director, Platforms System Development Site Lead (Director 職級跨度); Software Engineer, XR Platform Automation Infra (3 年嵌入式作業系統為硬性缺口); Software Engineer, Android Laptops and Tablets Camera (2 年 Android 開發為硬性缺口); Software Engineer III, AI Infrastructure / Networking / Emergent AI Infrastructure (最低年資 2 年, 職級低於履歷); Manager, AI and Infrastructure Strategic Initiatives (供應鏈 / 策略營運, 不是工程職).
+
+## 2026-12-06 追加 Squarepoint Capital 新加坡九檔核對 (使用者提供 Greenhouse id)
+
+`選取方式`: 使用者提供九個新加坡職缺 (loc=14634), 要求逐檔說明與評分. 分數 `50` 以上且庫內尚無檔者建檔; 已封存的 Trading Infrastructure Support Lead (`7709566`) 經 Greenhouse 單筆 API 確認仍開, 移回 `squarepoint_capital/`.
+
+`來源`: Greenhouse board API `boards-api.greenhouse.io/v1/boards/squarepointcapital/jobs/<id>`, 九筆皆 `200`.
+
+`結果`: 新增 `3` 檔: Trading Infrastructure Support (`6420505`, `54`, infra), Risk Reliability (`5384579`, `53`, infra), Data Reliability (`8092644`, `51`, infra). 移回 Support Lead (`7709566`, `65`, infra). 檔數由 `116` 增為 `120`.
+
+`未建檔 (分數 50 以下)`: Data Platform (`8092777`, `46`, 強 Python 為必須); Data Products and Services (`4346989`, `44`, Python 與全端 web); Core Data (`1468761`, `40`, Python 或 kdb+/q); Trading Application Support (`2167156`, `36`, 交易流支援與 FIX 為必須); Risk Technology (`6212106`, `28`, `4+` 年 C++ Linux 開發為必須).
