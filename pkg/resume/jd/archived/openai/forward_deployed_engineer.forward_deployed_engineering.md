@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-02
 min_years: 5
 education: null
-score: 66
+score: 68
 status: not_applied
 status_updated: 2026-09-03
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-09-03
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `66 / 100`
+> `匹配度 (Profile Matching Score)`: `68 / 100`
 >
 > `結論`: `OpenAI 一系中門檻最低且最可投的一檔`. 5+ 年門檻遠低於履歷, LLM 系統建置與全棧程式能力全部命中, 唯一缺口是 `customer-facing` 的成分.
 >
@@ -41,7 +41,7 @@ status_updated: 2026-09-03
 >
 > - `包含客戶面向工作的經驗`: 履歷的客戶皆為內部團隊, 無外部企業客戶的交付經驗.
 > - FDE 的工作型態是常駐客戶現場, 節奏與內部平台工程差異大, 需確認是否接受.
-> - Python 非履歷主力語言 (主力為 Golang 與 Java), 雖有 LeetCode 使用 Python 的紀錄.
+> - Python 非履歷主力語言 (主力為 Golang 與 Java). 要求寫成 `Python, JavaScript 或同等技術棧`, JavaScript 已命中; Python 通用算命中, 履歷只有腳本與簡單功能測試, 不得寫成主力. 這條不再扣分.
 >
 > `投遞前必問`:
 >

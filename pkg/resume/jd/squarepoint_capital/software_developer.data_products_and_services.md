@@ -14,7 +14,7 @@ fetched: 2026-12-06
 created: 2026-12-06
 min_years: 4
 education: bachelor_cs
-score: 60
+score: 61
 status: not_applied
 status_updated: 2026-12-06
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-12-06
 >
 > `評估日期`: 2026-12-06, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `60 / 100`
+> `匹配度 (Profile Matching Score)`: `61 / 100`
 >
 > `結論`: Squarepoint Data Products and Services 為投資團隊做資料產品, 包含機器學習框架, 資料科學工具, 微服務與網頁應用, 新加坡在地點內. 硬性要求含 4 年, 學士, `Python and web development`, 關聯式與文件資料庫, 以及端到端全端應用經驗. 依 2026-12-06 規則, 通用 Python 算命中; 同一條的 web 開發, 以及全端應用這條, 仍是缺口. 分散式系統加分對得上. 分軌: `business` (資料產品 / 全端應用).
 >
@@ -41,7 +41,7 @@ status_updated: 2026-12-06
 >
 > - 同一條硬性要求的 `web development`, 以及 `owning or working on end-to-end full-stack applications`: 早期 Gamesofa 與個人網站有 JavaScript / React, 近年主軸是後端, 不是端到端全端生產, 算部分覆蓋 / 舉證偏舊.
 > - 職責是用 Python 寫後端, 用 React 寫前端: 日常全端產出沒有近期證據.
-> - Preferred 的 Rust 沒有; JavaScript / React 加分只有早期經驗.
+> - Preferred 的 Rust 履歷未列, 依定稿規則 (交易公司的加分項 Rust) 給 `60%`; JavaScript / React 加分只有早期經驗.
 > - 沒有投資團隊資料產品或大型資料集產品的領域經驗.
 >
 > `投遞前必問`:

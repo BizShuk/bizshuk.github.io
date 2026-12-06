@@ -14,7 +14,7 @@ fetched: 2026-11-27
 created: 2026-11-27
 min_years: null
 education: null
-score: 58
+score: 61
 status: not_applied
 status_updated: 2026-11-27
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-11-27
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `58 / 100`
+> `匹配度 (Profile Matching Score)`: `61 / 100`
 >
 > `結論`: 拉伸, 不主投. 這是駐進戰略客戶的 Senior Staff FDE, 要在 Databricks 上交付從資料到 AI 再到應用的系統, 並從 pre-sales 陪到上線之後. 履歷有後端, SQL, Java, JavaScript 與個人 LLM API 經驗, 沒有外部客戶駐點, 沒有 pre-sales, 也沒有 Databricks. Sr. Staff 的架構所有權高於目前的 Tech Lead. 分數是覆蓋率, 不是錄取機率.
 >
@@ -43,8 +43,8 @@ status_updated: 2026-11-27
 > - `駐進客戶`, 從工程師講到高階主管, 並從 pre-sales 陪到部署之後: 沒有外部客戶, 沒有 pre-sales.
 > - `Sr. Staff` 要擁有架構並領導設計. 履歷的最高職稱是 Tech Lead, 範圍是錢包資料與一個 5 人團隊, 不是多個戰略客戶的架構負責人.
 > - `Databricks` 平台: 沒有. Lakehouse, Unity Catalog 或其他產品名都不在履歷.
-> - `Python` 與 `Scala`: Python 不是主語言. Scala 沒有. 條文把 Python, SQL, Java/Scala, JavaScript/TypeScript 寫在同一句熟練裡.
-> - `TypeScript`: 沒有.
+> - `Python` 與 `Scala`: 條文把 Python, SQL, Java/Scala, JavaScript/TypeScript 寫在同一句熟練裡. Python 通用算命中 (履歷只有腳本與簡單功能測試, 不得寫成主力). Scala 履歷未列, 與 Java 並列且 Java 已命中, 依定稿規則給 `80%`.
+> - `TypeScript`: 履歷未列, 與 JavaScript 並列且 JavaScript 已命中, 依定稿規則給 `80%`.
 > - `同一個生產應用含資料管線, ML/AI 模型與使用者介面`: 這三塊分別在不同職務或個人作品, 沒有一個企業系統把它們接在一起.
 > - `AI code generation tools`: 履歷沒有點名程式產生工具.
 > - 可量化的外部客戶成果: 沒有.

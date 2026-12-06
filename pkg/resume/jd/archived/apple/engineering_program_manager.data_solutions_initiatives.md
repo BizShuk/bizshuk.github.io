@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-02
 min_years: 5
 education: bachelor
-score: 74
+score: 75
 status: closed
 status_updated: 2026-11-24
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `74 / 100`
+> `匹配度 (Profile Matching Score)`: `75 / 100`
 >
 > `結論`: 最低要求十條幾乎全中, 且 JD 反覆強調 `要能動手寫程式與除錯的技術型 program manager`, 這正是 TSMC 時期的角色原型. 但這是 `program management` 而非 engineering management 路線, 接受它等於把職涯往 TPM 方向轉一格, 需要先想清楚.
 >
@@ -47,7 +47,7 @@ status_updated: 2026-11-24
 >
 > - `PMP 或同等專案管理證照` (preferred): 無.
 > - preferred `現代資料平台 (Snowflake, Trino, Dremio)`: 零.
-> - preferred `SQL, Python 與分析或視覺化工具 (Tableau)`: SQL 有, Python 非主力, Tableau 零.
+> - preferred `SQL, Python 與分析或視覺化工具 (Tableau)`: SQL 有, Python 通用算命中 (腳本與簡單功能測試), Tableau 零.
 > - `Jira` 未出現在履歷中 (使用的是 Azure DevOps 與 GitLab), 屬工具層面的小缺口.
 > - `職涯方向`: 這是 program management 職缺 (職等 Engineering Project/Program ICT4), 進去之後的下一步是 TPM 與 Program Director, 而非 Engineering Manager 或 Architect. 這是本檔最需要權衡的地方.
 >

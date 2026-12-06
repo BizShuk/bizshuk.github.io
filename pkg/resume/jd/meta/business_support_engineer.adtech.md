@@ -14,7 +14,7 @@ fetched: 2026-09-10
 created: 2026-09-10
 min_years: 5
 education: bachelor_cs
-score: 68
+score: 71
 status: not_applied
 status_updated: 2026-09-10
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-09-10
 >
 > `評估日期`: 2026-09-10, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `68 / 100`
+> `匹配度 (Profile Matching Score)`: `71 / 100`
 >
 > `結論`: 與 [Business Agents 版本](business_support_engineer.business_agents.md) `硬性要求幾乎逐條相同`, 多出一條`跨職能環境下同時管理多個專案`(履歷命中). 分數低 2 分的原因不在能力, 而在`廣告科技 (AdTech) 領域`: 這一檔額外要求第三方廣告服務整合的主題知識與產業趨勢判讀, 而履歷在廣告與行銷科技上是完全空白的.
 >
@@ -46,7 +46,7 @@ status_updated: 2026-09-10
 >
 > - `廣告科技領域知識`: JD 明寫需具備`管理與維護第三方服務整合的主題知識`, 並`理解產業趨勢, 夥伴方案與其對產品路線圖的意涵`. 履歷零廣告投放, 歸因, 追蹤或行銷科技整合經驗, 這是本檔相對 Business Agents 版的唯一實質差異.
 > - `PyTorch 模型微調與優化知識`: 完全無舉證. 履歷的 MLOps 是`推論服務的 GPU 排程`, 屬資源調度層而非模型訓練層.
-> - `全棧 (Python, PHP/Hack, JavaScript/React)`: JavaScript 與 React 命中, PHP 停在 2012-2015 的 LAMP 時期, Python 僅有 LeetCode 使用紀錄.
+> - `全棧 (Python, PHP/Hack, JavaScript/React)`: JavaScript 與 React 命中; PHP 履歷有列 (2012-2015 LAMP), 語言完整給分; Hack 履歷未列, 與 PHP 並列且是 Meta 內部語言, 依定稿規則給 `80%`; Python 通用算命中 (履歷只有腳本與簡單功能測試, 不得寫成生產主力). 語言不再是扣分項.
 > - `夥伴面向或客戶中心的工程角色 (加分)`: 零, 履歷的客戶皆為內部團隊.
 > - `負責任, 合乎倫理的 AI 實務 (加分)`: 無舉證.
 > - `24/7 含週末的待命輪值`: 非能力缺口而是工作型態, 但必須列入決策.

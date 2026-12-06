@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-08
 min_years: null
 education: null
-score: 56
+score: 58
 status: not_applied
 status_updated: 2026-09-08
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-09-08
 >
 > `評估日期`: 2026-09-08, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `56 / 100`
+> `匹配度 (Profile Matching Score)`: `58 / 100`
 >
-> `結論`: 職稱掛 Manager, 但 JD 本文從第一句起就寫 `AI HPC Architect`, 九條要求全是技術深度而非帶人. 履歷有一個非常精準的鉤子 — TSMC 時期自建的 GPU 推論任務排程器 (把 n 個排隊推論任務裝進 m 個 GPU 資源, 有任務結束就立刻補位), 這正是第 4 條 performance tuning 與 workload management 的實作. 但缺口是`結構性的`: HPC 傳統技術棧 (MPI, OpenMP, CUDA, OpenCL) 履歷完全沒有, C++ 只到 LeetCode 等級, Python 非生產主力, 也沒有訓練側的模型開發經驗.
+> `結論`: 職稱掛 Manager, 但 JD 本文從第一句起就寫 `AI HPC Architect`, 九條要求全是技術深度而非帶人. 履歷有一個非常精準的鉤子 — TSMC 時期自建的 GPU 推論任務排程器 (把 n 個排隊推論任務裝進 m 個 GPU 資源, 有任務結束就立刻補位), 這正是第 4 條 performance tuning 與 workload management 的實作. 但缺口是`結構性的`: HPC 傳統技術棧 (MPI, OpenMP, CUDA, OpenCL) 履歷完全沒有, 也沒有訓練側的模型開發經驗. 語言條目 `Python, C++ 或 Java` 由 Java 命中, 依 2026-12-06 定稿規則不再扣分.
 >
 > `符合的部分`:
 >
@@ -45,7 +45,7 @@ status_updated: 2026-09-08
 > - `AI 與機器學習的深厚背景, 演算法與框架, 開發並部署 AI 模型`: 經驗集中在`推論服務與排程`, 不在模型本身; 無 PyTorch / TensorFlow 訓練經驗.
 > - `HPC 架構與平行運算, 分散式運算, GPU 加速的深入知識`: 只有排程層的視角, 缺 interconnect (InfiniBand, NVLink), 平行檔案系統等 HPC 本業知識.
 > - `硬體選型 (運算, 網路, 儲存)`: 未曾主導伺服器與網路硬體採購規格.
-> - `Python 或 C++ 的熟練度`: Python 僅見於 LeetCode 與腳本, C++ 同; 主力為 Golang 與 Java.
+> - `Python 或 C++ 的熟練度`: 條文是 `Python, C++ 或 Java` 其一, Java 已命中. Python 通用算命中, C++ 履歷未列且非硬性門檻, 依定稿規則給 `80%`; 這條不再是缺口.
 > - `profiling 工具與 benchmarking`: 缺 HPC 等級的量測經驗.
 >
 > `投遞前必問`:

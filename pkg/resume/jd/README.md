@@ -19,25 +19,25 @@
 | :---: | ---: | --- | --- | --- | --- | --- |
 | ⬜ | `86` | Senior Software Engineer, Backend | Grab | IC | - | [檔案](grab/senior_software_engineer.backend.md) |
 | ⬜ | `85` | Senior Software Engineer, Backend (FundsCore Recon Platform) | Grab | IC | 支付 | [檔案](grab/senior_software_engineer.fundscore_recon.md) |
+| ⬜ | `85` | Senior Software Engineer, Global Payments | Airwallex | IC | 支付 | [檔案](airwallex/senior_software_engineer.global_payments.md) |
 | 📤 | `84` | Software Development Engineering Manager | Apple | Manager | - | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
 | 📤 | `84` | Senior Software Engineer | Apple | IC | 雲平台 | [檔案](apple/senior_software_engineer.singapore.md) |
-| ⬜ | `84` | Senior Software Engineer, Global Payments | Airwallex | IC | 支付 | [檔案](airwallex/senior_software_engineer.global_payments.md) |
 | ⬜ | `84` | Lead Software Engineer, Backend (Grab For Business) | Grab | Lead | - | [檔案](grab/lead_software_engineer.backend_grab_for_business.md) |
 | ⬜ | `82` | Information Technology - Lead Software Engineer (AI, Ops and Resilience) | Singapore Airlines | Lead | Data / AI | [檔案](singapore_airlines/lead_software_engineer.ai_ops_resilience.md) |
 | ⬜ | `82` | Senior Software Engineer / Tech Lead, Transaction Monitoring Platform | StraitsX | Lead | 支付 | [檔案](straitsx/senior_software_engineer_tech_lead.transaction_monitoring.md) |
 | ⬜ | `82` | Senior Software Engineer - Payments (Singapore, APAC) | Shopify | IC | 支付 | [檔案](shopify/senior_software_engineer.payments_apac.md) |
+| 🔎 | `81` | Senior Software Engineer, AICET (1-year Contract) | NUS | IC | Data / AI | [檔案](nus/senior_software_engineer.aicet.md) `+缺口分析` |
 | 📤 | `80` | Lead Software Engineer, Backend | Grab | Lead | 雲平台 | [檔案](grab/lead_software_engineer.backend_flip.md) `+缺口分析` |
-| 🔎 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | IC | Data / AI | [檔案](nus/senior_software_engineer.aicet.md) `+缺口分析` |
 | ⬜ | `80` | Software Engineering Manager II - Transaction Platform | Grab | Manager | Data / AI | [檔案](grab/software_engineering_manager_ii.transaction_platform.md) |
 | ⬜ | `80` | Senior Backend Engineer, Spend | Airwallex | IC | 支付 | [檔案](airwallex/senior_backend_engineer.spend.md) |
 | ⬜ | `80` | Senior Software Engineer - Cards API team | Wise | IC | 支付 | [檔案](wise/senior_software_engineer.cards_api.md) |
 | ⬜ | `80` | Senior Backend Engineer – Global Payment | ByteDance | IC | 支付 | [檔案](bytedance/senior_backend_engineer.global_payment.md) |
+| ⬜ | `80` | Senior/Staff/Principal Software Engineer (Backend) | Cettire | Staff IC | 雲平台 | [檔案](cettire/senior_staff_principal_software_engineer.backend.md) |
 | ⬜ | `79` | Engineering Lead, Billing | Airwallex | Lead | 支付 | [檔案](airwallex/engineering_lead.billing.md) |
+| ⬜ | `79` | Staff Backend Engineer(Infrastructure) | Coupang | Staff IC | 雲平台 | [檔案](coupang/staff_backend_engineer.infrastructure.md) |
 | ⬜ | `78` | Lead Engineer, Site Reliability Engineering | Mastercard | Lead | 雲平台 | [檔案](mastercard/lead_engineer_sre.payments_network.md) |
 | ⬜ | `78` | IT DevOps Manager | TSMC | Manager | 雲平台 | [檔案](tsmc/it_devops_manager.it_product_development.md) |
 | ⬜ | `78` | Staff Software Engineer, Infrastructure | Airwallex | Staff IC | 雲平台 | [檔案](airwallex/staff_software_engineer.infrastructure.md) |
-| ⬜ | `78` | Staff Backend Engineer(Infrastructure) | Coupang | Staff IC | 雲平台 | [檔案](coupang/staff_backend_engineer.infrastructure.md) |
-| ⬜ | `78` | Senior/Staff/Principal Software Engineer (Backend) | Cettire | Staff IC | 雲平台 | [檔案](cettire/senior_staff_principal_software_engineer.backend.md) |
 | ⬜ | `78` | Senior Staff Back-End Engineer | Coupang | Staff IC | - | [檔案](coupang/senior_staff_backend_engineer.pricing.md) |
 | ⬜ | `78` | Staff Software Engineer (YouBiz) | YouTrip | Staff IC | 支付 | [檔案](youtrip/staff_software_engineer.youbiz.md) |
 | ⬜ | `78` | Staff Software Engineer, Consumer Payments (Growth) | Google | Staff IC | 支付 | [檔案](google/staff_software_engineer.consumer_payments_growth.md) |
@@ -53,25 +53,26 @@
 | ⬜ | `76` | Senior Software Engineer (Backend) | Shield | IC | 資安 | [檔案](shield/senior_software_engineer.backend.md) |
 | ⬜ | `76` | Senior Backend Engineer (Payment Product and Solution) - Global Payment | ByteDance | IC | 支付 | [檔案](bytedance/senior_backend_engineer.payment_product_solution.md) |
 | ⬜ | `75` | WD102022 Senior Software Engineer, Streaming Platform | Autodesk | IC | Data / AI | [檔案](autodesk/senior_software_engineer.streaming_platform.md) |
+| ⬜ | `75` | Senior Backend Engineer (Golang) | Longbridge | IC | - | [檔案](longbridge/senior_backend_engineer.wealth_management.md) |
+| ⬜ | `75` | Senior Software Engineer, Backend | Flo Energy | IC | - | [檔案](flo_energy/senior_software_engineer.backend.md) |
 | ⬜ | `74` | Senior Backend Engineer - AML Engine Orchestration | ByteDance | IC | ML Infra | [檔案](bytedance/senior_backend_engineer.aml_engine_orchestration.md) |
 | ⬜ | `74` | Senior Associate, Backend Developer, Consumer Banking Technology, Gro... | DBS Bank | IC | 支付 | [檔案](dbs/senior_associate_backend_developer.consumer_banking.md) |
 | ⬜ | `74` | Staff AI Engineer | Airwallex | Staff IC | Data / AI | [檔案](airwallex/staff_ai_engineer.ai.md) |
 | 📤 | `74` | Engineering Manager, Issuing Platform | Airwallex | Manager | 支付 | [檔案](airwallex/engineering_manager.issuing_platform.md) |
 | 📤 | `74` | Team Lead - Software Engineer | Adyen | Lead | 支付 | [檔案](adyen/team_lead_software_engineer.md) |
-| ⬜ | `74` | Senior Backend Engineer (Golang) | Longbridge | IC | - | [檔案](longbridge/senior_backend_engineer.wealth_management.md) |
 | ⬜ | `74` | Software Architect - Open Platform | TikTok | Architect | - | [檔案](tiktok/software_architect.open_platform.md) |
 | ⬜ | `74` | Senior Software Engineer - APAC Expansion | Wise | IC | 支付 | [檔案](wise/senior_software_engineer.apac_expansion.md) |
-| ⬜ | `74` | Senior Software Engineer, Backend | Flo Energy | IC | - | [檔案](flo_energy/senior_software_engineer.backend.md) |
 | ⬜ | `74` | Senior Product Engineer - Backend Focused | Sea | IC | - | [檔案](sea/senior_product_engineer.backend.md) |
 | ⬜ | `74` | Senior Software Engineer, Cross-Border Payment Systems | Tencent | IC | 支付 | [檔案](tencent/senior_software_engineer.cross_border_payment_systems.md) |
+| ⬜ | `74` | Site Reliability Engineer - SWE | RevenueCat | IC | 支付 | [檔案](revenuecat/site_reliability_engineer.swe.md) |
 | ⬜ | `73` | Staff Software Engineer | Visa | Staff IC | Data / AI | [檔案](visa/staff_software_engineer.singapore.md) |
-| ⬜ | `72` | Site Reliability Engineer - SWE | RevenueCat | IC | 支付 | [檔案](revenuecat/site_reliability_engineer.swe.md) |
+| ⬜ | `73` | Business Support Engineer - Meta Business Agents | Meta | IC / 客戶面向 | Data / AI | [檔案](meta/business_support_engineer.business_agents.md) `+缺口分析` |
 | ⬜ | `72` | Staff Backend Engineer | Coupang | Staff IC | 資安 | [檔案](coupang/staff_backend_engineer.md) |
 | ⬜ | `72` | Senior Software Engineer (Golang - Platform team) | Workato | IC | 雲平台 | [檔案](workato/senior_software_engineer.golang_platform.md) |
 | ⬜ | `72` | Senior Software Engineer, Singpass | GovTech | IC | 資安 | [檔案](govtech/senior_software_engineer.singpass.md) |
 | ⬜ | `71` | Lead Software Engineer, Infrastructure Platforms | JPMorganChase | Lead | 雲平台 | [檔案](jpmorgan_chase/lead_software_engineer.infrastructure_platforms.md) |
 | ⬜ | `71` | Senior/Staff Engineer, Core Infrastructure | OKX | Staff IC | 雲平台 | [檔案](okx/senior_staff_engineer.core_infrastructure.md) |
-| ⬜ | `70` | Business Support Engineer - Meta Business Agents | Meta | IC / 客戶面向 | Data / AI | [檔案](meta/business_support_engineer.business_agents.md) `+缺口分析` |
+| ⬜ | `71` | Business Support Engineer - AdTech | Meta | IC / 客戶面向 | - | [檔案](meta/business_support_engineer.adtech.md) |
 | ⬜ | `70` | Senior Software Engineer, Infrastructure | Airwallex | IC | 雲平台 | [檔案](airwallex/senior_software_engineer.infrastructure.md) |
 | ⬜ | `70` | Senior Software Engineer – Developer Experience & Supply Chain Security | Binance | IC | 資安 | [檔案](binance/senior_software_engineer.developer_experience.md) `+缺口分析` |
 | ⬜ | `70` | Backend Software Engineer (SRE) - Cloud Infrastructure | ByteDance | IC | 雲平台 | [檔案](bytedance/backend_software_engineer.sre_cloud_infrastructure.md) |
@@ -82,7 +83,6 @@
 | ⬜ | `70` | Senior Backend Software Engineer, LBS - Local Service | TikTok | IC | - | [檔案](tiktok/senior_backend_software_engineer.lbs_local_service.md) |
 | ⬜ | `70` | Senior Software Engineer | Rakuten | IC | - | [檔案](rakuten/senior_software_engineer.java_spring.md) |
 | ⬜ | `70` | Software Developer - Data Reliability | Squarepoint Capital | IC | Data / AI | [檔案](squarepoint_capital/software_developer.data_reliability.md) `+缺口分析` |
-| ⬜ | `68` | Business Support Engineer - AdTech | Meta | IC / 客戶面向 | - | [檔案](meta/business_support_engineer.adtech.md) |
 | ⬜ | `68` | Senior Software Engineer, DevOps | Airwallex | IC | 雲平台 | [檔案](airwallex/senior_software_engineer.devops.md) |
 | ⬜ | `68` | Technical Lead, Incentive Platform Department | Rakuten | Lead | - | [檔案](rakuten/technical_lead.incentive_platform.md) |
 | ⬜ | `68` | Senior Software Engineer, Cloud GPU | Google | IC | ML Infra | [檔案](google/senior_software_engineer.cloud_gpu.md) |
@@ -106,14 +106,15 @@
 | ⬜ | `62` | Lead AI Engineer | Airwallex | Lead | Data / AI | [檔案](airwallex/lead_ai_engineer.ai.md) `+缺口分析` |
 | ⬜ | `62` | Engineering Manager, Money as a Service (MaaS) | Stripe | Manager | 支付 | [檔案](stripe/engineering_manager.money_as_a_service.md) `+缺口分析` |
 | ⬜ | `62` | Technical Lead, ECMP, BookingSG | GovTech | Lead | 雲平台 | [檔案](govtech/technical_lead.ecmp_bookingsg.md) `+缺口分析` |
+| ⬜ | `62` | Software Developer - Internal Compute Frameworks (Python) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) `+缺口分析` |
+| ⬜ | `61` | Software Developer - Data Products and Services | Squarepoint Capital | IC | Data / AI | [檔案](squarepoint_capital/software_developer.data_products_and_services.md) `+缺口分析` |
+| ⬜ | `61` | Sr. Staff Forward Deployed Engineer | Databricks | Staff IC / 客戶面向 | 交付 | [檔案](databricks/senior_staff_forward_deployed_engineer.md) `+缺口分析` |
 | ⬜ | `60` | Senior Software Engineer | Microsoft | IC / 客戶面向 | 交付 | [檔案](microsoft/senior_software_engineer.singapore.md) `+缺口分析` |
-| ⬜ | `60` | Software Developer - Data Products and Services | Squarepoint Capital | IC | Data / AI | [檔案](squarepoint_capital/software_developer.data_products_and_services.md) `+缺口分析` |
-| ⬜ | `58` | Sr. Staff Forward Deployed Engineer | Databricks | Staff IC / 客戶面向 | 交付 | [檔案](databricks/senior_staff_forward_deployed_engineer.md) `+缺口分析` |
 | ⬜ | `58` | Principal Platform Infrastructure Engineer | GovTech | Staff IC | 雲平台 | [檔案](govtech/principal_platform_infrastructure_engineer.md) `+缺口分析` |
 | ⬜ | `58` | Senior Software Engineer, Cloud AI/ML Infrastructure | Google | IC | ML Infra | [檔案](google/senior_software_engineer.cloud_aiml_infrastructure.md) `+缺口分析` |
 | ⬜ | `58` | Senior R&D AI Software Development Engineer | Keysight | IC | Data / AI | [檔案](keysight/senior_rd_ai_software_engineer.md) `+缺口分析` |
 | ⬜ | `58` | Principal Engineering Manager | Rakuten | Manager | Data / AI | [檔案](rakuten/principal_engineering_manager.md) `+缺口分析` |
-| ⬜ | `56` | AI HPC Manager | TSMC | Manager | ML Infra | [檔案](tsmc/ai_hpc_manager.ai_hpc_platform.md) `+缺口分析` |
+| ⬜ | `58` | AI HPC Manager | TSMC | Manager | ML Infra | [檔案](tsmc/ai_hpc_manager.ai_hpc_platform.md) `+缺口分析` |
 | ⬜ | `55` | Principal Software Engineer | Microsoft | Staff IC / 客戶面向 | 交付 | [檔案](microsoft/principal_software_engineer.singapore.md) `+缺口分析` |
 | ⬜ | `55` | Principal Software Engineer - TradeNet | GovTech | Architect | - | [檔案](govtech/principal_software_engineer.tradenet.md) `+缺口分析` |
 | ⬜ | `55` | Senior Software Engineer, Machine Learning Platform | Airwallex | IC | ML Infra | [檔案](airwallex/senior_software_engineer.machine_learning_platform.md) `+缺口分析` |
@@ -125,7 +126,6 @@
 | ⬜ | `53` | Engineering Manager, Cloud Programme | GovTech | Director | 雲平台 | [檔案](govtech/engineering_manager.cloud_programme.md) `+缺口分析` |
 | 📤 | `52` | Software Engineer, Principal | Meta | Staff IC | Data / AI | [檔案](meta/software_engineer_principal.xf_apac_products.md) `+缺口分析` |
 | ⬜ | `52` | AI Manager | TSMC | Manager | Data / AI | [檔案](tsmc/ai_manager.ai_platform.md) |
-| ⬜ | `52` | Software Developer - Internal Compute Frameworks (Python) | Squarepoint Capital | IC | 雲平台 | [檔案](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) `+缺口分析` |
 | ⬜ | `52` | Senior Software Engineering Manager, GKE APAC, Google Cloud (Mandarin, English) | Google | Manager | 雲平台 | [檔案](google/senior_software_engineering_manager.gke_apac.md) `+缺口分析` |
 | ⬜ | `51` | Principal Software Engineer - Data & ML Systems (Behaviors) | Motional | Staff IC | ML Infra | [檔案](motional/principal_software_engineer.data_ml_systems.md) `+缺口分析` |
 | ⬜ | `46` | Principal Engineer, Agent Infrastructure & Memory Architecture | OKX | Staff IC | Data / AI | [檔案](okx/principal_engineer.agent_infrastructure_memory.md) |
@@ -154,7 +154,7 @@
 | 📤 | 2026-12-04 | `74` | Team Lead - Software Engineer | Adyen | `Application` | [檔案](adyen/team_lead_software_engineer.md) |
 | 📤 | 2026-12-04 | `74` | Engineering Manager, Issuing Platform | Airwallex | `Application` | [檔案](airwallex/engineering_manager.issuing_platform.md) |
 | 📤 | 2026-09-24 | `84` | Software Development Engineering Manager | Apple | `Application` | [檔案](apple/software_development_engineering_manager.apple_store_online.md) |
-| 🔎 | 2026-09-17 | `80` | Senior Software Engineer, AICET (1-year Contract) | NUS | `Screening` | [檔案](nus/senior_software_engineer.aicet.md) |
+| 🔎 | 2026-09-17 | `81` | Senior Software Engineer, AICET (1-year Contract) | NUS | `Screening` | [檔案](nus/senior_software_engineer.aicet.md) |
 | 📤 | 2026-09-10 | `52` | Software Engineer, Principal | Meta | `Application` | [檔案](meta/software_engineer_principal.xf_apac_products.md) |
 
 `已知重疊`: Forward Deployed Engineer, Enterprise AI 的 Senior 與 Staff 兩檔已同時投遞.
@@ -173,7 +173,7 @@
 | `50 - 64` | 有一項結構性缺口 (客戶面向經驗, 管理幅度), 屬拉伸型, 面試本身有情報價值 |
 | `50 以下` | 缺口為職涯類型或核心語言等級, 不建議投遞, 保留作為門檻參照 |
 
-`Python 評分 (2026-12-06)`: 通用的 Python 硬性要求 (如 `strong Python`, `Python development experience`, `3+ years Python`) 算命中; 履歷敘事仍只寫腳本與簡單功能測試, 不得寫成生產主力. 特定函式庫或專門用法才算語言缺口: pandas / NumPy, 具名框架 (`Django`, `FastAPI`), 高效能或優化 Python, 或機器學習函式庫. `C++` 仍是硬缺口.
+`語言評分 (2026-12-06 定稿)`: 履歷已列的語言完整給分; 通用 Python 要求算命中 (敘事仍只寫腳本與簡單功能測試, 不得寫成生產主力), 高效能或優化 Python 只給 `50%`, 具名函式庫或框架 (pandas / NumPy, `Django`, `FastAPI`, ML 函式庫) 仍是缺口. 履歷未列的語言, 只要 JD 沒設為硬性限制也沒綁定特定領域或用法, 給 `80%` 覆蓋; 只列在加分項同樣 `80%`; 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 給 `60%`. 硬性門檻 (`4+ years C++`) 與綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 仍是缺口; Kubernetes 與 Terraform 維持 deploy-only. 只改評分, 不改敘事.
 
 
 ## 台灣職缺的地點前提 (Taiwan Postings)
@@ -238,9 +238,9 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Squarepoint Capital - Software Developer - Data Reliability](squarepoint_capital/software_developer.data_reliability.md) - 2026-12-06 新收, 2026-12-06 依通用 Python 規則重評為 `70`, 分軌 `infra`
 - [Squarepoint Capital - Software Developer - Data Platform](squarepoint_capital/software_developer.data_platform.md) - 2026-12-06 新收, 分數 `68`, 分軌 `infra`
 - [Squarepoint Capital - Software Developer - Core Data](squarepoint_capital/software_developer.core_data.md) - 2026-12-06 新收, 分數 `66`, 分軌 `business`
-- [Squarepoint Capital - Software Developer - Data Products and Services](squarepoint_capital/software_developer.data_products_and_services.md) - 2026-12-06 新收, 分數 `60`, 分軌 `business`
+- [Squarepoint Capital - Software Developer - Data Products and Services](squarepoint_capital/software_developer.data_products_and_services.md) - 2026-12-06 新收, 分數 `61`, 分軌 `business`
 - [Squarepoint Capital - Platform Compute Specialist](squarepoint_capital/platform_compute_specialist.platform_compute.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
-- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Python)](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - 2026-12-06 新收, 分數 `52`, 分軌 `infra`
+- [Squarepoint Capital - Software Developer - Internal Compute Frameworks (Python)](squarepoint_capital/software_developer.internal_compute_frameworks_python.md) - 2026-12-06 新收, 分數 `62`, 分軌 `infra`
 - [Jump Trading Group - Senior Software Engineer](jump_trading/senior_software_engineer.core_development.md) - 2026-12-06 確認仍開並從封存移回, 依通用 Python 規則 (C++ 或 Python) 重評為 `66`
 - [Google - Senior Software Engineer, Cloud AI/ML Infrastructure](google/senior_software_engineer.cloud_aiml_infrastructure.md) - 2026-12-06 新收, 分數 `58`, 分軌 `infra`, 地點台北 (需搬遷)
 - [Google - Senior Software Engineering Manager, GKE APAC](google/senior_software_engineering_manager.gke_apac.md) - 2026-12-06 新收, 分數 `52`, 分軌 `infra`, 地點台北 (需搬遷)
@@ -258,7 +258,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Keysight - Senior R&D AI Software Development Engineer](keysight/senior_rd_ai_software_engineer.md) - 2026-11-27 新收, 分數 `54`
 - [Stripe - Engineering Manager, Money as a Service (MaaS)](stripe/engineering_manager.money_as_a_service.md) - 2026-11-27 新收, 分數 `62`
 - [Binance - Senior Software Engineer – Developer Experience & Supply Chain Security](binance/senior_software_engineer.developer_experience.md) - 2026-11-27 新收, 分數 `70`
-- [Databricks - Sr. Staff Forward Deployed Engineer](databricks/senior_staff_forward_deployed_engineer.md) - 2026-11-27 新收, 分數 `58`
+- [Databricks - Sr. Staff Forward Deployed Engineer](databricks/senior_staff_forward_deployed_engineer.md) - 2026-11-27 新收, 分數 `61`
 - [GovTech - Engineering Manager, Cloud Programme](govtech/engineering_manager.cloud_programme.md) - 2026-11-27 新收, 分數 `53`
 - [GovTech - Principal Platform Infrastructure Engineer](govtech/principal_platform_infrastructure_engineer.md) - 2026-11-27 新收, 分數 `58`
 - [GovTech - Technical Lead, ECMP, BookingSG](govtech/technical_lead.ecmp_bookingsg.md) - 2026-12-04 新收, 分數 `62`, 近年生產級 `React` / `Next.js` 網頁應用缺口 (公共部門產品 Technical Lead, 非職級兩級跨越)
@@ -306,26 +306,26 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Grab - Senior Software Engineer, Backend (FundsCore Payments)](archived/grab/senior_software_engineer.fundscore_payments.md) (`83`) - 2026-12-04 建檔時 SmartRecruiters 已顯示過期, 不列入排序總表
 - [xingyun_gpu_cloud_infra_manager.md](xingyun_gpu_cloud_infra_manager.md) - 行雲集團 GPU 雲與 AI 基礎設施技術經理 (馬來西亞常駐)
 - [xingyun_gap_analysis_and_study_map.md](xingyun_gap_analysis_and_study_map.md) - 對應的缺口分析與學習地圖
-- [Apple - Senior Site Reliability Engineer](archived/apple/senior_site_reliability_engineer.b2b_engineering.md) (`85`)
+- [Apple - Senior Site Reliability Engineer](archived/apple/senior_site_reliability_engineer.b2b_engineering.md) (`87`)
 - [Airwallex - Senior Cloud Infra Engineer (Cloud Networking)](archived/airwallex/senior_cloud_infra_engineer.cloud_networking.md) (`84`)
-- [Mastercard - Senior AI Engineer](archived/mastercard/senior_ai_engineer.ai_foundations.md) (`80`)
+- [Mastercard - Senior AI Engineer](archived/mastercard/senior_ai_engineer.ai_foundations.md) (`82`)
 - [OKX - Senior/Staff Engineer, Operations Automation & Cloud Management Platform](archived/okx/senior_staff_engineer.operations_automation_cloud_platform.md) (`79`)
 - [OKX - AI Application Architect](archived/okx/ai_application_architect.ai_platform.md) (`79`)
 - [Visa - Staff SW Engineer(Backend)](archived/visa/staff_sw_engineer_backend.global_token_service.md) (`75`)
-- [Apple - Engineering Program Manager, Data Solutions & Initiatives](archived/apple/engineering_program_manager.data_solutions_initiatives.md) (`74`)
+- [Apple - Engineering Program Manager, Data Solutions & Initiatives](archived/apple/engineering_program_manager.data_solutions_initiatives.md) (`75`)
 - [Google - Engineering Manager, App Ads](archived/google/engineering_manager.app_ads.md) (`74`)
 - [Google - Senior Forward Deployed Engineer, Generative AI, Google Cloud (Mandarin)](archived/google/senior_forward_deployed_engineer.google_cloud_ai.md) (`73`)
 - [Airwallex - Engineering Lead, Financial Platform](archived/airwallex/engineering_lead.financial_platform.md) (`73`)
 - [Airwallex - Engineering Manager, Financial Platform](archived/airwallex/engineering_manager.financial_platform.md) (`72`)
-- [Apple - Full Stack Engineering Manager - G&A Solutions Engineering](archived/apple/full_stack_engineering_manager.ga_solutions_engineering.md) (`70`)
+- [Apple - Full Stack Engineering Manager - G&A Solutions Engineering](archived/apple/full_stack_engineering_manager.ga_solutions_engineering.md) (`72`)
 - [Airwallex - Engineering Manager, IAM & Account Infrastructure](archived/airwallex/engineering_manager.iam_account_infrastructure.md) (`70`)
 - [Stripe - Software Engineer, Payments](archived/stripe/software_engineer.payments.md) (`70`)
 - [Airwallex - Senior Software Engineer, Billing](archived/airwallex/senior_software_engineer.billing.md) (`68`)
 - [Stripe - Engineering Manager, APAC & EMEA Cards](archived/stripe/engineering_manager.apac_emea_cards.md) (`68`)
 - [Stripe - Engineering Manager, Payments](archived/stripe/engineering_manager.payments.md) (`68`)
 - [OKX - Staff/Senior Staff Engineer, Kubernetes](archived/okx/staff_engineer.kubernetes_platform.md) (`68`)
+- [OpenAI - Forward Deployed Engineer](archived/openai/forward_deployed_engineer.forward_deployed_engineering.md) (`68`)
 - [Airwallex - Staff Software Engineer, Billing](archived/airwallex/staff_software_engineer.billing.md) (`66`)
-- [OpenAI - Forward Deployed Engineer](archived/openai/forward_deployed_engineer.forward_deployed_engineering.md) (`66`)
 - [Google - Software Engineering Manager, Cloud and Third-Party Platform Security](archived/google/software_engineering_manager.cloud_third_party_platform_security.md) (`62`)
 - [OpenAI - Applied AI Architect](archived/openai/applied_ai_architect.technical_success.md) (`60`)
 - [Google - Forward Deployed Engineering Manager, AI, Google Cloud](archived/google/forward_deployed_engineering_manager.google_cloud_ai.md) (`58`)
@@ -345,10 +345,10 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [TSMC - Mobile APP Manager](archived/tsmc/mobile_app_manager.enterprise_mobility.md) (`44`)
 - [Red Hat - AI Specialist Solution Architect, Southeast Asia](archived/redhat/ai_specialist_solution_architect.apac_technology_sales.md) (`40`)
 - [Dell Technologies - Senior Principal Engineer, Solutions Architecture](archived/dell/senior_principal_solutions_architect.hyperscale_ai_infrastructure.md) (`35`)
-- [Meta - Software Engineer, Infrastructure (Singapore)](archived/meta/software_engineer_infrastructure.singapore.md) (`80`, `rejected`)
+- [Meta - Software Engineer, Infrastructure (Singapore)](archived/meta/software_engineer_infrastructure.singapore.md) (`82`, `rejected`)
 - [Thoughtworks - Lead Developer(NodeJS)](archived/thoughtworks/lead_developer_nodejs.delivery_engineering.md) (`76`, `rejected`)
 - [TSMC - Solutions Architect](archived/tsmc/solutions_architect.it_platform_services.md) (`76`, `rejected`)
 - [Meta - Forward Deployed Engineer, Enterprise AI (Senior)](archived/meta/forward_deployed_engineer_senior.enterprise_ai.md) (`72`, `rejected`)
-- [Meta - Software Engineer, Product (Singapore)](archived/meta/software_engineer_product.singapore.md) (`68`, `rejected`)
+- [Meta - Software Engineer, Product (Singapore)](archived/meta/software_engineer_product.singapore.md) (`70`, `rejected`)
 - [Amazon Web Services - Senior Solution Architect, AI Engineering](archived/amazon/senior_solution_architect.ai_engineering_asean_tech.md) (`66`, `rejected`)
 - [Meta - Forward Deployed Engineer, Enterprise AI (Staff)](archived/meta/forward_deployed_engineer_staff.enterprise_ai.md) (`66`, `rejected`)

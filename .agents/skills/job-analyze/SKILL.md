@@ -75,8 +75,8 @@ metadata:
 | 台灣職缺 | `不`因地點折抵分數, 但搬遷與再任前提寫進`我的對位敘事` |
 | 同雇主多職級掛同一份 JD | 投薪幅高的那一檔, 低薪版不提高錄取率只壓低錨點 |
 | 履歷有相鄰工具經驗 (EFK vs DataDog) | 算命中, 於面試準備註明等價概念即可 |
-| 通用 Python 硬性要求 (`strong Python`, `Python development experience`, `3+ years Python` 等) | 算命中. 履歷 Python 是腳本與簡單功能測試, 敘事不得寫成生產主力. 特定函式庫或專門用法才算缺口: pandas / NumPy 數值計算, 具名框架 (`Django`, `FastAPI`), 高效能或優化 Python, 機器學習函式庫 (`PyTorch`, `scikit-learn` 等). C++ 仍是硬缺口. (2026-12-06) |
-| 程式語言非硬性限制, 且未指定特定領域或用法 (如語言只列在加分項, 寫 `such as` / `or similar` / `any modern language`, 或硬性要求只寫通用語言能力) | 以履歷既有語言組合 (以履歷列出的語言為準) 給該語言條目 `80%` 覆蓋, 不算缺口. 若語言是硬性門檻 (如 `4+ years C++`), 或綁定特定領域或用法 (低延遲 C++, kdb+/q, 特定函式庫或框架, 高效能優化), 則不適用, 仍依原規則判缺口. (2026-12-06) |
+| Python (履歷只有腳本與簡單功能測試) | 通用 Python 要求 (`strong Python`, `Python development experience`, `3+ years Python` 等) 算命中, 完整給分; 敘事不得寫成生產主力. 高效能或優化 Python 是部分扣分: 該條目給 `50%` 覆蓋, 不是整條缺口. 具名函式庫或框架 (pandas / NumPy 數值計算, `Django`, `FastAPI`, `PyTorch`, `scikit-learn` 等) 仍算缺口. (2026-12-06 定稿) |
+| 履歷未列的程式語言 (Rust, Kotlin, Scala, C#, TypeScript, Ruby, C++, Swift 等) | 履歷已列的語言 (Golang, Java, JavaScript, Bash, SQL, Node.js, PHP, Perl, Lua) 該條目完整給分. 履歷未列的語言, 只要 JD 沒把它設為硬性限制, 也沒綁定特定領域或用法, 該語言條目給 `80%` 覆蓋; 只列在加分項 (nice-to-have / preferred) 同樣給 `80%`. 例外: 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 只給 `60%`, 因為門檻較高 (必要項不適用此例外). 硬性限制與綁定領域或用法的要求仍算缺口: 硬性限制如 `4+ years C++`; 綁定如低延遲 C++, kdb+/q, 具名函式庫或框架. `判讀`: `strong` / `expert` / `精通` 層級的必要項, 以及語言是職稱或唯一必要項, 視同硬性限制. Kubernetes 與 Terraform 維持 deploy-only, 不適用 80%. 只改評分, 不改敘事, 不得宣稱沒有的經驗. (2026-12-06 定稿) |
 
 ## Gap Analysis
 

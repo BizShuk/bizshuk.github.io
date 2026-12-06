@@ -14,7 +14,7 @@ fetched: 2026-12-04
 created: 2026-12-04
 min_years: 5
 education: null
-score: 84
+score: 85
 status: not_applied
 status_updated: 2026-12-04
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-12-04
 >
 > `評估日期`: 2026-12-04, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `84 / 100`
+> `匹配度 (Profile Matching Score)`: `85 / 100`
 >
 > `結論`: Payments Platform 的 Senior IC, 做全球線上支付處理的基礎服務, 每週五天在新加坡辦公室. 五條硬性都達標: 5 年以上, 金融領域的系統抽象, 系統思考與文件, 生產與資安標準, 以及跨團隊決策. Java / Spring Boot, Kafka, PostgreSQL, Redis, AWS, Istio, JWT 都在加分項且履歷有對應. 缺口不在硬性, 而在職責本身是支付處理流程 (收單, 路由, 轉換), 履歷主線是錢包資料層與對帳, 不是 payment processing flow. 與同庫已投的 [Engineering Manager, Issuing](engineering_manager.issuing_platform.md) (`74`) 不同產品線, 這檔沒有要求 card issuing, 不觸及不得宣稱的領域.
 >
@@ -41,7 +41,7 @@ status_updated: 2026-12-04
 > `不符合的部分`:
 >
 > - 職責核心是 online payment processing flow (支付處理, 合作機構整合, 轉換與可靠性). 履歷是錢包資料層, 分片與對帳, 不是收單或支付路由. 這是領域說法, 不是硬性條款, 但面試會從這條追.
-> - 加分項偏好 `Kotlin`, 以及 Aliyun / GCP; 履歷雲是 AWS. 加分項的 public API 產品與使用指南沒有對等舉證.
+> - 加分項偏好 `Kotlin` (履歷未列, 依定稿規則加分項給 `80%`), 以及 Aliyun / GCP; 履歷雲是 AWS. 加分項的 public API 產品與使用指南沒有對等舉證.
 >
 > `投遞前必問`:
 >

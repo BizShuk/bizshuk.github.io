@@ -328,3 +328,17 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `庫內其他因通用 Python 而壓分、本次重評`: Motional Data Platform `74`→`78`; Jump Trading SSE (仍開, 已從封存移回) `45`→`66` (`C++ or Python` 或條件); Keysight Senior R&D AI SDE `54`→`58` (MCF 狀態 Re-open, expiry 改為 2027-01-03); Rakuten Principal Engineering Manager `56`→`58` (`Python and/or TypeScript`). 未改分的例子: Motional Principal Data & ML Systems (科學計算函式庫與 binding), Visa Staff (pandas / NumPy 為加分專門用法), Snowflake AI/ML Architect (LangChain / pandas / PyTorch), Coupang Staff Infra (Java 與 Python 專家級含並行與記憶體, 視為優化用法), Zscaler Staff (Rust 仍是並列硬缺口), RevenueCat SRE (GIL / PyO3 為加分).
 
 `檔數`: 新建 Squarepoint `3` 檔, 移回 Jump Trading `1` 檔, 由 `120` 增為 `124`.
+
+## 2026-12-06 依定稿語言評分規則重評
+
+`規則`: 履歷已列的語言完整給分; 通用 Python 要求算命中, 高效能或優化 Python 只給 `50%`, 具名函式庫或框架仍是缺口. 履歷未列的語言, 只要 JD 沒設為硬性限制也沒綁定特定領域或用法, 給 `80%` 覆蓋; 只列在加分項同樣 `80%`; 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 給 `60%`. 硬性門檻 (`4+ years C++`) 與綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 仍是缺口; Kubernetes 與 Terraform 維持 deploy-only. 只改評分, 不改敘事. 規則已寫入 job-analyze Scoring (取代 `e69636d` 的列與 Python 列), job-discover Profile Hard Rules 與 Common Mistakes, 以及 jd/README 分數的意義.
+
+`判讀 (需 Shuk 確認)`: `strong` / `expert` / `精通` 層級的必要項, 以及語言是職稱或唯一必要項, 視同硬性限制; 高效能 Python 的 `partial` 取 `50%`. 每條語言條目的原扣分是估計值, 回補 = 估計扣分 × 覆蓋比例, 四捨五入.
+
+`改分 (21 檔, 新分數)`: 開放中 13 檔: Airwallex Global Payments `84`→`85`; Cettire `78`→`80`; NUS AICET `80`→`81`; Coupang Staff Infra `78`→`79`; Longbridge `74`→`75`; Flo Energy `74`→`75`; RevenueCat SRE `72`→`74`; Meta Business Agents `70`→`73`; Meta AdTech `68`→`71`; Squarepoint ICF Python `52`→`62`; Squarepoint Data Products `60`→`61`; Databricks Sr. Staff FDE `58`→`61`; TSMC AI HPC `56`→`58`. 已封存 8 檔 (只改分數, 不重開): Apple Senior SRE `85`→`87` (frontmatter 原為 `80`, 與內文 `85` 不一致, 已對齊); Mastercard Senior AI `80`→`82`; Meta SWE Infrastructure `80`→`82`; Apple EPM `74`→`75`; Apple Full Stack EM `70`→`72`; Meta SWE Product `68`→`70`; OpenAI FDE `66`→`68`; OKX Operations Automation 僅把 frontmatter `76` 對齊內文 `79`.
+
+`檢視後不變`: 硬性門檻或綁定領域: Squarepoint Risk Technology (`4+ years C++`) `28`, Jump SRE (`C++ 專家級`) `40`, Tower (`10+` 年 C++) `40`, DRW `25`, SG FIC (`C` 為唯一必要項) `35`, ST Engineering (`6` 年 C/C++) `32`, CarHarbor (`TypeScript` 強生產經驗) `70`, Thoughtworks (`NodeJS` 職稱) `76`, Zscaler (`Go, Rust, Python` 並列精通) `66`, Visa Staff / Snowflake / Motional Principal (具名 ML 函式庫), Thunes (Perl 在履歷, 但 Mojolicious 是具名框架), Shopify / Workato (Rails). 或條件已命中, 本來就沒扣分: Apple ML EM, Airwallex ML Platform, Agoda, ByteDance AML / SRE, Squarepoint Platform Compute / Core Data / Data Platform, Jump SSE, Microsoft 兩檔, Rakuten PEM.
+
+`Squarepoint 未建檔的兩檔`: ICF C++ (`4992227`, `Strong proficiency in C++` 加 `5+` 年, 新加坡在地點內) 與 ICF Rust (`5986280`, 以 C++ 熟練為前提, Rust 經驗非必要) 依定稿規則仍是硬性前提, 估分遠低於 `50`, 不建檔.
+
+`檔數`: 無新增或移動檔案, 仍為 `124`.

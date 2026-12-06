@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-02
 min_years: 7
 education: null
-score: 70
+score: 72
 status: closed
 status_updated: 2026-11-24
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `70 / 100`
+> `匹配度 (Profile Matching Score)`: `72 / 100`
 >
 > `結論`: 後端與架構的要求全數命中且 `中英文流利` 是明列的最低要求 (對母語者是免費加分), 但這一檔的最低要求裡塞進了大量`前端深度`項目 -- TypeScript, CSS3 與 Less/Sass, pixel-perfect UI, 無障礙與 SEO -- 而這些是履歷最薄的一塊.
 >
@@ -46,7 +46,7 @@ status_updated: 2026-11-24
 >
 > `不符合的部分`:
 >
-> - `紮實理解 TypeScript 與最新 ECMAScript 標準`: 履歷只列 JavaScript, 未提 TypeScript.
+> - `紮實理解 TypeScript 與最新 ECMAScript 標準`: 履歷只列 JavaScript, 未提 TypeScript. 要求是理解, 不是年資或精通層級, 依定稿規則給 `80%`.
 > - `精通 CSS3 與 Less/Sass, 能撰寫 mixin, partial, function 並用於大型應用`: 履歷的 CSS 經驗停在 Gamesofa 與個人網站, 未達大型應用的樣式架構層級.
 > - `建置 pixel-perfect, 穩健且無障礙的 web 使用者介面`: 無障礙 (accessibility) 為零.
 > - `web 分析, 無障礙, 標準與 SEO 技術經驗`: 有 A/B testing 與資料分析, 但 SEO 與無障礙皆為零.

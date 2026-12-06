@@ -14,7 +14,7 @@ fetched: 2026-11-27
 created: 2026-11-27
 min_years: 8
 education: bachelor_stem
-score: 78
+score: 79
 status: not_applied
 status_updated: 2026-11-27
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-27
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `78 / 100`
+> `匹配度 (Profile Matching Score)`: `79 / 100`
 >
-> `結論`: 值得投. 基本資格是 8 年後端, Java 與 Spring, AWS, 以及高可用分散式系統, 履歷都有對應事實. 這個位子要從零做耐久執行的工作流平台, 加分項裡的 `Temporal` 或 `Cadence`, `5-6 個 9`, Cassandra, TiDB 與 Python 專家級都沒有. 分數是覆蓋率, 不是錄取機率.
+> `結論`: 值得投. 基本資格是 8 年後端, Java 與 Spring, AWS, 以及高可用分散式系統, 履歷都有對應事實. 這個位子要從零做耐久執行的工作流平台, 加分項裡的 `Temporal` 或 `Cadence`, `5-6 個 9`, Cassandra, TiDB 都沒有, Python 專家級優化只給 `50%` 覆蓋. 分數是覆蓋率, 不是錄取機率.
 >
 > `符合的部分`:
 >
@@ -46,7 +46,7 @@ status_updated: 2026-11-27
 > - `Temporal` 或 `Cadence` 程式模型與底層架構: 沒有. 履歷有 EventBus, NATS, 跨機房傳輸, 不是耐久工作流引擎.
 > - `5-6 個 9` 的維運紀錄: 沒有可用性數字.
 > - 從零做過資料庫, 訊息佇列或編排引擎: 沒有這種等級的作品. EventBus 是共用框架, 不是這類引擎.
-> - `Java` 與 `Python` 都要專家級, 含並行與記憶體: Java 有年資, 沒有 JVM 記憶體專長的寫法. Python 不是主語言.
+> - `Java` 與 `Python` 都要專家級, 含並行與記憶體: Java 有年資, 沒有 JVM 記憶體專長的寫法. Python 通用算命中, 但含並行與記憶體的專家級屬優化用法, 依定稿規則只給 `50%`.
 > - `Cassandra`, `TiDB`: 沒有. 有的是 RDB, Elasticsearch, MongoDB, Redis.
 > - 職責裡的分散式鎖, timer, 決定性執行: 沒有對應專案.
 > - Greenhouse 部門名仍是 `zz-Evergreen Requisition`. 正文說是 Application Infrastructure 的 greenfield 團隊.

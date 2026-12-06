@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-10
 min_years: 8
 education: bachelor_cs
-score: 80
+score: 82
 status: rejected
 status_updated: 2026-11-24
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-10, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `80 / 100`
+> `匹配度 (Profile Matching Score)`: `82 / 100`
 >
-> `結論`: 這是`本庫所有 Meta 職缺中最貼合履歷的一檔`. 它與 [Software Engineer, Product](software_engineer_product.singapore.md) 是同一份通用職缺的兩個方向, 八條硬性要求幾乎完全相同, 但把`產品面向`換成`基礎設施`後, Product 版最大的扣分項 (客製化 UI 與消費者產品迭代) 整條消失, 換上的正是履歷近九年的重心. 唯一實質缺口是`日常語言`: 職責明寫 `primarily C/C++ and Python`, 而履歷的系統深度建立在 Java 與 Go 上.
+> `結論`: 這是`本庫所有 Meta 職缺中最貼合履歷的一檔`. 它與 [Software Engineer, Product](software_engineer_product.singapore.md) 是同一份通用職缺的兩個方向, 八條硬性要求幾乎完全相同, 但把`產品面向`換成`基礎設施`後, Product 版最大的扣分項 (客製化 UI 與消費者產品迭代) 整條消失, 換上的正是履歷近九年的重心. 唯一實質缺口是`日常語言`: 職責明寫 `primarily C/C++ and Python`, 而履歷的系統深度建立在 Java 與 Go 上. 依 2026-12-06 定稿規則, 這是職責條目而非硬性要求, C/C++ 履歷未列給 `80%`, Python 通用算命中, 只剩小幅扣分.
 >
 > `符合的部分`:
 >

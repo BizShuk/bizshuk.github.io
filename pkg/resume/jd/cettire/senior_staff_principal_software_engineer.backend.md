@@ -14,7 +14,7 @@ fetched: 2026-12-01
 created: 2026-12-01
 min_years: 7
 education: bachelor_cs
-score: 78
+score: 80
 status: not_applied
 status_updated: 2026-12-01
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-12-01
 >
 > `評估日期`: 2026-12-01, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `78 / 100`
+> `匹配度 (Profile Matching Score)`: `80 / 100`
 >
 > `結論`: 值得投, 應瞄準 `Staff` 職級定錨. 基本門檻 (`7 年+` 經驗, CS 學士, AWS 雲原生分散式架構, AI-native 開發, Java/Go/JS 任一語言) 履歷幾乎全數命中. 扣分項目集中在電商核心領域知識 (零售交易, OMS, 定價促銷, 搜尋推薦), `Node.js` 後端生產深度, 以及特定技術名詞 (`Kafka`, `OpenTelemetry`) 需以等價經驗對位. 須特別留意 `Senior/Staff/Principal` 寬標題帶來的定級模糊與全遠端團隊真實分布風險.
 >
@@ -41,7 +41,7 @@ status_updated: 2026-12-01
 > `不符合的部分`:
 >
 > - `電商核心領域` (`Retail transactions`, `Order management and fulfillment`, `Search & recommendation`, `Pricing and promotions`): 履歷為金融錢包資料平台, 醫療雲端與半導體推論排程, 缺乏 B2C 奢侈品電商與訂單履約領域直接經歷.
-> - `Node.js` 後端經驗 (`highly desirable`) 與 `TypeScript`: 履歷僅於 TSMC 技術棧列過 `Node.js`, 缺乏大規模後端 Node.js/TS 系統代表作; 面試需強調 Java/Go 主力並說明語言遷移能力.
+> - `Node.js` 後端經驗 (`highly desirable`) 與 `TypeScript`: `Node.js` 履歷有列 (TSMC 技術棧), 語言完整給分; `TypeScript` 履歷未列, 且只是加分, 依定稿規則給 `80%`. 剩下的缺口是缺乏大規模後端 Node.js/TS 系統代表作; 面試需強調 Java/Go 主力並說明語言遷移能力.
 > - `Kafka` 與 `OpenTelemetry`: 履歷使用 EventBus, NATS, SNS 與 EFK/Prometheus/Grafana/CloudWatch, 屬於等價概念 (`equivalent platforms`), 但無點名該兩項工具的直接生產經歷.
 > - `Principal` 職級跨團隊組織影響力舉證: JD 同時掛 Senior/Staff/Principal, 若挑戰 Principal 檔位, 需補足跨越多個產品線的商業策略對齊與長期架構演進證據.
 > - `來源缺失`: 本檔為人工貼入全文, 缺乏原始 URL 與 job post ID.

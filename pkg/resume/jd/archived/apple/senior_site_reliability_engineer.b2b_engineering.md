@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-02
 min_years: 5
 education: null
-score: 80
+score: 87
 status: closed
 status_updated: 2026-11-24
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `85 / 100`
+> `匹配度 (Profile Matching Score)`: `87 / 100`
 >
 > `結論`: 要求清單長達 19 條, 履歷命中其中約十六條, 且 `從零建置 DevOps 平台`, `GitOps (ArgoCD)` 與 `IaC` 三條在履歷中都有直接對應 (Droi 的 BaaS CI/CD 與 IaC, TSMC 的 Argo CD 與 Terraform). 扣分在於這是 `資深 IC (ICT4)` 而非 lead, 且職責含 on-call.
 >
@@ -49,7 +49,7 @@ status_updated: 2026-11-24
 >
 > `不符合的部分`:
 >
-> - `Python 等程式語言的熟練度`: Python 僅見於 LeetCode, 非生產主力 (主力為 Golang 與 Java).
+> - `Python 等程式語言的熟練度`: Python 通用算命中 (履歷只有腳本與簡單功能測試, 不得寫成生產主力); 主力 Golang 與 Java 也在 `等程式語言` 之內, 這條不再扣分.
 > - `支援對外生產服務, 含部署, on-call 與事故管理`: on-call 輪值的實際承擔經驗不足, 且需評估生活型態.
 > - preferred `容器編排內部機制 (scheduler, CNI, CSI)`: 未曾深入插件層.
 > - preferred `進階可觀測性: 分散式追蹤, SLO/SLI 設計, error budget`: 有可觀測性工具經驗但缺 SLO 與 error budget 的制度化實作.

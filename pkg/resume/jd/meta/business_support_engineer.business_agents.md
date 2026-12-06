@@ -14,7 +14,7 @@ fetched: 2026-09-10
 created: 2026-09-10
 min_years: 5
 education: bachelor_cs
-score: 70
+score: 73
 status: not_applied
 status_updated: 2026-09-10
 ---
@@ -24,9 +24,9 @@ status_updated: 2026-09-10
 >
 > `評估日期`: 2026-09-10, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `70 / 100`
+> `匹配度 (Profile Matching Score)`: `73 / 100`
 >
-> `結論`: 門檻僅 5 年, 硬性要求裡的`分散式系統除錯`, `雲上 API 開發`, `SQL 維運分析`與`技術文件撰寫`全部命中, 加分要求的 Kubernetes, Docker, 雲平台, LLM 與 agent 實作亦命中. 但這是本庫`第一檔支援工程 (Support Engineering) 軌道`的職缺, 帶 24/7 週末待命輪值, 且硬性要求裡的 `PyTorch 微調`與 `PHP/Hack + Python 全棧`是真實的技能缺口, 不是舉證缺口.
+> `結論`: 門檻僅 5 年, 硬性要求裡的`分散式系統除錯`, `雲上 API 開發`, `SQL 維運分析`與`技術文件撰寫`全部命中, 加分要求的 Kubernetes, Docker, 雲平台, LLM 與 agent 實作亦命中. 但這是本庫`第一檔支援工程 (Support Engineering) 軌道`的職缺, 帶 24/7 週末待命輪值, 且硬性要求裡的 `PyTorch 微調`是真實的技能缺口, 不是舉證缺口 (`PHP/Hack + Python 全棧` 依 2026-12-06 定稿語言規則已大致命中).
 >
 > `符合的部分`:
 >
@@ -45,7 +45,7 @@ status_updated: 2026-09-10
 > `不符合的部分`:
 >
 > - `PyTorch 模型微調與優化知識`: 完全無舉證. 履歷的 MLOps 是`推論服務的 GPU 排程`, 屬`資源調度層`, 與`模型訓練層`是兩件事, 這個區別在面試裡一問就破.
-> - `全棧 (Python, PHP/Hack, JavaScript/React)`: JavaScript 與 React 命中, PHP 停在 2012-2015 的 LAMP 時期, Python 僅有 LeetCode 使用紀錄. Meta 內部主力是 Hack 與 Python, 這是`工具層落差`.
+> - `全棧 (Python, PHP/Hack, JavaScript/React)`: JavaScript 與 React 命中; PHP 履歷有列 (2012-2015 LAMP), 語言完整給分; Hack 履歷未列, 與 PHP 並列, 依定稿規則給 `80%`; Python 通用算命中 (履歷只有腳本與簡單功能測試, 不得寫成生產主力). Meta 內部主力是 Hack 與 Python, 到職後仍有上手成本, 但語言不再是扣分項.
 > - `夥伴面向或客戶中心的工程角色 (加分)`: 零. 履歷的客戶皆為內部團隊.
 > - `負責任, 合乎倫理的 AI 實務 (加分)`: 無舉證.
 > - `資料轉換, 模型選擇 / 訓練 / 優化與規模化部署 (加分)`: 只有部署與服務側, 訓練與模型選擇側是空的.
@@ -134,7 +134,7 @@ Meta 近期推出 `Business Agent`, 讓各種規模的企業以 AI 提升生產�
 | 缺口 | 類型 | 補法 | 可補期 |
 | --- | --- | --- | --- |
 | PyTorch 微調與模型優化 | 技能 | 實作一次完整的小模型 LoRA 微調並記錄評估結果, 建立`訓練層`而非只有`服務層`的發言權 | 短期 |
-| Python 作為生產主力語言 | 工具 | 把自建 Agent SDK 的一個模組以 Python 重寫, 取得可展示的生產級 Python 程式 | 極短期 |
+| Python 作為生產主力語言 (評分已算命中, 這是敘事證據, 不是扣分項) | 工具 | 把自建 Agent SDK 的一個模組以 Python 重寫, 取得可展示的生產級 Python 程式 | 極短期 |
 | PHP / Hack | 工具 | Meta 內部語言, 外部無法預先累積, 面試不考, 到職後學 | 不需事前補 |
 | 夥伴面向工程經驗 | 舉證 | 無法自造. 改以跨組織協商與外部供應商整合的經驗代償 | 中期 |
 | 負責任 AI 與 eval 方法論 | 技能 | 為 Agent SDK 補上一套評估迴圈 (幻覺攔截, 回歸基準, 偏誤檢查) | 短期 |

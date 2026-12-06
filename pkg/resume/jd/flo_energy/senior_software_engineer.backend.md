@@ -14,7 +14,7 @@ fetched: 2026-12-04
 created: 2026-12-04
 min_years: 6
 education: null
-score: 74
+score: 75
 status: not_applied
 status_updated: 2026-12-04
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-12-04
 >
 > `評估日期`: 2026-12-04, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `74 / 100`
+> `匹配度 (Profile Matching Score)`: `75 / 100`
 >
 > `結論`: 新加坡可再生能源零售商 Flo 的 Digital Enablement Technology 後端 Senior, 做可服務新加坡與澳洲的平台與 API. 硬性是 `6 到 8` 年核心軟體工程, 以及在敏捷環境端到端帶領高規模專案. 年資與端到端交付達標. 官方寫團隊棧是 Kotlin, PostgreSQL, TimeScaleDB, AWS, TypeScript, 但明確說這些經驗不是必要條件. 能源零售是新領域. 分數與 [Wise APAC Expansion](../wise/senior_software_engineer.apac_expansion.md) (`74`) 對齊, 因為硬性蓋得到, 缺口在領域而不是語言鎖死. 官方 Rippling 2026-12-04 仍開.
 >
@@ -38,7 +38,7 @@ status_updated: 2026-12-04
 > `不符合的部分`:
 >
 > - 領域是電力零售與能源平台, 履歷沒有能源或零售市場經驗. Extra points 才寫 previous experience in the electricity retail market.
-> - 團隊日常棧是 Kotlin 與 TypeScript, 雖然官方說不是必要, 面試仍可能問這兩種.
+> - 團隊日常棧是 Kotlin 與 TypeScript, 雖然官方說不是必要, 面試仍可能問這兩種. 這兩種語言履歷未列, 官方只列為加分, 依定稿規則給 `80%`.
 > - TimeScaleDB 沒有.
 >
 > `投遞前必問`:

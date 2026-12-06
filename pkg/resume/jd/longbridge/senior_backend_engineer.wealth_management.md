@@ -14,7 +14,7 @@ fetched: 2026-12-04
 created: 2026-12-04
 min_years: 5
 education: null
-score: 74
+score: 75
 status: not_applied
 status_updated: 2026-12-04
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-12-04
 >
 > `評估日期`: 2026-12-04, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `74 / 100`
+> `匹配度 (Profile Matching Score)`: `75 / 100`
 >
 > `結論`: 財富管理平台的 Senior 後端, 做投資組合, 資產配置, NAV / 績效計算與再平衡, 並探索 AI Agent 在投顧場景的應用. 硬性是 `5+ 年`後端且其中 `2+ 年 Go`, 微服務與高併發, 資料結構與設計模式, Linux, 以及英文. Go 年資履歷沒有標數字, 但 ByteDance 2023/01-2026/08 的錢包資料層是 Go 微服務, 足以對上 2 年的門檻, 面試仍會追問深度. 財富管理, 資產管理或投資產品是加分項, 履歷沒有, 這是主要領域缺口. 分數與同庫 [ByteDance AML](../bytedance/senior_backend_engineer.aml_engine_orchestration.md) (`74`), [DBS Consumer Banking Backend](../dbs/senior_associate_backend_developer.consumer_banking.md) (`74`) 對齊: 硬性語言與分散式達標, 扣在領域.
 >
@@ -41,7 +41,7 @@ status_updated: 2026-12-04
 > `不符合的部分`:
 >
 > - 職責與加分項都圍繞財富管理, 資產管理或投資產品 (投資組合, 基金, 自動化投顧, NAV, 再平衡). 履歷沒有這條領域, 不把錢包餘額說成 portfolio 或 NAV.
-> - 加分項的 `Rust` 沒有. `Python` 只用於腳本與簡單功能測試, 不算主力語言.
+> - 加分項的 `Rust` 履歷未列, 依定稿規則給 `80%`. `Python` 只用於腳本與簡單功能測試, 不算主力語言; 硬性是 Java / Python / Rust 其一, Go 與 Java 已命中.
 > - `common middleware internals` 的寫法偏內部原理, 履歷是使用與運維這些中介軟體, 不是實作內部機制.
 >
 > `投遞前必問`:

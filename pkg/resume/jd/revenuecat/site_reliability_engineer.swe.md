@@ -14,7 +14,7 @@ fetched: 2026-12-04
 created: 2026-12-04
 min_years: 5
 education: null
-score: 72
+score: 74
 status: not_applied
 status_updated: 2026-12-04
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-12-04
 >
 > `評估日期`: 2026-12-04, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `72 / 100`
+> `匹配度 (Profile Matching Score)`: `74 / 100`
 >
 > `結論`: 遠端 Senior SRE, 但職缺明文要的是有穩固軟體工程背景的人, 去設計, 建置並支撐可靠的核心系統, 不是擁有叢集的基礎設施 SRE. 硬性 (`About you`) 的 `5+ 年`大型系統, 故障模式與指標, 生產除錯, 以及可被採用的框架 / 服務, 履歷都對得上: 約 5M QPS, 99.99% SLO, on-call, 以及 AWS Lambda framework, EventBus, Secret Manager plugin. 官方 Ashby 職缺仍開放, 地點是 Remote, 主列 EMEA, 次列 Americas (EST only) 與 `APAC`; 新加坡落在 APAC, 沒有另加時區限制. 真正的缺口在加分項: 明文要 Python 的效能特性 (`Profiling`, `GIL`, `Pyo3`), 履歷的 Python 只用於腳本與簡單功能測試, 這條面試會被追問, 不能擴大陳述. 資料庫則是使用, 分片與 SQL 調優, 不是引擎內部, 也沒有 `ScyllaDB`. 分數落在 `65-79`, 與同庫 [Workato Senior Software Engineer (Golang - Platform)](../workato/senior_software_engineer.golang_platform.md) (`72`) 對齊, 高於同庫 [ByteDance Backend Software Engineer (SRE) - Cloud Infrastructure](../bytedance/backend_software_engineer.sre_cloud_infrastructure.md) (`70`), 因為本檔要的是業務核心系統的 SWE 可靠性, 不是儲存 / 計算 / DB 平台.
 >
@@ -40,7 +40,7 @@ status_updated: 2026-12-04
 >
 > `不符合的部分`:
 >
-> - 加分項要求 `Solid knowledge of Python`, 含撰寫與效能特性, 以及 `Profiling`, `GIL`, `Pyo3` extensions. 履歷把 Python 寫成腳本與簡單功能測試, 另有 LeetCode. 這不是生產級 Python, 更沒有解釋器或擴充效能的證據. 若日常與面試以 Python 為主, 這是真實缺口, 不要用腳本經驗頂.
+> - 加分項要求 `Solid knowledge of Python`, 含撰寫與效能特性, 以及 `Profiling`, `GIL`, `Pyo3` extensions. 履歷把 Python 寫成腳本與簡單功能測試, 另有 LeetCode. 這不是生產級 Python, 更沒有解釋器或擴充效能的證據. 若日常與面試以 Python 為主, 這是真實缺口, 不要用腳本經驗頂. 評分上, 通用 Python 算命中, `Profiling` / `GIL` / `Pyo3` 屬優化 Python 的部分扣分 (`50%`), 且只是加分項.
 > - 加分項要求對資料庫內部與效能有深入理解 (`PostgreSQL`, `MariaDB` / MySQL, `ScyllaDB`). 履歷有 MySQL, PostgreSQL, 分片, 讀寫分離與 SQL / 索引調優, 是使用層, 不是引擎內部, 也沒有 ScyllaDB.
 > - 職缺會接觸基礎設施管理, 多區高可靠服務, 以及 disaster planning. 履歷的 `Kubernetes` 與 `Terraform` 只到部署, 不可主張叢集或平台所有權. 這不是硬性條目, 但 6 個月職責會碰到, 要自己說清楚界線.
 > - `Honeycomb` 沒有對應事實. 觀測堆疊裡已有 Prometheus, Grafana 與 Jaeger, 可當相鄰工具, 不要說用過 Honeycomb.

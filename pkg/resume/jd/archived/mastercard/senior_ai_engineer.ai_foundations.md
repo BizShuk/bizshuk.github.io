@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-22
 min_years: 5
 education: bachelor_cs
-score: 80
+score: 82
 status: closed
 status_updated: 2026-11-24
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-11-24
 >
 > `評估日期`: 2026-09-22, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `80 / 100`
+> `匹配度 (Profile Matching Score)`: `82 / 100`
 >
 > `結論`: `企業級 AI 與大數據基礎架構的優質職缺`. 該職位屬於 Mastercard 的 AI Foundations 核心團隊，介於軟體工程 (SWE) 與資料工程/機器學習工程 (MLE) 之間，負責構建全生命週期的 AI 平台與數據管線。履歷在 TSMC 擁有 GPU 推論排程器 (MLOps) 的生產實績，在 ByteDance 擁有大規模跨資料中心數據架構經驗，且近期深耕多模型 AI Agent SDK，與該團隊「將原型轉化為企業級生產服務」的使命高度契合。
 >
@@ -40,7 +40,7 @@ status_updated: 2026-11-24
 > `不符合的部分`:
 >
 > - `Hadoop / Spark 傳統大數據棧近況`: 履歷近期偏向雲原生 (K8s, Docker, Cloud native) 與微服務，對 Hive, Impala, NiFi 等傳統大數據叢集維運經驗較遠。
-> - `Python 作為主力語言的商用年資`: 履歷主力為 Java、Golang、JavaScript，Python 主要用於演算法與 AI 腳本，需在面試中強調多語言快速遷移實績。
+> - `Python 作為主力語言的商用年資`: 要求是 `Java、Scala 或 Python` 其一, Java 與 Golang 已命中. Python 通用算命中, Scala 履歷未列, 並列下給 `80%`. 履歷主力為 Java、Golang、JavaScript，Python 主要用於腳本，不得寫成 Python 主力，面試中強調多語言快速遷移實績。
 >
 > `投遞前必問`:
 >

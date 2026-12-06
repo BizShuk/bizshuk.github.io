@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-02
 min_years: null
 education: bachelor_cs
-score: 76
+score: 79
 status: closed
 status_updated: 2026-11-24
 ---

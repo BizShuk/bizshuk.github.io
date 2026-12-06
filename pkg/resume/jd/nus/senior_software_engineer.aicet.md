@@ -14,7 +14,7 @@ fetched: 2026-11-24
 created: 2026-09-17
 min_years: 3
 education: bachelor
-score: 80
+score: 81
 status: screening
 status_updated: 2026-09-17
 ---
@@ -24,7 +24,7 @@ status_updated: 2026-09-17
 >
 > `評估日期`: 2026-09-17, 對照 [Resume.md](../../Resume.md)
 >
-> `匹配度 (Profile Matching Score)`: `80 / 100`
+> `匹配度 (Profile Matching Score)`: `81 / 100`
 >
 > `結論`: `覆蓋率高但職級明顯偏低的拉低型職缺`. 四項硬性要求 (學歷加 3 年, 溝通, 跨層級協作, 現代 web 技術棧) 全數達標, 缺口只在 `Ruby on Rails` 與 `TypeScript` 的紙面舉證, 屬工具層. 加分項 `AI and/or EdTech` 由 2026/06 起的 Agent SDK 與 `tutor voice agent` 原型直接對位. 但 12+ 年資歷對 3 年門檻, 加上 `1 年合約` 與大學薪資帶, 使它的`角色價值`遠低於分數, 投不投取決於是否想轉入 AI 教育應用, 而不是夠不夠格.
 >
@@ -39,7 +39,7 @@ status_updated: 2026-09-17
 > `不符合的部分`:
 >
 > - `Ruby on Rails`: 履歷完全沒有. JD 列在第一個, 且 Coursemology 等既有系統很可能以 Rails 為主 (見 `角色評估`), 被分到舊系統時是實際上手成本.
-> - `TypeScript`: 履歷只寫 JavaScript, 未標 TypeScript.
+> - `TypeScript`: 履歷只寫 JavaScript, 未標 TypeScript. 原文列在 `例如` 清單, 依定稿規則給 `80%`.
 > - `EdTech 生產系統`: tutor 原型是個人專案, 沒有面對真實學生或課程的上線規模, 屬`舉證缺口`.
 > - `職級錯位`: 12+ 年與 Tech Lead 經歷投 3 年門檻的 Senior IC, 會被追問`為什麼要往下走`與`會不會很快離開`.
 >
