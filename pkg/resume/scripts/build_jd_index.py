@@ -28,6 +28,138 @@ STATUS_LABEL = {
     "closed": "已關閉",
 }
 
+COMPANY_CATEGORY = {
+    "apple": "科技巨頭 / 雲端與平台",
+    "amazon": "科技巨頭 / 雲端與平台",
+    "bytedance": "科技巨頭 / 雲端與平台",
+    "google": "科技巨頭 / 雲端與平台",
+    "meta": "科技巨頭 / 雲端與平台",
+    "microsoft": "科技巨頭 / 雲端與平台",
+    "rakuten": "科技巨頭 / 雲端與平台",
+    "sea": "科技巨頭 / 雲端與平台",
+    "tencent": "科技巨頭 / 雲端與平台",
+    "tiktok": "科技巨頭 / 雲端與平台",
+    "anthropic": "AI / 資料平台與企業 SaaS",
+    "autodesk": "AI / 資料平台與企業 SaaS",
+    "databricks": "AI / 資料平台與企業 SaaS",
+    "openai": "AI / 資料平台與企業 SaaS",
+    "redhat": "AI / 資料平台與企業 SaaS",
+    "revenuecat": "AI / 資料平台與企業 SaaS",
+    "shield": "AI / 資料平台與企業 SaaS",
+    "snowflake": "AI / 資料平台與企業 SaaS",
+    "workato": "AI / 資料平台與企業 SaaS",
+    "zscaler": "AI / 資料平台與企業 SaaS",
+    "adyen": "金融科技與跨境支付",
+    "airwallex": "金融科技與跨境支付",
+    "mastercard": "金融科技與跨境支付",
+    "payermax": "金融科技與跨境支付",
+    "straitsx": "金融科技與跨境支付",
+    "stripe": "金融科技與跨境支付",
+    "thunes": "金融科技與跨境支付",
+    "visa": "金融科技與跨境支付",
+    "wise": "金融科技與跨境支付",
+    "youtrip": "金融科技與跨境支付",
+    "citibank": "商業與投資銀行 / 券商",
+    "dbs": "商業與投資銀行 / 券商",
+    "jpmorgan_chase": "商業與投資銀行 / 券商",
+    "longbridge": "商業與投資銀行 / 券商",
+    "societe_generale": "商業與投資銀行 / 券商",
+    "standard_chartered": "商業與投資銀行 / 券商",
+    "drw": "量化與高頻交易",
+    "jump_trading": "量化與高頻交易",
+    "squarepoint_capital": "量化與高頻交易",
+    "tower_research": "量化與高頻交易",
+    "binance": "Web3 與加密貨幣",
+    "carharbor": "Web3 與加密貨幣",
+    "okx": "Web3 與加密貨幣",
+    "agoda": "電商 / 旅遊與超級應用",
+    "cettire": "電商 / 旅遊與超級應用",
+    "coupang": "電商 / 旅遊與超級應用",
+    "foodpanda": "電商 / 旅遊與超級應用",
+    "grab": "電商 / 旅遊與超級應用",
+    "shopify": "電商 / 旅遊與超級應用",
+    "ambiq": "半導體 / 硬體 / 交通與能源",
+    "dell": "半導體 / 硬體 / 交通與能源",
+    "flo_energy": "半導體 / 硬體 / 交通與能源",
+    "keysight": "半導體 / 硬體 / 交通與能源",
+    "motional": "半導體 / 硬體 / 交通與能源",
+    "singapore_airlines": "半導體 / 硬體 / 交通與能源",
+    "st_engineering": "半導體 / 硬體 / 交通與能源",
+    "tsmc": "半導體 / 硬體 / 交通與能源",
+    "govtech": "政府 / 學術與技術顧問",
+    "monetary_authority_of_singapore": "政府 / 學術與技術顧問",
+    "nus": "政府 / 學術與技術顧問",
+    "ogp": "政府 / 學術與技術顧問",
+    "ntt": "政府 / 學術與技術顧問",
+    "thoughtworks": "政府 / 學術與技術顧問",
+}
+
+COMPANY_INFO = {
+    "adyen": "【商業邏輯】Adyen 是全球企業級單一支付基礎設施，主打不做拼裝收購、以一套自建全棧系統貫穿前端閘道 (Gateway)、風險控管、當地收單行牌照與資金結算，向商戶收取交易額抽成 (Take Rate) 與處理費，客戶規模越大、跨國通道越多則邊際毛利越高。【目前主力】目前核心聚焦全球全通路支付 (Unified Commerce, 整合線上電商與線下 POS 終端機)、平台型客戶嵌入式金融 (Adyen for Platforms, 含發卡與商戶融資)、即時風控模型 (RevenueProtect) 以及高可用分散式交易帳本架構，工程重點在極低延遲、零停機升級與多區域合規。【市場定位】主要服務 Uber、Spotify、Microsoft、SHEIN 等跨國大型企業，市場橫跨歐洲、北美、拉美與亞太；新加坡是 APAC 區域技術與商務樞紐，負責東南亞與亞太本地支付通道擴展與企業交付。",
+    "agoda": "【商業邏輯】Agoda 為 Booking Holdings 旗下線上旅遊平台 (OTA)，採代理抽佣 (Agency) 與預付價差 (Merchant) 雙軌模式，連結全球飯店、民宿與機票供應商，透過龐大搜尋流量與轉換率最佳化賺取訂房佣金，並以數據驅動的會員回購降低獲客成本。【目前主力】技術主力在於超高併發搜尋比價引擎、動態定價與庫存快取、個人化排序模型、即時多語系客服與 GenAI 旅遊規劃應用，以及支撐全球數十個資料中心與微服務的內部雲平台與基礎設施自動化。【市場定位】市場以亞太 (東南亞、日韓、台灣) 為核心大本營並覆蓋歐美全球，在亞太 OTA 市佔居領先地位；曼谷與新加坡為主要研發重心，新加坡團隊特別聚焦核心平台架構、資料科學與 AI 工程。",
+    "airwallex": "【商業邏輯】Airwallex 建置跨國企業數位金融基礎設施，商業模式結合外匯換匯點差 (FX Spread)、全球跨境收單抽成、企業卡發卡清算分潤 (Interchange) 與費用管理 SaaS 訂閱費，靠自建各國本地銀行清算網路繞過傳統 SWIFT 高成本與延遲。【目前主力】目前主力產品線包括多幣別全球帳戶 (Global Accounts)、Global Payments 與 Payouts 網路、Spend 企業卡與費用/帳單自動化、Billing 訂閱計費引擎，以及近期重點投入的財務 AI 助手 (Kai) 與發卡核心平台 (Issuing Platform)。【市場定位】目標客群涵蓋跨境電商、SaaS 與跨國新創，市場橫跨亞太、歐洲與北美；新加坡是公司全球金融牌照核心與重點研發基地之一，工程職缺多集中於高併發 Java/Kotlin/Go 分散式交易系統與雲端基建。",
+    "amazon": "【商業邏輯】AWS (Amazon Web Services) 是全球公有雲龍頭，透過運算 (EC2)、儲存 (S3)、資料庫與 AI/ML 算力的按量計費 (Pay-as-you-go) 與企業長期承諾合約 (EDP) 變現，藉由規模經濟持續壓低單位硬體成本並以高黏著度生態鎖定企業客戶。【目前主力】目前主力除了核心雲原生與無伺服器基建，更全力推進生成式 AI 堆疊 (Amazon Bedrock、SageMaker、自研晶片 Trainium/Inferentia) 與 Forward Deployed Engineering，派駐架構師深入企業現場協助 AI 代理與混合雲現代化落地。【市場定位】服務從新創到 Fortune 500 與公部門的全球客戶；新加坡為 AWS 東南亞與 ASEAN 區域總部及重要資料中心樞紐，大量承接區域銀行、電信與政府雲端轉型及 AI 導入專案。",
+    "ambiq": "【商業邏輯】Ambiq 是專注超低功耗運算的無晶圓廠 (Fabless) 半導體設計公司，透過獨特的 SPOT (Sub-threshold Power Optimized Technology) 專利技術讓晶片在極低電壓下運行，靠銷售高能效微控制器 (MCU) 與系統單晶片 (SoC) 給終端品牌商獲利。【目前主力】目前主力為 Apollo 系列超低功耗 SoC，結合邊緣人工智慧 (Edge AI) 推論加速，讓智慧手錶、健康追蹤器、助聽器與工業感測器能在極小電池容量下長時間執行語音與感測器融合演算法。【市場定位】市場面向全球穿戴式裝置、醫療感測與智慧家庭製造商，與傳統高功耗處理器形成差異化護城河；新加坡設有關鍵研發與類比/數位 IC 設計團隊，連結亞洲半導體供應鏈。",
+    "anthropic": "【商業邏輯】Anthropic 是以 AI 安全與對齊 (Constitutional AI) 為核心的基礎模型公司，透過 Claude API 按 token 用量計費、Claude Pro/Team/Enterprise 訂閱授權，以及與 AWS Bedrock、Google Cloud Vertex AI 深度雲端分銷合作變現。【目前主力】目前全力推進 Claude 系列前沿模型的推理、程式開發 (Claude Code) 與長上下文代理 (Agentic Workflows) 能力，同時建置 Applied AI / Technical Success 團隊，協助大型企業克服資料安全、評估基準與生產系統整合門檻。【市場定位】主要客戶為北美、歐洲與亞太的高合規需求企業 (金融、軟體、生醫、電信)；亞太區域正以新加坡與東京為橋頭堡加速企業客戶拓展。",
+    "apple": "【商業邏輯】Apple 以垂直整合的軟硬體與服務生態系為核心，透過高毛利消費性硬體 (iPhone、Mac、穿戴裝置) 作為入口，再透過 App Store 抽成、Apple Pay、iCloud 與媒體訂閱等高利潤服務營收放大終身價值。【目前主力】軟體與企業端主力涵蓋 Apple Store Online 全球電商與零售系統、IS&T 企業內部與財會自動化平台、B2B 供應鏈夥伴整合與高可用 SRE，以及 Apple Intelligence / Core Intelligence 等裝置端與雲端 AI 基礎設施。【市場定位】定位全球高階消費科技與企業生態領導者；新加坡為 Apple 在亞太最重要的營運、電商、供應鏈整合與工程基地之一，同時承接大量東南亞與大中華區技術營運。",
+    "autodesk": "【商業邏輯】Autodesk 是全球工程、建築與媒體設計軟體 (CAD/BIM) 領導者，已全面轉型 SaaS 訂閱制，透過 AutoCAD、Revit、Maya 與 Fusion 等專業軟體年約與雲端協作平台 (Autodesk Construction Cloud) 創造高續約率經常性收入。【目前主力】目前核心方向為將桌面端重型 3D/CAD 工具雲端化與串流化 (Streaming Platform)、打造統一資料平台 (Autodesk Platform Services) 及導入生成式設計與 AI 輔助建模，對高吞吐即時串流與低延遲雲端渲染需求高。【市場定位】市場涵蓋全球建築營造 (AEC)、製造業與影視特效產業；新加坡為亞太區技術與串流平台研發據點之一。",
+    "binance": "【商業邏輯】Binance 是全球交易量最大的加密貨幣交易所，商業模式主要來自現貨與永續合約的交易手續費 (Maker/Taker Fee)、法幣出入金、質押與機構託管服務，靠極高流動性與深度買賣盤形成雙邊網路效應。【目前主力】工程主力集中於極高併發撮合引擎、多鏈錢包與冷熱分離託管架構、即時風控與反洗錢監控，以及近年大幅強化的開發者體驗 (Developer Experience)、供應鏈安全 (Supply Chain Security) 與零信任基礎設施合規。【市場定位】服務全球散戶與機構量化交易者 (排除特定受限司法管轄區)，近年積極在各地取得合規牌照，新加坡與亞太保有重要資安、基礎設施與產品研發人才。",
+    "bytedance": "【商業邏輯】ByteDance 以演算法推薦與雙邊內容生態為核心，透過短影音平台 (TikTok / 抖音) 的數位廣告精準投放與直播/電商抽成變現，並將內部的推薦、影音處理與大規模基礎設施能力產品化對外輸出 (BytePlus / 火山引擎)。【目前主力】工程主力包含超大規模推薦系統、分散式資料儲存與跨區域合規遷移、高併發支付與錢包系統 (支援萬至百萬級 QPS)、多雲基礎設施與信任安全 (Trust & Safety) 風控架構，強調極致的容量規劃與 99.99% 可用性。【市場定位】產品遍及全球 150 餘國，在數位內容與社群電商與 Meta、Google 正面競爭；新加坡是 ByteDance 最重要的國際研發雙總部之一，承擔全球架構、資安與支付核心開發。",
+    "carharbor": "【商業邏輯】CarHarbor 結合汽車交易市場與 Web3 數位資產機制，透過線上車輛買賣撮合抽成、金融與保險導流，以及基於區塊鏈的車籍/交易憑證與代幣化服務變現，試圖提升二手車與跨境車市的交易透明度。【目前主力】目前核心研發為跨前端、後端與 Web3 智能合約整合的全棧交易平台，需要兼顧一般用戶順暢的 Web2 體驗與鏈上資產結算的一致性。【市場定位】屬於垂直領域新創平台，主要面向東南亞數位化程度高的汽車與 Web3 交集客群，團隊規模精簡、偏重多面手 Technical Lead 主導交付。",
+    "cettire": "【商業邏輯】Cettire 是澳洲起家的全球線上精品時尚電商，採用無實體庫存的直運 (Drop-shipping) 與供應鏈聚合模式，直接對接全球數百家精品買手店與品牌庫存，賺取商品價差並大幅降低倉儲與折舊風險。【目前主力】技術核心在於即時同步數百萬級 SKU 庫存與價格、高轉換率電商結帳與多幣別支付路由、自動化物流履約追蹤，以及防詐欺與個人化搜尋推薦。【市場定位】主打歐美、亞太與中東的高消費力精品網購客群，近年快速擴張新加坡與亞太工程團隊以支撐國際訂單成長與系統重構。",
+    "citibank": "【商業邏輯】Citibank 為全球覆蓋最廣的跨國商業與投資銀行之一，核心利潤來自跨國企業資金管理 (TTS, Treasury and Trade Solutions)、外匯與固定收益交易、財富管理與消費金融利差及手續費。【目前主力】目前技術投資集中在機構級跨境即時清算平台、核心銀行微服務現代化、資料湖與監理合規自動化，以及高可用交易系統的雲原生遷移與資安強化。【市場定位】以服務跨國 500 大企業、金融機構與高資產客戶為最強護城河，網路遍及近百個國家；新加坡是 Citi 在亞太最重要的數位銀行與機構金融科技研發中心。",
+    "coupang": "【商業邏輯】Coupang 是韓國最大電商平台，模仿並強化 Amazon 模式，結合自營零售買斷價差、第三方平台抽成、Rocket Wow 付費會員與站內廣告變現，以自建端到端冷鏈與隔日達物流網路建立極高履約壁壘。【目前主力】技術主力涵蓋高併發電商搜尋與推薦、動態定價與庫存預測、自動化倉儲調度系統，以及 Coupang Pay / Eats 等金融與外送延伸生態，高度重視系統彈性與成本效率。【市場定位】在韓國電商市佔穩居第一，近年積極擴張台灣「火箭速配」市場並於新加坡、台北、西雅圖與首爾建立跨國研發據點。",
+    "databricks": "【商業邏輯】Databricks 開創「湖倉一體 (Data Lakehouse)」架構，商業模式以雲端平台運算與儲存用量 (DBU) 計費為主，協助企業把分散的資料倉儲與資料湖整合在同一套開放格式上進行 BI 與 AI 訓練，降低重複搬運成本。【目前主力】目前核心產品為 Unity Catalog 資料治理、Delta Lake、Serverless Spark/SQL 引擎以及 Mosaic AI 企業級模型微調與 RAG 代理平台，全力搶攻企業資料與 GenAI 基礎設施預算。【市場定位】市場面向全球中大型企業資料與 ML 團隊，在雲端資料平台與 Snowflake 形成雙強競爭；新加坡為 APAC 商業擴張與企業解決方案架構 (SA) 重鎮。",
+    "dbs": "【商業邏輯】DBS (星展銀行) 為東南亞資產規模最大商業銀行，透過企業與個人存放款利差、財富管理佣金、信用卡與跨境匯款手續費獲利，並因領先同業完成核心系統數位化而擁有極佳的成本收入比。【目前主力】目前技術重心在雲原生微服務與 Kubernetes 平台、即時支付網路 (PayNow / 跨境連結)、AI 驅動的個人化理財與反洗錢偵測，以及高可用數位銀行 App 體驗。【市場定位】深耕新加坡、香港、台灣、印度與印尼六大核心市場，在新加坡零售與企業數位金融具壓倒性優勢；總部與主體工程團隊設於新加坡。",
+    "dell": "【商業邏輯】Dell Technologies 是全球企業級 IT 基礎設施與個人電腦巨頭，商業模式結合伺服器 (PowerEdge)、儲存設備 (PowerStore)、網路設備銷售，以及高毛利的專業部署與長期維運支援合約 (APEX 訂閱制)。【目前主力】目前最大成長引擎來自超大規模 AI 資料中心與 GPU 叢集基礎設施 (AI Factory)，包含高密度液冷伺服器架構、高速網路互連與企業級私有 AI 雲解決方案設計與交付。【市場定位】服務全球雲端服務商 (CSP)、電信商與大型企業；亞太與新加坡團隊主責大型資料中心方案架構師與企業級系統整合。",
+    "drw": "【商業邏輯】DRW 成立於芝加哥，是全球頂尖的多元化自營交易與做市商 (Proprietary Trading)，不使用外部客戶資金，純粹透過自有資本在全球期貨、選擇權、固定收益、外匯與加密資產市場提供流動性與捕捉定價偏差獲利。【目前主力】工程主力集中於微秒至奈秒級的超低延遲交易系統、FPGA 硬體加速、高效能市場資料派發 (Market Data Feed) 與即時部位風控基礎設施，極度重視確定性效能與系統穩定度。【市場定位】在芝加哥、倫敦、新加坡與蒙特婁設有核心交易與工程辦公室；新加坡是亞太期貨、商品與數位資產交易的關鍵研發基地。",
+    "flo_energy": "【商業邏輯】Flo Energy 是科技驅動的再生能源零售商，商業模式為向再生能源發電廠採購綠電與憑證，再透過數位化平台以更優價格與靈活合約轉售給商業與家庭用戶，靠批發與零售電價管理及能源最佳化賺取利差。【目前主力】技術主力在於智慧電錶數據即時處理、自動化電力需求預測與競價交易系統、多方案計費與帳務引擎，以及面向 B2B/B2C 用戶的用電分析平台。【市場定位】屬於新興綠色能源科技 (CleanTech) 業者，以新加坡為總部並逐步拓展澳洲與亞太開放電力市場。",
+    "foodpanda": "【商業邏輯】foodpanda 為 Delivery Hero 旗下亞太即時外送平台，採三邊市場模式 (消費者、餐廳/生鮮商戶、外送員)，主要透過餐廳訂單佣金、外送服務費、站內廣告排名與 pandapro 訂閱會員變現，核心指標在訂單密度與單均配送成本。【目前主力】技術主力集中在即時地理空間派單與路徑最佳化、動態定價與預計送達時間 (ETA) 模型、生鮮雜貨 (pandamart) 庫存與高併發結帳系統。【市場定位】服務新加坡、台灣、香港、泰國、馬來西亞等亞太十餘個市場；新加坡是其區域總部與主要產品工程中心。",
+    "google": "【商業邏輯】Google 以全球搜尋與 YouTube 數位廣告生態系為現金牛，同時透過 Google Cloud 企業訂閱與算力計費、Google Play 抽成、Google Pay 金融生態與硬體產品構建多元護城河。【目前主力】目前技術與招募主力集中在 Google Cloud AI/ML 與 TPU/GPU 基礎設施、GKE 企業雲現代化、Forward Deployed GenAI 顧問工程，以及 Google Pay 支付成長、卡片代碼化與消費金融基礎系統。【市場定位】服務全球消費與企業市場；新加坡是 APAC 總部與 Google Pay、Cloud 研發樞紐，台灣則擁有全球規模數一數二的硬體、系統軟體與 Cloud Diagnostics 工程中心。",
+    "govtech": "【商業邏輯】GovTech (新加坡政府科技局) 是直屬總理公署的法定機構，不以商業營利為目的，經費來自政府預算與跨部會數位轉型專案，核心價值在於以標準化數位基建降低全政府營運成本並提升公民服務效率。【目前主力】目前維運並持續演進新加坡國家級數位基礎設施，包括 Singpass 數位身分認證、Corppass、MyInfo 資料授權、政府商業雲 (GCC) 與網路安全偵測防禦平台，極度重視資安合規與全國級高可用性。【市場定位】專注服務新加坡 500 多萬居民、數十萬企業與上百個政府機關，是全球數位政府工程水準的標竿組織之一。",
+    "grab": "【商業邏輯】Grab 是東南亞最大超級應用 (SuperApp)，透過叫車與外送交易抽成建立高頻流量入口，再導流至高毛利的金融服務 (GrabPay、GXS 數位銀行、小額信貸與保險) 與企業端廣告，形成跨業務的雙邊網路飛輪。【目前主力】技術主力分為兩大支柱: 一是支撐數百萬即時訂單的核心交易平台 (Transaction Platform)、FundsCore 帳務清算與對帳平台；二是反濫用 (Anti-Abuse)、資安工程與共享底層框架 (FLIP)，強調高併發與資金零差錯。【市場定位】深耕新加坡、印尼、馬來西亞、泰國、越南、菲律賓等東南亞八國；新加坡為全球總部與最高階核心系統研發基地。",
+    "jpmorgan_chase": "【商業邏輯】JPMorganChase 是全球資產與市值最大的跨國銀行，透過投資銀行承銷併購、機構市場交易做市、商業銀行企業金流 (Payments) 與資產財富管理賺取利差與手續費，每年投入逾百億美元於科技研發。【目前主力】技術主力集中於大型機構交易後清算 (Post-Trade Technology)、財富管理系統、雲原生企業基礎設施與生產自動化平台 (EPAS)，以及大規模資安與合規控制軟體。【市場定位】服務全球主權基金、跨國企業與高淨值客戶，在歐美與亞太皆具領導地位；新加坡為其在東南亞與亞太最重要的銀行科技與基礎設施研發中心之一。",
+    "jump_trading": "【商業邏輯】Jump Trading Group 是全球極具神祕感與技術實力的高頻交易與量化研究公司，純以自有資金進行自動化做市與統計套利，利潤直接取決於策略預測準確度與系統執行的極致速度。【目前主力】工程主力包含超低延遲核心開發 (Core Development, 極致最佳化的 C++/網路堆疊)、跨洲際微波與光纖交易基礎設施，以及高穩定度的即時交易 SRE 與海量歷史 tick 資料運算平台。【市場定位】總部設於芝加哥，於紐約、倫敦、新加坡、阿姆斯特丹與上海設有據點；新加坡是亞太期貨、外匯與數位資產交易技術的核心基地。",
+    "keysight": "【商業邏輯】Keysight Technologies (是德科技) 為電子設計與量測儀器全球龍頭，透過高精密硬體示波器、網路分析儀與高毛利的 EDA 設計模擬軟體授權、校準維修服務獲利，是通訊與半導體研發的上游「賣鏟人」。【目前主力】目前技術投資聚焦 5G/6G 通訊協定測試、資料中心 800G/1.6T 高速光電互連、電動車電源測試以及自動化測試軟體平台與雲端化測試管理。【市場定位】客戶遍及全球半導體大廠、雲端資料中心業者、航太國防與車廠；在新加坡與馬來西亞設有重要的亞太研發與製造營運據點。",
+    "longbridge": "【商業邏輯】Longbridge (長橋證券) 是新一代社交型跨境網路券商，透過港美股與新加坡股交易佣金、融資融券利息收入、IPO 認購費與財富管理產品分銷獲利，靠更現代化的產品體驗與資訊社群吸引用戶並降低獲客成本。【目前主力】技術主力為高併發低延遲證券交易核心、跨交易所即時行情與深度盤口分發、清結算與帳務對帳系統，以及整合財報圖譜與投資社群的行動與桌面端平台。【市場定位】聚焦新加坡、香港與亞太區華人及全球零售投資人，正面與富途、老虎證券及傳統銀行競爭；新加坡為其國際合規牌照與重要產品工程基地。",
+    "mastercard": "【商業邏輯】Mastercard 是全球雙邊支付清算網路組織 (不直接發卡或放貸)，靠全球發卡行與收單行之間的跨行交易路由、授權與清算收取極低比例但總量龐大的網路處理費 (Assessment & Processing Fees)，並延伸至數據與資安增值服務。【目前主力】目前技術重心在 99.999% 可用性的全球支付網路 SRE、即時 AI 反詐欺與風險評分引擎 (AI Foundations)、開放銀行 (Open Banking) 與跨國帳戶對帳戶即時支付網路整合。【市場定位】業務覆蓋全球逾 200 個國家與地區，與 Visa 形成全球雙寡頭；新加坡是亞太區營運總部及支付網路 AI/SRE 核心研發中心。",
+    "meta": "【商業邏輯】Meta 經營全球最大社群產品矩陣 (Facebook、Instagram、WhatsApp、Threads)，商業模式超過九成營收來自高度精準的數位廣告競價系統，近年積極透過 WhatsApp Business 商業訊息與 AI 代理開拓企業服務變現。【目前主力】目前最高優先級投資在於超大規模 AI 資料中心與自研算力基建、次世代廣告投放系統 (AdTech)、企業 AI 客服與商業代理 (Meta Business Agents)，以及全球基礎設施與產品隱私合規 (RCP)。【市場定位】服務全球數十億日活躍用戶與數百萬中小企業及品牌廣告主；新加坡是 Meta 亞太總部所在地，聚集大量區域基礎設施、商業工程與資料中心開發團隊。",
+    "microsoft": "【商業邏輯】Microsoft 擁有跨企業軟體 (Microsoft 365)、雲端基礎設施 (Azure)、開發者生態 (GitHub)、商業社交 (LinkedIn) 與遊戲的綜合護城河，主要靠企業多年度雲端承諾與高黏著度 SaaS 席次訂閱創造穩定現金流。【目前主力】目前全力圍繞 Azure AI 基礎設施、全線產品 Copilot AI 化、企業級雲端安全與開發者生產力平台推進，透過強大的企業銷售通路快速將 AI 納入既有 IT 預算。【市場定位】服務全球絕大多數大型企業、政府與中小企業；新加坡為亞太區核心樞紐，設有雲端工程、AI 解決方案架構與企業技術服務團隊。",
+    "monetary_authority_of_singapore": "【商業邏輯】MAS (新加坡金融管理局) 兼任新加坡中央銀行與單一金融監理機關，不以營利為目的，職責在於維持貨幣穩定、監管銀行/保險/資本市場，並透過政策沙盒與公共金融基建推動新加坡成為全球金融科技中心。【目前主力】目前科技研發主力聚焦 Project Orchid (代幣化存款與央行數位貨幣實驗)、跨國即時支付連線 (PayNow-PromptPay 等)、綠色金融科技數據平台與監理科技 (SupTech / RegTech) 自動化系統。【市場定位】服務並監理新加坡整個金融與資本市場生態系，在亞太乃至全球央行數位金融創新領域處於最前線。",
+    "motional": "【商業邏輯】Motional 為 Hyundai Motor Group 與 Aptiv 合資的自駕車技術企業，商業模式鎖定與叫車平台 (如 Uber、Lyft) 合作部署 L4 級無人駕駛計程車隊 (Robotaxi)，透過無人載客里程收費與自駕軟體技術授權變現。【目前主力】工程主力包含多感測器融合感知、行為預測與路徑規劃演算法、高精地圖與模擬驗證平台，以及車隊遠端監控與雲端調度系統，安全冗餘與即時性要求極高。【市場定位】核心工程團隊分布於波士頓、拉斯維加斯、匹茲堡與新加坡；新加坡是其在亞太進行熱帶氣候與右駕複雜路況測試與研發的重要據點。",
+    "ntt": "【商業邏輯】NTT 集團是日本最大電信與全球前五大 IT 服務巨頭 (含 NTT DATA 與 Global Data Centers)，透過全球骨幹網路、企業資料中心託管、雲端系統整合 (SI) 與資安託管服務 (MSSP) 長約獲利。【目前主力】目前主力在於跨國企業混合雲與私有 5G 網路建置、超大規模資料中心營運、SAP/企業應用現代化以及全天候資安監控中心 (SOC) 服務。【市場定位】服務全球跨國企業與日本大型集團，在亞太與東南亞擁有龐大資料中心與海底電纜網路；新加坡是區域系統整合、網路工程與資安交付重心。",
+    "nus": "【商業邏輯】NUS (新加坡國立大學) 是亞洲頂尖研究型大學，經費來自政府高教撥款、校友捐贈基金與產學研究計畫，透過基礎科研突破、專利授權與衍生深度科技 (DeepTech) 新創創造長期社會與經濟影響力。【目前主力】科技與工程研究主力涵蓋國家級 AI 研究、分散式系統與雲端安全、量子計算、生醫工程與永續科技平台，常設專職研究工程師將學術原型轉化為可落地系統。【市場定位】立足新加坡並與全球頂尖學府及跨國企業實驗室合作，在東南亞 AI 與工程人才培育及前沿應用研發扮演關鍵樞紐。",
+    "ogp": "【商業邏輯】OGP (Open Government Products) 是新加坡 GovTech 內部的獨立實驗型產品工程團隊，不收取商業費用，以矽谷科技公司方式運作，快速辨識公共痛點並打造開源且可擴展的數位公共產品，大幅減少政府外包成本。【目前主力】代表產品包括 FormSG (政府表單)、RedeemSG (全國補助發放)、Postman (官方通知)、ScamShield 與醫療排程系統，團隊編制精實、高度強調全棧工程師的產品自主權與快速迭代。【市場定位】直接服務新加坡全體公民與數十個政府部會，是全球公部門少數以純現代化軟體工程文化運作的明星團隊。",
+    "okx": "【商業邏輯】OKX 是全球領先的加密貨幣交易所與 Web3 生態平台，商業模式來自現貨、期貨與選擇權交易手續費，以及機構級流動性、質押與去中心化錢包生態內的聚合交易服務，近年積極強化全球合規佈局。【目前主力】技術主力涵蓋極高併發與低延遲交易撮合引擎、高可用 Kubernetes 雲原生平台與自動化維運、Java/Go 核心應用架構，以及近年大幅投資的 AI Agent 開發與記憶架構基礎設施。【市場定位】服務全球零售交易者、量化機構與 Web3 開發者；新加坡為 OKX 取得主要支付機構牌照 (MPI) 與建立核心技術架構研發團隊的關鍵樞紐。",
+    "openai": "【商業邏輯】OpenAI 是生成式 AI 領域開創者，透過 ChatGPT 消費與企業訂閱 (Plus/Team/Enterprise)、API token 用量計費，以及與 Microsoft Azure 深度合作的雲端分銷體系變現，追求前沿模型能力與商業規模的同步飛輪。【目前主力】目前主力除了持續訓練推理模型與多模態能力，企業端正大舉擴編 Forward Deployed Engineering 與 Applied AI Architect 團隊，協助大型企業與政府機構將模型整合進核心工作流與資安邊界。【市場定位】服務全球數億週活躍用戶與 Fortune 500 企業；新加坡作為亞太首波設立辦公室的據點，主導東南亞與 APAC 企業級 AI 落地與合作夥伴生態。",
+    "payermax": "【商業邏輯】PayerMax 是專注新興市場的全球跨境支付解決方案商，透過聚合各國本地電子錢包、銀行轉帳、電信代扣與卡組織通道，為出海數位企業提供單一 API 收單與全球出款服務，賺取交易手續費與外匯結算利潤。【目前主力】目前技術核心在於高複雜度多通道智慧路由、多幣別清結算與對帳系統、本地合規 KYC/AML 風控引擎，以及針對高併發遊戲與娛樂發佈活動的穩定支付閘道。【市場定位】在傳統卡組織覆蓋率低的中東 (MENA)、東南亞與拉美新興市場建立深厚本地支付護城河，主要服務全球遊戲、直播與數位娛樂商戶，總部設於新加坡。",
+    "rakuten": "【商業邏輯】Rakuten (樂天) 打造「樂天生態圈」，透過電商平台抽成、信用卡與數位銀行、行動通訊與數位內容相互導流，利用共通「樂天點數 (Rakuten Points)」提升用戶跨服務留存與終身價值。【目前主力】技術主力在於高流量電商核心平台、點數與支付帳務系統、資料平台與廣告投放技術，並透過全球分散式研發中心降低單一地區人力瓶頸。【市場定位】以日本為核心大本營並佈局北美與歐洲 (Rakuten Viber / Kobo)；新加坡設有多個區域工程與產品技術團隊。",
+    "redhat": "【商業邏輯】Red Hat (IBM 旗下) 是全球最大企業級開源軟體公司，採「開源免費、企業訂閱收費」模式，透過 Red Hat Enterprise Linux (RHEL)、OpenShift 容器平台與 Ansible 自動化的年度訂閱、安全修補與技術支援獲利。【目前主力】目前主力集中在企業混合雲 Kubernetes 平台 (OpenShift)、AI 模型推論與微調平台 (OpenShift AI)、企業 IT 自動化與虛擬化替代方案，強調跨公私有雲的一致性部署。【市場定位】客戶遍及全球銀行、電信、政府與大型製造業；亞太與新加坡團隊主要負責企業解決方案架構、技術銷售支援與區域交付。",
+    "revenuecat": "【商業邏輯】RevenueCat 提供行動 App 訂閱與內購基礎設施 SaaS，商業模式依客戶追蹤的月營收 (MTR) 階梯收費或訂閱制計價，幫開發者省去自行維護 Apple/Google/Web 複雜收據驗證與續訂狀態機的工程成本。【目前主力】技術主力在於高可靠性跨平台計費與 Webhook 引擎、即時訂閱生命週期數據分析、實驗定價 (Paywall Experiments) 以及高吞吐 API 與 SDK 生態。【市場定位】服務全球數萬款行動 App (含大量獨立開發者與知名消費級 App)，公司採全遠端 (Remote-first) 文化並涵蓋 APAC 時區工程招募。",
+    "sea": "【商業邏輯】Sea Limited 是東南亞最大網路集團，旗下三大事業分別為數位娛樂 Garena (遊戲內購)、電商 Shopee (商戶抽成、廣告與物流)、以及數位金融 Monee/SeaMoney (支付、消費信貸與數位銀行)，以遊戲與電商現金流支撐金融生態擴張。【目前主力】技術主力圍繞超高併發電商促銷系統、東南亞自建物流調度、多國數位銀行核心帳務與信貸風控引擎，以及大規模分散式基礎設施與搜尋推薦演算法。【市場定位】稱霸東南亞與台灣電商及數位金融市場並擴及拉美 (巴西)；集團總部與最高階核心系統研發團隊皆駐紮於新加坡。",
+    "shield": "【商業邏輯】SHIELD 是一家專注數位風險情報與反詐欺的 B2B SaaS 公司，透過向超級應用、電商與金融科技平台收取訂閱與 API 呼叫費用獲利，協助客戶即時識別假帳號、多開裝置、促銷濫用與交易詐欺。【目前主力】技術核心為獨創的裝置指紋 (Device Fingerprinting) 識別引擎、高併發低延遲即時風險評估管線，以及結合無監督機器學習的詐欺模式偵測平台，要求極低誤判率與毫秒級回應。【市場定位】總部位於新加坡，在東南亞、印度、拉美與歐洲的超級應用與金融科技防詐欺市場具高度知名度。",
+    "shopify": "【商業邏輯】Shopify 是全球電商基礎設施 SaaS 龍頭，商業模式雙引擎驅動: 一是商家訂閱方案與企業版 Shopify Plus 月費；二是結合 Shopify Payments 交易抽成、物流標籤與商家融資的 Merchant Solutions 營收，規模效應極強。【目前主力】工程主力在應對「黑色星期五」等全球峰值流量的極致高併發結帳系統、模組化單體與分散式資料架構、商戶 AI 助手 (Sidekick) 以及全遠端 (Digital by Design) 開發工具鏈。【市場定位】賦能全球數百萬中小品牌至大型消費品企業，是 Amazon 以外最強大的獨立電商生態；採全遠端工程文化並開放亞太區資深人才申請。",
+    "singapore_airlines": "【商業邏輯】Singapore Airlines (新航) 是全球屢獲殊榮的旗艦航空公司，透過客運機票、商務艙與頭等艙高收益率、航空貨運以及 KrisFlyer 哩程忠誠度生態變現，將里程點數延伸至日常消費與金融合作。【目前主力】數位與技術團隊主力涵蓋全球訂位與動態收益管理系統、數位 App 旅客體驗、航空營運調度最佳化、雲端現代化以及 AI 客服與個人化推薦。【市場定位】以樟宜機場為樞紐連結全球主要航點，定位高服務品質國際航空領導者；核心 IT 與數位創新團隊位於新加坡總部。",
+    "snowflake": "【商業邏輯】Snowflake 打造多雲架構的 AI 資料雲 (AI Data Cloud)，採運算與儲存徹底分離的按秒用量計費模式，讓企業在 AWS、Azure、GCP 上無縫儲存、查詢並安全共享海量結構化與非結構化資料，越多人共享資料則平台黏著度越高。【目前主力】目前全力從傳統雲端資料倉儲轉型為全功能資料與 AI 平台，包括 Snowpark 容器運算、Iceberg 開放表格支援、Native Apps 生態與 Cortex AI 企業推論服務。【市場定位】服務全球數千家企業與大型機構，在雲端資料分析市場與 Databricks 展開激烈競爭；新加坡為亞太銷售與企業技術支援樞紐。",
+    "societe_generale": "【商業邏輯】Societe Generale (法國興業銀行) 是歐洲大型跨國投資與商業銀行，在全球結構性金融衍生品、固定收益與外匯 (FIC) 交易具深厚技術傳統，透過機構做市、風險對沖與企業融資手續費獲利。【目前主力】新加坡科技團隊主力之一是 Front Office 交易系統與固定收益/外匯自動化電子交易 (e-Trading) 平台，著重低延遲報價引擎、演算法執行與即時風險計算。【市場定位】總部位於巴黎，在倫敦、紐約、香港與新加坡設有主要資本市場交易廳與 Front Office 工程團隊。",
+    "squarepoint_capital": "【商業邏輯】Squarepoint Capital 是全球成長最快的系統化多策略量化對沖基金之一，透過管理機構投資人資金並在全球各資產類別執行量化演算法交易，依管理費與績效分潤 (Performance Fee) 獲利。【目前主力】工程團隊是研究與交易的核心支柱，主力包含大規模研究資料平台 (Data Platform / Products / Reliability)、高效能分散式運算排程 (Platform Compute)、低延遲交易執行核心，以及全球 TIS 交易基礎設施支援。【市場定位】採全球分散式跨辦公室協作，在倫敦、紐約、巴黎、蒙特婁與新加坡皆設有大型研發中心；新加坡近年大量招募資料工程、分散式運算與低延遲研發人才。",
+    "st_engineering": "【商業邏輯】ST Engineering (新科工程) 是新加坡具國防背景的大型科技工程集團，業務橫跨航太、國防公共安全與智慧城市，透過政府長期系統建置合約、基礎設施維運與衛星/航空維修服務獲利。【目前主力】軟體與數位系統主力集中在智慧交通管理、關鍵基礎設施網路安全 (Cybersecurity)、感測物聯網平台與大型國防/政府系統整合工程。【市場定位】立足新加坡公部門與關鍵基建市場，同時將智慧城市交通收費與資安解決方案輸出至亞太、中東與歐美市場。",
+    "standard_chartered": "【商業邏輯】Standard Chartered (渣打銀行) 專注連結亞洲、非洲與中東高成長新興市場，商業模式依托跨國貿易融資、企業現金管理、外匯與財富管理利差及手續費，在跨新興市場走廊金流具獨特優勢。【目前主力】目前技術轉型重心在於全球企業金融與支付核心現代化、即時跨境結算、數位銀行平台 (含 Mox / Trust Bank 等數位銀行佈局) 以及雲原生基礎設施與合規自動化。【市場定位】總部位於倫敦，但絕大多數營收與營運位於亞太與中東；新加坡是其全球數位金融創新與核心系統開發的最重要基地之一。",
+    "straitsx": "【商業邏輯】StraitsX 是獲得新加坡 MAS 主要支付機構 (MPI) 牌照的穩定幣與數位資產基礎設施公司，發行與新幣 1:1 錨定的 XSGD 與美金錨定的 XUSD，透過法幣出入金通道、穩定幣鑄造贖回與企業結算手續費獲利。【目前主力】目前主力建置連結傳統銀行清算系統與多條公鏈的合規支付閘道、即時流動性與對帳系統，以及支援 Web3 錢包與跨境 B2B 結算的高安全託管架構。【市場定位】定位東南亞合規穩定幣與鏈上法幣通道的領航者，總部與核心工程團隊位於新加坡。",
+    "stripe": "【商業邏輯】Stripe 是全球線上支付與網路金融基礎設施指標公司，透過 API 幫企業處理信用卡與本地支付抽成獲利，並藉由 Billing、Connect (多邊平台分帳)、Tax 與 Issuing 等企業級 SaaS 產品大幅拉高每位商戶的營收貢獻與轉換成本。【目前主力】目前工程與業務主力聚焦 Money as a Service (MaaS)、亞太及歐洲多國卡組織與本地支付整合、企業級高可用帳務系統 (Ledger) 與防詐欺雷達 (Radar)，對 API 設計品味、可靠性與系統規模要求極高。【市場定位】服務從 AI 新創 (如 OpenAI) 到 Amazon、Shopify 等大型企業；新加坡為 Stripe 亞太區域總部與支付核心研發重鎮。",
+    "tencent": "【商業邏輯】Tencent (騰訊) 以中國最大社群網路 (微信/QQ) 與全球最大遊戲業務為根基，透過遊戲內購、數位廣告、雲端服務 (Tencent Cloud) 與金融科技支付形成龐大護城河，近年積極加速海外遊戲發行與國際雲端業務擴張。【目前主力】新加坡與海外技術團隊主力包含全球遊戲伺服器架構與引擎工具、高併發即時通訊與音視訊、騰訊雲亞太節點與遊戲安全對抗系統。【市場定位】在中國具統治級地位，海外則透過 Level Infinite 與投資全球工作室居世界遊戲發行前列；新加坡是騰訊國際業務 (遊戲、雲端與東南亞投資) 的核心總部。",
+    "thoughtworks": "【商業邏輯】Thoughtworks 是全球知名的軟體技術顧問與數位轉型服務商，採按人天與專案價值計費的顧問模式，以高品質敏捷交付、演化式架構與工程文化協助大型企業克服遺留系統現代化難題。【目前主力】目前技術交付主力集中在企業微服務與事件驅動架構轉型、資料網格 (Data Mesh)、開發者平台工程以及企業級 GenAI 應用落地。【市場定位】客戶遍及全球金融、零售、電信與政府機構；新加坡是東南亞與亞太區高階顧問交付 (Delivery Engineering) 與區域專案基地。",
+    "thunes": "【商業邏輯】Thunes 建置全球 B2B 跨境即時支付超級網路，商業模式透過單一 API 串接全球數十億個銀行帳戶與行動錢包，向匯款業者、銀行、超級應用與金融科技公司收取跨國即時出款 (Payout) 與匯兌清算手續費。【目前主力】工程主力在於全球異質支付通道整合、即時合規與制裁名單篩查 (AML/Sanctions)、多幣別資金池管理與高可用路由引擎，讓發達國家與新興市場間的金流能秒級到帳。【市場定位】定位全球支付網路的「連接器」，總部設於新加坡並獲全球多家大型金融機構與支付平台採用。",
+    "tiktok": "【商業邏輯】TikTok 結合短影音演算法分發與社群電商 (TikTok Shop)，透過品牌與效果廣告競價、直播禮物抽成及電商交易佣金變現，以極高用戶黏著度與內容消費時長帶動商業轉換。【目前主力】工程主力涵蓋全球電商與支付基礎設施、超大規模推薦與搜尋系統、跨區域資料治理與隱私合規 (Project Texas / Clover)，以及對抗不實資訊與保護內容生態的信任安全 (Trust & Safety) 平台。【市場定位】為全球最具影響力的短影音與社群電商平台之一，國際化雙總部位於新加坡與洛杉磯，新加坡聚集大量全球研發與產品工程團隊。",
+    "tower_research": "【商業邏輯】Tower Research Capital 是全球成立最早且規模頂尖的高頻自營交易公司之一，透過旗下多個獨立量化交易團隊使用共同的超低延遲基礎設施在全球交易所進行自動化做市與套利，賺取高勝率微利複利。【目前主力】核心工程團隊 (Core Engineering) 專注於極致效能的 C++ 交易基礎設施、超低延遲網路協議、統一市場資料與訂單執行平台，為全球交易團隊提供軍火庫級別的技術底座。【市場定位】總部位於紐約，於倫敦、新加坡與古爾岡設有主要技術中心；新加坡是其在亞太衍生品、外匯與股市高頻交易的核心開發據點。",
+    "tsmc": "【商業邏輯】TSMC (台積電) 是全球絕對領先的純晶圓代工龍頭，不與客戶競爭產品設計，憑藉先進製程 (3nm/2nm) 與先進封裝 (CoWoS) 技術領先，透過晶圓製造代工費與極高良率、產能利用率創造全球半導體產業最高毛利結構。【目前主力】IT 與資訊安全組織主力在於支撐全球晶圓廠 24x7 運作的智慧製造與 AI/HPC 排程平台、企業 eBusiness 供應鏈系統、雲端 DevOps 工具鏈，以及半導體機密保護與資安架構。【市場定位】掌握全球絕大多數先進製程與 AI 晶片製造命脈；總部與絕大多數研發與 IT 工程團隊位於台灣 (新竹、台中、台南)，並積極擴張美日歐海外廠區系統支援。",
+    "visa": "【商業邏輯】Visa 是全球規模最大的支付網路清算組織，串聯全球超過兩百個國家的發卡行、收單行與商戶，透過每筆刷卡與跨境交易的網路授權、清算處理費及數據安全增值服務獲取極高營業利潤率。【目前主力】目前技術創新主力包含全球卡組織網路代幣化 (Global Token Service / Network Token)、爭議處理自動化系統 (VROL)、即時帳戶支付與 AI 反詐欺基礎設施。【市場定位】在全球信用卡與簽帳卡清算具領導地位；新加坡為 Visa 亞太區總部，並設有全球技術中心負責代幣化與核心支付平台研發。",
+    "wise": "【商業邏輯】Wise (原 TransferWise) 打破傳統跨國電匯高昂隱性匯差，採極透明小額手續費搭配中間市場匯率 (Mid-market Rate) 變現，透過在各國持牌並直接串接當地央行即時支付系統達成資金「本地收、本地付」與極低營運成本。【目前主力】技術主力在於全球即時支付軌道 (Rails) 串接、多幣別帳戶與 Wise Platform (B2B 銀行嵌入手續費輸出)、高可用微服務帳務系統以及即時金融犯罪合規自動化。【市場定位】服務全球數千萬個人、中小企業與合作銀行 (如 Monzo、N26、Shinhan)；新加坡是 Wise 亞太區業務樞紐與重要產品工程據點。",
+    "workato": "【商業邏輯】Workato 是企業級自動化與 iPaaS (整合平台即服務) 領導廠商，採 SaaS 訂閱制並依工作流執行量 (Tasks) 與連接器計費，協助企業無需大量客製程式碼即可串接 Salesforce、SAP、Slack 與內部資料庫。【目前主力】目前研發重心在於高吞吐分散式工作流編排引擎、低程式碼企業整合連接器生態，以及轉型為具備企業權限治理與安全邊界的 Enterprise AI Agents / Orchestration 平台。【市場定位】在 Gartner iPaaS 魔力象限居領導者地位，服務全球逾萬家企業客戶；核心工程主力大量分佈於矽谷與新加坡研發中心。",
+    "youtrip": "【商業邏輯】YouTrip 是新加坡領先的多幣別旅遊電子錢包與企業卡金融科技平台，對個人用戶主打免外匯手續費吸引高頻使用，主要透過批發外匯換匯點差與 Mastercard 商戶交換手續費 (Interchange) 以及 B2B 企業卡方案 YouBiz 獲利。【目前主力】技術主力集中在高可用多幣別錢包帳務與即時換匯引擎、與卡組織對接的發卡處理系統、KYC/反洗錢風控以及高併發旅遊消費峰值承載。【市場定位】在新加坡旅遊錢包市場市佔領先並拓展至泰國與東南亞，核心產品與工程團隊駐紮於新加坡。",
+    "zscaler": "【商業邏輯】Zscaler 是全球雲原生零信任網路安全 (SSE / Zero Trust Exchange) 領導者，採企業級 SaaS 年約訂閱制，依用戶席次與流量模組收費，取代傳統企業機房 VPN 與硬體防火牆，將所有上網與內網存取導流至雲端邊緣節點檢查。【目前主力】目前主力包括 ZIA (上網安全)、ZPA (零信任私有存取)、ZDX (數位體驗監控) 與雲端資料外洩防護 (DLP / AI 安全)，對全球分散式資料平面延遲與可用性要求極高。【市場定位】服務超過四成 Fortune 500 企業與各國政府；新加坡為亞太銷售、資安架構支援與區域雲端節點營運重鎮。",
+}
+
 
 def front(p: Path) -> dict:
     m = re.match(r"---\n(.*?)\n---", p.read_text(encoding="utf-8"), re.S)
@@ -179,6 +311,7 @@ for c, items in groups.items():
                 "loc": i["loc"],
                 "h": i["rel"],
                 "dir": i["rel"].split("/")[1] if i["archived"] else i["rel"].split("/")[0],
+                "cat": COMPANY_CATEGORY.get(i["rel"].split("/")[1] if i["archived"] else i["rel"].split("/")[0], "其他"),
                 "pg": (i["rel"].split("/")[1] if i["archived"] else i["rel"].split("/")[0]) + "/index.html"
                 if (JD / (i["rel"].split("/")[1] if i["archived"] else i["rel"].split("/")[0])).is_dir()
                 else "archived/" + i["rel"].split("/")[1] + "/index.html",
@@ -458,8 +591,23 @@ page = f"""<!DOCTYPE html>
     }}
 
     .co-grid {{
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }}
+
+    .co-group h3 {{
+      margin: 0 0 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 650;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.3rem;
+    }}
+
+    .co-group-cards {{
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 0.75rem;
     }}
 
@@ -598,9 +746,11 @@ page = f"""<!DOCTYPE html>
       var coCounts = {{}};
       var coPages = {{}};
       var coMax = {{}};
+      var coCats = {{}};
       DATA.forEach(function (j) {{
         coCounts[j.c] = (coCounts[j.c] || 0) + 1;
         coPages[j.c] = j.pg;
+        coCats[j.c] = j.cat || "其他";
         if (coMax[j.c] === undefined || j.s > coMax[j.c]) coMax[j.c] = j.s;
       }});
       Object.keys(coCounts).sort(function (a, b) {{ return a.localeCompare(b); }}).forEach(function (c) {{
@@ -609,10 +759,30 @@ page = f"""<!DOCTYPE html>
         opt.textContent = c + " (" + coCounts[c] + ")";
         coSelect.appendChild(opt);
       }});
-      coGrid.innerHTML = Object.keys(coCounts).sort(function (a, b) {{ return a.localeCompare(b); }}).map(function (c) {{
-        var ms = coMax[c];
-        var cls = ms >= 75 ? " s-75" : (ms >= 60 ? " s-60" : (ms >= 0 && ms <= 30 ? " s-low" : ""));
-        return '<a class="co-card' + cls + '" href="' + esc(coPages[c]) + '"><span>' + esc(c) + '</span><small>' + coCounts[c] + ' 筆 · 最高 ' + (ms >= 0 ? ms : "-") + '</small></a>';
+      var catOrder = [
+        "金融科技與跨境支付",
+        "量化與高頻交易",
+        "科技巨頭 / 雲端與平台",
+        "AI / 資料平台與企業 SaaS",
+        "商業與投資銀行 / 券商",
+        "電商 / 旅遊與超級應用",
+        "Web3 與加密貨幣",
+        "半導體 / 硬體 / 交通與能源",
+        "政府 / 學術與技術顧問",
+        "其他"
+      ];
+      var byCat = {{}};
+      Object.keys(coCounts).forEach(function (c) {{
+        var cat = coCats[c];
+        (byCat[cat] = byCat[cat] || []).push(c);
+      }});
+      coGrid.innerHTML = catOrder.filter(function (cat) {{ return byCat[cat] && byCat[cat].length; }}).map(function (cat) {{
+        var cards = byCat[cat].sort(function (a, b) {{ return (coMax[b] - coMax[a]) || a.localeCompare(b); }}).map(function (c) {{
+          var ms = coMax[c];
+          var cls = ms >= 75 ? " s-75" : (ms >= 60 ? " s-60" : (ms >= 0 && ms <= 30 ? " s-low" : ""));
+          return '<a class="co-card' + cls + '" href="' + esc(coPages[c]) + '"><div><div>' + esc(c) + '</div><div style="font-size:0.74rem;font-weight:400;color:var(--muted);">' + esc(cat) + '</div></div><small>' + coCounts[c] + ' 筆 · 最高 ' + (ms >= 0 ? ms : "-") + '</small></a>';
+        }}).join("");
+        return '<div class="co-group"><h3>' + esc(cat) + ' (' + byCat[cat].length + ')</h3><div class="co-group-cards">' + cards + '</div></div>';
       }}).join("");
 
       document.querySelectorAll(".view-tabs button").forEach(function (btn) {{
@@ -820,6 +990,7 @@ for d_name in all_dirs:
     if not co_jobs:
         continue
     co_name = co_jobs[0]["c"]
+    co_intro = COMPANY_INFO.get(d_name, f"{co_name} 的商業模式、主力產品與市場佈局。")
     co_data = json.dumps(co_jobs, ensure_ascii=False).replace("</", "<\\/")
     co_page = f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -835,6 +1006,9 @@ for d_name in all_dirs:
     main {{ max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }}
     h1 {{ margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }}
     .meta {{ margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }}
+    .co-intro {{ margin:0 0 1rem;padding:0.55rem 0.85rem;border:1px solid var(--line);border-radius:8px;background:#faf8f3;font-size:0.88rem;color:var(--ink); }}
+    .co-intro summary {{ cursor:pointer;font-weight:600;color:var(--muted);user-select:none; }}
+    .co-intro p {{ margin:0.45rem 0 0;line-height:1.55; }}
     .filters {{ display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }}
     .level-filter,.loc-filter,.st-filter {{ display:flex;flex-wrap:wrap;gap:0.45rem; }}
     .level-filter button,.loc-filter button,.st-filter button {{ padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }}
@@ -884,6 +1058,10 @@ for d_name in all_dirs:
     <div class="meta">
       <span id="summary">共 {len(co_jobs)} 個職缺</span>
     </div>
+    <details class="co-intro">
+      <summary>公司簡介：主要商業邏輯、目前主力與市場</summary>
+      <p>{co_intro}</p>
+    </details>
     <div class="filters" style="margin-bottom:0.75rem;">
       <div class="loc-filter view-tabs">
         <button type="button" data-view="jobs" class="on">職缺列表</button>
