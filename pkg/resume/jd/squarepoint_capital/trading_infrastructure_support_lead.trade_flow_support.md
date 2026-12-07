@@ -15,8 +15,8 @@ created: 2026-09-02
 min_years: 5
 education: bachelor_cs
 score: 65
-status: not_applied
-status_updated: 2026-12-06
+status: applied
+status_updated: 2026-12-07
 ---
 # Squarepoint Capital - Trading Infrastructure Support Lead
 
@@ -98,3 +98,7 @@ status_updated: 2026-12-06
 ## 我的對位敘事 (Positioning Angle)
 
 這一檔的價值在於 `對沖基金的薪酬水位 + 已達標的技能清單`. 若願意接受 support 性質與 on-call, 這是本輪期望值最高的非科技業選項. 敘事應強調 `我不只支援, 我把支援自動化掉`: Droi 的端對端測試框架與 CLI, TSMC 的 CI/CD 流程, 都是把重複維運工作轉成工具的實例, 正好對應 JD 中 `建立自動化, 自助工具與 runbook` 這條. multicast 與 PTP 可在面試前速讀補足.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 內推投遞.

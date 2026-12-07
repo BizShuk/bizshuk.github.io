@@ -109,14 +109,16 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "Databricks", "t": "Sr. Staff Forward Deployed Engineer (Professional Services Operations)", "s": 61, "st": "⬜", "a": false, "lv": "staff", "loc": "新加坡", "h": "databricks/senior_staff_forward_deployed_engineer.md", "dir": "databricks", "pg": "databricks/index.html", "u": "https://databricks.com/company/careers/open-positions/job?gh_jid=8555674002", "rq": ["軟體工程背景要涵蓋後端, 前端與系統整合. 熟練 Python, SQL, Java/Scala, JavaScript/TypeScript 與現代框架.", "能設計, 建設並部署把資料管線, ML/AI 模型與使用者介面合在一起的生產應用.", "熟悉把 AI API, 例如 OpenAI, Anthropic, Gemini, 放進應用, 並用 AI 程式產生工具加快產能.", "有在企業環境交付技術方案並帶來可量測結果的紀錄."], "ds": "拉伸, 不主投. 這是駐進戰略客戶的 Senior Staff FDE, 要在 Databricks 上交付從資料到 AI 再到應用的系統, 並從 pre-sales 陪到上線之後. 履歷有後端, SQL, Java, JavaScr...", "gp": ["駐進客戶, 從工程師講到高階主管, 並從 pre-sales 陪到部署之後", "Sr. Staff 要擁有架構並領導設計. 履歷的最高職稱是 Tech Lead, 範圍是錢包資料與一個 5 人團隊, ", "Databricks 平台"], "x": []}];
+      var DATA = [{"c": "Databricks", "t": "Sr. Staff Forward Deployed Engineer (Professional Services Operations)", "s": 61, "st": "⬜", "via": "", "a": false, "lv": "staff", "loc": "新加坡", "h": "databricks/senior_staff_forward_deployed_engineer.md", "dir": "databricks", "pg": "databricks/index.html", "u": "https://databricks.com/company/careers/open-positions/job?gh_jid=8555674002", "rq": ["軟體工程背景要涵蓋後端, 前端與系統整合. 熟練 Python, SQL, Java/Scala, JavaScript/TypeScript 與現代框架.", "能設計, 建設並部署把資料管線, ML/AI 模型與使用者介面合在一起的生產應用.", "熟悉把 AI API, 例如 OpenAI, Anthropic, Gemini, 放進應用, 並用 AI 程式產生工具加快產能.", "有在企業環境交付技術方案並帶來可量測結果的紀錄."], "ds": "拉伸, 不主投. 這是駐進戰略客戶的 Senior Staff FDE, 要在 Databricks 上交付從資料到 AI 再到應用的系統, 並從 pre-sales 陪到上線之後. 履歷有後端, SQL, Java, JavaScr...", "gp": ["駐進客戶, 從工程師講到高階主管, 並從 pre-sales 陪到部署之後", "Sr. Staff 要擁有架構並領導設計. 履歷的最高職稱是 Tech Lead, 範圍是錢包資料與一個 5 人團隊, ", "Databricks 平台"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
       Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
       var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
       DATA.forEach(function (j) {
-        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) { j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) { j.st = STATUSES[sv.st]; j.via = sv.via || ""; }
       });
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
@@ -160,8 +162,9 @@
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
           var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
-            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
             '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
@@ -212,14 +215,28 @@
         closeMenu();
         var m = document.createElement("div");
         m.className = "st-menu";
-        Object.keys(STATUSES).forEach(function (k) {
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {
           var b = document.createElement("button");
           b.type = "button";
-          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.textContent = o[1];
           b.onclick = function (e) {
             e.stopPropagation();
             var job = DATA.find(function (j) { return j.h === h; });
-            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            if (job) { job.st = STATUSES[o[0]]; job.via = o[2]; SAVED[h] = {st: o[0], via: o[2]}; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
             closeMenu();
             render();
           };

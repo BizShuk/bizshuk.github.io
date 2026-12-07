@@ -15,8 +15,8 @@ created: 2026-12-06
 min_years: 4
 education: bachelor_cs
 score: 61
-status: not_applied
-status_updated: 2026-12-06
+status: applied
+status_updated: 2026-12-07
 ---
 # Squarepoint Capital - Software Developer - Data Products and Services
 
@@ -123,3 +123,7 @@ status_updated: 2026-12-06
 ## 我的對位敘事 (Positioning Angle)
 
 主軸走 `後端, 資料庫與高可用分散式系統`, 不要把早期 React 說成近期全端產出. Python 只說腳本與測試. 若對方堅持 Python + React 全端, 這檔不是首選.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 內推投遞.

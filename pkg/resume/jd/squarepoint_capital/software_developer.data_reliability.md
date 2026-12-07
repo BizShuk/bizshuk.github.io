@@ -15,8 +15,8 @@ created: 2026-12-06
 min_years: 4
 education: bachelor_cs
 score: 70
-status: not_applied
-status_updated: 2026-12-06
+status: applied
+status_updated: 2026-12-07
 ---
 # Squarepoint Capital - Software Developer - Data Reliability
 
@@ -128,3 +128,7 @@ status_updated: 2026-12-06
 ## 我的對位敘事 (Positioning Angle)
 
 主軸走 `可靠性, 可觀測性, PostgreSQL, AWS, 自動化與事故處理`. Python 只說 `腳本與測試, 主力是 Go 與 Java`, 不要寫成三年 Python 生產開發. 供應商資料上線與量化研究對接承認沒做過. 這一檔的工作偏可靠性平台, 在 Squarepoint 這批裡屬於較值得投的一檔.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 內推投遞.

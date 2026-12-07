@@ -15,8 +15,8 @@ created: 2026-12-06
 min_years: 4
 education: bachelor_cs
 score: 66
-status: not_applied
-status_updated: 2026-12-06
+status: applied
+status_updated: 2026-12-07
 ---
 # Squarepoint Capital - Software Developer - Core Data
 
@@ -107,3 +107,7 @@ status_updated: 2026-12-06
 ## 我的對位敘事 (Positioning Angle)
 
 主軸走 `Linux 後端, SQL, 資料層與生產支援`. Python 只說腳本與測試, 或條件已滿足, 不要主張 kdb+/q 或用 Python 寫過金融資料管線. 先問清楚日常是不是仍要寫 q; 若 kdb+ 是實際過篩條件, 這檔吸引力會下降.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 內推投遞.

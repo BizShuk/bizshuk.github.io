@@ -109,14 +109,16 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "DRW", "t": "Senior Software Engineer (Core Infrastructure (低延遲交易平台))", "s": 25, "st": "⬜", "a": true, "lv": "senior", "loc": "新加坡", "h": "archived/drw/senior_software_engineer.core_infrastructure.md", "dir": "drw", "pg": "archived/drw/index.html", "u": "https://job-boards.greenhouse.io/drweng/jobs/7725410", "rq": ["至少 5 年 在極嚴格資源與延遲限制下以 C++ 開發高可用系統的經驗.", "具備多執行緒程式設計背景, 對硬體與軟體互動有深入理解.", "能在底層工作, 精通效能調校 (應用程式, Linux, socket I/O) 與排錯.", "具備 STL 與 Boost 等 C++ 函式庫經驗."], "ds": "不投. 這是純 C++ 低延遲系統職缺, 要求 5 年以上在極嚴格資源與延遲限制下開發高可用 C++ 系統, 並明說希望候選人 對 C++23 標準有意見. 履歷與此職缺沒有實質交集, 列入僅為完整覆蓋 交易公司 這一類.", "gp": ["5 年以上 C++ 高可用系統開發, 極嚴格資源與延遲限制", "多執行緒程式設計背景與對硬體軟體互動的深入理解", "C++ 函式庫如 STL 與 Boost 以及 C++23 標準"], "x": []}];
+      var DATA = [{"c": "DRW", "t": "Senior Software Engineer (Core Infrastructure (低延遲交易平台))", "s": 25, "st": "⬜", "via": "", "a": true, "lv": "senior", "loc": "新加坡", "h": "archived/drw/senior_software_engineer.core_infrastructure.md", "dir": "drw", "pg": "archived/drw/index.html", "u": "https://job-boards.greenhouse.io/drweng/jobs/7725410", "rq": ["至少 5 年 在極嚴格資源與延遲限制下以 C++ 開發高可用系統的經驗.", "具備多執行緒程式設計背景, 對硬體與軟體互動有深入理解.", "能在底層工作, 精通效能調校 (應用程式, Linux, socket I/O) 與排錯.", "具備 STL 與 Boost 等 C++ 函式庫經驗."], "ds": "不投. 這是純 C++ 低延遲系統職缺, 要求 5 年以上在極嚴格資源與延遲限制下開發高可用 C++ 系統, 並明說希望候選人 對 C++23 標準有意見. 履歷與此職缺沒有實質交集, 列入僅為完整覆蓋 交易公司 這一類.", "gp": ["5 年以上 C++ 高可用系統開發, 極嚴格資源與延遲限制", "多執行緒程式設計背景與對硬體軟體互動的深入理解", "C++ 函式庫如 STL 與 Boost 以及 C++23 標準"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
       Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
       var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
       DATA.forEach(function (j) {
-        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) { j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) { j.st = STATUSES[sv.st]; j.via = sv.via || ""; }
       });
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
@@ -160,8 +162,9 @@
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
           var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
-            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
             '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
@@ -212,14 +215,28 @@
         closeMenu();
         var m = document.createElement("div");
         m.className = "st-menu";
-        Object.keys(STATUSES).forEach(function (k) {
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {
           var b = document.createElement("button");
           b.type = "button";
-          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.textContent = o[1];
           b.onclick = function (e) {
             e.stopPropagation();
             var job = DATA.find(function (j) { return j.h === h; });
-            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            if (job) { job.st = STATUSES[o[0]]; job.via = o[2]; SAVED[h] = {st: o[0], via: o[2]}; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
             closeMenu();
             render();
           };

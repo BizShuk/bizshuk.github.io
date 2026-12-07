@@ -109,14 +109,16 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "foodpanda", "t": "Senior Backend Software Engineer I (Foundation Tribe)", "s": 70, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "foodpanda/senior_backend_software_engineer_i.md", "dir": "foodpanda", "pg": "foodpanda/index.html", "u": "https://jobs.smartrecruiters.com/DeliveryHero/744000161631899-senior-backend-software-engineer-i", "rq": ["Degree in Informatics or a related field.", "7-9 years of experience in backend software engineering, ideally at enterprise-level compa", "Deep experience with Go, writing production-quality backend services and middleware.", "Proficiency with containerization and CI/CD, including Docker and Kubernetes (deploying an"], "ds": "Delivery Hero / foodpanda Foundation Tribe 的後端 Senior I, 做跨功能的核心平台與中介軟體, 不是單一業務垂直. 硬性是相關學位, 7 到 9 年後端 (理想是企業級), 深 Go,...", "gp": ["Kubernetes 要求 deploying and managing. 履歷只到部署層, 這是硬傷, 不能主張平台管", "領域是外送物流平台的 Foundation 中介軟體, 不是履歷主軸.", "理想條件寫 enterprise-level companies, 履歷是大型消費產品與健康資訊, 不是傳統企業級中介軟"], "x": []}];
+      var DATA = [{"c": "foodpanda", "t": "Senior Backend Software Engineer I (Foundation Tribe)", "s": 70, "st": "⬜", "via": "", "a": false, "lv": "senior", "loc": "新加坡", "h": "foodpanda/senior_backend_software_engineer_i.md", "dir": "foodpanda", "pg": "foodpanda/index.html", "u": "https://jobs.smartrecruiters.com/DeliveryHero/744000161631899-senior-backend-software-engineer-i", "rq": ["Degree in Informatics or a related field.", "7-9 years of experience in backend software engineering, ideally at enterprise-level compa", "Deep experience with Go, writing production-quality backend services and middleware.", "Proficiency with containerization and CI/CD, including Docker and Kubernetes (deploying an"], "ds": "Delivery Hero / foodpanda Foundation Tribe 的後端 Senior I, 做跨功能的核心平台與中介軟體, 不是單一業務垂直. 硬性是相關學位, 7 到 9 年後端 (理想是企業級), 深 Go,...", "gp": ["Kubernetes 要求 deploying and managing. 履歷只到部署層, 這是硬傷, 不能主張平台管", "領域是外送物流平台的 Foundation 中介軟體, 不是履歷主軸.", "理想條件寫 enterprise-level companies, 履歷是大型消費產品與健康資訊, 不是傳統企業級中介軟"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
       Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
       var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
       DATA.forEach(function (j) {
-        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) { j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) { j.st = STATUSES[sv.st]; j.via = sv.via || ""; }
       });
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
@@ -160,8 +162,9 @@
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
           var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
-            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
             '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
@@ -212,14 +215,28 @@
         closeMenu();
         var m = document.createElement("div");
         m.className = "st-menu";
-        Object.keys(STATUSES).forEach(function (k) {
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {
           var b = document.createElement("button");
           b.type = "button";
-          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.textContent = o[1];
           b.onclick = function (e) {
             e.stopPropagation();
             var job = DATA.find(function (j) { return j.h === h; });
-            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            if (job) { job.st = STATUSES[o[0]]; job.via = o[2]; SAVED[h] = {st: o[0], via: o[2]}; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
             closeMenu();
             render();
           };

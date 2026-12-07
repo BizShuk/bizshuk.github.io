@@ -69,6 +69,22 @@ def loc_of(txt: str) -> str:
     return "其他"
 
 
+def applied_via(d: dict, txt: str) -> str:
+    if d.get("status") != "applied":
+        return ""
+    if d.get("applied_via"):
+        return d["applied_via"]
+    m_log = re.search(r"## 投遞紀錄.*?\Z", txt, re.S)
+    scope = m_log.group(0) if m_log else txt
+    if "內推" in scope or "referral" in scope.lower():
+        return "內推"
+    if "HH" in scope or "獵頭" in scope or "headhunter" in scope.lower():
+        return "HH"
+    if "LinkedIn" in scope and ("投遞" in scope or "applied" in scope.lower()):
+        return "LinkedIn"
+    return "公司網站"
+
+
 def strip_md(s: str) -> str:
     s = re.sub(r"`([^`]+)`", r"\1", s)
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
@@ -130,6 +146,7 @@ for p in sorted(JD.rglob("*.md")):
     d["archived"] = rel.parts[0] == "archived"
     txt = p.read_text(encoding="utf-8")
     d["loc"] = loc_of(txt)
+    d["via"] = applied_via(d, txt)
     d["reqs"], d["desc"], d["gaps"] = extract_details(txt)
     d["extras"] = [
         f
@@ -156,6 +173,7 @@ for c, items in groups.items():
                 "t": title,
                 "s": score(i),
                 "st": ICON.get(i.get("status", ""), "·"),
+                "via": i["via"],
                 "a": i["archived"],
                 "lv": level_of(i),
                 "loc": i["loc"],
@@ -465,6 +483,10 @@ page = f"""<!DOCTYPE html>
       text-decoration: none;
     }}
 
+    .co-card.s-75 {{ background: #fef6dc; }}
+    .co-card.s-60 {{ background: #eaf4ec; }}
+    .co-card.s-low {{ opacity: 0.7; }}
+
     .co-card small {{
       color: var(--muted);
       font-weight: 400;
@@ -479,15 +501,15 @@ page = f"""<!DOCTYPE html>
 </head>
 <body>
   <main>
-    <h1>JD Library</h1>
-    <div class="meta">
-      <p id="summary">{total} 個職缺，橫跨 {len(groups)} 家公司。點欄位名稱可排序，點狀態圖示可切換投遞狀態。</p>
-    </div>
-    <div class="filters" style="margin-bottom:0.75rem;">
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">JD Library</h1>
       <div class="loc-filter view-tabs">
         <button type="button" data-view="jobs" class="on">職缺列表</button>
         <button type="button" data-view="companies">公司列表 ({len(groups)})</button>
       </div>
+    </div>
+    <div class="meta">
+      <p id="summary">{total} 個職缺，橫跨 {len(groups)} 家公司。點欄位名稱可排序，點狀態圖示可切換投遞狀態。</p>
     </div>
     <div class="filters" id="job-filters">
       <div class="loc-filter">
@@ -550,7 +572,9 @@ page = f"""<!DOCTYPE html>
       Object.keys(STATUSES).forEach(function (k) {{ ICON_TO_KEY[STATUSES[k]] = k; }});
       var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{{}}");
       DATA.forEach(function (j) {{
-        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) {{ j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }}
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) {{ j.st = STATUSES[sv.st]; j.via = sv.via || ""; }}
       }});
 
       var tbody = document.getElementById("tbody");
@@ -586,7 +610,9 @@ page = f"""<!DOCTYPE html>
         coSelect.appendChild(opt);
       }});
       coGrid.innerHTML = Object.keys(coCounts).sort(function (a, b) {{ return a.localeCompare(b); }}).map(function (c) {{
-        return '<a class="co-card" href="' + esc(coPages[c]) + '"><span>' + esc(c) + '</span><small>' + coCounts[c] + ' 筆 · 最高 ' + (coMax[c] >= 0 ? coMax[c] : "-") + '</small></a>';
+        var ms = coMax[c];
+        var cls = ms >= 75 ? " s-75" : (ms >= 60 ? " s-60" : (ms >= 0 && ms <= 30 ? " s-low" : ""));
+        return '<a class="co-card' + cls + '" href="' + esc(coPages[c]) + '"><span>' + esc(c) + '</span><small>' + coCounts[c] + ' 筆 · 最高 ' + (ms >= 0 ? ms : "-") + '</small></a>';
       }}).join("");
 
       document.querySelectorAll(".view-tabs button").forEach(function (btn) {{
@@ -654,8 +680,9 @@ page = f"""<!DOCTYPE html>
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) {{ return "<li>" + esc(r) + "</li>"; }}).join("") + "</ul>" : "-";
           var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) {{ return "<li>" + esc(g) + "</li>"; }}).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
-            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
             '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(j.h) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
@@ -732,16 +759,31 @@ page = f"""<!DOCTYPE html>
         closeMenu();
         var m = document.createElement("div");
         m.className = "st-menu";
-        Object.keys(STATUSES).forEach(function (k) {{
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {{
           var b = document.createElement("button");
           b.type = "button";
-          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.textContent = o[1];
           b.onclick = function (e) {{
             e.stopPropagation();
             var job = DATA.find(function (j) {{ return j.h === h; }});
             if (job) {{
-              job.st = STATUSES[k];
-              SAVED[h] = k;
+              job.st = STATUSES[o[0]];
+              job.via = o[2];
+              SAVED[h] = {{st: o[0], via: o[2]}};
               localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED));
             }}
             closeMenu();
@@ -897,7 +939,9 @@ for d_name in all_dirs:
       Object.keys(STATUSES).forEach(function (k) {{ ICON_TO_KEY[STATUSES[k]] = k; }});
       var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{{}}");
       DATA.forEach(function (j) {{
-        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) {{ j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }}
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) {{ j.st = STATUSES[sv.st]; j.via = sv.via || ""; }}
       }});
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
@@ -941,8 +985,9 @@ for d_name in all_dirs:
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) {{ return "<li>" + esc(r) + "</li>"; }}).join("") + "</ul>" : "-";
           var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) {{ return "<li>" + esc(g) + "</li>"; }}).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
-            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
             '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
@@ -993,14 +1038,28 @@ for d_name in all_dirs:
         closeMenu();
         var m = document.createElement("div");
         m.className = "st-menu";
-        Object.keys(STATUSES).forEach(function (k) {{
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {{
           var b = document.createElement("button");
           b.type = "button";
-          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.textContent = o[1];
           b.onclick = function (e) {{
             e.stopPropagation();
             var job = DATA.find(function (j) {{ return j.h === h; }});
-            if (job) {{ job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }}
+            if (job) {{ job.st = STATUSES[o[0]]; job.via = o[2]; SAVED[h] = {{st: o[0], via: o[2]}}; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }}
             closeMenu();
             render();
           }};

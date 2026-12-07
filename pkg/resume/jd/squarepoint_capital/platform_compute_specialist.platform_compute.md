@@ -15,8 +15,8 @@ created: 2026-12-06
 min_years: null
 education: bachelor_cs
 score: 55
-status: not_applied
-status_updated: 2026-12-06
+status: applied
+status_updated: 2026-12-07
 ---
 # Squarepoint Capital - Platform Compute Specialist
 
@@ -141,3 +141,7 @@ status_updated: 2026-12-06
 ## 我的對位敘事 (Positioning Angle)
 
 主軸走 `Go 與自動化工具 + 可觀測性 + 事故回應 + CI/CD`, 對上 JD 的工具面; 用 TSMC 的 GitOps (Argo CD) 與 Droi 的 Ansible 與 Terraform 部署經驗講基礎設施自動化, 但只說部署使用, 不說 IaC 模組設計或叢集擁有權. Linux fleet 與 IAM 直接承認不是強項. 這檔不是首選, 投遞前先問職級與工作內容是否偏機房.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 內推投遞.

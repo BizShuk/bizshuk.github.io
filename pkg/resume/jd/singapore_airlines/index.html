@@ -109,14 +109,16 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "Singapore Airlines", "t": "Information Technology - Lead Software Engineer (AI, Ops and Resilience) (Information Technology)", "s": 82, "st": "⬜", "a": false, "lv": "lead", "loc": "新加坡", "h": "singapore_airlines/lead_software_engineer.ai_ops_resilience.md", "dir": "singapore_airlines", "pg": "singapore_airlines/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/information-technology-lead-software-engineer-singapore-airlines-dbb222aa20282414450955152c21273d", "rq": ["學士, 科系為 Computer Science, Software Engineering, Information Technology 或相鄰.", "至少 5 年, 領域為軟體工程, platform engineering, DevOps, SRE 或自動化開發.", "至少一種語言的扎實開發經驗: Python, Java, C#, JavaScript, TypeScript 或 Node.js.", "設計並交付企業應用, API, integration 與自動化."], "ds": "硬性要求是通用的企業軟體 lead, 履歷全數對得上. 這個位子實際要做的是 IT 營運, ITSM 與 self-healing, 那些寫在 advantageous, 不是門檻. 覆蓋率夠主投資格, 但月薪帶對 12+ 年 lea...", "gp": ["加分項 把 AI 或自動化用在 IT operations, ITSM, incident management", "Lead 是否帶人", "薪酬帶 SGD 4,500 - 9,000 / 月與職稱 lead, 年資 12+ 年不在同一量級. 這不扣覆蓋率, 但"], "x": []}];
+      var DATA = [{"c": "Singapore Airlines", "t": "Information Technology - Lead Software Engineer (AI, Ops and Resilience) (Information Technology)", "s": 82, "st": "⬜", "via": "", "a": false, "lv": "lead", "loc": "新加坡", "h": "singapore_airlines/lead_software_engineer.ai_ops_resilience.md", "dir": "singapore_airlines", "pg": "singapore_airlines/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/information-technology-lead-software-engineer-singapore-airlines-dbb222aa20282414450955152c21273d", "rq": ["學士, 科系為 Computer Science, Software Engineering, Information Technology 或相鄰.", "至少 5 年, 領域為軟體工程, platform engineering, DevOps, SRE 或自動化開發.", "至少一種語言的扎實開發經驗: Python, Java, C#, JavaScript, TypeScript 或 Node.js.", "設計並交付企業應用, API, integration 與自動化."], "ds": "硬性要求是通用的企業軟體 lead, 履歷全數對得上. 這個位子實際要做的是 IT 營運, ITSM 與 self-healing, 那些寫在 advantageous, 不是門檻. 覆蓋率夠主投資格, 但月薪帶對 12+ 年 lea...", "gp": ["加分項 把 AI 或自動化用在 IT operations, ITSM, incident management", "Lead 是否帶人", "薪酬帶 SGD 4,500 - 9,000 / 月與職稱 lead, 年資 12+ 年不在同一量級. 這不扣覆蓋率, 但"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
       Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
       var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
       DATA.forEach(function (j) {
-        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) { j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) { j.st = STATUSES[sv.st]; j.via = sv.via || ""; }
       });
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
@@ -160,8 +162,9 @@
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
           var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
-            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
             '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
@@ -212,14 +215,28 @@
         closeMenu();
         var m = document.createElement("div");
         m.className = "st-menu";
-        Object.keys(STATUSES).forEach(function (k) {
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {
           var b = document.createElement("button");
           b.type = "button";
-          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.textContent = o[1];
           b.onclick = function (e) {
             e.stopPropagation();
             var job = DATA.find(function (j) { return j.h === h; });
-            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            if (job) { job.st = STATUSES[o[0]]; job.via = o[2]; SAVED[h] = {st: o[0], via: o[2]}; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
             closeMenu();
             render();
           };

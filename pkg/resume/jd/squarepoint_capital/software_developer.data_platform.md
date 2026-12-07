@@ -15,8 +15,8 @@ created: 2026-12-06
 min_years: 4
 education: bachelor_stem
 score: 68
-status: not_applied
-status_updated: 2026-12-06
+status: applied
+status_updated: 2026-12-07
 ---
 # Squarepoint Capital - Software Developer - Data Platform
 
@@ -112,3 +112,7 @@ status_updated: 2026-12-06
 ## 我的對位敘事 (Positioning Angle)
 
 主軸走 `後端服務, 資料傳輸 (HTTP API, S3), PostgreSQL / Redis, 文件與生產支援`. Python 只說腳本與測試, 主力是 Go 與 Java, 不要把 strong Python 說成生產主力. React 承認不是近主軸. FastAPI 沒做過, 不要主動當成經驗.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 內推投遞.
