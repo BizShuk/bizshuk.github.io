@@ -1,10 +1,12 @@
 # Liu, Teng-Yuan (Shuk Liu)
 
-<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-03.
+<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-07.
 
 > Singapore Permanent Resident (PR), currently based in Singapore. 12+ years of experience, focused on
 > system architecture (organisation design included) and AI orchestration; interviewed ~100 engineers.
 > Familiar with the majority of the tech stack, the SDLC and its methodologies.
+> Fully AI-native in daily work: AI coding agents and multiple models (Gemini, Claude, GPT, Grok) are part of
+> every step, from design and coding to testing, documentation and automation.
 
 ## Education
 
