@@ -15,8 +15,8 @@ created: 2026-12-06
 min_years: 8
 education: bachelor
 score: 78
-status: not_applied
-status_updated: 2026-12-06
+status: closed
+status_updated: 2026-12-07
 ---
 # Google - Staff Software Engineer, Consumer Payments (Growth)
 

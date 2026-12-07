@@ -178,10 +178,21 @@
       <p>新加坡 Engineering 全職職缺，共 53 筆，依分數由高到低排列。職稱連到原始職缺頁，另附 JD 檔連結。資料取自各檔正文，未含封存。</p>
       <p>目前 1 筆已投遞。標「職級偏低」的是 Software Engineer II，或職稱是 Software Engineer 但沒有 Senior / Staff / Lead（5 筆）。Senior Software Engineer, Global Payments 與 Senior Backend Engineer, Spend 為未投遞。</p>
     </div>
-    <div class="level-tabs" style="display:flex;gap:.5rem;margin:.8rem 0 1rem;">
-      <button type="button" data-level="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部</button>
-      <button type="button" data-level="staff" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Staff</button>
-      <button type="button" data-level="senior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Senior</button>
+    <div class="filters" style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:.8rem 0 1rem;">
+      <div class="loc-filter" style="display:flex;gap:.45rem;">
+        <button type="button" data-loc="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部地點</button>
+        <button type="button" data-loc="新加坡" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">新加坡</button>
+      </div>
+      <div class="level-tabs" style="display:flex;gap:.45rem;">
+        <button type="button" data-level="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部職級</button>
+        <button type="button" data-level="staff" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Staff</button>
+        <button type="button" data-level="senior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Senior</button>
+        <button type="button" data-level="junior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Junior</button>
+      </div>
+      <select id="co-filter" style="padding:.38rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;">
+        <option value="all">全部公司</option>
+        <option value="Airwallex">Airwallex</option>
+      </select>
     </div>
     <div class="table-wrap">
       <table id="jobs">
@@ -736,19 +747,42 @@
       var headers = table.querySelectorAll("thead th");
       var tbody = table.tBodies[0];
 
+      var activeLevel = "all", activeLoc = "all";
+      function matchLevel(title, lv) {
+        if (lv === "all") return true;
+        if (lv === "staff") return /\b(staff|principal)\b/.test(title);
+        if (lv === "senior") return /\b(senior|sr\.?)\b/.test(title) && !/\b(staff|principal)\b/.test(title);
+        if (lv === "junior") return !/\b(staff|principal|senior|sr\.?|manager|lead|director|architect)\b/.test(title);
+        return true;
+      }
+      function applyFilters() {
+        Array.prototype.slice.call(tbody.rows).forEach(function (row) {
+          var title = (row.cells[0] ? row.cells[0].textContent : "").toLowerCase();
+          var okLevel = matchLevel(title, activeLevel);
+          var okLoc = activeLoc === "all" || activeLoc === "新加坡";
+          row.style.display = (okLevel && okLoc) ? "" : "none";
+        });
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) {
+            var active = b === btn;
+            b.style.background = active ? "var(--ink)" : "var(--card)";
+            b.style.color = active ? "#fff" : "var(--ink)";
+          });
+          applyFilters();
+        });
+      });
       document.querySelectorAll(".level-tabs button").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var level = btn.getAttribute("data-level");
+          activeLevel = btn.getAttribute("data-level");
           document.querySelectorAll(".level-tabs button").forEach(function (b) {
             var active = b === btn;
             b.style.background = active ? "var(--ink)" : "var(--card)";
             b.style.color = active ? "#fff" : "var(--ink)";
           });
-          Array.prototype.slice.call(tbody.rows).forEach(function (row) {
-            var title = (row.cells[0] ? row.cells[0].textContent : "").toLowerCase();
-            var show = level === "all" || title.indexOf(level) >= 0;
-            row.style.display = show ? "" : "none";
-          });
+          applyFilters();
         });
       });
 
