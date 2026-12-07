@@ -153,10 +153,17 @@
       <p>22 個職缺，依分數由高到低排列。職稱連到 Google 官方職缺頁；有建檔的另附 JD 檔連結。</p>
       <p>最後 6 筆不到 50 分，沒有建檔。評分日期：2026-12-07。</p>
     </div>
-            <div class="loc-filter" style="display:flex;gap:.5rem;margin:.8rem 0 1rem;">
-      <button type="button" data-loc="all" class="on" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部</button>
-      <button type="button" data-loc="新加坡" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">新加坡</button>
-      <button type="button" data-loc="台北" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">台北</button>
+            <div class="filters" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.8rem 0 1rem;">
+      <div class="loc-filter" style="display:flex;gap:.5rem;">
+        <button type="button" data-loc="all" class="on" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部</button>
+        <button type="button" data-loc="新加坡" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">新加坡</button>
+        <button type="button" data-loc="台北" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">台北</button>
+      </div>
+      <div class="level-filter" style="display:flex;gap:.5rem;">
+        <button type="button" data-level="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部職級</button>
+        <button type="button" data-level="staff" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Staff</button>
+        <button type="button" data-level="senior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Senior</button>
+      </div>
     </div>
     <div class="table-wrap">
       <table id="jobs">
@@ -395,19 +402,37 @@
       var headers = table.querySelectorAll("thead th");
       var tbody = table.tBodies[0];
 
+      var activeLoc = "all", activeLevel = "all";
+      function applyFilters() {
+        Array.prototype.slice.call(tbody.rows).forEach(function (row) {
+          var cell = row.querySelector("td.loc");
+          var locText = cell ? cell.textContent.trim() : "";
+          var titleText = (row.cells[0] ? row.cells[0].textContent : "").toLowerCase();
+          var okLoc = activeLoc === "all" || locText.indexOf(activeLoc) >= 0;
+          var okLevel = activeLevel === "all" || titleText.indexOf(activeLevel) >= 0;
+          row.style.display = (okLoc && okLevel) ? "" : "none";
+        });
+      }
       document.querySelectorAll(".loc-filter button").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var loc = btn.getAttribute("data-loc");
+          activeLoc = btn.getAttribute("data-loc");
           document.querySelectorAll(".loc-filter button").forEach(function (b) {
             var active = b === btn;
             b.style.background = active ? "var(--ink)" : "var(--card)";
             b.style.color = active ? "#fff" : "var(--ink)";
           });
-          Array.prototype.slice.call(tbody.rows).forEach(function (row) {
-            var cell = row.querySelector("td.loc");
-            var text = cell ? cell.textContent.trim() : "";
-            row.style.display = (loc === "all" || text.indexOf(loc) >= 0) ? "" : "none";
+          applyFilters();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) {
+            var active = b === btn;
+            b.style.background = active ? "var(--ink)" : "var(--card)";
+            b.style.color = active ? "#fff" : "var(--ink)";
           });
+          applyFilters();
         });
       });
 
