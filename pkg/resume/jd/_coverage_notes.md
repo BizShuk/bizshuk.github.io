@@ -414,3 +414,19 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `評分方法`: 以職級基準分 (IC `84`, Lead `82`, Staff / Principal `80`, 架構師 `76`, 管理職 `74` (GovTech Assistant Director 級 `66`), Director 以上 `58`) 扣除具名工具, 領域, 前端, 行動端, 基礎設施深度與舉證缺口, 再人工覆核特例 (Wintermute, GIC Database Engineer, Grab Principal Infrastructure, Temasek Semantic Layer 等). GovTech 同時扣公共部門領域缺口與 Staff 級舉證缺口, 與庫內既有 GovTech 檔 (`53-72`) 對齊.
 
 `檔數`: 非封存檔共 `315` 檔.
+
+## 2026-12-07 量化自營交易與避險基金 (新加坡 / 台灣) 掃描
+
+`範圍`: Jane Street, Citadel Securities, Optiver, IMC, Jump Trading, Tower Research Capital, Hudson River Trading, DRW, Flow Traders, Virtu Financial, Citadel, Millennium, Point72, Balyasny, QRT, WorldQuant. 新加坡與台灣的經驗級軟體 / 基礎設施 / SRE / 資料平台 / 交易基礎設施工程職缺, 每個保留的職缺都建檔, 不設分數門檻, 低於 `65` 的檔含缺口分析.
+
+`來源`: Greenhouse board API (Jane Street `janestreet`, Jump `jumptrading`, Tower `towerresearchcapital`, HRT `wehrtyou`, DRW `drweng`, Virtu `virtu`, Point72 `point72`, QRT `quberesearchandtechnologies`, WorldQuant `worldquant`), Optiver 官方列表 API 與職缺頁, Millennium Eightfold API (`mlp.eightfold.ai`), Citadel / Citadel Securities 官方 careers 詳情頁 (curl 被 403, 以 WebFetch 讀取).
+
+`各家新增檔數`: Jane Street `5`, Jump Trading `6` (既有 `7809758` 沿用), Tower Research `6`, Hudson River Trading `5`, DRW `7` (既有封存檔 `7725410` 沿用, 職缺仍在 DRW 看板上), Virtu `2`, Point72 `1` (台灣), QRT `2`, WorldQuant `3`, Optiver `1`, Millennium `8`, Balyasny `1`, Citadel Securities `4`, Citadel `3`, 共 `54` 檔. IMC 與 Flow Traders 官方看板沒有新加坡或台灣職缺 (IMC `143` 筆, Flow Traders `45` 筆, 皆 `0`).
+
+`Balyasny`: 官方 careers 為單頁應用, 沒有可讀的職缺列表或單筆頁; 唯一新加坡工程職缺 (Macro Software Engineer) 以 Kadoa Quant Jobs 聚合頁為文字來源, 申請入口為官方網站, 投遞前需確認仍開.
+
+`Citadel / Citadel Securities`: 部分職缺為長期人才庫型 (Opportunities may be available from time to time) 或位置標頭與內文不一致 (Trading Platform 標頭含新加坡, 內文寫香港或悉尼; Cloud Platform 標頭含新加坡, 內文團隊在邁阿密或紐約), 已在各檔註明. Reg Reporting 與 Trading Platform 兩個職缺在 Citadel 與 Citadel Securities 兩個官網各有一份相同文案, 分別建檔, 投遞時擇一.
+
+`不納入`: 量化研究員 / 交易員職缺; 實習與新鮮人 (Jane Street 軟體工程與網路實習); 實體機房與網路工程 (Jane Street Data Centre Engineer, Network Engineer, Senior Network Engineer; Optiver Data Center Engineer; Tower Data Center Engineer, Network Engineer; HRT Deployment Engineer, HPC Network Engineer, Senior Network Engineer - Low Latency Trading; QRT Senior Network Engineer; Millennium Network Engineer, Network Security, Vulnerability Management, End User Support); 非工程營運與法規 (Optiver Technology Operations Engineer - Taipei 為交易所與法規申報營運; DRW Infrastructure Engineer 為桌面 IT 支援, DRW Market Technology Specialist 為交易所對口專家).
+
+`評分`: 依 job-analyze 與 2026-12-06 起的語言規則: 履歷已列語言 (Go, Java) 完整給分; 通用 Python 要求算命中, 高效能 Python 給 `60%`; 具名函式庫與框架是缺口; 履歷未列的語言 (C++ 等) 只要不是明示年資門檻或低延遲等領域綁定, 給 `80%`; 明示 `4+ / 5+ / 7+` 年 C++ 或低延遲 / FPGA / kdb+ / FIX 屬硬缺口. Kubernetes 與 Terraform 只算部署使用. Point72 台灣職缺不因地點折分, 搬遷與再任前提寫入敘事.

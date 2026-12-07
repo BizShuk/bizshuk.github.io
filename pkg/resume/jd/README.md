@@ -133,10 +133,97 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [squarepoint_capital/software_developer.internal_compute_frameworks_cpp.md](squarepoint_capital/software_developer.internal_compute_frameworks_cpp.md) - Squarepoint ICF C++ 版; `strong` 不算硬性門檻, 語言條目給 `80%` (交易公司內部平台軌道)
 - [squarepoint_capital/software_developer.internal_compute_frameworks_rust.md](squarepoint_capital/software_developer.internal_compute_frameworks_rust.md) - Squarepoint ICF Rust 版; C++ 前提給 `80%`, 加分項 Rust 給 `60%`, K8s 只到部署 (交易公司內部平台軌道)
 - [archived/google/senior_forward_deployed_engineer.google_cloud_ai.md](archived/google/senior_forward_deployed_engineer.google_cloud_ai.md) - Google Cloud GenAI FDE 大中華區戰略客戶落地與外部交付舉證 (前線部署工程軌道)
+- [citadel_securities/c_plus_plus_software_engineer.engineering.md](citadel_securities/c_plus_plus_software_engineer.engineering.md) - Citadel Securities C++ Software Engineer 的結構性缺口 (Deep experience in C++ with a passion for clean, performant code), 分數 `25`
+- [drw/options_trading_systems_engineer.aeo.md](drw/options_trading_systems_engineer.aeo.md) - DRW Options Trading Systems Engineer 的結構性缺口 (年資帶 1-3 years 低於履歷, 職級與薪資對錨風險.), 分數 `62`
+- [drw/systems_support_engineer.uat_and_development.md](drw/systems_support_engineer.uat_and_development.md) - DRW Systems Support Engineer (UAT & Development) 的結構性缺口 (Demonstrated knowledge of network communications, including use of mul), 分數 `62`
+- [drw/software_engineer_research_technology.trading_platform_development.md](drw/software_engineer_research_technology.trading_platform_development.md) - DRW Software Engineer - Research Technology 的結構性缺口 (Implement raw exchange data pipelines in modern C++), 分數 `55`
+- [drw/trade_support_engineer.trading_platform_tech_ops.md](drw/trade_support_engineer.trading_platform_tech_ops.md) - DRW Trade Support Engineer 的結構性缺口 (職級), 分數 `50`
+- [drw/quantitative_developer_equity_options.equities_latency_sensitive.md](drw/quantitative_developer_equity_options.equities_latency_sensitive.md) - DRW Quantitative Developer – Equity Options 的結構性缺口 (4+ years of hands-on experience in quantitative software development), 分數 `38`
+- [drw/senior_software_engineer_low_latency.ficc_options_execution.md](drw/senior_software_engineer_low_latency.ficc_options_execution.md) - DRW Senior Software Engineer, Low Latency 的結構性缺口 (A minimum of 4 years of experience in the trading industry), 分數 `15`
+- [hudson_river_trading/software_engineer_distributed_compute.trading_tech.md](hudson_river_trading/software_engineer_distributed_compute.trading_tech.md) - Hudson River Trading Software Engineer - Distributed Compute 的結構性缺口 (Strong C++ expertise), 分數 `64`
+- [hudson_river_trading/trading_systems_engineer.trading_tech.md](hudson_river_trading/trading_systems_engineer.trading_tech.md) - Hudson River Trading Trading Systems Engineer 的結構性缺口 (Expert in installing, configuring, and troubleshooting Linux systems, ), 分數 `55`
+- [hudson_river_trading/software_engineer_low_level_cpp.trading_tech.md](hudson_river_trading/software_engineer_low_level_cpp.trading_tech.md) - Hudson River Trading Software Engineer - Low Level (C++) 的結構性缺口 (C++ experience required, 標題為 Low Level), 分數 `40`
+- [jane_street/linux_engineer.it_and_systems_engineering.md](jane_street/linux_engineer.it_and_systems_engineering.md) - Jane Street Linux Engineer 的結構性缺口 (Deep knowledge of operating system fundamentals, especially Linux 與 sy), 分數 `55`
+- [jane_street/fix_onboarding_and_connectivity_engineer.software_engineering.md](jane_street/fix_onboarding_and_connectivity_engineer.software_engineering.md) - Jane Street FIX Onboarding and Connectivity Engineer 的結構性缺口 (FIX 與電子交易協定沒有經驗 (JD 說歡迎, 不是必須).), 分數 `50`
+- [jump_trading/python_software_engineer.core_development.md](jump_trading/python_software_engineer.core_development.md) - Jump Trading Group Python Software Engineer 的結構性缺口 (年資帶 approximately 1–6 years 低於履歷 12+ 年, 屬降級與薪資對錨風險.), 分數 `62`
+- [jump_trading/site_reliability_engineer.production_infrastructure.md](jump_trading/site_reliability_engineer.production_infrastructure.md) - Jump Trading Group Site Reliability Engineer | Production Infrastructure 的結構性缺口 (Strong understanding of networking concepts such as routing, multicast), 分數 `62`
+- [jump_trading/quantitative_developer.trading_team_research_infra.md](jump_trading/quantitative_developer.trading_team_research_infra.md) - Jump Trading Group Quantitative Developer | Trading Team 的結構性缺口 (Experience solving challenging problems through code in a live trading), 分數 `55`
+- [jump_trading/software_engineer.trading_team_algo.md](jump_trading/software_engineer.trading_team_algo.md) - Jump Trading Group Software Engineer | Trading Team 的結構性缺口 (At least 5 years of experience in C++ development, with expertise in a), 分數 `25`
+- [millennium/software_developer_engineer_in_test.information_technology.md](millennium/software_developer_engineer_in_test.information_technology.md) - Millennium Management Software Developer Engineer in Test 的結構性缺口 (Develop and maintain the testing platform for algorithmic trading syst), 分數 `62`
+- [millennium/full_stack_engineer_java.trade_capture.md](millennium/full_stack_engineer_java.trade_capture.md) - Millennium Management Full Stack Engineer – Java 的結構性缺口 (At least two years of professional frontend development experience wit), 分數 `60`
+- [millennium/software_developer_java.information_technology.md](millennium/software_developer_java.information_technology.md) - Millennium Management Software Developer - Java 的結構性缺口 (At least 3 years of software development or test automation experience), 分數 `58`
+- [millennium/software_engineer.treasury_technology.md](millennium/software_engineer.treasury_technology.md) - Millennium Management Software Engineer, Treasury Technology 的結構性缺口 (At least three years ... with strong hands-on C# development skills 與 ), 分數 `35`
+- [millennium/cpp_software_engineer.trade_capture.md](millennium/cpp_software_engineer.trade_capture.md) - Millennium Management C++ Software Engineer – Trade Capture 的結構性缺口 (Five or more years of experience developing C++ server-side applicatio), 分數 `28`
+- [millennium/server_side_engineer_cpp.pre_trade_risk_technology.md](millennium/server_side_engineer_cpp.pre_trade_risk_technology.md) - Millennium Management Server-Side Engineer (C++) - Pre-Trade Risk Technology 的結構性缺口 (5+ years strong C++ server-side development experience on Unix/Linux), 分數 `25`
+- [millennium/senior_cpp_engineer.high_frequency_trading.md](millennium/senior_cpp_engineer.high_frequency_trading.md) - Millennium Management Senior C++ Engineer - High Frequency Trading 的結構性缺口 (5+ years with a well-regarded HFT group, delivering production-grade, ), 分數 `8`
+- [optiver/c_plus_plus_software_engineer.commodities_technology.md](optiver/c_plus_plus_software_engineer.commodities_technology.md) - Optiver C++ Software Engineer 的結構性缺口 (Strong C++ skills, with a good understanding of modern C++ and the per), 分數 `55`
+- [qrt/network_sre_cloud.technology_data_center.md](qrt/network_sre_cloud.technology_data_center.md) - Qube Research & Technologies Network SRE - Cloud 的結構性缺口 (Expertise in AWS core networking services), 分數 `45`
+- [tower_research/machine_learning_engineer.ml_research_platform.md](tower_research/machine_learning_engineer.ml_research_platform.md) - Tower Research Capital Machine Learning Engineer 的結構性缺口 (GPU-based workloads and familiarity with modern ML frameworks (PyTorch), 分數 `60`
+- [tower_research/systems_engineer.infrastructure_engineering_hpc.md](tower_research/systems_engineer.infrastructure_engineering_hpc.md) - Tower Research Capital Systems Engineer 的結構性缺口 (年資帶 1–5 years 低於履歷 12+ 年, 屬降級風險.), 分數 `58`
+- [tower_research/reliability_engineer.application_reliability.md](tower_research/reliability_engineer.application_reliability.md) - Tower Research Capital Reliability Engineer 的結構性缺口 (At least 3 years of experience in the finance industry), 分數 `52`
+- [tower_research/quantitative_developer.quant_research_tools.md](tower_research/quantitative_developer.quant_research_tools.md) - Tower Research Capital Quantitative Developer 的結構性缺口 (statistical libraries like Numpy, Pandas, Polars), 分數 `45`
+- [tower_research/software_engineer_cpp.core_engineering_markets.md](tower_research/software_engineer_cpp.core_engineering_markets.md) - Tower Research Capital Software Engineer, C++ 的結構性缺口 (At least 5+ years of experience with C++ development), 分數 `22`
+- [virtu_financial/electronic_trading_engineer.retail_routing.md](virtu_financial/electronic_trading_engineer.retail_routing.md) - Virtu Financial Electronic Trading Engineer (Retail Routing) 的結構性缺口 (Minimum 3 years of experience at a financial institution), 分數 `55`
+- [virtu_financial/core_developer_china_desk.technology.md](virtu_financial/core_developer_china_desk.technology.md) - Virtu Financial Core Developer - China Desk 的結構性缺口 (Mastery of modern C++ programming), 分數 `30`
+- [worldquant/senior_cpp_software_engineer.technology_division.md](worldquant/senior_cpp_software_engineer.technology_division.md) - WorldQuant Senior C++ Software Engineer 的結構性缺口 (A minimum of 7 years of writing production-quality code in C++ on Linu), 分數 `20`
 
 - [Google - Staff Software Engineer, Consumer Payments (Growth)](google/staff_software_engineer.consumer_payments_growth.md) - 2026-12-06 新收, 分數 `78`, 分軌 `business`
 - [Google - Senior Software Engineer, Cloud Networking (Mandarin, English)](google/senior_software_engineer.cloud_networking_interconnect.md) - 2026-12-06 新收, 分數 `64`, 分軌 `infra`
 - [Google - Senior Software Engineer, Android Trust](google/senior_software_engineer.android_trust.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
+- [Balyasny Asset Management - Macro Software Engineer](balyasny/macro_software_engineer.macro_technology.md) - 2026-12-07 新收, 分數 `82`, 分軌 `business`
+- [Citadel - Software Engineer](citadel/software_engineer.engineering.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [Citadel - Reg Reporting Software Engineer](citadel/reg_reporting_software_engineer.regulatory_reporting_engineering.md) - 2026-12-07 新收, 分數 `75`, 分軌 `business`
+- [Citadel - Trading Platform Software Engineer](citadel/trading_platform_software_engineer.trader_platform.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [Citadel Securities - Reg Reporting Software Engineer](citadel_securities/reg_reporting_software_engineer.regulatory_reporting_engineering.md) - 2026-12-07 新收, 分數 `75`, 分軌 `business`
+- [Citadel Securities - Trading Platform Software Engineer](citadel_securities/trading_platform_software_engineer.trader_platform.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [Citadel Securities - Cloud Platform Engineer](citadel_securities/cloud_platform_engineer.research_platform_engineering.md) - 2026-12-07 新收, 分數 `70`, 分軌 `infra`
+- [Citadel Securities - C++ Software Engineer](citadel_securities/c_plus_plus_software_engineer.engineering.md) - 2026-12-07 新收, 分數 `25`, 分軌 `business`
+- [DRW - Senior Software Engineer, Trading Team](drw/senior_software_engineer_trading_team.equity_midfreq.md) - 2026-12-07 新收, 分數 `68`, 分軌 `business`
+- [DRW - Options Trading Systems Engineer](drw/options_trading_systems_engineer.aeo.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
+- [DRW - Systems Support Engineer (UAT & Development)](drw/systems_support_engineer.uat_and_development.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
+- [DRW - Software Engineer - Research Technology](drw/software_engineer_research_technology.trading_platform_development.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [DRW - Trade Support Engineer](drw/trade_support_engineer.trading_platform_tech_ops.md) - 2026-12-07 新收, 分數 `50`, 分軌 `infra`
+- [DRW - Quantitative Developer – Equity Options](drw/quantitative_developer_equity_options.equities_latency_sensitive.md) - 2026-12-07 新收, 分數 `38`, 分軌 `business`
+- [DRW - Senior Software Engineer, Low Latency](drw/senior_software_engineer_low_latency.ficc_options_execution.md) - 2026-12-07 新收, 分數 `15`, 分軌 `business`
+- [Hudson River Trading - Software Engineer - Python](hudson_river_trading/software_engineer_python.trading_tech.md) - 2026-12-07 新收, 分數 `74`, 分軌 `business`
+- [Hudson River Trading - Applied AI Engineer](hudson_river_trading/applied_ai_engineer.research_development_platform.md) - 2026-12-07 新收, 分數 `68`, 分軌 `infra`
+- [Hudson River Trading - Software Engineer - Distributed Compute](hudson_river_trading/software_engineer_distributed_compute.trading_tech.md) - 2026-12-07 新收, 分數 `64`, 分軌 `infra`
+- [Hudson River Trading - Trading Systems Engineer](hudson_river_trading/trading_systems_engineer.trading_tech.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [Hudson River Trading - Software Engineer - Low Level (C++)](hudson_river_trading/software_engineer_low_level_cpp.trading_tech.md) - 2026-12-07 新收, 分數 `40`, 分軌 `business`
+- [Jane Street - Production Engineer](jane_street/production_engineer.software_engineering.md) - 2026-12-07 新收, 分數 `74`, 分軌 `infra`
+- [Jane Street - Software Engineer](jane_street/software_engineer.evergreen_hiring.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [Jane Street - Software Engineer](jane_street/software_engineer.firm_systems.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [Jane Street - Linux Engineer](jane_street/linux_engineer.it_and_systems_engineering.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [Jane Street - FIX Onboarding and Connectivity Engineer](jane_street/fix_onboarding_and_connectivity_engineer.software_engineering.md) - 2026-12-07 新收, 分數 `50`, 分軌 `business`
+- [Jump Trading Group - Cloud Systems Engineer | Production Engineering](jump_trading/cloud_systems_engineer.production_engineering.md) - 2026-12-07 新收, 分數 `72`, 分軌 `infra`
+- [Jump Trading Group - Research Engineer | AI Agents](jump_trading/research_engineer.ai_agents.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [Jump Trading Group - Python Software Engineer](jump_trading/python_software_engineer.core_development.md) - 2026-12-07 新收, 分數 `62`, 分軌 `business`
+- [Jump Trading Group - Site Reliability Engineer | Production Infrastructure](jump_trading/site_reliability_engineer.production_infrastructure.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
+- [Jump Trading Group - Quantitative Developer | Trading Team](jump_trading/quantitative_developer.trading_team_research_infra.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [Jump Trading Group - Software Engineer | Trading Team](jump_trading/software_engineer.trading_team_algo.md) - 2026-12-07 新收, 分數 `25`, 分軌 `business`
+- [Millennium Management - Systematic Production Support Engineer](millennium/systematic_production_support_engineer.information_technology.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [Millennium Management - Software Developer Engineer in Test](millennium/software_developer_engineer_in_test.information_technology.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
+- [Millennium Management - Full Stack Engineer – Java](millennium/full_stack_engineer_java.trade_capture.md) - 2026-12-07 新收, 分數 `60`, 分軌 `business`
+- [Millennium Management - Software Developer - Java](millennium/software_developer_java.information_technology.md) - 2026-12-07 新收, 分數 `58`, 分軌 `business`
+- [Millennium Management - Software Engineer, Treasury Technology](millennium/software_engineer.treasury_technology.md) - 2026-12-07 新收, 分數 `35`, 分軌 `business`
+- [Millennium Management - C++ Software Engineer – Trade Capture](millennium/cpp_software_engineer.trade_capture.md) - 2026-12-07 新收, 分數 `28`, 分軌 `business`
+- [Millennium Management - Server-Side Engineer (C++) - Pre-Trade Risk Technology](millennium/server_side_engineer_cpp.pre_trade_risk_technology.md) - 2026-12-07 新收, 分數 `25`, 分軌 `business`
+- [Millennium Management - Senior C++ Engineer - High Frequency Trading](millennium/senior_cpp_engineer.high_frequency_trading.md) - 2026-12-07 新收, 分數 `8`, 分軌 `business`
+- [Optiver - C++ Software Engineer](optiver/c_plus_plus_software_engineer.commodities_technology.md) - 2026-12-07 新收, 分數 `55`, 分軌 `business`
+- [Point72 - Quantitative Software Developer](point72/quantitative_software_developer.quant_management.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [Qube Research & Technologies - Production Support Engineer — LLM Platform](qrt/production_support_engineer_llm_platform.technology_ai.md) - 2026-12-07 新收, 分數 `68`, 分軌 `infra`
+- [Qube Research & Technologies - Network SRE - Cloud](qrt/network_sre_cloud.technology_data_center.md) - 2026-12-07 新收, 分數 `45`, 分軌 `infra`
+- [Tower Research Capital - Trading Systems Reliability Engineer](tower_research/trading_systems_reliability_engineer.quantitative_trading.md) - 2026-12-07 新收, 分數 `65`, 分軌 `infra`
+- [Tower Research Capital - Machine Learning Engineer](tower_research/machine_learning_engineer.ml_research_platform.md) - 2026-12-07 新收, 分數 `60`, 分軌 `infra`
+- [Tower Research Capital - Systems Engineer](tower_research/systems_engineer.infrastructure_engineering_hpc.md) - 2026-12-07 新收, 分數 `58`, 分軌 `infra`
+- [Tower Research Capital - Reliability Engineer](tower_research/reliability_engineer.application_reliability.md) - 2026-12-07 新收, 分數 `52`, 分軌 `infra`
+- [Tower Research Capital - Quantitative Developer](tower_research/quantitative_developer.quant_research_tools.md) - 2026-12-07 新收, 分數 `45`, 分軌 `business`
+- [Tower Research Capital - Software Engineer, C++](tower_research/software_engineer_cpp.core_engineering_markets.md) - 2026-12-07 新收, 分數 `22`, 分軌 `business`
+- [Virtu Financial - Electronic Trading Engineer (Retail Routing)](virtu_financial/electronic_trading_engineer.retail_routing.md) - 2026-12-07 新收, 分數 `55`, 分軌 `business`
+- [Virtu Financial - Core Developer - China Desk](virtu_financial/core_developer_china_desk.technology.md) - 2026-12-07 新收, 分數 `30`, 分軌 `business`
+- [WorldQuant - Quantitative Developer](worldquant/quantitative_developer.technology_division.md) - 2026-12-07 新收, 分數 `74`, 分軌 `business`
+- [WorldQuant - Software Engineering Lead](worldquant/software_engineering_lead.meta_technologies.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [WorldQuant - Senior C++ Software Engineer](worldquant/senior_cpp_software_engineer.technology_division.md) - 2026-12-07 新收, 分數 `20`, 分軌 `business`
 - [Squarepoint Capital - Trade Flow Support - Trading Infrastructure Support Lead](squarepoint_capital/trading_infrastructure_support_lead.trade_flow_support.md) - 2026-12-06 確認仍開, 從封存移回, 分數 `65`, 分軌 `infra`
 - [Squarepoint Capital - Trade Flow Support - Trading Infrastructure Support](squarepoint_capital/trading_infrastructure_support_engineer.trade_flow_support.md) - 2026-12-06 新收, 分數 `54`, 分軌 `infra`
 - [Squarepoint Capital - Software Developer - Risk Reliability](squarepoint_capital/software_developer.risk_reliability.md) - 2026-12-06 新收, 2026-12-06 依通用 Python 規則重評為 `67`, 分軌 `infra`
