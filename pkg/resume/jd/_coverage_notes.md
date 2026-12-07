@@ -430,3 +430,38 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `不納入`: 量化研究員 / 交易員職缺; 實習與新鮮人 (Jane Street 軟體工程與網路實習); 實體機房與網路工程 (Jane Street Data Centre Engineer, Network Engineer, Senior Network Engineer; Optiver Data Center Engineer; Tower Data Center Engineer, Network Engineer; HRT Deployment Engineer, HPC Network Engineer, Senior Network Engineer - Low Latency Trading; QRT Senior Network Engineer; Millennium Network Engineer, Network Security, Vulnerability Management, End User Support); 非工程營運與法規 (Optiver Technology Operations Engineer - Taipei 為交易所與法規申報營運; DRW Infrastructure Engineer 為桌面 IT 支援, DRW Market Technology Specialist 為交易所對口專家).
 
 `評分`: 依 job-analyze 與 2026-12-06 起的語言規則: 履歷已列語言 (Go, Java) 完整給分; 通用 Python 要求算命中, 高效能 Python 給 `60%`; 具名函式庫與框架是缺口; 履歷未列的語言 (C++ 等) 只要不是明示年資門檻或低延遲等領域綁定, 給 `80%`; 明示 `4+ / 5+ / 7+` 年 C++ 或低延遲 / FPGA / kdb+ / FIX 屬硬缺口. Kubernetes 與 Terraform 只算部署使用. Point72 台灣職缺不因地點折分, 搬遷與再任前提寫入敘事.
+
+## 2026-12-07 指定 19 家公司 新加坡 / 台灣 工程職缺掃描 (Shuk t76u, t77u)
+
+`範圍`: Agoda, Binance, Amazon Web Services, ByteDance, Mastercard, Visa, PayPal, Microsoft, Apple, Snowflake, DBS Bank, OpenAI, Anthropic, OKX, Dell, Databricks, Tencent, TikTok, TSMC. 只收軟體或基礎設施工程, 約 Senior / Staff / Lead / EM 以上, 加上明顯強對位的中階職缺; 排除實習, 應屆, 業務, 解決方案 / 售前 / FDE 類, 硬體, 純 ML 研究. 依 t77u 指示, 保留的職缺不論分數都建檔, `65` 分以下附缺口分析.
+
+`另行排除的類別` (仍屬工程但不在主線, 只計數不建檔): 純前端與行動端 (iOS / Android / Flutter), 資安專職 (應用安全, 雲安全, 威脅偵測), 演算法 / ML 模型 / 資料科學, 分析型資料工程, 技術支援 (TechOps).
+
+`來源與結果`:
+
+| 公司 | 來源 | 新加坡 / 台灣 工程職缺 | 新建 |
+| --- | --- | --- | --- |
+| OKX | Greenhouse board API (`okx`) | 新加坡 (多數同掛香港) 約 90 筆工程相關, 保留 40 筆 (含庫內 7 筆既有) | `33` |
+| TikTok | lifeattiktok.com 公開職缺 API, 新加坡 R&D | 180 筆 R&D, 保留 28 筆 (含 2 筆既有) | `26` |
+| ByteDance | joinbytedance.com API 對本機回 Akamai Access Denied, 改用 MyCareersFuture | MCF 87 筆, 工程約 60 筆 (多為同名雙薪帶), 保留 10 筆 (含 2 筆既有) | `8` |
+| Apple | jobs.apple.com 職缺 API | 新加坡 132 筆, 軟體工程約 40 筆, 保留 17 筆 (含 2 筆既有, 1 筆封存); 台灣 21 筆全為硬體 / 供應鏈 | `14` |
+| Binance | Greenhouse EU board API (`binance`) | 含新加坡 / 台灣地點約 34 筆工程, 保留 8 筆 (含 1 筆既有) | `7` |
+| DBS Bank | MyCareersFuture (官方站未能直取) | MCF 可見工程約 10 筆, 保留 3 筆 (另 1 筆既有) | `3` |
+| Visa | MyCareersFuture (官方 Workday 回 Cloudflare 429) | 3 筆工程 (含 1 筆既有) | `2` |
+| Amazon / AWS | amazon.jobs search API | 新加坡工程多為解決方案 / ProServe / 資料中心設施, FDE 2 筆 (1 筆既有, 1 筆同文); 台灣有 Ring 的 SDM | `1` |
+| Agoda | Greenhouse (`agoda`) | 新加坡 2 筆工程: Staff GenAI (既有), 另一筆是 Bangkok / Singapore / Gurugram 的人才池貼文, 無具體職缺內容, 不建檔 | `0` |
+| Databricks | Greenhouse (`databricks`) | 新加坡只有 Field Engineering 與解決方案類 (排除); 既有 Sr. Staff FDE 仍在列 | `0` |
+| Snowflake | Ashby (`snowflake`) | 新加坡只有 Technical Architect (服務交付) 與售前; 既有 Senior AI/ML Architect 不在列 | `0` |
+| OpenAI | Ashby (`openai`) | 新加坡為 Applied AI (客戶面向), 支援與製造硬體職缺, 無核心工程 | `0` |
+| Anthropic | Greenhouse (`anthropic`) | 新加坡 / 台灣 10 筆全為業務, 財務, 招募 | `0` |
+| Microsoft | Eightfold API `apply.careers.microsoft.com/api/pcsx/search` | 第一頁可讀, 之後持續 429 (約 20 分鐘), 未完成; MCF 上新加坡只有銷售, 設施與支援 | `0` |
+| Mastercard, PayPal, Dell, Tencent | Workday CXS API | 當日四家都回 Cloudflare 驗證 429; MCF 上 PayPal 只有業務, Dell 只有產品管理, Mastercard 與 Tencent 無結果 | `0` |
+| TSMC | careers.tsmc.com | 整站 403 (Cloudflare), 需瀏覽器 | `0` |
+
+`去重與既有檔`: OKX Core Infrastructure (`71`), Principal AI Engineer (`54`), Principal Agent Infrastructure (`46`, APAC 版 7671576003 視為同職缺), 以及封存區的 Application Architect (`82`, closed), Infrastructure Stability Architect (`80`, closed), AI Application Architect (`79`), Staff Kubernetes (`68`) 仍在 Greenhouse 列出, 檔案與狀態未改. Apple 的封存檔 Senior Site Reliability Engineer (200675997, `87`, closed) 也再次在列, 未改. TikTok Software Architect Open Platform (`74`) 與 Senior LBS (`70`), ByteDance Senior AML Engine (`74`) 與 NoSQL Graph (`66`), Apple Senior Backend G&A (`66`), Agoda Staff GenAI (`77`), Binance Developer Experience (`70`), Visa Staff SWE (`73`), DBS Senior Associate Backend (`74`), AWS Sr FDE (`63`) 沿用. 雙胞胎與同文職缺 (TikTok Money Platform 兩筆, Governance Platform IC 與 Tech Lead, Binance KYC 與 KYB, Apple Senior Java Backend 與 Full Stack Java, DBS AVP 與 VP Cloud Engineer) 分開建檔但在檔內註記只投一檔.
+
+`前雇主`: ByteDance 與 TikTok 的檔案都在 `風險與紅旗` 加了回聘註記. 庫內既有 ByteDance 檔寫的是`投遞必問`與`必須先過回聘`, 庫內與記憶沒有明文冷卻期規定.
+
+`台灣`: 只有 Amazon 台北 Software Development Manager (`70`) 一筆在範圍內, 地點寫台灣並註記搬遷. Apple 台灣全為硬體, TSMC 被擋.
+
+`檔數`: 新建 `94` 檔.

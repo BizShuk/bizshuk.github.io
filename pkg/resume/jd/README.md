@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-07 · `最近一次狀態盤點`: 2026-12-07 · 共 `315` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-07 · `最近一次狀態盤點`: 2026-12-07 · 共 `409` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -166,6 +166,46 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [virtu_financial/electronic_trading_engineer.retail_routing.md](virtu_financial/electronic_trading_engineer.retail_routing.md) - Virtu Financial Electronic Trading Engineer (Retail Routing) 的結構性缺口 (Minimum 3 years of experience at a financial institution), 分數 `55`
 - [virtu_financial/core_developer_china_desk.technology.md](virtu_financial/core_developer_china_desk.technology.md) - Virtu Financial Core Developer - China Desk 的結構性缺口 (Mastery of modern C++ programming), 分數 `30`
 - [worldquant/senior_cpp_software_engineer.technology_division.md](worldquant/senior_cpp_software_engineer.technology_division.md) - WorldQuant Senior C++ Software Engineer 的結構性缺口 (A minimum of 7 years of writing production-quality code in C++ on Linu), 分數 `20`
+- [bytedance/software_engineer.distributed_storage_cloud_infrastructure.md](bytedance/software_engineer.distributed_storage_cloud_infrastructure.md) - ByteDance Software Engineer (Distributed Storage), Cloud Infrastructure 缺口: 精通分散式儲存與計算的關鍵技術並有實作: 只有資料層與分片
+- [apple/senior_ai_backend_software_engineer.digital_channel.md](apple/senior_ai_backend_software_engineer.digital_channel.md) - Apple Senior AI Backend Software Engineer, Digital Channel 缺口: Apache Storm, Flink, Druid, Airflow, Presto 的專案經驗: 只有 Kafka
+- [apple/senior_backend_software_engineer.emerging_technology_solutions.md](apple/senior_backend_software_engineer.emerging_technology_solutions.md) - Apple Senior Backend Software Engineer, Emerging Technology Solutions 缺口: IP 網路, BGP, NAT: 沒有
+- [binance/recommendation_engine_audio_backend_engineer.golang_apac_remote.md](binance/recommendation_engine_audio_backend_engineer.golang_apac_remote.md) - Binance Recommendation Engine & Audio Backend Engineer (Golang) (APAC Remote) 缺口: 推薦管線 (排序, 個人化) 或即時音訊處理: 沒有生產經驗
+- [apple/forward_deployed_software_engineer.platforms_engineering.md](apple/forward_deployed_software_engineer.platforms_engineering.md) - Apple Forward Deployed Software Engineer - Platforms Engineering 缺口: 子網, 路由, DNS 記錄類型與負載平衡實務: 只有使用層
+- [apple/senior_software_engineer.cloud_services_engineering.md](apple/senior_software_engineer.cloud_services_engineering.md) - Apple Senior Software Engineer, Cloud Services Engineering 缺口: IaC 熟練 (Terraform, Pulumi): 只到部署使用
+- [okx/principal_staff_engineer.compliance.md](okx/principal_staff_engineer.compliance.md) - OKX Principal / Staff Engineer - Compliance 缺口: 生產級 AI/ML 模型推論整合進 Java 服務: 沒有
+- [okx/senior_staff_engineer.decentralize_exchange_dex.md](okx/senior_staff_engineer.decentralize_exchange_dex.md) - OKX Senior/Staff Engineer, Decentralize Exchange (DEX) 缺口: 硬性的 meme coin 實際交易經驗: 沒有
+- [okx/engineering_director_expert.singapore.md](okx/engineering_director_expert.singapore.md) - OKX Engineering Director/Expert 缺口: 高效能, 低延遲系統的研發與優化: 履歷是高吞吐, 不是低延遲交易
+- [okx/senior_staff_engineer.ai_agent_development.md](okx/senior_staff_engineer.ai_agent_development.md) - OKX Senior/Staff Engineer, AI Agent Development 缺口: LangChain 與 LangGraph 實作經驗: 沒有
+- [okx/global_financial_operations_platform_director.singapore.md](okx/global_financial_operations_platform_director.singapore.md) - OKX Global Financial Operations Platform Director 缺口: 8+ 年金融科技 / 支付: ByteDance 錢包約 3.5 年, Change Healthcare 是醫療不是金融
+- [okx/senior_staff_engineer.r_d_efficiency_platform.md](okx/senior_staff_engineer.r_d_efficiency_platform.md) - OKX Senior/Staff Engineer, R&D Efficiency Platform 缺口: 硬性精通 DevOps 工具鏈與 Kubernetes: Kubernetes 只到部署
+- [okx/vp_senior_engineering_director.trading_services.md](okx/vp_senior_engineering_director.trading_services.md) - OKX VP/ Senior Engineering Director, Trading Services 缺口: VP / Senior Director 職級: 現職是 Tech Lead, 只帶過 5 人
+- [tiktok/performance_optimization_architect.tiktok_live.md](tiktok/performance_optimization_architect.tiktok_live.md) - TikTok Performance Optimization Architect - TikTok LIVE (Singapore) 缺口: 音視訊擷取, 編解碼: 沒有
+- [tiktok/backend_software_engineer.data_management_suite.md](tiktok/backend_software_engineer.data_management_suite.md) - TikTok Backend Software Engineer - (Data Management Suite) 缺口: 資料管理系統, 資料目錄平台: 沒有
+- [okx/infrastructure_architect.singapore.md](okx/infrastructure_architect.singapore.md) - OKX Infrastructure Architect 缺口: 8+ 年基礎設施或平台工程: 履歷是後端與資料層
+- [bytedance/site_reliability_engineer.hybrid_cloud_data_infrastructure.md](bytedance/site_reliability_engineer.hybrid_cloud_data_infrastructure.md) - ByteDance Site Reliability Engineer, Hybrid Cloud Operation and Delivery - Data Infrastructure 缺口: 虛擬機, 容器, K8s, 負載平衡的營運: Kubernetes 只到部署
+- [bytedance/site_reliability_engineer.machine_learning_systems.md](bytedance/site_reliability_engineer.machine_learning_systems.md) - ByteDance Site Reliability Engineer - Machine Learning Systems (Singapore) 缺口: Kubernetes 營運: 只到部署
+- [apple/senior_software_engineer.data_solutions_ai_data_platforms.md](apple/senior_software_engineer.data_solutions_ai_data_platforms.md) - Apple Senior Software Engineer (Data Solutions), Ai & Data Platforms 缺口: BI 與雲端資料倉儲 (Snowflake, BigQuery): 只有 2012-2015 的 BI
+- [okx/engineering_director.dba.md](okx/engineering_director.dba.md) - OKX Engineering Director, DBA 缺口: 5+ 年 DBA 經驗: 沒有
+- [okx/senior_software_engineer.trading_services.md](okx/senior_software_engineer.trading_services.md) - OKX Senior Software Engineer, Trading Services 缺口: 5 年大數據領域: 沒有
+- [okx/senior_staff_engineer.trading_middle_platform_market_analysis.md](okx/senior_staff_engineer.trading_middle_platform_market_analysis.md) - OKX Senior/Staff Engineer - Trading Exchange Middle Platform- Market Analysis 缺口: 低延遲系統的開發與優化: 沒有
+- [okx/staff_senior_staff_engineer.public_cloud_operations.md](okx/staff_senior_staff_engineer.public_cloud_operations.md) - OKX Staff/Senior Staff Engineer, Public Cloud Operations 缺口: 5+ 年營運經驗: 沒有
+- [okx/staff_engineer.public_cloud_operations.md](okx/staff_engineer.public_cloud_operations.md) - OKX Staff Engineer, Public Cloud Operations 缺口: 5+ 年營運經驗: 沒有
+- [apple/software_engineer.security_server_applications.md](apple/software_engineer.security_server_applications.md) - Apple Software Engineer, Security Server Applications 缺口: 安全工程與 PKI / X.509 / ASN.1: 沒有
+- [okx/staff_senior_staff_software_engineer.matching_engine.md](okx/staff_senior_staff_software_engineer.matching_engine.md) - OKX Staff / Senior Staff Software Engineer, Matching Engine 缺口: 低延遲撮合引擎: 沒有
+- [okx/senior_staff_software_engineer.liquidity_platform.md](okx/senior_staff_software_engineer.liquidity_platform.md) - OKX Senior/Staff Software Engineer, Liquidity Platform 缺口: FIX 協定與 TCP/UDP 優化: 沒有
+- [apple/site_reliability_engineer.security.md](apple/site_reliability_engineer.security.md) - Apple Site Reliability Engineer, Security 缺口: 加密演算法, TLS, mTLS: 沒有
+- [visa/director_systems_engineering.compute_operations.md](visa/director_systems_engineering.compute_operations.md) - Visa Director, Systems Engineering (Compute Operations /Linux) 缺口: 異質硬體與 OS (HP / Dell / IBM, AIX, Windows) 的營運: 沒有
+- [okx/engineering_vp_director.singapore.md](okx/engineering_vp_director.singapore.md) - OKX Engineering VP / Director 缺口: 5+ 年帶 50+ 人多層團隊: 沒有
+- [okx/staff_engineer.machine_learning_data_infrastructure.md](okx/staff_engineer.machine_learning_data_infrastructure.md) - OKX Staff Engineer, Machine Learning & Data Infrastructure 缺口: Databricks / Spark 的深度: 沒有
+- [bytedance/software_engineer.data_storage_data_lake.md](bytedance/software_engineer.data_storage_data_lake.md) - ByteDance Software Engineer - Data Storage & Data Lake (ByteDance Singapore) 缺口: Spark / Flink 原始碼層級: 沒有
+- [apple/senior_integration_engineer.singapore.md](apple/senior_integration_engineer.singapore.md) - Apple Senior Integration Engineer 缺口: Apache Camel, webMethods, MuleSoft: 沒有
+- [dbs/vp_cloud_engineer.data_platform.md](dbs/vp_cloud_engineer.data_platform.md) - DBS Bank Vice President, Cloud Engineer, Data Platform, Group Technology (WD89499) 缺口: 5 年 GCP: 沒有
+- [dbs/avp_cloud_engineer.data_platform.md](dbs/avp_cloud_engineer.data_platform.md) - DBS Bank Assistant Vice President, Cloud Engineer, Data Platform, Group Technology (WD89499) 缺口: 5 年 GCP: 沒有
+- [okx/senior_staff_software_engineer.trading_services_cpp.md](okx/senior_staff_software_engineer.trading_services_cpp.md) - OKX Senior/Staff Software Engineer, Trading Services 缺口: 生產 C++ 系統: 沒有
+- [apple/senior_engineering_manager.applied_ai_agentic_commerce_intelligence.md](apple/senior_engineering_manager.applied_ai_agentic_commerce_intelligence.md) - Apple Senior Engineering Manager, Applied AI & Agentic Commerce Intelligence 缺口: 12+ 年應用 ML 或 AI 系統: 沒有
+- [okx/rust_developer.exchange_os_trading_engine.md](okx/rust_developer.exchange_os_trading_engine.md) - OKX Rust Developer, Exchange OS Trading Engine 缺口: Rust: 沒有
+- [okx/senior_staff_software_engineer.trading_service_cpp.md](okx/senior_staff_software_engineer.trading_service_cpp.md) - OKX Senior Staff Software Engineer, Trading Service (C++) 缺口: C/C++ 生產開發: 沒有
+- [okx/senior_staff_software_engineer.trading_services_low_latency_cpp.md](okx/senior_staff_software_engineer.trading_services_low_latency_cpp.md) - OKX Senior Staff Software Engineer, Trading Services 缺口: Expert C++ 與 lock-free: 沒有
 
 - [Google - Staff Software Engineer, Consumer Payments (Growth)](google/staff_software_engineer.consumer_payments_growth.md) - 2026-12-06 新收, 分數 `78`, 分軌 `business`
 - [Google - Senior Software Engineer, Cloud Networking (Mandarin, English)](google/senior_software_engineer.cloud_networking_interconnect.md) - 2026-12-06 新收, 分數 `64`, 分軌 `infra`
@@ -310,6 +350,100 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [OKX - Principal AI Engineer, AI Agent Development](okx/principal_ai_engineer.ai_agent_development.md) - 2026-11-27 新收, 分數 `54`
 - [Snowflake - Senior AI/ML Architect, Applied Field Engineering/Field CTO](snowflake/senior_ai_ml_architect.applied_field_engineering.md) - 2026-11-27 新收, 分數 `44`
 - [Amazon Web Services - Sr Forward Deployed Engineer, AWS Forward Deployed Engineering](amazon/senior_forward_deployed_engineer.aws.md) - 2026-11-27 新收, 分數 `63`
+- [TikTok - Architecture Software Engineer - Multi Data Center](tiktok/architecture_software_engineer.multi_data_center.md) - 2026-12-07 新收, 分數 `86`, 分軌 `infra`
+- [TikTok - Backend Software Engineer (Wallet) - TikTok - Singapore](tiktok/backend_software_engineer.wallet_tiktok.md) - 2026-12-07 新收, 分數 `85`, 分軌 `business`
+- [OKX - Senior Staff Engineer, Payment](okx/senior_staff_engineer.payment.md) - 2026-12-07 新收, 分數 `84`, 分軌 `business`
+- [TikTok - Backend Software Engineer, TikTok Live (Money Platform) - Singapore](tiktok/backend_software_engineer.tiktok_live_money_platform.md) - 2026-12-07 新收, 分數 `84`, 分軌 `business`
+- [TikTok - Backend Software Engineer - TikTok Live Money Platform - Singapore](tiktok/backend_software_engineer.tiktok_live_money_platform_2.md) - 2026-12-07 新收, 分數 `84`, 分軌 `business`
+- [TikTok - Backend Software Engineer, TikTok Live Revenue](tiktok/backend_software_engineer.tiktok_live_revenue.md) - 2026-12-07 新收, 分數 `82`, 分軌 `business`
+- [TikTok - Backend Engineer - TikTok DataStore Sync (Singapore)](tiktok/backend_engineer.tiktok_datastore_sync.md) - 2026-12-07 新收, 分數 `82`, 分軌 `infra`
+- [OKX - Staff/Senior Java Engineer, OKX Web3 Wallet](okx/staff_senior_java_engineer.okx_web3_wallet.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [OKX - Senior/Staff Engineer, Data Platform Development](okx/senior_staff_engineer.data_platform_development.md) - 2026-12-07 新收, 分數 `80`, 分軌 `infra`
+- [OKX - Senior/Staff Engineer, Growth](okx/senior_staff_engineer.growth.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [OKX - Staff / Senior Staff Engineer, BOSS Operation Platform](okx/staff_senior_staff_engineer.boss_operation_platform.md) - 2026-12-07 新收, 分數 `80`, 分軌 `infra`
+- [Binance - Backend Engineer (Java) - KYB Tech](binance/backend_engineer.java_kyb_tech.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Binance - Backend Engineer (Java) - KYC Tech](binance/backend_engineer.java_kyc_tech.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [TikTok - Backend Software Engineer (Transaction), TikTok - Singapore](tiktok/backend_software_engineer.transaction_tiktok.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [TikTok - Backend Software Engineer - TikTok Live (Fund Safety) - Singapore](tiktok/backend_software_engineer.tiktok_live_fund_safety.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [TikTok - Senior Software Engineer - Global E-Commerce (Business Platform)](tiktok/senior_software_engineer.global_e_commerce_business_platform.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [TikTok - Tech Lead Backend Engineer - Trust and Safety Platform](tiktok/tech_lead_backend_engineer.trust_and_safety_platform.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [TikTok - Software Engineer (Tech Lead) -  Governance Platform](tiktok/software_engineer.tech_lead_governance_platform.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Apple - Senior Software Engineer (Java Backend)](apple/senior_software_engineer.java_backend.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Apple - Full Stack Java Engineer](apple/full_stack_java_engineer.singapore.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Binance - Backend Engineer (Java) -Trading](binance/backend_engineer.java_trading.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [Binance - Backend Engineer, Java - Web 3 Wallet](binance/backend_engineer.java_web_3_wallet.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [TikTok - Backend Software Engineer - Governance Platform](tiktok/backend_software_engineer.governance_platform.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [TikTok - Backend Software Engineer (Transactions) - TikTok Local Services - Singapore](tiktok/backend_software_engineer.transactions_tiktok_local_services.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [TikTok - Backend Software Engineer - TikTok Shop (Supply Chain and Logistics)](tiktok/backend_software_engineer.tiktok_shop_supply_chain_and_logistics.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [TikTok - Backend Software Engineer - TikTok Shop (Aftersale)](tiktok/backend_software_engineer.tiktok_shop_aftersale.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [TikTok - Tech Expert/Backend Engineer - Global Live (Service Architecture)](tiktok/tech_expert_backend_engineer.global_live_service_architecture.md) - 2026-12-07 新收, 分數 `78`, 分軌 `infra`
+- [OKX - Senior/Staff Engineer, P2P Trading](okx/senior_staff_engineer.p2p_trading.md) - 2026-12-07 新收, 分數 `76`, 分軌 `business`
+- [Binance - Java Backend Engineer, Global Travel Rule (GTR)](binance/java_backend_engineer.global_travel_rule_gtr.md) - 2026-12-07 新收, 分數 `76`, 分軌 `business`
+- [TikTok - Backend Software Engineer - TikTok Shop (Europe)](tiktok/backend_software_engineer.tiktok_shop_europe.md) - 2026-12-07 新收, 分數 `76`, 分軌 `business`
+- [TikTok - Backend Engineer - TikTok Shop (Commercial Platform)](tiktok/backend_engineer.tiktok_shop_commercial_platform.md) - 2026-12-07 新收, 分數 `76`, 分軌 `business`
+- [ByteDance - Software Engineer, Cloud Native Observability Management Platform](bytedance/software_engineer.cloud_native_observability_management_platform.md) - 2026-12-07 新收, 分數 `76`, 分軌 `infra`
+- [OKX - Senior Staff Software Engineer, Trading Service (Retail Trading)](okx/senior_staff_software_engineer.trading_service_retail_trading.md) - 2026-12-07 新收, 分數 `74`, 分軌 `business`
+- [ByteDance - Software Engineer, Messaging Middleware - Infrastructure](bytedance/software_engineer.messaging_middleware_infrastructure.md) - 2026-12-07 新收, 分數 `74`, 分軌 `infra`
+- [OKX - Staff Engineer, Middleware](okx/staff_engineer.middleware.md) - 2026-12-07 新收, 分數 `72`, 分軌 `infra`
+- [OKX - Senior Java Backend Engineer — Asset & Earn](okx/senior_java_backend_engineer.asset_earn.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [TikTok - Tech lead - TikTok Search](tiktok/tech_lead.tiktok_search.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [TikTok - Backend Engineer , AML Engine Orchestration](tiktok/backend_engineer.aml_engine_orchestration.md) - 2026-12-07 新收, 分數 `72`, 分軌 `infra`
+- [ByteDance - Senior Platform R&D Engineer - Recommendation System (ByteDance Singapore)](bytedance/senior_platform_r_d_engineer.recommendation_system.md) - 2026-12-07 新收, 分數 `72`, 分軌 `infra`
+- [OKX - Senior/Staff Java Engineer, Fraud Risk](okx/senior_staff_java_engineer.fraud_risk.md) - 2026-12-07 新收, 分數 `70`, 分軌 `business`
+- [Apple - Senior Site Reliability Engineer](apple/senior_site_reliability_engineer.singapore.md) - 2026-12-07 新收, 分數 `70`, 分軌 `infra`
+- [Visa - Director of Performance Engineering](visa/director_of_performance_engineering.singapore.md) - 2026-12-07 新收, 分數 `70`, 分軌 `infra`
+- [DBS Bank - AVP, Fullstack Developer, Core Banking Technology, Group Technology (WD89706)](dbs/avp_fullstack_developer.core_banking_technology.md) - 2026-12-07 新收, 分數 `70`, 分軌 `business`
+- [Amazon - Software Development Manager](amazon/software_development_manager.ring_taipei.md) - 2026-12-07 新收, 分數 `70`, 分軌 `business`
+- [OKX - Senior / Staff Engineer, DEX Trading System](okx/senior_staff_engineer.dex_trading_system.md) - 2026-12-07 新收, 分數 `68`, 分軌 `business`
+- [OKX - DevOps / Site Reliability Engineer](okx/devops_site_reliability_engineer.devops.md) - 2026-12-07 新收, 分數 `68`, 分軌 `infra`
+- [TikTok - Site Reliability Engineer (Component Platform) - TikTok Shop](tiktok/site_reliability_engineer.component_platform_tiktok_shop.md) - 2026-12-07 新收, 分數 `68`, 分軌 `infra`
+- [Binance - Senior Software Engineer (Java)](binance/senior_software_engineer.java.md) - 2026-12-07 新收, 分數 `66`, 分軌 `business`
+- [TikTok - Backend Software Engineer, TikTok Data Ecosystem (Storage)](tiktok/backend_software_engineer.tiktok_data_ecosystem_storage.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [TikTok - Site Reliability Engineer - TikTok Shop](tiktok/site_reliability_engineer.tiktok_shop.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [TikTok - Site Reliability Engineer, TikTok Recommendation Architecture](tiktok/site_reliability_engineer.tiktok_recommendation_architecture.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [ByteDance - Site Reliability Engineer - Applied Machine Learning Engine (Singapore)](bytedance/site_reliability_engineer.applied_machine_learning_engine.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [Apple - Senior Software Engineer, Infrastructure Applications](apple/senior_software_engineer.infrastructure_applications.md) - 2026-12-07 新收, 分數 `66`, 分軌 `business`
+- [Apple - Senior Backend Software Engineer, Enterprise Technology Services](apple/senior_backend_software_engineer.enterprise_technology_services.md) - 2026-12-07 新收, 分數 `66`, 分軌 `business`
+- [ByteDance - Software Engineer (Distributed Storage), Cloud Infrastructure](bytedance/software_engineer.distributed_storage_cloud_infrastructure.md) - 2026-12-07 新收, 分數 `64`, 分軌 `infra`
+- [Apple - Senior AI Backend Software Engineer, Digital Channel](apple/senior_ai_backend_software_engineer.digital_channel.md) - 2026-12-07 新收, 分數 `64`, 分軌 `infra`
+- [Apple - Senior Backend Software Engineer, Emerging Technology Solutions](apple/senior_backend_software_engineer.emerging_technology_solutions.md) - 2026-12-07 新收, 分數 `64`, 分軌 `infra`
+- [Binance - Recommendation Engine & Audio Backend Engineer (Golang) (APAC Remote)](binance/recommendation_engine_audio_backend_engineer.golang_apac_remote.md) - 2026-12-07 新收, 分數 `62`, 分軌 `business`
+- [Apple - Forward Deployed Software Engineer - Platforms Engineering](apple/forward_deployed_software_engineer.platforms_engineering.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
+- [Apple - Senior Software Engineer, Cloud Services Engineering](apple/senior_software_engineer.cloud_services_engineering.md) - 2026-12-07 新收, 分數 `62`, 分軌 `infra`
+- [OKX - Principal / Staff Engineer - Compliance](okx/principal_staff_engineer.compliance.md) - 2026-12-07 新收, 分數 `60`, 分軌 `business`
+- [OKX - Senior/Staff Engineer, Decentralize Exchange (DEX)](okx/senior_staff_engineer.decentralize_exchange_dex.md) - 2026-12-07 新收, 分數 `60`, 分軌 `business`
+- [OKX - Engineering Director/Expert](okx/engineering_director_expert.singapore.md) - 2026-12-07 新收, 分數 `58`, 分軌 `business`
+- [OKX - Senior/Staff Engineer, AI Agent Development](okx/senior_staff_engineer.ai_agent_development.md) - 2026-12-07 新收, 分數 `58`, 分軌 `infra`
+- [OKX - Global Financial Operations Platform Director](okx/global_financial_operations_platform_director.singapore.md) - 2026-12-07 新收, 分數 `55`, 分軌 `business`
+- [OKX - Senior/Staff Engineer, R&D Efficiency Platform](okx/senior_staff_engineer.r_d_efficiency_platform.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [OKX - VP/ Senior Engineering Director, Trading Services](okx/vp_senior_engineering_director.trading_services.md) - 2026-12-07 新收, 分數 `55`, 分軌 `business`
+- [TikTok - Performance Optimization Architect - TikTok LIVE (Singapore)](tiktok/performance_optimization_architect.tiktok_live.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [TikTok - Backend Software Engineer - (Data Management Suite)](tiktok/backend_software_engineer.data_management_suite.md) - 2026-12-07 新收, 分數 `55`, 分軌 `infra`
+- [OKX - Infrastructure Architect](okx/infrastructure_architect.singapore.md) - 2026-12-07 新收, 分數 `52`, 分軌 `infra`
+- [ByteDance - Site Reliability Engineer, Hybrid Cloud Operation and Delivery - Data Infrastructure](bytedance/site_reliability_engineer.hybrid_cloud_data_infrastructure.md) - 2026-12-07 新收, 分數 `50`, 分軌 `infra`
+- [ByteDance - Site Reliability Engineer - Machine Learning Systems (Singapore)](bytedance/site_reliability_engineer.machine_learning_systems.md) - 2026-12-07 新收, 分數 `48`, 分軌 `infra`
+- [Apple - Senior Software Engineer (Data Solutions), Ai & Data Platforms](apple/senior_software_engineer.data_solutions_ai_data_platforms.md) - 2026-12-07 新收, 分數 `45`, 分軌 `infra`
+- [OKX - Engineering Director, DBA](okx/engineering_director.dba.md) - 2026-12-07 新收, 分數 `40`, 分軌 `infra`
+- [OKX - Senior Software Engineer, Trading Services](okx/senior_software_engineer.trading_services.md) - 2026-12-07 新收, 分數 `40`, 分軌 `infra`
+- [OKX - Senior/Staff Engineer - Trading Exchange Middle Platform- Market Analysis](okx/senior_staff_engineer.trading_middle_platform_market_analysis.md) - 2026-12-07 新收, 分數 `40`, 分軌 `infra`
+- [OKX - Staff/Senior Staff Engineer, Public Cloud Operations](okx/staff_senior_staff_engineer.public_cloud_operations.md) - 2026-12-07 新收, 分數 `40`, 分軌 `infra`
+- [OKX - Staff Engineer, Public Cloud Operations](okx/staff_engineer.public_cloud_operations.md) - 2026-12-07 新收, 分數 `40`, 分軌 `infra`
+- [Apple - Software Engineer, Security Server Applications](apple/software_engineer.security_server_applications.md) - 2026-12-07 新收, 分數 `40`, 分軌 `infra`
+- [OKX - Staff / Senior Staff Software Engineer, Matching Engine](okx/staff_senior_staff_software_engineer.matching_engine.md) - 2026-12-07 新收, 分數 `35`, 分軌 `infra`
+- [OKX - Senior/Staff Software Engineer, Liquidity Platform](okx/senior_staff_software_engineer.liquidity_platform.md) - 2026-12-07 新收, 分數 `35`, 分軌 `infra`
+- [Apple - Site Reliability Engineer, Security](apple/site_reliability_engineer.security.md) - 2026-12-07 新收, 分數 `35`, 分軌 `infra`
+- [Visa - Director, Systems Engineering (Compute Operations /Linux)](visa/director_systems_engineering.compute_operations.md) - 2026-12-07 新收, 分數 `35`, 分軌 `infra`
+- [OKX - Engineering VP / Director](okx/engineering_vp_director.singapore.md) - 2026-12-07 新收, 分數 `30`, 分軌 `business`
+- [OKX - Staff Engineer, Machine Learning & Data Infrastructure](okx/staff_engineer.machine_learning_data_infrastructure.md) - 2026-12-07 新收, 分數 `30`, 分軌 `infra`
+- [ByteDance - Software Engineer - Data Storage & Data Lake (ByteDance Singapore)](bytedance/software_engineer.data_storage_data_lake.md) - 2026-12-07 新收, 分數 `30`, 分軌 `infra`
+- [Apple - Senior Integration Engineer](apple/senior_integration_engineer.singapore.md) - 2026-12-07 新收, 分數 `30`, 分軌 `business`
+- [DBS Bank - Vice President, Cloud Engineer, Data Platform, Group Technology (WD89499)](dbs/vp_cloud_engineer.data_platform.md) - 2026-12-07 新收, 分數 `30`, 分軌 `infra`
+- [DBS Bank - Assistant Vice President, Cloud Engineer, Data Platform, Group Technology (WD89499)](dbs/avp_cloud_engineer.data_platform.md) - 2026-12-07 新收, 分數 `30`, 分軌 `infra`
+- [OKX - Senior/Staff Software Engineer, Trading Services](okx/senior_staff_software_engineer.trading_services_cpp.md) - 2026-12-07 新收, 分數 `25`, 分軌 `infra`
+- [Apple - Senior Engineering Manager, Applied AI & Agentic Commerce Intelligence](apple/senior_engineering_manager.applied_ai_agentic_commerce_intelligence.md) - 2026-12-07 新收, 分數 `20`, 分軌 `business`
+- [OKX - Rust Developer, Exchange OS Trading Engine](okx/rust_developer.exchange_os_trading_engine.md) - 2026-12-07 新收, 分數 `15`, 分軌 `infra`
+- [OKX - Senior Staff Software Engineer, Trading Service (C++)](okx/senior_staff_software_engineer.trading_service_cpp.md) - 2026-12-07 新收, 分數 `15`, 分軌 `infra`
+- [OKX - Senior Staff Software Engineer, Trading Services](okx/senior_staff_software_engineer.trading_services_low_latency_cpp.md) - 2026-12-07 新收, 分數 `15`, 分軌 `infra`
 
 以下為`獨立檔案`的舊式缺口分析, 尚未收回本文:
 
