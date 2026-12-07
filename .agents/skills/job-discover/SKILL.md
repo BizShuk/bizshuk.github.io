@@ -67,7 +67,7 @@ metadata:
     - `posted`, `expiry`, `min_years`, `education` 以原文為準, 沒有就 `null`.
     - 公司資料夾已存在就放進去; 不存在才建.
     - 本文區塊順序與樣板見 [template](../job-analyze/template.md).
-8. `同步索引`: 排序總表依分數降冪插入 (狀態圖示 ⬜), 更新檔數與 `最近一次蒐集` 日期; 有缺口分析的加 `+缺口分析`. 在 `_coverage_notes.md` 記下本次掃過的來源, 阻擋狀況與新增檔數. 最後跑 job-analyze 的 `Archive Sweep`.
+8. `同步索引`: 排序總表依分數降冪插入 (狀態圖示 ⬜), 更新檔數與 `最近一次蒐集` 日期; 有缺口分析的加 `+缺口分析`. 執行 `python3 pkg/resume/scripts/build_jd_index.py` 重新生成 `pkg/resume/jd/index.html` (暖紙色卡片表格, 含地點 / 職級 `Staff`/`Senior`/`Junior` / 狀態 `已投遞`/`已關閉`/`面試中`/`面試結果` / 公司篩選與狀態切換; 若有公司子頁 `pkg/resume/jd/<company>/index.html` 亦需維持同款表格樣式與四維篩選器). 在 `_coverage_notes.md` 記下本次掃過的來源, 阻擋狀況與新增檔數. 最後跑 job-analyze 的 `Archive Sweep`.
 9. `提交`: 使用者偏好直接提交到 master, 不開 PR. commit 只含本次新增或修改的 JD 檔, README, `_coverage_notes.md`. 訊息格式: `jd: discover YYYY-MM-DD add N postings (sources: ...)`.
 10. `回報`: 見下節.
 
@@ -146,7 +146,7 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 - `只靠標題去重`: LinkedIn 與 MCF 的標題會和庫內不同, 同一份職缺要用公司加內容判斷, `same_company_in_library` 有提示就開檔比對.
 - `收仲介代貼`: 庫的慣例不收. 腳本已排除常見仲介, 沒擋到的 (公司名看不出仲介) 讀全文時補擋.
 - `海外職缺當成不需簽證`: PR 只涵蓋新加坡.
-- `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `_coverage_notes.md` 都要同步.
+- `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `pkg/resume/jd/index.html` (`build_jd_index.py`), 與 `_coverage_notes.md` 都要同步.
 - `把通用 Python 要求當成缺口`: `strong Python` 或 `3+ years Python` 算命中, 不得因此壓分. 高效能或優化 Python 只給 `60%`, 不能整條當缺口, 也不能當成已滿足; `FastAPI` / `Django`, pandas / NumPy, ML 函式庫仍是缺口.
 - `把非硬性的非履歷語言整條當缺口`: 履歷未列的語言若只在加分項, 或硬性要求寫成或條件 / `such as`, 給 `80%` 覆蓋 (量化或交易公司的加分項 C++ / Rust 給 `60%`). `strong` / `expert` / `精通` 或職稱裡的語言都不算硬性限制. 反過來, 只有明示門檻 (`4+ years C++`), 或綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 才是缺口, Kubernetes 與 Terraform 不適用.
 - `把相鄰經驗寫成命中`: payment scheme, card issuing, clearing 這類只能寫缺口.

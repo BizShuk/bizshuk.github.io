@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>ByteDance - JD Library</title>
+  <style>
+    :root { --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }
+    * { box-sizing: border-box; }
+    body { margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }
+    main { max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }
+    h1 { margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }
+    .meta { margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
+    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
+    .search:focus { border-color:var(--link); }
+    .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
+    table { width:100%;border-collapse:collapse;font-size:0.92rem; }
+    th,td { padding:0.65rem 0.75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top; }
+    tbody tr:last-child td { border-bottom:none; }
+    th { background:var(--header);font-weight:650;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none;z-index:2; }
+    th:hover { background:#ebe7de; }
+    th .arrow { display:inline-block;margin-left:0.3rem;color:var(--muted);font-weight:400; }
+    th[aria-sort="descending"] .arrow,th[aria-sort="ascending"] .arrow { color:var(--accent); }
+    tbody tr:hover { background:#faf8f3; }
+    tbody tr.s-75 { background:#fef6dc; }
+    tbody tr.s-60 { background:#eaf4ec; }
+    tbody tr.s-low td { opacity:0.7; }
+    tbody tr.arch { opacity:0.55; }
+    td.score { font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap; }
+    th.score { text-align:right; }
+    td.st-cell { white-space:nowrap;position:relative; }
+    .st { cursor:pointer;display:inline-block;user-select:none; }
+    .st-menu { position:absolute;left:0.5rem;top:2.1rem;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 20px rgba(31,41,51,0.14);padding:0.25rem;display:flex;flex-direction:column;min-width:140px; }
+    .st-menu button { border:none;background:none;text-align:left;padding:0.3rem 0.5rem;font:inherit;font-size:0.8rem;color:var(--ink);cursor:pointer;border-radius:4px;white-space:nowrap; }
+    .st-menu button:hover { background:var(--header); }
+    a { color:var(--link);text-decoration:none; }
+    a:hover { color:var(--link-hover);text-decoration:underline; }
+    .title-cell { min-width:15rem; }
+    td.req { min-width:14rem;font-size:0.85rem; }
+    td.req ul,td.gap ul { margin:0;padding-left:1.05rem; }
+    td.req li,td.gap li { margin:0.1rem 0; }
+    td.desc { min-width:13rem;font-size:0.85rem; }
+    td.gap { min-width:12rem;font-size:0.85rem;color:var(--muted); }
+    .tag { display:inline-block;margin-left:0.4rem;font-size:0.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 0.45rem;line-height:1.5;white-space:nowrap; }
+    .tag:hover { color:var(--link);border-color:var(--link);text-decoration:none; }
+    footer { margin-top:1rem;color:var(--muted);font-size:0.85rem; }
+    @media (max-width:720px) { body { padding:1rem 0.6rem 2rem; } main { padding:1.15rem 0.7rem 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">ByteDance 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
+    <div class="meta">
+      <span id="summary">共 5 個職缺</span>
+    </div>
+    <div class="filters" style="margin-bottom:0.75rem;">
+      <div class="loc-filter view-tabs">
+        <button type="button" data-view="jobs" class="on">職缺列表</button>
+        <button type="button" data-view="companies">公司列表 (63)</button>
+      </div>
+    </div>
+    <div class="filters" id="job-filters">
+      <div class="loc-filter">
+        <button type="button" data-loc="all" class="on">全部地點</button>
+        <button type="button" data-loc="新加坡">新加坡</button>
+        <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="other">其他</button>
+      </div>
+      <div class="level-filter">
+        <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="senior">Senior</button>
+        <button type="button" data-level="junior">Junior</button>
+      </div>
+      <div class="st-filter">
+        <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="applied">已投遞</button>
+        <button type="button" data-st="closed">已關閉</button>
+        <button type="button" data-st="interviewing">面試中</button>
+        <button type="button" data-st="result">面試結果</button>
+      </div>
+      <input class="search" id="q" placeholder="搜尋職稱 / 狀態..." />
+    </div>
+    <div class="table-wrap" id="jobs-wrap">
+      <table id="jobs">
+        <thead>
+          <tr>
+            <th data-col="st" data-type="text" aria-sort="none">狀態 <span class="arrow">↕</span></th>
+            <th data-col="t" data-type="text" aria-sort="none">職稱 <span class="arrow">↕</span></th>
+            <th class="score" data-col="s" data-type="number" aria-sort="descending">分數 <span class="arrow">↓</span></th>
+            <th data-col="rq" data-type="text" aria-sort="none">基本需求 <span class="arrow">↕</span></th>
+            <th data-col="ds" data-type="text" aria-sort="none">簡介 <span class="arrow">↕</span></th>
+            <th data-col="gp" data-type="text" aria-sort="none">缺口 <span class="arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="co-grid" id="co-grid" style="display:none;"></div>
+    <footer>點欄位名稱可重新排序，點狀態圖示可切換投遞狀態。</footer>
+  </main>
+  <script>
+    (function () {
+      var DATA = [{"c": "ByteDance", "t": "Backend Software Engineer (SRE) - Cloud Infrastructure (SRE / Cloud Infrastructure)", "s": 70, "st": "⬜", "a": false, "lv": "junior", "loc": "新加坡", "h": "bytedance/backend_software_engineer.sre_cloud_infrastructure.md", "dir": "bytedance", "pg": "bytedance/index.html", "u": "https://www.linkedin.com/jobs/view/4496202598", "rq": ["計算機科學或相關科系學士 / 碩士, 至少 5 年相關經驗.", "具備扎實的計算機軟體基礎知識, 理解 Linux 作業系統, 儲存, 網路 IO 等相關原理.", "熟悉一種或多種程式語言, 例如 Python, Go, Java. 需要了解設計模式與編碼原則."], "ds": "Cloud Infrastructure 的 SRE, 負責 Storage / Computing / DB 這類基礎設施的可靠性, 自動化, 成本與合規, 含新機房設計與資料保護. 硬性是 CS 相關學士或碩士, 5 年相關經驗,...", "gp": ["職責是基礎設施 SRE", "硬性寫了要理解儲存與網路 IO 等原理. 履歷是使用與運維, 不是這層原理的專職經驗, 屬部分覆蓋.", "加分項的 AIOps, Spark, Flink, Function as a Service 沒有. Kubernet"], "x": []}, {"c": "ByteDance", "t": "Senior Backend Engineer - AML Engine Orchestration (AML, recommendation and ads ranking)", "s": 74, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "bytedance/senior_backend_engineer.aml_engine_orchestration.md", "dir": "bytedance", "pg": "bytedance/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/senior-backend-engineer-aml-engine-orchestration-bytedance-a8557a807360627a7c0782f90090e656", "rq": ["CS, Engineering 或相關學士以上.", "至少一種現代語言的紮實程式經驗, 例如 Golang, Python.", "參與過大規模分散式系統與多租戶系統, 含架構, 可靠性與擴展.", "分析與解決問題的能力."], "ds": "這裡的 AML 是推薦, 廣告排序與搜尋排序的機器學習平台, 不是 anti-money laundering. 硬性六條裡, 學士, Golang 或 Python, 大規模分散式與多租戶, 分析與溝通, 以及 3 年都有對應. 領...", "gp": ["訓練 runtime, 超大 embedding, 大規模 GPU 訓練", "推薦與廣告模型的 API, 含 reinforcement learning, fine-tuning, distill", "線上學習情境的分散式推論架構, 以及推薦 MLOps"], "x": []}, {"c": "ByteDance", "t": "Senior Backend Engineer – Global Payment (Global Payment)", "s": 80, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "bytedance/senior_backend_engineer.global_payment.md", "dir": "bytedance", "pg": "bytedance/index.html", "u": "https://joinbytedance.com/search/7553966841754044690", "rq": ["Minimum 5 years relevant work experience from a large-scale internet business.", "Solid computer science fundamentals, with proficiency in data structures and algorithms, a", "Extensive coding and code review experience with strong coding practices. Proficient in at", "Prior development experience in relevant business areas (account membership, merchant serv"], "ds": "Global Payment 團隊的後端 Senior, 為 TikTok 等產品提供收單, 撥款, 交易監控, 支付方式, 外匯, 會計與對帳等方案. 硬性是 5 年大型網際網路業務, 資料結構與演算法, Java / Python...", "gp": ["團隊還做收單, 撥款, 外匯, 會計與對帳. 不要把錢包經驗說成已經做過 disbursement, FX 或對帳平台.", "與同批 Payment Product and Solution (A224815) 是同一 Global Paymen"], "x": []}, {"c": "ByteDance", "t": "Senior Backend Engineer (Payment Product and Solution) - Global Payment (Global Payment)", "s": 76, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "bytedance/senior_backend_engineer.payment_product_solution.md", "dir": "bytedance", "pg": "bytedance/index.html", "u": "https://joinbytedance.com/search/7683455244748474677", "rq": ["Proficient in Java/Go and mainstream backend frameworks, with proven experience in distrib", "Familiar with common middleware including caching, message queues and databases; capable o", "Deep understanding of financial-grade requirements for high availability, reliability and "], "ds": "同一 Global Payment 團隊的另一掛法, 重心是商戶支付全生命週期, 含 onboarding, 交易處理, 清算與結算, 分潤, 對帳, 費用與稅務發票. 硬性是 Java / Go 與主流後端框架, 分散式架構與高並發...", "gp": ["職責含 clearing and settlement, revenue sharing, billing reconc", "硬性寫了 fund risk control measures. 履歷沒有資金風控系統所有權, 只有相鄰的穩定與事故處理", "Preferred 的支付業務鏈, 資金流與資訊流梳理"], "x": []}, {"c": "ByteDance", "t": "Senior Software Development Engineer - NoSQL (Graph) (ByteGraph)", "s": 66, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "bytedance/senior_software_development_engineer.nosql_graph.md", "dir": "bytedance", "pg": "bytedance/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/senior-software-development-engineer-nosql-bytedance-764b35b80fd6ffb729012f023b4588a0", "rq": ["CS, Software Engineering 或相關學士以上.", "精通至少一種系統程式語言, 例如 C++, Rust 或 Go, 並有在 Linux 上開發的經驗.", "紮實理解資料庫與分散式系統, 含儲存引擎, 並行控制, 一致性, 容錯與效能優化.", "使用過或深入理解 RocksDB, MySQL, CockroachDB, HBase 或類似系統."], "ds": "這是 ByteGraph 的核心資料庫工程, 自研分散式圖資料庫, 服務 TikTok, Lemon8 與 CapCut. 學士, Linux, 以及 Go 這條系統語言有紙面對應; 分散式系統的一致性與容錯有資料平台的相鄰經驗. 沒...", "gp": ["storage engines, concurrency control 的實作或深入知識", "RocksDB, MySQL, CockroachDB, HBase 或類似系統", "Preferred 的圖儲存, 索引或查詢優化"], "x": []}];
+      var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
+      var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
+      var ICON_TO_KEY = {};
+      Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
+      var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
+      DATA.forEach(function (j) {
+        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+      });
+      var tbody = document.getElementById("tbody");
+      var q = document.getElementById("q");
+      var summary = document.getElementById("summary");
+      var headers = document.querySelectorAll("#jobs thead th");
+      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
+      function relPath(p) {
+        if ("../" === "../../") return p.indexOf("archived/bytedance/") === 0 ? p.slice(19) : "../../" + p;
+        return p.indexOf("bytedance/") === 0 ? p.slice(10) : "../" + p;
+      }
+      function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+      function render() {
+        var kw = q.value.trim().toLowerCase();
+        var rows = DATA.filter(function (j) {
+          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
+          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeSt !== "all") {
+            var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "applied" && sk !== "applied") return false;
+            if (activeSt === "closed" && sk !== "closed") return false;
+            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
+            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+          }
+          if (kw && (j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
+          return true;
+        });
+        rows.sort(function (a, b) {
+          if (a.a !== b.a) return a.a - b.a;
+          var va = a[sortCol], vb = b[sortCol];
+          if (typeof va === "number" && typeof vb === "number") return sortDesc ? vb - va : va - vb;
+          var cmp = String(va).localeCompare(String(vb));
+          return sortDesc ? -cmp : cmp;
+        });
+        tbody.innerHTML = rows.map(function (j) {
+          var sk = ICON_TO_KEY[j.st] || "unknown";
+          var ex = j.x.map(function (f) { return '<a class="tag" href="' + esc(relPath(f[0])) + '">' + esc(f[1]) + '</a>'; }).join("");
+          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var archTag = j.a ? '<span class="tag">archived</span>' : "";
+          var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
+          var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
+          var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
+            '<td class="req">' + reqHtml + '</td>' +
+            '<td class="desc">' + esc(j.ds || "-") + '</td>' +
+            '<td class="gap">' + gapHtml + '</td>' +
+            '</tr>';
+        }).join("");
+        summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺";
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      q.addEventListener("input", render);
+      headers.forEach(function (th) {
+        th.addEventListener("click", function () {
+          sortCol = th.getAttribute("data-col");
+          sortDesc = th.getAttribute("aria-sort") !== "descending";
+          headers.forEach(function (o) { o.setAttribute("aria-sort", "none"); o.querySelector(".arrow").textContent = "↕"; });
+          th.setAttribute("aria-sort", sortDesc ? "descending" : "ascending");
+          th.querySelector(".arrow").textContent = sortDesc ? "↓" : "↑";
+          render();
+        });
+      });
+      tbody.addEventListener("click", function (ev) {
+        var st = ev.target.closest(".st");
+        if (!st) return;
+        ev.stopPropagation();
+        var h = st.getAttribute("data-h");
+        if (openMenu && openMenu.parentNode === st.parentNode) { closeMenu(); return; }
+        closeMenu();
+        var m = document.createElement("div");
+        m.className = "st-menu";
+        Object.keys(STATUSES).forEach(function (k) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var job = DATA.find(function (j) { return j.h === h; });
+            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            closeMenu();
+            render();
+          };
+          m.appendChild(b);
+        });
+        st.parentNode.appendChild(m);
+        openMenu = m;
+      });
+      document.addEventListener("click", closeMenu);
+      render();
+    })();
+  </script>
+</body>
+</html>

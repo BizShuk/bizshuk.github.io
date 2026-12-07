@@ -15,7 +15,7 @@ created: 2026-12-06
 min_years: 8
 education: bachelor
 score: 78
-status: closed
+status: applied
 status_updated: 2026-12-07
 ---
 # Google - Staff Software Engineer, Consumer Payments (Growth)
@@ -112,3 +112,7 @@ status_updated: 2026-12-07
 ## 我的對位敘事 (Positioning Angle)
 
 主軸走 `錢包資料層 Tech Lead`: 全球約 `5M QPS`, 單資料中心約 `2M QPS`, 分片, 對帳與交易一致性, `99.99%` SLO, 跨資料中心備援與全域合規遷移, 對上 `high transaction throughput, low-latency, high-availability, compliance`. 領導力用 `Tech Lead, 多團隊對齊, code review 標準, 面試約 100 人` 對上 `Uber TL` 的指導與標準設定. 誠實處理: 沒有 PayNow / UPI / 卡組織與 growth funnel 經驗, 這些只說成可學習的領域, 不當成做過. 先向招募人員確認 level (L5 或 L6), 因為 Staff 與履歷 Senior Tech Lead 之間有一級落差.
+
+## 投遞紀錄 (Application Log)
+
+- `2026-12-07`: `applied` — 透過獵頭 Stella (Randstad, LinkedIn / WhatsApp) 投遞; 官方職缺頁連結已下架.

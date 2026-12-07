@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Apple - JD Library</title>
+  <style>
+    :root { --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }
+    * { box-sizing: border-box; }
+    body { margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }
+    main { max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }
+    h1 { margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }
+    .meta { margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
+    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
+    .search:focus { border-color:var(--link); }
+    .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
+    table { width:100%;border-collapse:collapse;font-size:0.92rem; }
+    th,td { padding:0.65rem 0.75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top; }
+    tbody tr:last-child td { border-bottom:none; }
+    th { background:var(--header);font-weight:650;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none;z-index:2; }
+    th:hover { background:#ebe7de; }
+    th .arrow { display:inline-block;margin-left:0.3rem;color:var(--muted);font-weight:400; }
+    th[aria-sort="descending"] .arrow,th[aria-sort="ascending"] .arrow { color:var(--accent); }
+    tbody tr:hover { background:#faf8f3; }
+    tbody tr.s-75 { background:#fef6dc; }
+    tbody tr.s-60 { background:#eaf4ec; }
+    tbody tr.s-low td { opacity:0.7; }
+    tbody tr.arch { opacity:0.55; }
+    td.score { font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap; }
+    th.score { text-align:right; }
+    td.st-cell { white-space:nowrap;position:relative; }
+    .st { cursor:pointer;display:inline-block;user-select:none; }
+    .st-menu { position:absolute;left:0.5rem;top:2.1rem;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 20px rgba(31,41,51,0.14);padding:0.25rem;display:flex;flex-direction:column;min-width:140px; }
+    .st-menu button { border:none;background:none;text-align:left;padding:0.3rem 0.5rem;font:inherit;font-size:0.8rem;color:var(--ink);cursor:pointer;border-radius:4px;white-space:nowrap; }
+    .st-menu button:hover { background:var(--header); }
+    a { color:var(--link);text-decoration:none; }
+    a:hover { color:var(--link-hover);text-decoration:underline; }
+    .title-cell { min-width:15rem; }
+    td.req { min-width:14rem;font-size:0.85rem; }
+    td.req ul,td.gap ul { margin:0;padding-left:1.05rem; }
+    td.req li,td.gap li { margin:0.1rem 0; }
+    td.desc { min-width:13rem;font-size:0.85rem; }
+    td.gap { min-width:12rem;font-size:0.85rem;color:var(--muted); }
+    .tag { display:inline-block;margin-left:0.4rem;font-size:0.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 0.45rem;line-height:1.5;white-space:nowrap; }
+    .tag:hover { color:var(--link);border-color:var(--link);text-decoration:none; }
+    footer { margin-top:1rem;color:var(--muted);font-size:0.85rem; }
+    @media (max-width:720px) { body { padding:1rem 0.6rem 2rem; } main { padding:1.15rem 0.7rem 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">Apple 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
+    <div class="meta">
+      <span id="summary">共 7 個職缺</span>
+    </div>
+    <div class="filters" style="margin-bottom:0.75rem;">
+      <div class="loc-filter view-tabs">
+        <button type="button" data-view="jobs" class="on">職缺列表</button>
+        <button type="button" data-view="companies">公司列表 (63)</button>
+      </div>
+    </div>
+    <div class="filters" id="job-filters">
+      <div class="loc-filter">
+        <button type="button" data-loc="all" class="on">全部地點</button>
+        <button type="button" data-loc="新加坡">新加坡</button>
+        <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="other">其他</button>
+      </div>
+      <div class="level-filter">
+        <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="senior">Senior</button>
+        <button type="button" data-level="junior">Junior</button>
+      </div>
+      <div class="st-filter">
+        <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="applied">已投遞</button>
+        <button type="button" data-st="closed">已關閉</button>
+        <button type="button" data-st="interviewing">面試中</button>
+        <button type="button" data-st="result">面試結果</button>
+      </div>
+      <input class="search" id="q" placeholder="搜尋職稱 / 狀態..." />
+    </div>
+    <div class="table-wrap" id="jobs-wrap">
+      <table id="jobs">
+        <thead>
+          <tr>
+            <th data-col="st" data-type="text" aria-sort="none">狀態 <span class="arrow">↕</span></th>
+            <th data-col="t" data-type="text" aria-sort="none">職稱 <span class="arrow">↕</span></th>
+            <th class="score" data-col="s" data-type="number" aria-sort="descending">分數 <span class="arrow">↓</span></th>
+            <th data-col="rq" data-type="text" aria-sort="none">基本需求 <span class="arrow">↕</span></th>
+            <th data-col="ds" data-type="text" aria-sort="none">簡介 <span class="arrow">↕</span></th>
+            <th data-col="gp" data-type="text" aria-sort="none">缺口 <span class="arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="co-grid" id="co-grid" style="display:none;"></div>
+    <footer>點欄位名稱可重新排序，點狀態圖示可切換投遞狀態。</footer>
+  </main>
+  <script>
+    (function () {
+      var DATA = [{"c": "Apple", "t": "Machine Learning Engineering Manager (LUMIN&CE AI, Core Intelligence, Apple Services CDI)", "s": 54, "st": "⬜", "a": false, "lv": "lead", "loc": "新加坡", "h": "apple/machine_learning_engineering_manager.md", "dir": "apple", "pg": "apple/index.html", "u": "https://www.mycareersfuture.gov.sg/job/engineering/machine-learning-engineering-manager-apple-south-asia-b4b4644f5ebffdf320efb25e84707277", "rq": ["8+ 年相關產業經驗, 軟體工程或機器學習, 其中 2+ 年直接管理工程師.", "CS 或相關學士.", "帶隊把 ML-powered systems 送到大規模生產的紀錄.", "動手能力: Python, Go, Scala 或 Java 的生產級程式, big data pipelines, 以及完整 ML 生命週期 (data, training, e"], "ds": "LUMIN&CE AI 的 Text Generation EM, 約 60% 時間要跟團隊一起寫程式, 微調並評估模型. 學位, 年資與 2 年直接帶人有對應, 把模糊需求做成路線圖也有. 結構性缺口是沒有帶領團隊把 ML 系統送上...", "gp": ["leading teams that shipped ML-powered systems to production ", "full ML lifecycle (data, training, evaluation, deployment) 與", "約 60% 親手寫程式, 微調與評估模型"], "x": []}, {"c": "Apple", "t": "Senior Backend Engineer - G&A Solutions Engineering (IS&T G&A Solutions Engineering)", "s": 66, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "apple/senior_backend_engineer.ga_solutions_engineering.md", "dir": "apple", "pg": "apple/index.html", "u": "https://www.linkedin.com/jobs/view/4443149217", "rq": ["7+ 年設計並建置商業 / 企業級後端平台或元件的軟體開發經驗.", "2-4 年 SaaS, PaaS, RaaS 方案經驗.", "Expert level 的 Core Java + Spring.", "理解 REST, JSON, SOAP, HTTP, SSL, SAML, WSDL 等 web service 技術."], "ds": "IS&T G&A Solutions Engineering 的 Integrations Lead, 要把自建系統轉到雲端 / SaaS ERP, 並負責對外與對內的整合 (原文寫 300+ 條). 職稱是 Senior Backe...", "gp": ["最低條件要求 Expert level 的 Core Java + Spring. 履歷有 Java Spring, 但", "工作是 SaaS / 雲端 ERP 的 300+ 條整合, 最低條件還包括 SOAP, HTTP, SSL, SAML,", "另要求 2-4 年 SaaS, PaaS, RaaS 方案經驗. 履歷是自建微服務與雲上營運, 不是把企業 ERP 遷到"], "x": []}, {"c": "Apple", "t": "Senior Software Engineer (null)", "s": 84, "st": "📤", "a": false, "lv": "senior", "loc": "新加坡", "h": "apple/senior_software_engineer.singapore.md", "dir": "apple", "pg": "apple/index.html", "u": "https://www.mycareersfuture.gov.sg/job/engineering/senior-software-engineer-apple-south-asia-5f796b0a7a7764087901b519cb2ffd27", "rq": ["精通 Python, Go 或 Java 至少一種, 做過業界常見設計模式, 以及 REST / gRPC API.", "至少一家主流公有雲及其底層基礎設施的實績.", "雲原生開發: Kubernetes 編排, 端到端 CI/CD, 以及 Crossplane.", "網路與安全基礎: DNS, HTTP/HTTPS, X509."], "ds": "這是新加坡的 hands-on 雲端服務 Senior IC, 做 API 與核心服務, 服務 Apple 生態裡的內部與外部平台使用者. 硬性六條的主詞都有履歷: Java 與 Golang, AWS, Kubernetes 與 C...", "gp": ["gRPC", "Crossplane", "X509"], "x": []}, {"c": "Apple", "t": "Software Development Engineering Manager (Apple Store Online (ASO) Engineering)", "s": 84, "st": "📤", "a": false, "lv": "lead", "loc": "新加坡", "h": "apple/software_development_engineering_manager.apple_store_online.md", "dir": "apple", "pg": "apple/index.html", "u": "https://jobs.apple.com/en-sg/details/200664400-3278/software-development-engineering-manager", "rq": ["技術經驗: 8+ 年 後端工程經驗.", "在生產環境交付複雜, 可規模化系統的實績.", "精通 Java 或同等語言, 具備強物件導向設計能力, 有打造可維護, 可擴充系統的經驗.", "具備分散式系統與微服務架構經驗. 強測試實務, 含單元測試與整合測試."], "ds": "整個職缺庫中匹配度最高的一檔. 最低要求五條全部命中且皆有超額年資, 七條 preferred 中命中六條. 更關鍵的是 JD 明說 帶人管理是加分而非必要, 卓越的技術領導者亦可 -- 這把履歷唯一的弱項 (帶人幅度只有 5 人) ...", "gp": ["preferred 零售, 電商或消費者導向技術環境 的經驗", "Java 主力經驗停在 2021 年離開 Change Healthcare, 近四年主力是 Golang 與 AI; ", "Apple 的面試流程長且門檻高, 通常含多輪編碼與系統設計; 履歷雖有 2016 年起的刷題紀錄但近年未持續高強度."], "x": [["apple/software_development_engineering_manager.apple_store_online.coverletter.html", "HTML"], ["apple/software_development_engineering_manager.apple_store_online.coverletter.pdf", "PDF"]]}, {"c": "Apple", "t": "Engineering Program Manager, Data Solutions & Initiatives (Worldwide Sales / Data Solutions & Initiatives (DSI))", "s": 75, "st": "🔒", "a": true, "lv": "lead", "loc": "新加坡", "h": "archived/apple/engineering_program_manager.data_solutions_initiatives.md", "dir": "apple", "pg": "apple/index.html", "u": "https://jobs.apple.com/en-sg/details/200670117-3278/engineering-program-manager-data-solutions-initiatives", "rq": ["5-7+ 年 工程專案管理 (engineering program management) 或同等技術交付角色的經驗.", "工程, 資訊工程學士學位或同等實務經驗.", "端對端擁有複雜工程專案交付, 橫跨完整 SDLC 的實績.", "強動手技術背景, 能理解並參與系統架構, 資料流, API 與開發生命週期."], "ds": "最低要求十條幾乎全中, 且 JD 反覆強調 要能動手寫程式與除錯的技術型 program manager, 這正是 TSMC 時期的角色原型. 但這是 program management 而非 engineering managem...", "gp": ["PMP 或同等專案管理證照 (preferred)", "preferred 現代資料平台 (Snowflake, Trino, Dremio)", "preferred SQL, Python 與分析或視覺化工具 (Tableau)"], "x": []}, {"c": "Apple", "t": "Full Stack Engineering Manager - G&A Solutions Engineering (IS&T G&A Solutions Engineering (Apple 招募平台))", "s": 72, "st": "🔒", "a": true, "lv": "lead", "loc": "新加坡", "h": "archived/apple/full_stack_engineering_manager.ga_solutions_engineering.md", "dir": "apple", "pg": "apple/index.html", "u": "https://jobs.apple.com/en-sg/details/200673541-3278/full-stack-engineering-manager-g-a-solutions-engineering", "rq": ["7+ 年 設計並建置複雜, 高可用, 大規模 Web 應用的軟體開發經驗.", "紮實理解完整 web 技術棧: RESTful 服務, 前端框架, 資料持久化技術.", "Java 及相關技術的實作經驗: Java, Web Services, Spring Framework, Spring Boot, Hibernate, JUnit/TestN", "在 SOA 與微服務版圖中架構並定義應用層的經驗."], "ds": "後端與架構的要求全數命中且 中英文流利 是明列的最低要求 (對母語者是免費加分), 但這一檔的最低要求裡塞進了大量前端深度項目 -- TypeScript, CSS3 與 Less/Sass, pixel-perfect UI, 無障...", "gp": ["紮實理解 TypeScript 與最新 ECMAScript 標準", "精通 CSS3 與 Less/Sass, 能撰寫 mixin, partial, function 並用於大型應用", "建置 pixel-perfect, 穩健且無障礙的 web 使用者介面"], "x": []}, {"c": "Apple", "t": "Senior Site Reliability Engineer (Apple B2B Engineering (供應鏈夥伴整合))", "s": 87, "st": "🔒", "a": true, "lv": "senior", "loc": "新加坡", "h": "archived/apple/senior_site_reliability_engineer.b2b_engineering.md", "dir": "apple", "pg": "apple/index.html", "u": "https://jobs.apple.com/en-sg/details/200675997-3278/senior-site-reliability-engineer", "rq": ["5 年以上 SRE, DevOps (必要) 或基礎設施導向角色的實績經驗.", "端對端設計並建置 DevOps 平台, 並同時涵蓋 SRE 與平台工程.", "從零建置 DevOps 平台的實績.", "GitOps 部署模型 (ArgoCD / Flux) 的實作經驗."], "ds": "要求清單長達 19 條, 履歷命中其中約十六條, 且 從零建置 DevOps 平台, GitOps (ArgoCD) 與 IaC 三條在履歷中都有直接對應 (Droi 的 BaaS CI/CD 與 IaC, TSMC 的 Argo C...", "gp": ["Python 等程式語言的熟練度", "支援對外生產服務, 含部署, on-call 與事故管理", "preferred 容器編排內部機制 (scheduler, CNI, CSI)"], "x": []}];
+      var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
+      var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
+      var ICON_TO_KEY = {};
+      Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
+      var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
+      DATA.forEach(function (j) {
+        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+      });
+      var tbody = document.getElementById("tbody");
+      var q = document.getElementById("q");
+      var summary = document.getElementById("summary");
+      var headers = document.querySelectorAll("#jobs thead th");
+      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
+      function relPath(p) {
+        if ("../" === "../../") return p.indexOf("archived/apple/") === 0 ? p.slice(15) : "../../" + p;
+        return p.indexOf("apple/") === 0 ? p.slice(6) : "../" + p;
+      }
+      function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+      function render() {
+        var kw = q.value.trim().toLowerCase();
+        var rows = DATA.filter(function (j) {
+          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
+          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeSt !== "all") {
+            var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "applied" && sk !== "applied") return false;
+            if (activeSt === "closed" && sk !== "closed") return false;
+            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
+            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+          }
+          if (kw && (j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
+          return true;
+        });
+        rows.sort(function (a, b) {
+          if (a.a !== b.a) return a.a - b.a;
+          var va = a[sortCol], vb = b[sortCol];
+          if (typeof va === "number" && typeof vb === "number") return sortDesc ? vb - va : va - vb;
+          var cmp = String(va).localeCompare(String(vb));
+          return sortDesc ? -cmp : cmp;
+        });
+        tbody.innerHTML = rows.map(function (j) {
+          var sk = ICON_TO_KEY[j.st] || "unknown";
+          var ex = j.x.map(function (f) { return '<a class="tag" href="' + esc(relPath(f[0])) + '">' + esc(f[1]) + '</a>'; }).join("");
+          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var archTag = j.a ? '<span class="tag">archived</span>' : "";
+          var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
+          var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
+          var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
+            '<td class="req">' + reqHtml + '</td>' +
+            '<td class="desc">' + esc(j.ds || "-") + '</td>' +
+            '<td class="gap">' + gapHtml + '</td>' +
+            '</tr>';
+        }).join("");
+        summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺";
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      q.addEventListener("input", render);
+      headers.forEach(function (th) {
+        th.addEventListener("click", function () {
+          sortCol = th.getAttribute("data-col");
+          sortDesc = th.getAttribute("aria-sort") !== "descending";
+          headers.forEach(function (o) { o.setAttribute("aria-sort", "none"); o.querySelector(".arrow").textContent = "↕"; });
+          th.setAttribute("aria-sort", sortDesc ? "descending" : "ascending");
+          th.querySelector(".arrow").textContent = sortDesc ? "↓" : "↑";
+          render();
+        });
+      });
+      tbody.addEventListener("click", function (ev) {
+        var st = ev.target.closest(".st");
+        if (!st) return;
+        ev.stopPropagation();
+        var h = st.getAttribute("data-h");
+        if (openMenu && openMenu.parentNode === st.parentNode) { closeMenu(); return; }
+        closeMenu();
+        var m = document.createElement("div");
+        m.className = "st-menu";
+        Object.keys(STATUSES).forEach(function (k) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var job = DATA.find(function (j) { return j.h === h; });
+            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            closeMenu();
+            render();
+          };
+          m.appendChild(b);
+        });
+        st.parentNode.appendChild(m);
+        openMenu = m;
+      });
+      document.addEventListener("click", closeMenu);
+      render();
+    })();
+  </script>
+</body>
+</html>

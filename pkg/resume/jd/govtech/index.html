@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>GovTech - JD Library</title>
+  <style>
+    :root { --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }
+    * { box-sizing: border-box; }
+    body { margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }
+    main { max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }
+    h1 { margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }
+    .meta { margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
+    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
+    .search:focus { border-color:var(--link); }
+    .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
+    table { width:100%;border-collapse:collapse;font-size:0.92rem; }
+    th,td { padding:0.65rem 0.75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top; }
+    tbody tr:last-child td { border-bottom:none; }
+    th { background:var(--header);font-weight:650;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none;z-index:2; }
+    th:hover { background:#ebe7de; }
+    th .arrow { display:inline-block;margin-left:0.3rem;color:var(--muted);font-weight:400; }
+    th[aria-sort="descending"] .arrow,th[aria-sort="ascending"] .arrow { color:var(--accent); }
+    tbody tr:hover { background:#faf8f3; }
+    tbody tr.s-75 { background:#fef6dc; }
+    tbody tr.s-60 { background:#eaf4ec; }
+    tbody tr.s-low td { opacity:0.7; }
+    tbody tr.arch { opacity:0.55; }
+    td.score { font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap; }
+    th.score { text-align:right; }
+    td.st-cell { white-space:nowrap;position:relative; }
+    .st { cursor:pointer;display:inline-block;user-select:none; }
+    .st-menu { position:absolute;left:0.5rem;top:2.1rem;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 20px rgba(31,41,51,0.14);padding:0.25rem;display:flex;flex-direction:column;min-width:140px; }
+    .st-menu button { border:none;background:none;text-align:left;padding:0.3rem 0.5rem;font:inherit;font-size:0.8rem;color:var(--ink);cursor:pointer;border-radius:4px;white-space:nowrap; }
+    .st-menu button:hover { background:var(--header); }
+    a { color:var(--link);text-decoration:none; }
+    a:hover { color:var(--link-hover);text-decoration:underline; }
+    .title-cell { min-width:15rem; }
+    td.req { min-width:14rem;font-size:0.85rem; }
+    td.req ul,td.gap ul { margin:0;padding-left:1.05rem; }
+    td.req li,td.gap li { margin:0.1rem 0; }
+    td.desc { min-width:13rem;font-size:0.85rem; }
+    td.gap { min-width:12rem;font-size:0.85rem;color:var(--muted); }
+    .tag { display:inline-block;margin-left:0.4rem;font-size:0.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 0.45rem;line-height:1.5;white-space:nowrap; }
+    .tag:hover { color:var(--link);border-color:var(--link);text-decoration:none; }
+    footer { margin-top:1rem;color:var(--muted);font-size:0.85rem; }
+    @media (max-width:720px) { body { padding:1rem 0.6rem 2rem; } main { padding:1.15rem 0.7rem 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">GovTech 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
+    <div class="meta">
+      <span id="summary">共 7 個職缺</span>
+    </div>
+    <div class="filters" style="margin-bottom:0.75rem;">
+      <div class="loc-filter view-tabs">
+        <button type="button" data-view="jobs" class="on">職缺列表</button>
+        <button type="button" data-view="companies">公司列表 (63)</button>
+      </div>
+    </div>
+    <div class="filters" id="job-filters">
+      <div class="loc-filter">
+        <button type="button" data-loc="all" class="on">全部地點</button>
+        <button type="button" data-loc="新加坡">新加坡</button>
+        <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="other">其他</button>
+      </div>
+      <div class="level-filter">
+        <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="senior">Senior</button>
+        <button type="button" data-level="junior">Junior</button>
+      </div>
+      <div class="st-filter">
+        <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="applied">已投遞</button>
+        <button type="button" data-st="closed">已關閉</button>
+        <button type="button" data-st="interviewing">面試中</button>
+        <button type="button" data-st="result">面試結果</button>
+      </div>
+      <input class="search" id="q" placeholder="搜尋職稱 / 狀態..." />
+    </div>
+    <div class="table-wrap" id="jobs-wrap">
+      <table id="jobs">
+        <thead>
+          <tr>
+            <th data-col="st" data-type="text" aria-sort="none">狀態 <span class="arrow">↕</span></th>
+            <th data-col="t" data-type="text" aria-sort="none">職稱 <span class="arrow">↕</span></th>
+            <th class="score" data-col="s" data-type="number" aria-sort="descending">分數 <span class="arrow">↓</span></th>
+            <th data-col="rq" data-type="text" aria-sort="none">基本需求 <span class="arrow">↕</span></th>
+            <th data-col="ds" data-type="text" aria-sort="none">簡介 <span class="arrow">↕</span></th>
+            <th data-col="gp" data-type="text" aria-sort="none">缺口 <span class="arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="co-grid" id="co-grid" style="display:none;"></div>
+    <footer>點欄位名稱可重新排序，點狀態圖示可切換投遞狀態。</footer>
+  </main>
+  <script>
+    (function () {
+      var DATA = [{"c": "GovTech", "t": "Engineering Manager, Cloud Programme (Government Productivity Engineering, Cloud Programme)", "s": 53, "st": "⬜", "a": false, "lv": "lead", "loc": "新加坡", "h": "govtech/engineering_manager.cloud_programme.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://jobs.careers.gov.sg/jobs/greenhouse/4008700201?gh_jid=4008700201", "rq": ["有組織領導, 也有技術判斷的工程領導者.", "帶過 Engineering Managers, 或領導過多個平台, 雲或基礎設施工程團隊.", "有建立工程組織, 發展技術領導者, 強化內部能力的紀錄.", "雲, 平台與基礎設施要有深度, 範圍含公有雲, 私有或主權託管, 自動化, 安全, 網路, 可觀測性與分散式系統."], "ds": "Greenhouse 標題是 Engineering Manager, 內文的位子是 Cloud Programme 的 Deputy 或 Assistant Director, 底下有 Engineering Managers. 這...", "gp": ["managing Engineering Managers 或領導多個平台, 雲或基礎設施團隊", "建立工程組織, 內部化關鍵能力, 接班計畫", "政府雲落地區, 主權或機密工作負載, whole-of-government hosting"], "x": []}, {"c": "GovTech", "t": "Principal Platform Infrastructure Engineer (Operations Engineering Practice, Government Technology Office)", "s": 58, "st": "⬜", "a": false, "lv": "staff", "loc": "新加坡", "h": "govtech/principal_platform_infrastructure_engineer.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://jobs.careers.gov.sg/jobs/greenhouse/4004644201?gh_jid=4004644201", "rq": ["10+ years 基礎設施, 平台工程, SRE 或相關領域.", "在事故管理, 可觀測性, 自動化工程, 韌性工程, AIOps 或 SRE 至少一個領域有深度.", "設計並營運過大規模生產系統.", "對雲平台, 自動化, 監控與營運實務有扎實理解."], "ds": "這是 Operations Engineering Practice 的 Principal, 負責一個營運工程領域在全組織的標準, 採用與能力建設, 影響範圍寫到數百位工程師. 10 年以上與大型生產系統對得上, 可觀測性與自動化有...", "gp": ["在 Incident Management, Observability, Automation, Resiliency", "organization-wide 技術倡議, 標準, 政策, 參考架構, 以及被數百位工程師採用", "能力建設"], "x": []}, {"c": "GovTech", "t": "Principal Software Engineer - TradeNet (TradeNet)", "s": 55, "st": "⬜", "a": false, "lv": "staff", "loc": "新加坡", "h": "govtech/principal_software_engineer.tradenet.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/principal-software-engineer-tradenet-government-technology-agency-99581969c7978d6614930c66b7923729", "rq": ["至少 12 年實作軟體工程, 且有相當時間以 principal, staff 或 architect 做大規模系統, 不是純管理軌.", "做過 5 個以上團隊, 40 名以上工程師的整體技術領導, 訂別人要遵守的架構, 但不直接管理人.", "深入做過遺留現代化: 拆 monolith, 離開 on-prem, 從不完整或沒有文件的系統重建業務邏輯.", "扎實的 cloud-native 架構: 服務設計, 事件驅動, API-first, infrastructure-as-code, 最好是 AWS."], "ds": "TradeNet 重建的技術負責人, 原文把這個位子寫成 Chief Architect: 技術權威, 不帶人, 但要跨 5 個以上團隊, 40 名以上工程師訂架構. 雲原生, Java, 資料合規與個人規模的 AI 有部分覆蓋. P...", "gp": ["significant time spent as a principal/staff engineer or arch", "overall technical lead across multiple teams (5+ teams, 40+ ", "legacy modernisation"], "x": []}, {"c": "GovTech", "t": "Senior Software Engineer, Singpass (Singpass)", "s": 72, "st": "⬜", "a": false, "lv": "senior", "loc": "新加坡", "h": "govtech/senior_software_engineer.singpass.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://jobs.careers.gov.sg/jobs/greenhouse/4002025201", "rq": ["重視工程基礎, 不鎖定特定程式語言.", "Demonstrate the ability to build high-quality, secure software.", "Think clearly about abstract problems, with strong debugging and reasoning skills.", "Communicate and collaborate effectively with engineers, policy officers, UX teams, cyberse"], "ds": "Singpass 產品工程的 Senior, 做新加坡國家數位身分系統, 含認證授權, 數位簽章, Corppass, Myinfo 與安全交易. 官方明確說重視工程基礎, 不鎖定特定語言. 現有基礎設施是 Java 與 TypeSc...", "gp": ["這是全國身分基礎設施, 安全, 合規與風險管理的要求高於一般業務後端. 履歷沒有國家級身分或政府身分系統經驗.", "TypeScript 是現有棧之一, 不是履歷主語言.", "職責含管理雲端部署與作業安全. Kubernetes 只到部署層, 不要主張平台所有權."], "x": []}, {"c": "GovTech", "t": "Senior/Staff Software Engineer, Platform Engineering, Singpass (Platform Engineering, Singpass)", "s": 63, "st": "⬜", "a": false, "lv": "staff", "loc": "新加坡", "h": "govtech/senior_staff_software_engineer.singpass_platform.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://jobs.careers.gov.sg/jobs/greenhouse/4007355201?gh_jid=4007355201", "rq": ["6+ years 軟體或平台工程, 其中 3+ years 架構並營運被多個工程團隊使用的 mission-critical 生產 Kubernetes 或 OpenShift (", "Istio (Ambient 或 sidecar) 的生產經驗, 以及 workload identity (SPIFFE/SPIRE 或同等信任域聯邦).", "Terraform 或 OpenTofu 的專家級能力, 並有被跨組織採用的可重用模組庫.", "AWS 企業環境的深度: multi-account landing zone, VPC, Transit Gateway, PrivateLink, egress filteri"], "ds": "同一則 JD 同時掛 Senior 與 Staff, 內文自稱為 Singpass 多叢集容器平台的 principal architect. 6 年以上軟體年資命中, Terraform, Argo CD, Istio, AWS 只...", "gp": ["3+ years 為多個工程團隊架構並營運 mission-critical 的 Kubernetes 或 OpenSh", "Istio Ambient 或 sidecar 的生產經驗加上 SPIFFE/SPIRE 或同等信任域聯邦", "AWS 企業環境"], "x": []}, {"c": "GovTech", "t": "Staff / Principal Software Engineer, Ministry of Education (Ministry of Education)", "s": 63, "st": "⬜", "a": false, "lv": "staff", "loc": "新加坡", "h": "govtech/staff_principal_software_engineer.ministry_of_education.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/staff-principal-software-engineer-ministry-education-government-technology-agency-c11790f1e847dcee91300b52ba959fba", "rq": ["Computer Science, Engineering 或相關的學士或碩士, 或同等經驗.", "8 年以上軟體工程, 其中 3 到 5 年是工程領導.", "能領導團隊, 交付大規模, 高影響的系統或平台.", "現代語言的基礎, 舉例 Node.js, Go, Python, 以及前端框架舉例 React, Vue."], "ds": "這張貼文同時掛 Staff 與 Principal, 工作是教育部多個產品與平台團隊的工程平台: 開發者體驗, CI/CD, 服務範本, 標準. 平台被別的團隊採用, GitOps 與工程標準, 履歷有對應. 對 Principal ...", "gp": ["職稱橫跨 Staff / Principal, MCF 還標 Senior Management. Principal ", "developer experience 當產品, 使用者是工程師", "Python 與 Vue"], "x": []}, {"c": "GovTech", "t": "Technical Lead, ECMP, BookingSG (Government Digital Products / ECMP / BookingSG)", "s": 62, "st": "⬜", "a": false, "lv": "lead", "loc": "新加坡", "h": "govtech/technical_lead.ecmp_bookingsg.md", "dir": "govtech", "pg": "govtech/index.html", "u": "https://jobs.careers.gov.sg/jobs/greenhouse/4005036201", "rq": ["5-7+ years of experience engineering, scaling, and delivering production-grade web applica", "Demonstrated experience operating as a Technical Lead or Engineering Manager within an agi", "A solid track record of designing, architecting, and operating scalable distributed system", "Deep, production-tested expertise in Node.js and TypeScript / Go."], "ds": "GovTech Government Digital Products 底下 Engagement and Case Management Programme (ECMP) 的 BookingSG Technical Lead / E...", "gp": ["Strong hands-on experience building web applications and rob", "若面試把 Node.js and TypeScript / Go 理解成必須同時深耕 Node / TypeScript", "正式 Engineering Manager 與 vendor / 混合團隊管理只是加分. 不要把 Tech Lead "], "x": []}];
+      var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
+      var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
+      var ICON_TO_KEY = {};
+      Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
+      var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
+      DATA.forEach(function (j) {
+        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+      });
+      var tbody = document.getElementById("tbody");
+      var q = document.getElementById("q");
+      var summary = document.getElementById("summary");
+      var headers = document.querySelectorAll("#jobs thead th");
+      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
+      function relPath(p) {
+        if ("../" === "../../") return p.indexOf("archived/govtech/") === 0 ? p.slice(17) : "../../" + p;
+        return p.indexOf("govtech/") === 0 ? p.slice(8) : "../" + p;
+      }
+      function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+      function render() {
+        var kw = q.value.trim().toLowerCase();
+        var rows = DATA.filter(function (j) {
+          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
+          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeSt !== "all") {
+            var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "applied" && sk !== "applied") return false;
+            if (activeSt === "closed" && sk !== "closed") return false;
+            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
+            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+          }
+          if (kw && (j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
+          return true;
+        });
+        rows.sort(function (a, b) {
+          if (a.a !== b.a) return a.a - b.a;
+          var va = a[sortCol], vb = b[sortCol];
+          if (typeof va === "number" && typeof vb === "number") return sortDesc ? vb - va : va - vb;
+          var cmp = String(va).localeCompare(String(vb));
+          return sortDesc ? -cmp : cmp;
+        });
+        tbody.innerHTML = rows.map(function (j) {
+          var sk = ICON_TO_KEY[j.st] || "unknown";
+          var ex = j.x.map(function (f) { return '<a class="tag" href="' + esc(relPath(f[0])) + '">' + esc(f[1]) + '</a>'; }).join("");
+          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var archTag = j.a ? '<span class="tag">archived</span>' : "";
+          var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
+          var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
+          var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
+            '<td class="req">' + reqHtml + '</td>' +
+            '<td class="desc">' + esc(j.ds || "-") + '</td>' +
+            '<td class="gap">' + gapHtml + '</td>' +
+            '</tr>';
+        }).join("");
+        summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺";
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      q.addEventListener("input", render);
+      headers.forEach(function (th) {
+        th.addEventListener("click", function () {
+          sortCol = th.getAttribute("data-col");
+          sortDesc = th.getAttribute("aria-sort") !== "descending";
+          headers.forEach(function (o) { o.setAttribute("aria-sort", "none"); o.querySelector(".arrow").textContent = "↕"; });
+          th.setAttribute("aria-sort", sortDesc ? "descending" : "ascending");
+          th.querySelector(".arrow").textContent = sortDesc ? "↓" : "↑";
+          render();
+        });
+      });
+      tbody.addEventListener("click", function (ev) {
+        var st = ev.target.closest(".st");
+        if (!st) return;
+        ev.stopPropagation();
+        var h = st.getAttribute("data-h");
+        if (openMenu && openMenu.parentNode === st.parentNode) { closeMenu(); return; }
+        closeMenu();
+        var m = document.createElement("div");
+        m.className = "st-menu";
+        Object.keys(STATUSES).forEach(function (k) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var job = DATA.find(function (j) { return j.h === h; });
+            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            closeMenu();
+            render();
+          };
+          m.appendChild(b);
+        });
+        st.parentNode.appendChild(m);
+        openMenu = m;
+      });
+      document.addEventListener("click", closeMenu);
+      render();
+    })();
+  </script>
+</body>
+</html>

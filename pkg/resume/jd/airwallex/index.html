@@ -94,6 +94,9 @@
     }
 
     tbody tr:hover { background: #faf8f3; }
+    tbody tr.s-75 { background: #fef6dc; }
+    tbody tr.s-60 { background: #eaf4ec; }
+    tbody tr.s-low td { opacity: 0.7; }
     tbody tr.applied { background: #f7f1e6; }
     tbody tr.green { background: #cbe6d0; }
     tbody tr.gray { background: #d8dce2; color: var(--muted); }
@@ -173,7 +176,10 @@
 </head>
 <body>
   <main>
-    <h1>Airwallex 職缺評分表</h1>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">Airwallex 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
     <div class="meta">
       <p>新加坡 Engineering 全職職缺，共 53 筆，依分數由高到低排列。職稱連到原始職缺頁，另附 JD 檔連結。資料取自各檔正文，未含封存。</p>
       <p>目前 1 筆已投遞。標「職級偏低」的是 Software Engineer II，或職稱是 Software Engineer 但沒有 Senior / Staff / Lead（5 筆）。Senior Software Engineer, Global Payments 與 Senior Backend Engineer, Spend 為未投遞。</p>
@@ -188,6 +194,13 @@
         <button type="button" data-level="staff" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Staff</button>
         <button type="button" data-level="senior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Senior</button>
         <button type="button" data-level="junior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Junior</button>
+      </div>
+      <div class="st-filter" style="display:flex;flex-wrap:wrap;gap:.45rem;">
+        <button type="button" data-st="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部狀態</button>
+        <button type="button" data-st="applied" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">已投遞</button>
+        <button type="button" data-st="closed" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">已關閉</button>
+        <button type="button" data-st="interviewing" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">面試中</button>
+        <button type="button" data-st="result" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">面試結果</button>
       </div>
       <select id="co-filter" style="padding:.38rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;">
         <option value="all">全部公司</option>
@@ -747,7 +760,17 @@
       var headers = table.querySelectorAll("thead th");
       var tbody = table.tBodies[0];
 
-      var activeLevel = "all", activeLoc = "all";
+      Array.prototype.slice.call(tbody.rows).forEach(function (row) {
+        var scCell = row.querySelector("td.score");
+        var s = scCell ? parseFloat(scCell.textContent.trim()) : NaN;
+        if (!isNaN(s)) {
+          if (s >= 75) row.classList.add("s-75");
+          else if (s >= 60) row.classList.add("s-60");
+          else if (s <= 30) row.classList.add("s-low");
+        }
+      });
+
+      var activeLevel = "all", activeLoc = "all", activeSt = "all";
       function matchLevel(title, lv) {
         if (lv === "all") return true;
         if (lv === "staff") return /\b(staff|principal)\b/.test(title);
@@ -755,14 +778,36 @@
         if (lv === "junior") return !/\b(staff|principal|senior|sr\.?|manager|lead|director|architect)\b/.test(title);
         return true;
       }
+      function matchStatus(row, st) {
+        if (st === "all") return true;
+        var td = row.querySelector("td.status");
+        var ds = td ? (td.getAttribute("data-status") || "") : "";
+        if (st === "applied") return ds === "applied";
+        if (st === "closed") return ds === "closed";
+        if (st === "interviewing") return ds === "screening" || ds === "interviewing";
+        if (st === "result") return ds === "offer" || ds === "rejected" || ds === "withdrawn";
+        return true;
+      }
       function applyFilters() {
         Array.prototype.slice.call(tbody.rows).forEach(function (row) {
           var title = (row.cells[0] ? row.cells[0].textContent : "").toLowerCase();
           var okLevel = matchLevel(title, activeLevel);
           var okLoc = activeLoc === "all" || activeLoc === "新加坡";
-          row.style.display = (okLevel && okLoc) ? "" : "none";
+          var okSt = matchStatus(row, activeSt);
+          row.style.display = (okLevel && okLoc && okSt) ? "" : "none";
         });
       }
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) {
+            var active = b === btn;
+            b.style.background = active ? "var(--ink)" : "var(--card)";
+            b.style.color = active ? "#fff" : "var(--ink)";
+          });
+          applyFilters();
+        });
+      });
       document.querySelectorAll(".loc-filter button").forEach(function (btn) {
         btn.addEventListener("click", function () {
           activeLoc = btn.getAttribute("data-loc");

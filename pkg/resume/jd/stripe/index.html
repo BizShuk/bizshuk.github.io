@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Stripe - JD Library</title>
+  <style>
+    :root { --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }
+    * { box-sizing: border-box; }
+    body { margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }
+    main { max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }
+    h1 { margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }
+    .meta { margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
+    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
+    .search:focus { border-color:var(--link); }
+    .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
+    table { width:100%;border-collapse:collapse;font-size:0.92rem; }
+    th,td { padding:0.65rem 0.75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top; }
+    tbody tr:last-child td { border-bottom:none; }
+    th { background:var(--header);font-weight:650;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none;z-index:2; }
+    th:hover { background:#ebe7de; }
+    th .arrow { display:inline-block;margin-left:0.3rem;color:var(--muted);font-weight:400; }
+    th[aria-sort="descending"] .arrow,th[aria-sort="ascending"] .arrow { color:var(--accent); }
+    tbody tr:hover { background:#faf8f3; }
+    tbody tr.s-75 { background:#fef6dc; }
+    tbody tr.s-60 { background:#eaf4ec; }
+    tbody tr.s-low td { opacity:0.7; }
+    tbody tr.arch { opacity:0.55; }
+    td.score { font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap; }
+    th.score { text-align:right; }
+    td.st-cell { white-space:nowrap;position:relative; }
+    .st { cursor:pointer;display:inline-block;user-select:none; }
+    .st-menu { position:absolute;left:0.5rem;top:2.1rem;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 20px rgba(31,41,51,0.14);padding:0.25rem;display:flex;flex-direction:column;min-width:140px; }
+    .st-menu button { border:none;background:none;text-align:left;padding:0.3rem 0.5rem;font:inherit;font-size:0.8rem;color:var(--ink);cursor:pointer;border-radius:4px;white-space:nowrap; }
+    .st-menu button:hover { background:var(--header); }
+    a { color:var(--link);text-decoration:none; }
+    a:hover { color:var(--link-hover);text-decoration:underline; }
+    .title-cell { min-width:15rem; }
+    td.req { min-width:14rem;font-size:0.85rem; }
+    td.req ul,td.gap ul { margin:0;padding-left:1.05rem; }
+    td.req li,td.gap li { margin:0.1rem 0; }
+    td.desc { min-width:13rem;font-size:0.85rem; }
+    td.gap { min-width:12rem;font-size:0.85rem;color:var(--muted); }
+    .tag { display:inline-block;margin-left:0.4rem;font-size:0.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 0.45rem;line-height:1.5;white-space:nowrap; }
+    .tag:hover { color:var(--link);border-color:var(--link);text-decoration:none; }
+    footer { margin-top:1rem;color:var(--muted);font-size:0.85rem; }
+    @media (max-width:720px) { body { padding:1rem 0.6rem 2rem; } main { padding:1.15rem 0.7rem 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">Stripe 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
+    <div class="meta">
+      <span id="summary">共 5 個職缺</span>
+    </div>
+    <div class="filters" style="margin-bottom:0.75rem;">
+      <div class="loc-filter view-tabs">
+        <button type="button" data-view="jobs" class="on">職缺列表</button>
+        <button type="button" data-view="companies">公司列表 (63)</button>
+      </div>
+    </div>
+    <div class="filters" id="job-filters">
+      <div class="loc-filter">
+        <button type="button" data-loc="all" class="on">全部地點</button>
+        <button type="button" data-loc="新加坡">新加坡</button>
+        <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="other">其他</button>
+      </div>
+      <div class="level-filter">
+        <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="senior">Senior</button>
+        <button type="button" data-level="junior">Junior</button>
+      </div>
+      <div class="st-filter">
+        <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="applied">已投遞</button>
+        <button type="button" data-st="closed">已關閉</button>
+        <button type="button" data-st="interviewing">面試中</button>
+        <button type="button" data-st="result">面試結果</button>
+      </div>
+      <input class="search" id="q" placeholder="搜尋職稱 / 狀態..." />
+    </div>
+    <div class="table-wrap" id="jobs-wrap">
+      <table id="jobs">
+        <thead>
+          <tr>
+            <th data-col="st" data-type="text" aria-sort="none">狀態 <span class="arrow">↕</span></th>
+            <th data-col="t" data-type="text" aria-sort="none">職稱 <span class="arrow">↕</span></th>
+            <th class="score" data-col="s" data-type="number" aria-sort="descending">分數 <span class="arrow">↓</span></th>
+            <th data-col="rq" data-type="text" aria-sort="none">基本需求 <span class="arrow">↕</span></th>
+            <th data-col="ds" data-type="text" aria-sort="none">簡介 <span class="arrow">↕</span></th>
+            <th data-col="gp" data-type="text" aria-sort="none">缺口 <span class="arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="co-grid" id="co-grid" style="display:none;"></div>
+    <footer>點欄位名稱可重新排序，點狀態圖示可切換投遞狀態。</footer>
+  </main>
+  <script>
+    (function () {
+      var DATA = [{"c": "Stripe", "t": "Engineering Manager, APAC & EMEA Cards (Engineering / Payments (APAC & EMEA Cards))", "s": 68, "st": "🔒", "a": true, "lv": "lead", "loc": "新加坡", "h": "archived/stripe/engineering_manager.apac_emea_cards.md", "dir": "stripe", "pg": "stripe/index.html", "u": "https://stripe.com/jobs/listing/engineering-manager-apac-emea-cards/7841757", "rq": ["資訊工程或同等技術領域學士或碩士.", "3+ 年 工程管理 (Engineering Management) 經驗.", "7+ 年 軟體工程角色經驗.", "具備定義並推動複雜倡議或專案的實績."], "ds": "要求乾淨且門檻明確, 履歷除 支付領域 外全部達標. 這一檔與下面的 Engineering Manager, Payments 職責幾乎一字不差, 差別只在 team scope, 應擇一投遞.", "gp": ["3+ 年工程管理經驗 是這一檔的關鍵門檻. 履歷的正式帶人期間為 Change Healthcare (2017-202", "支付相關產品經驗 (preferred) 為零.", "Stripe 的面試以嚴格的實務編碼 (非白板) 著稱, EM 亦需通過技術關."], "x": []}, {"c": "Stripe", "t": "Engineering Manager, Payments (Engineering / Payments)", "s": 68, "st": "🔒", "a": true, "lv": "lead", "loc": "新加坡", "h": "archived/stripe/engineering_manager.payments.md", "dir": "stripe", "pg": "stripe/index.html", "u": "https://stripe.com/jobs/listing/engineering-manager-payments/8104767", "rq": ["資訊工程或同等技術領域學士或碩士.", "3+ 年 工程管理 (Engineering Management) 經驗.", "7+ 年 軟體工程角色經驗.", "具備定義並推動複雜倡議或專案的實績."], "ds": "與 APAC & EMEA Cards 一檔幾乎完全相同的 JD, 僅 scope 敘述略去區域限定. 兩檔擇一即可, 若不確定應直接詢問 recruiter 哪一個 team 的 scope 較符合.", "gp": ["3+ 年工程管理經驗 是這一檔的關鍵門檻. 履歷的正式帶人期間為 Change Healthcare (2017-202", "支付相關產品經驗 (preferred) 為零.", "Stripe 的面試以嚴格的實務編碼 (非白板) 著稱, EM 亦需通過技術關."], "x": []}, {"c": "Stripe", "t": "Software Engineer, Payments (Engineering / Payments)", "s": 70, "st": "🔒", "a": true, "lv": "junior", "loc": "新加坡", "h": "archived/stripe/software_engineer.payments.md", "dir": "stripe", "pg": "stripe/index.html", "u": "https://stripe.com/jobs/listing/software-engineer-payments/7529787", "rq": ["2+ 年 專業軟體開發經驗.", "涉及寫程式的技術科系學士學位 (資訊工程, 工程, 物理, 數學等) 或同等技術經驗.", "參與過涉及多個工程團隊的專案.", "同理心, 強溝通能力, 以及對協作力量的深刻尊重."], "ds": "門檻最低的一檔 (2+ 年 專業開發經驗), 錄取難度反而在於 Stripe 的編碼面試強度而非年資. 但這是 IC 職缺, 與 tech lead 或 manager 的求職方向不一致, 只適合作為進入 Stripe 的側門.", "gp": ["職級錯位", "preferred 金融產品公司經驗與對金融產品市場的興趣"], "x": []}, {"c": "Stripe", "t": "Specialist Solutions Architect, Payments (Solutions Architect / Pre-Sales (APAC))", "s": 45, "st": "🔒", "a": true, "lv": "lead", "loc": "新加坡", "h": "archived/stripe/specialist_solutions_architect.payments.md", "dir": "stripe", "pg": "stripe/index.html", "u": "https://stripe.com/jobs/listing/specialist-solutions-architect-payments/8119970", "rq": ["7+ 年 支付, 金融科技, 金融服務或相關科技產業經驗, 含為企業客戶設計支付方案或金融架構.", "對支付流程與支付架構有深度知識, 含卡片, 錢包, 在地支付方式, 多幣別支付, payment orchestration, 風控系統, money movement 與相關 I", "曾就支付現代化, 結帳優化, 轉換率與授權率提升, 成本優化, 網路合規或處理可靠性向大型 B2B 或 B2C 企業提供建議.", "對 APAC 支付版圖與跨境支付有深入理解."], "ds": "不建議投遞. 7+ 年支付, 金融科技或金融服務業經驗 與 對支付流程與架構的深度知識 (卡片, 錢包, 在地支付, 多幣別, payment orchestration, 風控, ISO 支付標準) 是履歷完全空白的領域. 唯一亮點...", "gp": ["7+ 年支付, 金融科技或金融服務業經驗, 含為企業客戶設計支付方案或金融架構", "卡片, 錢包, 在地支付方式, 多幣別支付, payment orchestration, 風控系統, money mo", "對 APAC 支付版圖與跨境支付的深入理解"], "x": []}, {"c": "Stripe", "t": "Engineering Manager, Money as a Service (MaaS) (8278 MaaS APAC)", "s": 62, "st": "⬜", "a": false, "lv": "lead", "loc": "新加坡", "h": "stripe/engineering_manager.money_as_a_service.md", "dir": "stripe", "pg": "stripe/index.html", "u": "https://stripe.com/jobs/search?gh_jid=8282169", "rq": ["3+ 年 工程管理, 以及 8+ 年 軟體工程.", "有把產品或團隊做零到一的經驗: 新市場, 新產品線, 或自己建立並放大的團隊.", "有僱用, 發展並留下強工程師, 以及建立高效, 包容團隊的紀錄.", "技術深度足以討論複雜分散式系統的架構, 可靠性與取捨, 並有產品判斷, 能把使用者與市場需求轉成工程優先序."], "ds": "拉伸, 有情報價值, 不是主投. 這是新加坡新組的亞太 Money as a Service 工程經理, 要帶多個 pod, 對零到一的區域產品負責, 並與法務, 合規, 合作夥伴一起對業務結果負責. 12 年工程與分散式系統對得上,...", "gp": ["3+ 年 engineering management", "零到一", "僱用, 發展, 留下 的完整軌跡"], "x": []}];
+      var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
+      var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
+      var ICON_TO_KEY = {};
+      Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
+      var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
+      DATA.forEach(function (j) {
+        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+      });
+      var tbody = document.getElementById("tbody");
+      var q = document.getElementById("q");
+      var summary = document.getElementById("summary");
+      var headers = document.querySelectorAll("#jobs thead th");
+      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
+      function relPath(p) {
+        if ("../" === "../../") return p.indexOf("archived/stripe/") === 0 ? p.slice(16) : "../../" + p;
+        return p.indexOf("stripe/") === 0 ? p.slice(7) : "../" + p;
+      }
+      function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+      function render() {
+        var kw = q.value.trim().toLowerCase();
+        var rows = DATA.filter(function (j) {
+          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
+          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeSt !== "all") {
+            var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "applied" && sk !== "applied") return false;
+            if (activeSt === "closed" && sk !== "closed") return false;
+            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
+            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+          }
+          if (kw && (j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
+          return true;
+        });
+        rows.sort(function (a, b) {
+          if (a.a !== b.a) return a.a - b.a;
+          var va = a[sortCol], vb = b[sortCol];
+          if (typeof va === "number" && typeof vb === "number") return sortDesc ? vb - va : va - vb;
+          var cmp = String(va).localeCompare(String(vb));
+          return sortDesc ? -cmp : cmp;
+        });
+        tbody.innerHTML = rows.map(function (j) {
+          var sk = ICON_TO_KEY[j.st] || "unknown";
+          var ex = j.x.map(function (f) { return '<a class="tag" href="' + esc(relPath(f[0])) + '">' + esc(f[1]) + '</a>'; }).join("");
+          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var archTag = j.a ? '<span class="tag">archived</span>' : "";
+          var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
+          var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
+          var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
+            '<td class="req">' + reqHtml + '</td>' +
+            '<td class="desc">' + esc(j.ds || "-") + '</td>' +
+            '<td class="gap">' + gapHtml + '</td>' +
+            '</tr>';
+        }).join("");
+        summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺";
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      q.addEventListener("input", render);
+      headers.forEach(function (th) {
+        th.addEventListener("click", function () {
+          sortCol = th.getAttribute("data-col");
+          sortDesc = th.getAttribute("aria-sort") !== "descending";
+          headers.forEach(function (o) { o.setAttribute("aria-sort", "none"); o.querySelector(".arrow").textContent = "↕"; });
+          th.setAttribute("aria-sort", sortDesc ? "descending" : "ascending");
+          th.querySelector(".arrow").textContent = sortDesc ? "↓" : "↑";
+          render();
+        });
+      });
+      tbody.addEventListener("click", function (ev) {
+        var st = ev.target.closest(".st");
+        if (!st) return;
+        ev.stopPropagation();
+        var h = st.getAttribute("data-h");
+        if (openMenu && openMenu.parentNode === st.parentNode) { closeMenu(); return; }
+        closeMenu();
+        var m = document.createElement("div");
+        m.className = "st-menu";
+        Object.keys(STATUSES).forEach(function (k) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var job = DATA.find(function (j) { return j.h === h; });
+            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            closeMenu();
+            render();
+          };
+          m.appendChild(b);
+        });
+        st.parentNode.appendChild(m);
+        openMenu = m;
+      });
+      document.addEventListener("click", closeMenu);
+      render();
+    })();
+  </script>
+</body>
+</html>

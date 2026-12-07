@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Meta - JD Library</title>
+  <style>
+    :root { --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }
+    * { box-sizing: border-box; }
+    body { margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }
+    main { max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }
+    h1 { margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }
+    .meta { margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
+    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
+    .search:focus { border-color:var(--link); }
+    .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
+    table { width:100%;border-collapse:collapse;font-size:0.92rem; }
+    th,td { padding:0.65rem 0.75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top; }
+    tbody tr:last-child td { border-bottom:none; }
+    th { background:var(--header);font-weight:650;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none;z-index:2; }
+    th:hover { background:#ebe7de; }
+    th .arrow { display:inline-block;margin-left:0.3rem;color:var(--muted);font-weight:400; }
+    th[aria-sort="descending"] .arrow,th[aria-sort="ascending"] .arrow { color:var(--accent); }
+    tbody tr:hover { background:#faf8f3; }
+    tbody tr.s-75 { background:#fef6dc; }
+    tbody tr.s-60 { background:#eaf4ec; }
+    tbody tr.s-low td { opacity:0.7; }
+    tbody tr.arch { opacity:0.55; }
+    td.score { font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap; }
+    th.score { text-align:right; }
+    td.st-cell { white-space:nowrap;position:relative; }
+    .st { cursor:pointer;display:inline-block;user-select:none; }
+    .st-menu { position:absolute;left:0.5rem;top:2.1rem;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 20px rgba(31,41,51,0.14);padding:0.25rem;display:flex;flex-direction:column;min-width:140px; }
+    .st-menu button { border:none;background:none;text-align:left;padding:0.3rem 0.5rem;font:inherit;font-size:0.8rem;color:var(--ink);cursor:pointer;border-radius:4px;white-space:nowrap; }
+    .st-menu button:hover { background:var(--header); }
+    a { color:var(--link);text-decoration:none; }
+    a:hover { color:var(--link-hover);text-decoration:underline; }
+    .title-cell { min-width:15rem; }
+    td.req { min-width:14rem;font-size:0.85rem; }
+    td.req ul,td.gap ul { margin:0;padding-left:1.05rem; }
+    td.req li,td.gap li { margin:0.1rem 0; }
+    td.desc { min-width:13rem;font-size:0.85rem; }
+    td.gap { min-width:12rem;font-size:0.85rem;color:var(--muted); }
+    .tag { display:inline-block;margin-left:0.4rem;font-size:0.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 0.45rem;line-height:1.5;white-space:nowrap; }
+    .tag:hover { color:var(--link);border-color:var(--link);text-decoration:none; }
+    footer { margin-top:1rem;color:var(--muted);font-size:0.85rem; }
+    @media (max-width:720px) { body { padding:1rem 0.6rem 2rem; } main { padding:1.15rem 0.7rem 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">Meta 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
+    <div class="meta">
+      <span id="summary">共 9 個職缺</span>
+    </div>
+    <div class="filters" style="margin-bottom:0.75rem;">
+      <div class="loc-filter view-tabs">
+        <button type="button" data-view="jobs" class="on">職缺列表</button>
+        <button type="button" data-view="companies">公司列表 (63)</button>
+      </div>
+    </div>
+    <div class="filters" id="job-filters">
+      <div class="loc-filter">
+        <button type="button" data-loc="all" class="on">全部地點</button>
+        <button type="button" data-loc="新加坡">新加坡</button>
+        <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="other">其他</button>
+      </div>
+      <div class="level-filter">
+        <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="senior">Senior</button>
+        <button type="button" data-level="junior">Junior</button>
+      </div>
+      <div class="st-filter">
+        <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="applied">已投遞</button>
+        <button type="button" data-st="closed">已關閉</button>
+        <button type="button" data-st="interviewing">面試中</button>
+        <button type="button" data-st="result">面試結果</button>
+      </div>
+      <input class="search" id="q" placeholder="搜尋職稱 / 狀態..." />
+    </div>
+    <div class="table-wrap" id="jobs-wrap">
+      <table id="jobs">
+        <thead>
+          <tr>
+            <th data-col="st" data-type="text" aria-sort="none">狀態 <span class="arrow">↕</span></th>
+            <th data-col="t" data-type="text" aria-sort="none">職稱 <span class="arrow">↕</span></th>
+            <th class="score" data-col="s" data-type="number" aria-sort="descending">分數 <span class="arrow">↓</span></th>
+            <th data-col="rq" data-type="text" aria-sort="none">基本需求 <span class="arrow">↕</span></th>
+            <th data-col="ds" data-type="text" aria-sort="none">簡介 <span class="arrow">↕</span></th>
+            <th data-col="gp" data-type="text" aria-sort="none">缺口 <span class="arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="co-grid" id="co-grid" style="display:none;"></div>
+    <footer>點欄位名稱可重新排序，點狀態圖示可切換投遞狀態。</footer>
+  </main>
+  <script>
+    (function () {
+      var DATA = [{"c": "Meta", "t": "Forward Deployed Engineer, Enterprise AI (Artificial Intelligence / Enterprise AI)", "s": 72, "st": "❌", "a": true, "lv": "junior", "loc": "新加坡", "h": "archived/meta/forward_deployed_engineer_senior.enterprise_ai.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["具為團隊設定技術方向, 推動共識與成功跨職能合作的實績.", "資工, 資訊工程, 相關技術領域學士學位, 或同等實務經驗.", "具建置可維護且可測試程式庫的經驗, 含 API 設計與單元測試技法.", "6 年以上相關語言的程式開發經驗, 或3 年以上搭配博士學位."], "ds": "本庫所有 FDE 類職缺中覆蓋率最高的一檔. 四條硬性要求全數命中, 且門檻僅 6 年, 遠低於履歷. 與 OpenAI FDE 同軌道但要求更偏系統與整合而非駐點交付, 而合規產業經驗這一條加分要求, 履歷的命中強度在本庫內獨一無二.", "gp": ["與外部夥伴, 企業客戶直接協作解除整合阻礙 (加分)", "AI 系統的嚴謹測試與評估框架 (加分)", "把複雜 AI 應用從 PoC 推進到生產環境 (加分)"], "x": []}, {"c": "Meta", "t": "Forward Deployed Engineer, Enterprise AI (Artificial Intelligence / Enterprise AI)", "s": 66, "st": "❌", "a": true, "lv": "staff", "loc": "新加坡", "h": "archived/meta/forward_deployed_engineer_staff.enterprise_ai.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["資工, 資訊工程, 相關技術領域學士學位, 或同等實務經驗.", "具運用資料與分析解釋技術問題並提供詳盡回饋與解法的經驗.", "具在組織內推動改變並領導複雜技術專案的實績.", "8 年以上相關語言的程式開發經驗, 或4 年以上搭配博士學位."], "ds": "與 Senior 版本 職缺標題完全相同, 差別在職級與職責重心. 四條硬性要求仍全數命中 (門檻升到 8 年, 履歷 12+ 年仍過), 但六條加分要求中有三條直指外部客戶工程領導, 而履歷在這一維度是零, 因此比 Senior 版...", "gp": ["領導與外部工程團隊的技術交手 (Forward Deployed Engineering, Solutions Arch", "作為現場部署與內部工程之間的技術橋樑, 以客戶洞察直接形塑產品與平台路線圖 (加分)", "進階 AI 測試系統 (自動化評估迴圈, 主動攔截幻覺, 推理落差與安全問題) (加分)"], "x": []}, {"c": "Meta", "t": "Software Engineer, Infrastructure (Singapore) (Engineering)", "s": 82, "st": "❌", "a": true, "lv": "junior", "loc": "新加坡", "h": "archived/meta/software_engineer_infrastructure.singapore.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["8 年以上相關程式語言的開發經驗.", "成功領導重大倡議的經驗, 並具相應的專案與團隊領導經驗.", "6 年以上建置大規模基礎設施應用或同等經驗.", "具透過程式碼審查, 適切測試, 正確 rollout, 監控與主動變更來提升品質的經驗."], "ds": "這是本庫所有 Meta 職缺中最貼合履歷的一檔. 它與 Software Engineer, Product 是同一份通用職缺的兩個方向, 八條硬性要求幾乎完全相同, 但把產品面向換成基礎設施後, Product 版最大的扣分項 (客...", "gp": ["以 C/C++ 與 Python 為主要開發語言", "AI 工具帶來可量測影響 (加分)", "負責任, 合乎倫理的 AI 實務 (加分)"], "x": []}, {"c": "Meta", "t": "Software Engineer, Principal (Engineering / XF APAC Products)", "s": 52, "st": "🔒", "a": true, "lv": "staff", "loc": "新加坡", "h": "archived/meta/software_engineer_principal.xf_apac_products.md", "dir": "meta", "pg": "meta/index.html", "u": "https://www.metacareers.com/profile/job_details/1298625432375018/", "rq": ["12+ 年大規模產品系統的軟體工程經驗, 含架構設計, 系統可靠性與跨組織技術領導.", "定義並交付多年期技術路線圖的經驗, 能在短期執行與長期架構完整性之間取得平衡, 且橫跨多個工程團隊.", "識別並解決橫跨多個系統的系統性問題, 包含建立不變量 (invariants) 與可預防整類問題的作法.", "透過書面提案, 設計評審與利害關係人對齊, 影響多個工程組織與跨職能夥伴的技術策略與優先序."], "ds": "這是本庫目前職級最高的一檔, Principal 是 Meta IC 梯的頂端 (在 Staff 與 Senior Staff 之上), 其 scope 定義是組織級 (organization-level) 而非團隊級. 履歷的年資...", "gp": ["職級幅度", "多年期技術路線圖 (multi-year roadmap)", "大規模產品系統 (large-scale product systems)"], "x": []}, {"c": "Meta", "t": "Software Engineer, Product (Singapore) (Engineering)", "s": 70, "st": "❌", "a": true, "lv": "junior", "loc": "新加坡", "h": "archived/meta/software_engineer_product.singapore.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["8 年以上相關程式語言的開發經驗.", "6 年以上建置大規模應用或同等經驗.", "成功領導重大倡議的經驗, 並具相應的專案與團隊領導經驗.", "具建置與交付高品質工作並達成高可靠度的經驗."], "ds": "Meta 的通用產品工程 IC 職缺, 八條硬性要求裡有七條落在履歷正中心 (年資, 大規模系統, 領導倡議, 品質與可靠性, 程式碼審查與監控, 資料佐證). 唯一但明確的缺口是產品面向本身: 這一檔要的是實作客製化使用者介面與消費...", "gp": ["以最新技術實作客製化使用者介面", "產品領域本身", "整合 AI 工具重新設計工作流並帶來可量測影響 (加分)"], "x": []}, {"c": "Meta", "t": "AI Data Center Development Manager (Data Center Strategy / Data Center Site Development)", "s": 38, "st": "⬜", "a": false, "lv": "lead", "loc": "新加坡", "h": "meta/ai_data_center_development_manager.data_center_strategy.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["不動產, 工程, 資訊工程, 營運或商管學士學位.", "5 年以上關鍵設施選址開發, 商用不動產開發, 基礎設施開發, 資料中心選址或同等經驗.", "管理多個專案並跨時區協調內部人員, 外部顧問, 供應商與其他利害關係人的經驗.", "熟悉各類專案管理工具與軟體 (如 Google Suite, Excel, PowerPoint, 專案管理軟體等)."], "ds": "職稱裡的 Data Center 具高度誤導性. 這是不動產與公用事業開發職, 不是技術職: 日常內容是選址盡職調查, 環境許可, 電力與水務費率談判, 地役權與地質條件, 以及與政府, 管制機關, 社區團體的協調. 履歷的資料中心經...", "gp": ["5 年以上關鍵設施選址開發, 商用不動產開發, 基礎設施開發或資料中心選址經驗", "7 年以上土地使用盡職調查, 電力與水務公用事業, 冷卻技術, 選址開發, 開發權與許可 (加分)", "環境許可流程"], "x": []}, {"c": "Meta", "t": "Business Support Engineer - AdTech (Technical Account Management / Business Support Engineering)", "s": 71, "st": "⬜", "a": false, "lv": "junior", "loc": "新加坡", "h": "meta/business_support_engineer.adtech.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["年資: 5 年以上", "學歷: 資工, 資訊工程或相關技術領域學士, 或同等實務經驗"], "ds": "與 Business Agents 版本 硬性要求幾乎逐條相同, 多出一條跨職能環境下同時管理多個專案(履歷命中). 分數低 2 分的原因不在能力, 而在廣告科技 (AdTech) 領域: 這一檔額外要求第三方廣告服務整合的主題知識與...", "gp": ["廣告科技領域知識", "PyTorch 模型微調與優化知識", "全棧 (Python, PHP/Hack, JavaScript/React)"], "x": []}, {"c": "Meta", "t": "Business Support Engineer - Meta Business Agents (Artificial Intelligence / Business Support Engineering)", "s": 73, "st": "⬜", "a": false, "lv": "junior", "loc": "新加坡", "h": "meta/business_support_engineer.business_agents.md", "dir": "meta", "pg": "meta/index.html", "u": "null", "rq": ["資工, 資訊工程, 相關技術領域學士學位, 或同等實務經驗.", "5 年以上軟體工程或網站可靠性工程 (SRE)經驗.", "在雲基礎設施上開發 API 的實證經驗, 能除錯, 定位根因, 並獨立解除影響 Meta 夥伴的服務中斷.", "具全棧經驗: REST API, Python, PHP/Hack, JavaScript/React 開發, 以及除錯與 bug 管理."], "ds": "門檻僅 5 年, 硬性要求裡的分散式系統除錯, 雲上 API 開發, SQL 維運分析與技術文件撰寫全部命中, 加分要求的 Kubernetes, Docker, 雲平台, LLM 與 agent 實作亦命中. 但這是本庫第一檔支援工...", "gp": ["PyTorch 模型微調與優化知識", "全棧 (Python, PHP/Hack, JavaScript/React)", "夥伴面向或客戶中心的工程角色 (加分)"], "x": []}, {"c": "Meta", "t": "Director, Compliance & Assurance (Program Management / Regulatory Compliance Programs (RCP))", "s": 28, "st": "⬜", "a": false, "lv": "lead", "loc": "美國", "h": "meta/director_compliance_assurance.regulatory_compliance_programs.md", "dir": "meta", "pg": "meta/index.html", "u": "https://www.metacareers.com/profile/job_details/1728142584963155/", "rq": ["15 年以上領導 security, technology risk, GRC 或 trust & safety 職能 (或相關領域) 的經驗.", "8 年以上管理與培養團隊的經驗, 含管理 managers 或資深 IC, 並有明確晉升至組織領導層的軌跡.", "培養人才與領導者, 在成長或變動中維護組織健康的經驗.", "與高層主管協作與施加影響, 形塑組織策略, 影響優先序, 推動跨職能 (XFN) 對齊."], "ds": "這是一檔第二道防線 (second line of defense) 的組織領導職, 不是工程職. 履歷手上握有大量第一道防線的合規實作資產 (EU 資料遷移, change-region 合規框架, 醫療業與錢包業的受監管年資), ...", "gp": ["15+ 年領導 security / technology risk / GRC / trust & safety 職能", "8+ 年帶團隊並管理 managers", "作為 tech risk 或 second line of defense 與產品/基礎設施組織對接"], "x": []}];
+      var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
+      var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
+      var ICON_TO_KEY = {};
+      Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
+      var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
+      DATA.forEach(function (j) {
+        if (SAVED[j.h] && STATUSES[SAVED[j.h]]) j.st = STATUSES[SAVED[j.h]];
+      });
+      var tbody = document.getElementById("tbody");
+      var q = document.getElementById("q");
+      var summary = document.getElementById("summary");
+      var headers = document.querySelectorAll("#jobs thead th");
+      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
+      function relPath(p) {
+        if ("../" === "../../") return p.indexOf("archived/meta/") === 0 ? p.slice(14) : "../../" + p;
+        return p.indexOf("meta/") === 0 ? p.slice(5) : "../" + p;
+      }
+      function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+      function render() {
+        var kw = q.value.trim().toLowerCase();
+        var rows = DATA.filter(function (j) {
+          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
+          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeSt !== "all") {
+            var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "applied" && sk !== "applied") return false;
+            if (activeSt === "closed" && sk !== "closed") return false;
+            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
+            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+          }
+          if (kw && (j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
+          return true;
+        });
+        rows.sort(function (a, b) {
+          if (a.a !== b.a) return a.a - b.a;
+          var va = a[sortCol], vb = b[sortCol];
+          if (typeof va === "number" && typeof vb === "number") return sortDesc ? vb - va : va - vb;
+          var cmp = String(va).localeCompare(String(vb));
+          return sortDesc ? -cmp : cmp;
+        });
+        tbody.innerHTML = rows.map(function (j) {
+          var sk = ICON_TO_KEY[j.st] || "unknown";
+          var ex = j.x.map(function (f) { return '<a class="tag" href="' + esc(relPath(f[0])) + '">' + esc(f[1]) + '</a>'; }).join("");
+          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var archTag = j.a ? '<span class="tag">archived</span>' : "";
+          var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
+          var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
+          var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + " (" + sk + ")") + '">' + j.st + '</span></td>' +
+            '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
+            '<td class="req">' + reqHtml + '</td>' +
+            '<td class="desc">' + esc(j.ds || "-") + '</td>' +
+            '<td class="gap">' + gapHtml + '</td>' +
+            '</tr>';
+        }).join("");
+        summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺";
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      q.addEventListener("input", render);
+      headers.forEach(function (th) {
+        th.addEventListener("click", function () {
+          sortCol = th.getAttribute("data-col");
+          sortDesc = th.getAttribute("aria-sort") !== "descending";
+          headers.forEach(function (o) { o.setAttribute("aria-sort", "none"); o.querySelector(".arrow").textContent = "↕"; });
+          th.setAttribute("aria-sort", sortDesc ? "descending" : "ascending");
+          th.querySelector(".arrow").textContent = sortDesc ? "↓" : "↑";
+          render();
+        });
+      });
+      tbody.addEventListener("click", function (ev) {
+        var st = ev.target.closest(".st");
+        if (!st) return;
+        ev.stopPropagation();
+        var h = st.getAttribute("data-h");
+        if (openMenu && openMenu.parentNode === st.parentNode) { closeMenu(); return; }
+        closeMenu();
+        var m = document.createElement("div");
+        m.className = "st-menu";
+        Object.keys(STATUSES).forEach(function (k) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = STATUSES[k] + " " + (STATUS_LABELS[k] || k);
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var job = DATA.find(function (j) { return j.h === h; });
+            if (job) { job.st = STATUSES[k]; SAVED[h] = k; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            closeMenu();
+            render();
+          };
+          m.appendChild(b);
+        });
+        st.parentNode.appendChild(m);
+        openMenu = m;
+      });
+      document.addEventListener("click", closeMenu);
+      render();
+    })();
+  </script>
+</body>
+</html>

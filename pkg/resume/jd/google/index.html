@@ -94,6 +94,9 @@
     }
 
     tbody tr:hover { background: #faf8f3; }
+    tbody tr.s-75 { background: #fef6dc; }
+    tbody tr.s-60 { background: #eaf4ec; }
+    tbody tr.s-low td { opacity: 0.7; }
 
     td.score {
       font-variant-numeric: tabular-nums;
@@ -148,7 +151,10 @@
 </head>
 <body>
   <main>
-    <h1>Google 職缺評分表</h1>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">Google 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+    </div>
     <div class="meta">
       <p>22 個職缺，依分數由高到低排列。職稱連到 Google 官方職缺頁；有建檔的另附 JD 檔連結。</p>
       <p>最後 6 筆不到 50 分，沒有建檔。評分日期：2026-12-07。</p>
@@ -164,6 +170,13 @@
         <button type="button" data-level="staff" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Staff</button>
         <button type="button" data-level="senior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Senior</button>
         <button type="button" data-level="junior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Junior</button>
+      </div>
+      <div class="st-filter" style="display:flex;flex-wrap:wrap;gap:.45rem;">
+        <button type="button" data-st="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部狀態</button>
+        <button type="button" data-st="applied" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">已投遞</button>
+        <button type="button" data-st="closed" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">已關閉</button>
+        <button type="button" data-st="interviewing" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">面試中</button>
+        <button type="button" data-st="result" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">面試結果</button>
       </div>
       <select id="co-filter" style="padding:.38rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;">
         <option value="all">全部公司</option>
@@ -182,11 +195,11 @@
           </tr>
         </thead>
         <tbody>
-<tr style="background:#f1f2f4;color:var(--muted);opacity:.65;">
+<tr style="background:#f7f1e6;">
             <td class="title-cell">
               <a href="https://www.google.com/about/careers/applications/jobs/results/108547211305853638-staff-software-engineer-consumer-payments-growth/" target="_blank" rel="noopener noreferrer">Staff SWE, Consumer Payments (Growth)</a>
               <a class="jd-file" href="staff_software_engineer.consumer_payments_growth.md">JD</a>
-              <span style="margin-left:.4rem;font-size:.75rem;">🔒 已下架</span>
+              <span style="margin-left:.4rem;font-size:.75rem;">📤 已投遞 (by HH Stella, Randstad; 原連結已下架)</span>
             </td>
             <td>消費者支付成長的 Staff 職</td>
             <td class="score">78</td>
@@ -408,12 +421,31 @@
       var headers = table.querySelectorAll("thead th");
       var tbody = table.tBodies[0];
 
-      var activeLoc = "all", activeLevel = "all";
+      Array.prototype.slice.call(tbody.rows).forEach(function (row) {
+        var scCell = row.querySelector("td.score");
+        var s = scCell ? parseFloat(scCell.textContent.trim()) : NaN;
+        if (!isNaN(s)) {
+          if (s >= 75) row.classList.add("s-75");
+          else if (s >= 60) row.classList.add("s-60");
+          else if (s <= 30) row.classList.add("s-low");
+        }
+      });
+
+      var activeLoc = "all", activeLevel = "all", activeSt = "all";
       function matchLevel(title, lv) {
         if (lv === "all") return true;
         if (lv === "staff") return /\b(staff|principal)\b/.test(title);
         if (lv === "senior") return /\b(senior|sr\.?)\b/.test(title) && !/\b(staff|principal)\b/.test(title);
         if (lv === "junior") return !/\b(staff|principal|senior|sr\.?|manager|lead|director|architect)\b/.test(title);
+        return true;
+      }
+      function matchStatus(row, st) {
+        if (st === "all") return true;
+        var txt = row.textContent;
+        if (st === "applied") return txt.indexOf("📤") >= 0 || txt.indexOf("已投遞") >= 0;
+        if (st === "closed") return txt.indexOf("🔒") >= 0 || txt.indexOf("已下架") >= 0 || txt.indexOf("已關閉") >= 0;
+        if (st === "interviewing") return txt.indexOf("🔎") >= 0 || txt.indexOf("🗣️") >= 0 || txt.indexOf("面試中") >= 0;
+        if (st === "result") return txt.indexOf("🎉") >= 0 || txt.indexOf("❌") >= 0 || txt.indexOf("↩️") >= 0;
         return true;
       }
       function applyFilters() {
@@ -423,9 +455,21 @@
           var titleText = (row.cells[0] ? row.cells[0].textContent : "").toLowerCase();
           var okLoc = activeLoc === "all" || locText.indexOf(activeLoc) >= 0;
           var okLevel = matchLevel(titleText, activeLevel);
-          row.style.display = (okLoc && okLevel) ? "" : "none";
+          var okSt = matchStatus(row, activeSt);
+          row.style.display = (okLoc && okLevel && okSt) ? "" : "none";
         });
       }
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) {
+            var active = b === btn;
+            b.style.background = active ? "var(--ink)" : "var(--card)";
+            b.style.color = active ? "#fff" : "var(--ink)";
+          });
+          applyFilters();
+        });
+      });
       document.querySelectorAll(".loc-filter button").forEach(function (btn) {
         btn.addEventListener("click", function () {
           activeLoc = btn.getAttribute("data-loc");
