@@ -10,6 +10,7 @@
 | `templates/resume-full.html` | `assets/Resume-ShukLiu-full.pdf` | 完整經歷版 (含 `Other Experience`) | `2` 頁 |
 | `templates/resume-squarepoint.html` | `jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf` | Squarepoint Capital 投遞版 (資料平台, 運算排程與可靠性優先) | 嚴格 `1` 頁 |
 | `templates/resume-airwallex.html` | `jd/airwallex/Resume-ShukLiu-Airwallex.pdf` | Airwallex 投遞版 (錢包資料正確性, 跨區合規與後端優先) | 嚴格 `1` 頁 |
+| `templates/resume-google.html` | `jd/google/Resume-ShukLiu-Google.pdf` | Google 投遞版 (高吞吐支付分散式系統, AI/Agent SDK 與 GPU 推論排程) | 嚴格 `1` 頁 |
 
 ## 硬性規範 (Non-Negotiables)
 
@@ -33,5 +34,5 @@
 ```
 
 腳本會以 headless Chrome 列印各份 PDF, 並自動驗證:
-- `Resume-ShukLiu.pdf` 為 `1` 頁, `Resume-ShukLiu-full.pdf` 為 `2` 頁, `Resume-ShukLiu-Squarepoint.pdf` 為 `1` 頁, `Resume-ShukLiu-Airwallex.pdf` 為 `1` 頁.
+- `Resume-ShukLiu.pdf` 為 `1` 頁, `Resume-ShukLiu-full.pdf` 為 `2` 頁, `Resume-ShukLiu-Squarepoint.pdf` 為 `1` 頁, `Resume-ShukLiu-Airwallex.pdf` 為 `1` 頁, `Resume-ShukLiu-Google.pdf` 為 `1` 頁.
 - 各份 PDF 抽出文字後皆不含 `High School` 與 `Heping`.

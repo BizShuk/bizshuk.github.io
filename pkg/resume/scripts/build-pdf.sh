@@ -24,8 +24,9 @@ render_pdf "$RESUME_DIR/templates/resume-tech.html" "$RESUME_DIR/assets/Resume-S
 render_pdf "$RESUME_DIR/templates/resume-full.html" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf"
 render_pdf "$RESUME_DIR/templates/resume-squarepoint.html" "$RESUME_DIR/jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf"
 render_pdf "$RESUME_DIR/templates/resume-airwallex.html" "$RESUME_DIR/jd/airwallex/Resume-ShukLiu-Airwallex.pdf"
+render_pdf "$RESUME_DIR/templates/resume-google.html" "$RESUME_DIR/jd/google/Resume-ShukLiu-Google.pdf"
 
-uv run --with pypdf python3 - "$RESUME_DIR/assets/Resume-ShukLiu.pdf" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf" "$RESUME_DIR/jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf" "$RESUME_DIR/jd/airwallex/Resume-ShukLiu-Airwallex.pdf" <<'PY'
+uv run --with pypdf python3 - "$RESUME_DIR/assets/Resume-ShukLiu.pdf" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf" "$RESUME_DIR/jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf" "$RESUME_DIR/jd/airwallex/Resume-ShukLiu-Airwallex.pdf" "$RESUME_DIR/jd/google/Resume-ShukLiu-Google.pdf" <<'PY'
 import sys
 from pypdf import PdfReader
 
@@ -34,6 +35,7 @@ expected_pages = {
     sys.argv[2]: 2,
     sys.argv[3]: 1,
     sys.argv[4]: 1,
+    sys.argv[5]: 1,
 }
 forbidden_terms = ["high school", "heping"]
 
