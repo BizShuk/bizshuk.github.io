@@ -46,7 +46,8 @@ RUN u=$(awk -F: -v id="${APP_UID}" '$3 == id {print $1}' /etc/passwd) && { [ -z 
         /home/app/.config/bizshuk.github.io/logs \
     && printf '{}\n' > /home/app/.config/bizshuk.github.io/settings.json \
     && chown app:app /home/app/.config/bizshuk.github.io/settings.json \
-    && chown -R app:app /var/cache/nginx /var/log/nginx
+    && chown -R app:app /var/cache/nginx /var/log/nginx \
+    && sed -i '/^pid /d; /^user /d' /etc/nginx/nginx.conf
 WORKDIR /home/app
 
 COPY --from=image-build --chown=app:app /home/app/out ./out

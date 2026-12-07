@@ -49,6 +49,8 @@ bizshuk.github.io/
     │   ├── docs/           # 面試筆記、自傳、術語表與職涯參考資料
     │   ├── jd/             # 職缺庫 (Markdown),含匹配度評分
     │   └── privacy/        # 招募隱私法遵文件
+    ├── shuks/              # https://shuks.dev 根網域: 首頁動畫, privacy, ads.txt, robots.txt
+    │                       # inf nginx 把 shuks.dev 只轉到這個資料夾; ads.txt 來源是 ads repo 的 public/ads.txt
     └── surf/
         └── index.html      # 衝浪頁 (ocean editorial, Uluwatu hero,樣式與腳本 inline)
 ```
