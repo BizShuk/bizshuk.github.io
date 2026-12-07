@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-07 · `最近一次狀態盤點`: 2026-12-07 · 共 `137` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-07 · `最近一次狀態盤點`: 2026-12-07 · 共 `176` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -115,6 +115,15 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [google/technical_solutions_engineer.infrastructure_data_center.md](google/technical_solutions_engineer.infrastructure_data_center.md) - Google Cloud TSE 基礎設施 (資料中心供應鏈軟體棧) 的對外客戶倡議與輪班條件缺口 (技術支援職系)
 - [google/technical_solutions_engineer.cloud_billing.md](google/technical_solutions_engineer.cloud_billing.md) - Google Cloud TSE 計費的客戶倡議, 網路封包層與輪班缺口 (技術支援職系)
 - [google/customer_solutions_engineer.infrastructure_mandarin.md](google/customer_solutions_engineer.infrastructure_mandarin.md) - Google Cloud CSE 基礎設施的對外客戶專案, GCP 與夜班輪值缺口 (技術支援職系)
+- [airwallex/staff_software_engineer.billing_backend.md](airwallex/staff_software_engineer.billing_backend.md) - Airwallex Staff Software Engineer Backend, Billing 的結構性缺口 (見檔內缺口分析), 分數 `58`
+- [airwallex/engineering_director.payments_platform.md](airwallex/engineering_director.payments_platform.md) - Airwallex Engineering Director, Payments Platform 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [airwallex/head_of_engineering.payments_platform.md](airwallex/head_of_engineering.payments_platform.md) - Airwallex Head of Engineering, Payments Platform 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [airwallex/senior_data_engineer.knowledge_platform.md](airwallex/senior_data_engineer.knowledge_platform.md) - Airwallex Senior Data Engineer, Knowledge Platform 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [airwallex/senior_data_platform_engineer.knowledge_platform_ai_enablement.md](airwallex/senior_data_platform_engineer.knowledge_platform_ai_enablement.md) - Airwallex Senior Data Platform Engineer, Knowledge Platform & AI Enablement 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [airwallex/senior_software_engineer.ecosystem.md](airwallex/senior_software_engineer.ecosystem.md) - Airwallex Senior Software Engineer, Ecosystem 的結構性缺口 (見檔內缺口分析), 分數 `58`
+- [airwallex/software_engineer.ecosystem.md](airwallex/software_engineer.ecosystem.md) - Airwallex Software Engineer, Ecosystem 的結構性缺口 (見檔內缺口分析), 分數 `58`
+- [airwallex/senior_ai_engineer.ai.md](airwallex/senior_ai_engineer.ai.md) - Airwallex Senior AI Engineer 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [airwallex/senior_software_engineer.infra_cloud_security.md](airwallex/senior_software_engineer.infra_cloud_security.md) - Airwallex Senior Software Engineer, Infra (Cloud & Security) 的結構性缺口 (見檔內缺口分析), 分數 `56`
 - [squarepoint_capital/trading_infrastructure_support_engineer.trade_flow_support.md](squarepoint_capital/trading_infrastructure_support_engineer.trade_flow_support.md) - Squarepoint TIS IC 的四年支援年資與交易網路 (multicast / PTP) 缺口 (交易基礎設施支援軌道)
 - [squarepoint_capital/software_developer.risk_reliability.md](squarepoint_capital/software_developer.risk_reliability.md) - Squarepoint Risk Reliability 的 L2 支援舉證與 Risk 領域缺口; 通用 Python 已於 2026-12-06 改為命中 (交易公司可靠性平台軌道)
 - [squarepoint_capital/software_developer.data_reliability.md](squarepoint_capital/software_developer.data_reliability.md) - Squarepoint Data Reliability 的金融資料上線缺口; 通用 Python 年資已於 2026-12-06 改為命中 (資料生態系可靠性軌道)
@@ -153,6 +162,45 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Google - Forward Deployed Engineering Manager, Applied AI, Google Cloud](google/forward_deployed_engineering_manager.applied_ai.md) - 2026-12-07 新收, 分數 `54`, 分軌 `business`, 客戶面向 FDE 職系
 - [Google - Technical Solutions Engineer, Cloud Billing](google/technical_solutions_engineer.cloud_billing.md) - 2026-12-07 新收, 分數 `54`, 分軌 `business`, 客戶面向技術支援職系
 - [Google - Forward Deployed Engineer, Generative AI, Google Cloud (Mandarin, English)](google/forward_deployed_engineer.generative_ai_mandarin.md) - 2026-12-07 新收, 分數 `52`, 分軌 `business`, 客戶面向 FDE 職系
+- [Airwallex - Senior Software Engineer, Growth](airwallex/senior_software_engineer.growth_backend.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Frontend, Growth](airwallex/senior_software_engineer.growth_frontend.md) - 2026-12-07 新收, 分數 `38`, 分軌 `business`
+- [Airwallex - Engineering Lead, Full Stack, Growth Team](airwallex/engineering_lead.full_stack_growth.md) - 2026-12-07 新收, 分數 `45`, 分軌 `business`
+- [Airwallex - Senior Software Engineer - Financial Platform](airwallex/senior_software_engineer.financial_platform.md) - 2026-12-07 新收, 分數 `84`, 分軌 `infra`
+- [Airwallex - Software Engineer II - Financial Platform](airwallex/software_engineer_ii.financial_platform.md) - 2026-12-07 新收, 分數 `84`, 分軌 `infra`
+- [Airwallex - Staff Software Engineer Backend, Billing](airwallex/staff_software_engineer.billing_backend.md) - 2026-12-07 新收, 分數 `58`, 分軌 `business`
+- [Airwallex - Software Engineer Backend, Billing](airwallex/software_engineer_backend.billing.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Billing (Frontend)](airwallex/senior_software_engineer.billing_frontend.md) - 2026-12-07 新收, 分數 `35`, 分軌 `business`
+- [Airwallex - Engineering Director, Org & Identity](airwallex/engineering_director.org_identity.md) - 2026-12-07 新收, 分數 `45`, 分軌 `infra`
+- [Airwallex - (Senior) iOS Engineer, Mobile - Identity & Org](airwallex/senior_ios_engineer.mobile_identity_org.md) - 2026-12-07 新收, 分數 `25`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Lending](airwallex/senior_software_engineer.lending.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Lending Platform](airwallex/senior_software_engineer.lending_platform.md) - 2026-12-07 新收, 分數 `80`, 分軌 `business`
+- [Airwallex - Staff Software Engineer, Lending](airwallex/staff_software_engineer.lending.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [Airwallex - Staff Software Engineer, Lending Platform](airwallex/staff_software_engineer.lending_platform.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [Airwallex - Engineering Director, Payments Platform](airwallex/engineering_director.payments_platform.md) - 2026-12-07 新收, 分數 `52`, 分軌 `business`
+- [Airwallex - Head of Engineering, Payments Platform](airwallex/head_of_engineering.payments_platform.md) - 2026-12-07 新收, 分數 `52`, 分軌 `business`
+- [Airwallex - Senior Mobile Engineer (iOS), Global Payments](airwallex/senior_mobile_engineer_ios.global_payments.md) - 2026-12-07 新收, 分數 `25`, 分軌 `business`
+- [Airwallex - Senior Engineering Manager, Issuing Platform](airwallex/senior_engineering_manager.issuing_platform.md) - 2026-12-07 新收, 分數 `66`, 分軌 `business`
+- [Airwallex - Software Engineer, Risk](airwallex/software_engineer.risk.md) - 2026-12-07 新收, 分數 `72`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Risk](airwallex/senior_software_engineer.risk.md) - 2026-12-07 新收, 分數 `70`, 分軌 `business`
+- [Airwallex - Staff Software Engineer, Risk](airwallex/staff_software_engineer.risk.md) - 2026-12-07 新收, 分數 `68`, 分軌 `business`
+- [Airwallex - Engineering Lead / Manager, KYC](airwallex/engineering_lead_manager.kyc.md) - 2026-12-07 新收, 分數 `75`, 分軌 `business`
+- [Airwallex - Senior Data Engineer, Knowledge Platform](airwallex/senior_data_engineer.knowledge_platform.md) - 2026-12-07 新收, 分數 `52`, 分軌 `infra`
+- [Airwallex - Staff Data Platform Engineer, Knowledge Platform](airwallex/staff_data_platform_engineer.knowledge_platform.md) - 2026-12-07 新收, 分數 `66`, 分軌 `infra`
+- [Airwallex - Senior Data Platform Engineer, Knowledge Platform & AI Enablement](airwallex/senior_data_platform_engineer.knowledge_platform_ai_enablement.md) - 2026-12-07 新收, 分數 `52`, 分軌 `infra`
+- [Airwallex - Staff Data Engineer, Data and AI, Customer Data Platform](airwallex/staff_data_engineer.customer_data_platform.md) - 2026-12-07 新收, 分數 `40`, 分軌 `business`
+- [Airwallex - Senior Data Engineer, Data and AI, Customer Data Platform](airwallex/senior_data_engineer.customer_data_platform.md) - 2026-12-07 新收, 分數 `46`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Ecosystem](airwallex/senior_software_engineer.ecosystem.md) - 2026-12-07 新收, 分數 `58`, 分軌 `business`
+- [Airwallex - Software Engineer, Ecosystem](airwallex/software_engineer.ecosystem.md) - 2026-12-07 新收, 分數 `58`, 分軌 `business`
+- [Airwallex - Software Engineer, Developer Experience](airwallex/software_engineer.developer_experience.md) - 2026-12-07 新收, 分數 `76`, 分軌 `infra`
+- [Airwallex - Senior Salesforce Engineer, Growth](airwallex/senior_salesforce_engineer.growth.md) - 2026-12-07 新收, 分數 `40`, 分軌 `business`
+- [Airwallex - Staff Data Scientist, Algorithm, Financial Markets](airwallex/staff_data_scientist.algorithm_financial_markets.md) - 2026-12-07 新收, 分數 `15`, 分軌 `business`
+- [Airwallex - Staff Software Engineer, Spend](airwallex/staff_software_engineer.spend.md) - 2026-12-07 新收, 分數 `78`, 分軌 `business`
+- [Airwallex - Staff Product Security Engineer](airwallex/staff_product_security_engineer.information_security.md) - 2026-12-07 新收, 分數 `15`, 分軌 `infra`
+- [Airwallex - Staff Corporate Security Engineer](airwallex/staff_corporate_security_engineer.information_security.md) - 2026-12-07 新收, 分數 `12`, 分軌 `infra`
+- [Airwallex - Senior AI Engineer](airwallex/senior_ai_engineer.ai.md) - 2026-12-07 新收, 分數 `62`, 分軌 `business`
+- [Airwallex - Senior Software Engineer, Infrastructure (Cloud Platform)](airwallex/senior_software_engineer.infrastructure_cloud_platform.md) - 2026-12-07 新收, 分數 `72`, 分軌 `infra`
+- [Airwallex - Senior Software Engineer, Infra (Cloud & Security)](airwallex/senior_software_engineer.infra_cloud_security.md) - 2026-12-07 新收, 分數 `56`, 分軌 `infra`
+- [Airwallex - Senior Software Engineer, Backend - Regulatory Reporting](airwallex/senior_software_engineer.regulatory_reporting.md) - 2026-12-07 新收, 分數 `74`, 分軌 `business`
 - [Apple - Machine Learning Engineering Manager](apple/machine_learning_engineering_manager.md) - 2026-11-27 新收, 分數 `54`
 - [Microsoft - Senior Software Engineer](microsoft/senior_software_engineer.singapore.md) - 2026-11-27 新收, 分數 `60`
 - [Microsoft - Principal Software Engineer](microsoft/principal_software_engineer.singapore.md) - 2026-11-27 新收, 分數 `55`

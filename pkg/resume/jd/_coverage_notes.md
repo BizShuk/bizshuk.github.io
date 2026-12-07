@@ -368,3 +368,21 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `未建檔 (低於 50)`: Staff SWE BMC Software `18` (最低資格 `8` 年嵌入式或 Linux 驅動, 領域硬缺口); Staff Information Security Engineer, Product Security `34` (`8` 年資安工程, 威脅建模); AI Customer Engineer `32` (`10` 年客戶面向雲原生架構, 搜尋系統, RAG); Data and Analytics Lead, Professional Services `40` (`8` 年客戶端 Web 技術, 專業服務); Staff Partner FDE GenAI `46` (RAG, 客戶上線, 技術探索, Staff 級); AI Outcome Customer Engineer `46` (`5` 年客戶面向雲原生架構).
 
 `檔數`: 由 `126` 增為 `137`.
+
+## 2026-12-07 Airwallex Engineering / Singapore / Full time 全量 (Shuk 貼入 careers.airwallex.com 篩選第 4 頁)
+
+`來源與篩選`: careers.airwallex.com 由官方 Ashby 看板 `airwallex` 提供資料, 以公開 posting API `https://api.ashbyhq.com/posting-api/job-board/airwallex?includeCompensation=true` 取回全部 `521` 筆, 篩 `department = Engineering`, `location` 含 Singapore, `employmentType = FullTime`, 得 `50` 筆 (主要地點皆為 Singapore, 無僅次要地點含新加坡者). 全文取自 posting API 的 `descriptionPlain` 與官方 `jobUrl`, `posted` 取 `publishedAt`. 另有 `2` 筆職稱含 engineer 但部門不是 Engineering (Product 的 Senior AI Engineer (Risk & Payments), Merchant Services 的 Senior Manager Solution Engineering), 不屬這個篩選, 未建檔.
+
+`規則`: 依 2026-12-07 修訂後的語言評分 (commit `bbd9a66`); Kubernetes 與 Terraform 僅部署使用; 使用者要求全量, 不套 `65` 分門檻, 低分檔也建檔 (`50` 以下者不附缺口分析, 但保留不符合與風險與紅旗). 級別以職稱與最低年資判斷.
+
+`庫內既有 11 檔, 重用不改`: SSE Global Payments `85`, Senior Backend Spend `80`, Senior Backend Billing `70`, Senior Backend Org & Identity `70`, ML Platform `55`, Lead AI Engineer `62`, Staff AI Engineer `74`, Engineering Lead Lending `77`, Engineering Lead Lending Platform `77`, EM Issuing Platform `74` (已投), 以及已封存的 EM Org & Identity (`archived/airwallex/engineering_manager.iam_account_infrastructure.md`, `70`, 職缺 `65c33a72` 仍在列, 檔留在封存區). 以年資數字比對, 官方文字沒有變動. 沒有改任何 `status`.
+
+`庫內既有但這次篩選沒有的 Airwallex 檔`: Engineering Lead Billing (MCF `MCF-2026-2009217`, `79`), Staff Software Engineer Infrastructure (MCF, `78`), Senior Software Engineer Infrastructure (MCF, `70`), Senior Software Engineer DevOps (MCF, `68`) 這四檔只在 MyCareersFuture 出現, Ashby 的 Engineering / Singapore 沒有對應職缺 (Ashby 的 Infrastructure 是另外兩個 Cloud Platform 與 Cloud & Security 職缺); 已封存的 Engineering Lead Data & AI Infrastructure (`85`, `rejected`), Engineering Manager Financial Platform (`72`), Engineering Director Global Treasury (`55`, `closed`), 以及其他封存檔也不在這次篩選內. 只回報, 不封存.
+
+`編號重用`: Ashby `45b65dc1` 先前是 Engineering Lead, Financial Platform (封存檔 `engineering_lead.financial_platform.md`, `73`), 現在標題是 Senior Software Engineer - Financial Platform, 且會計知識由硬性降為 Preferred. 新檔 `senior_software_engineer.financial_platform.md` 以現職稱建 (`84`), 舊封存檔不動.
+
+`新建 39 檔`: 分數 `84` Senior SWE Financial Platform 與 SWE II Financial Platform (同文字, SWE II 為低職級); `80` Senior SWE Growth, Senior SWE Lending, Senior SWE Lending Platform; `78` Staff SWE Spend, Staff SWE Lending, Staff SWE Lending Platform; `76` SWE Developer Experience; `75` Engineering Lead / Manager KYC; `74` Senior SWE Regulatory Reporting; `72` SWE Backend Billing, SWE Risk, Senior SWE Infrastructure (Cloud Platform); `70` Senior SWE Risk; `68` Staff SWE Risk; `66` Sr EM Issuing Platform, Staff Data Platform Engineer Knowledge Platform; `62` Senior AI Engineer; `58` Staff SWE Backend Billing, Senior SWE Ecosystem, SWE Ecosystem; `56` Senior SWE Infra (Cloud & Security); `52` Engineering Director 與 Head of Engineering, Payments Platform, Senior Data Engineer 與 Senior Data Platform Engineer Knowledge Platform; `46` Senior DE Customer Data Platform; `45` Engineering Lead Full Stack Growth, Engineering Director Org & Identity; `40` Staff DE Customer Data Platform, Senior Salesforce Engineer; `38` Senior Frontend Growth; `35` Senior Billing Frontend; `25` 兩個 iOS 職缺; `15` Staff Data Scientist, Staff Product Security Engineer; `12` Staff Corporate Security Engineer. 附缺口分析 `9` 檔 (`50-64` 區間).
+
+`雙胞胎職缺`: Lending 與 Lending Platform 的 Senior 與 Staff 各兩檔文字近乎相同, Director 與 Head of Engineering Payments Platform 文字相同, Ecosystem Senior 與 SWE 只差年資, Financial Platform SSE 與 SWE II 文字相同, Customer Data Platform Senior 與 Staff 只差年資. 分開建檔但提醒不要並投.
+
+`檔數`: 由 `137` 增為 `176`.
