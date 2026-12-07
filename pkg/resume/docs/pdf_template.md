@@ -1,6 +1,6 @@
 # Resume PDF Template Rule
 
-本文件定義 `pkg/resume/` 兩份對外履歷 PDF 的版型規範與產出契約, 確保每次重建 PDF 都可重現且不漂移.
+本文件定義 `pkg/resume/` 對外履歷 PDF 的版型規範與產出契約, 確保每次重建 PDF 都可重現且不漂移.
 
 ## 模板與產出對應 (Templates & Outputs)
 
@@ -8,6 +8,7 @@
 | --- | --- | --- | --- |
 | `templates/resume-tech.html` | `assets/Resume-ShukLiu.pdf` | 科技業投遞專用精簡版 | 嚴格 `1` 頁 |
 | `templates/resume-full.html` | `assets/Resume-ShukLiu-full.pdf` | 完整經歷版 (含 `Other Experience`) | `2` 頁 |
+| `templates/resume-squarepoint.html` | `jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf` | Squarepoint Capital 投遞版 (資料平台, 運算排程與可靠性優先) | 嚴格 `1` 頁 |
 
 ## 硬性規範 (Non-Negotiables)
 
@@ -30,6 +31,6 @@
 ./pkg/resume/scripts/build-pdf.sh
 ```
 
-腳本會以 headless Chrome 列印兩份 PDF, 並自動驗證:
-- `Resume-ShukLiu.pdf` 為 `1` 頁, `Resume-ShukLiu-full.pdf` 為 `2` 頁.
-- 兩份 PDF 抽出文字後皆不含 `High School` 與 `Heping`.
+腳本會以 headless Chrome 列印各份 PDF, 並自動驗證:
+- `Resume-ShukLiu.pdf` 為 `1` 頁, `Resume-ShukLiu-full.pdf` 為 `2` 頁, `Resume-ShukLiu-Squarepoint.pdf` 為 `1` 頁.
+- 各份 PDF 抽出文字後皆不含 `High School` 與 `Heping`.

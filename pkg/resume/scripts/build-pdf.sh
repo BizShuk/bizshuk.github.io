@@ -22,14 +22,16 @@ render_pdf() {
 
 render_pdf "$RESUME_DIR/templates/resume-tech.html" "$RESUME_DIR/assets/Resume-ShukLiu.pdf"
 render_pdf "$RESUME_DIR/templates/resume-full.html" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf"
+render_pdf "$RESUME_DIR/templates/resume-squarepoint.html" "$RESUME_DIR/jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf"
 
-uv run --with pypdf python3 - "$RESUME_DIR/assets/Resume-ShukLiu.pdf" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf" <<'PY'
+uv run --with pypdf python3 - "$RESUME_DIR/assets/Resume-ShukLiu.pdf" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf" "$RESUME_DIR/jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf" <<'PY'
 import sys
 from pypdf import PdfReader
 
 expected_pages = {
     sys.argv[1]: 1,
     sys.argv[2]: 2,
+    sys.argv[3]: 1,
 }
 forbidden_terms = ["high school", "heping"]
 
