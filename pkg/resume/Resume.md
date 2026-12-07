@@ -5,8 +5,8 @@
 > Singapore Permanent Resident (PR), currently based in Singapore. 12+ years of experience, focused on
 > system architecture (organisation design included) and AI orchestration; interviewed ~100 engineers.
 > Familiar with the majority of the tech stack, the SDLC and its methodologies.
-> Fully AI-native in daily work: AI coding agents and multiple models (Gemini, Claude, GPT, Grok) are part of
-> every step, from design and coding to testing, documentation and automation.
+> Fully AI-native in daily work: AI is part of every step, from design and coding to testing,
+> documentation and automation.
 
 ## Education
 
