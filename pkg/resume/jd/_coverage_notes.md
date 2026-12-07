@@ -386,3 +386,31 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `雙胞胎職缺`: Lending 與 Lending Platform 的 Senior 與 Staff 各兩檔文字近乎相同, Director 與 Head of Engineering Payments Platform 文字相同, Ecosystem Senior 與 SWE 只差年資, Financial Platform SSE 與 SWE II 文字相同, Customer Data Platform Senior 與 Staff 只差年資. 分開建檔但提醒不要並投.
 
 `檔數`: 由 `137` 增為 `176`.
+
+## 2026-12-07 公司職缺站掃描: Grasshopper, GIC, Temasek, Wintermute, GSR, Presto Labs, Amber Group, foodpanda, Shopify, Singapore Airlines, GovTech, Grab
+
+`來源與管道`: GIC 與 Temasek 與 Singapore Airlines 為 SuccessFactors, 無公開 JSON, 以搜尋列表頁 (`startrow` 翻頁) 取連結再抓詳情頁 (GIC `159` 筆全站, Temasek `64` 筆, SIA `77` 筆). Wintermute 為 Lever `wintermute-trading` (`21` 筆), GSR 為 Greenhouse `gsrmarkets` (`8` 筆), Presto Labs 為 Lever `prestolabs` (`2` 筆), Amber Group 為 Lever `ambergroup` (`3` 筆). foodpanda 與 Grab 為 SmartRecruiters `DeliveryHero` (新加坡 `56`, 台灣 `3`) 與 `Grab` (新加坡與台灣 `106`). GovTech 為 Greenhouse `govtech` (`268` 筆). Shopify 為自建站, 列表頁 `110` 筆, 以 `Remote - Singapore` 與 APAC 標示篩選. Grasshopper 為自建 WordPress 站, 技術職缺頁 `/job/technology/` 目前沒有任何職缺 (交易頁只有 Portfolio Manager 與交易員). Temasek 的 `www.temasek.com.sg` 與 `careers.temasek.com.sg` 對非瀏覽器回 `403` (Akamai), 改用 `jobs.temasek.com.sg` 可讀.
+
+`規則`: 依 2026-12-07 修訂後的語言評分; Kubernetes 與 Terraform 僅部署使用. 使用者要求全部保留的工程職缺都建檔, 不套 `65` 分門檻, 低於 `65` 者內嵌缺口分析. 保留範圍為軟體, 基礎設施, SRE, 資料平台工程的經驗級職缺 (含 EM). 略過量化研究與交易, 實習與新鮮人, 資安工程, 資料科學與 ML, 客戶面向, 產品與專案管理.
+
+`未建檔 (無新加坡或台灣工程職缺)`: GSR (`8` 筆, SRE Team Lead 與 Quant Developer 與 InfoSec Lead 只在倫敦, 新加坡只有交易與營運職), Presto Labs (只有韓國的 Quantitative Developer 與 Researcher), Amber Group (Lever 只有香港與一個新加坡 Quant Intern, 官網工程職缺在香港), Grasshopper (技術頁無職缺), Shopify (新加坡 / APAC 遠端工程職缺只有庫內既有的 Senior SWE Payments APAC, 其餘是業務與 Solution Engineer).
+
+`Wintermute`: 新加坡工程職缺只有 Infrastructure Engineer (London / Singapore), 建檔 `40`. 其他工程職缺 (C++ Quant Developer, Core Developer Python, Full Stack 等) 只在倫敦.
+
+`GIC`: 新加坡 `129` 筆, 保留 `24` 筆 Technology Group 軟體, 平台, SRE, 資料, 資料庫, 中介軟體職缺, 全數建檔. 略過資安工程, 網路, Windows 與端點, 合規與風險, 量化與投資職.
+
+`Temasek`: 新加坡科技職缺保留 `4` 筆建檔 (Full Stack Agentic AI Engineer, Full-Stack Agentic AI Engineering Lead, Agentic AI Platform Lead, AI Data Engineer Semantic Layer). `Vice President, Architecture & Engineering Operations` (`1379003657`) 頁面標題與內文不一致, 內文是網路安全 AI 分析職, 不建檔. Enterprise Architect 為 12 個月合約, 略過.
+
+`Singapore Airlines`: 保留 `5` 筆建檔 (Lead Engineer Cloud Platform, Lead Data Engineer, Application Developer AOS, DevOps Engineer, Senior Systems Engineer Middleware). Senior Software Engineer eOps 頁面標示 `this position has been filled`, 不建檔. 既有 Lead Software Engineer AIOps and Resilience 沿用原檔.
+
+`GovTech`: Greenhouse `268` 筆, 工程類標題 `108` 筆. 略過 `18` 筆未標 Senior 的 Software Engineer 與 Data Engineer (非經驗級), 沿用既有 `6` 檔 (Singpass Senior SWE, Singpass Platform, BookingSG Technical Lead, EM Cloud Programme, Principal Platform Infrastructure Engineer, MOE Staff / Principal), 新建 `84` 檔. 另略過資安工程, 設計, 專案與產品管理, 資料科學. RSAF 的 Assistant Director EM 原文要求最低 Singapore PR. 同機構多檔文字相近 (如 Developer Productivity & Services Programme 三檔, Elections Department, SEAB, NEA Meteorological, AI Programme 兩檔), 分開建檔, 不建議並投.
+
+`foodpanda`: 新加坡 `56` 筆, 工程 `4` 檔新建 (Senior AI Engineer, Senior Fullstack SWE I, Senior Engineering Manager Logistics, Principal Backend SWE), 既有 Senior Backend SWE I 沿用. iOS Software Engineer II 兩筆為行動端 SWE II, 略過. 台灣 `3` 筆都是業務職.
+
+`Grab`: SmartRecruiters 新加坡 `106` 筆, 台灣 `0` 筆. 既有 `7` 檔沿用 (FLIP `744000147831203`, Grab For Business `744000164738789`, Anti Abuse `744000163090449`, Demand Experiences `744000157760999`, FundsCore Recon `744000162024008`, Security SEM `744000160142925`, Transaction Platform SEM II `744000164973154`), 新建 `15` 檔. 略過 ML 工程與資料科學, 紅隊資安, 實習.
+
+`新建檔`: GovTech `84`, GIC `24`, Grab `15`, Singapore Airlines `5`, foodpanda `4`, Temasek `4`, Wintermute `1`, 共 `137` 檔. 所有新檔 `status: not_applied`, 沒有改動任何既有檔案的 `status`.
+
+`評分方法`: 以職級基準分 (IC `84`, Lead `82`, Staff / Principal `80`, 架構師 `76`, 管理職 `74` (GovTech Assistant Director 級 `66`), Director 以上 `58`) 扣除具名工具, 領域, 前端, 行動端, 基礎設施深度與舉證缺口, 再人工覆核特例 (Wintermute, GIC Database Engineer, Grab Principal Infrastructure, Temasek Semantic Layer 等). GovTech 同時扣公共部門領域缺口與 Staff 級舉證缺口, 與庫內既有 GovTech 檔 (`53-72`) 對齊.
+
+`檔數`: 非封存檔共 `315` 檔.
