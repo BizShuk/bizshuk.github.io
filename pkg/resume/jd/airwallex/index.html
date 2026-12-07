@@ -176,6 +176,11 @@
       <p>新加坡 Engineering 全職職缺，共 53 筆，依分數由高到低排列。職稱連到原始職缺頁，另附 JD 檔連結。資料取自各檔正文，未含封存。</p>
       <p>目前 1 筆已投遞。標「職級偏低」的是 Software Engineer II，或職稱是 Software Engineer 但沒有 Senior / Staff / Lead（5 筆）。Senior Software Engineer, Global Payments 與 Senior Backend Engineer, Spend 為未投遞。</p>
     </div>
+    <div class="level-tabs" style="display:flex;gap:.5rem;margin:.8rem 0 1rem;">
+      <button type="button" data-level="all" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:.85rem;">全部</button>
+      <button type="button" data-level="staff" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Staff</button>
+      <button type="button" data-level="senior" style="padding:.35rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;">Senior</button>
+    </div>
     <div class="table-wrap">
       <table id="jobs">
         <thead>
@@ -728,6 +733,22 @@
       var table = document.getElementById("jobs");
       var headers = table.querySelectorAll("thead th");
       var tbody = table.tBodies[0];
+
+      document.querySelectorAll(".level-tabs button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var level = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-tabs button").forEach(function (b) {
+            var active = b === btn;
+            b.style.background = active ? "var(--ink)" : "var(--card)";
+            b.style.color = active ? "#fff" : "var(--ink)";
+          });
+          Array.prototype.slice.call(tbody.rows).forEach(function (row) {
+            var title = (row.cells[0] ? row.cells[0].textContent : "").toLowerCase();
+            var show = level === "all" || title.indexOf(level) >= 0;
+            row.style.display = show ? "" : "none";
+          });
+        });
+      });
 
       function cellValue(row, index, type) {
         var text = row.cells[index].textContent.trim();
