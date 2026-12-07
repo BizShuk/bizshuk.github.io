@@ -149,5 +149,7 @@ bizshuk.github.io/
   僅用於教育卡片這類需要穩定控制的場景。
 - Referrer policy: 兩個 HTML 頁面都明確設定
   `<meta name="referrer" content="no-referrer">`。
+- Interview notes: 面談與 phone screen 的詳細紀錄及逐字稿存放在 Gmail label `Work`,
+  不放進 repo;`pkg/resume/jd/README.md` 只留摘要與 email 主旨。查詢時先搜 `label:work`。
 - 註解風格: JS 檔頭以 `/* path - purpose */` 形式說明歸屬;
   HTML 內部以 `<!-- 註解 -->` 標示 section 邊界。
