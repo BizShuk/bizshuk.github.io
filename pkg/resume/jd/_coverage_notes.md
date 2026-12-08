@@ -465,3 +465,25 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `台灣`: 只有 Amazon 台北 Software Development Manager (`70`) 一筆在範圍內, 地點寫台灣並註記搬遷. Apple 台灣全為硬體, TSMC 被擋.
 
 `檔數`: 新建 `94` 檔.
+
+## 2026-12-08 量化公司重爬 (新加坡 / 台灣, 不含 Squarepoint Capital)
+
+`範圍`: 自營交易 Jane Street, Citadel Securities, Optiver, IMC, Jump Trading, Tower Research, HRT, DRW, Flow Traders, Virtu; 避險基金 Citadel, Millennium, Point72 / Cubist, Balyasny, QRT, WorldQuant; 本地 Grasshopper; 加密貨幣 Wintermute, GSR, Presto Labs, Amber Group; 另擴大到 Two Sigma, SIG, XTX Markets, Akuna, Graviton, Headlands, Marshall Wace, Man Group, D. E. Shaw, Schonfeld, Auros, Flowdesk, QCP, Keyrock, B2C2, AlphaGrep, Vatic, Eclipse, Jump Crypto, Selini, ExodusPoint, Kronos, Kaiyuan, Maven. 依 Shuk 指示 Squarepoint Capital 不重爬. 本輪規則: 新加坡 / 台灣的工程職缺 (含網路, 機房, 基礎設施, 資安, 交易支援工程) 不論分數一律建檔; 量化研究 / 交易員, 實習, 非工程營運與業務不建檔. 上一輪以 `實體機房與網路工程` 或 `非工程營運` 排除的職缺, 本輪依新規則補建.
+
+`來源`: Greenhouse board API (`janestreet`, `jumptrading`, `towerresearchcapital`, `wehrtyou`, `drweng`, `virtu`, `quberesearchandtechnologies`, `worldquant`, `optiverus`, `xtxmarketstechnologies`, `aurosglobal`, `akunacapital`, `gravitonresearchcapital`, `flowdesk`, `schonfeld`, `headlandstechnologiesllc` 等), Millennium Eightfold API, Citadel / Citadel Securities 官方詳情頁 (curl 被 Cloudflare 403, 以 WebFetch 讀取, sitemap 核對), D. E. Shaw 官方職缺頁, MyCareersFuture API (DRW, Balyasny, QCP).
+
+`新建 47 檔`: Jane Street `5`, Jump `1`, Tower `3`, HRT `5`, DRW `2` (含 MCF 限定 Software Engineer), Virtu `1`, QRT `3`, Optiver `2`, Millennium `4`, Citadel `3`, Citadel Securities `4`, Balyasny `1` (MCF), XTX Markets `2`, Auros `1`, Akuna `1`, Graviton `1`, Flowdesk `2`, Schonfeld `1`, QCP `1` (MCF), D. E. Shaw `1`, Headlands `3`. 新公司資料夾: `xtx_markets`, `auros`, `akuna_capital`, `graviton`, `flowdesk`, `schonfeld`, `qcp_capital`, `de_shaw`, `headlands`.
+
+`既有檔核對`: 庫內量化公司既有檔 (含封存的 DRW `7725410` 與 Tower `7995006`) 2026-12-08 全部仍在各自看板 / sitemap 上, 沒有下架, 狀態未改. Balyasny Macro Software Engineer 另在 MCF 上架 (`MCF-2026-2109280`), 可作為官方管道, 檔案未改.
+
+`地點不一致與雙實體`: HRT HPC Network Engineer 標頭含新加坡但 offices 只列紐約; QRT Linux Production Engineer 標頭香港, offices 香港與新加坡; QRT Quantitative Developer - C++ 標頭香港, offices 只列新加坡; Headlands 三檔標頭與內文只列歐美, offices 另列新加坡與 Remote - APAC; Citadel Securities Quantitative Developer/Research Engineer 標頭含 Zurich, 內文含 Chicago. Citadel 與 Citadel Securities 各有一份 SRE (內文不同), 分別建檔. Balyasny MCF 職缺的公司介紹模板未列新加坡, 但刊登實體為 BAM (Singapore) Pte. Ltd.
+
+`長期在架`: HRT Senior Network Engineer - Low Latency Trading (2019-11), Virtu Electronic Trading Support Specialist (2020-10), Jane Street Data Centre Engineer (2023-04), Senior Network Engineer (2024-03), Cybersecurity Engineer - Detection and Response (2024-09), HRT HPC Network Engineer (2025-09).
+
+`不建檔`: Jane Street Software Engineer 與 Network Engineer (皆為 Summer Internship), Data Centre Facilities Engineer (Real Estate Engineering, 設施工程非 IT); HRT Software Engineer - Low Level (C++) `6345536` (內文寫香港辦公室, offices 雖含新加坡), Algo Developer (量化研究), Technical Project Manager `6705240` (專案管理); Tower Senior Project Manager `8288356` (專案管理); WorldQuant Data Scientist 台北 `4069485006` (Research 部門, 機器學習建模, 2023 發佈) 與 Technology Talent Network (人才池); Point72 / Cubist Data Scientist (研究); Jump Campus Systems Engineer (實習); Amber Group 新加坡 Quant Intern; GSR 新加坡只有交易與營運; Dymon Asia Application Support Lead (非量化公司, 不在範圍).
+
+`沒有新加坡 / 台灣工程職缺`: IMC (MCF 只有 PA 與司機), Flow Traders, Grasshopper (官網 technology 頁無職缺), GSR, Presto Labs (Lever 2 筆皆非新加坡), Amber Group, Point72 (無新增), Wintermute (只有既有 Infrastructure Engineer), Two Sigma, SIG (APAC 只有雪梨與香港), Man Group, Marshall Wace (Greenhouse 只有應屆 / 實習 board, 主站逾時), Eclipse, Keyrock, B2C2, AlphaGrep (印度 / 上海), Vatic, Jump Crypto, Selini (只有研究員), ExodusPoint (只有通用投資頁).
+
+`無法讀取`: Kronos Research (Greenhouse board 與官網 careers 皆 404), Kaiyuan (官網連不上), Maven Securities (職缺頁有機器人驗證), Marshall Wace 主站 (逾時).
+
+`評分`: 沿用 job-analyze 與 jd README `語言評分`: 履歷語言與通用 Python 滿分; 其他非硬性語言給 `80%`; 量化公司偏好 C++ / Rust 與高效能 Python 給 `60%`; 明示年資門檻與領域綁定 (低延遲 C++, kdb+/q, FIX, pandas / NumPy) 為缺口. Kubernetes 與 Terraform 只算部署使用.
