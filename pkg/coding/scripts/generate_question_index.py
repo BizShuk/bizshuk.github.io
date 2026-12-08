@@ -365,14 +365,17 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
         }} else {{
           paramInputs.innerHTML = sig.params.map((p, i) => {{
             const key = funcIdx + ':' + i;
-            const curVal = paramValues[key] ?? '';
+            const curVal = (paramValues[key] ?? '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
             return `<label class="param-field">
               <span class="param-meta"><strong>${{paramNameForLang(p)}}</strong><code>${{typeForLang(p)}}</code></span>
-              <input type="text" data-pidx="${{i}}" value="${{curVal.replace(/"/g, '&quot;')}}" placeholder="${{p.placeholder.replace(/"/g, '&quot;')}}" />
+              <textarea rows="2" data-pidx="${{i}}" placeholder="${{p.placeholder.replace(/"/g, '&quot;')}}">${{curVal}}</textarea>
             </label>`;
           }}).join('');
 
-          paramInputs.querySelectorAll('input[data-pidx]').forEach((inp) => {{
+          paramInputs.querySelectorAll('textarea[data-pidx]').forEach((inp) => {{
             inp.addEventListener('input', () => {{
               paramValues[funcIdx + ':' + inp.dataset.pidx] = inp.value;
               updateCallPreview();
@@ -796,7 +799,7 @@ def build_html(qdir: Path) -> str:
       justify-content: space-between;
       gap: 0.4rem;
     }}
-    .param-field input {{
+    .param-field textarea {{
       padding: 0.4rem 0.6rem;
       border: 1px solid var(--line);
       border-radius: 6px;
@@ -804,9 +807,12 @@ def build_html(qdir: Path) -> str:
       color: var(--ink);
       font-family: "JetBrains Mono", monospace;
       font-size: 0.82rem;
+      line-height: 1.45;
+      resize: vertical;
+      min-height: 2.6rem;
       outline: none;
     }}
-    .param-field input:focus {{ border-color: var(--link); }}
+    .param-field textarea:focus {{ border-color: var(--link); }}
     .call-box {{
       display: flex;
       align-items: center;
@@ -828,6 +834,8 @@ def build_html(qdir: Path) -> str:
       background: transparent;
       padding: 0;
       font-size: 0.83rem;
+      white-space: pre-wrap;
+      word-break: break-word;
       overflow-x: auto;
     }}
     .muted-note {{ color: var(--muted); font-size: 0.82rem; }}
