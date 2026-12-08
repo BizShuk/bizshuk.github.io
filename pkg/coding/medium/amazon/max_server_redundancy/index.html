@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Maximum Redundancy of Operational Servers — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>amazon</span>
+        <span class="sep">/</span>
+        <strong>max_server_redundancy</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Maximum Redundancy of Operational Servers</h1>
+    <div class="badges"><span class="badge badge-level badge-medium">MEDIUM</span><span class="badge badge-meta">general</span><span class="badge badge-company">amazon</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(N x N) -&gt; hard O(N)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(N) -&gt; hard O(1)</code></div></div>
+
+    <article id="readme-content">
+      <ul>
+<li>Company: amazon (Amazon OA), platform: general, level: medium</li>
+<li>Business analogy: In a fleet of cloud servers represented by operational binary status flags, an operator can toggle at most one contiguous partition of the rack; calculate the system's "redundancy"—the number of unique total operational server counts the cluster can assume across all possible failover / toggle configurations.</li>
+</ul>
+<h2>Problem</h2>
+<p>You are given a string <code>serverStates</code> of length <span class="math-inline">$N$</span> representing the operational status of servers in a rack:
+- <code>'1'</code> indicates an operational server.
+- <code>'0'</code> indicates a non-operational server.</p>
+<p>You may perform <strong>at most one</strong> flip operation: select any contiguous substring (consecutive sequence) of servers and invert their states (changing all <code>'0'</code>s to <code>'1'</code>s and all <code>'1'</code>s to <code>'0'</code>s). You may also choose to perform no flip.</p>
+<p>The <strong>redundancy</strong> of the server fleet is defined as the total number of <strong>distinct values</strong> representing the count of operational servers across all possible configurations achievable by at most one interval flip (including no flip).</p>
+<p>Return the maximum redundancy of the server fleet.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">MaxServerRedundancy</span><span class="p">(</span><span class="nx">serverStates</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">MaxServerRedundancyByBounds</span><span class="p">(</span><span class="nx">serverStates</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">distinctCount</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">lowerBound</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">upperBound</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">AchievableOperationalCounts</span><span class="p">(</span><span class="nx">serverStates</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+</code></pre></div>
+
+<h3>Constraints</h3>
+<ul>
+<li><code>0 &lt;= len(serverStates) &lt;= 2 * 10^5</code></li>
+<li><code>serverStates[i] ∈ {'0', '1'}</code></li>
+</ul>
+<h3>Worked Example: <code>serverStates = "1001"</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    subgraph Rack[&quot;Initial Server States: &#x27;1001&#x27; (Initial ON = 2)&quot;]
+        direction LR
+        S0[&quot;Server 0: &#x27;1&#x27;&quot;] --- S1[&quot;Server 1: &#x27;0&#x27;&quot;] --- S2[&quot;Server 2: &#x27;0&#x27;&quot;] --- S3[&quot;Server 3: &#x27;1&#x27;&quot;]
+    end
+    subgraph Configurations[&quot;Achievable Operational Configurations&quot;]
+        direction TB
+        C1[&quot;Flip [0]: &#x27;0001&#x27; -&gt; ON = 1 (Delta = -1)&quot;]
+        C2[&quot;No Flip: &#x27;1001&#x27; -&gt; ON = 2 (Delta = 0)&quot;]
+        C3[&quot;Flip [1]: &#x27;1101&#x27; -&gt; ON = 3 (Delta = +1)&quot;]
+        C4[&quot;Flip [1..2]: &#x27;1111&#x27; -&gt; ON = 4 (Delta = +2)&quot;]
+    end
+    subgraph Result[&quot;Redundancy Spectrum: {1, 2, 3, 4}&quot;]
+        R[&quot;Redundancy = UpperBound - LowerBound + 1 = 4 - 1 + 1 = 4&quot;]
+    end
+    Rack --&gt; Configurations
+    Configurations --&gt; Result</pre></div>
+<ul>
+<li>Initial count <span class="math-inline">$C_0 = 2$</span>.</li>
+<li>Flipping <code>[0]</code>: <code>'0001'</code> <span class="math-inline">$\to$</span> 1 operational server (<span class="math-inline">$\Delta = -1$</span>).</li>
+<li>No flip: <code>'1001'</code> <span class="math-inline">$\to$</span> 2 operational servers (<span class="math-inline">$\Delta = 0$</span>).</li>
+<li>Flipping <code>[1]</code>: <code>'1101'</code> <span class="math-inline">$\to$</span> 3 operational servers (<span class="math-inline">$\Delta = +1$</span>).</li>
+<li>Flipping <code>[1..2]</code>: <code>'1111'</code> <span class="math-inline">$\to$</span> 4 operational servers (<span class="math-inline">$\Delta = +2$</span>).</li>
+<li>The distinct counts are <span class="math-inline">$\{1, 2, 3, 4\}$</span>, so Redundancy = 4.</li>
+</ul>
+<h2>Data Structures</h2>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Stores</th>
+<th>Why it fits</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DeltaScanner</code></td>
+<td>Running and global max/min subarray delta sums</td>
+<td>Single pass maintains extreme bounds of operational gain/loss</td>
+<td>O(1) per character</td>
+</tr>
+<tr>
+<td><code>RedundancyTracker</code></td>
+<td>Baseline <span class="math-inline">$C_0$</span>, <code>LowerBound</code>, <code>UpperBound</code></td>
+<td>Bridges delta extremes with initial operational count to compute distinct count</td>
+<td>O(N) scan time, O(1) space</td>
+</tr>
+</tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+<li><strong>基準數與連續淨差極值 (Baseline + Net Bounds Framework)</strong>:
+  1. <strong>基準數 (Baseline <span class="math-inline">$C_0$</span>)</strong>：全機架原始處於運作狀態（<code>'1'</code>）的伺服器總數。
+  2. <strong>上限 (UpperBound via Max Net Zero Gain)</strong>：尋找連續區間使得 <span class="math-inline">$(\text{zeros} - \text{ones})$</span> 最大化（<code>0</code> 記為 <span class="math-inline">$+1$</span>、<code>1</code> 記為 <span class="math-inline">$-1$</span>），由 <code>DeltaScanner.MaxDelta()</code> 求出。
+     <div class="math-display">$$\text{UpperBound} = C_0 + \text{MaxDelta}$$</div>
+  3. <strong>下限 (LowerBound via Max Net One Loss)</strong>：尋找連續區間使得 <span class="math-inline">$(\text{ones} - \text{zeros})$</span> 最大化，由 <code>DeltaScanner.MinDelta()</code> 求出。
+     <div class="math-display">$$\text{LowerBound} = C_0 + \text{MinDelta}$$</div>
+  4. <strong>相異值數量 (Distinct Count)</strong>：
+     <div class="math-display">$$\text{Distinct Count} = \text{UpperBound} - \text{LowerBound} + 1$$</div></li>
+<li><strong>連續淨差 vs 純連續 (Net vs Pure Consecutive)</strong>:</li>
+<li>翻轉連續區間時允許夾帶少數反向伺服器（例如 <code>"0001000"</code> 翻轉全區間犧牲 1 個 '1' 換取 6 個 '0' 開機，得到 6 台，優於純 0 的 4 台）。Kadane 演算法在 <span class="math-inline">$O(N)$</span> 內精準求出此最佳淨值。</li>
+<li><strong>離散介值定理保證無空缺 (Discrete Intermediate Value Property)</strong>:</li>
+<li>由於子字串擴展或收縮單步變化量恆為 <span class="math-inline">$\pm 1$</span>，從 LowerBound 到 UpperBound 之間的所有整數必全數可達，無任何空隙，因此相異值個數嚴格等於區間長度。</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+<li>Stream characters and maintain net delta extremes <span class="math-inline">$\to$</span> <code>delta_scanner.go</code>, type <code>DeltaScanner</code>, <span class="math-inline">$O(1)$</span> per step.</li>
+<li>Calculate baseline, operational bounds, and distinct counts <span class="math-inline">$\to$</span> <code>redundancy_tracker.go</code>, type <code>RedundancyTracker</code>, <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space.</li>
+<li>Expose entry point and API adapters <span class="math-inline">$\to$</span> <code>max_server_redundancy.go</code>, <code>MaxServerRedundancy</code> / <code>MaxServerRedundancyByBounds</code> / <code>AchievableOperationalCounts</code>, <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space.</li>
+</ol>
+<h2>Composition</h2>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    Client[&quot;Client / Evaluation Call&quot;] --&gt; Entry[&quot;MaxServerRedundancy (max_server_redundancy.go)&quot;]
+    Entry --&gt; Tracker[&quot;RedundancyTracker (redundancy_tracker.go)&lt;br/&gt;Baseline &amp; Operational Bounds Calculation&quot;]
+    Tracker --&gt; Scanner[&quot;DeltaScanner (delta_scanner.go)&lt;br/&gt;Dual Kadane Max/Min Net Delta&quot;]</pre></div>
+<p><code>MaxServerRedundancy</code> delegates to <code>RedundancyTracker</code> which drives <code>DeltaScanner</code>, running in <span class="math-inline">$O(N)$</span> time and <span class="math-inline">$O(1)$</span> auxiliary memory.</p>
+<p>Variants:
+- At most <span class="math-inline">$k$</span> non-overlapping flips: DP with <span class="math-inline">$k$</span> states.
+- Fixed window size <span class="math-inline">$W$</span>: sliding window min/max sum.
+- Weighted server capacities: weighted Kadane scanner.</p>
+<h2>Edge Cases</h2>
+<ul>
+<li>Sandwich case <code>"0001000"</code>: initial 1, upper 6, lower 0 <span class="math-inline">$\to$</span> outcomes <span class="math-inline">$\{0..6\}$</span>, redundancy 7.</li>
+<li>Inverted sandwich <code>"1110111"</code>: initial 6, upper 7, lower 1 <span class="math-inline">$\to$</span> outcomes <span class="math-inline">$\{1..7\}$</span>, redundancy 7.</li>
+<li>Empty string <code>""</code>: 0 servers, 1 outcome (0 operational) <span class="math-inline">$\to$</span> 1.</li>
+<li>Single server <code>"0"</code>: outcomes <span class="math-inline">$\{0, 1\} \to 2$</span>.</li>
+<li>Single server <code>"1"</code>: outcomes <span class="math-inline">$\{0, 1\} \to 2$</span>.</li>
+<li>All operational <code>"111"</code>: outcomes <span class="math-inline">$\{0, 1, 2, 3\} \to 4$</span>.</li>
+<li>All non-operational <code>"000"</code>: outcomes <span class="math-inline">$\{0, 1, 2, 3\} \to 4$</span>.</li>
+<li>Alternating <code>"0101"</code>: outcomes <span class="math-inline">$\{1, 2, 3\} \to 3$</span>.</li>
+<li>Large scale input: <span class="math-inline">$N = 2 \times 10^5$</span> processed linearly in <span class="math-inline">$&lt; 10$</span> ms.</li>
+</ul>
+<h2>Related Problems</h2>
+<ul>
+<li><a href="../../leetcode/max_subarray_sum/index.html">Maximum Subarray Sum (LC-53)</a>: 經典 Kadane 演算法求連續子陣列最大和，本題透過雙重 Kadane (Dual Kadane) 掃描技術分別求出翻轉區間的最大增益與最大損失邊界。</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">delta_scanner.go</button><button type="button" class="code-tab" data-tab="file-1">redundancy_tracker.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">delta_scanner.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// DeltaScanner [Dual Kadane Delta Scan] streams server operational states and maintains the maximum</span>
+<span class="c1">// and minimum subarray sums of flip deltas in O(1) space using dual Kadane scans.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">DeltaScanner</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">currentMaxDelta</span><span class="w">  </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">globalMaxDelta</span><span class="w">   </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">currentMinDelta</span><span class="w">  </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">globalMinDelta</span><span class="w">   </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">initialOnCount</span><span class="w">   </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">totalServerCount</span><span class="w"> </span><span class="kt">int</span>
+<span class="p">}</span>
+
+<span class="c1">// NewDeltaScanner initializes a new DeltaScanner with empty-flip baseline (delta = 0).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewDeltaScanner</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">DeltaScanner</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">currentMaxDelta</span><span class="p">:</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">globalMaxDelta</span><span class="p">:</span><span class="w">   </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">currentMinDelta</span><span class="p">:</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">globalMinDelta</span><span class="p">:</span><span class="w">   </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">initialOnCount</span><span class="p">:</span><span class="w">   </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">totalServerCount</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Push [Dual Kadane Delta Scan] feeds the operational status of the next server (&#39;1&#39; or &#39;0&#39;).</span>
+<span class="c1">// A &#39;0&#39; flipped to &#39;1&#39; provides a delta of +1.</span>
+<span class="c1">// A &#39;1&#39; flipped to &#39;0&#39; provides a delta of -1.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">scanner</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">serverStatus</span><span class="w"> </span><span class="kt">byte</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">totalServerCount</span><span class="o">++</span>
+<span class="w">	</span><span class="c1">// [Flip Delta Mapping]</span>
+<span class="w">	</span><span class="nx">deltaValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">serverStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;0&#39;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">serverStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;1&#39;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">initialOnCount</span><span class="o">++</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">totalServerCount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">	</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="c1">// [Max Net Gain Kadane] Kadane step for maximum subarray sum</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="o">+</span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="c1">// [Max Net Loss Kadane] Kadane step for minimum subarray sum</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="o">+</span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Global Extremes Tracking] Update global extremes (capped by 0, representing the empty/no-flip choice)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// MaxDelta [Dual Kadane Delta Scan] returns the maximum achievable net change in operational servers.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">scanner</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">MaxDelta</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span>
+<span class="p">}</span>
+
+<span class="c1">// MinDelta [Dual Kadane Delta Scan] returns the minimum achievable net change in operational servers.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">scanner</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">MinDelta</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span>
+<span class="p">}</span>
+
+<span class="c1">// InitialOnCount [Baseline Count] returns the count of servers initially operational before any flip.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">scanner</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">InitialOnCount</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">initialOnCount</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">redundancy_tracker.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// RedundancyTracker [Operational Bounds Calculation] computes the operational range and redundancy count</span>
+<span class="c1">// achievable through at most one interval flip.</span>
+<span class="c1">//</span>
+<span class="c1">// Formulation:</span>
+<span class="c1">// BaselineOnCount = initial &#39;1&#39;s</span>
+<span class="c1">// UpperBound      = BaselineOnCount + MaxDelta (maximum net zero gain)</span>
+<span class="c1">// LowerBound      = BaselineOnCount + MinDelta (maximum net one loss)</span>
+<span class="c1">// MaxRedundancy   = UpperBound - LowerBound + 1</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">RedundancyTracker</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">scanner</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span>
+<span class="p">}</span>
+
+<span class="c1">// NewRedundancyTracker creates a new RedundancyTracker instance.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewRedundancyTracker</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">RedundancyTracker</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">:</span><span class="w"> </span><span class="nx">NewDeltaScanner</span><span class="p">(),</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// ProcessString [Dual Kadane Delta Scan] consumes the server states string and feeds it to the scanner.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">ProcessString</span><span class="p">(</span><span class="nx">serverStates</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">);</span><span class="w"> </span><span class="nx">serverIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">tracker</span><span class="p">.</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">[</span><span class="nx">serverIndex</span><span class="p">])</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// BaselineOnCount [Baseline Count] returns the count of servers initially operational before any flip.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">BaselineOnCount</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">InitialOnCount</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// UpperBound [Operational Bounds Calculation] returns the maximum operational servers achievable after at most one flip.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">UpperBound</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">BaselineOnCount</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MaxDelta</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// LowerBound [Operational Bounds Calculation] returns the minimum operational servers achievable after at most one flip.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">LowerBound</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">BaselineOnCount</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MinDelta</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// MaxRedundancy [Operational Bounds Calculation] returns the number of distinct operational server counts achievable (UpperBound - LowerBound + 1).</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">MaxRedundancy</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">LowerBound</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">}</span>
+
+<span class="c1">// OperationalRange [Operational Bounds Calculation] returns the minimum and maximum achievable operational server counts.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">OperationalRange</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="nx">minOperational</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">LowerBound</span><span class="p">(),</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// AchievableCounts [Operational Bounds Calculation] returns all distinct operational server counts in ascending order.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">AchievableCounts</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">minOperational</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">LowerBound</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">maxOperational</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">counts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="o">-</span><span class="nx">minOperational</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">minOperational</span><span class="p">;</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">maxOperational</span><span class="p">;</span><span class="w"> </span><span class="nx">count</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">counts</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">counts</span><span class="p">,</span><span class="w"> </span><span class="nx">count</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">counts</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates the step-by-step scanning of server states,</span>
+<span class="c1">// delta tracking, and redundancy tracking using DeltaScanner and RedundancyTracker.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">serverStates</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="s">&quot;1001&quot;</span>
+
+<span class="w">	</span><span class="c1">// Step 1: Push through DeltaScanner to see raw net deltas</span>
+<span class="w">	</span><span class="nx">scanner</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewDeltaScanner</span><span class="p">()</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">);</span><span class="w"> </span><span class="nx">serverIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">[</span><span class="nx">serverIndex</span><span class="p">])</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Initial ON count:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">InitialOnCount</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Min delta:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MinDelta</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Max delta:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MaxDelta</span><span class="p">())</span>
+
+<span class="w">	</span><span class="c1">// Step 2: RedundancyTracker computes UpperBound, LowerBound, and DistinctCount</span>
+<span class="w">	</span><span class="nx">tracker</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewRedundancyTracker</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">tracker</span><span class="p">.</span><span class="nx">ProcessString</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Baseline ON count:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">BaselineOnCount</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;LowerBound (Min ON):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">LowerBound</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;UpperBound (Max ON):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;DistinctCount (Upper - Lower + 1):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">MaxRedundancy</span><span class="p">())</span>
+
+<span class="w">	</span><span class="nx">minOperational</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">OperationalRange</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Operational range: [%d, %d]\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">minOperational</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Achievable counts:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">AchievableCounts</span><span class="p">())</span>
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// Initial ON count: 2</span>
+<span class="w">	</span><span class="c1">// Min delta: -1</span>
+<span class="w">	</span><span class="c1">// Max delta: 2</span>
+<span class="w">	</span><span class="c1">// Baseline ON count: 2</span>
+<span class="w">	</span><span class="c1">// LowerBound (Min ON): 1</span>
+<span class="w">	</span><span class="c1">// UpperBound (Max ON): 4</span>
+<span class="w">	</span><span class="c1">// DistinctCount (Upper - Lower + 1): 4</span>
+<span class="w">	</span><span class="c1">// Operational range: [1, 4]</span>
+<span class="w">	</span><span class="c1">// Achievable counts: [1 2 3 4]</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.getElementById('readme-content'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

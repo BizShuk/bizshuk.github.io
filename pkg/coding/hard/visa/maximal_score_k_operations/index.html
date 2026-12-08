@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Maximal Score After Applying K Operations — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">hard</a>
+        <span class="sep">/</span>
+        <span>visa</span>
+        <span class="sep">/</span>
+        <strong>maximal_score_k_operations</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Maximal Score After Applying K Operations</h1>
+    <div class="badges"><span class="badge badge-level badge-hard">HARD</span><span class="badge badge-num">LC-2530</span><span class="badge badge-meta">leetcode</span><span class="badge badge-company">visa</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(K x N) -&gt; hard O(K log N + N)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>O(N)</code></div></div>
+
+    <article id="readme-content">
+      <ul>
+<li>Company: visa (HackerRank OA / Technical Assessment), platform: leetcode, number: LC-2530, level: hard</li>
+<li>Business analogy: In an automated credit card authorization and liquidity facility system, a bank maintains <span class="math-inline">$N$</span> merchant credit lines represented by integer credit reserves <code>nums</code>. In each transaction settlement batch, the bank performs <span class="math-inline">$k$</span> sequential withdrawals: it selects the credit facility with the currently largest available limit <span class="math-inline">$x$</span>, absorbs <span class="math-inline">$x$</span> into its authorized liquidity total, and updates that credit facility's remaining limit with a tiered penalty/decay function <span class="math-inline">$\lceil x / 3 \rceil$</span>. To maximize authorized liquidity through the clearing window, determine the maximum total score achievable after <span class="math-inline">$k$</span> operations.</li>
+</ul>
+<h2>Problem</h2>
+<p>You are given a 0-indexed integer array <code>nums</code> and an integer <code>k</code>. You have a starting score of <code>0</code>.</p>
+<p>In one operation:
+1. Choose an index <span class="math-inline">$i$</span> such that <span class="math-inline">$0 \le i &lt; \text{len(nums)}$</span>.
+2. Increase your score by <code>nums[i]</code>.
+3. Replace <code>nums[i]</code> with <span class="math-inline">$\lceil \text{nums}[i] / 3 \rceil$</span>.</p>
+<p>Return the <strong>maximum possible score</strong> you can attain after applying exactly <span class="math-inline">$k$</span> operations.</p>
+<p>The ceiling function <span class="math-inline">$\lceil val \rceil$</span> is the smallest integer greater than or equal to <span class="math-inline">$val$</span>. For positive integers, <span class="math-inline">$\lceil x / 3 \rceil = \lfloor (x + 2) / 3 \rfloor$</span>.</p>
+<p>Note: Return the answer as a 64-bit signed integer (<code>int64</code>) to prevent integer overflow.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">MaxScoreKOperations</span><span class="p">(</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int64</span>
+</code></pre></div>
+
+<h3>Constraints</h3>
+<ul>
+<li><span class="math-inline">$1 \le \text{len(nums)}, k \le 10^5$</span></li>
+<li><span class="math-inline">$1 \le \text{nums}[i] \le 10^9$</span></li>
+</ul>
+<h3>Liquidity Allocation Flow</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    Start[&quot;Initialize Credit Pool with nums&quot;] --&gt; Heapify[&quot;Heapify into MaxHeap in O(N)&quot;]
+    Heapify --&gt; Loop{&quot;Operations counter &lt; k?&quot;}
+    Loop -- Yes --&gt; Extract[&quot;Pop maximum element x from Credit Pool&quot;]
+    Extract --&gt; Accumulate[&quot;score += x&quot;]
+    Accumulate --&gt; CalcCeil[&quot;Calculate ceiling: (x + 2) / 3&quot;]
+    CalcCeil --&gt; Reinsert[&quot;Push updated value back into MaxHeap&quot;]
+    Reinsert --&gt; Loop
+    Loop -- No --&gt; ReturnScore[&quot;Return total accumulated score as int64&quot;]</pre></div>
+<h3>Worked Example: <code>nums = [10, 10, 10, 10, 10]</code>, <code>k = 5</code></h3>
+<ul>
+<li>Operation 1: Pop <code>10</code>, <code>score = 10</code>, reinsert <span class="math-inline">$\lceil 10/3 \rceil = 4$</span>. Heap: <code>[10, 10, 10, 10, 4]</code></li>
+<li>Operation 2: Pop <code>10</code>, <code>score = 20</code>, reinsert <span class="math-inline">$\lceil 10/3 \rceil = 4$</span>. Heap: <code>[10, 10, 10, 4, 4]</code></li>
+<li>Operation 3: Pop <code>10</code>, <code>score = 30</code>, reinsert <span class="math-inline">$\lceil 10/3 \rceil = 4$</span>. Heap: <code>[10, 10, 4, 4, 4]</code></li>
+<li>Operation 4: Pop <code>10</code>, <code>score = 40</code>, reinsert <span class="math-inline">$\lceil 10/3 \rceil = 4$</span>. Heap: <code>[10, 4, 4, 4, 4]</code></li>
+<li>Operation 5: Pop <code>10</code>, <code>score = 50</code>, reinsert <span class="math-inline">$\lceil 10/3 \rceil = 4$</span>. Heap: <code>[4, 4, 4, 4, 4]</code></li>
+<li>Final Score: <code>50</code>.</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">credit_pool.go</button><button type="button" class="code-tab" data-tab="file-1">maximal_score_k_operations.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button><button type="button" class="code-tab" data-tab="file-3">example.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">credit_pool.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;container/heap&quot;</span>
+
+<span class="c1">// MaxIntHeap [Credit Max-Heap] implements heap.Interface for a max-heap of integers.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">MaxIntHeap</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">MaxIntHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w">           </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">MaxIntHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Less</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// Max-heap: highest value at root</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">MaxIntHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Swap</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">MaxIntHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">.(</span><span class="kt">int</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">MaxIntHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Pop</span><span class="p">()</span><span class="w"> </span><span class="kt">any</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">old</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span>
+<span class="w">	</span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">old</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="mi">0</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">x</span>
+<span class="p">}</span>
+
+<span class="c1">// CreditPool [Credit Max-Heap] encapsulates dynamic max-heap operations for credit facility selection.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">CreditPool</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">elements</span><span class="w"> </span><span class="nx">MaxIntHeap</span>
+<span class="p">}</span>
+
+<span class="c1">// NewCreditPool [Heapify Initialization] initializes and heapifies a CreditPool from an initial slice of credit lines in O(N).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewCreditPool</span><span class="p">(</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">CreditPool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">pool</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">CreditPool</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">elements</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="nx">MaxIntHeap</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">nums</span><span class="p">)),</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nb">copy</span><span class="p">(</span><span class="nx">pool</span><span class="p">.</span><span class="nx">elements</span><span class="p">,</span><span class="w"> </span><span class="nx">nums</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Init</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">pool</span><span class="p">.</span><span class="nx">elements</span><span class="p">)</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">pool</span>
+<span class="p">}</span>
+
+<span class="c1">// ExtractMax [Credit Max-Heap] pops and returns the highest credit line available.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cp</span><span class="w"> </span><span class="o">*</span><span class="nx">CreditPool</span><span class="p">)</span><span class="w"> </span><span class="nx">ExtractMax</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">cp</span><span class="p">.</span><span class="nx">elements</span><span class="p">).(</span><span class="kt">int</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">// Replenish [Credit Max-Heap] reinserts a decayed credit amount back into the pool.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cp</span><span class="w"> </span><span class="o">*</span><span class="nx">CreditPool</span><span class="p">)</span><span class="w"> </span><span class="nx">Replenish</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">cp</span><span class="p">.</span><span class="nx">elements</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">// Len [Credit Max-Heap] returns the number of active credit lines in the pool.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cp</span><span class="w"> </span><span class="o">*</span><span class="nx">CreditPool</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">cp</span><span class="p">.</span><span class="nx">elements</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">maximal_score_k_operations.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// MaxScoreKOperations [Greedy K-Operations Score] computes the maximum score obtainable after applying exactly k operations</span>
+<span class="c1">// using dynamic priority extraction and ceiling reduction.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">MaxScoreKOperations</span><span class="p">(</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Heapify Initialization]</span>
+<span class="w">	</span><span class="nx">pool</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewCreditPool</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span>
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">totalScore</span><span class="w"> </span><span class="kt">int64</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">k</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="c1">// [Credit Max-Heap]</span>
+<span class="w">		</span><span class="nx">maxVal</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">ExtractMax</span><span class="p">()</span>
+<span class="w">		</span><span class="nx">totalScore</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">maxVal</span><span class="p">)</span>
+
+<span class="w">		</span><span class="c1">// [Ceiling Decay &amp; Replenishment] Non-negative integer ceiling division: ceil(x / 3) = (x + 2) / 3</span>
+<span class="w">		</span><span class="nx">decayedVal</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="nx">maxVal</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">		</span><span class="nx">pool</span><span class="p">.</span><span class="nx">Replenish</span><span class="p">(</span><span class="nx">decayedVal</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">totalScore</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">nums</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">k</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">5</span>
+<span class="w">	</span><span class="nx">result</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">MaxScoreKOperations</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Maximal Score after %d operations: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">,</span><span class="w"> </span><span class="nx">result</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">example.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="c1">// Example_integration demonstrates credit pool initialization, extraction, and decaying replenishment.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">creditLines</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// Direct CreditPool component demonstration</span>
+<span class="w">	</span><span class="nx">pool</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewCreditPool</span><span class="p">(</span><span class="nx">creditLines</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">firstMax</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">ExtractMax</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">decayedFirst</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="nx">firstMax</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">	</span><span class="nx">pool</span><span class="p">.</span><span class="nx">Replenish</span><span class="p">(</span><span class="nx">decayedFirst</span><span class="p">)</span>
+
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Initial pool extraction: popped %d, replenished with %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">firstMax</span><span class="p">,</span><span class="w"> </span><span class="nx">decayedFirst</span><span class="p">)</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// Initial pool extraction: popped 10, replenished with 4</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.getElementById('readme-content'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

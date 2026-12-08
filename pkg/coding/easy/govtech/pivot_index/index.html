@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Pivot Index — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">easy</a>
+        <span class="sep">/</span>
+        <span>govtech</span>
+        <span class="sep">/</span>
+        <strong>pivot_index</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Pivot Index</h1>
+    <div class="badges"><span class="badge badge-level badge-easy">EASY</span><span class="badge badge-num">LC-724</span><span class="badge badge-meta">hackerrank</span><span class="badge badge-company">govtech</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(N x N) -&gt; hard O(N)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(N) -&gt; hard O(1)</code></div></div>
+
+    <article id="readme-content">
+      <ul>
+<li>Business analogy: In a distributed ledger or budget reconciliation pipeline, a sequence of signed ledger adjustments must be split at a single checkpoint index where the cumulative balance strictly before the checkpoint equals the cumulative balance strictly after it.</li>
+</ul>
+<h2>Problem</h2>
+<p>Given an integer array <code>ledgerValues</code>, find the leftmost index <code>pivotIndex</code> where the sum of all elements strictly to its left equals the sum of all elements strictly to its right.</p>
+<ul>
+<li><strong>Conditions</strong>:</li>
+<li>If <code>pivotIndex == 0</code>, the left sum is <code>0</code>.</li>
+<li>If <code>pivotIndex == len(ledgerValues) - 1</code>, the right sum is <code>0</code>.</li>
+<li>If multiple pivot indices exist, return the <strong>leftmost</strong> one.</li>
+<li>If no such index exists, return <code>-1</code>.</li>
+<li><strong>Flow</strong>:
+  1. Compute <code>totalSum</code> of all elements in <code>ledgerValues</code>.
+  2. Maintain a running <code>leftSum</code> starting at <code>0</code>.
+  3. At each index <code>idx</code>, compute <code>rightSum = totalSum - leftSum - ledgerValues[idx]</code>.
+  4. Return <code>idx</code> on the first match where <code>leftSum == rightSum</code>; otherwise add <code>ledgerValues[idx]</code> to <code>leftSum</code>.</li>
+<li><strong>What It Looks For</strong>: The integer <code>pivotIndex</code> (0-based), or <code>-1</code> if no equilibrium index exists.</li>
+</ul>
+<h3>Signature</h3>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">PivotIndex</span><span class="p">(</span><span class="nx">ledgerValues</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span>
+</code></pre></div>
+
+<h3>Constraints</h3>
+<ul>
+<li><span class="math-inline">$1 \le \text{len}(\text{ledgerValues}) \le 10^4$</span></li>
+<li><span class="math-inline">$-1000 \le \text{ledgerValues}[i] \le 1000$</span></li>
+</ul>
+<h3>Worked Example</h3>
+<p>Input: <code>ledgerValues = [1, 7, 3, 6, 5, 6]</code> (<code>totalSum = 28</code>)</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    S0[&quot;idx 0 (val=1): left=0, right=27&quot;] --&gt; S1[&quot;idx 1 (val=7): left=1, right=20&quot;]
+    S1 --&gt; S2[&quot;idx 2 (val=3): left=8, right=17&quot;]
+    S2 --&gt; S3[&quot;idx 3 (val=6): left=11, right=11 -&gt; MATCH&quot;]</pre></div>
+<ul>
+<li>At <code>idx = 3</code>, <code>leftSum = 1 + 7 + 3 = 11</code> and <code>rightSum = 28 - 11 - 6 = 11</code>.</li>
+<li>Output: <code>3</code>.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+<li>Equilibrium prefix-suffix scan -&gt; <code>equilibrium_scanner.go</code> (<code>EquilibriumScanner</code>), <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space.</li>
+<li>Entry point exposing judge API -&gt; <code>pivot_index.go</code> (<code>PivotIndex</code>), <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space.</li>
+</ol>
+<h2>Data Structures</h2>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Stores</th>
+<th>Why it fits</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EquilibriumScanner</code></td>
+<td>Scalar <code>totalSum</code> and <code>leftSum</code></td>
+<td>Avoids allocating prefix/suffix arrays by deriving <code>rightSum</code> algebraically</td>
+<td><span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space</td>
+</tr>
+</tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+<li>A naive approach recomputes left and right sums for every index in <span class="math-inline">$O(N^2)$</span> time, or stores prefix/suffix arrays in <span class="math-inline">$O(N)$</span> space.</li>
+<li>Because <code>totalSum = leftSum + ledgerValues[idx] + rightSum</code> is invariant at every index, knowing <code>totalSum</code> and <code>leftSum</code> determines <code>rightSum</code> in <span class="math-inline">$O(1)$</span> time.</li>
+<li>Scanning left-to-right naturally guarantees returning the leftmost valid pivot index.</li>
+</ul>
+<h2>Composition</h2>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Client[&quot;Client / Judge API&quot;] --&gt; Entry[&quot;PivotIndex (Entry Point)&quot;]
+    Entry --&gt; Scanner[&quot;EquilibriumScanner.FindPivotIndex&quot;]
+    Scanner --&gt; Result[&quot;Leftmost Pivot Index or -1&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+<li>Single element <code>[5]</code>: <code>leftSum = 0</code>, <code>rightSum = 0</code> -&gt; returns <code>0</code>.</li>
+<li>Pivot at index <code>0</code>, e.g. <code>[2, 1, -1]</code>: <code>leftSum = 0</code>, <code>rightSum = 0</code> -&gt; returns <code>0</code>.</li>
+<li>Pivot at last index, e.g. <code>[1, -1, 2]</code>: returns <code>2</code>.</li>
+<li>No valid pivot, e.g. <code>[1, 2, 3]</code>: returns <code>-1</code>.</li>
+<li>All zeros <code>[0, 0, 0]</code>: returns leftmost index <code>0</code>.</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">equilibrium_scanner.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">equilibrium_scanner.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// EquilibriumScanner [Prefix-Suffix Equilibrium Scan] locates the leftmost index where left and right prefix sums balance.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">EquilibriumScanner</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
+
+<span class="c1">// NewEquilibriumScanner constructs an EquilibriumScanner.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewEquilibriumScanner</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">EquilibriumScanner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">EquilibriumScanner</span><span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="c1">// ComputeTotalSum [Total Sum Accumulation] returns the sum of all elements in ledgerValues.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">*</span><span class="nx">EquilibriumScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">ComputeTotalSum</span><span class="p">(</span><span class="nx">ledgerValues</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">totalSum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">ledgerValues</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">totalSum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">ledgerValues</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">totalSum</span>
+<span class="p">}</span>
+
+<span class="c1">// FindPivotIndex [Prefix-Suffix Equilibrium Scan] returns the leftmost index where leftSum equals rightSum, or -1 if none exists.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">*</span><span class="nx">EquilibriumScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">FindPivotIndex</span><span class="p">(</span><span class="nx">ledgerValues</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="c1">// [Total Sum Accumulation]</span>
+<span class="w">	</span><span class="nx">totalSum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">ComputeTotalSum</span><span class="p">(</span><span class="nx">ledgerValues</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">leftSum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="c1">// [Equilibrium Balance Check]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">ledgerValues</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">rightSum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">totalSum</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">leftSum</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">ledgerValues</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">leftSum</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">rightSum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">i</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="nx">leftSum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">ledgerValues</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates computing total sum and locating the pivot index.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">scanner</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewEquilibriumScanner</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">ledger</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Total sum: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">ComputeTotalSum</span><span class="p">(</span><span class="nx">ledger</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;FindPivotIndex([1, 7, 3, 6, 5, 6]): %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">FindPivotIndex</span><span class="p">(</span><span class="nx">ledger</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;FindPivotIndex([2, 1, -1]): %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">FindPivotIndex</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">}))</span>
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// Total sum: 28</span>
+<span class="w">	</span><span class="c1">// FindPivotIndex([1, 7, 3, 6, 5, 6]): 3</span>
+<span class="w">	</span><span class="c1">// FindPivotIndex([2, 1, -1]): 0</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.getElementById('readme-content'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

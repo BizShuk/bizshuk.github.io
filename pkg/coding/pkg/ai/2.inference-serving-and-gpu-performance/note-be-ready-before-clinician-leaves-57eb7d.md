@@ -1,0 +1,28 @@
+---
+id: 2.inference-serving-and-gpu-performance-note-be-ready-before-clinician-leaves-57eb7d
+topic: 2.inference-serving-and-gpu-performance
+title: "The note should be ready before the clinician leaves the room. Build me the latency budget, and tell me where the money goes."
+asked_at: [abridge]
+source_section: "Inference, Serving and GPU Performance"
+source_url: "https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md"
+source_line: "1875-1875"
+source_commit: 14c0106e2794bd4d355e6a9145b375a19b912bac
+source_sha256: 9fb83ee5872eaaf1fd76a749bccb22a64ed2e07a7ee828b5dedb8ba00fdb5f32
+source_synced_at: 2026-09-20
+---
+
+# The note should be ready before the clinician leaves the room. Build me the latency budget, and tell me where the money goes.
+
+## Question
+
+The note should be ready before the clinician leaves the room. Build me the latency budget, and tell me where the money goes.
+
+## Sources
+
+- AI-Native Product Companies → `#### Inference, Serving and GPU Performance` (1875-1875); mentioned companies: abridge
+
+## Source
+
+- https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise
+- Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md
+- Local snapshot: `pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md` line 1875-1875

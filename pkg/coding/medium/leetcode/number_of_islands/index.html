@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Number of Islands — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>leetcode</span>
+        <span class="sep">/</span>
+        <strong>number_of_islands</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Number of Islands</h1>
+    <div class="badges"><span class="badge badge-level badge-medium">MEDIUM</span><span class="badge badge-num">LC-200</span><span class="badge badge-meta">general</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O((R x C)^2) -&gt; hard O(R x C)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(R x C) -&gt; hard O(R x C)</code></div></div>
+
+    <article id="readme-content">
+      <p>general (from Pramp / interview practice), medium, Data Structures &amp; Algorithms. Business analogy: counting how many separate land parcels a zoning map contains, where parcels touching only at a corner belong to different owners.</p>
+<h2>Problem</h2>
+<p>Given a 2D array <code>binaryMatrix</code> of <code>0</code>s and <code>1</code>s, return the number of islands of <code>1</code>s. Two <code>1</code> cells belong to the same island when they are neighbours on the same row or the same column; diagonal neighbours do not connect.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">GetNumberOfIslands</span><span class="p">(</span><span class="nx">binaryMatrix</span><span class="w"> </span><span class="p">[][]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span>
+</code></pre></div>
+
+<p>Constraints (assumed): the grid is rectangular, <code>0 &lt;= rows, cols</code>, <code>rows * cols &lt;= 10^6</code>, every value is <code>0</code> or <code>1</code>.</p>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code>[0 1 0 1 0]
+[0 0 1 1 1]
+[1 0 0 1 0]
+[0 1 1 0 0]
+[1 0 1 0 1]
+</code></pre></div>
+
+<p>→ <code>6</code>: <code>{(0,1)}</code>, <code>{(0,3),(1,2),(1,3),(1,4),(2,3)}</code>, <code>{(2,0)}</code>, <code>{(3,1),(3,2),(4,2)}</code>, <code>{(4,0)}</code>, <code>{(4,4)}</code>.</p>
+<h2>Data Structures</h2>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Stores</th>
+<th>Why it fits</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Grid</code> over <code>[][]int</code></td>
+<td>read-only view of the matrix, flattens <code>(r,c)</code> to <code>r*cols+c</code></td>
+<td>one place owns bounds and indexing, so no other component can go out of range</td>
+<td><code>O(1)</code> per lookup</td>
+</tr>
+<tr>
+<td><code>UnionFind</code> (disjoint set, path halving + union by size)</td>
+<td>a parent pointer per cell and the live set count</td>
+<td>connectivity of an undirected graph is exactly what disjoint sets answer, with no recursion and no visited matrix</td>
+<td><code>O(α(n))</code> amortised per union / find, i.e. effectively <code>O(1)</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+<li>The grid is an undirected graph (cell = vertex, 4-neighbour land pair = edge); an island is a connected component.</li>
+<li>Iterative sweep instead of DFS/BFS: scan row-major and union each land cell only with its <code>up</code> and <code>left</code> land neighbours. Every edge is seen exactly once, and those two directions are never out of bounds for the first row / column once guarded.</li>
+<li>Invariant: after processing cell <code>(r,c)</code>, the set count equals the number of islands in the prefix of cells scanned so far.</li>
+<li>Answer = land cells − successful unions. A union between cells already in the same set does not decrement, which is what prevents duplicate counts.</li>
+<li>Time <code>O(R·C·α)</code> ≈ <code>O(R·C)</code>, space <code>O(R·C)</code> for parents; the input is never mutated. Recursive DFS is also <code>O(R·C)</code> but nests one frame per cell on a snake-shaped island (stack overflow in most languages at <code>10^6</code> cells), and "sink the island" variants destroy the input.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+<li>Bounds-safe cell access and flattening <code>(r,c)</code> to one index → <code>grid.go</code> (<code>Grid</code>: <code>Rows</code>, <code>Cols</code>, <code>IsLand</code>, <code>Index</code>), <code>O(1)</code> each.</li>
+<li>Merge two cells' components and report whether they were separate → <code>union_find.go</code> (<code>UnionFind</code>: <code>Add</code>, <code>Find</code>, <code>Union</code>, <code>Sets</code>), <code>O(α(n))</code> amortised.</li>
+<li>Row-major sweep that registers land and unions with up / left → <code>number_of_islands.go</code> (<code>GetNumberOfIslands</code>), <code>O(R·C)</code> composition only.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>GetNumberOfIslands</code> wraps the matrix in a <code>Grid</code>, sizes a <code>UnionFind</code> to <code>Rows()*Cols()</code>, and for every land cell calls <code>Add</code>, then <code>Union</code> with <code>(r-1,c)</code> and <code>(r,c-1)</code> when <code>IsLand</code> says they are land; the result is <code>Sets()</code>. <code>UnionFind</code> knows nothing about grids; <code>Grid</code> knows nothing about components. Variants: 8-directional islands add the two upper diagonals to the neighbour list; "Number of Islands II" (land added online) reuses <code>UnionFind</code> unchanged and reports <code>Sets()</code> after each <code>Add</code>; "max island area" reads the size array in <code>UnionFind</code>.</p>
+<h2>Edge Cases</h2>
+<ul>
+<li>The platform example verbatim (<code>6</code>).</li>
+<li>Empty matrix and matrix with empty rows → <code>0</code>.</li>
+<li>All water → <code>0</code>; all land → <code>1</code>.</li>
+<li>Single cell <code>[[1]]</code> and <code>[[0]]</code>.</li>
+<li>Diagonal-only neighbours (checkerboard) count separately.</li>
+<li>U-shape where two arms only join at the bottom row (tests that a later union merges earlier separate sets).</li>
+<li>Single row and single column (first-row / first-column bounds).</li>
+<li>Input matrix is not mutated.</li>
+<li><code>1000 x 1000</code> snake island finishes fast without stack overflow (guarded by <code>testing.Short()</code>).</li>
+</ul>
+<h2>Related Problems</h2>
+<ul>
+<li><a href="../../hackerrank/roads_and_libraries/index.html">Roads and Libraries</a>: 探討無向圖連通塊劃分與基礎設施成本決策，對比本題以 Union-Find 掃描網格連通分量，該題展示了以 DFS/BFS 走訪圖邊統計連通塊大小的解法。</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">grid.go</button><button type="button" class="code-tab" data-tab="file-1">number_of_islands.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">grid.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// Grid [Grid Bounds &amp; Indexing] is a read-only, bounds-safe view of a rectangular 0/1 matrix.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">Grid</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">cells</span><span class="w"> </span><span class="p">[][]</span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">rows</span><span class="w">  </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">cols</span><span class="w">  </span><span class="kt">int</span>
+<span class="p">}</span>
+
+<span class="c1">// NewGrid wraps matrix without copying it; the column count comes from the first row.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewGrid</span><span class="p">(</span><span class="nx">matrix</span><span class="w"> </span><span class="p">[][]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">Grid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">grid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">Grid</span><span class="p">{</span><span class="nx">cells</span><span class="p">:</span><span class="w"> </span><span class="nx">matrix</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="p">:</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">matrix</span><span class="p">)}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">rows</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">grid</span><span class="p">.</span><span class="nx">cols</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">matrix</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">grid</span>
+<span class="p">}</span>
+
+<span class="c1">// Rows [Grid Bounds &amp; Indexing] returns the number of rows.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">grid</span><span class="w"> </span><span class="o">*</span><span class="nx">Grid</span><span class="p">)</span><span class="w"> </span><span class="nx">Rows</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">rows</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// Cols [Grid Bounds &amp; Indexing] returns the number of columns.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">grid</span><span class="w"> </span><span class="o">*</span><span class="nx">Grid</span><span class="p">)</span><span class="w"> </span><span class="nx">Cols</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">cols</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// IsLand [Grid Bounds &amp; Indexing] reports whether (row, col) is inside the grid and holds a 1.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">grid</span><span class="w"> </span><span class="o">*</span><span class="nx">Grid</span><span class="p">)</span><span class="w"> </span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">rows</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">cols</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">cells</span><span class="p">[</span><span class="nx">row</span><span class="p">][</span><span class="nx">col</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">}</span>
+
+<span class="c1">// Index [Grid Bounds &amp; Indexing] flattens (row, col) into a single row-major index in [0, Rows*Cols).</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">grid</span><span class="w"> </span><span class="o">*</span><span class="nx">Grid</span><span class="p">)</span><span class="w"> </span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">row</span><span class="o">*</span><span class="nx">grid</span><span class="p">.</span><span class="nx">cols</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">col</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">number_of_islands.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/pkg/data_structure&quot;</span>
+
+<span class="c1">// GetNumberOfIslands [Union-Find Island Sweep] counts 4-directionally connected groups of 1s in binaryMatrix.</span>
+<span class="c1">// Each land cell joins its up and left land neighbours, so every edge is visited once.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">GetNumberOfIslands</span><span class="p">(</span><span class="nx">binaryMatrix</span><span class="w"> </span><span class="p">[][]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="c1">// [Grid Bounds &amp; Indexing]</span>
+<span class="w">	</span><span class="nx">grid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewGrid</span><span class="p">(</span><span class="nx">binaryMatrix</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">islands</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ds</span><span class="p">.</span><span class="nx">NewUnionFind</span><span class="p">(</span><span class="nx">grid</span><span class="p">.</span><span class="nx">Rows</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Cols</span><span class="p">())</span>
+<span class="w">	</span><span class="c1">// [Row-Major Up-Left Union]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Rows</span><span class="p">();</span><span class="w"> </span><span class="nx">row</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Cols</span><span class="p">();</span><span class="w"> </span><span class="nx">col</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">grid</span><span class="p">.</span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="k">continue</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">cellIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">islands</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">cellIndex</span><span class="p">)</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">islands</span><span class="p">.</span><span class="nx">Union</span><span class="p">(</span><span class="nx">cellIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">))</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">islands</span><span class="p">.</span><span class="nx">Union</span><span class="p">(</span><span class="nx">cellIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">islands</span><span class="p">.</span><span class="nx">Sets</span><span class="p">()</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/pkg/data_structure&quot;</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration performs the row-major sweep by hand on a small grid:</span>
+<span class="c1">// Grid answers &quot;is this land and what is its index&quot;, UnionFind merges each land</span>
+<span class="c1">// cell with the neighbour above and to its left, and Sets counts the islands.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">grid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewGrid</span><span class="p">([][]</span><span class="kt">int</span><span class="p">{{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">}})</span>
+<span class="w">	</span><span class="nx">unionFind</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ds</span><span class="p">.</span><span class="nx">NewUnionFind</span><span class="p">(</span><span class="nx">grid</span><span class="p">.</span><span class="nx">Rows</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Cols</span><span class="p">())</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Rows</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Cols</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">grid</span><span class="p">.</span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="k">continue</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">unionFind</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">))</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">unionFind</span><span class="p">.</span><span class="nx">Union</span><span class="p">(</span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">),</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">IsLand</span><span class="p">(</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">unionFind</span><span class="p">.</span><span class="nx">Union</span><span class="p">(</span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">),</span><span class="w"> </span><span class="nx">grid</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">col</span><span class="p">))</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;union-find sets:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">unionFind</span><span class="p">.</span><span class="nx">Sets</span><span class="p">())</span>
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// union-find sets: 1</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+</body>
+</html>

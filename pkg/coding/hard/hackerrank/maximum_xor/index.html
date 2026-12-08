@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Maximum XOR (Binary Trie &amp; Bitwise Greedy Search) — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">hard</a>
+        <span class="sep">/</span>
+        <span>hackerrank</span>
+        <span class="sep">/</span>
+        <strong>maximum_xor</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Maximum XOR (Binary Trie &amp; Bitwise Greedy Search)</h1>
+    <div class="badges"><span class="badge badge-level badge-hard">HARD</span><span class="badge badge-meta">hackerrank</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(M x N) -&gt; hard O((N + M) x B)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(N) -&gt; hard O(N x B)</code></div></div>
+
+    <article id="readme-content">
+      <h2>1. 題目背景與 HackerRank 來源</h2>
+<ul>
+<li><strong>HackerRank 類別</strong>：Data Structures / Trie / Bit Manipulation</li>
+<li><strong>難度分級</strong>：Medium-Hard / Advanced</li>
+<li><strong>業務場景</strong>：密碼學金鑰相異度最大化、特徵二進位雜湊差值比對、最近鄰檢索 (Hamming Distance / Bitwise Distance Optimization)。</li>
+</ul>
+<hr />
+<h2>2. 題目完整描述 (Problem Statement)</h2>
+<p>給定一個長度為 <span class="math-inline">$n$</span> 的非負整數陣列 <span class="math-inline">$arr$</span>，以及長度為 <span class="math-inline">$m$</span> 的查詢陣列 <span class="math-inline">$queries$</span>。
+對於陣列中的每個查詢值 <span class="math-inline">$q \in queries$</span>，請在陣列 <span class="math-inline">$arr$</span> 中尋找一個元素 <span class="math-inline">$x$</span>，使得：
+<div class="math-display">$$x \oplus q$$</div>
+的值達到最大（其中 <span class="math-inline">$\oplus$</span> 代表按位異或運算 Bitwise XOR）。</p>
+<p>同時，模組擴充支援計算陣列中任選兩元素之最大異或值：
+<div class="math-display">$$\max_{0 \le i &lt; j &lt; n} (arr[i] \oplus arr[j])$$</div></p>
+<hr />
+<h2>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h2>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">MaximumXOR</span><span class="p">(</span><span class="nx">arr</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">queries</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">MaxXORPair</span><span class="p">(</span><span class="nx">arr</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span>
+</code></pre></div>
+
+<ul>
+<li><strong>輸入參數</strong>：<ul>
+<li><code>arr</code> (<code>[]int</code>)：候選非負整數集合。</li>
+<li><code>queries</code> (<code>[]int</code>)：待查詢的整數清單。</li>
+</ul>
+</li>
+<li><strong>回傳值</strong>：<ul>
+<li><code>MaximumXOR</code> 回傳每個查詢對應的最大異或值切片。</li>
+<li><code>MaxXORPair</code> 回傳整座陣列中任兩數的最大異或值。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>4. 範例演示與圖解 (Example Walkthrough)</h2>
+<h3>範例輸入</h3>
+<ul>
+<li>陣列：<span class="math-inline">$arr = [3, 10, 5, 25, 2, 8]$</span></li>
+<li>檢驗 <span class="math-inline">$MaxXORPair$</span>：<ul>
+<li>數值二進位表示（考慮前 5 位）：<ul>
+<li><span class="math-inline">$3  = 00011_2$</span></li>
+<li><span class="math-inline">$10 = 01010_2$</span></li>
+<li><span class="math-inline">$5  = 00101_2$</span></li>
+<li><span class="math-inline">$25 = 11001_2$</span></li>
+<li><span class="math-inline">$2  = 00010_2$</span></li>
+<li><span class="math-inline">$8  = 01000_2$</span></li>
+</ul>
+</li>
+<li>配對 <span class="math-inline">$5$</span> 與 <span class="math-inline">$25$</span>：<ul>
+<li><span class="math-inline">$5  \oplus 25 = 00101_2 \oplus 11001_2 = 11100_2 = 28$</span></li>
+</ul>
+</li>
+<li>最大異或值為 <strong>28</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3>二元字典樹 (Binary Trie) 決策流程圖解</h3>
+<p>查詢 <span class="math-inline">$q = 25$</span> (<span class="math-inline">$11001_2$</span>) 在 Trie 中的貪婪探索：</p>
+<div class="mermaid-wrap"><pre class="mermaid">graph TD
+    Root[&quot;Root&quot;]
+    Bit0[&quot;Branch 0&lt;br/&gt;(bit 4 = 0)&quot;]
+    Bit1[&quot;Branch 1&lt;br/&gt;(bit 4 = 1)&quot;]
+    Choice[&quot;Greedy Choice: 走向 0&lt;br/&gt;(與 25 的第 4 位相反，異或得 1)&quot;]
+
+    Root --&gt;|bit 4 = 0| Bit0
+    Root --&gt;|bit 4 = 1| Bit1
+    Bit0 --&gt; Choice</pre></div>
+<ul>
+<li><strong>貪婪原則</strong>：若 <span class="math-inline">$q$</span> 的第 <span class="math-inline">$i$</span> 位為 <span class="math-inline">$b$</span>，最佳夥伴的第 <span class="math-inline">$i$</span> 位應為 <span class="math-inline">$1 - b$</span>（因為 <span class="math-inline">$b \oplus (1 - b) = 1$</span>）。</li>
+<li>優先走向與 <span class="math-inline">$q$</span> 當前位元<strong>相反</strong>的子分支；若相反分支不存在，才被迫走向相同分支。</li>
+</ul>
+<hr />
+<h2>5. 資料規模與極端邊界條件 (Constraints &amp; Edge Cases)</h2>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th>數值範圍</th>
+<th>備註與考量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>陣列大小 <span class="math-inline">$n$</span></td>
+<td><span class="math-inline">$1 \le n \le 10^5$</span></td>
+<td>需建構大小達 <span class="math-inline">$O(n \times 31)$</span> 的樹狀結構</td>
+</tr>
+<tr>
+<td>查詢次數 <span class="math-inline">$m$</span></td>
+<td><span class="math-inline">$1 \le m \le 10^5$</span></td>
+<td>單次查詢必須嚴格 <span class="math-inline">$O(1)$</span> 或 <span class="math-inline">$O(31)$</span></td>
+</tr>
+<tr>
+<td>數值範圍 <span class="math-inline">$arr[i], q$</span></td>
+<td><span class="math-inline">$0 \le x \le 10^9$</span></td>
+<td><span class="math-inline">$10^9 &lt; 2^{30} \approx 1.07 \times 10^9$</span>，故最多只需考慮 31 位（bit 30 到 bit 0）</td>
+</tr>
+<tr>
+<td>只有 1 個元素</td>
+<td><span class="math-inline">$len(arr) = 1$</span></td>
+<td><span class="math-inline">$MaxXORPair$</span> 應回傳 0；<span class="math-inline">$MaximumXOR$</span> 回傳 <span class="math-inline">$arr[0] \oplus q$</span></td>
+</tr>
+<tr>
+<td>陣列全為相同值</td>
+<td><span class="math-inline">$arr = [4, 4, 4]$</span></td>
+<td>任意兩數異或皆為 0</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. 為什麼暴力配對會超時？</h2>
+<ul>
+<li><strong>Naive Nested Loop (<span class="math-inline">$O(n \times m)$</span> 或 <span class="math-inline">$O(n^2)$</span>)</strong>：<ul>
+<li>對於每個查詢遍歷整個陣列，總時間為 <span class="math-inline">$O(n \times m) \approx 10^5 \times 10^5 = 10^{10}$</span> 次運算，耗時約 10~20 秒，必然 TLE。</li>
+</ul>
+</li>
+<li><strong>Binary Trie 優化</strong>：<ul>
+<li>將數值插入高度為 31 的二元樹中。</li>
+<li>單次查詢只從根節點向下走訪 31 步，與集合大小 <span class="math-inline">$n$</span> 完全無關！</li>
+<li>總時間降為 <span class="math-inline">$O((n + m) \times 31) \approx 6.2 \times 10^6$</span> 次操作，在 Go 中僅需 <strong>10~20ms</strong>。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>7. 複雜度深入分析 (Complexity Analysis)</h2>
+<ul>
+<li><strong>時間複雜度</strong>：<ul>
+<li>建樹時間：<span class="math-inline">$O(n \times B)$</span>，其中 <span class="math-inline">$B = 31$</span>。</li>
+<li>查詢時間：<span class="math-inline">$O(m \times B)$</span>。</li>
+<li>總時間複雜度：<span class="math-inline">$O((n + m) \times B)$</span>。</li>
+</ul>
+</li>
+<li><strong>空間複雜度</strong>：<ul>
+<li>樹節點數至多 <span class="math-inline">$n \times B$</span>。</li>
+<li>每個節點包含兩個指標 <code>[2]*BinaryTrieNode</code>（16 bytes）。</li>
+<li>最大記憶體消耗約 <span class="math-inline">$10^5 \times 31 \times 16 \text{ bytes} \approx 50 \text{ MB}$</span>。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>8. 面試常見陷阱與 Corner Cases</h2>
+<ul>
+<li>⚠️ <strong>最高有效位元 (MSB) 估算不足</strong>：若只考慮 30 位（bit 0~29），則當數值大於等於 <span class="math-inline">$2^{29} \approx 5.36 \times 10^8$</span> 時最高位會被截斷導致計算錯誤。因為 <span class="math-inline">$10^9 &lt; 2^{30}$</span>，必須至少從 bit 30 往下掃描至 bit 0。</li>
+<li>⚠️ <strong>位元運算優先級</strong>：在 Go 語言中，位元運算子（如 <code>^</code>, <code>&amp;</code>, <code>|</code>）與加減運算子的優先級容易混淆，撰寫 <code>(val &gt;&gt; i) &amp; 1</code> 時必須加上括號。</li>
+</ul>
+<hr />
+<h2>9. 相關演算法與題目關聯 (Related Problems)</h2>
+<ul>
+<li><a href="../../../medium/hackerrank/contacts/index.html">Contacts (Trie Prefix Frequency &amp; Dynamic Count)</a>：探討 26 叉字元字典樹的前綴頻率動態維護，對比本題以二元字典樹 (Binary Trie / 0-1 Trie) 配合位元貪婪搜尋實現 <span class="math-inline">$O(B)$</span> 範圍極值比對。</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">maximum_xor.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">maximum_xor.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/pkg/data_structure&quot;</span>
+
+<span class="c1">// BinaryTrie [Binary Trie] supports inserting integers and querying maximum XOR, powered by ds.BinaryTrie.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">BinaryTrie</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">trie</span><span class="w"> </span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">BinaryTrie</span>
+<span class="p">}</span>
+
+<span class="c1">// NewBinaryTrie creates an empty BinaryTrie.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewBinaryTrie</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">BinaryTrie</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">BinaryTrie</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">trie</span><span class="p">:</span><span class="w"> </span><span class="nx">ds</span><span class="p">.</span><span class="nx">NewBinaryTrie</span><span class="p">(),</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Insert [Bitwise Trie Insertion] inserts a non-negative integer into the Trie.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">binaryTrie</span><span class="w"> </span><span class="o">*</span><span class="nx">BinaryTrie</span><span class="p">)</span><span class="w"> </span><span class="nx">Insert</span><span class="p">(</span><span class="nx">val</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">binaryTrie</span><span class="p">.</span><span class="nx">trie</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="nx">val</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">// QueryMaxXOR [Bitwise Greedy XOR Search] finds the maximum x ^ val for any x in the Trie.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">binaryTrie</span><span class="w"> </span><span class="o">*</span><span class="nx">BinaryTrie</span><span class="p">)</span><span class="w"> </span><span class="nx">QueryMaxXOR</span><span class="p">(</span><span class="nx">val</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">binaryTrie</span><span class="p">.</span><span class="nx">trie</span><span class="p">.</span><span class="nx">QueryMaxXOR</span><span class="p">(</span><span class="nx">val</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration fills the binary trie once and then answers queries from it.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">trie</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewBinaryTrie</span><span class="p">()</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">trie</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="nx">v</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;QueryMaxXOR(3):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">QueryMaxXOR</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;QueryMaxXOR(2):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">QueryMaxXOR</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// QueryMaxXOR(3): 3</span>
+<span class="w">	</span><span class="c1">// QueryMaxXOR(2): 3</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.getElementById('readme-content'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

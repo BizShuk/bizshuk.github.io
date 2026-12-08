@@ -1,0 +1,28 @@
+---
+id: 9.ai-system-design-llm-powered-enterprise-search-system-5c2ca0
+topic: 9.ai-system-design
+title: "How would you build an LLM-powered enterprise search system?"
+asked_at: [openai]
+source_section: "AI System Design"
+source_url: "https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md"
+source_line: "569-569"
+source_commit: 14c0106e2794bd4d355e6a9145b375a19b912bac
+source_sha256: 9fb83ee5872eaaf1fd76a749bccb22a64ed2e07a7ee828b5dedb8ba00fdb5f32
+source_synced_at: 2026-09-20
+---
+
+# How would you build an LLM-powered enterprise search system?
+
+## Question
+
+How would you build an LLM-powered enterprise search system?
+
+## Sources
+
+- Frontier AI Labs → `#### AI System Design` (569-569); mentioned companies: openai
+
+## Source
+
+- https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise
+- Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md
+- Local snapshot: `pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md` line 569-569

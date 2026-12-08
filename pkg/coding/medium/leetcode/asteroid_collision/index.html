@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Asteroid Collision with Stationary Obstacles — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>leetcode</span>
+        <span class="sep">/</span>
+        <strong>asteroid_collision</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Asteroid Collision with Stationary Obstacles</h1>
+    <div class="badges"><span class="badge badge-level badge-medium">MEDIUM</span><span class="badge badge-num">LC-735</span><span class="badge badge-meta">leetcode</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(N x N) -&gt; hard O(N)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(N) -&gt; hard O(N)</code></div></div>
+
+    <article id="readme-content">
+      <ul>
+<li>Platform: leetcode (LC-735 extension), level: medium</li>
+<li>Business analogy: In a 1D particle accelerator vacuum beamline or orbital lane, particles with momentum <span class="math-inline">$&gt;0$</span> travel right, particles with momentum <span class="math-inline">$&lt;0$</span> travel left, and stationary diagnostic probes (<span class="math-inline">$=0$</span>) remain fixed; upon impact, the larger particle annihilates the smaller one, while stationary probes are obliterated by any moving particle.</li>
+</ul>
+<h2>Problem</h2>
+<p>Given an integer array <code>asteroids</code> representing particles/asteroids aligned on a single 1D axis:
+- For each asteroid value:
+  - <code>value &gt; 0</code>: moves to the right at speed 1 with mass <code>|value|</code>.
+  - <code>value &lt; 0</code>: moves to the left at speed 1 with mass <code>|value|</code>.
+  - <code>value == 0</code>: stationary obstacle at its position with mass 0.
+- When two particles collide (occupy the same coordinate):
+  - The particle with strictly larger mass <code>|value|</code> survives and continues moving along its initial heading.
+  - If both particles have equal mass (<code>|value1| == |value2|</code>), both explode and disappear.
+  - Since any moving particle has mass <code>|value| &gt;= 1 &gt; 0</code>, any moving particle encountering a stationary probe (<code>value == 0</code>) destroys the stationary probe and continues moving without losing momentum.
+  - Particles moving in the same direction or diverging away from each other never collide.
+  - Stationary probes never move and therefore never collide with each other.</p>
+<p>Return an array representing the state of the asteroids after all collisions have resolved.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">AsteroidCollision</span><span class="p">(</span><span class="nx">asteroids</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+</code></pre></div>
+
+<h3>Constraints</h3>
+<ul>
+<li><code>0 &lt;= len(asteroids) &lt;= 10^5</code></li>
+<li><code>-1000 &lt;= asteroids[i] &lt;= 1000</code></li>
+</ul>
+<h3>Worked Example: <code>[10, 2, 0, -5]</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    subgraph Initial[&quot;Initial Configuration: [10, 2, 0, -5]&quot;]
+        direction LR
+        P0[&quot;Pos 0: +10 (--&gt;)&quot;]
+        P1[&quot;Pos 1: +2 (--&gt;)&quot;]
+        P2[&quot;Pos 2: 0 (Stationary)&quot;]
+        P3[&quot;Pos 3: -5 (&lt;--)&quot;]
+    end
+    subgraph Step1[&quot;Step 1: +2 Collides with 0&quot;]
+        direction LR
+        C1[&quot;|+2| = 2 &gt; |0| = 0: +2 annihilates 0 and continues right&quot;]
+    end
+    subgraph Step2[&quot;Step 2: +2 Meets -5&quot;]
+        direction LR
+        C2[&quot;|-5| = 5 &gt; |+2| = 2: -5 destroys +2 and continues left&quot;]
+    end
+    subgraph Step3[&quot;Step 3: +10 Meets -5&quot;]
+        direction LR
+        C3[&quot;|+10| = 10 &gt; |-5| = 5: +10 destroys -5 and continues right&quot;]
+    end
+    Initial --&gt; Step1
+    Step1 --&gt; Step2
+    Step2 --&gt; Step3</pre></div>
+<ul>
+<li>Position 0 (+10) moves right, Position 1 (+2) moves right, Position 2 (0) stays, Position 3 (-5) moves left.</li>
+<li><code>+2</code> hits <code>0</code>: since <code>|+2| &gt; 0</code>, <code>0</code> is destroyed, <code>+2</code> keeps moving right.</li>
+<li><code>+2</code> meets <code>-5</code>: <code>|-5| = 5 &gt; |+2| = 2</code>, so <code>+2</code> explodes, <code>-5</code> keeps moving left.</li>
+<li><code>+10</code> meets <code>-5</code>: <code>|+10| = 10 &gt; |-5| = 5</code>, so <code>-5</code> explodes, <code>+10</code> survives.</li>
+<li>Result: <code>[10]</code>.</li>
+</ul>
+<h2>Data Structures</h2>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Stores</th>
+<th>Why it fits</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[]int</code> survivorStack</td>
+<td>LIFO stack of surviving asteroids</td>
+<td>Allows newly arrived left-moving particles to sequentially collide with preceding right-moving or stationary elements</td>
+<td>O(1) push/pop</td>
+</tr>
+<tr>
+<td><code>CollisionResolver</code></td>
+<td>Pairwise collision physics &amp; rules</td>
+<td>Encapsulates collision direction detection and mass comparison logic</td>
+<td>O(1) per check</td>
+</tr>
+<tr>
+<td><code>AsteroidSimulator</code></td>
+<td>Stack state and simulation coordinator</td>
+<td>Streams input asteroids, maintains invariant, and extracts survivors</td>
+<td>O(N) total scan time, O(N) space</td>
+</tr>
+</tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+<li><strong>Invariant</strong>: At step <code>k</code>, the stack holds all asteroids in <code>asteroids[0..k]</code> that have survived all internal interactions so far, in left-to-right order.</li>
+<li><strong>Directional Classification</strong>:</li>
+<li><code>asteroid &gt; 0</code>: Moves right away from all previous survivors (which are left-moving, stationary, or right-moving at equal speed). Directly push to stack.</li>
+<li><code>asteroid == 0</code>: Stationary. If stack top is <code>&gt; 0</code>, it is moving right towards this probe and destroys it immediately. Otherwise, the probe is safe from the left and pushed.</li>
+<li><code>asteroid &lt; 0</code>: Moves left towards preceding elements. Repeatedly collides with right-moving (<code>&gt; 0</code>) and stationary (<code>== 0</code>) elements on stack until destroyed, mutually annihilated, or stack top is left-moving (<code>&lt; 0</code>)/empty.</li>
+<li><strong>Complexity</strong>: Every asteroid is pushed at most once and popped at most once, giving optimal <span class="math-inline">$O(N)$</span> time and <span class="math-inline">$O(N)$</span> space. Naive step-by-step physical coordinate simulation would take <span class="math-inline">$O(N \cdot \text{max\_coord})$</span> or <span class="math-inline">$O(N^2)$</span>, which TLEs.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+<li>Pairwise collision detection and mass resolution <span class="math-inline">$\to$</span> <code>collision_resolver.go</code>, type <code>CollisionResolver</code>, <code>Resolve</code> <span class="math-inline">$O(1)$</span>.</li>
+<li>Stack-based survivor tracking and collision replay <span class="math-inline">$\to$</span> <code>asteroid_simulator.go</code>, type <code>AsteroidSimulator</code>, <code>Process</code> amortized <span class="math-inline">$O(1)$</span>.</li>
+<li>Composition entry point and LeetCode API adapter <span class="math-inline">$\to$</span> <code>asteroid_collision.go</code>, <code>AsteroidCollision</code>, <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(N)$</span> space.</li>
+</ol>
+<h2>Composition</h2>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    Client[&quot;Client / Judge Call&quot;] --&gt; Entry[&quot;AsteroidCollision (asteroid_collision.go)&quot;]
+    Entry --&gt; Simulator[&quot;AsteroidSimulator (asteroid_simulator.go)&lt;br/&gt;Stack-based Survivor Tracking&quot;]
+    Simulator --&gt; Resolver[&quot;CollisionResolver (collision_resolver.go)&lt;br/&gt;Pairwise Collision Physics&quot;]</pre></div>
+<p><code>AsteroidCollision</code> builds an <code>AsteroidSimulator</code> and passes the slice through <code>Simulate</code>. The simulator delegates collision physics to <code>CollisionResolver</code>.</p>
+<p>Variants:
+- Standard LC-735 without zeros: <code>CollisionResolver</code> ignores stationary logic.
+- Unequal speeds: replace stack with priority queue of collision timestamps.
+- Mass loss / inelastic collision: modify <code>CollisionResolver</code> to return surviving particle with reduced mass.</p>
+<h2>Edge Cases</h2>
+<ul>
+<li>Platform examples verbatim: <code>[5, 10, -5] -&gt; [5, 10]</code>, <code>[8, -8] -&gt; []</code>, <code>[10, 2, -5] -&gt; [10]</code>.</li>
+<li>Empty slice <code>[] -&gt; []</code>.</li>
+<li>Pure stationary inputs: <code>[0] -&gt; [0]</code>, <code>[0, 0, 0] -&gt; [0, 0, 0]</code>.</li>
+<li>Stationary destroyed by right-moving: <code>[5, 0] -&gt; [5]</code>, <code>[5, 0, 0] -&gt; [5]</code>.</li>
+<li>Stationary destroyed by left-moving: <code>[0, -5] -&gt; [-5]</code>, <code>[0, 0, -5] -&gt; [-5]</code>.</li>
+<li>Moving away from stationary: <code>[-5, 0] -&gt; [-5, 0]</code>, <code>[0, 5] -&gt; [0, 5]</code>, <code>[-5, 0, 5] -&gt; [-5, 0, 5]</code>.</li>
+<li>Head-on collision across stationary: <code>[5, 0, -5] -&gt; []</code>, <code>[10, 0, -5] -&gt; [10]</code>, <code>[5, 0, -10] -&gt; [-10]</code>.</li>
+<li>Multiple stationary sandwiched: <code>[2, 0, 0, -5] -&gt; [-5]</code>, <code>[5, 0, 0, -2] -&gt; [5]</code>.</li>
+<li>Alternating survival: <code>[0, 5, 0, -2, 0] -&gt; [0, 5]</code>, <code>[0, -2, 0, 2] -&gt; [-2, 0, 2]</code>.</li>
+<li>Large scale input: <span class="math-inline">$10^5$</span> elements to confirm <span class="math-inline">$O(N)$</span> performance.</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">asteroid_simulator.go</button><button type="button" class="code-tab" data-tab="file-1">collision_resolver.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">asteroid_simulator.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// AsteroidSimulator [Stack Survivor Tracking] tracks surviving asteroids using a LIFO stack.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">AsteroidSimulator</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">survivorStack</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">resolver</span><span class="w">      </span><span class="o">*</span><span class="nx">CollisionResolver</span>
+<span class="p">}</span>
+
+<span class="c1">// NewAsteroidSimulator constructs an empty AsteroidSimulator.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewAsteroidSimulator</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">AsteroidSimulator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">AsteroidSimulator</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">survivorStack</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">		</span><span class="nx">resolver</span><span class="p">:</span><span class="w">      </span><span class="nx">NewCollisionResolver</span><span class="p">(),</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Process [Stack Survivor Tracking] feeds the next incoming asteroid into the simulation, resolving any collisions.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">simulator</span><span class="w"> </span><span class="o">*</span><span class="nx">AsteroidSimulator</span><span class="p">)</span><span class="w"> </span><span class="nx">Process</span><span class="p">(</span><span class="nx">incomingAsteroid</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">currentAsteroid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">incomingAsteroid</span>
+<span class="w">	</span><span class="nx">isCurrentDestroyed</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kc">false</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">topAsteroid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="w">		</span><span class="c1">// [Pairwise Collision Resolution]</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">resolver</span><span class="p">.</span><span class="nx">WillCollide</span><span class="p">(</span><span class="nx">topAsteroid</span><span class="p">,</span><span class="w"> </span><span class="nx">currentAsteroid</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">break</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="nx">outcome</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">resolver</span><span class="p">.</span><span class="nx">Resolve</span><span class="p">(</span><span class="nx">topAsteroid</span><span class="p">,</span><span class="w"> </span><span class="nx">currentAsteroid</span><span class="p">)</span>
+<span class="w">		</span><span class="k">switch</span><span class="w"> </span><span class="nx">outcome</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">case</span><span class="w"> </span><span class="nx">LeftSurvives</span><span class="p">:</span>
+<span class="w">			</span><span class="c1">// Top asteroid on stack destroys incoming asteroid</span>
+<span class="w">			</span><span class="nx">isCurrentDestroyed</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">		</span><span class="k">case</span><span class="w"> </span><span class="nx">RightSurvives</span><span class="p">:</span>
+<span class="w">			</span><span class="c1">// Incoming asteroid destroys top asteroid on stack</span>
+<span class="w">			</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">		</span><span class="k">case</span><span class="w"> </span><span class="nx">BothDestroyed</span><span class="p">:</span>
+<span class="w">			</span><span class="c1">// Both asteroids destroy each other</span>
+<span class="w">			</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="nx">isCurrentDestroyed</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">isCurrentDestroyed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">break</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Survivor Stack Push]</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">isCurrentDestroyed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">,</span><span class="w"> </span><span class="nx">currentAsteroid</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Simulate [Stack Survivor Tracking] runs the complete collision simulation over the provided asteroid sequence.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">simulator</span><span class="w"> </span><span class="o">*</span><span class="nx">AsteroidSimulator</span><span class="p">)</span><span class="w"> </span><span class="nx">Simulate</span><span class="p">(</span><span class="nx">asteroids</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">asteroid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">asteroids</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">Process</span><span class="p">(</span><span class="nx">asteroid</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">Survivors</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Survivors [Stack Survivor Tracking] returns a copy of the surviving asteroids currently in the simulator.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">simulator</span><span class="w"> </span><span class="o">*</span><span class="nx">AsteroidSimulator</span><span class="p">)</span><span class="w"> </span><span class="nx">Survivors</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">result</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">))</span>
+<span class="w">	</span><span class="nb">copy</span><span class="p">(</span><span class="nx">result</span><span class="p">,</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">survivorStack</span><span class="p">)</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">result</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">collision_resolver.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// CollisionOutcome describes what happens when a left-side asteroid meets a right-side asteroid.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">CollisionOutcome</span><span class="w"> </span><span class="kt">int</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="c1">// LeftSurvives means the left-side asteroid destroys the right-side asteroid.</span>
+<span class="w">	</span><span class="nx">LeftSurvives</span><span class="w"> </span><span class="nx">CollisionOutcome</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">iota</span>
+<span class="w">	</span><span class="c1">// RightSurvives means the right-side asteroid destroys the left-side asteroid.</span>
+<span class="w">	</span><span class="nx">RightSurvives</span>
+<span class="w">	</span><span class="c1">// BothDestroyed means both asteroids destroy each other.</span>
+<span class="w">	</span><span class="nx">BothDestroyed</span>
+<span class="w">	</span><span class="c1">// NoCollision means the two asteroids do not collide.</span>
+<span class="w">	</span><span class="nx">NoCollision</span>
+<span class="p">)</span>
+
+<span class="c1">// CollisionResolver [Pairwise Collision Resolution] computes the outcome of a collision between two adjacent particles.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">CollisionResolver</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
+
+<span class="c1">// NewCollisionResolver creates a new CollisionResolver instance.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewCollisionResolver</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">CollisionResolver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">CollisionResolver</span><span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="c1">// WillCollide [Pairwise Collision Resolution] determines whether a left-side particle and a right-side particle will collide.</span>
+<span class="c1">// A collision occurs if:</span>
+<span class="c1">// 1. leftAsteroid &gt; 0 (moving right) and rightAsteroid &lt; 0 (moving left)</span>
+<span class="c1">// 2. leftAsteroid &gt; 0 (moving right) and rightAsteroid == 0 (stationary)</span>
+<span class="c1">// 3. leftAsteroid == 0 (stationary) and rightAsteroid &lt; 0 (moving left)</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">resolver</span><span class="w"> </span><span class="o">*</span><span class="nx">CollisionResolver</span><span class="p">)</span><span class="w"> </span><span class="nx">WillCollide</span><span class="p">(</span><span class="nx">leftAsteroid</span><span class="p">,</span><span class="w"> </span><span class="nx">rightAsteroid</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">leftAsteroid</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">rightAsteroid</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">leftAsteroid</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">rightAsteroid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">leftAsteroid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">rightAsteroid</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+
+<span class="c1">// Resolve [Pairwise Collision Resolution] calculates the collision outcome when leftAsteroid and rightAsteroid meet.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">resolver</span><span class="w"> </span><span class="o">*</span><span class="nx">CollisionResolver</span><span class="p">)</span><span class="w"> </span><span class="nx">Resolve</span><span class="p">(</span><span class="nx">leftAsteroid</span><span class="p">,</span><span class="w"> </span><span class="nx">rightAsteroid</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="nx">CollisionOutcome</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">resolver</span><span class="p">.</span><span class="nx">WillCollide</span><span class="p">(</span><span class="nx">leftAsteroid</span><span class="p">,</span><span class="w"> </span><span class="nx">rightAsteroid</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">NoCollision</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Mass Comparison]</span>
+<span class="w">	</span><span class="nx">leftMass</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">leftAsteroid</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">leftMass</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">leftMass</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="nx">leftMass</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">rightMass</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">rightAsteroid</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">rightMass</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">rightMass</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="nx">rightMass</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">leftMass</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">rightMass</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">LeftSurvives</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">rightMass</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">leftMass</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">RightSurvives</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">BothDestroyed</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates how CollisionResolver and AsteroidSimulator</span>
+<span class="c1">// operate step-by-step.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">resolver</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewCollisionResolver</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;WillCollide(5, -5):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">resolver</span><span class="p">.</span><span class="nx">WillCollide</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">5</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;WillCollide(5, 0):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">resolver</span><span class="p">.</span><span class="nx">WillCollide</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;WillCollide(0, -5):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">resolver</span><span class="p">.</span><span class="nx">WillCollide</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">5</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;WillCollide(-5, 5):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">resolver</span><span class="p">.</span><span class="nx">WillCollide</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span>
+
+<span class="w">	</span><span class="nx">simulator</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewAsteroidSimulator</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">sampleAsteroids</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">5</span><span class="p">}</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">asteroid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">sampleAsteroids</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">simulator</span><span class="p">.</span><span class="nx">Process</span><span class="p">(</span><span class="nx">asteroid</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Simulator survivors:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">simulator</span><span class="p">.</span><span class="nx">Survivors</span><span class="p">())</span>
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// WillCollide(5, -5): true</span>
+<span class="w">	</span><span class="c1">// WillCollide(5, 0): true</span>
+<span class="w">	</span><span class="c1">// WillCollide(0, -5): true</span>
+<span class="w">	</span><span class="c1">// WillCollide(-5, 5): false</span>
+<span class="w">	</span><span class="c1">// Simulator survivors: [10]</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.getElementById('readme-content'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

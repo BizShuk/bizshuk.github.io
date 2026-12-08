@@ -1,0 +1,28 @@
+---
+id: 5.fine-tuning-post-training-and-alignment-improve-on-device-model-using-signals-482238
+topic: 5.fine-tuning-post-training-and-alignment
+title: "How would you improve an on-device model using signals from user devices without collecting user content?"
+asked_at: [apple]
+source_section: "Fine-Tuning, Post-Training and Alignment"
+source_url: "https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md"
+source_line: "1193-1193"
+source_commit: 14c0106e2794bd4d355e6a9145b375a19b912bac
+source_sha256: 9fb83ee5872eaaf1fd76a749bccb22a64ed2e07a7ee828b5dedb8ba00fdb5f32
+source_synced_at: 2026-09-20
+---
+
+# How would you improve an on-device model using signals from user devices without collecting user content?
+
+## Question
+
+How would you improve an on-device model using signals from user devices without collecting user content?
+
+## Sources
+
+- Big Tech AI Organizations → `#### Fine-Tuning, Post-Training and Alignment` (1193-1193); mentioned companies: apple
+
+## Source
+
+- https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise
+- Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md
+- Local snapshot: `pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md` line 1193-1193

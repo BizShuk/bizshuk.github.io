@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Fizz Buzz (Single-Flush Buffer Architecture) — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #3a4650;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+      h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">easy</a>
+        <span class="sep">/</span>
+        <span>leetcode</span>
+        <span class="sep">/</span>
+        <strong>fizz_buzz</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="README.md">README.md</a>
+        <a class="pill-link" href="../../../../index.html">Home</a>
+      </div>
+    </header>
+
+    <h1>Fizz Buzz (Single-Flush Buffer Architecture)</h1>
+    <div class="badges"><span class="badge badge-level badge-easy">EASY</span><span class="badge badge-num">LC-412</span><span class="badge badge-meta">leetcode</span></div>
+    <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(N) -&gt; hard O(N)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(1) -&gt; hard O(N)</code></div></div>
+
+    <article id="readme-content">
+      <p>LeetCode 412, easy, String / Buffer Formatting. <a href="https://leetcode.com/problems/fizz-buzz/">https://leetcode.com/problems/fizz-buzz/</a>. Business analogy: 批次帳務流水號與標記發票產生器 (Batch Invoice &amp; Receipt Number Formatter) —— 在高吞吐日誌或列印任務中，避免對每條紀錄呼叫底層 I/O 系統調用，而是將百萬筆標籤與流水號彙總至記憶體緩衝區 (byte buffer / string buffer) 中，最後僅以一次 I/O 輸出。</p>
+<h2>Problem</h2>
+<p>Given an integer <code>upperLimit</code>, return a string array <code>resultTokens</code> (1-indexed) where:</p>
+<ul>
+<li><code>resultTokens[currentNumber - 1] == "FizzBuzz"</code> if <code>currentNumber</code> is divisible by 3 and 5.</li>
+<li><code>resultTokens[currentNumber - 1] == "Fizz"</code> if <code>currentNumber</code> is divisible by 3.</li>
+<li><code>resultTokens[currentNumber - 1] == "Buzz"</code> if <code>currentNumber</code> is divisible by 5.</li>
+<li><code>resultTokens[currentNumber - 1] == currentNumber</code> (as a string) if none of the above conditions are true.</li>
+</ul>
+<p>In high-concurrency and systems programming contexts, naive line-by-line printing (<code>fmt.Println</code> executed <code>N</code> times) incurs <code>N</code> system calls (<code>write(2)</code>). We extend this problem with a buffered formatter that accumulates the entire formatted sequence in memory using a byte buffer (<code>bytes.Buffer</code> / preallocated byte slice) and writes to the destination writer in exactly one single I/O write operation ("only print one time only").</p>
+<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">FizzBuzz</span><span class="p">(</span><span class="nx">upperLimit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">PrintFizzBuzzOnce</span><span class="p">(</span><span class="nx">destinationWriter</span><span class="w"> </span><span class="nx">io</span><span class="p">.</span><span class="nx">Writer</span><span class="p">,</span><span class="w"> </span><span class="nx">upperLimit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">GenerateFizzBuzzByteBuffer</span><span class="p">(</span><span class="nx">upperLimit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">byte</span>
+</code></pre></div>
+
+<p>Constraints:</p>
+<ul>
+<li><code>1 &lt;= upperLimit &lt;= 10^5</code></li>
+<li>Non-positive values (<code>upperLimit &lt;= 0</code>) should safely produce empty outputs and 0 writes.</li>
+</ul>
+<p>Example 1: <code>upperLimit = 3</code> -&gt; <code>["1", "2", "Fizz"]</code>
+Example 2: <code>upperLimit = 5</code> -&gt; <code>["1", "2", "Fizz", "4", "Buzz"]</code>
+Example 3: <code>upperLimit = 15</code> -&gt; <code>["1", "2", "Fizz", "4", "Buzz", "Fizz", "7", "8", "Fizz", "Buzz", "11", "Fizz", "13", "14", "FizzBuzz"]</code></p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    subgraph NaiveApproach[&quot;Naive Approach: N I/O Syscalls&quot;]
+        Loop[&quot;Loop 1..N&quot;] --&gt; ModCheck{&quot;Divisibility Check&quot;}
+        ModCheck --&gt; SyscallWrite[&quot;fmt.Println() -&gt; OS Syscall (N writes)&quot;]
+    end
+
+    subgraph BufferedApproach[&quot;Buffered Single-Flush Architecture&quot;]
+        InputRange[&quot;Input: 1..upperLimit&quot;] --&gt; Evaluator[&quot;FizzBuzz Condition Evaluator&quot;]
+        Evaluator --&gt; MemoryBuffer[&quot;FizzBuzzBuffer (bytes.Buffer in memory)&quot;]
+        MemoryBuffer --&gt; SingleFlush[&quot;Single destinationWriter.Write() (1 write only)&quot;]
+        SingleFlush --&gt; OutputSink[&quot;os.Stdout / io.Writer&quot;]
+    end</pre></div>
+<h2>Data Structures</h2>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Stores</th>
+<th>Why it fits</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FizzBuzzBuffer</code> (<code>bytes.Buffer</code>)</td>
+<td>記憶體內連續位元組緩衝區 (in-memory byte buffer)</td>
+<td>避免重複引發底層 <code>write</code> 系統調用，預先擴展容量後快速追加字串與數字</td>
+<td>空間 <code>O(N)</code>，追加均攤 <code>O(1)</code>，刷新 <code>O(1)</code> 次 I/O</td>
+</tr>
+<tr>
+<td><code>[]string</code></td>
+<td>題目要求之字串切片</td>
+<td>標準 LeetCode 412 API 輸出形式</td>
+<td>空間 <code>O(N)</code>，時間 <code>O(N)</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+<li><strong>條件判定順序</strong>：先檢查是否同時能被 3 與 5 整除（即 15 的倍數），再檢查 3，接著檢查 5，最後回退至十進位字串轉換。</li>
+<li><strong>緩衝區累積 (Buffering)</strong>：在迴圈中將每個結果格式化為位元組並附加換行符號 <code>\n</code>，全數寫入 <code>bytes.Buffer</code> 內部切片。</li>
+<li><strong>單次輸出保證 (Single-Flush Invariant)</strong>：完成所有範圍迭代後，直接呼叫 <code>destinationWriter.Write(buffer.Bytes())</code>，達成一次性系統呼叫刷新，顯著降低 I/O 延遲。</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+<li>評估單一數值的標籤分類與格式化追加 -&gt; <code>fizz_buzz_buffer.go</code> (<code>FizzBuzzBuffer.AppendNumber</code>, <code>FizzBuzzBuffer.PopulateRange</code>)，平均時間 <code>O(1)</code>。</li>
+<li>聚合記憶體緩衝區並單次寫入目標準備輸出 -&gt; <code>fizz_buzz_buffer.go</code> (<code>FizzBuzzBuffer.FlushTo</code>)，單次 I/O 呼叫。</li>
+<li>產生相容於 LeetCode 412 介面之切片 -&gt; <code>fizz_buzz.go</code> (<code>FizzBuzz</code>)，時間 <code>O(N)</code>，空間 <code>O(N)</code>。</li>
+</ol>
+<h2>Composition</h2>
+<ul>
+<li><code>PrintFizzBuzzOnce</code> 初始化 <code>FizzBuzzBuffer</code>，預先估算容量 (<code>upperLimit * estimatedBytesPerLine</code>) 減少記憶體重配，遍歷填充後一次性寫入 <code>destinationWriter</code>。</li>
+<li>單元測試中透過自定義 <code>countingWriter</code> 記錄 <code>Write()</code> 調用次數，強制驗證單次寫入之不變性。</li>
+</ul>
+<h2>Edge Cases</h2>
+<ul>
+<li>非正數輸入：<code>upperLimit &lt;= 0</code>，回傳空切片或寫入 0 位元組，不發動任何 I/O 寫入。</li>
+<li>最小有效輸入：<code>upperLimit = 1</code>，僅輸出 <code>"1\n"</code>，單次寫入。</li>
+<li>複合倍數邊界：<code>15</code>, <code>30</code>, <code>45</code> 等正確輸出 <code>"FizzBuzz"</code>。</li>
+</ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">fizz_buzz.go</button><button type="button" class="code-tab" data-tab="file-1">fizz_buzz_buffer.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">fizz_buzz.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="s">&quot;strconv&quot;</span>
+<span class="p">)</span>
+
+<span class="c1">// FizzBuzz [Divisibility Classification] returns the standard LeetCode 412 string slice representation from 1 to upperLimit.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">FizzBuzz</span><span class="p">(</span><span class="nx">upperLimit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">upperLimit</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">resultTokens</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">upperLimit</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">currentNumber</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">currentNumber</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">upperLimit</span><span class="p">;</span><span class="w"> </span><span class="nx">currentNumber</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="c1">// [Divisibility Classification]</span>
+<span class="w">		</span><span class="nx">isDivisibleByThree</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">currentNumber</span><span class="o">%</span><span class="mi">3</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">		</span><span class="nx">isDivisibleByFive</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">currentNumber</span><span class="o">%</span><span class="mi">5</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+
+<span class="w">		</span><span class="k">switch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">case</span><span class="w"> </span><span class="nx">isDivisibleByThree</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">isDivisibleByFive</span><span class="p">:</span>
+<span class="w">			</span><span class="nx">resultTokens</span><span class="p">[</span><span class="nx">currentNumber</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;FizzBuzz&quot;</span>
+<span class="w">		</span><span class="k">case</span><span class="w"> </span><span class="nx">isDivisibleByThree</span><span class="p">:</span>
+<span class="w">			</span><span class="nx">resultTokens</span><span class="p">[</span><span class="nx">currentNumber</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;Fizz&quot;</span>
+<span class="w">		</span><span class="k">case</span><span class="w"> </span><span class="nx">isDivisibleByFive</span><span class="p">:</span>
+<span class="w">			</span><span class="nx">resultTokens</span><span class="p">[</span><span class="nx">currentNumber</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;Buzz&quot;</span>
+<span class="w">		</span><span class="k">default</span><span class="p">:</span>
+<span class="w">			</span><span class="nx">resultTokens</span><span class="p">[</span><span class="nx">currentNumber</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">strconv</span><span class="p">.</span><span class="nx">Itoa</span><span class="p">(</span><span class="nx">currentNumber</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">resultTokens</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">fizz_buzz_buffer.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="s">&quot;bytes&quot;</span>
+<span class="w">	</span><span class="s">&quot;io&quot;</span>
+<span class="w">	</span><span class="s">&quot;strconv&quot;</span>
+<span class="p">)</span>
+
+<span class="c1">// FizzBuzzBuffer [Single-Flush Byte Buffering] provides a high-performance in-memory accumulator for formatting</span>
+<span class="c1">// the FizzBuzz sequence into a byte buffer to eliminate repeated I/O syscalls.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">FizzBuzzBuffer</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">byteBuffer</span><span class="w"> </span><span class="nx">bytes</span><span class="p">.</span><span class="nx">Buffer</span>
+<span class="p">}</span>
+
+<span class="c1">// NewFizzBuzzBuffer [Buffer Pre-allocation] initializes a FizzBuzzBuffer with pre-allocated capacity based on the upper limit.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewFizzBuzzBuffer</span><span class="p">(</span><span class="nx">upperLimit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">upperLimit</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">FizzBuzzBuffer</span><span class="p">{}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="c1">// Estimate average bytes per line: digits or &quot;Fizz&quot;/&quot;Buzz&quot;/&quot;FizzBuzz&quot; plus newline (approx 6-8 bytes).</span>
+<span class="w">	</span><span class="kd">const</span><span class="w"> </span><span class="nx">estimatedBytesPerLine</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">8</span>
+<span class="w">	</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">FizzBuzzBuffer</span><span class="p">{}</span>
+<span class="w">	</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">Grow</span><span class="p">(</span><span class="nx">upperLimit</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">estimatedBytesPerLine</span><span class="p">)</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">bufferInstance</span>
+<span class="p">}</span>
+
+<span class="c1">// AppendNumber [Divisibility Classification] evaluates the FizzBuzz condition for currentNumber and writes the token into the buffer.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="p">)</span><span class="w"> </span><span class="nx">AppendNumber</span><span class="p">(</span><span class="nx">currentNumber</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">isDivisibleByThree</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">currentNumber</span><span class="o">%</span><span class="mi">3</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="nx">isDivisibleByFive</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">currentNumber</span><span class="o">%</span><span class="mi">5</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+
+<span class="w">	</span><span class="k">switch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">case</span><span class="w"> </span><span class="nx">isDivisibleByThree</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">isDivisibleByFive</span><span class="p">:</span>
+<span class="w">		</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">WriteString</span><span class="p">(</span><span class="s">&quot;FizzBuzz\n&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="k">case</span><span class="w"> </span><span class="nx">isDivisibleByThree</span><span class="p">:</span>
+<span class="w">		</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">WriteString</span><span class="p">(</span><span class="s">&quot;Fizz\n&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="k">case</span><span class="w"> </span><span class="nx">isDivisibleByFive</span><span class="p">:</span>
+<span class="w">		</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">WriteString</span><span class="p">(</span><span class="s">&quot;Buzz\n&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="k">default</span><span class="p">:</span>
+<span class="w">		</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">WriteString</span><span class="p">(</span><span class="nx">strconv</span><span class="p">.</span><span class="nx">Itoa</span><span class="p">(</span><span class="nx">currentNumber</span><span class="p">))</span>
+<span class="w">		</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">WriteByte</span><span class="p">(</span><span class="sc">&#39;\n&#39;</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// PopulateRange [Buffered Sequence Generation] formats and appends all numbers from 1 to upperLimit into the buffer.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="p">)</span><span class="w"> </span><span class="nx">PopulateRange</span><span class="p">(</span><span class="nx">upperLimit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">currentNumber</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">currentNumber</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">upperLimit</span><span class="p">;</span><span class="w"> </span><span class="nx">currentNumber</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="c1">// [Divisibility Classification]</span>
+<span class="w">		</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">AppendNumber</span><span class="p">(</span><span class="nx">currentNumber</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Bytes returns the internal accumulated bytes.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="p">)</span><span class="w"> </span><span class="nx">Bytes</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><span class="kt">byte</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">Bytes</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// String returns the internal accumulated buffer content as a string.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="p">)</span><span class="w"> </span><span class="nx">String</span><span class="p">()</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">String</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Len returns the number of buffered bytes.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// FlushTo [Single-Flush I/O Write] writes the entire accumulated buffer to the destination writer in exactly one write call.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">bufferInstance</span><span class="w"> </span><span class="o">*</span><span class="nx">FizzBuzzBuffer</span><span class="p">)</span><span class="w"> </span><span class="nx">FlushTo</span><span class="p">(</span><span class="nx">destinationWriter</span><span class="w"> </span><span class="nx">io</span><span class="p">.</span><span class="nx">Writer</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">bytesWritten</span><span class="p">,</span><span class="w"> </span><span class="nx">writeError</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">destinationWriter</span><span class="p">.</span><span class="nx">Write</span><span class="p">(</span><span class="nx">bufferInstance</span><span class="p">.</span><span class="nx">byteBuffer</span><span class="p">.</span><span class="nx">Bytes</span><span class="p">())</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">bytesWritten</span><span class="p">,</span><span class="w"> </span><span class="nx">writeError</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
+<span class="w">	</span><span class="s">&quot;os&quot;</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates buffering FizzBuzz numbers into memory</span>
+<span class="c1">// and flushing to standard output in a single write call.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">upperLimit</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">15</span>
+<span class="w">	</span><span class="nx">bufferedFormatter</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewFizzBuzzBuffer</span><span class="p">(</span><span class="nx">upperLimit</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">bufferedFormatter</span><span class="p">.</span><span class="nx">PopulateRange</span><span class="p">(</span><span class="nx">upperLimit</span><span class="p">)</span>
+
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Print</span><span class="p">(</span><span class="s">&quot;Buffered Output:\n&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">writeError</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">bufferedFormatter</span><span class="p">.</span><span class="nx">FlushTo</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stdout</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">writeError</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Flush error: %v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">writeError</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// Buffered Output:</span>
+<span class="w">	</span><span class="c1">// 1</span>
+<span class="w">	</span><span class="c1">// 2</span>
+<span class="w">	</span><span class="c1">// Fizz</span>
+<span class="w">	</span><span class="c1">// 4</span>
+<span class="w">	</span><span class="c1">// Buzz</span>
+<span class="w">	</span><span class="c1">// Fizz</span>
+<span class="w">	</span><span class="c1">// 7</span>
+<span class="w">	</span><span class="c1">// 8</span>
+<span class="w">	</span><span class="c1">// Fizz</span>
+<span class="w">	</span><span class="c1">// Buzz</span>
+<span class="w">	</span><span class="c1">// 11</span>
+<span class="w">	</span><span class="c1">// Fizz</span>
+<span class="w">	</span><span class="c1">// 13</span>
+<span class="w">	</span><span class="c1">// 14</span>
+<span class="w">	</span><span class="c1">// FizzBuzz</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>

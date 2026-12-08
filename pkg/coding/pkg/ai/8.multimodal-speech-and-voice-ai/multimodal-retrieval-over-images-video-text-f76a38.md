@@ -1,0 +1,32 @@
+---
+id: 8.multimodal-speech-and-voice-ai-multimodal-retrieval-over-images-video-text-f76a38
+topic: 8.multimodal-speech-and-voice-ai
+title: "How would you build multimodal retrieval over images, video and text in one index?"
+asked_at: []
+source_section: "Multimodal, Speech and Voice AI"
+source_url: "https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md"
+source_line: "379-380"
+source_commit: 14c0106e2794bd4d355e6a9145b375a19b912bac
+source_sha256: 9fb83ee5872eaaf1fd76a749bccb22a64ed2e07a7ee828b5dedb8ba00fdb5f32
+source_synced_at: 2026-09-20
+---
+
+# How would you build multimodal retrieval over images, video and text in one index?
+
+## Question
+
+How would you build multimodal retrieval over images, video and text in one index?
+
+## Answer
+
+[How do Image Embeddings work?](https://outcomeschool.com/blog/how-do-image-embeddings-work)
+
+## Sources
+
+- (no `Asked at:` metadata in source)
+
+## Source
+
+- https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise
+- Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md
+- Local snapshot: `pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md` line 379-380
