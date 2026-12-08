@@ -73,6 +73,57 @@
 
 ---
 
+## 技能樹總覽 (Skill Tree Diagram)
+
+```mermaid
+flowchart TD
+  subgraph B0["Baseline (Resume.md 起點)"]
+    B_GO["Go Kitex/gRPC + Java Spring (~5M QPS / 99.99% SLO)"]
+    B_LEDGER["Wallet Reconciliation + Data SDLC + Shared Frameworks"]
+  end
+
+  subgraph P0["Phase 0 (1-2W): Track B 高可用分散式交易"]
+    P0_HA["Multi-Region Home-Region Sharding + T+0/T+1 三方對帳"]
+    P0_SM["CAS 狀態機 + Transactional Outbox + Redis Lua 預扣"]
+    P0_GRILL["OKX P2P 隔離架構與 12 題 Grill-Me 敘事"]
+  end
+
+  subgraph P1["Phase 1 (2-4W): Quant Platform / SRE 橋接"]
+    P1_FIX["FIX 4.2/4.4 Session vs SBE / OUCH / ITCH"]
+    P1_OB["L2/L3 Order Book, Collar, Queue Priority 與 SOR"]
+    P1_UDP["Multicast UDP 丟包診斷與 4 層 Gap Fill"]
+  end
+
+  subgraph P2["Phase 2 (4-8W): Zero-GC 與確定性底層"]
+    P2_MEM["Java Off-Heap (Epsilon/Agrona) vs Go noscan / SoA"]
+    P2_RING["無鎖 SPSC Ring Buffer (64B Cacheline Padding)"]
+    P2_L3["單執行緒 L3 Limit Order Book (O(1) 撤單)"]
+  end
+
+  subgraph P3["Phase 3 (長期): Core HFT 與硬體加速"]
+    P3_OS["Linux Kernel Tuning (isolcpus / NUMA / HugePages)"]
+    P3_BYPASS["Kernel Bypass (OpenOnload / ef_vi / DPDK / RDMA)"]
+    P3_CPP["Modern C++20 Atomics + FPGA PCIe DMA 協作"]
+  end
+
+  B_GO --> P0_HA
+  B_LEDGER --> P0_SM
+  B_LEDGER --> P0_GRILL
+  P0_HA --> P1_UDP
+  P0_SM --> P1_FIX
+  P0_SM --> P1_OB
+  P1_FIX --> P2_RING
+  P1_OB --> P2_L3
+  P1_UDP --> P2_MEM
+  P2_MEM --> P2_RING
+  P2_RING --> P2_L3
+  P2_MEM --> P3_OS
+  P2_RING --> P3_BYPASS
+  P2_L3 --> P3_CPP
+```
+
+---
+
 ## 3. 四階段轉軌行動路線 (Phase 0 – Phase 3)
 
 ### Phase 0: 立即備戰 Track B 與現有面試 (1–2 週)

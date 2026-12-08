@@ -4,7 +4,12 @@
 針對特定目標領域建立從現有工程履歷出發的技術補課, 職缺對位與面試實戰路線圖.
 
 - [線上總覽頁 (index.html)](index.html)
-- [HFT 量化與高可用交易系統路線圖 (hft/)](hft/README.md) · [互動版頁面 (hft/index.html)](hft/index.html)
+- [HFT 量化與高可用交易系統路線圖 (hft/)](hft/README.md) · [互動版 (hft/index.html)](hft/index.html)
+- [Infra / Platform / SRE 工程師路線圖 (infra/)](infra/README.md) · [互動版 (infra/index.html)](infra/index.html)
+- [General Business 工程師路線圖 + Payment Branch (business/)](business/README.md) · [互動版 (business/index.html)](business/index.html)
+- [Game 遊戲工程師路線圖 (game/)](game/README.md) · [互動版 (game/index.html)](game/index.html)
+- [Security 安全工程師路線圖 (security/)](security/README.md) · [互動版 (security/index.html)](security/index.html)
+- [Compliance 合規工程師路線圖 (compliance/)](compliance/README.md) · [互動版 (compliance/index.html)](compliance/index.html)
 
 ## 目錄結構 (Structure)
 
@@ -12,10 +17,16 @@
 pkg/career-roadmap/
 ├── README.md          # 本檔: 跨領域路線圖入口說明
 ├── index.html         # 靜態總覽頁
-└── hft/               # HFT / 量化交易與高可用交易系統路線圖
-    ├── README.md      # 履歷基準, 雙軌定位, 4 階段路線與 JD 目標矩陣
-    ├── guide.md       # Track A + Track B 架構實戰指南, Q1-Q12 與 Grill-Me 題庫
-    └── index.html     # 互動式閱讀, 進度追蹤與 JD 篩選頁
+├── hft/               # HFT / 量化交易與高可用交易系統路線圖
+│   ├── README.md      # 履歷基準, 雙軌定位, 4 階段路線與 JD 目標矩陣
+│   ├── guide.md       # Track A + Track B 架構實戰指南, Q1-Q12 與 Grill-Me 題庫
+│   └── index.html     # 互動式閱讀, 進度追蹤與 JD 篩選頁
+├── infra/             # Infra / Platform / SRE 工程師路線圖 (Junior -> Director)
+├── business/          # General Business + Payment Branch (Wallet & Gateway, Junior -> Director)
+├── game/              # Game 遊戲工程師路線圖 (Junior -> Director)
+├── security/          # Security 安全工程師路線圖 (Junior -> Director)
+└── compliance/        # Compliance / GRC 工程師路線圖 (Junior -> Director)
+                       # (各軌道皆含 README.md, guide.md, index.html)
 ```
 
 ## 關聯資源 (Related)
