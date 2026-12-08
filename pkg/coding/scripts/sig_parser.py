@@ -323,15 +323,30 @@ def _collect_type_defs(
     if not ordered:
         return {}
 
-    blocks: dict[str, list[str]] = {"go": [], "python": [], "js": [], "java": []}
+    predefined_blocks: dict[str, list[str]] = {"go": [], "python": [], "js": [], "java": []}
+    recv_blocks: dict[str, list[str]] = {"go": [], "python": [], "js": [], "java": []}
     for key in ordered:
+        is_recv = key == recv_type
         if key in BUILTIN_TYPE_DEFS:
             tdef = BUILTIN_TYPE_DEFS[key]
         else:
-            tdef = _render_local_type_def(local_types[key], is_receiver=(key == recv_type), local_types=local_types)
+            tdef = _render_local_type_def(local_types[key], is_receiver=is_recv, local_types=local_types)
+        target = recv_blocks if is_recv else predefined_blocks
         for lang_key in ("go", "python", "js", "java"):
-            blocks[lang_key].append(tdef[lang_key])
-    return {k: "\n\n".join(v) for k, v in blocks.items()}
+            target[lang_key].append(tdef[lang_key])
+
+    result: dict[str, str] = {}
+    for lang_key in ("go", "python", "js", "java"):
+        parts: list[str] = []
+        if predefined_blocks[lang_key]:
+            label = "Predefined structures:" if len(predefined_blocks[lang_key]) > 1 else "Predefined structure:"
+            comment = f"# {label}" if lang_key == "python" else f"// {label}"
+            parts.append(comment + "\n" + "\n\n".join(predefined_blocks[lang_key]))
+        if recv_blocks[lang_key]:
+            parts.append("\n\n".join(recv_blocks[lang_key]))
+        if parts:
+            result[lang_key] = "\n\n".join(parts)
+    return result
 
 
 def default_placeholder_for_lang(
