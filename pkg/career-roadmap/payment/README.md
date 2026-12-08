@@ -87,24 +87,27 @@ flowchart TD
     end
 
     subgraph T3["Tier 3 · Senior (4-8 yrs)"]
-        SR_LEDGER["Double-Entry Ledger (accounts / journal / postings)"]
+        SR_LEDGER["Double-Entry Ledger & Billing Sub-Accounts"]
         SR_HOT["Hot Account Sub-bucketing & Batch Ledgering"]
-        SR_GW["Idempotency Hash (409/422) & Timeout Compensation"]
+        SR_GW["Idempotency Hash (409/422) & Timeout State"]
+        SR_REFUND["Partial Refund, Fee Rules & Void Reversal"]
     end
 
     subgraph T4["Tier 4 · Staff (8-12+ yrs)"]
-        STF_ROUTE["Multi-PSP Smart Routing & Circuit Breaker"]
+        STF_ROUTE["Multi-PSP Smart Routing & 3DS2 Risk"]
+        STF_CS["Clearing & Settlement (C&S), Netting & Payout Rails"]
         STF_RECON["T+0 Streaming + T+1 Batch Three-Way Recon"]
+        STF_DISPUTE["Chargeback / Dispute, Rolling Reserve & Clawback"]
         STF_PCI["PCI Tokenization Vault & CDE Minimization"]
     end
 
     subgraph T5["Tier 5 · Principal / EM (12+ yrs)"]
         PRI_TCO["Build vs Buy PSP Orchestrator & Exit ACL"]
-        PRI_GEO["Home-Region Sharding, Data SDLC & Settlement"]
+        PRI_GEO["Home-Region Sharding, FX Spread & Marketplace Split"]
     end
 
     subgraph T6["Tier 6 · Director (Org & Licensing)"]
-        DIR_PAY["LPM Expansion, MDR/COGS & Regulatory Topology"]
+        DIR_PAY["LPM Expansion, MDR/COGS & PayFac/KYB Governance"]
     end
 
     JR_UNIT --> MID_SM
@@ -113,14 +116,20 @@ flowchart TD
 
     MID_SM --> SR_LEDGER
     MID_SM --> SR_GW
+    MID_SM --> SR_REFUND
     MID_WH --> SR_GW
     SR_LEDGER --> SR_HOT
 
     SR_HOT --> STF_RECON
-    SR_LEDGER --> STF_RECON
+    SR_LEDGER --> STF_CS
+    SR_REFUND --> STF_DISPUTE
+    SR_REFUND --> STF_CS
     SR_GW --> STF_ROUTE
     SR_GW --> STF_PCI
 
+    STF_CS --> STF_RECON
+    STF_CS --> PRI_GEO
+    STF_DISPUTE --> PRI_GEO
     STF_ROUTE --> PRI_TCO
     STF_PCI --> PRI_TCO
     STF_RECON --> PRI_GEO
@@ -134,34 +143,37 @@ flowchart TD
 
 ## 3. 職級能力矩陣 (Junior -> Director)
 
-| 職級 | 負責範圍 (Scope of Ownership) | 核心交付物 (Wallet & Payment Gateway) | 關鍵指標 / KPIs | 履歷錨點與誠實邊界 |
+| 職級 | 負責範圍 (Scope of Ownership) | 核心交付物 (Wallet, Billing, C&S & Gateway) | 關鍵指標 / KPIs | 履歷錨點與誠實邊界 |
 | --- | --- | --- | --- | --- |
 | **Junior**<br>(0-2 年) | 單一支付端點或帳務查詢介面 | 實作帶 `Idempotency-Key` 的請款 API, 強制使用 `int64` 最小貨幣單位 (cents/minor units), 驗證 Webhook HMAC 簽章 | 零浮點數算錢缺陷, API 冪等覆蓋率 | 需具備交易原子性與基礎加密驗證衛生 |
-| **Mid**<br>(2-4 年) | 單一 PSP 串接或錢包 Freeze/Release 模組 | Auth / Capture / Void / Refund 狀態機, Webhook 亂序/重播防禦與 Exponential Backoff + DLQ | Webhook 漏單率, 支付錯誤碼映射準確率 | 理解 Read Timeout 不可直判失敗的基本紀律 |
-| **Senior**<br>(4-8 年) | 完整錢包帳本服務或 Payment Gateway 核心 | **Double-Entry Ledger** (`accounts` / `journal_entries` / `postings`), 熱點帳戶 **Sub-bucketing / Batch Ledgering**, `RELEASING`/`CAPTURING` 未知態補償 Worker | 帳實一致性 (`Diff = 0`), 熱點帳戶 P99, Gateway SLO (`99.99%`) | **ByteDance 錨點**: `5M QPS` 分片錢包資料層, `99.99%` SLO, 交易一致性與熱點分片取捨 |
-| **Staff**<br>(8-12 年+) | 多 PSP 編排中台, 三方對帳平台與跨區錢包拓撲 | **Multi-PSP Smart Routing** (成本/成功率/熔斷切換), **`T+0` 流式 + `T+1` 批次三方對帳**, **PCI Vault / Tokenization** CDE 範圍最小化, 跨區 Home Region 容錯 | 支付成功率提升 (Auth Rate), 通道費率優化 (MDR), 對帳自動化覆蓋率, 維護成本降幅 | **ByteDance 錨點**: 跨區合規遷移 -> Data SDLC -> 通道收斂降 `2` 個職等; **邊界**: 不宣稱卡組織 ISO 8583 直連 |
-| **Principal / EM**<br>(12 年+) | 公司級金流架構藍圖, 風險控制與支付團隊交付 | **Build vs. Buy PSP Orchestrator** TCO 決策, 雙閘道/Vault 退出抽象, 支付/風控/對帳 Stream-aligned 團隊交付節奏與 On-call 治理 | 全平台支付轉換率 (Conversion), 合規零重大缺失, 支付事故 MTTR | **橋接優勢**: Change Healthcare `5` 人 Lead + 共用框架經驗 + 雙語 (`Go/Java`) 跨團隊審查 |
-| **Director**<br>(多團隊 / 組織級) | 跨國支付基礎設施組織, 金流牌照/合規治理與毛利優化 | 依多國在地支付 (Local Payment Methods) 與牌照邊界規劃團隊拓撲, 談判 PSP 費率與通道備援投資, 與法務/風控/財務對齊全球化路線圖 | 支付帶動之營收/ARR 成長, 支付通道 COGS 佔比, PCI-DSS / 區域監理零違規 | **誠實邊界**: 明確區分「錢包與跨區資料合規架構」與「PCI-DSS QSA 官方稽核主導 / 卡組織收單牌照營運」 |
+| **Mid**<br>(2-4 年) | 單一 PSP 串接、退款或錢包 Freeze/Release 模組 | Auth / Capture / Void / Partial Refund 狀態機 (`SUM(refunded) <= captured`), Webhook 亂序/重播防禦與 DLQ | Webhook 漏單率, 退款超退攔截率, 錯誤碼映射準確率 | 理解 Read Timeout 不可直判失敗與 Void vs Refund 費率差異 |
+| **Senior**<br>(4-8 年) | 完整錢包/計費帳本服務或 Payment Gateway 核心 | **Double-Entry Ledger** & **Billing Account** (`Available`/`Pending`/`Reserve`/`Fee`), 熱點帳戶 **Sub-bucketing / Batch Ledgering**, 未知態補償與退款手續費拆帳 | 帳實一致性 (`Diff = 0`), 熱點帳戶 P99, Gateway SLO (`99.99%`) | **ByteDance 錨點**: `5M QPS` 分片錢包資料層, `99.99%` SLO, 交易一致性與熱點分片取捨 |
+| **Staff**<br>(8-12 年+) | 多 PSP 編排、**C&S 清結算中台**、拒付對帳與跨區拓撲 | **Clearing & Settlement (C&S)** (Gross/Net Netting, Cut-off, `FAST/SEPA/ACH` Payout 退票處理), **Multi-PSP Routing + 3DS2**, **`T+0/T+1` 三方對帳**, **Refund Clawback & Chargeback** 聯動凍結, **PCI Vault** | Auth Rate 提升, 通道 MDR 優化, 結算準時率, 拒付勝訴率與負餘額回收率 | **ByteDance 錨點**: 跨區合規遷移 -> Data SDLC -> 通道收斂降 `2` 個職等; **邊界**: 不宣稱卡組織 ISO 8583 直連 |
+| **Principal / EM**<br>(12 年+) | 公司級金流架構藍圖、多幣別 FX 治理與支付團隊交付 | **Build vs. Buy PSP Orchestrator** TCO, **Marketplace Split & PayFac Escrow**, FX Quote Lock 與損益歸因, 雙閘道退出抽象, Stream-aligned 團隊 On-call 治理 | 全平台 Conversion, 資金周轉效率, 合規零重大缺失, 支付事故 MTTR | **橋接優勢**: Change Healthcare `5` 人 Lead + 共用框架經驗 + 雙語 (`Go/Java`) 跨團隊審查 |
+| **Director**<br>(多團隊 / 組織級) | 跨國支付基礎設施組織、商戶風險 (`KYB`) 與牌照/毛利治理 | 依多國 LPM、**Rolling Reserve** 風險定價與牌照邊界規劃組織拓撲, PSP 費率談判, 管控 Chargeback Ratio (`< 0.9%`) 與跨法務/財務全球化路線圖 | 支付帶動之營收/ARR 成長, 通道 COGS 佔比, 拒付資損率, 監理零違規 | **誠實邊界**: 明確區分「錢包、計費與 C&S 架構」與「PCI-DSS QSA 官方稽核主導 / 卡組織收單牌照營運」 |
 
 ---
 
 ## 4. Wallet & Payment Gateway 實戰檢核清單 (Execution Checklist)
 
-### 4.1 帳本與貨幣基礎 (Ledger & Precision)
+### 4.1 帳本與計費帳戶基礎 (Ledger & Billing Account)
 - [ ] **整數最小貨幣單位**: 全系統 API, DB (`BIGINT`) 與內部 RPC 統一使用 `int64` minor units (如 USD cents, JPY yen), 禁絕 `float`/`double`.
-- [ ] **Double-Entry Ledger**: 實作不可變複式記帳 (`accounts`, `journal_entries`, `postings`), 單一 Journal 強制 `SUM(direction * amount) == 0`, 調帳/退款一律寫反向紅沖分錄.
+- [ ] **Double-Entry Ledger & Billing Sub-Accounts**: 實作不可變複式記帳 (`accounts`, `journal_entries`, `postings`), 拆分商戶 `AVAILABLE` / `UNSETTLED_PENDING` / `ROLLING_RESERVE` / `FEE_PAYABLE` 子科目, 單一 Journal 強制 `SUM(direction * amount) == 0`.
 - [ ] **熱點帳戶治理**: 掌握餘額分桶 (**Balance Sub-bucketing**, `hash(order_id) % N`) 與非同步批次入帳 (**Batch Ledgering**) 解法及對帳查詢取捨.
+- [ ] **Marketplace Split & FX 鎖匯**: 支援多方分帳 (Platform Commission + Sub-merchants + GST/Tax) 與跨幣別 FX Quote Expiry (`fx_quote_id`) 及 Realized FX Gain/Loss 入帳.
 
-### 4.2 狀態機, 超時未知態與對帳 (State Machine & Recon)
+### 4.2 C&S 清結算、未知態與三方對帳 (Clearing, Settlement & Recon)
 - [ ] **Unknown State (Read Timeout) 隔離**: 實作 `INIT -> FROZEN -> CAPTURING / RELEASING -> CAPTURED / RELEASED` 顯式狀態機 CAS, 收到 Read Timeout 必停留在中間態並由補償 Worker 以「回調為主 + 有限指數退避查詢為輔」收斂.
-- [ ] **T+0 流式 + T+1 批次三方對帳**: 實作訂單狀態、錢包凍結餘額與複式分錄的分鐘級核對, 以及日切外部 PSP/銀行帳單核對; 發現 Diff 優先自動掛起問題單與出金並發 P0 告警止損.
+- [ ] **C&S (Clearing & Settlement) 管線**: 設計批次回傳 Clearing File 解析、Cut-off 切帳視窗、**Gross vs. Net Netting (淨額軋差結算)**、`T+0/T+1/T+N` Payout 撥款 (`FAST`/`GIRO`/`SEPA`/`ACH`/`SWIFT`) 與銀行退票 (Payout Return) 冪等回沖.
+- [ ] **T+0 流式 + T+1 批次三方對帳**: 實作訂單狀態、錢包/計費帳戶餘額與外部 Clearing/Settlement 帳單核對; 發現 Diff 優先自動掛起異常單與出金並發 P0 告警止損.
 - [ ] **Home-Region 跨區分片**: 依幣別或地區切分 Home Region 同城同步複製 (`RPO = 0`), 避開跨洲分散式鎖 `100-200 ms` RTT.
 
-### 4.3 Payment Gateway, 安全與編排 (Gateway & PCI Isolation)
+### 4.3 Payment Gateway、退款、拒付與合規 (Gateway, Refund & Dispute)
 - [ ] **End-to-End Idempotency**: 實作 `(merchant_id, idempotency_key)` 唯一索引綁定 `SHA-256(request_payload)`: 同 Key 同 Hash 重播快取, 處理中回 `409`, 改金額/幣別回 `422`.
+- [ ] **Refund, Reversal & Clawback 生命週期**: 區分清算前 **Void** (免退貨費) 與清算後 **Partial/Multi Refund** (原子校驗 `refunded + req <= captured`), 處理部分手續費退還規則及分帳商戶 **Refund Clawback / 負餘額追償**.
+- [ ] **Chargeback / Dispute 管理**: 實作 `RETRIEVAL -> OPEN -> REPRESENTMENT -> WON/LOST` 爭議狀態機、自動從 `Pending/Reserve` 扣押備付金, 並監控商戶拒付率 (`< 0.9%`) 與 `3DS2` 風險豁免策略.
 - [ ] **Webhook 安全與容錯**: Raw Body `HMAC-SHA256` + Constant-Time Compare (`hmac.Equal` / `MessageDigest.isEqual`) + 5 分鐘時間窗防重放, `event_id` 去重 + 狀態機防亂序逆轉 + Exponential Backoff DLQ.
-- [ ] **Multi-PSP Smart Routing**: 依通道 MDR 費率、即時 Auth Rate、幣別親和性與獨立 Circuit Breaker 動態配權與秒級切流.
-- [ ] **PCI-DSS Tokenization Vault**: 透過 Hosted Fields / 獨立 Vault 將原始 PAN/CVV 隔離出核心商業 DB 與日誌之外, 將 95% 業務團隊移出 PCI CDE 稽核範圍.
+- [ ] **Multi-PSP Smart Routing & PCI Vault**: 依 MDR、Auth Rate、幣別親和性與 Circuit Breaker 動態路由, 並透過 Tokenization Vault 將原始 PAN/CVV 隔離出核心 DB 之外.
 
 ---
 

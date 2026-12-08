@@ -10,9 +10,10 @@
 
 1. [Wallet Architecture: 核心錢包、複式帳本與熱點治理](#1-wallet-architecture-核心錢包複式帳本與熱點治理)
 2. [Payment Gateway Architecture: PSP 編排、冪等、Webhook 與 PCI 隔離](#2-payment-gateway-architecture-psp-編排冪等webhook-與-pci-隔離)
-3. [Java vs. Go 金流核心程式碼實作對照](#3-java-vs-go-金流核心程式碼實作對照)
-4. [跨職級系統設計與組織決策題庫 (Q1 – Q10, 含評分準則)](#4-跨職級系統設計與組織決策題庫-q1--q10-含評分準則)
-5. [Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)](#5-resume-錨點grill-me自我深挖題庫-g1--g6)
+3. [Business Domain Deep Dive: Billing Account, C&S, Refund & Chargeback](#3-business-domain-deep-dive-billing-account-cs-refund--chargeback)
+4. [Java vs. Go 金流核心程式碼實作對照](#4-java-vs-go-金流核心程式碼實作對照)
+5. [跨職級系統設計與組織決策題庫 (Q1 – Q14, 含評分準則)](#5-跨職級系統設計與組織決策題庫-q1--q14-含評分準則)
+6. [Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)](#6-resume-錨點grill-me自我深挖題庫-g1--g6)
 
 ---
 
@@ -140,7 +141,54 @@ CREATE TABLE postings (
 
 ---
 
-## 3. Java vs. Go 金流核心程式碼實作對照
+## 3. Business Domain Deep Dive: Billing Account, C&S, Refund & Chargeback
+
+從技術走向商業落地時, 錢包與支付閘道工程師必須精通四大業務域狀態與資金生命週期: **Billing Account (計費與商戶多科目帳務)**、**C&S (Clearing & Settlement 清結算)**、**Refund / Clawback (退款與逆向追償)** 與 **Chargeback / Risk (拒付爭議與 3DS2 風控)**.
+
+### 3.1 Billing Account, Marketplace Split & FX Lock
+
+1. **商戶計費帳戶四科目模型 (Merchant Billing Sub-Accounts)**:
+   - 單一商戶不應只有一個餘額數字, 必須在複式帳本上拆分:
+     - `PENDING_UNSETTLED`: 已授權/已請款但尚在銀行清算或 `T+N` 結算遲滯期內的資金 (不可提領).
+     - `AVAILABLE_PAYOUT`: 已過清算確認且扣除通道費/保證金後, 可參與下期自動撥款的餘額.
+     - `ROLLING_RESERVE`: 依風險等級預留 `5%–10%` 滾動保證金 (例如滾動凍結 `90` 天) 以吸收未來退款與拒付風險.
+     - `FEE_PAYABLE / TAX_GST`: 平台抽成手續費、PSP 過帳費與應付稅額 (如新加坡 GST), 獨立入帳便於月結開票 (Invoicing) 與稅務稽核.
+2. **Marketplace Split Payments (多方分帳與 PayFac 託管)**:
+   - 一筆 `$100` 平台訂單可能拆為: 子商戶 A `$75` + 子商戶 B `$15` + 平台抽成 `$8` + 稅費 `$2`.
+   - 所有拆帳明細必須作為**同一個 `journal_id` 下的多筆 `postings`** 寫入複式帳本, 保證 `SUM(split) == captured_amount` 且無 1 分錢捨入誤差 (餘數歸屬規則明確化, 例如 Remainder Allocation Rule).
+3. **Multi-Currency FX 鎖匯與匯兌損益**:
+   - 報價時產生帶過期時間 (`expires_at`, 如 60 秒或 15 分鐘) 的 `fx_quote_id` 鎖定匯率與 Markup.
+   - 授權時匯率與清算時銀行實際入帳匯率若有差異, 必須顯式計入 **`FX_GAIN_LOSS`** 會計科目, 不可直接覆蓋原始交易本金.
+
+### 3.2 Clearing & Settlement (C&S) 清結算與撥款軌道
+
+1. **Authorization vs. Clearing vs. Settlement**:
+   - **Authorization (即時授權)**: 凍結持卡人額度, 產生 Auth Code, 此時資金尚未實際跨行移動.
+   - **Clearing (批次清算)**: 日切 (`Cut-off Window`) 後提交或接收卡組織/收單行 **Clearing File** (含實際 Interchange Fee、Scheme Fee、匯率與清算金額), 商戶帳務由 `PENDING_UNSETTLED` 轉入 `AVAILABLE_PAYOUT`.
+   - **Settlement & Payout (資金撥款)**: 依 `T+0 / T+1 / T+N` 週期將資金透過銀行軌道 (`FAST`/`GIRO`/`PayNow`、`SEPA`、`ACH`、`SWIFT`) 撥付給商戶.
+2. **Gross vs. Net Settlement (全額 vs. 淨額軋差結算)**:
+   - **Gross Settlement**: 先全額撥付 `$100` 給商戶, 月底再另行向商戶開立 Invoice 收取 `$3` 手續費 (易產生商戶欠費呆帳風險).
+   - **Net Settlement (主流風控做法)**: 在結算批次內執行軋差 (`Net Payout = Gross Captured - Refunds - Chargebacks - Fees - Rolling Reserve`), 只撥付淨額並自動產出對帳 Settlement Statement.
+3. **Payout Failure & Bank Return Handling (撥款退票處理)**:
+   - 銀行帳戶凍結或帳號錯誤可能導致 `T+2` 才收到銀行退票 (`R01/R03` Return). Payout 必須具備顯式 `PAYOUT_SENT -> PAYOUT_RETURNED` 補償流程: 收到退票立刻寫入紅沖分錄把款項退回商戶 `AVAILABLE_PAYOUT` 並暫停自動出金, 通知商戶更新銀行資料, 嚴禁重複打款.
+
+### 3.3 Refund, Reversal, Clawback & Chargeback Lifecycle
+
+| 逆向交易類型 | 發生時機與資金規則 | 關鍵工程與帳務處理 |
+| --- | --- | --- |
+| **Auth Reversal / Void** | 尚未進入 Clearing 切帳前取消 | 立即釋放凍結額度, 通常**免收通道手續費**; 不可與 Post-clearing Refund 混用同一接口 |
+| **Partial / Full Refund** | 已 Clearing / Captured 後退回給買家 | 原子檢核 `refunded_minor + req <= captured_minor`; 明確區分 **MDR/Scheme Fee 是否退還** (多數收單行不退原交易手續費) |
+| **Split Refund Clawback** | 平台型多方分帳訂單發生部分或全額退款 | 依原分帳比例計算各子商戶應返還金額 (`Clawback`); 若子商戶餘額不足則轉入 `NEGATIVE_BALANCE` 負餘額科目, 從後續進帳或 Rolling Reserve 優先扣抵 |
+| **Chargeback / Dispute** | 持卡人向發卡行提出未授權或商品爭議 | 狀態機: `RETRIEVAL -> DISPUTE_OPEN -> REPRESENTMENT (提交物流/3DS 證據) -> WON / LOST`; 收到 `DISPUTE_OPEN` 立即從 `AVAILABLE/RESERVE` 圈存爭議款 + Dispute Fee; 監控商戶拒付率 `< 0.9%` 防卡組織罰款 |
+
+### 3.4 Risk, 3DS2 & Merchant KYB Lifecycle
+
+- **Merchant KYB & Tiered Settlement**: 依商戶行業風險碼 (`MCC`) 與 KYB 審查等級動態配置結算延遲 (`T+1` vs `T+7`) 與 `Rolling Reserve` 比例 (`0%` vs `10%`).
+- **EMV 3-D Secure (3DS2) Frictionless vs. Challenge**: 結合交易金額、裝置指紋與發卡行風險評分決定是否申請 SCA 免驗證 (Frictionless) 以拉高 Conversion Rate, 同時透過 3DS2 Liability Shift 將部分欺詐拒付責任轉移給發卡行.
+
+---
+
+## 4. Java vs. Go 金流核心程式碼實作對照
 
 ### 3.1 Java (Spring Boot): 狀態機 CAS + 複式分錄原子寫入
 
@@ -233,7 +281,7 @@ func VerifyWebhookHMAC(secret, rawBody []byte, tsHeader, sigHex string, now time
 
 ---
 
-## 4. 跨職級系統設計與組織決策題庫 (Q1 – Q10, 含評分準則)
+## 5. 跨職級系統設計與組織決策題庫 (Q1 – Q14, 含評分準則)
 
 ### Q1 [Junior] 貨幣金額精度與基本請款 API 冪等防呆
 **問題**: 設計 `POST /v1/charges` 請款 API 時, 為什麼不能用 `float` / `double` 表示金額? 網路逾時重送同一筆請求該如何防重?
@@ -325,9 +373,46 @@ func VerifyWebhookHMAC(secret, rawBody []byte, tsHeader, sigHex string, now time
   - **Strong Hire**: 清楚計算 PCI CDE 縮減帶來的工程交付槓桿, 且精準切分「買牌照/收單」vs.「建編排/帳本控制面」.
   - **Red Flag**: 低估 PCI QSA 與牌照門檻要把 PAN 存主業務 MySQL, 或反之把整個核心帳務狀態鎖死在單一 PSP 內.
 
+### Q11 [Senior - Billing & Refund] Marketplace 多方分帳退款回沖 (Clawback) 與子商戶負餘額處理
+**問題**: 平台訂單 `$100` 已分帳並結算給子商戶 A (`$80`)、平台手續費 (`$20`), 一週後買家申請全額退款 `$100`, 且子商戶 A 的錢包可用餘額已提領歸零 (`$0`). 系統與帳本怎麼處理才不會卡住買家退款也不會讓帳本不平?
+- **參考答案**:
+  - 買家退款體驗與內部資金追償必須解耦: 確認符合退款規則後, 先由平台自有備付金 / Clearing 墊付帳戶出款 `$100` 給買家 (保障買家端不延遲), 並在複式帳本記錄子商戶 A 的 **`NEGATIVE_BALANCE` / 應收追償科目 (`-$80`)** 與平台手續費退還/承擔科目 (`-$20`).
+  - 同時觸發三層自動追償策略: (1) 優先從子商戶 A 的 `ROLLING_RESERVE` 保證金劃扣; (2) 凍結出金並對子商戶 A 未來新訂單的 `PENDING -> AVAILABLE` 結算款自動抵扣; (3) 超過寬限期未補平轉入催收/法務流程.
+- **評分準則**:
+  - **Strong Hire**: 守住複式帳本 `SUM(debit) == SUM(credit)` (用平台墊付/負餘額應收科目平衡), 且兼顧買家體驗與 Rolling Reserve 自動抵扣.
+  - **Red Flag**: 因為子商戶餘額為 `$0` 就拒絕買家合法退款, 或直接把商戶餘額改為負數而不記錄墊付對手科目.
+
+### Q12 [Staff - C&S] Clearing & Settlement 切帳視窗、Netting 軋差與銀行退票 (Payout Return)
+**問題**: 設計跨國商戶的每日 Clearing & Settlement (C&S) 結算引擎時, 如何處理跨時區 Cut-off 邊界訂單, Gross vs. Net Netting, 以及銀行撥款 `T+2` 才回報帳號錯誤退票 (`Payout Return`) 的補償?
+- **參考答案**:
+  - **Cut-off 確定性批次快照**: 每個 Settlement Batch 鎖定明確的 `clearing_cutoff_at` 與冪等 `batch_id`, 嚴格只納入截至切帳前已進入 `CLEARED` 的明細 (遲到交易自動歸入下一期 `batch_id`, 確保同筆明細絕不跨批重複結算).
+  - **Netting 軋差**: 以 SQL/Batch 原子加總當期 `Captured - Refunds - Chargebacks - Fees - ReserveHold + ReserveRelease`, 若 Net 金額 `> 0` 才產生單筆 Payout 指令寫入 `PAYOUT_PENDING` 並發往 `FAST/SEPA/ACH` 軌道.
+  - **Payout Return 退票**: 絕不靜默重試打款給同一個錯誤帳號; 收到銀行退票後 CAS 轉為 `PAYOUT_RETURNED`, 寫入紅沖分錄將資金全額退回商戶 `AVAILABLE_PAYOUT` 並標記銀行卡為 `INVALID` 等待商戶更新.
+- **評分準則**:
+  - **Strong Hire**: 提出 Batch 切帳冪等隔離、Netting 公式與退票自動紅沖停付機制.
+  - **Red Flag**: 用 `NOW()` 動態撈取未鎖定批次的交易做結算 (必發生漏單或重複打款), 或退票後自動無限重試出金.
+
+### Q13 [Staff - Dispute] Chargeback 爭議處理生命週期與 Rolling Reserve 風險聯動
+**問題**: 當發卡行傳來一筆 `$500` 的 Chargeback 通知時, Payment Gateway 與帳務系統應該立即觸發哪些自動化動作? 什麼情況下應該做 Representment 抗辯?
+- **參考答案**:
+  - 收到 `DISPUTE_OPEN` Webhook/檔案通知後, 狀態機建立不可變 Dispute 單並立即對商戶執行**兩筆強制圈存**: 爭議本金 (`$500`) + 卡組織爭議處理費 (Dispute Fee), 優先從 `AVAILABLE_PAYOUT` 扣款, 不足則動用 `ROLLING_RESERVE` 或轉 `NEGATIVE_BALANCE`.
+  - 自動收集結構化抗辯證據 (3DS2 ECI/CAVV 驗證紀錄、AVS/CVV 匹配結果、IP/裝置指紋、物流簽收單與退款政策紀錄), 評估「預期勝訴率 × 金額 > 人工與仲裁成本」才提交 Representment; 若商戶月拒付率逼近 `0.9%` 門檻, 自動調高其 `Rolling Reserve %` 或切為強制 3DS2 Challenge.
+- **評分準則**:
+  - **Strong Hire**: 講清即時圈存、3DS2 Liability Shift 證據鏈與拒付率閾值聯動風控.
+  - **Red Flag**: 等 45 天抗辯失敗才扣商戶款 (屆時商戶早就捲款跑路).
+
+### Q14 [Staff / Principal - FX & Billing] 跨幣別報價鎖匯 (`fx_quote_id`) 與匯兌損益入帳
+**問題**: 商家以 `SGD` 定價 `$100`, 美國買家選擇以 `USD` 結帳, Gateway 鎖定報價 `1 SGD = 0.74 USD`, 但兩天後卡組織實際以 `0.735` 清算入帳. 複式帳本該怎麼記帳才不會對不平?
+- **參考答案**:
+  - 在多幣別複式帳本中, **單一 Journal 的借貸平衡必須在「同一幣別內」各自成立 (`SUM(debit_ccy) == SUM(credit_ccy)`)**, 跨幣別轉換一律透過 **`FX_POSITION / FX_CLEARING` 過橋科目**銜接兩種幣別分錄.
+  - 報價時產生帶 TTL 的 `fx_quote_id` (`guaranteed_rate`), 當兩天後實際銀行清算匯率 (`0.735`) 與鎖定匯率 (`0.74`) 出現差額時, 差額部分精確計入 **`FX_GAIN_LOSS` (平台匯兌損益科目)**, 確保商戶應得 `SGD 100` 不受匯率波動侵蝕且兩邊幣別帳本皆完美試算平衡.
+- **評分準則**:
+  - **Strong Hire**: 知道單一幣別內借貸必須各自守恆、使用 FX Position 過橋科目並顯式入帳 `FX_GAIN_LOSS`.
+  - **Red Flag**: 在同一筆 Journal 混用 SGD 和 USD 數值直接加減, 導致會計試算表永遠無法平帳.
+
 ---
 
-## 5. Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)
+## 6. Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)
 
 以下問題模擬資深 Staff / Principal / EM 面試官針對 [Resume.md](../../resume/Resume.md) 實戰經歷的連續追問, 務必守住誠實邊界且不洩漏未公開內部細節.
 

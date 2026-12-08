@@ -570,8 +570,8 @@
     <div class="tabs" role="tablist">
       <button type="button" class="tab-btn on" data-tab="roadmap">1. 職級階梯 &amp; JD 矩陣</button>
       <button type="button" class="tab-btn" data-tab="skill-tree">2. 技能樹 (Skill Tree)</button>
-      <button type="button" class="tab-btn" data-tab="wallet">3. Wallet &amp; Ledger 帳本</button>
-      <button type="button" class="tab-btn" data-tab="gateway">4. Payment Gateway &amp; PCI</button>
+      <button type="button" class="tab-btn" data-tab="wallet">3. Wallet, Billing &amp; C&amp;S</button>
+      <button type="button" class="tab-btn" data-tab="gateway">4. Gateway, Refund &amp; Dispute</button>
       <button type="button" class="tab-btn" data-tab="interview">5. 檢核清單 &amp; 面試 Grill-Me</button>
     </div>
 
@@ -597,32 +597,32 @@
             </tr>
             <tr>
               <td><span class="lvl-chip">Mid</span></td>
-              <td>單一 PSP 串接或錢包 Freeze/Release 模組</td>
-              <td>Auth/Capture/Void/Refund 狀態機 (含部分請款/退款限制), Webhook 亂序/重播防禦與 DLQ</td>
-              <td>Webhook 漏單率, 錯誤碼映射準確率</td>
+              <td>單一 PSP 串接、退款或錢包 Freeze/Release 模組</td>
+              <td>Auth/Capture/Void/Partial Refund 狀態機 (<code>SUM(refunded) &lt;= captured</code>), Webhook 亂序/重播防禦與 DLQ</td>
+              <td>Webhook 漏單率, 超退攔截率, 錯誤碼映射準確率</td>
             </tr>
             <tr>
               <td><span class="lvl-chip senior">Senior</span></td>
-              <td>完整錢包帳本或 Payment Gateway 核心</td>
-              <td>Double-Entry Ledger, 熱點帳戶 Sub-bucketing / Batch Ledgering, <code>RELEASING</code>/<code>CAPTURING</code> 未知態補償 Worker</td>
+              <td>完整錢包/計費帳本或 Payment Gateway 核心</td>
+              <td>Double-Entry Ledger &amp; Billing Account (<code>Available/Pending/Reserve/Fee</code>), 熱點 Sub-bucketing, 未知態補償與退款手續費拆帳</td>
               <td>帳實一致 (<code>Diff = 0</code>), Gateway <code>99.99%</code> SLO · ByteDance Wallet 錨點</td>
             </tr>
             <tr>
               <td><span class="lvl-chip staff">Staff</span></td>
-              <td>多 PSP 編排中台, 三方對帳與跨區拓撲</td>
-              <td>Multi-PSP Smart Routing (成本/成功率/熔斷), <code>T+0</code> 流式 + <code>T+1</code> 批次三方對帳, PCI Vault 範圍最小化, Home-Region 容錯</td>
-              <td>Auth Rate 提升, 通道 MDR 優化 · Data SDLC 降 2 職等錨點</td>
+              <td>多 PSP 編排、C&amp;S 清結算中台、拒付對帳與跨區拓撲</td>
+              <td>Clearing &amp; Settlement (C&amp;S Netting, Cut-off, <code>FAST/SEPA/ACH</code> 退票回沖), Multi-PSP + 3DS2, <code>T+0/T+1</code> 三方對帳, Clawback/Chargeback 與 PCI Vault</td>
+              <td>Auth Rate, 結算準時率, 拒付勝訴與負餘額回收 · Data SDLC 降 2 職等錨點</td>
             </tr>
             <tr>
               <td><span class="lvl-chip exec">Principal / EM</span></td>
-              <td>金流架構藍圖, 風險控制與支付團隊交付</td>
-              <td>Build vs. Buy PSP Orchestrator TCO 決策, 雙閘道退出 ACL 抽象, 支付/對帳 Stream-aligned 團隊交付與 On-call 治理</td>
-              <td>全平台 Conversion, 支付事故 MTTR · Change Healthcare 5 人 Lead 橋接</td>
+              <td>金流架構藍圖、多幣別 FX 治理與支付團隊交付</td>
+              <td>Build vs. Buy PSP Orchestrator TCO, Marketplace Split &amp; PayFac Escrow, FX Quote Lock, 雙閘道退出抽象與 On-call 治理</td>
+              <td>全平台 Conversion, 資金周轉效率, MTTR · Change Healthcare 5 人 Lead 橋接</td>
             </tr>
             <tr>
               <td><span class="lvl-chip exec">Director</span></td>
-              <td>跨國支付基礎設施組織與牌照/毛利治理</td>
-              <td>依多國在地支付 (LPM) 與監理邊界規劃團隊拓撲, PSP 費率談判與多通道冗餘投資, 跨法務/財務全球化路線圖</td>
+              <td>跨國支付基礎設施組織、商戶 KYB 與牌照/毛利治理</td>
+              <td>依多國 LPM、Rolling Reserve 風險定價與監理邊界規劃團隊拓撲, 控管 Chargeback Ratio (<code>&lt;0.9%</code>), PSP 費率談判與全球路線圖</td>
               <td>支付驅動 ARR/Conversion, 通道 COGS 佔比 (嚴守無 QSA/卡組織收單邊界)</td>
             </tr>
           </tbody>
@@ -698,6 +698,24 @@
 
       <div class="formula-box">
         Invariant: SUM(debit postings) == SUM(credit postings) &nbsp;|&nbsp; Unknown State (Timeout) --&gt; Stay in CAPTURING/RELEASING --&gt; Reconcile &amp; Idempotent Compensate
+      </div>
+
+      <h2>2. Billing Account, Marketplace Split, FX Lock 與 C&amp;S 清結算</h2>
+      <div class="callout-grid">
+        <div class="callout">
+          <h3>Billing Account &amp; Marketplace Split</h3>
+          <ul>
+            <li><strong>商戶四科目拆分:</strong> 嚴格隔離 <code>PENDING_UNSETTLED</code> (待清算不可提領)、<code>AVAILABLE_PAYOUT</code> (可撥款)、<code>ROLLING_RESERVE</code> (5–10% 滾動保證金) 與 <code>FEE_PAYABLE / TAX_GST</code>.</li>
+            <li><strong>多方分帳與 FX Lock:</strong> 平台抽成與多子商戶拆帳於同一個 <code>journal_id</code> 完成寫入; 跨幣別以帶 TTL 的 <code>fx_quote_id</code> 鎖匯, 實清匯差入 <code>FX_GAIN_LOSS</code>.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <h3>Clearing &amp; Settlement (C&amp;S) 管線</h3>
+          <ul>
+            <li><strong>Cut-off 切帳與 Netting:</strong> 鎖定冪等 <code>batch_id</code> 與切帳時點, 依 <code>Net = Captured - Refunds - Chargebacks - Fees - Reserve</code> 軋差撥款 (<code>FAST/GIRO/SEPA/ACH</code>).</li>
+            <li><strong>銀行退票 (Payout Return):</strong> 收到 <code>T+2</code> 退票立即紅沖退回 <code>AVAILABLE_PAYOUT</code> 並停付標記卡號無效, 嚴禁重複打款.</li>
+          </ul>
+        </div>
       </div>
 
       <div class="code-grid">
@@ -811,6 +829,41 @@ public class WalletLedgerService {
         </table>
       </div>
 
+      <h2>3. Refund, Clawback, Chargeback &amp; 3DS2 逆向業務域</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>逆向 / 風險模組</th>
+              <th>業務規則與狀態機</th>
+              <th>帳務與風控防護邊界</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Void / Auth Reversal</strong></td>
+              <td>未進 Clearing 切帳前釋放預授權額度</td>
+              <td>免通道手續費; 不可與清算後 Refund 共用無差異邏輯</td>
+            </tr>
+            <tr>
+              <td><strong>Partial Refund &amp; Fee Rules</strong></td>
+              <td>原子校驗 <code>refunded_minor + req &lt;= captured_minor</code></td>
+              <td>區分收單行不退還原交易 MDR / Scheme Fee 之損益科目歸屬</td>
+            </tr>
+            <tr>
+              <td><strong>Split Refund Clawback</strong></td>
+              <td>多方分帳訂單退款時按比例向各子商戶回沖</td>
+              <td>平台先墊付保買家體驗, 子商戶餘額不足轉 <code>NEGATIVE_BALANCE</code> 從 Reserve 或後續進帳自動抵扣</td>
+            </tr>
+            <tr>
+              <td><strong>Chargeback &amp; 3DS2</strong></td>
+              <td><code>RETRIEVAL -&gt; OPEN -&gt; REPRESENTMENT -&gt; WON/LOST</code>; 3DS2 Frictionless 平衡轉換率與責任轉移</td>
+              <td>收到 <code>DISPUTE_OPEN</code> 立即圈存本金 + Dispute Fee; 監控拒付率 <code>&lt; 0.9%</code> 聯動調高 Reserve</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="code-grid">
         <div class="code-card">
           <div class="code-head"><span>Golang: Gateway Payload Hash + Constant-Time Webhook HMAC</span><button type="button" class="copy-btn">複製</button></div>
@@ -881,7 +934,7 @@ WHERE order_id = ?
     <section class="panel" id="panel-interview">
       <h2>實戰檢核清單 (Progress Tracker)</h2>
       <div class="progress-bar-wrap">
-        <strong id="progress-label">完成進度: 0 / 12 (0%)</strong>
+        <strong id="progress-label">完成進度: 0 / 16 (0%)</strong>
         <div class="bar-track"><div class="bar-fill" id="progress-fill"></div></div>
         <button type="button" class="small-btn" id="reset-progress">重設勾選</button>
       </div>
@@ -922,9 +975,21 @@ WHERE order_id = ?
             <li><input type="checkbox" id="pay-g-4" /><label for="pay-g-4">設計 Hosted Fields / Tokenization Vault 隔離 PAN/CVV</label></li>
           </ul>
         </div>
+
+        <div class="phase-card">
+          <span class="phase-tag">Pillar 4 · Billing, C&amp;S &amp; Dispute</span>
+          <h3>計費、清結算與逆向退款</h3>
+          <p class="phase-goal">打通商業帳務、Netting 撥款退票、Clawback 與拒付抗辯</p>
+          <ul class="task-list">
+            <li><input type="checkbox" id="pay-b-1" /><label for="pay-b-1">拆分商戶 <code>Pending/Available/Reserve/Fee</code> 與 Split 分帳</label></li>
+            <li><input type="checkbox" id="pay-b-2" /><label for="pay-b-2">設計 C&amp;S Cut-off 批次、Netting 軋差與 Payout 退票紅沖</label></li>
+            <li><input type="checkbox" id="pay-b-3" /><label for="pay-b-3">實作 Refund Clawback / 負餘額自動扣抵與 FX Quote Lock</label></li>
+            <li><input type="checkbox" id="pay-b-4" /><label for="pay-b-4">建立 Chargeback 即時圈存、3DS2 證據鏈與拒付率閾值預警</label></li>
+          </ul>
+        </div>
       </div>
 
-      <h2>跨職級金流系統設計題庫 (Q1 – Q10, 含評分準則)</h2>
+      <h2>跨職級金流系統設計題庫 (Q1 – Q14, 含評分準則)</h2>
       <div class="filters">
         <button type="button" class="filter-btn on" data-qa-filter="all">All</button>
         <button type="button" class="filter-btn" data-qa-filter="junior">Junior</button>
@@ -1030,6 +1095,30 @@ WHERE order_id = ?
           q: "Q10. 升級全球支付中台時, 該自建卡號 Vault 與卡組織收單直連, 還是整合 PSP? 如何劃分技術與 PCI 邊界?",
           a: "全網域 PCI-DSS Level 1 與 QSA 年度稽核成本極高且拖慢 95% 業務研發. 優先透過 Tokenization Vault (自建隔離極小化 CDE 或 PSP Hosted Fields) 確保原始 PAN/CVV 永不進主業務 DB 與日誌. Build vs Buy 分界: Buy 各地牌照與 Visa/Mastercard 收單直連 (交給 Stripe/Adyen/本地 PSP), Build 自身掌握的 Payment Orchestration ACL, 路由策略, 複式帳本與對帳平台.",
           rubric: "Strong Hire: 算出 PCI CDE 縮減帶來的交付槓桿, 精準區分買牌照收單 vs 建編排帳本控制面. Red Flag: 把 PAN 存進主業務 MySQL."
+        },
+        {
+          lvlKey: "senior", lvlLabel: "Senior · Billing & Refund",
+          q: "Q11. 平台訂單 $100 已結算給子商戶 ($80) 與平台 ($20), 一週後買家全額退款且子商戶餘額歸零, 帳本與追償怎麼處理?",
+          a: "買家退款與內部追償解耦: 先由平台 Clearing 墊付帳戶出款 $100 保障買家體驗, 同時於複式帳本記錄子商戶 NEGATIVE_BALANCE 應收追償 (-$80) 與手續費科目 (-$20). 後續自動從 ROLLING_RESERVE 劃扣, 並凍結出金從未來新訂單 Pending -> Available 結算款優先抵扣.",
+          rubric: "Strong Hire: 守住複式帳本平衡 (用墊付與負餘額科目) 並設計 Reserve 自動抵扣. Red Flag: 因商戶餘額為 $0 而拒絕買家合法退款."
+        },
+        {
+          lvlKey: "staff", lvlLabel: "Staff · C&S",
+          q: "Q12. 設計每日 Clearing & Settlement (C&S) 結算引擎時, 如何處理切帳視窗、Netting 軋差與 T+2 銀行退票 (Payout Return)?",
+          a: "每個 Settlement Batch 鎖定確定性的 clearing_cutoff_at 與冪等 batch_id, 遲到明細歸入下一批絕不重複結算. Netting 公式原子計算 Captured - Refunds - Chargebacks - Fees - ReserveHold + ReserveRelease, 正值才發 FAST/SEPA/ACH 出金. 收到 T+2 銀行退票 CAS 轉 PAYOUT_RETURNED, 紅沖退回 AVAILABLE_PAYOUT 並標記帳號無效停付, 嚴禁自動重打.",
+          rubric: "Strong Hire: 提出 Batch 切帳冪等、Netting 公式與退票自動紅沖停付. Red Flag: 用 NOW() 動態撈未鎖定明細或退票後盲目重試."
+        },
+        {
+          lvlKey: "staff", lvlLabel: "Staff · Dispute",
+          q: "Q13. 收到發卡行 $500 Chargeback 通知時應觸發哪些自動化動作? 何時提交 Representment 抗辯?",
+          a: "收到 DISPUTE_OPEN 立即狀態機建單並從商戶 AVAILABLE/RESERVE 強制圈存本金 ($500) + Dispute Fee, 不足轉 NEGATIVE_BALANCE. 自動彙整 3DS2 ECI/CAVV、AVS/CVV 與物流簽收證據, 僅在預期勝訴額 > 抗辯成本時提交 Representment; 若拒付率逼近 0.9% 自動調高 Rolling Reserve %.",
+          rubric: "Strong Hire: 講清即時圈存、3DS2 Liability Shift 證據鏈與拒付率風控聯動. Red Flag: 等 45 天抗辯失敗才扣商戶款."
+        },
+        {
+          lvlKey: "director", lvlLabel: "Staff / Principal · FX",
+          q: "Q14. 商戶以 SGD 100 定價, 買家以 USD 結帳鎖定 0.74, 兩天後銀行實際以 0.735 清算, 多幣別複式帳本怎麼平帳?",
+          a: "複式帳本必須在「同一幣別內」各自借貸平衡 (SUM(debit_ccy) == SUM(credit_ccy)), 跨幣別透過 FX_POSITION / FX_CLEARING 過橋科目銜接. 報價時鎖定帶 TTL 的 fx_quote_id, 兩天後清算實得與鎖定匯率差額顯式計入 FX_GAIN_LOSS 平台損益科目, 確保商戶 SGD 100 不受損且雙幣帳本試算完美平衡.",
+          rubric: "Strong Hire: 同幣別內平衡 + FX Position 過橋 + 顯式入帳 FX_GAIN_LOSS. Red Flag: 同一 Journal 混用 SGD 與 USD 數值直接加減."
         }
       ];
 
@@ -1068,15 +1157,18 @@ WHERE order_id = ?
         { id: "jr-sig", tier: "t1", tag: "Security", title: "API Contract & Webhook Signature Hygiene", reqs: ["jr-unit"], skills: "精準區分 400/409/422/503 錯誤碼, Raw Body HMAC 驗簽與基本交易原子性.", deliverable: "標準支付 API 契約與簽章校驗測試" },
         { id: "mid-sm", tier: "t2", tag: "Lifecycle", title: "Auth / Capture / Void / Refund State Machine", reqs: ["jr-unit"], skills: "部分請款與部分退款原子累加檢核, 禁止終態逆轉與 TOCTOU 競態.", deliverable: "完整的交易生命週期與部分退款防超退引擎" },
         { id: "mid-wh", tier: "t2", tag: "Resilience", title: "Webhook Constant-Time, Replay & DLQ", reqs: ["jr-sig"], skills: "Constant-Time 比對 (hmac.Equal), 5 分鐘時間窗, event_id 去重與 Exponential Backoff DLQ.", deliverable: "耐亂序與重播攻擊的單一 PSP Webhook 管線" },
-        { id: "sr-ledger", tier: "t3", tag: "Ledger", title: "Double-Entry Ledger (Append-Only)", reqs: ["mid-sm"], skills: "accounts / journal_entries / postings 三表, 強制 SUM(debit)==SUM(credit), 紅沖調帳.", deliverable: "可審計零誤差的不可變複式記帳核心" },
+        { id: "sr-ledger", tier: "t3", tag: "Ledger & Billing", title: "Double-Entry Ledger & Billing Sub-Accounts", reqs: ["mid-sm"], skills: "accounts/journal/postings 三表, 拆分 Available/Pending/Reserve/Fee 四科目與紅沖調帳.", deliverable: "可審計零誤差的不可變複式記帳與商戶計費帳戶" },
         { id: "sr-hot", tier: "t3", tag: "Scale", title: "Hot Account Sub-bucketing & Batch Ledgering", reqs: ["sr-ledger"], skills: "餘額分桶 (hash(order_id) % N) 與非同步批次入帳, ORDER BY account_id ASC 升序加鎖.", deliverable: "扛住秒級萬筆熱點手續費/商戶戶的併發寫入" },
         { id: "sr-gw", tier: "t3", tag: "Consistency", title: "Idempotency Hash (422) & Timeout State", reqs: ["mid-sm", "mid-wh"], skills: "SHA-256 payload 衝突攔截 (409/422), Read Timeout 停留 CAPTURING/RELEASING 補償.", deliverable: "零雙重扣款與零誤解凍的閘道狀態引擎" },
-        { id: "stf-route", tier: "t4", tag: "Gateway", title: "Multi-PSP Smart Routing & Circuit Breaker", reqs: ["sr-gw"], skills: "依 MDR, Auth Rate, 幣別親和性與熔斷器動態路由; 進行中未知態僅對原 PSP 收斂.", deliverable: "全球多通道支付編排 ACL 與秒級故障切換" },
-        { id: "stf-recon", tier: "t4", tag: "Reconciliation", title: "T+0 Streaming + T+1 Batch Three-Way Recon", reqs: ["sr-hot", "sr-ledger"], skills: "訂單/錢包/分錄分鐘級核對 + 日切 PSP 對帳單逐筆核對, 發現 Diff 優先凍結止損.", deliverable: "自動化三方對帳與異常出金止損平台" },
+        { id: "sr-refund", tier: "t3", tag: "Refund", title: "Partial Refund, Fee Rules & Split Clawback", reqs: ["mid-sm"], skills: "Void vs Refund 費率差異、多方分帳退款回沖 (Clawback) 與子商戶負餘額應收處理.", deliverable: "支援多方分帳退回與負餘額抵扣的逆向退款引擎" },
+        { id: "stf-cs", tier: "t4", tag: "C&S", title: "Clearing & Settlement (C&S), Netting & Payouts", reqs: ["sr-ledger", "sr-refund"], skills: "Cut-off 切帳批次、Gross/Net 軋差結算、FAST/SEPA/ACH 撥款與 T+2 銀行退票紅沖.", deliverable: "自動化清結算管線與撥款退票補償系統" },
+        { id: "stf-route", tier: "t4", tag: "Gateway & Risk", title: "Multi-PSP Smart Routing & 3DS2 Risk", reqs: ["sr-gw"], skills: "依 MDR, Auth Rate, 幣別與熔斷器動態路由, 結合 3DS2 Frictionless 平衡轉換率與拒付責任轉移.", deliverable: "全球多通道支付編排 ACL 與秒級故障切換" },
+        { id: "stf-recon", tier: "t4", tag: "Reconciliation", title: "T+0 Streaming + T+1 Batch Three-Way Recon", reqs: ["sr-hot", "stf-cs"], skills: "訂單/錢包/C&S 對帳單核對, 發現 Diff 優先凍結出金止損與跨日切帳窗隔離.", deliverable: "自動化三方對帳與異常出金止損平台" },
+        { id: "stf-dispute", tier: "t4", tag: "Dispute", title: "Chargeback, Rolling Reserve & Negative Recovery", reqs: ["sr-refund"], skills: "DISPUTE_OPEN 即時圈存本金+費用、3DS2/物流證據抗辯與 Rolling Reserve 自動扣抵.", deliverable: "端到端爭議管理與商戶拒付率 (<0.9%) 風控聯動" },
         { id: "stf-pci", tier: "t4", tag: "Compliance", title: "PCI Tokenization Vault & CDE Minimization", reqs: ["sr-gw"], skills: "Hosted Fields / 獨立 Vault 交換 pm_tok_xxx, PAN/CVV 永不進主 DB 與日誌.", deliverable: "將 95% 業務團隊移出 PCI-DSS 稽核邊界" },
         { id: "pri-tco", tier: "t5", tag: "Strategy", title: "Build vs Buy PSP Orchestrator & Exit ACL", reqs: ["stf-route", "stf-pci"], skills: "Buy 牌照與卡組織收單 vs Build 編排 ACL/帳本/對帳, 保留雙閘道退出議價彈性.", deliverable: "公司級支付平台 TCO 決策與架構藍圖" },
-        { id: "pri-geo", tier: "t5", tag: "Global HA", title: "Home-Region Sharding & Data SDLC", reqs: ["stf-recon", "stf-route"], skills: "依幣別/區域切分 Home Region 同城 RPO=0, 單用戶級可回滾換區與 Data SDLC 治理.", deliverable: "跨區高可用結算與合規資料生命週期平台" },
-        { id: "dir-pay", tier: "t6", tag: "Director", title: "LPM Expansion, MDR/COGS & Regulatory Topology", reqs: ["pri-tco", "pri-geo"], skills: "依多國 LPM 與牌照邊界規劃團隊拓撲, 談判 PSP 費率與通道冗餘投資.", deliverable: "全球化支付組織設計與毛利/轉換率優化路線圖" }
+        { id: "pri-geo", tier: "t5", tag: "Global HA", title: "Home-Region Sharding, FX Lock & Split PayFac", reqs: ["stf-cs", "stf-recon", "stf-dispute"], skills: "Home Region 同城 RPO=0, FX Quote Lock 與 FX_GAIN_LOSS 多幣別平帳, Marketplace PayFac 託管.", deliverable: "跨區高可用多幣別結算與合規資料生命週期平台" },
+        { id: "dir-pay", tier: "t6", tag: "Director", title: "LPM Expansion, MDR/COGS & KYB Governance", reqs: ["pri-tco", "pri-geo"], skills: "依多國 LPM, 商戶 KYB 風險分級 (Reserve/T+N) 與牌照邊界規劃團隊拓撲, 談判 PSP 費率.", deliverable: "全球化支付組織設計與毛利/轉換率/拒付率治理藍圖" }
       ];
 
       var selectedSkill = null;
