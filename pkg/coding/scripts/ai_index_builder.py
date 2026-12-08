@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate self-contained index.html for pkg/coding/pkg/ai/ and each of its 13 chapters."""
+"""Generate self-contained index.html for pkg/career-roadmap/ai/docs/ and each of its 13 chapters."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from generate_question_index import (
 )
 
 CODING_ROOT = Path(__file__).resolve().parent.parent
-AI_ROOT = CODING_ROOT.parent / "ai"
+AI_ROOT = CODING_ROOT.parent / "career-roadmap" / "ai" / "docs"
 
 CHAPTER_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+\.md)\)")
 TOPIC_TABLE_ROW_RE = re.compile(
@@ -226,8 +226,8 @@ def build_ai_root_index(chapters_data: list[dict]) -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>AI Engineering Interview Questions — Coding Practice</title>
-  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <title>AI Engineering Interview Questions — Career Roadmap</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -267,16 +267,19 @@ def build_ai_root_index(chapters_data: list[dict]) -> str:
   <main>
     <header class="topbar">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/index.html">Portfolio</a>
+        <a href="../../../../index.html">Portfolio</a>
         <span class="sep">/</span>
-        <a href="../coding/index.html">coding</a>
+        <a href="../../index.html">career-roadmap</a>
         <span class="sep">/</span>
-        <strong>ai</strong>
+        <a href="../index.html">ai</a>
+        <span class="sep">/</span>
+        <strong>docs</strong>
       </nav>
       <div class="nav-links">
-        <a class="pill-link" href="../coding/index.html">All Coding</a>
-        <a class="pill-link" href="../coding/data_structure/index.html">Data Structures</a>
-        <a class="pill-link" href="../coding/algo/index.html">Algorithms</a>
+        <a class="pill-link" href="../index.html">← AI Career Roadmap</a>
+        <a class="pill-link" href="../../../coding/index.html">All Coding</a>
+        <a class="pill-link" href="../../../coding/data_structure/index.html">Data Structures</a>
+        <a class="pill-link" href="../../../coding/algo/index.html">Algorithms</a>
       </div>
     </header>
     <h1>AI Engineering Interview Questions</h1>
@@ -321,7 +324,8 @@ def build_chapter_index(
         nav_links.append(
             f'<a class="pill-link" href="../{html.escape(next_chapter["slug"])}/index.html">Ch. {html.escape(next_chapter["num"])} →</a>'
         )
-    nav_links.append('<a class="pill-link" href="../../coding/index.html">All Coding</a>')
+    nav_links.append('<a class="pill-link" href="../../index.html">AI Roadmap</a>')
+    nav_links.append('<a class="pill-link" href="../../../../coding/index.html">All Coding</a>')
 
     company_options = "".join(
         f'<option value="{html.escape(c)}">{html.escape(c)}</option>' for c in companies
@@ -346,7 +350,7 @@ def build_chapter_index(
             f"</summary>"
             f'<div class="q-body">'
             f'{q["rendered_html"]}'
-            f'<div class="q-raw-link"><a href="{html.escape(q["filename"])}">Raw Markdown ({html.escape(q["filename"])})</a></div>'
+            f'<div class="q-raw-link"><a href="{html.escape(Path(q["filename"]).with_suffix(".html").as_posix())}">Doc ({html.escape(q["filename"])})</a></div>'
             f"</div>"
             f"</details>"
             f"</div>"
@@ -366,7 +370,7 @@ def build_chapter_index(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>{html.escape(chapter["num"])}. {html.escape(chapter["title"])} — AI Interview Questions</title>
-  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -505,11 +509,13 @@ def build_chapter_index(
   <main>
     <header class="topbar">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/index.html">Portfolio</a>
+        <a href="../../../../../index.html">Portfolio</a>
         <span class="sep">/</span>
-        <a href="../../coding/index.html">coding</a>
+        <a href="../../../index.html">career-roadmap</a>
         <span class="sep">/</span>
-        <a href="../index.html">ai</a>
+        <a href="../../index.html">ai</a>
+        <span class="sep">/</span>
+        <a href="../index.html">docs</a>
         <span class="sep">/</span>
         <strong>{html.escape(chapter["slug"])}</strong>
       </nav>
@@ -676,4 +682,4 @@ def generate_ai_indexes() -> tuple[int, int]:
 
 if __name__ == "__main__":
     ch_count, q_count = generate_ai_indexes()
-    print(f"Generated pkg/ai/index.html + {ch_count} chapter index.html files ({q_count} questions).")
+    print(f"Generated pkg/career-roadmap/ai/docs/index.html + {ch_count} chapter index.html files ({q_count} questions).")

@@ -1,6 +1,6 @@
 # General Business Engineer 深度技術, 架構與組織設計實戰指南
 
-本指南為 [README.md](README.md) 的完整技術展開, 涵蓋通用商業系統工程師 (Product Backend / Full-Stack / Core Domain Systems) 從 **Junior -> Mid -> Senior -> Staff -> Principal / EM -> Director** 的核心技術原則, **Payment Branch (Wallet & Payment Gateway)** 專項架構實戰, **Java vs. Go** 程式碼實作對照, 組織拓撲決策框架, 以及包含評分準則 (Rubric) 的 19 題跨職級面試與 Resume 錨點 Grill-Me 題庫.
+本指南為 [README.md](README.md) 的完整技術展開, 涵蓋通用商業系統工程師 (Product Backend / Full-Stack / Core Domain Systems) 從 **Junior -> Mid -> Senior -> Staff -> Principal / EM -> Director** 的核心技術原則, **Java vs. Go** 程式碼實作對照, 組織拓撲決策框架, 以及包含評分準則 (Rubric) 的 15 題跨職級面試與 Resume 錨點 Grill-Me 題庫 (電子錢包與支付閘道專題已獨立至 [Wallet & Payment Gateway 實戰指南](../payment/guide.md)).
 
 > 配合閱讀: [職涯階梯總覽與檢核清單 (README.md)](README.md) · [互動式網頁版 (index.html)](index.html)
 
@@ -10,9 +10,8 @@
 
 1. [Foundations (Junior / Mid): 工程衛生, API, 資料庫與線上排障](#1-foundations-junior--mid-工程衛生-api-資料庫與線上排障)
 2. [Systems & Scale (Senior / Staff): 領域建模, 狀態機, 事件驅動與多租戶帳務](#2-systems--scale-senior--staff-領域建模-狀態機-事件驅動與多租戶帳務)
-   - [2.7 Payment Branch: Wallet & Payment Gateway 架構實戰](#27-payment-branch-wallet--payment-gateway-架構實戰)
 3. [Strategy & Org Design (Principal / EM / Director): 商業對齊, 架構演進與組織拓撲](#3-strategy--org-design-principal--em--director-商業對齊-架構演進與組織拓撲)
-4. [跨職級系統設計與領導力面試題庫 (Q1 - Q19, 含評分準則)](#4-跨職級系統設計與領導力面試題庫-q1---q19-含評分準則)
+4. [跨職級系統設計與領導力面試題庫 (Q1 - Q15, 含評分準則)](#4-跨職級系統設計與領導力面試題庫-q1---q15-含評分準則)
 5. [Resume 錨點"Grill-Me"自我深挖題庫](#5-resume-錨點grill-me自我深挖題庫)
 
 ---
@@ -214,77 +213,6 @@ func (s *BillingService) MarkCaptured(
   3. **Options & Trade-off Matrix**: 至少列 2-3 個方案比較延遲, 開發成本, 維運職等與可回滾性.
   4. **Rollout, Migration & Sunset Plan**: 若包含過渡期的短期妥協 (Debt), **在 RFC 裡直接寫下廢止日期與遷移負責人**, 透過 Strangler Fig 模式逐步替換舊路徑.
 
-### 2.7 Payment Branch: Wallet & Payment Gateway 架構實戰
-
-電子錢包 (Wallet) 與支付閘道 (Payment Gateway) 是商業系統中容錯率最低的核心域: 一旦出現浮點精度漂移, 重複扣款或未知超時誤解凍, 便直接造成真金白銀資損.
-
-#### 2.7.1 Wallet Architecture (核心錢包與複式帳務)
-
-1. **Double-Entry Ledger Schema (`accounts`, `journal_entries`, `postings`)**:
-   - 所有金額嚴格使用 `BIGINT` (`int64`) 儲存最小貨幣單位 (例如 USD cents, JPY yen), 嚴禁使用 `FLOAT`/`DOUBLE` 算錢.
-   - 每一筆交易 (`journal_entries`) 下轄多筆借貸分錄 (`postings`), 交易提交前強制滿足 **`SUM(debit) == SUM(credit)`** 的會計恆等式. 帳務表為 Append-Only 不可變, 退款與調帳一律寫入反向紅沖分錄, 絕不直接 `UPDATE` 歷史分錄.
-
-```sql
-CREATE TABLE accounts (
-    account_id     BIGINT PRIMARY KEY,
-    owner_id       VARCHAR(64) NOT NULL,
-    account_type   ENUM('USER_AVAILABLE', 'USER_FROZEN', 'MERCHANT_SETTLE', 'PLATFORM_FEE', 'CLEARING') NOT NULL,
-    currency       CHAR(3) NOT NULL,
-    balance_minor  BIGINT NOT NULL DEFAULT 0, -- 最小貨幣單位 (如 cents)
-    version        BIGINT NOT NULL DEFAULT 0,
-    UNIQUE KEY uk_owner_type_ccy (owner_id, account_type, currency)
-);
-
-CREATE TABLE journal_entries (
-    journal_id      BIGINT PRIMARY KEY,
-    idempotency_key VARCHAR(128) NOT NULL,
-    biz_type        VARCHAR(32) NOT NULL, -- FREEZE, CAPTURE, RELEASE, REFUND
-    biz_ref_id      VARCHAR(64) NOT NULL,
-    created_at      DATETIME(6) NOT NULL,
-    UNIQUE KEY uk_idem (idempotency_key)
-);
-
-CREATE TABLE postings (
-    posting_id  BIGINT PRIMARY KEY,
-    journal_id  BIGINT NOT NULL,
-    account_id  BIGINT NOT NULL,
-    direction   TINYINT NOT NULL, -- +1 = Debit/In, -1 = Credit/Out (依帳戶科目規範)
-    amount      BIGINT NOT NULL CHECK (amount > 0),
-    created_at  DATETIME(6) NOT NULL,
-    KEY idx_account_time (account_id, created_at)
-);
-```
-
-2. **熱點帳戶鎖競爭解法 (Balance Sub-bucketing & Batch Ledgering)**:
-   - 平台手續費戶, 行銷補貼戶或頭部電商大商家在促銷期間每秒數萬筆入帳, 若全部競爭同一行 `accounts.balance_minor` 行鎖, DB 會立即塞死.
-   - **Balance Sub-bucketing (餘額分桶)**: 將單一熱點帳戶拆分為 `N` 個子帳戶 (`bucket_0 .. bucket_N-1`), 寫入時依 `hash(order_id) % N` 路由把鎖競爭分散 `N` 倍, 查詢總餘額時加總或由背景聚合.
-   - **Batch Ledgering (非同步批次合併入帳)**: 高頻寫入先落不可變流水或 Redis/MQ 緩衝, 定期將同帳戶多筆變動合併為單筆彙總 Update 寫回帳戶總餘額, 用微秒級延遲換取吞吐量數量級提升.
-3. **Freeze / Capture / Release / Refund 狀態機與 Read Timeout 未知態**:
-   - 預授權扣款流程: `INIT -> FROZEN (Available 轉 Frozen) -> CAPTURING -> CAPTURED (Frozen 轉 Clearing/Merchant)` 或 `RELEASING -> RELEASED` (取消解凍).
-   - **Read Timeout 鐵律**: 呼叫下游或帳務服務遇到 Read Timeout 時屬於 **Unknown State**, 嚴禁直接當作失敗執行 Release 解凍; 必須把單據留在中間態 (`CAPTURING` / `RELEASING`), 由補償 Worker 帶**同一冪等鍵**以"非同步回調為主 + 有限指數退避主動查詢為輔"收斂, 超過重試視窗轉入對帳人工處置.
-4. **T+0 流式 + T+1 批次三方自動化對帳**:
-   - **T+0 流式對帳 (分鐘級)**: 準即時比對"業務訂單狀態聚合金額", "錢包凍結與可用餘額變動"與"複式記帳 `postings` 明細"三者是否一致.
-   - **T+1 批次對帳 (日切全量)**: 每日拉取外部 PSP / 銀行清算對帳單, 與內部 `journal_entries` 做逐筆核對 (抓出長款, 短款與狀態漂移).
-   - **止損原則**: 發現 Diff 優先自動掛起異常訂單與對應帳戶出金權限並發 P0 告警, 僅對明確超時且安全可驗證的中間態執行自動補償.
-
-#### 2.7.2 Payment Gateway Architecture (支付閘道與 PSP 編排)
-
-1. **PSP Orchestration & Smart Routing**:
-   - 透過統一抽象閘道接入多個 PSP (如 Stripe, Adyen, 區域本地收單行), 依 **通道手續費 (MDR/Interchange)**, **即時授權成功率 (Auth Rate)**, **幣別/區域親和性** 與 **Circuit Breaker 健康狀態** 動態計算路由權重; 單一 PSP 5xx 飆升或延遲超標時秒級自動降級切換至備援通道.
-2. **End-to-End Idempotency Key (`idempotency_key` + `request_hash`)**:
-   - 所有支付意圖建立, 扣款與退款請求強制攜帶 Client 生成的 `Idempotency-Key`, 後端將 `(merchant_id, idempotency_key)` 設為唯一鍵並記錄 `SHA-256(request_payload)`:
-     - 同 Key + 同 `request_hash` + 已完成 -> 直接重播首次快取的回應結果 (`200`/`201`).
-     - 同 Key + 同 `request_hash` + 處理中 -> 回 `409 Conflict` (提示稍後重試/輪詢).
-     - 同 Key + **不同 `request_hash`** (例如想用同 Key 改金額重送) -> 嚴格拒絕並回 `422 Unprocessable Entity`.
-3. **Auth / Capture / Void / Refund / Chargeback 生命週期**:
-   - 明確區分 **Auth (僅額度圈存)** 與 **Capture (實際請款, 支援部分請款)**; 未請款前取消走 **Void** (免退貨手續費), 已清算後取消走 **Refund** (支援多次部分退款, 總額不得超過已 Capture 金額); **Chargeback / Dispute** 需獨立狀態追蹤並與風控/對帳系統聯動凍結相關結算款項.
-4. **Webhook 安全驗簽, 亂序與 DLQ**:
-   - **驗簽防重放**: 嚴格以原始請求 Body 計算 `HMAC-SHA256`, 使用 **Constant-Time Compare** (`hmac.Equal` / `MessageDigest.isEqual`) 防時序攻擊, 並檢查 Header Timestamp 落在容許時間窗 (如 5 分鐘) 內.
-   - **亂序與投遞容錯**: 因網路重試可能導致 `payment.succeeded` 比 `payment.created` 先到, 或重複送達 5 次; 處理器必須依賴目標狀態機 CAS (禁止終態逆轉) + `webhook_event_id` 去重表. 處理失敗採 Exponential Backoff, 超過上限進入 DLQ 並提供人工 Replay 工具.
-5. **PCI-DSS Scope Minimization (Vault / Tokenization)**:
-   - 絕不讓原始卡號 (PAN) 與 CVV 經過或儲存在核心業務伺服器與日誌中.
-   - 前端透過 PSP Hosted Fields / SDK 或獨立 **PCI Tokenization Vault (隔離 CDE 網域)** 直接交換為不可逆代理憑證 (`pm_tok_xxx`), 核心商業 DB 與日誌只持有 Token 與卡號末四碼, 將 95% 業務服務完全移出 PCI-DSS 稽核邊界.
-
 ---
 
 ## 3. Strategy & Org Design (Principal / EM / Director): 商業對齊, 架構演進與組織拓撲
@@ -351,9 +279,9 @@ CREATE TABLE postings (
 
 ---
 
-## 4. 跨職級系統設計與領導力面試題庫 (Q1 - Q19, 含評分準則)
+## 4. 跨職級系統設計與領導力面試題庫 (Q1 - Q15, 含評分準則)
 
-以下 19 題涵蓋 **Junior -> Mid -> Senior -> Staff -> Principal / EM -> Director** 與 **Payment Branch (Wallet & Payment Gateway)** 核心考點, 每題皆附有標準參考答案與面試官評分準則 (Evaluation Rubric).
+以下 15 題涵蓋 **Junior -> Mid -> Senior -> Staff -> Principal / EM -> Director** 核心考點 (金流專題題庫見 [Wallet & Payment Gateway 指南](../payment/guide.md)), 每題皆附有標準參考答案與面試官評分準則 (Evaluation Rubric).
 
 ### Q1 [Junior] REST API 設計與分頁效能陷阱
 **問題**: 設計一個"查詢某電商商家訂單列表"的 API (`GET /v1/orders`). 當單一商家累積 500 萬筆訂單且前端需要"依建立時間倒序滑動載入", 你會怎麼設計分頁與 SQL 索引? 為什麼 `OFFSET` 會出問題?
@@ -535,43 +463,6 @@ CREATE TABLE postings (
 - **評分準則**:
   - **Strong Hire**: 精準分離"商業急迫目標 (Cross-sell)"與"底層系統整併", 用清晰的選項矩陣, 合規紅線與時程風險與 CEO 對話.
   - **Red Flag**: 盲目答應 6 個月強行合併全部資料庫 (必爆事故或法遵違規), 或兩手一攤堅持必須等 18 個月才能賣產品.
-
-### Q16 [Junior / Mid - Payment] Payment Gateway 冪等鍵衝突檢查與 Webhook 安全防禦
-**問題**: 實作對外 `POST /v1/payments` 扣款 API 與接收第三方 PSP Webhook 回調端點時, 怎麼設計 `Idempotency-Key` 防止金額被篡改重送? 又該如何防禦偽造 Webhook 與亂序重複投遞?
-- **參考答案**:
-  - **API 冪等與 Payload 綁定**: 鎖定 `(merchant_id, idempotency_key)` 並儲存 `request_hash` (SHA-256). 同 Key 且同 Hash 直接重播首次回應; 處理中回 `409`; 同 Key 但 `request_hash` 不同 (例如改了 `amount` 或 `currency`) 直接回 `422 Unprocessable Entity` 攔截. 金額一律傳整數 `int64` minor units (如 `1999` 代表 `$19.99`).
-  - **Webhook 防禦**: 以 Raw Body 驗證 `HMAC-SHA256` 簽章並使用 Constant-time comparison 防時序攻擊, 配合 Timestamp 窗口 (<= 5 分鐘) 擋重放. 消費端以 `event_id` 唯一鍵去重, 並對業務單據執行狀態機 CAS 防止 `refunded` 被遲到的 `captured` 事件逆轉覆蓋; 永久失敗入 DLQ 待查.
-- **評分準則**:
-  - **Strong Hire**: 提出 `request_hash` 綁定冪等鍵, Constant-time 驗簽, 時間窗防重放與狀態機防亂序逆轉.
-  - **Red Flag**: 只檢查 `idempotency_key` 存在卻忽略 Payload 變更, 或用 `==` 比對簽章, 或用 `float` 接收金額.
-
-### Q17 [Senior - Payment] 錢包熱點帳戶鎖競爭與 Read Timeout 未知態處理
-**問題**: 大促期間平台手續費戶與頭部商家帳戶每秒數萬筆入帳導致 MySQL 單行鎖死結超時; 同時呼叫下游帳務服務凍結/解凍資金時遇到 3% 的 Read Timeout. 你會怎麼系統性解決這兩個資金安全與效能難題?
-- **參考答案**:
-  - **熱點帳戶 (Hot Account)**: 單純靠加大連線池或 `SELECT ... FOR UPDATE` 無法突破單行鎖上限. 改用 **Balance Sub-bucketing** (把單一熱點戶拆成 `N` 個子桶, 依 `hash(order_id) % N` 寫入分散鎖競爭), 或搭配 **Batch Ledgering** (交易明細先落不可變流水/MQ, 非同步按帳戶批次合併加總更新總餘額).
-  - **Read Timeout 未知態 (Unknown State)**: 絕不將 Timeout 視為失敗而直接 Release 解凍. 必須將單據置入中間態 (`CAPTURING` / `RELEASING`), 由補償 Worker 帶**同一冪等鍵**採"非同步回調為主 + 有限次數指數退避主動查詢為輔"收斂; 超出視窗轉人工/對帳單處理.
-- **評分準則**:
-  - **Strong Hire**: 清楚給出 Sub-bucketing / Batch Ledgering 兩種熱點解法的取捨, 且嚴格守住 Timeout 未知態不可直判失敗的底線.
-  - **Red Flag**: 遇到 Read Timeout 直接發反向解凍補償 (必發雙倍出款資損), 或企圖靠單行樂觀鎖硬扛萬級 QPS.
-
-### Q18 [Staff - Payment] Multi-PSP 智能路由, 複式帳本與三方自動化對帳架構
-**問題**: 公司擴展全球市場需串接 Stripe, Adyen 與多間本地收單行, 同時內部錢包需支援高精準度審計. 請設計 Multi-PSP Smart Routing, Double-Entry Ledger 與自動化對帳系統.
-- **參考答案**:
-  - **Multi-PSP Smart Routing**: Gateway 層以規則與健康度評分引擎決定通道權重 (綜合評估手續費 MDR, 即時授權成功率, 幣別/發卡地親和性), 每個 PSP 配獨立 Circuit Breaker; 當單一通道錯誤率或 P99 超標即秒級降級路由至備援 PSP.
-  - **Double-Entry Ledger**: 拆為 `accounts`, `journal_entries`, `postings` 三表, 強制單一 Journal 內 `SUM(debit) == SUM(credit)` 且 Append-Only (紅沖不改舊帳).
-  - **雙層三方對帳**: `T+0` 流式對帳每分鐘核對"訂單狀態聚合金額 / 錢包凍結餘額 / 複式記帳 postings"; `T+1` 批次對帳核對內部帳本與外部 PSP 清算檔及銀行對帳單. 發現 Diff 優先自動掛起問題單與對應帳戶出金並發 P0 告警, 僅對安全可驗證中間態自動補償.
-- **評分準則**:
-  - **Strong Hire**: 完整串聯"路由熔斷 -> 不可變複式分錄 -> T+0/T+1 三方核對與止損邏輯", 並考慮跨區分片避免跨洲分散式鎖.
-  - **Red Flag**: 對帳只比"總金額加總"不抓逐筆狀態漂移, 或發現 Diff 時不先止損凍結出金.
-
-### Q19 [Principal / Director - Payment] Build vs. Buy PSP Orchestrator 與 PCI-DSS / 全球牌照邊界
-**問題**: 組織準備把支付架構升級為全球多通道中台: 團隊爭論是否該從零自研卡號儲存 Vault 與全球收單直連, 還是整合現成 PSP 與第三方 Vault? 身為 Principal / Director 你如何界定技術與合規投資邊界?
-- **參考答案**:
-  - **PCI-DSS Scope Minimization**: 自建並維持 PCI-DSS Level 1 全網域合規 (包含 HSM, QSA 年度稽核, 網路實體隔離與滲透測試) 成本極高且會把大量業務工程師拖入合規範圍. 優先採用 **Tokenization Vault (自建隔離極小化 CDE 或購買專業 Vault / PSP Hosted Fields)**, 確保原始 PAN/CVV 永不進入核心商業服務與日誌, 讓 95% 業務開發維持高迭代速度.
-  - **Build vs. Buy 編排邊界**: **Buy** 各地支付牌照與卡組織收單直連 (交給 Stripe / Adyen / 本地持牌 PSP), **Build** 自身掌握的 **Payment Orchestration ACL, 路由策略, 複式帳本與對帳平台** — 既避免單一 PSP 費率與宕機鎖定, 又不盲目重造高合規門檻的底層收單輪子.
-- **評分準則**:
-  - **Strong Hire**: 清楚理解 PCI CDE 邊界縮減的研發效率槓桿, 且精準切分"監理牌照/卡組織收單 (Buy)"與"業務帳本/路由控制面 (Build)".
-  - **Red Flag**: 低估 PCI-DSS QSA 與金融牌照門檻, 提議把 PAN 加密存進主業務 MySQL, 或反之把整個核心帳務狀態完全鎖死在單一 PSP 內.
 
 ---
 

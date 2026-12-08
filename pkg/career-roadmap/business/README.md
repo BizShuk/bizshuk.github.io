@@ -27,7 +27,6 @@
 嚴格對齊 [Resume.md](../../resume/Resume.md) 與 [competency_multiyear_roadmap.md](../../resume/docs/interview/competency_multiyear_roadmap.md), 避免在面試或角色定位時過度宣稱:
 
 - **直接帶人管理幅度上限為 `5` 人 (Change Healthcare)**: ByteDance 的跨團隊影響力來自"平台框架與 Data SDLC 被其他業務線自願採用", 沒有直接匯報線. 應徵 `Senior EM` 或 `Director` 必須坦誠說明實際直線管理經驗僅限 `5` 人團隊, 宜先以 `Staff IC` 或 `EM (單一團隊 6-10 人)` 為落點, 再向上擴展多團隊管理幅度.
-- **Payment Branch 誠實邊界 (PCI-DSS QSA 與卡組織收單)**: 具備大規模錢包資料層 (~`5M QPS` / `99.99%` SLO / 對帳與交易一致性) 實戰, 但**無主導 PCI-DSS QSA 官方認證稽核**或**直接對接 Visa / Mastercard 卡組織清結算 (Card Scheme Acquiring / ISO 8583)** 的生產履歷; 面試 Payment Gateway 職缺時以"PSP 編排, 冪等狀態機, Vault/Tokenization 架構設計"對位, 不冒充卡組織收單專家.
 - **缺少 B2B SaaS 商業化端到端營收 (P&L) 主導權**: 過去核心經驗偏向資金/資料底層基礎設施與企業系統遷移, 缺少與 CRO / Growth PM 深度綁定定價策略, 訂閱續約漏斗 (ARR / NDR) 的實戰紀錄; 應以"錢包交易對帳 + 遊戲 A/B 測試"作為類比橋接, 不可冒充資深 Growth / Billing 產品架構師.
 - **前端工程定位為"可獨立交付的 Working Knowledge", 非 Staff Frontend 專家**: 具備 HTML5, JavaScript, ReactJS, AngularJS 實務經驗, 但現代大型前端效能調校, Design System 治理與複雜狀態架構屬於補強項.
 - **禁止虛構商業指標**: 不可捏造未實際掌握的產品轉換率, 營收金額或用戶留存數字; 敘事中只引用履歷已驗證的數據 (`5M QPS`, `99.99% SLO`, `2x` 壓測, `50%` 擴容, `2` 個職等成本降幅, `>90%` 覆蓋率, `5` 人團隊).
@@ -36,38 +35,32 @@
 
 ## 技能樹總覽 (Skill Tree Diagram)
 
-下方技能樹同時呈現 **Core Business (核心商業系統)** 與 **Payment Branch (Wallet & Payment Gateway)** 的前置依賴關係, 以及 `Senior -> Staff -> Principal IC / EM -> Director` 的雙軌分岔演進路徑:
+下方技能樹呈現 **Core Business (核心商業系統)** 的前置依賴關係, 以及 `Senior -> Staff -> Principal IC / EM -> Director` 的雙軌分岔演進路徑 (金流錢包與支付閘道專題已獨立至 [Wallet & Payment Gateway Roadmap](../payment/README.md)):
 
 ```mermaid
 flowchart TD
     subgraph T1["Junior (0-2 yrs)"]
-        JR_API["Core: Clean CRUD, REST/gRPC & Cursor Pagination"]
-        JR_DB["Core: SQL Indexing, Unit Tests & Git/CI"]
-        JR_PAY["Payment: int64 Minor Units & Basic Idempotency"]
+        JR_API["Clean CRUD, REST/gRPC & Cursor Pagination"]
+        JR_DB["SQL Indexing, Unit Tests & Git/CI"]
     end
 
     subgraph T2["Mid (2-4 yrs)"]
-        MID_MOD["Core: E2E Feature, Testcontainers & Feature Flags"]
-        MID_OPS["Core: RED Metrics, Trace Debugging & PM Specs"]
-        MID_PAY["Payment: PSP Webhook HMAC, Backoff & DLQ"]
+        MID_MOD["E2E Feature, Testcontainers & Feature Flags"]
+        MID_OPS["RED Metrics, Trace Debugging & PM Specs"]
     end
 
     subgraph T3["Senior (4-8 yrs)"]
-        SR_DDD["Core: DDD Bounded Contexts, Aggregates & Cache"]
-        SR_SAGA["Core: State Machine CAS, Outbox & Kafka/Saga"]
-        SR_WALLET["Payment: Wallet Double-Entry Ledger & Hot-Account Sub-bucketing"]
-        SR_GW["Payment: Gateway Idempotency Hash & Read-Timeout Compensation"]
+        SR_DDD["DDD Bounded Contexts, Aggregates & Cache"]
+        SR_SAGA["State Machine CAS, Outbox & Kafka/Saga"]
     end
 
     subgraph T4["Staff (8-12+ yrs)"]
-        STF_PLAT["Core: Cross-Team RFCs, Multi-Tenancy & Debt Sunset"]
-        STF_PAY["Payment: Multi-PSP Smart Routing, T+0/T+1 Reconciliation & PCI Vault"]
+        STF_PLAT["Cross-Team RFCs, Multi-Tenancy & Debt Sunset"]
     end
 
     subgraph T5["Principal IC vs EM Dual-Track Fork"]
         PRI_ARCH["Principal IC: Modular Monolith vs Microservices & Build-vs-Buy"]
         EM_LEAD["EM: 1-on-1, Hiring Rubric, 70/20/10 Capacity & Delivery"]
-        PAY_GOV["Payment: Cross-Region Settlement & Compliance Governance"]
     end
 
     subgraph T6["Director (Org & Strategy)"]
@@ -77,30 +70,18 @@ flowchart TD
     JR_API --> MID_MOD
     JR_DB --> MID_MOD
     JR_DB --> MID_OPS
-    JR_API --> JR_PAY
-    JR_PAY --> MID_PAY
 
     MID_MOD --> SR_DDD
     MID_OPS --> SR_SAGA
-    MID_MOD --> SR_WALLET
-    MID_PAY --> SR_GW
-    MID_OPS --> SR_GW
 
     SR_DDD --> STF_PLAT
     SR_SAGA --> STF_PLAT
-    SR_SAGA --> SR_GW
-    SR_WALLET --> STF_PAY
-    SR_GW --> STF_PAY
-    SR_WALLET --> STF_PLAT
 
     STF_PLAT --> PRI_ARCH
     STF_PLAT --> EM_LEAD
-    STF_PAY --> PRI_ARCH
-    STF_PAY --> PAY_GOV
 
     PRI_ARCH --> DIR_ORG
     EM_LEAD --> DIR_ORG
-    PAY_GOV --> DIR_ORG
 ```
 
 ---
@@ -149,23 +130,6 @@ flowchart TD
 
 ---
 
-## 3.5 Payment Branch: Wallet & Payment Gateway 專業分軌
-
-當工程師從通用商業系統切入**金流, 電子錢包與支付閘道 (FinTech / 電商交易平台 / 跨國 SaaS 支付中台)** 時, 核心能力要求會從單純 CRUD / 領域建模進一步收斂至**資金零資損, 複式帳本, 冪等狀態機, PSP 智能路由與合規邊界隔離**.
-
-### Payment Branch 職級演進矩陣 (Junior -> Director)
-
-| 職級 | Payment 負責範圍 | 核心交付物 (Wallet & Payment Gateway) | 關鍵指標 / KPIs | 履歷錨點與誠實邊界 |
-| --- | --- | --- | --- | --- |
-| **Junior** | 單一支付端點或帳務查詢介面 | 實作帶 `Idempotency-Key` 的請款 API, 強制使用 `int64` 最小貨幣單位 (cents/minor units), 驗證 Webhook HMAC 簽章 | 零浮點數算錢缺陷, API 冪等覆蓋率 | 需具備交易原子性與基礎加密驗證衛生 |
-| **Mid** | 單一 PSP 串接或錢包 Freeze/Release 模組 | Auth / Capture / Void / Refund 狀態機, PSP Webhook 亂序/重播防禦與 Exponential Backoff + DLQ | Webhook 漏單率, 支付錯誤碼映射準確率 | 理解 Read Timeout 不可直判失敗的基本紀律 |
-| **Senior** | 完整錢包帳本服務或 Payment Gateway 核心 | **Double-Entry Ledger** (`accounts` / `journal_entries` / `postings`), 熱點帳戶 **Sub-bucketing / Batch Ledgering**, `RELEASING`/`CAPTURING` 未知態補償 Worker | 帳實一致性 (`Diff = 0`), 熱點帳戶 P99, Gateway SLO (`99.99%`) | **ByteDance 錨點**: `5M QPS` 分片錢包資料層, `99.99%` SLO, 交易一致性與熱點分片取捨 |
-| **Staff** | 多 PSP 編排中台, 三方對帳平台與跨區錢包拓撲 | **Multi-PSP Smart Routing** (成本/成功率/熔斷切換), **`T+0` 流式 + `T+1` 批次三方對帳**, **PCI Vault / Tokenization** CDE 範圍最小化, 跨區 Home Region 容錯 | 支付成功率提升 (Auth Rate), 通道費率優化 (MDR), 對帳自動化覆蓋率, 維護成本降幅 | **ByteDance 錨點**: 跨區合規遷移 -> Data SDLC -> 通道收斂降 `2` 個職等; **邊界**: 不宣稱卡組織 ISO 8583 直連 |
-| **Principal / EM** | 公司級金流架構藍圖, 風險控制與支付團隊交付 | **Build vs. Buy PSP Orchestrator** TCO 決策, 雙閘道/Vault 退出抽象, 支付/風控/對帳 Stream-aligned 團隊交付節奏與 On-call 治理 | 全平台支付轉換率 (Conversion), 合規零重大缺失, 支付事故 MTTR | **橋接優勢**: Change Healthcare `5` 人 Lead + 共用框架經驗 + 雙語 (`Go/Java`) 跨團隊審查 |
-| **Director** | 跨國支付基礎設施組織, 金流牌照/合規治理與毛利優化 | 依多國在地支付 (Local Payment Methods) 與牌照邊界規劃團隊拓撲, 談判 PSP 費率與通道備援投資, 與法務/風控/財務對齊全球化路線圖 | 支付帶動之營收/ARR 成長, 支付通道 COGS 佔比, PCI-DSS / 區域監理零違規 | **誠實邊界**: 明確區分"錢包與跨區資料合規架構"與"PCI-DSS QSA 官方稽核主導 / 卡組織收單牌照營運" |
-
----
-
 ## 4. 各職級學習與執行檢核清單 (Execution Checklist)
 
 ### Level 1: Junior (建立工程衛生與可靠交付)
@@ -207,16 +171,11 @@ flowchart TD
 - [ ] **Team Topologies 組織重構**: 依 Conway's Law 診斷跨團隊等待與認知負荷瓶頸, 設計 Stream-aligned, Platform 與 Enabling 團隊邊界與交接契約.
 - [ ] **Headcount 規劃與多層管理**: 制定年度 Headcount 與雲端預算計畫, 透過 1-on-1 輔導多名 EM 與 Staff/Principal IC, 建立能自我運轉的工程領導梯隊.
 
-### Payment Branch 專屬檢核 (Wallet & Payment Gateway)
-- [ ] **Double-Entry Ledger 與貨幣精度**: 實作不可變複式記帳 (`accounts`, `journal_entries`, `postings` 強制 `SUM(debit) == SUM(credit)`), 全系統以 `int64` 最小貨幣單位計算, 禁絕浮點數.
-- [ ] **熱點帳戶與未知超時態**: 掌握餘額分桶 (Sub-bucketing) / 批次合併入帳 (Batch Ledgering) 解法, 並實作 `CAPTURING`/`RELEASING` 中間態與"回調為主 + 有限退避查詢為輔"補償流程.
-- [ ] **End-to-End Idempotency & Webhook 防禦**: 實作 `(tenant_id, idempotency_key)` + `request_hash` 衝突檢查 (`422`), 以及 Webhook HMAC-SHA256 恆定時間驗簽, 防重放時間窗, 亂序攔截與 DLQ.
-- [ ] **PSP Smart Routing, 三方對帳與 PCI Vault**: 設計依成本/成功率/熔斷切換的 PSP 路由器, `T+0` 流式 + `T+1` 批次三方對帳止損規則, 以及透過 Tokenization Vault 將原始 PAN 隔離出核心 DB 之外.
-
 ---
 
 ## 5. 推薦延伸閱讀與對照 (Cross-References)
 
-- 技術與架構細節實作見 [guide.md](guide.md): 含 Java vs Go 實作對照, Payment Branch (Wallet & Payment Gateway) 實戰架構, 19 題跨職級面試與系統設計題庫, 以及 Resume 錨點 Grill-Me.
+- 技術與架構細節實作見 [guide.md](guide.md): 含 Java vs Go 實作對照, 15 題跨職級面試與系統設計題庫, 以及 Resume 錨點 Grill-Me.
+- 若目標專攻電子錢包帳務與支付閘道 (Double-Entry Ledger, Multi-PSP Routing, T+0/T+1 對帳與 PCI 隔離), 參考獨立兄弟路線圖 [Wallet & Payment Gateway](../payment/README.md).
 - 若目標轉向高可用金融交易與量化基礎設施, 參考兄弟路線圖 [HFT & High-Availability Trading Systems](../hft/README.md).
 - 完整履歷事證與專案時間軸見 [Resume.md](../../resume/Resume.md) 與 [多年期技術路線圖敘事](../../resume/docs/interview/competency_multiyear_roadmap.md).

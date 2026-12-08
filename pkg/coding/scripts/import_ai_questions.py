@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Iterable
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PKG_AI = REPO_ROOT / "pkg" / "ai"
+PKG_AI = REPO_ROOT.parent / "career-roadmap" / "ai" / "docs"
 IMPORT_DIR = PKG_AI / "_import"
 
 # Pinned upstream commit (HEAD of main on 2026-09-20).

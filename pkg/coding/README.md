@@ -181,8 +181,8 @@ go build ./...
 
 ## AI 面試題庫 (AI Interview Questions)
 
-`pkg/ai/` 收錄 AI 工程師面試題庫, 鏡像公開來源 repo
+`pkg/career-roadmap/ai/docs/` 收錄 AI 工程師面試題庫, 鏡像公開來源 repo
 `pallavi-shekhar/ai-engineering-interview-questions-company-wise`. 按 13 個 AI 主題切片,
 每題一個 content-addressed Markdown 檔 (`<slug>-<sha1[6]>.md`), 配 master
 `README.md` + per-topic README + `by-company.md` 反向索引 + `terminology.md`
-schema 規範. 詳見 [`pkg/ai/README.md`](pkg/ai/README.md).
+schema 規範. 詳見 [`pkg/career-roadmap/ai/docs/README.md`](../career-roadmap/ai/docs/README.md).
