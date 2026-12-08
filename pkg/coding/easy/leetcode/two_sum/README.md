@@ -66,5 +66,5 @@ Variants swap one piece:
 
 ## Related Problems
 
-- [Continuous Subarray Sum (LC-523)](../../../hard/leetcode/continuous_subarray_sum/README.md): 同樣運用 Hash 記錄最早出現的狀態索引以實現單次遍歷 $O(N)$ 判定，將「補數配對」推廣至「前綴和餘數同餘配對」。
+- [Continuous Subarray Sum (LC-523)](../../../medium/leetcode/continuous_subarray_sum/README.md): 同樣運用 Hash 記錄最早出現的狀態索引以實現單次遍歷 $O(N)$ 判定，將「補數配對」推廣至「前綴和餘數同餘配對」。
 

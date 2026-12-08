@@ -206,27 +206,27 @@ ALGO_DOMAIN_CATALOG: dict[str, dict] = {
 
 GENERAL_ALGOS: dict[str, dict] = {
     "Greedy": {
-        "slug": "greedy",
+        "folder": "greedy",
         "summary": "Locally optimal choice at each step backed by an exchange argument or monotonic invariant.",
     },
     "Kadane": {
-        "slug": "kadane",
+        "folder": "kadane",
         "summary": "Single-pass DP/greedy scan tracking the best subarray ending at the current index in O(N) / O(1).",
     },
     "Math / Number Theory": {
-        "slug": "math-number-theory",
+        "folder": "math_number_theory",
         "summary": "GCD, prime sieves, modular arithmetic, divisor factorization, and parity invariants.",
     },
     "Simulation": {
-        "slug": "simulation",
+        "folder": "simulation",
         "summary": "Step-by-step state machine or coordinate/heading simulation following problem rules.",
     },
     "Design": {
-        "slug": "design",
+        "folder": "design",
         "summary": "Composing multiple data structures (e.g. HashMap + DoublyLinkedList, Dual Heap) to meet strict O(1)/O(log N) APIs.",
     },
     "Linear Scan": {
-        "slug": "linear-scan",
+        "folder": "linear_scan",
         "summary": "Single or few O(N) passes maintaining running state, counters, or in-place index placement.",
     },
 }
@@ -243,6 +243,6 @@ def get_algo_href(algo_name: str, base_prefix: str) -> str:
             slug = info["algos"][algo_name]["slug"]
             return f"{base_prefix}pkg/algo/{domain}/index.html#{slug}"
     if algo_name in GENERAL_ALGOS:
-        slug = GENERAL_ALGOS[algo_name]["slug"]
-        return f"{base_prefix}pkg/algo/index.html#{slug}"
+        folder = GENERAL_ALGOS[algo_name]["folder"]
+        return f"{base_prefix}pkg/algo/{folder}/index.html"
     return f"{base_prefix}pkg/algo/index.html"

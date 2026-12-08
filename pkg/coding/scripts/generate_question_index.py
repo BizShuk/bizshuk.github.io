@@ -954,8 +954,9 @@ ALGO_RULES = [
 def _extract_focus_text(qdir: Path, body: str) -> str:
     """Use title, Data Structures, Solving Direction, Sub-problems, and Go code for classification."""
     sections = []
-    # Strip Related Problems so cross-links don't pollute tags
+    # Strip Related Problems and Mermaid blocks so cross-links/diagrams don't pollute tags
     trimmed = re.split(r"^##\s+Related\s+Problems\b", body, flags=re.MULTILINE)[0]
+    trimmed = MERMAID_RE.sub("", trimmed)
     sections.append(trimmed)
     for gf in qdir.glob("*.go"):
         sections.append(gf.read_text(encoding="utf-8"))
@@ -1952,18 +1953,15 @@ def build_algo_root_index(records: list[dict]) -> str:
             f'<div class="domain-meta">{q_count} questions · {go_count} Go files</div>'
             f"</a>"
         )
-
-    jump_links = [(info["slug"], name) for name, info in GENERAL_ALGOS.items()]
-    sections = [f'<div class="domain-grid">{"".join(cards)}</div>']
     for name, ginfo in GENERAL_ALGOS.items():
-        slug = ginfo["slug"]
-        matching = [q for q in records if name in q["algo"]]
-        sections.append(
-            f'<section class="def-section" id="{html.escape(slug)}">'
-            f'<h2>{html.escape(name)} <span class="badge badge-count">{len(matching)} questions</span></h2>'
+        folder = ginfo["folder"]
+        q_count = sum(1 for q in records if name in q["algo"])
+        cards.append(
+            f'<a class="domain-card" href="{html.escape(folder)}/index.html">'
+            f"<h3>{html.escape(name)}</h3>"
             f'<p>{html.escape(ginfo["summary"])}</p>'
-            f"{render_question_table(matching, '../../')}"
-            f"</section>"
+            f'<div class="domain-meta">{q_count} questions</div>'
+            f"</a>"
         )
 
     breadcrumb = (
@@ -1976,11 +1974,42 @@ def build_algo_root_index(records: list[dict]) -> str:
     nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../data_structure/index.html">Data Structures</a>'
     return build_reference_page(
         title="Algorithms",
-        subtitle="Algorithm packages under pkg/algo, general problem-solving patterns, and matching coding questions.",
+        subtitle="Algorithm packages and problem-solving patterns under pkg/algo, with matching coding questions.",
         breadcrumb_html=breadcrumb,
         favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
-        jump_links=jump_links,
-        sections_html="".join(sections),
+        jump_links=[],
+        sections_html=f'<div class="domain-grid">{"".join(cards)}</div>',
+        extra_nav_html=nav,
+    )
+
+
+def build_general_algo_folder_index(name: str, records: list[dict]) -> str:
+    ginfo = GENERAL_ALGOS[name]
+    folder = ginfo["folder"]
+    matching = [q for q in records if name in q["algo"]]
+    sections = (
+        f'<section class="def-section" id="questions">'
+        f'<h2>Questions <span class="badge badge-count">{len(matching)}</span></h2>'
+        f'{render_question_table(matching, "../../../")}'
+        f"</section>"
+    )
+    breadcrumb = (
+        '<a href="/index.html">Portfolio</a>'
+        '<span class="sep">/</span>'
+        '<a href="../../../index.html">coding</a>'
+        '<span class="sep">/</span>'
+        '<a href="../index.html">algo</a>'
+        '<span class="sep">/</span>'
+        f"<strong>{html.escape(folder)}</strong>"
+    )
+    nav = '<a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
+    return build_reference_page(
+        title=name,
+        subtitle=ginfo["summary"],
+        breadcrumb_html=breadcrumb,
+        favicon_href="../../../../../assets/images/profile/shuk-profile.jpg",
+        jump_links=[],
+        sections_html=sections,
         extra_nav_html=nav,
     )
 
@@ -2050,6 +2079,12 @@ def main() -> None:
             (domain_dir / "index.html").write_text(
                 build_algo_domain_index(domain, records), encoding="utf-8"
             )
+    for name, ginfo in GENERAL_ALGOS.items():
+        g_dir = CODING_ROOT / "pkg" / "algo" / ginfo["folder"]
+        g_dir.mkdir(parents=True, exist_ok=True)
+        (g_dir / "index.html").write_text(
+            build_general_algo_folder_index(name, records), encoding="utf-8"
+        )
 
     print(
         f"Generated {count} question pages + root/level indexes + data_structure/index.html + {len(ALGO_DOMAIN_CATALOG) + 1} algo pages."
