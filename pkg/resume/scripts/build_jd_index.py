@@ -312,6 +312,8 @@ def level_of(d: dict) -> str:
 def loc_of(txt: str) -> str:
     m = re.search(r"\|\s*地點[^|]*\|\s*([^|\n]+)", txt)
     loc = m.group(1).strip() if m else ""
+    # 括號內的搬遷說明 (例: 台北, 台灣 (需從新加坡搬遷)) 不是職缺地點, 判斷前先移除.
+    loc = re.sub(r"\([^()]*\)|（[^（）]*）", " ", loc)
     if "新加坡" in loc or "singapore" in loc.lower():
         return "新加坡"
     if "台北" in loc or "taipei" in loc.lower() or "台灣" in loc or "新竹" in loc:
@@ -1103,12 +1105,9 @@ page = f"""<!DOCTYPE html>
 
 (JD / "index.html").write_text(page, encoding="utf-8")
 
-CUSTOM_COMPANY_PAGES = {"airwallex", "google"}
 created_co = 0
 all_dirs = sorted(set(j["dir"] for j in jobs))
 for d_name in all_dirs:
-    if d_name in CUSTOM_COMPANY_PAGES:
-        continue
     is_arch_only = not (JD / d_name).is_dir()
     co_dir = (JD / "archived" / d_name) if is_arch_only else (JD / d_name)
     if not co_dir.is_dir():
