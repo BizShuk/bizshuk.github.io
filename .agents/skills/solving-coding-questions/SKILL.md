@@ -38,11 +38,12 @@ space_complexity: easy O(1) -> hard O(N)
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `# <Title>`            | one-line business analogy (platform / level / number already in frontmatter)                                                                                                                                                                                                                  |
 | `## Problem`           | problem description clearly spelling out **Conditions**, **Flow**, and **What It Looks For**, followed by `### Signature` (domain-meaningful parameter names), `### Constraints`, and `### Worked Example` (step-by-step flow trace + Mermaid diagram for visual inputs or state transitions) |
-| `## Sub-problems`      | numbered list: each small sub-problem, the component (file + type) that solves it, and its complexity                                                                                                                                                                                         |
 | `## Data Structures`   | table: structure, what it stores, why it fits the sub-problems, cost of the operation it serves                                                                                                                                                                                               |
 | `## Solving Direction` | 3-6 lines of high-level abstraction: the invariant to keep, the greedy/DP/graph idea tying sub-problems and data structures together, why naive TLEs                                                                                                                                          |
+| `## Sub-problems`      | numbered list: each small sub-problem, the component (file + type) that solves it, and its complexity                                                                                                                                                                                         |
 | `## Composition`       | how the entry point wires the components; Mermaid flowchart showing component interaction; which component to swap for a variant                                                                                                                                                              |
 | `## Edge Cases`        | bullets of boundary and degenerate cases to handle                                                                                                                                                                                                                                            |
+| `## Related Problems`  | optional cross-links to related questions (`../../../<level>/<tag>/<question>/README.md`)                                                                                                                                                                                                     |
 
 A question with only one sub-problem still lists it; the list is what the file layout is built from.
 
@@ -71,6 +72,7 @@ All visual representations (data structures, problem topologies, state transitio
 ```tree
 <level>/<tag>/<question>/
 ├── README.md              # the breakdown above (the question file)
+├── index.html             # generated static page (Problem, Function & Parameters, Data Structures, ...)
 ├── <component_a>.go       # one type / one responsibility, e.g. dlist.go
 ├── <component_b>.go       # e.g. trie.go, heap.go, union_find.go
 └── main.go                # merged integration example + runnable CLI entry point (go run .)
@@ -135,7 +137,7 @@ Every solution and component `.go` file (excluding `*_test.go`, `example*.go`, a
 - A question with a single component still gets a `main.go` calling it on a concrete worked example (plus a degenerate input if helpful).
 - Multiple flows can be organized as `Example_<feature>()` functions inside `main.go` and invoked sequentially from `main()`.
 
-## Step 5: Verify and report
+## Step 5: Verify, regenerate HTML, and report
 
 ```bash
 # 靜態代碼分析
@@ -143,9 +145,12 @@ go vet ./<level>/<tag>/<question>/...
 
 # 執行範例
 go run ./<level>/<tag>/<question>/...
+
+# 重新產生題目頁、總覽頁、難度頁與 Data Structure / Algo 定義頁
+python3 pkg/coding/scripts/generate_question_index.py
 ```
 
-Report the tree, the data structures chosen, and the complexity. If the repo has a README module list, add one row for the question.
+`generate_question_index.py` regenerates `<level>/<tag>/<question>/index.html` (with the interactive Go/Python/JS/Java `Function & Parameters` editor), `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/pkg/data_structure/index.html`, and `pkg/coding/pkg/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If the repo has a README module list, add one row for the question.
 
 ## Example: LeetCode 146 LRU Cache (medium)
 
@@ -199,7 +204,8 @@ flowchart LR
 | ASCII art or text drawings instead of Mermaid                            | Always use Mermaid (`flowchart`, `graph`, `stateDiagram-v2`) inside fenced code blocks                                                                                           |
 | Missing Mermaid diagram in visual problem or composition                 | Include a Mermaid diagram in `### Worked Example` (under `## Problem`) for structure/tree/graph/flow and in `## Composition` for component wiring                                |
 | Vague `## Problem` description (missing rules, flow, or goal)            | Explicitly state **Conditions**, **Flow**, and **What It Looks For**, and trace the flow step-by-step in `### Worked Example`                                                    |
-| Wrong section order after `### Worked Example`                           | Follow the exact order: `## Problem` (ending with `### Worked Example`) → `## Sub-problems` → `## Data Structures` → `## Solving Direction` → `## Composition` → `## Edge Cases` |
+| Wrong section order after `### Worked Example`                           | Follow the exact order: `## Problem` (ending with `### Worked Example`) → `## Data Structures` → `## Solving Direction` → `## Sub-problems` → `## Composition` → `## Edge Cases` → `## Related Problems` |
+| Stale or missing `index.html` after adding/editing a question            | Run `python3 pkg/coding/scripts/generate_question_index.py` to regenerate question, level, root, data structure, and algo `index.html` pages                                                              |
 | Nonsense single-letter parameter or variable names (`n`, `c`, `x`, etc.) | Use domain-meaningful names (e.g. `cityCount`, `nodeValues`, `targetAmount`, `sourceNode`)                                                                                       |
 | Missing `[<Subproblem>]` annotations on solution code                    | Annotate both component/function declarations (`// Symbol [<Subproblem>] ...`) and key inline/orchestration blocks (`// [<Subproblem>]`)                                         |
 | No README, breakdown only in the chat reply                              | README first; the reply summarises the README                                                                                                                                    |

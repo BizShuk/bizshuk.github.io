@@ -280,7 +280,7 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
     studio_html = f"""<section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
-          <strong>Function Signature &amp; Parameters</strong>
+          <strong>Function &amp; Parameters</strong>
           {func_select}
         </div>
         <div class="lang-pills" id="lang-pills">
@@ -290,15 +290,27 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
           <button type="button" class="lang-pill" data-lang="java">Java</button>
         </div>
       </div>
-      <div class="sig-box">
-        <pre class="sig-code" id="sig-preview"></pre>
-        <button type="button" class="copy-btn" id="copy-sig-btn">Copy</button>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
       </div>
-      <div class="param-grid" id="param-inputs"></div>
-      <div class="call-box">
-        <span class="call-label">Call</span>
-        <code class="call-preview" id="call-preview"></code>
-        <button type="button" class="copy-btn" id="copy-call-btn">Copy</button>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
       </div>
     </section>"""
 
@@ -309,15 +321,14 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
       const SIGS = {sigs_json};
       let lang = 'go';
       let funcIdx = 0;
-      const paramValues = {{}};
+      const codeDrafts = {{}};
 
       const langPills = document.getElementById('lang-pills');
       const funcSel = document.getElementById('sig-func-select');
-      const sigPreview = document.getElementById('sig-preview');
-      const paramInputs = document.getElementById('param-inputs');
-      const callPreview = document.getElementById('call-preview');
-      const copySigBtn = document.getElementById('copy-sig-btn');
-      const copyCallBtn = document.getElementById('copy-call-btn');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
 
       function toSnake(s) {{
         return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
@@ -325,65 +336,31 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
       function toCamel(s) {{
         return s ? s[0].toLowerCase() + s.slice(1) : s;
       }}
-      function typeForLang(p) {{
-        if (lang === 'go') return p.goType;
-        if (lang === 'python') return p.pyType;
-        if (lang === 'js') return p.jsType;
-        return p.javaType;
-      }}
       function paramNameForLang(p) {{
         if (lang === 'python') return toSnake(p.name);
         if (lang === 'js' || lang === 'java') return toCamel(p.name);
         return p.name;
       }}
-      function funcNameForLang(sig) {{
-        if (lang === 'python') return sig.pyName;
-        if (lang === 'js') return sig.jsName;
-        if (lang === 'java') return sig.javaName;
-        return sig.name;
-      }}
-
-      function updateCallPreview() {{
-        const sig = SIGS[funcIdx];
-        const fname = funcNameForLang(sig);
-        const args = sig.params.map((p, i) => {{
-          const key = funcIdx + ':' + i;
-          const raw = (paramValues[key] ?? '').trim();
-          const val = raw || p.placeholder;
-          if (lang === 'python') return `${{paramNameForLang(p)}}=${{val}}`;
-          return val;
-        }});
-        callPreview.textContent = `${{fname}}(${{args.join(', ')}})`;
+      function defaultStub(sig, l) {{
+        const header = sig.signatures[l] || sig.signatures.go;
+        if (l === 'python') return `${{header}}\\n    pass`;
+        if (l === 'go') return `${{header}} {{\\n\\t\\n}}`;
+        if (l === 'js') return `${{header}} {{\\n  \\n}}`;
+        return `${{header}} {{\\n    \\n}}`;
       }}
 
       function renderStudio() {{
         const sig = SIGS[funcIdx];
-        sigPreview.textContent = sig.signatures[lang] || sig.signatures.go;
-
-        if (!sig.params.length) {{
-          paramInputs.innerHTML = '<span class="muted-note">No parameters</span>';
-        }} else {{
-          paramInputs.innerHTML = sig.params.map((p, i) => {{
-            const key = funcIdx + ':' + i;
-            const curVal = (paramValues[key] ?? '')
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-            return `<label class="param-field">
-              <span class="param-meta"><strong>${{paramNameForLang(p)}}</strong><code>${{typeForLang(p)}}</code></span>
-              <textarea rows="2" data-pidx="${{i}}" placeholder="${{p.placeholder.replace(/"/g, '&quot;')}}">${{curVal}}</textarea>
-            </label>`;
-          }}).join('');
-
-          paramInputs.querySelectorAll('textarea[data-pidx]').forEach((inp) => {{
-            inp.addEventListener('input', () => {{
-              paramValues[funcIdx + ':' + inp.dataset.pidx] = inp.value;
-              updateCallPreview();
-            }});
-          }});
-        }}
-        updateCallPreview();
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${{paramNameForLang(p)}} = ${{p.placeholder}}`).join(', ')
+          : 'No parameters';
       }}
+
+      funcEditor.addEventListener('input', () => {{
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      }});
 
       langPills.addEventListener('click', (e) => {{
         const btn = e.target.closest('button[data-lang]');
@@ -400,23 +377,69 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
         }});
       }}
 
-      function wireCopy(btn, getText) {{
-        btn.addEventListener('click', async () => {{
-          try {{
-            await navigator.clipboard.writeText(getText());
-            const orig = btn.textContent;
-            btn.textContent = 'Copied!';
-            setTimeout(() => {{ btn.textContent = orig; }}, 1400);
-          }} catch (_) {{}}
-        }});
-      }}
-      wireCopy(copySigBtn, () => sigPreview.textContent);
-      wireCopy(copyCallBtn, () => callPreview.textContent);
+      resetFuncBtn.addEventListener('click', () => {{
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      }});
+
+      copyFuncBtn.addEventListener('click', async () => {{
+        try {{
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => {{ copyFuncBtn.textContent = orig; }}, 1400);
+        }} catch (_) {{}}
+      }});
 
       renderStudio();
     }})();
   </script>"""
     return studio_html, studio_js
+
+
+H2_SPLIT_RE = re.compile(r"(<h2>.*?</h2>)", re.DOTALL)
+
+
+def _section_rank(h2_html: str) -> int:
+    title = re.sub(r"<[^>]+>", "", h2_html).strip().lower()
+    if title.startswith("problem") or title in ("description", "overview"):
+        return 0
+    if "data structure" in title:
+        return 2
+    if "solving direction" in title or "approach" in title or "algorithm" in title:
+        return 3
+    if "sub-problem" in title or "sub problem" in title:
+        return 4
+    if "edge case" in title:
+        return 6
+    if "related" in title:
+        return 7
+    return 5
+
+
+def order_sections_and_insert_studio(rendered_md: str, sig_studio_html: str) -> str:
+    parts = H2_SPLIT_RE.split(rendered_md)
+    intro = parts[0]
+    sections: list[tuple[int, int, str]] = []
+    for idx in range(1, len(parts), 2):
+        h2_tag = parts[idx]
+        body_part = parts[idx + 1] if idx + 1 < len(parts) else ""
+        sections.append((_section_rank(h2_tag), idx, h2_tag + body_part))
+
+    if not sections:
+        return intro + sig_studio_html
+
+    sections.sort(key=lambda item: (item[0], item[1]))
+    out = [intro]
+    inserted = False
+    for rank, _, sec_html in sections:
+        if not inserted and rank >= 2:
+            out.append(sig_studio_html)
+            inserted = True
+        out.append(sec_html)
+    if not inserted:
+        out.append(sig_studio_html)
+    return "".join(out)
 
 
 def build_html(qdir: Path) -> str:
@@ -429,6 +452,7 @@ def build_html(qdir: Path) -> str:
     rendered_md, has_mermaid, has_math = render_markdown_with_assets(body_no_h1)
     sigs = extract_signatures(body)
     sig_studio_html, sig_studio_js = render_sig_studio(sigs)
+    rendered_md = order_sections_and_insert_studio(rendered_md, sig_studio_html)
 
     go_files = sort_go_files([p for p in qdir.iterdir() if p.is_file() and p.suffix == ".go"])
     go_section = render_go_tabs(go_files)
@@ -714,7 +738,7 @@ def build_html(qdir: Path) -> str:
       background: #faf8f3;
     }}
     .sig-studio {{
-      margin: 0 0 1.5rem;
+      margin: 1.5rem 0;
       padding: 1rem 1.1rem;
       background: #faf8f3;
       border: 1px solid var(--line);
@@ -761,82 +785,51 @@ def build_html(qdir: Path) -> str:
       color: #ffffff;
       border-color: var(--ink);
     }}
-    .sig-box {{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      padding: 0.55rem 0.75rem;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      margin-bottom: 0.75rem;
-    }}
-    .sig-code {{
-      margin: 0;
-      padding: 0;
-      border: none;
-      background: transparent;
-      font-size: 0.84rem;
-      flex: 1;
-      overflow-x: auto;
-    }}
-    .param-grid {{
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.65rem;
-      margin-bottom: 0.75rem;
-    }}
-    .param-field {{
+    .func-field {{
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
-      font-size: 0.82rem;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
     }}
-    .param-meta {{
+    .field-toolbar {{
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }}
-    .param-field textarea {{
-      padding: 0.4rem 0.6rem;
+    .field-actions {{ display: flex; gap: 0.4rem; }}
+    .field-label {{
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }}
+    .func-field textarea, .io-field textarea {{
+      width: 100%;
+      padding: 0.55rem 0.75rem;
       border: 1px solid var(--line);
       border-radius: 6px;
       background: #ffffff;
       color: var(--ink);
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.82rem;
-      line-height: 1.45;
+      font-size: 0.83rem;
+      line-height: 1.5;
       resize: vertical;
-      min-height: 2.6rem;
       outline: none;
     }}
-    .param-field textarea:focus {{ border-color: var(--link); }}
-    .call-box {{
+    .func-field textarea {{ min-height: 36rem; }}
+    .io-field textarea {{ min-height: 3.6rem; }}
+    .func-field textarea:focus, .io-field textarea:focus {{ border-color: var(--link); }}
+    .io-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }}
+    .io-field {{
       display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.45rem 0.75rem;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      flex-wrap: wrap;
-    }}
-    .call-label {{
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-    }}
-    .call-preview {{
-      flex: 1;
-      background: transparent;
-      padding: 0;
-      font-size: 0.83rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-x: auto;
+      flex-direction: column;
+      gap: 0.3rem;
     }}
     .muted-note {{ color: var(--muted); font-size: 0.82rem; }}
     {PYGMENTS_CSS}
@@ -863,14 +856,12 @@ def build_html(qdir: Path) -> str:
       </nav>
       <div class="nav-links">
         <a class="pill-link" href="README.md">README.md</a>
-        <a class="pill-link" href="../../../../index.html">Home</a>
       </div>
     </header>
 
     <h1>{html.escape(title)}</h1>
     <div class="badges">{badges_html}</div>
     {complexity_html}
-    {sig_studio_html}
 
     <article id="readme-content">
       {rendered_md}
