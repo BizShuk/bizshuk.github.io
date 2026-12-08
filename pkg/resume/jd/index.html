@@ -336,19 +336,16 @@
     </div>
     <div class="filters" id="job-filters">
       <div class="loc-filter">
-        <button type="button" data-loc="all" class="on">全部地點</button>
         <button type="button" data-loc="新加坡">新加坡</button>
         <button type="button" data-loc="台灣">台灣</button>
         <button type="button" data-loc="other">其他</button>
       </div>
       <div class="level-filter">
-        <button type="button" data-level="all" class="on">全部職級</button>
         <button type="button" data-level="staff">Staff</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
       <div class="st-filter">
-        <button type="button" data-st="all" class="on">全部狀態</button>
         <button type="button" data-st="open">隱藏已關閉</button>
         <button type="button" data-st="applied">已投遞</button>
         <button type="button" data-st="closed">已關閉</button>
@@ -404,9 +401,9 @@
       var jobFilters = document.getElementById("job-filters");
       var jobsWrap = document.getElementById("jobs-wrap");
       var activeView = "jobs";
-      var activeLoc = "all";
-      var activeLevel = "all";
-      var activeSt = "all";
+      var activeLocs = new Set();
+      var activeLevels = new Set();
+      var activeSts = new Set();
       var activeCo = "all";
       var sortCol = "s";
       var sortDesc = true;
@@ -485,16 +482,25 @@
       function render() {
         var kw = q.value.trim().toLowerCase();
         var rows = DATA.filter(function (j) {
-          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
-          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
-          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
-          if (activeSt !== "all") {
+          if (activeLocs.size > 0) {
+            var isOther = j.loc !== "新加坡" && j.loc !== "台灣";
+            if (!((activeLocs.has("other") && isOther) || activeLocs.has(j.loc))) return false;
+          }
+          if (activeLevels.size > 0 && !activeLevels.has(j.lv)) return false;
+          if (activeSts.size > 0) {
             var sk = ICON_TO_KEY[j.st] || "";
-            if (activeSt === "open" && sk === "closed") return false;
-            if (activeSt === "applied" && sk !== "applied") return false;
-            if (activeSt === "closed" && sk !== "closed") return false;
-            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
-            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+            if (activeSts.has("open") && sk === "closed") return false;
+            var posSts = ["applied", "closed", "interviewing", "result"].filter(function (k) { return activeSts.has(k); });
+            if (posSts.length > 0) {
+              var matchSt = posSts.some(function (k) {
+                if (k === "applied") return sk === "applied";
+                if (k === "closed") return sk === "closed";
+                if (k === "interviewing") return sk === "screening" || sk === "interviewing";
+                if (k === "result") return sk === "offer" || sk === "rejected" || sk === "withdrawn";
+                return false;
+              });
+              if (!matchSt) return false;
+            }
           }
           if (activeCo !== "all" && j.c !== activeCo) return false;
           if (kw && (j.c + " " + j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
@@ -536,35 +542,30 @@
         summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺。點欄位名稱可排序，點狀態圖示可切換投遞狀態。";
       }
 
-      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          activeLoc = btn.getAttribute("data-loc");
-          document.querySelectorAll(".loc-filter button").forEach(function (b) {
-            b.classList.toggle("on", b === btn);
+      function bindCheckboxFilter(selector, attr, activeSet) {
+        var btns = document.querySelectorAll(selector);
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var val = btn.getAttribute(attr);
+            if (val === "all") {
+              activeSet.clear();
+            } else if (activeSet.has(val)) {
+              activeSet.delete(val);
+            } else {
+              activeSet.add(val);
+            }
+            btns.forEach(function (b) {
+              var bv = b.getAttribute(attr);
+              b.classList.toggle("on", bv === "all" ? activeSet.size === 0 : activeSet.has(bv));
+            });
+            render();
           });
-          render();
         });
-      });
+      }
 
-      document.querySelectorAll(".level-filter button").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          activeLevel = btn.getAttribute("data-level");
-          document.querySelectorAll(".level-filter button").forEach(function (b) {
-            b.classList.toggle("on", b === btn);
-          });
-          render();
-        });
-      });
-
-      document.querySelectorAll(".st-filter button").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          activeSt = btn.getAttribute("data-st");
-          document.querySelectorAll(".st-filter button").forEach(function (b) {
-            b.classList.toggle("on", b === btn);
-          });
-          render();
-        });
-      });
+      bindCheckboxFilter("#job-filters .loc-filter button", "data-loc", activeLocs);
+      bindCheckboxFilter("#job-filters .level-filter button", "data-level", activeLevels);
+      bindCheckboxFilter("#job-filters .st-filter button", "data-st", activeSts);
 
       coSelect.addEventListener("change", function () {
         activeCo = coSelect.value;
