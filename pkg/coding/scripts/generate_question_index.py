@@ -464,12 +464,20 @@ def build_html(qdir: Path) -> str:
     rendered_md, has_mermaid, has_math = render_markdown_with_assets(body_no_h1)
     sigs = extract_signatures(body, qdir)
     if sigs:
-        rendered_md = re.sub(
+        rendered_md, stripped_count = re.subn(
             r'<h3>\s*Signature\s*</h3>\s*<div class="highlight">.*?</div>\s*',
             "",
             rendered_md,
             flags=re.DOTALL,
         )
+        if stripped_count == 0:
+            rendered_md = re.sub(
+                r'<div class="highlight">(?:(?!</div>).)*?<span class="kd">func</span>.*?</div>\s*',
+                "",
+                rendered_md,
+                count=1,
+                flags=re.DOTALL,
+            )
     sig_studio_html, sig_studio_js = render_sig_studio(sigs)
     rendered_md = order_sections_and_insert_studio(rendered_md, sig_studio_html)
 

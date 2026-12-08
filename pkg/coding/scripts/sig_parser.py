@@ -92,6 +92,8 @@ def go_to_py_type(t: str) -> str:
         return "bool"
     if t == "string":
         return "str"
+    if t == "error":
+        return "Optional[Exception]"
     if t.startswith("[][]"):
         return f"list[list[{go_to_py_type(t[4:])}]]"
     if t.startswith("[]"):
@@ -223,7 +225,9 @@ BUILTIN_TYPE_DEFS: dict[str, dict[str, str]] = {
 }
 
 
-def _render_local_type_def(info: dict, is_receiver: bool) -> dict[str, str]:
+def _render_local_type_def(
+    info: dict, is_receiver: bool, local_types: dict[str, dict]
+) -> dict[str, str]:
     name = info["name"]
     if info["kind"] == "alias":
         base = info["base"]
@@ -242,13 +246,26 @@ def _render_local_type_def(info: dict, is_receiver: bool) -> dict[str, str]:
             "java": f"class {name} {{\n    \n}}",
         }
     go_fields = "\n".join(f"\t{fname} {ftype}" for fname, ftype in fields)
+
+    def _py_field_default(ftype: str) -> str:
+        if ftype.startswith("[]") or ftype.startswith("map["):
+            return "None"
+        return default_placeholder_for_lang(ftype, "python", local_types)
+
+    def _js_field_default(ftype: str) -> str:
+        if ftype.startswith("[]"):
+            return "[]"
+        if ftype.startswith("map["):
+            return "{}"
+        return default_placeholder_for_lang(ftype, "js", local_types)
+
     py_params = ", ".join(
-        f"{to_snake(fname)}: {go_to_py_type(ftype)} = {default_placeholder_for_lang(ftype, 'python', {})}"
+        f"{to_snake(fname)}: {go_to_py_type(ftype)} = {_py_field_default(ftype)}"
         for fname, ftype in fields
     )
     py_assigns = "\n".join(f"        self.{to_snake(fname)} = {to_snake(fname)}" for fname, _ in fields)
     js_params = ", ".join(
-        f"{to_camel(fname)} = {default_placeholder_for_lang(ftype, 'js', {})}"
+        f"{to_camel(fname)} = {_js_field_default(ftype)}"
         for fname, ftype in fields
     )
     js_assigns = "\n".join(f"    this.{to_camel(fname)} = {to_camel(fname)};" for fname, _ in fields)
@@ -311,7 +328,7 @@ def _collect_type_defs(
         if key in BUILTIN_TYPE_DEFS:
             tdef = BUILTIN_TYPE_DEFS[key]
         else:
-            tdef = _render_local_type_def(local_types[key], is_receiver=(key == recv_type))
+            tdef = _render_local_type_def(local_types[key], is_receiver=(key == recv_type), local_types=local_types)
         for lang_key in ("go", "python", "js", "java"):
             blocks[lang_key].append(tdef[lang_key])
     return {k: "\n\n".join(v) for k, v in blocks.items()}
