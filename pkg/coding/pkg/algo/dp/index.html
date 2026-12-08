@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Dynamic Programming — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.6rem; font-weight: 700; }
+    .subtitle { margin: 0 0 1rem; color: var(--muted); font-size: 0.93rem; }
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+    .domain-card {
+      display: block;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .domain-card:hover {
+      border-color: var(--link);
+      background: #ffffff;
+      text-decoration: none;
+    }
+    .domain-card h3 { margin: 0 0 0.3rem; font-size: 1.02rem; color: var(--link); }
+    .domain-card p { margin: 0 0 0.45rem; font-size: 0.84rem; color: var(--muted); }
+    .domain-meta { font-size: 0.76rem; font-family: "JetBrains Mono", monospace; color: var(--ink); }
+    .def-section {
+      padding: 1.25rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 1rem;
+    }
+    .def-section:last-of-type { border-bottom: none; }
+    .def-section h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .def-meta {
+      margin: 0.5rem 0 0.9rem;
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    .def-meta div { margin: 0.2rem 0; }
+    .muted-note { color: var(--muted); font-size: 0.86rem; }
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: var(--header); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
+    tbody tr:hover { background: #faf8f3; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-count { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .q-title { font-weight: 600; }
+    .q-num { margin-left: 0.4rem; font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: var(--muted); }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #f3f1eb;
+      color: var(--ink);
+    }
+    .source-section { margin-top: 1rem; }
+    .code-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .code-panel { display: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0.8rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.74rem;
+      padding: 0.18rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-body pre {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../../../../index.html">Portfolio</a><span class="sep">/</span><a href="../../../index.html">coding</a><span class="sep">/</span><a href="../index.html">algo</a><span class="sep">/</span><strong>dp</strong></nav>
+      <div class="nav-links"><a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a></div>
+    </header>
+    <h1>Dynamic Programming</h1>
+    <p class="subtitle">Optimal substructure + overlapping subproblems solved via memoization or bottom-up tabulation with rolling space compression. Typical complexity: O(States × Transitions), often space-compressed to O(1) or O(N).</p>
+    <div class="jump-bar"><a class="pill-link" href="#dynamic-programming">Dynamic Programming</a><a class="pill-link" href="#go-impl">Go Implementations</a></div>
+    <section class="def-section" id="dynamic-programming"><h2>Dynamic Programming <span class="badge badge-count">14 questions</span></h2><p>0/1 &amp; unbounded knapsack, LCS, LIS, and state-transition tabulation.</p><div class="table-wrap"><table><thead><tr><th>Level</th><th>Question</th><th>Companies</th></tr></thead><tbody><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/amazon/max_server_redundancy/index.html">Maximum Redundancy of Operational Servers</a></td><td><div class="tag-list"><span class="tag-pill">amazon</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/google/minimum_swaps_to_make_sequences_increasing/index.html">Minimum Swaps to Make Sequences Increasing (嚴格遞增最小交換次數)</a><span class="q-num">LC-801</span></td><td><div class="tag-list"><span class="tag-pill">google</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/govtech/book_store_articles/index.html">Book Store Articles</a></td><td><div class="tag-list"><span class="tag-pill">govtech</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/hackerrank/balanced_forest/index.html">Balanced Forest (Tree Subtree DP &amp; Cut Optimization)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/hackerrank/coin_change/index.html">The Coin Change Problem (Unbounded Knapsack &amp; Combinations)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/leetcode/buy_and_sell_stock/index.html">Buy and Sell Stock (Unlimited Transactions)</a><span class="q-num">LC-122</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/leetcode/palindromic_substrings/index.html">Palindromic Substrings</a><span class="q-num">LC-647</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/visa/jump_game/index.html">Jump Game</a><span class="q-num">LC-55</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/visa/longest_common_subsequence/index.html">Longest Common Subsequence</a><span class="q-num">LC-1143</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/visa/longest_palindromic_substring/index.html">Longest Palindromic Substring</a><span class="q-num">LC-5</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/visa/maximum_a_using_special_keyboard/index.html">Maximum A Using Special Keyboard</a><span class="q-num">LC-651</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr><tr><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/visa/minimum_coins/index.html">Minimum Coins</a><span class="q-num">LC-322</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr><tr><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/google/dungeon_game/index.html">Dungeon Game</a><span class="q-num">LC-174</span></td><td><div class="tag-list"><span class="tag-pill">google</span></div></td></tr><tr><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hackerrank/bitmask_dp/index.html">Bitmask Dynamic Programming (State Compression DP)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr></tbody></table></div></section><section class="def-section" id="go-impl"><h2>Go Reference Implementations (<code>pkg/algo/dp</code>)</h2><section class="source-section"><div class="code-tabs"><button type="button" class="code-tab active" data-tab="algo-dp-0">knapsack.go</button><button type="button" class="code-tab" data-tab="algo-dp-1">lcs.go</button><button type="button" class="code-tab" data-tab="algo-dp-2">lis.go</button></div><div class="code-panels"><div class="code-panel active" id="algo-dp-0"><div class="code-toolbar"><span class="code-filename">knapsack.go</span><button type="button" class="copy-btn" data-copy-target="algo-dp-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">dp</span>
+
+<span class="c1">// KnapsackSolver 實作經典背包問題的動態規劃解法（0/1 Knapsack &amp; Unbounded Knapsack）。</span>
+<span class="c1">//</span>
+<span class="c1">// 演算法核心概念（High-Level Explanation）：</span>
+<span class="c1">//  1. 0/1 背包：每項物品至多選取一次。狀態轉移為 dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight[i]] + value[i])。</span>
+<span class="c1">//     亦可空間壓縮至一維陣列，由後向前倒序遍歷容量，避免當前物品被重複累加。</span>
+<span class="c1">//  2. 完全背包：每項物品可重複選取無限次。狀態轉移為正序遍歷容量，允許在同一物品決策下多次納入。</span>
+<span class="c1">//  3. 解答路徑回溯：依據轉移表反推，確認在各容量閾值下具體選取了哪些物品索引。</span>
+<span class="c1">//</span>
+<span class="c1">// 時間複雜度：O(N * W)（N 為物品數，W 為背包容量）；額外空間複雜度為 O(N * W) 或一維壓縮 O(W)。</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">KnapsackSolver</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
+
+<span class="c1">// NewKnapsackSolver creates an instance of KnapsackSolver.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewKnapsackSolver</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">KnapsackSolver</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">KnapsackSolver</span><span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="c1">// Solve01 solves the 0/1 knapsack problem where each item can be selected at most once.</span>
+<span class="c1">// Returns the maximum value achievable within capacity, along with the indices of selected items.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">solver</span><span class="w"> </span><span class="o">*</span><span class="nx">KnapsackSolver</span><span class="p">)</span><span class="w"> </span><span class="nx">Solve01</span><span class="p">(</span><span class="nx">capacity</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">weights</span><span class="p">,</span><span class="w"> </span><span class="nx">values</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">itemCount</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">weights</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">capacity</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">itemCount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">itemCount</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// dpTable[itemIndex][weightLimit] stores maximum value achievable using a subset of first itemIndex items</span>
+<span class="w">	</span><span class="nx">dpTable</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">itemCount</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rowIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dpTable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">rowIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">capacity</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">itemCount</span><span class="p">;</span><span class="w"> </span><span class="nx">itemIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">currentWeight</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">weights</span><span class="p">[</span><span class="nx">itemIndex</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">currentValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">itemIndex</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">weightLimit</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">weightLimit</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">capacity</span><span class="p">;</span><span class="w"> </span><span class="nx">weightLimit</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="c1">// Option 1: Do not include current item</span>
+<span class="w">			</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="p">][</span><span class="nx">weightLimit</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">weightLimit</span><span class="p">]</span>
+
+<span class="w">			</span><span class="c1">// Option 2: Include current item if weight allows</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">weightLimit</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">currentWeight</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">includedValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">weightLimit</span><span class="o">-</span><span class="nx">currentWeight</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">currentValue</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="nx">includedValue</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="p">][</span><span class="nx">weightLimit</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="p">][</span><span class="nx">weightLimit</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">includedValue</span>
+<span class="w">				</span><span class="p">}</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// Backtrack to find selected item indices</span>
+<span class="w">	</span><span class="nx">selectedIndices</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">remainingCapacity</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">capacity</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">itemCount</span><span class="p">;</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">itemIndex</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="p">][</span><span class="nx">remainingCapacity</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemIndex</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">remainingCapacity</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="c1">// Item was selected</span>
+<span class="w">			</span><span class="nx">selectedIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="nx">selectedIndices</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">selectedIndices</span><span class="p">,</span><span class="w"> </span><span class="nx">selectedIndex</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">remainingCapacity</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="nx">weights</span><span class="p">[</span><span class="nx">selectedIndex</span><span class="p">]</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// Reverse selectedIndices to maintain original order</span>
+<span class="w">	</span><span class="nx">leftIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="nx">rightIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">selectedIndices</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">leftIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">rightIndex</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">selectedIndices</span><span class="p">[</span><span class="nx">leftIndex</span><span class="p">],</span><span class="w"> </span><span class="nx">selectedIndices</span><span class="p">[</span><span class="nx">rightIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">selectedIndices</span><span class="p">[</span><span class="nx">rightIndex</span><span class="p">],</span><span class="w"> </span><span class="nx">selectedIndices</span><span class="p">[</span><span class="nx">leftIndex</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">leftIndex</span><span class="o">++</span>
+<span class="w">		</span><span class="nx">rightIndex</span><span class="o">--</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">maximumValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">itemCount</span><span class="p">][</span><span class="nx">capacity</span><span class="p">]</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">maximumValue</span><span class="p">,</span><span class="w"> </span><span class="nx">selectedIndices</span>
+<span class="p">}</span>
+
+<span class="c1">// SolveUnbounded solves the unbounded knapsack problem where each item can be selected an infinite number of times.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">solver</span><span class="w"> </span><span class="o">*</span><span class="nx">KnapsackSolver</span><span class="p">)</span><span class="w"> </span><span class="nx">SolveUnbounded</span><span class="p">(</span><span class="nx">capacity</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">weights</span><span class="p">,</span><span class="w"> </span><span class="nx">values</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">itemCount</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">weights</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">capacity</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">itemCount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">itemCount</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">values</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">dpTable</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">capacity</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">currentCapacity</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">currentCapacity</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">capacity</span><span class="p">;</span><span class="w"> </span><span class="nx">currentCapacity</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">itemIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">itemCount</span><span class="p">;</span><span class="w"> </span><span class="nx">itemIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">itemWeight</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">weights</span><span class="p">[</span><span class="nx">itemIndex</span><span class="p">]</span>
+<span class="w">			</span><span class="nx">itemValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">itemIndex</span><span class="p">]</span>
+
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">currentCapacity</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">itemWeight</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">candidateValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">currentCapacity</span><span class="o">-</span><span class="nx">itemWeight</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">itemValue</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="nx">candidateValue</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">currentCapacity</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">currentCapacity</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">candidateValue</span>
+<span class="w">				</span><span class="p">}</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">capacity</span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="algo-dp-1"><div class="code-toolbar"><span class="code-filename">lcs.go</span><button type="button" class="copy-btn" data-copy-target="algo-dp-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">dp</span>
+
+<span class="c1">// LongestCommonSubsequence 實作最長公共子序列動態規劃演算法（LCS）。</span>
+<span class="c1">//</span>
+<span class="c1">// 演算法核心概念（High-Level Explanation）：</span>
+<span class="c1">// 1. 二維狀態表定義：令 dpTable[i][j] 表示 sequenceA 前 i 個字元與 sequenceB 前 j 個字元的 LCS 長度。</span>
+<span class="c1">// 2. 狀態轉移：</span>
+<span class="c1">//   - 若字元相同（A[i-1] == B[j-1]）：dpTable[i][j] = dpTable[i-1][j-1] + 1。</span>
+<span class="c1">//   - 若字元不同：dpTable[i][j] = max(dpTable[i-1][j], dpTable[i][j-1])。</span>
+<span class="c1">//</span>
+<span class="c1">// 3. 子序列重建：自表格右下角向左上角倒推走訪，在兩字元相符時將其收集入解答中。</span>
+<span class="c1">// 時間複雜度：O(M * N)；空間複雜度為 O(M * N)（長度查詢可壓縮為 O(min(M, N))）。</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">LongestCommonSubsequence</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
+
+<span class="c1">// NewLCS creates a new LongestCommonSubsequence solver.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewLCS</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">LongestCommonSubsequence</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">LongestCommonSubsequence</span><span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="c1">// Length returns the length of the longest common subsequence between sequenceA and sequenceB.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">solver</span><span class="w"> </span><span class="o">*</span><span class="nx">LongestCommonSubsequence</span><span class="p">)</span><span class="w"> </span><span class="nx">Length</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">lengthA</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">lengthB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceB</span><span class="p">)</span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">lengthA</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">lengthB</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">dpTable</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">lengthA</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rowIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dpTable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">rowIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">lengthB</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">indexA</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">indexA</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">lengthA</span><span class="p">;</span><span class="w"> </span><span class="nx">indexA</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">indexB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">indexB</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">lengthB</span><span class="p">;</span><span class="w"> </span><span class="nx">indexB</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">indexA</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">indexB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">indexB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">topValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span>
+<span class="w">				</span><span class="nx">leftValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="nx">topValue</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">leftValue</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">topValue</span>
+<span class="w">				</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">leftValue</span>
+<span class="w">				</span><span class="p">}</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">lengthA</span><span class="p">][</span><span class="nx">lengthB</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="c1">// Reconstruct finds and returns a longest common subsequence string between sequenceA and sequenceB.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">solver</span><span class="w"> </span><span class="o">*</span><span class="nx">LongestCommonSubsequence</span><span class="p">)</span><span class="w"> </span><span class="nx">Reconstruct</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">lengthA</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">lengthB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceB</span><span class="p">)</span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">lengthA</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">lengthB</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="s">&quot;&quot;</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">dpTable</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">lengthA</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rowIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dpTable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">rowIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">lengthB</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">indexA</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">indexA</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">lengthA</span><span class="p">;</span><span class="w"> </span><span class="nx">indexA</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">indexB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">indexB</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">lengthB</span><span class="p">;</span><span class="w"> </span><span class="nx">indexB</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">indexA</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">indexB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">indexB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">topValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span>
+<span class="w">				</span><span class="nx">leftValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="nx">topValue</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">leftValue</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">topValue</span>
+<span class="w">				</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">indexA</span><span class="p">][</span><span class="nx">indexB</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">leftValue</span>
+<span class="w">				</span><span class="p">}</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// Backtrack to extract the actual common characters</span>
+<span class="w">	</span><span class="nx">characters</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">lengthA</span><span class="p">][</span><span class="nx">lengthB</span><span class="p">])</span>
+<span class="w">	</span><span class="nx">traceA</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lengthA</span>
+<span class="w">	</span><span class="nx">traceB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lengthB</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">traceA</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">traceB</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">traceA</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">traceB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">characters</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">characters</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">traceA</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="w">			</span><span class="nx">traceA</span><span class="o">--</span>
+<span class="w">			</span><span class="nx">traceB</span><span class="o">--</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">traceA</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">traceB</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">dpTable</span><span class="p">[</span><span class="nx">traceA</span><span class="p">][</span><span class="nx">traceB</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">traceA</span><span class="o">--</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">traceB</span><span class="o">--</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// Reverse characters</span>
+<span class="w">	</span><span class="nx">leftIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="nx">rightIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">characters</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">leftIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">rightIndex</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">characters</span><span class="p">[</span><span class="nx">leftIndex</span><span class="p">],</span><span class="w"> </span><span class="nx">characters</span><span class="p">[</span><span class="nx">rightIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">characters</span><span class="p">[</span><span class="nx">rightIndex</span><span class="p">],</span><span class="w"> </span><span class="nx">characters</span><span class="p">[</span><span class="nx">leftIndex</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">leftIndex</span><span class="o">++</span>
+<span class="w">		</span><span class="nx">rightIndex</span><span class="o">--</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nb">string</span><span class="p">(</span><span class="nx">characters</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="algo-dp-2"><div class="code-toolbar"><span class="code-filename">lis.go</span><button type="button" class="copy-btn" data-copy-target="algo-dp-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">dp</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;cmp&quot;</span>
+
+<span class="c1">// LongestIncreasingSubsequence 實作最長嚴格遞增子序列演算法（LIS，Patience Sorting 貪婪二分法）。</span>
+<span class="c1">//</span>
+<span class="c1">// 演算法核心概念（High-Level Explanation）：</span>
+<span class="c1">// 1. 貪婪維護最小結尾（Tails Array）：維護陣列 tails，其中 tails[k] 代表長度為 k+1 的遞增子序列之最小末端元素值。</span>
+<span class="c1">// 2. 二分搜尋替換：遍歷輸入元素時，利用二分搜尋在 tails 中找到首個大於或等於當前元素的位置：</span>
+<span class="c1">//   - 若該元素大於 tails 中所有值，則將其附加至末端，使當前最長遞增長度增加 1。</span>
+<span class="c1">//   - 若已存在更大值，則以當前較小元素將其取代，提高後續元素銜接之潛力。</span>
+<span class="c1">//</span>
+<span class="c1">// 3. 軌跡回溯（可選）：維護前驅節點指標以重建完整的 LIS 序列。</span>
+<span class="c1">// 時間複雜度：O(N log N)；額外空間複雜度 O(N)。</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">LongestIncreasingSubsequence</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Ordered</span><span class="p">]</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
+
+<span class="c1">// NewLIS constructs an instance of LongestIncreasingSubsequence.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewLIS</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Ordered</span><span class="p">]()</span><span class="w"> </span><span class="o">*</span><span class="nx">LongestIncreasingSubsequence</span><span class="p">[</span><span class="nx">T</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">LongestIncreasingSubsequence</span><span class="p">[</span><span class="nx">T</span><span class="p">]{}</span>
+<span class="p">}</span>
+
+<span class="c1">// Length returns the length of the longest strictly increasing subsequence in elements.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">solver</span><span class="w"> </span><span class="o">*</span><span class="nx">LongestIncreasingSubsequence</span><span class="p">[</span><span class="nx">T</span><span class="p">])</span><span class="w"> </span><span class="nx">Length</span><span class="p">(</span><span class="nx">elements</span><span class="w"> </span><span class="p">[]</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">totalElements</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">elements</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">totalElements</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">totalElements</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">tails</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">totalElements</span><span class="p">)</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">currentElement</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">elements</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">lowIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">		</span><span class="nx">highIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span>
+
+<span class="w">		</span><span class="c1">// Binary search for insertion point (lower bound for strictly increasing)</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">highIndex</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">midIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nx">highIndex</span><span class="o">-</span><span class="nx">lowIndex</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Compare</span><span class="p">(</span><span class="nx">tails</span><span class="p">[</span><span class="nx">midIndex</span><span class="p">],</span><span class="w"> </span><span class="nx">currentElement</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">lowIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">midIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">highIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">midIndex</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">tails</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">tails</span><span class="p">,</span><span class="w"> </span><span class="nx">currentElement</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">tails</span><span class="p">[</span><span class="nx">lowIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentElement</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">// Sequence reconstructs and returns one valid longest strictly increasing subsequence in elements.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">solver</span><span class="w"> </span><span class="o">*</span><span class="nx">LongestIncreasingSubsequence</span><span class="p">[</span><span class="nx">T</span><span class="p">])</span><span class="w"> </span><span class="nx">Sequence</span><span class="p">(</span><span class="nx">elements</span><span class="w"> </span><span class="p">[]</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">T</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">totalElements</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">elements</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">totalElements</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">copiedElements</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="nx">totalElements</span><span class="p">)</span>
+<span class="w">		</span><span class="nb">copy</span><span class="p">(</span><span class="nx">copiedElements</span><span class="p">,</span><span class="w"> </span><span class="nx">elements</span><span class="p">)</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">copiedElements</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">tails</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">totalElements</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">tailOriginalIndices</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">totalElements</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">predecessors</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">totalElements</span><span class="p">)</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">currentElementIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">currentElement</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">elements</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">lowIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">		</span><span class="nx">highIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span>
+
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">highIndex</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">midIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nx">highIndex</span><span class="o">-</span><span class="nx">lowIndex</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Compare</span><span class="p">(</span><span class="nx">tails</span><span class="p">[</span><span class="nx">midIndex</span><span class="p">],</span><span class="w"> </span><span class="nx">currentElement</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">lowIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">midIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">highIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">midIndex</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">predecessors</span><span class="p">[</span><span class="nx">currentElementIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">tailOriginalIndices</span><span class="p">[</span><span class="nx">lowIndex</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">predecessors</span><span class="p">[</span><span class="nx">currentElementIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">lowIndex</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">tails</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">tails</span><span class="p">,</span><span class="w"> </span><span class="nx">currentElement</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">tailOriginalIndices</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">tailOriginalIndices</span><span class="p">,</span><span class="w"> </span><span class="nx">currentElementIndex</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">tails</span><span class="p">[</span><span class="nx">lowIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentElement</span>
+<span class="w">			</span><span class="nx">tailOriginalIndices</span><span class="p">[</span><span class="nx">lowIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentElementIndex</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">longestLength</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">longestLength</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">[]</span><span class="nx">T</span><span class="p">{}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">reconstructed</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="nx">longestLength</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">traceIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tailOriginalIndices</span><span class="p">[</span><span class="nx">longestLength</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">writeIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">longestLength</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">writeIndex</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">writeIndex</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">reconstructed</span><span class="p">[</span><span class="nx">writeIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">elements</span><span class="p">[</span><span class="nx">traceIndex</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">traceIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">predecessors</span><span class="p">[</span><span class="nx">traceIndex</span><span class="p">]</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">reconstructed</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section></section>
+  </main>
+  
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const scope = btn.closest('.source-section') || document;
+        const target = btn.getAttribute('data-tab');
+        scope.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        scope.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+</body>
+</html>
