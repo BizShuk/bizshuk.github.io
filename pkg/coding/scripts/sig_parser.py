@@ -314,6 +314,9 @@ def _collect_type_defs(
                 for _, ftype in info.get("fields", []):
                     visit(ftype)
             ordered.append(base)
+        elif base == recv_type and base and base not in seen:
+            seen.add(base)
+            ordered.append(base)
 
     if recv_type:
         visit(recv_type)
@@ -330,7 +333,8 @@ def _collect_type_defs(
         if key in BUILTIN_TYPE_DEFS:
             tdef = BUILTIN_TYPE_DEFS[key]
         else:
-            tdef = _render_local_type_def(local_types[key], is_receiver=is_recv, local_types=local_types)
+            info = local_types.get(key, {"kind": "struct", "name": key, "fields": []})
+            tdef = _render_local_type_def(info, is_receiver=is_recv, local_types=local_types)
         target = recv_blocks if is_recv else predefined_blocks
         for lang_key in ("go", "python", "js", "java"):
             target[lang_key].append(tdef[lang_key])
