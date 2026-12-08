@@ -1,7 +1,7 @@
 package main
 
 import (
-	"coding/pkg/algo/graph"
+	"coding/algo/graph"
 )
 
 // DependencyGraphBuilder [Dependency Graph Construction] builds a directed propagation graph where edges point

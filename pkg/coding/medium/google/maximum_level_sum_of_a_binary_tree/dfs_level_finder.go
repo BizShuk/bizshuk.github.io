@@ -3,7 +3,7 @@ package main
 import (
 	"math"
 
-	ds "coding/pkg/data_structure/binary_tree"
+	ds "coding/data_structure/binary_tree"
 )
 
 // DFSLevelFinder [Level Sum Maximization] computes the maximum level sum by accumulating per-depth totals via DFS.

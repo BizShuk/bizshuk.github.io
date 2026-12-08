@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>2. Inference, Serving and GPU Performance — AI Interview Questions</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.55rem; font-weight: 700; }
+    .subtitle { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.93rem; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #f3f1eb;
+      color: var(--ink);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-count { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-input, .filter-select {
+      padding: 0.36rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.83rem;
+    }
+    .search-input { flex: 1 1 220px; min-width: 180px; }
+    .btn-lite {
+      padding: 0.36rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .btn-lite:hover { background: var(--header); }
+    .count { font-size: 0.84rem; color: var(--muted); margin-left: auto; }
+    .q-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .q-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf8f3;
+      padding: 0.65rem 0.85rem;
+    }
+    .q-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+    .q-status-btn {
+      flex: 0 0 auto;
+      margin-top: 0.15rem;
+      width: 1.45rem;
+      height: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+      color: transparent;
+      user-select: none;
+    }
+    .q-status-btn[data-status="checked"] {
+      background: var(--ok-bg);
+      border-color: #9fd3b0;
+      color: var(--ok);
+    }
+    .q-status-btn[data-status="classic"] {
+      background: var(--warn-bg);
+      border-color: #e6c365;
+      color: var(--warn);
+    }
+    .q-details { flex: 1 1 auto; min-width: 0; }
+    .q-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.4rem;
+      font-size: 0.93rem;
+    }
+    .q-summary::-webkit-details-marker { display: none; }
+    .q-idx {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .q-title { font-weight: 600; color: var(--ink); }
+    .q-details[open] .q-title { color: var(--link); }
+    .q-meta-inline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-left: auto;
+    }
+    .q-body {
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+    .q-body h2 { font-size: 1rem; margin: 0.85rem 0 0.35rem; }
+    .q-body h2:first-child { margin-top: 0; }
+    .q-body pre {
+      padding: 0.75rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.81rem;
+    }
+    .q-body code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+    }
+    .q-raw-link {
+      margin-top: 0.75rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      font-family: "JetBrains Mono", monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../coding/index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../index.html">ai</a>
+        <span class="sep">/</span>
+        <strong>2.inference-serving-and-gpu-performance</strong>
+      </nav>
+      <div class="nav-links"><a class="pill-link" href="../index.html">All AI Topics</a><a class="pill-link" href="../1.llm-internals-and-architecture/index.html">← Ch. 1</a><a class="pill-link" href="../3.rag-and-retrieval/index.html">Ch. 3 →</a><a class="pill-link" href="../../coding/index.html">All Coding</a></div>
+    </header>
+    <h1>2. Inference, Serving and GPU Performance</h1>
+    <p class="subtitle">推理、服務與 GPU 效能 (continuous batching、KV-cache 管理、GPU memory、latency/throughput) · 56 questions</p>
+
+    <div class="filters">
+      <input type="search" class="search-input" id="search-input" placeholder="Search questions..." aria-label="Search questions" />
+      <select class="filter-select" id="company-filter" aria-label="Filter by company">
+        <option value="all">All companies</option>
+        <option value="abridge">abridge</option><option value="amazon-aws">amazon-aws</option><option value="anthropic">anthropic</option><option value="apple">apple</option><option value="character-ai">character-ai</option><option value="cursor">cursor</option><option value="databricks">databricks</option><option value="deepseek">deepseek</option><option value="elevenlabs">elevenlabs</option><option value="figure-ai">figure-ai</option><option value="glean">glean</option><option value="groq">groq</option><option value="meta">meta</option><option value="microsoft">microsoft</option><option value="mistral">mistral</option><option value="moonshot-kimi">moonshot-kimi</option><option value="nvidia">nvidia</option><option value="openai">openai</option><option value="perplexity">perplexity</option><option value="sarvam">sarvam</option><option value="tesla">tesla</option><option value="together-ai">together-ai</option><option value="waymo">waymo</option><option value="xai">xai</option>
+      </select>
+      <select class="filter-select" id="status-filter" aria-label="Filter by status">
+        <option value="all">All status</option>
+        <option value="answered">Has Answer</option>
+        <option value="empty">Empty</option>
+        <option value="checked">Checked</option>
+        <option value="classic">Classic</option>
+      </select>
+      <button type="button" class="btn-lite" id="toggle-all-btn">Expand All</button>
+      <button type="button" class="btn-lite" id="reset-btn">Reset</button>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="q-list" id="q-list">
+      <article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-continuous-flight-batching-did-replace-static-b615a9" data-companies="anthropic,xai,mistral,nvidia,together-ai" data-answered="1" data-title="what is continuous (in-flight) batching and why did it replace static batching?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-continuous-flight-batching-did-replace-static-b615a9" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">1.</span><span class="q-title">What is continuous (in-flight) batching and why did it replace static batching?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">anthropic</span><span class="tag-pill">xai</span><span class="tag-pill">mistral</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What is continuous (in-flight) batching and why did it replace static batching?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/continuous-batching-in-llms">Continuous Batching in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (168-170); mentioned companies: anthropic/xai/mistral/nvidia/together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 168-170</li>
+</ul><div class="q-raw-link"><a href="continuous-flight-batching-did-replace-static-b615a9.md">Raw Markdown (continuous-flight-batching-did-replace-static-b615a9.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-fp16-bf16-fp8-int8-int4-fp4-1e0d97" data-companies="mistral,apple,nvidia,together-ai,character-ai" data-answered="1" data-title="compare fp16, bf16, fp8, int8, int4 and fp4 for serving. what breaks at each step down?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-fp16-bf16-fp8-int8-int4-fp4-1e0d97" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">2.</span><span class="q-title">Compare FP16, BF16, FP8, INT8, INT4 and FP4 for serving. What breaks at each step down?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">mistral</span><span class="tag-pill">apple</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Compare FP16, BF16, FP8, INT8, INT4 and FP4 for serving. What breaks at each step down?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (180-182); mentioned companies: mistral/apple/nvidia/together-ai/character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 180-182</li>
+</ul><div class="q-raw-link"><a href="fp16-bf16-fp8-int8-int4-fp4-1e0d97.md">Raw Markdown (fp16-bf16-fp8-int8-int4-fp4-1e0d97.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-cut-llm-serving-cost-by-10x-c13caf" data-companies="microsoft,amazon-aws,nvidia,cursor" data-answered="1" data-title="how would you cut llm serving cost by 10x? enumerate every lever and rank them."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-cut-llm-serving-cost-by-10x-c13caf" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">3.</span><span class="q-title">How would you cut LLM serving cost by 10x? Enumerate every lever and rank them.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">microsoft</span><span class="tag-pill">amazon-aws</span><span class="tag-pill">nvidia</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you cut LLM serving cost by 10x? Enumerate every lever and rank them.</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=jV2sCj4lHYk">LLM Inference Optimization</a> and <a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (197-199); mentioned companies: microsoft/amazon-aws/nvidia/cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 197-199</li>
+</ul><div class="q-raw-link"><a href="cut-llm-serving-cost-by-10x-c13caf.md">Raw Markdown (cut-llm-serving-cost-by-10x-c13caf.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-p99-latency-doubled-after-deploy-with-bb175c" data-companies="openai,amazon-aws,databricks,perplexity" data-answered="0" data-title="your p99 latency doubled after a deploy with no model change. walk through the diagnosis."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-p99-latency-doubled-after-deploy-with-bb175c" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">4.</span><span class="q-title">Your p99 latency doubled after a deploy with no model change. Walk through the diagnosis.</span><span class="q-meta-inline"><span class="tag-pill">openai</span><span class="tag-pill">amazon-aws</span><span class="tag-pill">databricks</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Your p99 latency doubled after a deploy with no model change. Walk through the diagnosis.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (200-201); mentioned companies: openai/amazon-aws/databricks/perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 200-201</li>
+</ul><div class="q-raw-link"><a href="p99-latency-doubled-after-deploy-with-bb175c.md">Raw Markdown (p99-latency-doubled-after-deploy-with-bb175c.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-prefill-decode-phases-prefill-compute-bound-5c2d8f" data-companies="moonshot-kimi,nvidia,together-ai" data-answered="1" data-title="explain the prefill and decode phases. why is prefill compute-bound and decode memory-bandwidth-bound?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-prefill-decode-phases-prefill-compute-bound-5c2d8f" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">5.</span><span class="q-title">Explain the prefill and decode phases. Why is prefill compute-bound and decode memory-bandwidth-bound?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">moonshot-kimi</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Explain the prefill and decode phases. Why is prefill compute-bound and decode memory-bandwidth-bound?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization">Prefill vs Decode: LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (165-167); mentioned companies: moonshot-kimi/nvidia/together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 165-167</li>
+</ul><div class="q-raw-link"><a href="prefill-decode-phases-prefill-compute-bound-5c2d8f.md">Raw Markdown (prefill-decode-phases-prefill-compute-bound-5c2d8f.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-tensor-pipeline-data-sequence-expert-parallelism-3b7832" data-companies="meta,amazon-aws,nvidia" data-answered="0" data-title="compare tensor, pipeline, data, sequence and expert parallelism. when do you combine them?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-tensor-pipeline-data-sequence-expert-parallelism-3b7832" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">6.</span><span class="q-title">Compare tensor, pipeline, data, sequence and expert parallelism. When do you combine them?</span><span class="q-meta-inline"><span class="tag-pill">meta</span><span class="tag-pill">amazon-aws</span><span class="tag-pill">nvidia</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Compare tensor, pipeline, data, sequence and expert parallelism. When do you combine them?</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (183-184); mentioned companies: meta/amazon-aws/nvidia</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 183-184</li>
+</ul><div class="q-raw-link"><a href="tensor-pipeline-data-sequence-expert-parallelism-3b7832.md">Raw Markdown (tensor-pipeline-data-sequence-expert-parallelism-3b7832.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-ttft-tpot-itl-throughput-they-trade-342912" data-companies="microsoft,apple,perplexity" data-answered="1" data-title="what are ttft, tpot, itl and throughput, and how do they trade against each other?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-ttft-tpot-itl-throughput-they-trade-342912" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">7.</span><span class="q-title">What are TTFT, TPOT, ITL and throughput, and how do they trade against each other?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">microsoft</span><span class="tag-pill">apple</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What are TTFT, TPOT, ITL and throughput, and how do they trade against each other?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization">Prefill vs Decode: LLM Inference Optimization</a> and <a href="https://www.youtube.com/watch?v=XD8DD4cEHu0">The First-Token Latency Problem in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (188-190); mentioned companies: microsoft/apple/perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 188-190</li>
+</ul><div class="q-raw-link"><a href="ttft-tpot-itl-throughput-they-trade-342912.md">Raw Markdown (ttft-tpot-itl-throughput-they-trade-342912.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-choose-vllm-vs-sglang-vs-tensorrt-19ca01" data-companies="nvidia,together-ai" data-answered="1" data-title="when would you choose vllm vs sglang vs tensorrt-llm vs a custom stack?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-choose-vllm-vs-sglang-vs-tensorrt-19ca01" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">8.</span><span class="q-title">When would you choose vLLM vs SGLang vs TensorRT-LLM vs a custom stack?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>When would you choose vLLM vs SGLang vs TensorRT-LLM vs a custom stack?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-vllm-work">How does vLLM work?</a>, <a href="https://outcomeschool.com/blog/how-does-sglang-work">How does SGLang work?</a> and <a href="https://outcomeschool.com/blog/how-does-tensorrt-llm-work">How does TensorRT-LLM work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (194-196); mentioned companies: nvidia/together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 194-196</li>
+</ul><div class="q-raw-link"><a href="choose-vllm-vs-sglang-vs-tensorrt-19ca01.md">Raw Markdown (choose-vllm-vs-sglang-vs-tensorrt-19ca01.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-disaggregated-prefill-decode-serving-pays-itself-729d9e" data-companies="moonshot-kimi,groq" data-answered="1" data-title="explain disaggregated prefill/decode serving and when it pays for itself."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-disaggregated-prefill-decode-serving-pays-itself-729d9e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">9.</span><span class="q-title">Explain disaggregated prefill/decode serving and when it pays for itself.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">moonshot-kimi</span><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Explain disaggregated prefill/decode serving and when it pays for itself.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/prefill-decode-disaggregation">Prefill-Decode Disaggregation in LLM Inference</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (203-205); mentioned companies: moonshot-kimi/groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 203-205</li>
+</ul><div class="q-raw-link"><a href="disaggregated-prefill-decode-serving-pays-itself-729d9e.md">Raw Markdown (disaggregated-prefill-decode-serving-pays-itself-729d9e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-pagedattention-work-problem-kv-cache-fragmentation-01ec1c" data-companies="nvidia,together-ai" data-answered="1" data-title="how does pagedattention work, and what problem of kv-cache fragmentation does it solve?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-pagedattention-work-problem-kv-cache-fragmentation-01ec1c" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">10.</span><span class="q-title">How does PagedAttention work, and what problem of KV-cache fragmentation does it solve?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How does PagedAttention work, and what problem of KV-cache fragmentation does it solve?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/paged-attention-in-llms">Paged Attention in LLMs</a> and <a href="https://outcomeschool.com/blog/how-does-vllm-work">How does vLLM work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (171-173); mentioned companies: nvidia/together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 171-173</li>
+</ul><div class="q-raw-link"><a href="pagedattention-work-problem-kv-cache-fragmentation-01ec1c.md">Raw Markdown (pagedattention-work-problem-kv-cache-fragmentation-01ec1c.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-prefix-caching-prompt-caching-use-invalidates-ee3863" data-companies="moonshot-kimi,character-ai" data-answered="1" data-title="explain prefix caching / prompt caching. when should you use it, and what invalidates a cached prefix?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-prefix-caching-prompt-caching-use-invalidates-ee3863" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">11.</span><span class="q-title">Explain prefix caching / prompt caching. When should you use it, and what invalidates a cached prefix?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">moonshot-kimi</span><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Explain prefix caching / prompt caching. When should you use it, and what invalidates a cached prefix?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-prompt-caching-work">How does Prompt Caching work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (177-179); mentioned companies: moonshot-kimi/character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 177-179</li>
+</ul><div class="q-raw-link"><a href="prefix-caching-prompt-caching-use-invalidates-ee3863.md">Raw Markdown (prefix-caching-prompt-caching-use-invalidates-ee3863.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-roofline-maths-many-tokens-sec-can-203cd3" data-companies="nvidia,together-ai" data-answered="1" data-title="do the roofline maths: how many tokens/sec can one h100 produce for a 70b model at batch size 1?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-roofline-maths-many-tokens-sec-can-203cd3" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">12.</span><span class="q-title">Do the roofline maths: how many tokens/sec can one H100 produce for a 70B model at batch size 1?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Do the roofline maths: how many tokens/sec can one H100 produce for a 70B model at batch size 1?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization">Prefill vs Decode: LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (191-193); mentioned companies: nvidia/together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 191-193</li>
+</ul><div class="q-raw-link"><a href="roofline-maths-many-tokens-sec-can-203cd3.md">Raw Markdown (roofline-maths-many-tokens-sec-can-203cd3.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-speculative-decoding-output-quality-preserved-not-c9bde3" data-companies="nvidia,together-ai" data-answered="1" data-title="what is speculative decoding? why is output quality preserved, and when does it not help?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-speculative-decoding-output-quality-preserved-not-c9bde3" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">13.</span><span class="q-title">What is speculative decoding? Why is output quality preserved, and when does it not help?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What is speculative decoding? Why is output quality preserved, and when does it not help?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/speculative-decoding">Speculative Decoding</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (174-176); mentioned companies: nvidia/together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 174-176</li>
+</ul><div class="q-raw-link"><a href="speculative-decoding-output-quality-preserved-not-c9bde3.md">Raw Markdown (speculative-decoding-output-quality-preserved-not-c9bde3.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-70b-dense-model-at-bit-weights-2fc6ef" data-companies="groq" data-answered="1" data-title="a 70b dense model at 8-bit weights, chips with ~230 mb of sram each. walk me through the deployment and the unit economics."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-70b-dense-model-at-bit-weights-2fc6ef" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">14.</span><span class="q-title">A 70B dense model at 8-bit weights, chips with ~230 MB of SRAM each. Walk me through the deployment and the unit economics.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A 70B dense model at 8-bit weights, chips with ~230 MB of SRAM each. Walk me through the deployment and the unit economics.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-an-lpu-work">How does an LPU work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1382-1383); mentioned companies: groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1382-1383</li>
+</ul><div class="q-raw-link"><a href="70b-dense-model-at-bit-weights-2fc6ef.md">Raw Markdown (70b-dense-model-at-bit-weights-2fc6ef.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-batched-inference-system-where-100-requests-2d4605" data-companies="anthropic" data-answered="1" data-title="design a batched inference system where 100 requests take the same time as 1."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-batched-inference-system-where-100-requests-2d4605" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">15.</span><span class="q-title">Design a batched inference system where 100 requests take the same time as 1.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a batched inference system where 100 requests take the same time as 1.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/continuous-batching-in-llms">Continuous Batching in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (478-479); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 478-479</li>
+</ul><div class="q-raw-link"><a href="batched-inference-system-where-100-requests-2d4605.md">Raw Markdown (batched-inference-system-where-100-requests-2d4605.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-budget-compute-latency-onboard-stack-breaks-7a6f29" data-companies="waymo" data-answered="0" data-title="budget the compute and latency for the onboard stack. what breaks when a model gets bigger?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-budget-compute-latency-onboard-stack-breaks-7a6f29" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">16.</span><span class="q-title">Budget the compute and latency for the onboard stack. What breaks when a model gets bigger?</span><span class="q-meta-inline"><span class="tag-pill">waymo</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Budget the compute and latency for the onboard stack. What breaks when a model gets bigger?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1959-1959); mentioned companies: waymo</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1959-1959</li>
+</ul><div class="q-raw-link"><a href="budget-compute-latency-onboard-stack-breaks-7a6f29.md">Raw Markdown (budget-compute-latency-onboard-stack-breaks-7a6f29.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-chat-assistant-re-sends-long-conversation-7b8888" data-companies="moonshot-kimi" data-answered="1" data-title="a chat assistant re-sends a long conversation history on every turn. how do you avoid recomputing all of it, and what are the pitfalls?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-chat-assistant-re-sends-long-conversation-7b8888" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">17.</span><span class="q-title">A chat assistant re-sends a long conversation history on every turn. How do you avoid recomputing all of it, and what are the pitfalls?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">moonshot-kimi</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A chat assistant re-sends a long conversation history on every turn. How do you avoid recomputing all of it, and what are the pitfalls?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-prompt-caching-work">How does Prompt Caching work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (897-898); mentioned companies: moonshot-kimi</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 897-898</li>
+</ul><div class="q-raw-link"><a href="chat-assistant-re-sends-long-conversation-7b8888.md">Raw Markdown (chat-assistant-re-sends-long-conversation-7b8888.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-colleague-wants-move-semantic-layer-cloud-52b086" data-companies="figure-ai" data-answered="0" data-title="a colleague wants to move the semantic layer to the cloud so you can use a much bigger model. walk me through the latency budget."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-colleague-wants-move-semantic-layer-cloud-52b086" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">18.</span><span class="q-title">A colleague wants to move the semantic layer to the cloud so you can use a much bigger model. Walk me through the latency budget.</span><span class="q-meta-inline"><span class="tag-pill">figure-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A colleague wants to move the semantic layer to the cloud so you can use a much bigger model. Walk me through the latency budget.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1919-1919); mentioned companies: figure-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1919-1919</li>
+</ul><div class="q-raw-link"><a href="colleague-wants-move-semantic-layer-cloud-52b086.md">Raw Markdown (colleague-wants-move-semantic-layer-cloud-52b086.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-copilot-chat-feature-has-p95-budget-bcc3cd" data-companies="microsoft" data-answered="1" data-title="a copilot chat feature has a p95 budget of 3 seconds to first useful content. where does the time go, and how do you cut it?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-copilot-chat-feature-has-p95-budget-bcc3cd" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">19.</span><span class="q-title">A Copilot chat feature has a p95 budget of 3 seconds to first useful content. Where does the time go, and how do you cut it?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">microsoft</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A Copilot chat feature has a p95 budget of 3 seconds to first useful content. Where does the time go, and how do you cut it?</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=XD8DD4cEHu0">The First-Token Latency Problem in LLMs</a> and <a href="https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization">Prefill vs Decode: LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1074-1075); mentioned companies: microsoft</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1074-1075</li>
+</ul><div class="q-raw-link"><a href="copilot-chat-feature-has-p95-budget-bcc3cd.md">Raw Markdown (copilot-chat-feature-has-p95-budget-bcc3cd.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-customer-bedrock-hosted-workload-costs-too-592eae" data-companies="amazon-aws" data-answered="1" data-title="a customer&#x27;s bedrock-hosted workload costs too much. cut inference cost dramatically without unacceptable quality loss."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-customer-bedrock-hosted-workload-costs-too-592eae" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">20.</span><span class="q-title">A customer&#x27;s Bedrock-hosted workload costs too much. Cut inference cost dramatically without unacceptable quality loss.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">amazon-aws</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A customer's Bedrock-hosted workload costs too much. Cut inference cost dramatically without unacceptable quality loss.</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=jV2sCj4lHYk">LLM Inference Optimization</a> and <a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1142-1143); mentioned companies: amazon-aws</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1142-1143</li>
+</ul><div class="q-raw-link"><a href="customer-bedrock-hosted-workload-costs-too-592eae.md">Raw Markdown (customer-bedrock-hosted-workload-costs-too-592eae.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-deploy-capable-assistant-on-cost-sensitive-45c6b7" data-companies="sarvam" data-answered="1" data-title="how do you deploy a capable assistant on cost-sensitive or on-device hardware without a datacentre gpu? walk through the efficiency toolkit."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-deploy-capable-assistant-on-cost-sensitive-45c6b7" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">21.</span><span class="q-title">How do you deploy a capable assistant on cost-sensitive or on-device hardware without a datacentre GPU? Walk through the efficiency toolkit.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">sarvam</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How do you deploy a capable assistant on cost-sensitive or on-device hardware without a datacentre GPU? Walk through the efficiency toolkit.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a> and <a href="https://outcomeschool.com/blog/small-language-models-slms">Small Language Models (SLMs)</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (1021-1022); mentioned companies: sarvam</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1021-1022</li>
+</ul><div class="q-raw-link"><a href="deploy-capable-assistant-on-cost-sensitive-45c6b7.md">Raw Markdown (deploy-capable-assistant-on-cost-sensitive-45c6b7.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-determinism-headline-claim-actually-buy-at-38eca7" data-companies="groq" data-answered="1" data-title="determinism is the headline claim. what does it actually buy at p99, and why does it matter especially for agentic workloads?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-determinism-headline-claim-actually-buy-at-38eca7" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">22.</span><span class="q-title">Determinism is the headline claim. What does it actually buy at p99, and why does it matter especially for agentic workloads?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Determinism is the headline claim. What does it actually buy at p99, and why does it matter especially for agentic workloads?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-an-lpu-work">How does an LPU work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1386-1387); mentioned companies: groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1386-1387</li>
+</ul><div class="q-raw-link"><a href="determinism-headline-claim-actually-buy-at-38eca7.md">Raw Markdown (determinism-headline-claim-actually-buy-at-38eca7.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-dialogues-here-average-around-180-messages-811f2d" data-companies="character-ai" data-answered="1" data-title="dialogues here average around 180 messages. design the cache that sits between turns."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-dialogues-here-average-around-180-messages-811f2d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">23.</span><span class="q-title">Dialogues here average around 180 messages. Design the cache that sits between turns.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Dialogues here average around 180 messages. Design the cache that sits between turns.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-prompt-caching-work">How does Prompt Caching work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1807-1808); mentioned companies: character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1807-1808</li>
+</ul><div class="q-raw-link"><a href="dialogues-here-average-around-180-messages-811f2d.md">Raw Markdown (dialogues-here-average-around-180-messages-811f2d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-disaggregate-prefill-decode-onto-separate-machines-7d82ad" data-companies="moonshot-kimi" data-answered="1" data-title="walk me through why you would disaggregate prefill and decode onto separate machines, as mooncake does. what does that buy you and what does it cost?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-disaggregate-prefill-decode-onto-separate-machines-7d82ad" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">24.</span><span class="q-title">Walk me through why you would disaggregate prefill and decode onto separate machines, as Mooncake does. What does that buy you and what does it cost?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">moonshot-kimi</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Walk me through why you would disaggregate prefill and decode onto separate machines, as Mooncake does. What does that buy you and what does it cost?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/prefill-decode-disaggregation">Prefill-Decode Disaggregation in LLM Inference</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (895-896); mentioned companies: moonshot-kimi</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 895-896</li>
+</ul><div class="q-raw-link"><a href="disaggregate-prefill-decode-onto-separate-machines-7d82ad.md">Raw Markdown (disaggregate-prefill-decode-onto-separate-machines-7d82ad.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-estimate-annual-serving-cost-adding-llm-2ed313" data-companies="microsoft" data-answered="1" data-title="estimate the annual serving cost of adding an llm summary feature for 100 million weekly active users, and how you&#x27;d cut it by 10x."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-estimate-annual-serving-cost-adding-llm-2ed313" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">25.</span><span class="q-title">Estimate the annual serving cost of adding an LLM summary feature for 100 million weekly active users, and how you&#x27;d cut it by 10x.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">microsoft</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Estimate the annual serving cost of adding an LLM summary feature for 100 million weekly active users, and how you'd cut it by 10x.</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=jV2sCj4lHYk">LLM Inference Optimization</a> and <a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1076-1077); mentioned companies: microsoft</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1076-1077</li>
+</ul><div class="q-raw-link"><a href="estimate-annual-serving-cost-adding-llm-2ed313.md">Raw Markdown (estimate-annual-serving-cost-adding-llm-2ed313.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-estimate-gpu-memory-needed-serve-70b-35ce29" data-companies="nvidia" data-answered="1" data-title="estimate the gpu memory needed to serve a 70b model: weights, kv cache, activations, fragmentation."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-estimate-gpu-memory-needed-serve-70b-35ce29" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">26.</span><span class="q-title">Estimate the GPU memory needed to serve a 70B model: weights, KV cache, activations, fragmentation.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Estimate the GPU memory needed to serve a 70B model: weights, KV cache, activations, fragmentation.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/kv-cache-in-llms">What is KV Cache in LLMs?</a> and <a href="https://outcomeschool.com/blog/paged-attention-in-llms">Paged Attention in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### Inference, Serving and GPU Performance</code> (185-187); mentioned companies: nvidia</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 185-187</li>
+</ul><div class="q-raw-link"><a href="estimate-gpu-memory-needed-serve-70b-35ce29.md">Raw Markdown (estimate-gpu-memory-needed-serve-70b-35ce29.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-estimate-kv-cache-memory-3b-on-c4da17" data-companies="apple" data-answered="1" data-title="estimate the kv-cache memory for a 3b on-device model at 4k context, and name the levers that shrink it."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-estimate-kv-cache-memory-3b-on-c4da17" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">27.</span><span class="q-title">Estimate the KV-cache memory for a 3B on-device model at 4k context, and name the levers that shrink it.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">apple</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Estimate the KV-cache memory for a 3B on-device model at 4k context, and name the levers that shrink it.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/kv-cache-in-llms">What is KV Cache in LLMs?</a> and <a href="https://outcomeschool.com/blog/kv-cache-compression">KV Cache Compression</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1179-1180); mentioned companies: apple</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1179-1180</li>
+</ul><div class="q-raw-link"><a href="estimate-kv-cache-memory-3b-on-c4da17.md">Raw Markdown (estimate-kv-cache-memory-3b-on-c4da17.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-estimate-kv-cache-memory-serve-70b-aa7262" data-companies="xai" data-answered="1" data-title="estimate the kv-cache memory to serve a 70b-class model at 128k context. what do you do when it doesn&#x27;t fit?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-estimate-kv-cache-memory-serve-70b-aa7262" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">28.</span><span class="q-title">Estimate the KV-cache memory to serve a 70B-class model at 128k context. What do you do when it doesn&#x27;t fit?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">xai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Estimate the KV-cache memory to serve a 70B-class model at 128k context. What do you do when it doesn't fit?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/kv-cache-in-llms">What is KV Cache in LLMs?</a> and <a href="https://outcomeschool.com/blog/kv-cache-compression">KV Cache Compression</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (739-740); mentioned companies: xai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 739-740</li>
+</ul><div class="q-raw-link"><a href="estimate-kv-cache-memory-serve-70b-aa7262.md">Raw Markdown (estimate-kv-cache-memory-serve-70b-aa7262.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-estimate-kv-cache-memory-serving-mistral-b7745e" data-companies="mistral" data-answered="1" data-title="estimate the kv-cache memory for serving mistral 7b, and design the rolling-buffer cache that sliding-window attention enables."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-estimate-kv-cache-memory-serving-mistral-b7745e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">29.</span><span class="q-title">Estimate the KV-cache memory for serving Mistral 7B, and design the rolling-buffer cache that sliding-window attention enables.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">mistral</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Estimate the KV-cache memory for serving Mistral 7B, and design the rolling-buffer cache that sliding-window attention enables.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/kv-cache-in-llms">What is KV Cache in LLMs?</a> and <a href="https://outcomeschool.com/blog/how-does-sliding-window-attention-work">How does Sliding Window Attention work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (778-779); mentioned companies: mistral</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 778-779</li>
+</ul><div class="q-raw-link"><a href="estimate-kv-cache-memory-serving-mistral-b7745e.md">Raw Markdown (estimate-kv-cache-memory-serving-mistral-b7745e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-estimate-one-message-costs-serve-which-adbd45" data-companies="character-ai" data-answered="0" data-title="estimate what one message costs us to serve, and tell me which lever moves it most."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-estimate-one-message-costs-serve-which-adbd45" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">30.</span><span class="q-title">Estimate what one message costs us to serve, and tell me which lever moves it most.</span><span class="q-meta-inline"><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Estimate what one message costs us to serve, and tell me which lever moves it most.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1811-1811); mentioned companies: character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1811-1811</li>
+</ul><div class="q-raw-link"><a href="estimate-one-message-costs-serve-which-adbd45.md">Raw Markdown (estimate-one-message-costs-serve-which-adbd45.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-latency-budget-query-query-understanding-retrieval-550006" data-companies="glean" data-answered="0" data-title="walk me through the latency budget of a query: query understanding → retrieval → rerank → llm answer. where do you spend and where do you cut?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-latency-budget-query-query-understanding-retrieval-550006" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">31.</span><span class="q-title">Walk me through the latency budget of a query: query understanding → retrieval → rerank → LLM answer. Where do you spend and where do you cut?</span><span class="q-meta-inline"><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Walk me through the latency budget of a query: query understanding → retrieval → rerank → LLM answer. Where do you spend and where do you cut?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1759-1759); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1759-1759</li>
+</ul><div class="q-raw-link"><a href="latency-budget-query-query-understanding-retrieval-550006.md">Raw Markdown (latency-budget-query-query-understanding-retrieval-550006.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-lpu-has-no-hbm-at-all-93d8a9" data-companies="groq" data-answered="1" data-title="an lpu has no hbm at all, just on-die sram. redo the decode roofline argument for that machine and tell me what changes."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-lpu-has-no-hbm-at-all-93d8a9" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">32.</span><span class="q-title">An LPU has no HBM at all, just on-die SRAM. Redo the decode roofline argument for that machine and tell me what changes.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>An LPU has no HBM at all, just on-die SRAM. Redo the decode roofline argument for that machine and tell me what changes.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-an-lpu-work">How does an LPU work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1380-1381); mentioned companies: groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1380-1381</li>
+</ul><div class="q-raw-link"><a href="lpu-has-no-hbm-at-all-93d8a9.md">Raw Markdown (lpu-has-no-hbm-at-all-93d8a9.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-need-quantize-model-customer-hardware-choose-134407" data-companies="mistral" data-answered="1" data-title="you need to quantize a model for a customer&#x27;s hardware. how do you choose a scheme, and how do you prove quality hasn&#x27;t regressed?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-need-quantize-model-customer-hardware-choose-134407" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">33.</span><span class="q-title">You need to quantize a model for a customer&#x27;s hardware. How do you choose a scheme, and how do you prove quality hasn&#x27;t regressed?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">mistral</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You need to quantize a model for a customer's hardware. How do you choose a scheme, and how do you prove quality hasn't regressed?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (780-781); mentioned companies: mistral</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 780-781</li>
+</ul><div class="q-raw-link"><a href="need-quantize-model-customer-hardware-choose-134407.md">Raw Markdown (need-quantize-model-customer-hardware-choose-134407.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-need-run-3b-parameter-language-model-17279c" data-companies="apple" data-answered="1" data-title="you need to run a ~3b-parameter language model on a phone with tight memory and power budgets. what changes versus serving the same model in a datacenter?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-need-run-3b-parameter-language-model-17279c" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">34.</span><span class="q-title">You need to run a ~3B-parameter language model on a phone with tight memory and power budgets. What changes versus serving the same model in a datacenter?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">apple</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You need to run a ~3B-parameter language model on a phone with tight memory and power budgets. What changes versus serving the same model in a datacenter?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/cloud-vs-on-device-model-deployment">Cloud vs On-Device Model Deployment</a> and <a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1175-1176); mentioned companies: apple</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1175-1176</li>
+</ul><div class="q-raw-link"><a href="need-run-3b-parameter-language-model-17279c.md">Raw Markdown (need-run-3b-parameter-language-model-17279c.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-need-serve-llama-class-70b-model-7ed9fb" data-companies="meta" data-answered="1" data-title="you need to serve a llama-class 70b+ model to hundreds of millions of assistant users. what does the serving stack look like and where does the money go?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-need-serve-llama-class-70b-model-7ed9fb" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">35.</span><span class="q-title">You need to serve a Llama-class 70B+ model to hundreds of millions of assistant users. What does the serving stack look like and where does the money go?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You need to serve a Llama-class 70B+ model to hundreds of millions of assistant users. What does the serving stack look like and where does the money go?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (682-683); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 682-683</li>
+</ul><div class="q-raw-link"><a href="need-serve-llama-class-70b-model-7ed9fb.md">Raw Markdown (need-serve-llama-class-70b-model-7ed9fb.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-note-be-ready-before-clinician-leaves-57eb7d" data-companies="abridge" data-answered="0" data-title="the note should be ready before the clinician leaves the room. build me the latency budget, and tell me where the money goes."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-note-be-ready-before-clinician-leaves-57eb7d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">36.</span><span class="q-title">The note should be ready before the clinician leaves the room. Build me the latency budget, and tell me where the money goes.</span><span class="q-meta-inline"><span class="tag-pill">abridge</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>The note should be ready before the clinician leaves the room. Build me the latency budget, and tell me where the money goes.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1875-1875); mentioned companies: abridge</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1875-1875</li>
+</ul><div class="q-raw-link"><a href="note-be-ready-before-clinician-leaves-57eb7d.md">Raw Markdown (note-be-ready-before-clinician-leaves-57eb7d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-on-gpu-batch-amortise-weight-reads-14640a" data-companies="groq" data-answered="1" data-title="on a gpu you batch to amortise weight reads. what is the batching calculus on an sram-only machine, and how should that change how we price?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-on-gpu-batch-amortise-weight-reads-14640a" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">37.</span><span class="q-title">On a GPU you batch to amortise weight reads. What is the batching calculus on an SRAM-only machine, and how should that change how we price?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>On a GPU you batch to amortise weight reads. What is the batching calculus on an SRAM-only machine, and how should that change how we price?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-an-lpu-work">How does an LPU work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1384-1385); mentioned companies: groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1384-1385</li>
+</ul><div class="q-raw-link"><a href="on-gpu-batch-amortise-weight-reads-14640a.md">Raw Markdown (on-gpu-batch-amortise-weight-reads-14640a.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-onboard-compute-budget-fixed-quantizing-pruning-015ef1" data-companies="tesla" data-answered="1" data-title="the onboard compute budget is fixed. walk me through quantizing and pruning a vision model without losing recall on small objects."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-onboard-compute-budget-fixed-quantizing-pruning-015ef1" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">38.</span><span class="q-title">The onboard compute budget is fixed. Walk me through quantizing and pruning a vision model without losing recall on small objects.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">tesla</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>The onboard compute budget is fixed. Walk me through quantizing and pruning a vision model without losing recall on small objects.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1274-1275); mentioned companies: tesla</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1274-1275</li>
+</ul><div class="q-raw-link"><a href="onboard-compute-budget-fixed-quantizing-pruning-015ef1.md">Raw Markdown (onboard-compute-budget-fixed-quantizing-pruning-015ef1.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-our-serving-cost-dominated-by-kv-15bfab" data-companies="character-ai" data-answered="1" data-title="our serving cost is dominated by kv cache, not weights. get it down by an order of magnitude and tell me what you give up."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-our-serving-cost-dominated-by-kv-15bfab" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">39.</span><span class="q-title">Our serving cost is dominated by KV cache, not weights. Get it down by an order of magnitude and tell me what you give up.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Our serving cost is dominated by KV cache, not weights. Get it down by an order of magnitude and tell me what you give up.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/kv-cache-compression">KV Cache Compression</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1805-1806); mentioned companies: character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1805-1806</li>
+</ul><div class="q-raw-link"><a href="our-serving-cost-dominated-by-kv-15bfab.md">Raw Markdown (our-serving-cost-dominated-by-kv-15bfab.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-p95-time-first-token-regressed-from-aff8e5" data-companies="perplexity" data-answered="1" data-title="p95 time-to-first-token regressed from 1.2 s to 3 s after a release. walk me through finding and fixing it."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-p95-time-first-token-regressed-from-aff8e5" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">40.</span><span class="q-title">p95 time-to-first-token regressed from 1.2 s to 3 s after a release. Walk me through finding and fixing it.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>p95 time-to-first-token regressed from 1.2 s to 3 s after a release. Walk me through finding and fixing it.</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=XD8DD4cEHu0">The First-Token Latency Problem in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1532-1533); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1532-1533</li>
+</ul><div class="q-raw-link"><a href="p95-time-first-token-regressed-from-aff8e5.md">Raw Markdown (p95-time-first-token-regressed-from-aff8e5.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-parallelism-strategy-serving-405b-parameter-dense-a80711" data-companies="nvidia" data-answered="0" data-title="design the parallelism strategy for serving a 405b-parameter dense model. tp, pp, ep: what goes where and why?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-parallelism-strategy-serving-405b-parameter-dense-a80711" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">41.</span><span class="q-title">Design the parallelism strategy for serving a 405B-parameter dense model. TP, PP, EP: what goes where and why?</span><span class="q-meta-inline"><span class="tag-pill">nvidia</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the parallelism strategy for serving a 405B-parameter dense model. TP, PP, EP: what goes where and why?</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1239-1239); mentioned companies: nvidia</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1239-1239</li>
+</ul><div class="q-raw-link"><a href="parallelism-strategy-serving-405b-parameter-dense-a80711.md">Raw Markdown (parallelism-strategy-serving-405b-parameter-dense-a80711.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-post-training-quantization-versus-quantization-aware-eb875b" data-companies="apple" data-answered="1" data-title="explain post-training quantization versus quantization-aware training. what breaks when you push weights to 2–4 bits, and how do you recover quality?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-post-training-quantization-versus-quantization-aware-eb875b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">42.</span><span class="q-title">Explain post-training quantization versus quantization-aware training. What breaks when you push weights to 2–4 bits, and how do you recover quality?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">apple</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Explain post-training quantization versus quantization-aware training. What breaks when you push weights to 2–4 bits, and how do you recover quality?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1177-1178); mentioned companies: apple</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1177-1178</li>
+</ul><div class="q-raw-link"><a href="post-training-quantization-versus-quantization-aware-eb875b.md">Raw Markdown (post-training-quantization-versus-quantization-aware-eb875b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-price-dedicated-endpoint-estimate-cost-per-53d5aa" data-companies="together-ai" data-answered="0" data-title="price a dedicated endpoint: estimate cost per million output tokens for a 70b model, and explain the throughput-latency trade."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-price-dedicated-endpoint-estimate-cost-per-53d5aa" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">43.</span><span class="q-title">Price a dedicated endpoint: estimate cost per million output tokens for a 70B model, and explain the throughput-latency trade.</span><span class="q-meta-inline"><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Price a dedicated endpoint: estimate cost per million output tokens for a 70B model, and explain the throughput-latency trade.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1422-1422); mentioned companies: together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1422-1422</li>
+</ul><div class="q-raw-link"><a href="price-dedicated-endpoint-estimate-cost-per-53d5aa.md">Raw Markdown (price-dedicated-endpoint-estimate-cost-per-53d5aa.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-rate-limiter-llm-api-where-cost-503d5b" data-companies="xai" data-answered="0" data-title="design a rate limiter for an llm api where cost scales with tokens, not requests."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-rate-limiter-llm-api-where-cost-503d5b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">44.</span><span class="q-title">Design a rate limiter for an LLM API where cost scales with tokens, not requests.</span><span class="q-meta-inline"><span class="tag-pill">xai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a rate limiter for an LLM API where cost scales with tokens, not requests.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (741-741); mentioned companies: xai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 741-741</li>
+</ul><div class="q-raw-link"><a href="rate-limiter-llm-api-where-cost-503d5b.md">Raw Markdown (rate-limiter-llm-api-where-cost-503d5b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-scheduler-continuous-batching-inference-engine-274327" data-companies="together-ai" data-answered="1" data-title="design the scheduler for a continuous-batching inference engine."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-scheduler-continuous-batching-inference-engine-274327" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">45.</span><span class="q-title">Design the scheduler for a continuous-batching inference engine.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the scheduler for a continuous-batching inference engine.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/continuous-batching-in-llms">Continuous Batching in LLMs</a> and <a href="https://outcomeschool.com/blog/how-does-vllm-work">How does vLLM work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1418-1419); mentioned companies: together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1418-1419</li>
+</ul><div class="q-raw-link"><a href="scheduler-continuous-batching-inference-engine-274327.md">Raw Markdown (scheduler-continuous-batching-inference-engine-274327.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-serve-large-mixture-experts-model-on-376fd3" data-companies="groq" data-answered="0" data-title="how would you serve a large mixture-of-experts model on a statically scheduled fabric when expert selection is data-dependent?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-serve-large-mixture-experts-model-on-376fd3" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">46.</span><span class="q-title">How would you serve a large mixture-of-experts model on a statically scheduled fabric when expert selection is data-dependent?</span><span class="q-meta-inline"><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you serve a large mixture-of-experts model on a statically scheduled fabric when expert selection is data-dependent?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1388-1388); mentioned companies: groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1388-1388</li>
+</ul><div class="q-raw-link"><a href="serve-large-mixture-experts-model-on-376fd3.md">Raw Markdown (serve-large-mixture-experts-model-on-376fd3.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-serving-custom-completion-model-millions-dau-f0e470" data-companies="cursor" data-answered="1" data-title="serving a custom completion model to millions of dau: walk me through the inference-cost model and your top three levers."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-serving-custom-completion-model-millions-dau-f0e470" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">47.</span><span class="q-title">Serving a custom completion model to millions of DAU: walk me through the inference-cost model and your top three levers.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Serving a custom completion model to millions of DAU: walk me through the inference-cost model and your top three levers.</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=jV2sCj4lHYk">LLM Inference Optimization</a> and <a href="https://outcomeschool.com/blog/how-does-cursor-work">How does Cursor work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1584-1585); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1584-1585</li>
+</ul><div class="q-raw-link"><a href="serving-custom-completion-model-millions-dau-f0e470.md">Raw Markdown (serving-custom-completion-model-millions-dau-f0e470.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-serving-real-time-tts-different-capacity-dfd6ed" data-companies="elevenlabs" data-answered="0" data-title="serving real-time tts is a different capacity problem from serving a text llm. why, and how do you plan capacity?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-serving-real-time-tts-different-capacity-dfd6ed" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">48.</span><span class="q-title">Serving real-time TTS is a different capacity problem from serving a text LLM. Why, and how do you plan capacity?</span><span class="q-meta-inline"><span class="tag-pill">elevenlabs</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Serving real-time TTS is a different capacity problem from serving a text LLM. Why, and how do you plan capacity?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1843-1843); mentioned companies: elevenlabs</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1843-1843</li>
+</ul><div class="q-raw-link"><a href="serving-real-time-tts-different-capacity-dfd6ed.md">Raw Markdown (serving-real-time-tts-different-capacity-dfd6ed.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-serving-stack-claude-scale-llm-api-066e93" data-companies="anthropic" data-answered="1" data-title="design the serving stack for a claude-scale llm api. maximise gpu utilisation without wrecking p99 latency."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-serving-stack-claude-scale-llm-api-066e93" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">49.</span><span class="q-title">Design the serving stack for a Claude-scale LLM API. Maximise GPU utilisation without wrecking p99 latency.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the serving stack for a Claude-scale LLM API. Maximise GPU utilisation without wrecking p99 latency.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (480-481); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 480-481</li>
+</ul><div class="q-raw-link"><a href="serving-stack-claude-scale-llm-api-066e93.md">Raw Markdown (serving-stack-claude-scale-llm-api-066e93.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-sketch-serve-671b-parameter-moe-model-24e72e" data-companies="deepseek" data-answered="1" data-title="sketch how you would serve a 671b-parameter moe model with low latency under gpu-memory constraints."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-sketch-serve-671b-parameter-moe-model-24e72e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">50.</span><span class="q-title">Sketch how you would serve a 671B-parameter MoE model with low latency under GPU-memory constraints.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">deepseek</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Sketch how you would serve a 671B-parameter MoE model with low latency under GPU-memory constraints.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### Inference, Serving and GPU Performance</code> (859-860); mentioned companies: deepseek</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 859-860</li>
+</ul><div class="q-raw-link"><a href="sketch-serve-671b-parameter-moe-model-24e72e.md">Raw Markdown (sketch-serve-671b-parameter-moe-model-24e72e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-speculative-decoding-help-hurt-adapt-speculator-807bf8" data-companies="together-ai" data-answered="1" data-title="explain speculative decoding. when does it help, when does it hurt, and why adapt the speculator to live traffic?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-speculative-decoding-help-hurt-adapt-speculator-807bf8" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">51.</span><span class="q-title">Explain speculative decoding. When does it help, when does it hurt, and why adapt the speculator to live traffic?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Explain speculative decoding. When does it help, when does it hurt, and why adapt the speculator to live traffic?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/speculative-decoding">Speculative Decoding</a> and <a href="https://outcomeschool.com/blog/n-gram-speculation-in-llms">N-gram Speculation in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### Inference, Serving and GPU Performance</code> (1420-1421); mentioned companies: together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1420-1421</li>
+</ul><div class="q-raw-link"><a href="speculative-decoding-help-hurt-adapt-speculator-807bf8.md">Raw Markdown (speculative-decoding-help-hurt-adapt-speculator-807bf8.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-tensorrt-tensorrt-llm-actually-model-make-a90394" data-companies="nvidia" data-answered="1" data-title="what does tensorrt / tensorrt-llm actually do to a model to make it faster, and when will it not help?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-tensorrt-tensorrt-llm-actually-model-make-a90394" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">52.</span><span class="q-title">What does TensorRT / TensorRT-LLM actually do to a model to make it faster, and when will it not help?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What does TensorRT / TensorRT-LLM actually do to a model to make it faster, and when will it not help?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-tensorrt-llm-work">How does TensorRT-LLM work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1237-1238); mentioned companies: nvidia</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1237-1238</li>
+</ul><div class="q-raw-link"><a href="tensorrt-tensorrt-llm-actually-model-make-a90394.md">Raw Markdown (tensorrt-tensorrt-llm-actually-model-make-a90394.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-time-first-token-on-device-feature-63d449" data-companies="apple" data-answered="1" data-title="time-to-first-token for your on-device feature is 1.8 s. walk me through diagnosing and fixing it."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-time-first-token-on-device-feature-63d449" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">53.</span><span class="q-title">Time-to-first-token for your on-device feature is 1.8 s. Walk me through diagnosing and fixing it.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">apple</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Time-to-first-token for your on-device feature is 1.8 s. Walk me through diagnosing and fixing it.</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=XD8DD4cEHu0">The First-Token Latency Problem in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1181-1182); mentioned companies: apple</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1181-1182</li>
+</ul><div class="q-raw-link"><a href="time-first-token-on-device-feature-63d449.md">Raw Markdown (time-first-token-on-device-feature-63d449.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-train-natively-int8-rather-than-doing-3f14cc" data-companies="character-ai" data-answered="1" data-title="you train natively in int8 rather than doing post-training quantization. defend that."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-train-natively-int8-rather-than-doing-3f14cc" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">54.</span><span class="q-title">You train natively in int8 rather than doing post-training quantization. Defend that.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You train natively in int8 rather than doing post-training quantization. Defend that.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### Inference, Serving and GPU Performance</code> (1809-1810); mentioned companies: character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1809-1810</li>
+</ul><div class="q-raw-link"><a href="train-natively-int8-rather-than-doing-3f14cc.md">Raw Markdown (train-natively-int8-rather-than-doing-3f14cc.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-want-serve-70b-parameter-model-on-bcc1e4" data-companies="nvidia" data-answered="1" data-title="you want to serve a 70b-parameter model on a single 80 gb gpu. walk me through whether it fits and what single-stream tokens/sec you&#x27;d expect."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-want-serve-70b-parameter-model-on-bcc1e4" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">55.</span><span class="q-title">You want to serve a 70B-parameter model on a single 80 GB GPU. Walk me through whether it fits and what single-stream tokens/sec you&#x27;d expect.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">nvidia</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You want to serve a 70B-parameter model on a single 80 GB GPU. Walk me through whether it fits and what single-stream tokens/sec you'd expect.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-model-quantization-work">How does Model Quantization work?</a> and <a href="https://outcomeschool.com/blog/kv-cache-in-llms">What is KV Cache in LLMs?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### Inference, Serving and GPU Performance</code> (1235-1236); mentioned companies: nvidia</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1235-1236</li>
+</ul><div class="q-raw-link"><a href="want-serve-70b-parameter-model-on-bcc1e4.md">Raw Markdown (want-serve-70b-parameter-model-on-bcc1e4.md)</a></div></div></details></div></article><article class="q-item" data-qkey="2.inference-serving-and-gpu-performance-chunked-prefill-improve-tail-latency-under-8e9627" data-companies="" data-answered="0" data-title="what is chunked prefill, and why does it improve tail latency under mixed traffic?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="2.inference-serving-and-gpu-performance-chunked-prefill-improve-tail-latency-under-8e9627" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">56.</span><span class="q-title">What is chunked prefill, and why does it improve tail latency under mixed traffic?</span><span class="q-meta-inline"></span></summary><div class="q-body"><h2>Question</h2>
+<p>What is chunked prefill, and why does it improve tail latency under mixed traffic?</p>
+<h2>Sources</h2>
+<ul>
+<li>(no <code>Asked at:</code> metadata in source)</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 202-202</li>
+</ul><div class="q-raw-link"><a href="chunked-prefill-improve-tail-latency-under-8e9627.md">Raw Markdown (chunked-prefill-improve-tail-latency-under-8e9627.md)</a></div></div></details></div></article>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const STATUS_ORDER = ['empty', 'checked', 'classic'];
+      const STATUS_ICON = { empty: '', checked: '✓', classic: '★' };
+      function getStatus(key) {
+        try {
+          const v = localStorage.getItem('coding-ai-status:' + key);
+          return STATUS_ORDER.includes(v) ? v : 'empty';
+        } catch (_) { return 'empty'; }
+      }
+      function setStatus(key, val) {
+        try {
+          if (val === 'empty') localStorage.removeItem('coding-ai-status:' + key);
+          else localStorage.setItem('coding-ai-status:' + key, val);
+        } catch (_) {}
+      }
+      function paintBtn(btn, st) {
+        btn.dataset.status = st;
+        btn.textContent = STATUS_ICON[st];
+        btn.title = 'Status: ' + st + ' (click to cycle)';
+        btn.setAttribute('aria-label', 'Status: ' + st);
+      }
+
+      const items = Array.from(document.querySelectorAll('.q-item'));
+      const searchEl = document.getElementById('search-input');
+      const compEl = document.getElementById('company-filter');
+      const statusEl = document.getElementById('status-filter');
+      const countEl = document.getElementById('count');
+      const toggleBtn = document.getElementById('toggle-all-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      let expandedAll = false;
+
+      document.querySelectorAll('.q-status-btn[data-qkey]').forEach((btn) => {
+        paintBtn(btn, getStatus(btn.dataset.qkey));
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.qkey;
+          const next = STATUS_ORDER[(STATUS_ORDER.indexOf(getStatus(key)) + 1) % STATUS_ORDER.length];
+          setStatus(key, next);
+          paintBtn(btn, next);
+          if (statusEl.value !== 'all' && statusEl.value !== 'answered') applyFilters();
+        });
+      });
+
+      function applyFilters() {
+        const q = searchEl.value.trim().toLowerCase();
+        const comp = compEl.value;
+        const st = statusEl.value;
+        let visible = 0;
+        items.forEach((item) => {
+          const title = item.dataset.title || '';
+          const comps = item.dataset.companies ? item.dataset.companies.split(',') : [];
+          const answered = item.dataset.answered === '1';
+          const itemStatus = getStatus(item.dataset.qkey);
+          let show = true;
+          if (q && !title.includes(q)) show = false;
+          if (show && comp !== 'all' && !comps.includes(comp)) show = false;
+          if (show && st === 'answered' && !answered) show = false;
+          if (show && (st === 'empty' || st === 'checked' || st === 'classic') && itemStatus !== st) show = false;
+          item.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        countEl.textContent = `Showing ${visible} of ${items.length}`;
+      }
+
+      searchEl.addEventListener('input', applyFilters);
+      compEl.addEventListener('change', applyFilters);
+      statusEl.addEventListener('change', applyFilters);
+      toggleBtn.addEventListener('click', () => {
+        expandedAll = !expandedAll;
+        items.forEach((item) => {
+          if (item.style.display !== 'none') {
+            const det = item.querySelector('.q-details');
+            if (det) det.open = expandedAll;
+          }
+        });
+        toggleBtn.textContent = expandedAll ? 'Collapse All' : 'Expand All';
+      });
+      resetBtn.addEventListener('click', () => {
+        searchEl.value = '';
+        compEl.value = 'all';
+        statusEl.value = 'all';
+        applyFilters();
+      });
+
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

@@ -16,7 +16,7 @@ from generate_question_index import (
 )
 
 CODING_ROOT = Path(__file__).resolve().parent.parent
-AI_ROOT = CODING_ROOT / "pkg" / "ai"
+AI_ROOT = CODING_ROOT.parent / "ai"
 
 CHAPTER_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+\.md)\)")
 TOPIC_TABLE_ROW_RE = re.compile(
@@ -227,7 +227,7 @@ def build_ai_root_index(chapters_data: list[dict]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>AI Engineering Interview Questions — Coding Practice</title>
-  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -269,14 +269,14 @@ def build_ai_root_index(chapters_data: list[dict]) -> str:
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/index.html">Portfolio</a>
         <span class="sep">/</span>
-        <a href="../../index.html">coding</a>
+        <a href="../coding/index.html">coding</a>
         <span class="sep">/</span>
         <strong>ai</strong>
       </nav>
       <div class="nav-links">
-        <a class="pill-link" href="../../index.html">All Coding</a>
-        <a class="pill-link" href="../data_structure/index.html">Data Structures</a>
-        <a class="pill-link" href="../algo/index.html">Algorithms</a>
+        <a class="pill-link" href="../coding/index.html">All Coding</a>
+        <a class="pill-link" href="../coding/data_structure/index.html">Data Structures</a>
+        <a class="pill-link" href="../coding/algo/index.html">Algorithms</a>
       </div>
     </header>
     <h1>AI Engineering Interview Questions</h1>
@@ -321,7 +321,7 @@ def build_chapter_index(
         nav_links.append(
             f'<a class="pill-link" href="../{html.escape(next_chapter["slug"])}/index.html">Ch. {html.escape(next_chapter["num"])} →</a>'
         )
-    nav_links.append('<a class="pill-link" href="../../../index.html">All Coding</a>')
+    nav_links.append('<a class="pill-link" href="../../coding/index.html">All Coding</a>')
 
     company_options = "".join(
         f'<option value="{html.escape(c)}">{html.escape(c)}</option>' for c in companies
@@ -366,7 +366,7 @@ def build_chapter_index(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>{html.escape(chapter["num"])}. {html.escape(chapter["title"])} — AI Interview Questions</title>
-  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -507,7 +507,7 @@ def build_chapter_index(
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/index.html">Portfolio</a>
         <span class="sep">/</span>
-        <a href="../../../index.html">coding</a>
+        <a href="../../coding/index.html">coding</a>
         <span class="sep">/</span>
         <a href="../index.html">ai</a>
         <span class="sep">/</span>

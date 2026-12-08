@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/binary_tree"
+import ds "coding/data_structure/binary_tree"
 
 // QueueTraverser [Level-Order Traversal] extracts tree levels iteratively using a FIFO queue.
 type QueueTraverser struct{}

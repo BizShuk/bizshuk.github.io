@@ -3,7 +3,7 @@ package main
 import (
 	"slices"
 
-	"coding/pkg/algo/graph"
+	"coding/algo/graph"
 )
 
 // BFSPropagator [Delay Propagation] traverses downstream dependencies using multi-source breadth-first search.

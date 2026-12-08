@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure/union_find"
+	ds "coding/data_structure/union_find"
 	"fmt"
 )
 

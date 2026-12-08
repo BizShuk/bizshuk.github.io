@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure/linked_list"
+	ds "coding/data_structure/linked_list"
 	"fmt"
 )
 

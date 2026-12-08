@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/linked_list"
+import ds "coding/data_structure/linked_list"
 
 // Merger [Two-Way Sorted Merge] splices two sorted lists into one: O(m+n) time, O(1) extra space.
 type Merger struct{}

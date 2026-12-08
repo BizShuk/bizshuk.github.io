@@ -1805,7 +1805,7 @@ def build_reference_page(
 
 
 def build_data_structure_index(records: list[dict]) -> str:
-    ds_root = CODING_ROOT / "pkg" / "data_structure"
+    ds_root = CODING_ROOT / "data_structure"
     cards = []
     for name, info in DS_CATALOG.items():
         folder = info["folder"]
@@ -1823,16 +1823,16 @@ def build_data_structure_index(records: list[dict]) -> str:
     breadcrumb = (
         '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
-        '<a href="../../index.html">coding</a>'
+        '<a href="../index.html">coding</a>'
         '<span class="sep">/</span>'
         "<strong>data_structure</strong>"
     )
-    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../algo/index.html">Algorithms</a>'
+    nav = '<a class="pill-link" href="../index.html">All Questions</a><a class="pill-link" href="../algo/index.html">Algorithms</a>'
     return build_reference_page(
         title="Data Structures",
-        subtitle="Data structure packages under pkg/data_structure, concepts, and matching coding questions.",
+        subtitle="Data structure packages under data_structure/, concepts, and matching coding questions.",
         breadcrumb_html=breadcrumb,
-        favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
+        favicon_href="../../../assets/images/profile/shuk-profile.jpg",
         jump_links=[],
         sections_html=f'<div class="domain-grid">{"".join(cards)}</div>',
         extra_nav_html=nav,
@@ -1842,7 +1842,7 @@ def build_data_structure_index(records: list[dict]) -> str:
 def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
     info = DS_CATALOG[name]
     folder = info["folder"]
-    folder_dir = CODING_ROOT / "pkg" / "data_structure" / folder
+    folder_dir = CODING_ROOT / "data_structure" / folder
     matching = [q for q in records if name in q["ds"]]
     go_files = sorted(p for p in folder_dir.glob("*.go") if p.is_file()) if folder_dir.is_dir() else []
 
@@ -1859,13 +1859,13 @@ def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
         f"</section>"
         f'<section class="def-section" id="questions">'
         f'<h2>Questions <span class="badge badge-count">{len(matching)}</span></h2>'
-        f"{render_question_table(matching, '../../../')}"
+        f"{render_question_table(matching, '../../')}"
         f"</section>"
     ]
     if go_files:
         sections.append(
             f'<section class="def-section" id="go-impl">'
-            f'<h2>Go Reference Implementations (<code>pkg/data_structure/{html.escape(folder)}</code>)</h2>'
+            f'<h2>Go Reference Implementations (<code>data_structure/{html.escape(folder)}</code>)</h2>'
             f'{render_go_tabs(go_files, prefix=f"ds-{folder}", heading="")}'
             f"</section>"
         )
@@ -1873,18 +1873,18 @@ def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
     breadcrumb = (
         '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
-        '<a href="../../../index.html">coding</a>'
+        '<a href="../../index.html">coding</a>'
         '<span class="sep">/</span>'
         '<a href="../index.html">data_structure</a>'
         '<span class="sep">/</span>'
         f"<strong>{html.escape(folder)}</strong>"
     )
-    nav = '<a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Data Structures</a><a class="pill-link" href="../../algo/index.html">Algorithms</a>'
+    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Data Structures</a><a class="pill-link" href="../../algo/index.html">Algorithms</a>'
     return build_reference_page(
         title=name,
         subtitle=info["summary"],
         breadcrumb_html=breadcrumb,
-        favicon_href="../../../../../assets/images/profile/shuk-profile.jpg",
+        favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=jump_links,
         sections_html="".join(sections),
         extra_nav_html=nav,
@@ -1893,7 +1893,7 @@ def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
 
 def build_algo_domain_index(domain: str, records: list[dict]) -> str:
     info = ALGO_DOMAIN_CATALOG[domain]
-    domain_dir = CODING_ROOT / "pkg" / "algo" / domain
+    domain_dir = CODING_ROOT / "algo" / domain
     algos = info["algos"]
     jump_links = [(a["slug"], name) for name, a in algos.items()]
     jump_links.append(("go-impl", "Go Implementations"))
@@ -1906,7 +1906,7 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
             f'<section class="def-section" id="{html.escape(slug)}">'
             f'<h2>{html.escape(name)} <span class="badge badge-count">{len(matching)} questions</span></h2>'
             f'<p>{html.escape(ainfo["summary"])}</p>'
-            f"{render_question_table(matching, '../../../')}"
+            f"{render_question_table(matching, '../../')}"
             f"</section>"
         )
 
@@ -1914,7 +1914,7 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
     if go_files:
         sections.append(
             f'<section class="def-section" id="go-impl">'
-            f'<h2>Go Reference Implementations (<code>pkg/algo/{html.escape(domain)}</code>)</h2>'
+            f'<h2>Go Reference Implementations (<code>algo/{html.escape(domain)}</code>)</h2>'
             f'{render_go_tabs(go_files, prefix=f"algo-{domain}", heading="")}'
             f"</section>"
         )
@@ -1922,18 +1922,18 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
     breadcrumb = (
         '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
-        '<a href="../../../index.html">coding</a>'
+        '<a href="../../index.html">coding</a>'
         '<span class="sep">/</span>'
         '<a href="../index.html">algo</a>'
         '<span class="sep">/</span>'
         f"<strong>{html.escape(domain)}</strong>"
     )
-    nav = '<a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
+    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
     return build_reference_page(
         title=info["title"],
         subtitle=f'{info["summary"]} Typical complexity: {info["complexity"]}.',
         breadcrumb_html=breadcrumb,
-        favicon_href="../../../../../assets/images/profile/shuk-profile.jpg",
+        favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=jump_links,
         sections_html="".join(sections),
         extra_nav_html=nav,
@@ -1945,7 +1945,7 @@ def build_algo_root_index(records: list[dict]) -> str:
     for domain, info in ALGO_DOMAIN_CATALOG.items():
         domain_algos = set(info["algos"].keys())
         q_count = sum(1 for q in records if any(a in domain_algos for a in q["algo"]))
-        go_count = len(list((CODING_ROOT / "pkg" / "algo" / domain).glob("*.go")))
+        go_count = len(list((CODING_ROOT / "algo" / domain).glob("*.go")))
         cards.append(
             f'<a class="domain-card" href="{html.escape(domain)}/index.html">'
             f'<h3>{html.escape(info["title"])}</h3>'
@@ -1967,16 +1967,16 @@ def build_algo_root_index(records: list[dict]) -> str:
     breadcrumb = (
         '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
-        '<a href="../../index.html">coding</a>'
+        '<a href="../index.html">coding</a>'
         '<span class="sep">/</span>'
         "<strong>algo</strong>"
     )
-    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../data_structure/index.html">Data Structures</a>'
+    nav = '<a class="pill-link" href="../index.html">All Questions</a><a class="pill-link" href="../data_structure/index.html">Data Structures</a>'
     return build_reference_page(
         title="Algorithms",
-        subtitle="Algorithm packages and problem-solving patterns under pkg/algo, with matching coding questions.",
+        subtitle="Algorithm packages and problem-solving patterns under algo/, with matching coding questions.",
         breadcrumb_html=breadcrumb,
-        favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
+        favicon_href="../../../assets/images/profile/shuk-profile.jpg",
         jump_links=[],
         sections_html=f'<div class="domain-grid">{"".join(cards)}</div>',
         extra_nav_html=nav,
@@ -1990,24 +1990,24 @@ def build_general_algo_folder_index(name: str, records: list[dict]) -> str:
     sections = (
         f'<section class="def-section" id="questions">'
         f'<h2>Questions <span class="badge badge-count">{len(matching)}</span></h2>'
-        f'{render_question_table(matching, "../../../")}'
+        f'{render_question_table(matching, "../../")}'
         f"</section>"
     )
     breadcrumb = (
         '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
-        '<a href="../../../index.html">coding</a>'
+        '<a href="../../index.html">coding</a>'
         '<span class="sep">/</span>'
         '<a href="../index.html">algo</a>'
         '<span class="sep">/</span>'
         f"<strong>{html.escape(folder)}</strong>"
     )
-    nav = '<a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
+    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
     return build_reference_page(
         title=name,
         subtitle=ginfo["summary"],
         breadcrumb_html=breadcrumb,
-        favicon_href="../../../../../assets/images/profile/shuk-profile.jpg",
+        favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=[],
         sections_html=sections,
         extra_nav_html=nav,
@@ -2061,26 +2061,26 @@ def main() -> None:
         if lvl_dir.is_dir():
             (lvl_dir / "index.html").write_text(build_root_index(records, fixed_level=lvl), encoding="utf-8")
 
-    (CODING_ROOT / "pkg" / "data_structure" / "index.html").write_text(
+    (CODING_ROOT / "data_structure" / "index.html").write_text(
         build_data_structure_index(records), encoding="utf-8"
     )
     for name, info in DS_CATALOG.items():
-        ds_folder_dir = CODING_ROOT / "pkg" / "data_structure" / info["folder"]
+        ds_folder_dir = CODING_ROOT / "data_structure" / info["folder"]
         ds_folder_dir.mkdir(parents=True, exist_ok=True)
         (ds_folder_dir / "index.html").write_text(
             build_data_structure_folder_index(name, records), encoding="utf-8"
         )
-    (CODING_ROOT / "pkg" / "algo" / "index.html").write_text(
+    (CODING_ROOT / "algo" / "index.html").write_text(
         build_algo_root_index(records), encoding="utf-8"
     )
     for domain in ALGO_DOMAIN_CATALOG:
-        domain_dir = CODING_ROOT / "pkg" / "algo" / domain
+        domain_dir = CODING_ROOT / "algo" / domain
         if domain_dir.is_dir():
             (domain_dir / "index.html").write_text(
                 build_algo_domain_index(domain, records), encoding="utf-8"
             )
     for name, ginfo in GENERAL_ALGOS.items():
-        g_dir = CODING_ROOT / "pkg" / "algo" / ginfo["folder"]
+        g_dir = CODING_ROOT / "algo" / ginfo["folder"]
         g_dir.mkdir(parents=True, exist_ok=True)
         (g_dir / "index.html").write_text(
             build_general_algo_folder_index(name, records), encoding="utf-8"

@@ -33,16 +33,14 @@ coding/
 │   ├── hackerrank/
 │   ├── leetcode/
 │   └── visa/
-├── pkg/
-│   ├── ai/
-│   ├── algo/
-│   │   ├── backtrack/
-│   │   ├── dp/
-│   │   ├── graph/
-│   │   ├── search/
-│   │   ├── sort/
-│   │   └── stringalgo/
-│   └── data_structure/
+├── algo/
+│   ├── backtrack/
+│   ├── dp/
+│   ├── graph/
+│   ├── search/
+│   ├── sort/
+│   └── stringalgo/
+├── data_structure/
 └── scripts/
 ```
 
@@ -75,10 +73,10 @@ go run ./<level>/<tag>/<question>/...
 go run ./<level>/<tag>/<question>/... -example=<name>
 ```
 
-## `pkg/` 慣例 (Package Convention)
+## 套件慣例 (Package Convention)
 
-`pkg/<name>/` 預設為 Go 套件, 走 `go test ./pkg/<name>/...`.
-- `pkg/data_structure/`: 通用資料結構套件 (包含 `ListNode`, `DoublyLinkedList`, `PriorityQueue`, `MinHeap`, `MaxHeap`, `UnionFind`, `Trie`, `BinaryTrie`, `TreeLCA` 等), 題目引用時一律使用 `import ds "coding/pkg/data_structure"`.
-- `pkg/algo/`: 基礎演算法套件，包含 `graph/`（圖結構 `Graph`、`WeightedGraph`、廣度優先走訪 `BreadthFirstSearch`、深度優先走訪 `DepthFirstSearch`、Dijkstra 加權最短路徑 `Dijkstra`、Kahn 拓撲排序 `KahnTopologicalSort`、Kruskal 最小生成樹 `Kruskal`、Prim 最小生成樹 `Prim`、Borůvka 最小生成樹 `Boruvka`、最小生成森林與分割 `MinimumSpanningForest`、次小生成樹 `SecondMST`）、`search/`（二分搜尋 `BinarySearcher`、快速選擇 `QuickSelector`）、`sort/`（快速排序 `QuickSorter`、合併排序 `MergeSorter`、堆積排序 `HeapSorter`）、`stringalgo/`（KMP 搜尋 `KMPSearcher`、Rabin-Karp 滾動雜湊 `RabinKarpSearcher`）、`dp/`（背包問題 `KnapsackSolver`、最長公共子序列 `LongestCommonSubsequence`、最長遞增子序列 `LongestIncreasingSubsequence`）以及 `backtrack/`（排列 `PermutationGenerator`、組合 `CombinationGenerator`、子集 `SubsetGenerator`）。題目引用時使用 `import "coding/pkg/algo/<domain>"`。
-- `pkg/ai/`: 是 `唯一` 例外, 為純 Markdown AI 工程面試題庫 (鏡像 `pallavi-shekhar/ai-engineering-interview-questions-company-wise`), 不含任何 `.go` 檔, 也不進 `go test`. CI guard: `find pkg/ai -name "*.go"` 應為空. 任何對 `pkg/ai/` 內檔案的擴充, 一律遵循 `pkg/ai/terminology.md` 的 frontmatter schema 與檔名規則. 重新匯入來源資料: `python3 scripts/import_ai_questions.py all`.
+`data_structure/` 與 `algo/` 為 Go 套件, 走 `go test ./...`.
+- `data_structure/`: 通用資料結構套件 (包含 `ListNode`, `DoublyLinkedList`, `PriorityQueue`, `MinHeap`, `MaxHeap`, `UnionFind`, `Trie`, `BinaryTrie`, `TreeLCA` 等), 題目引用時一律使用 `import ds "coding/data_structure"`.
+- `algo/`: 基礎演算法套件，包含 `graph/`（圖結構 `Graph`、`WeightedGraph`、廣度優先走訪 `BreadthFirstSearch`、深度優先走訪 `DepthFirstSearch`、Dijkstra 加權最短路徑 `Dijkstra`、Kahn 拓撲排序 `KahnTopologicalSort`、Kruskal 最小生成樹 `Kruskal`、Prim 最小生成樹 `Prim`、Borůvka 最小生成樹 `Boruvka`、最小生成森林與分割 `MinimumSpanningForest`、次小生成樹 `SecondMST`）、`search/`（二分搜尋 `BinarySearcher`、快速選擇 `QuickSelector`）、`sort/`（快速排序 `QuickSorter`、合併排序 `MergeSorter`、堆積排序 `HeapSorter`）、`stringalgo/`（KMP 搜尋 `KMPSearcher`、Rabin-Karp 滾動雜湊 `RabinKarpSearcher`）、`dp/`（背包問題 `KnapsackSolver`、最長公共子序列 `LongestCommonSubsequence`、最長遞增子序列 `LongestIncreasingSubsequence`）以及 `backtrack/`（排列 `PermutationGenerator`、組合 `CombinationGenerator`、子集 `SubsetGenerator`）。題目引用時使用 `import "coding/algo/<domain>"`.
+- `../ai/`: 純 Markdown AI 工程面試題庫 (鏡像 `pallavi-shekhar/ai-engineering-interview-questions-company-wise`), 不含任何 `.go` 檔. CI guard: `find ../ai -name "*.go"` 應為空. 任何對 `ai/` 內檔案的擴充, 一律遵循 `../ai/terminology.md` 的 frontmatter schema 與檔名規則. 重新匯入來源資料: `python3 scripts/import_ai_questions.py all`.
 

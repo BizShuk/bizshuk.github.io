@@ -234,15 +234,15 @@ GENERAL_ALGOS: dict[str, dict] = {
 
 def get_ds_href(ds_name: str, base_prefix: str) -> str:
     folder = DS_CATALOG[ds_name]["folder"]
-    return f"{base_prefix}pkg/data_structure/{folder}/index.html"
+    return f"{base_prefix}data_structure/{folder}/index.html"
 
 
 def get_algo_href(algo_name: str, base_prefix: str) -> str:
     for domain, info in ALGO_DOMAIN_CATALOG.items():
         if algo_name in info["algos"]:
             slug = info["algos"][algo_name]["slug"]
-            return f"{base_prefix}pkg/algo/{domain}/index.html#{slug}"
+            return f"{base_prefix}algo/{domain}/index.html#{slug}"
     if algo_name in GENERAL_ALGOS:
         folder = GENERAL_ALGOS[algo_name]["folder"]
-        return f"{base_prefix}pkg/algo/{folder}/index.html"
-    return f"{base_prefix}pkg/algo/index.html"
+        return f"{base_prefix}algo/{folder}/index.html"
+    return f"{base_prefix}algo/index.html"

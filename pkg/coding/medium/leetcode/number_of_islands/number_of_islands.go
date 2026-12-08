@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/union_find"
+import ds "coding/data_structure/union_find"
 
 // GetNumberOfIslands [Union-Find Island Sweep] counts 4-directionally connected groups of 1s in binaryMatrix.
 // Each land cell joins its up and left land neighbours, so every edge is visited once.

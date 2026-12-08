@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/binary_tree"
+import ds "coding/data_structure/binary_tree"
 
 // TreeFromSlice [Tree Serialization] builds a binary tree from level-order slice where nil represents absent nodes.
 func TreeFromSlice(values []*int) *ds.TreeNode[int] {

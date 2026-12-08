@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure/binary_tree"
+	ds "coding/data_structure/binary_tree"
 )
 
 // LevelSumAnalyzer [Level Sum Maximization] delegates level-sum maximization to an injected LevelSumFinder strategy.

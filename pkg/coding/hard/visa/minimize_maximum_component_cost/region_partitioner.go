@@ -1,8 +1,8 @@
 package main
 
 import (
-	"coding/pkg/data_structure/union_find"
-	"coding/pkg/data_structure/heap"
+	"coding/data_structure/union_find"
+	"coding/data_structure/heap"
 	"sort"
 )
 

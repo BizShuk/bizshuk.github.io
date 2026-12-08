@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>9. AI System Design — AI Interview Questions</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.55rem; font-weight: 700; }
+    .subtitle { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.93rem; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #f3f1eb;
+      color: var(--ink);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-count { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-input, .filter-select {
+      padding: 0.36rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.83rem;
+    }
+    .search-input { flex: 1 1 220px; min-width: 180px; }
+    .btn-lite {
+      padding: 0.36rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .btn-lite:hover { background: var(--header); }
+    .count { font-size: 0.84rem; color: var(--muted); margin-left: auto; }
+    .q-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .q-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf8f3;
+      padding: 0.65rem 0.85rem;
+    }
+    .q-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+    .q-status-btn {
+      flex: 0 0 auto;
+      margin-top: 0.15rem;
+      width: 1.45rem;
+      height: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+      color: transparent;
+      user-select: none;
+    }
+    .q-status-btn[data-status="checked"] {
+      background: var(--ok-bg);
+      border-color: #9fd3b0;
+      color: var(--ok);
+    }
+    .q-status-btn[data-status="classic"] {
+      background: var(--warn-bg);
+      border-color: #e6c365;
+      color: var(--warn);
+    }
+    .q-details { flex: 1 1 auto; min-width: 0; }
+    .q-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.4rem;
+      font-size: 0.93rem;
+    }
+    .q-summary::-webkit-details-marker { display: none; }
+    .q-idx {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .q-title { font-weight: 600; color: var(--ink); }
+    .q-details[open] .q-title { color: var(--link); }
+    .q-meta-inline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-left: auto;
+    }
+    .q-body {
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+    .q-body h2 { font-size: 1rem; margin: 0.85rem 0 0.35rem; }
+    .q-body h2:first-child { margin-top: 0; }
+    .q-body pre {
+      padding: 0.75rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.81rem;
+    }
+    .q-body code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+    }
+    .q-raw-link {
+      margin-top: 0.75rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      font-family: "JetBrains Mono", monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../coding/index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../index.html">ai</a>
+        <span class="sep">/</span>
+        <strong>9.ai-system-design</strong>
+      </nav>
+      <div class="nav-links"><a class="pill-link" href="../index.html">All AI Topics</a><a class="pill-link" href="../8.multimodal-speech-and-voice-ai/index.html">← Ch. 8</a><a class="pill-link" href="../10.coding-and-data-structures/index.html">Ch. 10 →</a><a class="pill-link" href="../../coding/index.html">All Coding</a></div>
+    </header>
+    <h1>9. AI System Design</h1>
+    <p class="subtitle">AI 系統設計 (高層架構、capacity、cost、reliability、scaling) · 82 questions</p>
+
+    <div class="filters">
+      <input type="search" class="search-input" id="search-input" placeholder="Search questions..." aria-label="Search questions" />
+      <select class="filter-select" id="company-filter" aria-label="Filter by company">
+        <option value="all">All companies</option>
+        <option value="abridge">abridge</option><option value="amazon-aws">amazon-aws</option><option value="anthropic">anthropic</option><option value="apple">apple</option><option value="character-ai">character-ai</option><option value="cognition">cognition</option><option value="cohere">cohere</option><option value="consumer-ml">consumer-ml</option><option value="cursor">cursor</option><option value="databricks">databricks</option><option value="figure-ai">figure-ai</option><option value="glean">glean</option><option value="google-deepmind">google-deepmind</option><option value="groq">groq</option><option value="harvey">harvey</option><option value="hugging-face">hugging-face</option><option value="meta">meta</option><option value="microsoft">microsoft</option><option value="mistral">mistral</option><option value="nvidia">nvidia</option><option value="openai">openai</option><option value="palantir">palantir</option><option value="perplexity">perplexity</option><option value="sarvam">sarvam</option><option value="scale-ai">scale-ai</option><option value="sierra">sierra</option><option value="tesla">tesla</option><option value="together-ai">together-ai</option><option value="waymo">waymo</option><option value="xai">xai</option><option value="zhipu-glm">zhipu-glm</option>
+      </select>
+      <select class="filter-select" id="status-filter" aria-label="Filter by status">
+        <option value="all">All status</option>
+        <option value="answered">Has Answer</option>
+        <option value="empty">Empty</option>
+        <option value="checked">Checked</option>
+        <option value="classic">Classic</option>
+      </select>
+      <button type="button" class="btn-lite" id="toggle-all-btn">Expand All</button>
+      <button type="button" class="btn-lite" id="reset-btn">Reset</button>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="q-list" id="q-list">
+      <article class="q-item" data-qkey="9.ai-system-design-enterprise-rag-assistant-over-10m-documents-906784" data-companies="openai,microsoft,amazon-aws,databricks,scale-ai" data-answered="0" data-title="design an enterprise rag assistant over 10m documents with per-user permissions."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-enterprise-rag-assistant-over-10m-documents-906784" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">1.</span><span class="q-title">Design an enterprise RAG assistant over 10M documents with per-user permissions.</span><span class="q-meta-inline"><span class="tag-pill">openai</span><span class="tag-pill">microsoft</span><span class="tag-pill">amazon-aws</span><span class="tag-pill">databricks</span><span class="tag-pill">scale-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an enterprise RAG assistant over 10M documents with per-user permissions.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (384-385); mentioned companies: openai/microsoft/amazon-aws/databricks/scale-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 384-385</li>
+</ul><div class="q-raw-link"><a href="enterprise-rag-assistant-over-10m-documents-906784.md">Raw Markdown (enterprise-rag-assistant-over-10m-documents-906784.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-serving-stack-consumer-chat-assistant-at-d335d1" data-companies="anthropic,openai,meta,xai" data-answered="1" data-title="design the serving stack for a consumer chat assistant at hundreds of millions of users."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-serving-stack-consumer-chat-assistant-at-d335d1" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">2.</span><span class="q-title">Design the serving stack for a consumer chat assistant at hundreds of millions of users.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">anthropic</span><span class="tag-pill">openai</span><span class="tag-pill">meta</span><span class="tag-pill">xai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the serving stack for a consumer chat assistant at hundreds of millions of users.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.substack.com/p/inside-chatgpt-what-happens-after">Inside ChatGPT: What Happens After You Hit Enter</a> and <a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (405-407); mentioned companies: anthropic/openai/meta/xai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 405-407</li>
+</ul><div class="q-raw-link"><a href="serving-stack-consumer-chat-assistant-at-d335d1.md">Raw Markdown (serving-stack-consumer-chat-assistant-at-d335d1.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-customer-support-agent-can-take-real-17f6aa" data-companies="consumer-ml,sierra" data-answered="0" data-title="design a customer-support agent that can take real actions, with escalation to humans."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-customer-support-agent-can-take-real-17f6aa" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">3.</span><span class="q-title">Design a customer-support agent that can take real actions, with escalation to humans.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span><span class="tag-pill">sierra</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a customer-support agent that can take real actions, with escalation to humans.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (389-390); mentioned companies: consumer-ml/sierra</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 389-390</li>
+</ul><div class="q-raw-link"><a href="customer-support-agent-can-take-real-17f6aa.md">Raw Markdown (customer-support-agent-can-take-real-17f6aa.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-llm-gateway-routing-across-providers-failover-5fd455" data-companies="perplexity,palantir" data-answered="1" data-title="design an llm gateway: routing across providers, failover, caching, budgets and rate limits."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-llm-gateway-routing-across-providers-failover-5fd455" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">4.</span><span class="q-title">Design an LLM gateway: routing across providers, failover, caching, budgets and rate limits.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">perplexity</span><span class="tag-pill">palantir</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an LLM gateway: routing across providers, failover, caching, budgets and rate limits.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-routing">LLM Routing</a> and <a href="https://outcomeschool.com/blog/how-does-semantic-caching-work">How does Semantic Caching work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (402-404); mentioned companies: perplexity/palantir</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 402-404</li>
+</ul><div class="q-raw-link"><a href="llm-gateway-routing-across-providers-failover-5fd455.md">Raw Markdown (llm-gateway-routing-across-providers-failover-5fd455.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-text-sql-system-over-warehouse-with-0d4141" data-companies="databricks,palantir" data-answered="0" data-title="design a text-to-sql system over a warehouse with thousands of tables."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-text-sql-system-over-warehouse-with-0d4141" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">5.</span><span class="q-title">Design a Text-to-SQL system over a warehouse with thousands of tables.</span><span class="q-meta-inline"><span class="tag-pill">databricks</span><span class="tag-pill">palantir</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a Text-to-SQL system over a warehouse with thousands of tables.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (398-399); mentioned companies: databricks/palantir</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 398-399</li>
+</ul><div class="q-raw-link"><a href="text-sql-system-over-warehouse-with-0d4141.md">Raw Markdown (text-sql-system-over-warehouse-with-0d4141.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-agent-can-take-actions-spreadsheet-insert-db202e" data-companies="microsoft" data-answered="0" data-title="design an agent that can take actions in a spreadsheet (“insert a pivot table of q3 sales by region”): orchestration, tools and failure handling."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-agent-can-take-actions-spreadsheet-insert-db202e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">6.</span><span class="q-title">Design an agent that can take actions in a spreadsheet (“insert a pivot table of Q3 sales by region”): orchestration, tools and failure handling.</span><span class="q-meta-inline"><span class="tag-pill">microsoft</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an agent that can take actions in a spreadsheet (“insert a pivot table of Q3 sales by region”): orchestration, tools and failure handling.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1082-1082); mentioned companies: microsoft</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1082-1082</li>
+</ul><div class="q-raw-link"><a href="agent-can-take-actions-spreadsheet-insert-db202e.md">Raw Markdown (agent-can-take-actions-spreadsheet-insert-db202e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-agent-model-outputs-edited-version-500-a8615a" data-companies="cursor" data-answered="1" data-title="your agent model outputs an edited version of a 500-line file. applying it verbatim is slow and error-prone. how do you make “apply” fast and reliable?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-agent-model-outputs-edited-version-500-a8615a" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">7.</span><span class="q-title">Your agent model outputs an edited version of a 500-line file. Applying it verbatim is slow and error-prone. How do you make “apply” fast and reliable?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Your agent model outputs an edited version of a 500-line file. Applying it verbatim is slow and error-prone. How do you make “apply” fast and reliable?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-cursor-work">How does Cursor work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1605-1606); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1605-1606</li>
+</ul><div class="q-raw-link"><a href="agent-model-outputs-edited-version-500-a8615a.md">Raw Markdown (agent-model-outputs-edited-version-500-a8615a.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-agent-needs-iterate-on-code-run-72b021" data-companies="cursor" data-answered="0" data-title="an agent needs to iterate on code (run builds, tests, lints) without disturbing what the user sees in their editor. architect that."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-agent-needs-iterate-on-code-run-72b021" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">8.</span><span class="q-title">An agent needs to iterate on code (run builds, tests, lints) without disturbing what the user sees in their editor. Architect that.</span><span class="q-meta-inline"><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>An agent needs to iterate on code (run builds, tests, lints) without disturbing what the user sees in their editor. Architect that.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1607-1607); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1607-1607</li>
+</ul><div class="q-raw-link"><a href="agent-needs-iterate-on-code-run-72b021.md">Raw Markdown (agent-needs-iterate-on-code-run-72b021.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-answer-engine-handle-breaking-news-query-de635f" data-companies="perplexity" data-answered="0" data-title="how does an answer engine handle breaking news: a query about something that happened 20 minutes ago?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-answer-engine-handle-breaking-news-query-de635f" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">9.</span><span class="q-title">How does an answer engine handle breaking news: a query about something that happened 20 minutes ago?</span><span class="q-meta-inline"><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How does an answer engine handle breaking news: a query about something that happened 20 minutes ago?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1549-1549); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1549-1549</li>
+</ul><div class="q-raw-link"><a href="answer-engine-handle-breaking-news-query-de635f.md">Raw Markdown (answer-engine-handle-breaking-news-query-de635f.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-answer-engine-user-types-question-gets-4dd61b" data-companies="perplexity" data-answered="0" data-title="design an answer engine: a user types a question and gets a cited, streamed answer. your end-to-end budget is 3 seconds to a complete short answer."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-answer-engine-user-types-question-gets-4dd61b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">10.</span><span class="q-title">Design an answer engine: a user types a question and gets a cited, streamed answer. Your end-to-end budget is 3 seconds to a complete short answer.</span><span class="q-meta-inline"><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an answer engine: a user types a question and gets a cited, streamed answer. Your end-to-end budget is 3 seconds to a complete short answer.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1544-1544); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1544-1544</li>
+</ul><div class="q-raw-link"><a href="answer-engine-user-types-question-gets-4dd61b.md">Raw Markdown (answer-engine-user-types-question-gets-4dd61b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-apis-developers-access-anthropic-models-securely-825672" data-companies="anthropic" data-answered="0" data-title="design apis for developers to access anthropic&#x27;s models securely and efficiently."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-apis-developers-access-anthropic-models-securely-825672" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">11.</span><span class="q-title">Design APIs for developers to access Anthropic&#x27;s models securely and efficiently.</span><span class="q-meta-inline"><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design APIs for developers to access Anthropic's models securely and efficiently.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (500-500); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 500-500</li>
+</ul><div class="q-raw-link"><a href="apis-developers-access-anthropic-models-securely-825672.md">Raw Markdown (apis-developers-access-anthropic-models-securely-825672.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-autoglm-end-end-cloud-service-letting-2bea56" data-companies="zhipu-glm" data-answered="1" data-title="design autoglm end to end: a cloud service letting users delegate multi-step phone tasks (“order my usual coffee”) to an autonomous agent. architecture and failure modes."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-autoglm-end-end-cloud-service-letting-2bea56" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">12.</span><span class="q-title">Design AutoGLM end to end: a cloud service letting users delegate multi-step phone tasks (“order my usual coffee”) to an autonomous agent. Architecture and failure modes.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">zhipu-glm</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design AutoGLM end to end: a cloud service letting users delegate multi-step phone tasks (“order my usual coffee”) to an autonomous agent. Architecture and failure modes.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-do-computer-use-agents-work">How do Computer-Use Agents work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (949-950); mentioned companies: zhipu-glm</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 949-950</li>
+</ul><div class="q-raw-link"><a href="autoglm-end-end-cloud-service-letting-2bea56.md">Raw Markdown (autoglm-end-end-cloud-service-letting-2bea56.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-bank-wants-whole-stack-model-rag-b8e87c" data-companies="cohere" data-answered="0" data-title="a bank wants the whole stack (model, rag, agents) deployed air-gapped on their own gpus. what actually changes versus your saas?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-bank-wants-whole-stack-model-rag-b8e87c" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">13.</span><span class="q-title">A bank wants the whole stack (model, RAG, agents) deployed air-gapped on their own GPUs. What actually changes versus your SaaS?</span><span class="q-meta-inline"><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A bank wants the whole stack (model, RAG, agents) deployed air-gapped on their own GPUs. What actually changes versus your SaaS?</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (829-829); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 829-829</li>
+</ul><div class="q-raw-link"><a href="bank-wants-whole-stack-model-rag-b8e87c.md">Raw Markdown (bank-wants-whole-stack-model-rag-b8e87c.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-classifier-predicts-optimal-moment-insert-commercial-487599" data-companies="google-deepmind" data-answered="0" data-title="design a classifier that predicts the optimal moment to insert a commercial break in a video."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-classifier-predicts-optimal-moment-insert-commercial-487599" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">14.</span><span class="q-title">Design a classifier that predicts the optimal moment to insert a commercial break in a video.</span><span class="q-meta-inline"><span class="tag-pill">google-deepmind</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a classifier that predicts the optimal moment to insert a commercial break in a video.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (636-636); mentioned companies: google-deepmind</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 636-636</li>
+</ul><div class="q-raw-link"><a href="classifier-predicts-optimal-moment-insert-commercial-487599.md">Raw Markdown (classifier-predicts-optimal-moment-insert-commercial-487599.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-claude-chat-service-896f07" data-companies="anthropic" data-answered="0" data-title="design the claude chat service."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-claude-chat-service-896f07" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">15.</span><span class="q-title">Design the Claude chat service.</span><span class="q-meta-inline"><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the Claude chat service.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (497-497); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 497-497</li>
+</ul><div class="q-raw-link"><a href="claude-chat-service-896f07.md">Raw Markdown (claude-chat-service-896f07.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-code-assistant-repo-indexing-context-assembly-8db1ef" data-companies="cursor" data-answered="1" data-title="design a code assistant: repo indexing, context assembly, edit application, evaluation."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-code-assistant-repo-indexing-context-assembly-8db1ef" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">16.</span><span class="q-title">Design a code assistant: repo indexing, context assembly, edit application, evaluation.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a code assistant: repo indexing, context assembly, edit application, evaluation.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-cursor-work">How does Cursor work?</a> and <a href="https://outcomeschool.com/blog/how-does-claude-code-work">How does Claude Code work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (386-388); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 386-388</li>
+</ul><div class="q-raw-link"><a href="code-assistant-repo-indexing-context-assembly-8db1ef.md">Raw Markdown (code-assistant-repo-indexing-context-assembly-8db1ef.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-comet-hybrid-browser-architecture-combining-on-df4272" data-companies="perplexity" data-answered="0" data-title="design comet&#x27;s hybrid browser architecture combining on-device privacy with cloud ai assistance."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-comet-hybrid-browser-architecture-combining-on-df4272" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">17.</span><span class="q-title">Design Comet&#x27;s hybrid browser architecture combining on-device privacy with cloud AI assistance.</span><span class="q-meta-inline"><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design Comet's hybrid browser architecture combining on-device privacy with cloud AI assistance.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1548-1548); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1548-1548</li>
+</ul><div class="q-raw-link"><a href="comet-hybrid-browser-architecture-combining-on-df4272.md">Raw Markdown (comet-hybrid-browser-architecture-combining-on-df4272.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-connector-framework-syncs-content-permissions-from-7259c0" data-companies="glean" data-answered="0" data-title="design a connector framework that syncs content and permissions from 100+ saas apps into one index."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-connector-framework-syncs-content-permissions-from-7259c0" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">18.</span><span class="q-title">Design a connector framework that syncs content and permissions from 100+ SaaS apps into one index.</span><span class="q-meta-inline"><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a connector framework that syncs content and permissions from 100+ SaaS apps into one index.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1776-1776); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1776-1776</li>
+</ul><div class="q-raw-link"><a href="connector-framework-syncs-content-permissions-from-7259c0.md">Raw Markdown (connector-framework-syncs-content-permissions-from-7259c0.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-content-moderation-system-combining-classifiers-llms-f2ee28" data-companies="meta" data-answered="0" data-title="design a content-moderation system combining classifiers and llms."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-content-moderation-system-combining-classifiers-llms-f2ee28" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">19.</span><span class="q-title">Design a content-moderation system combining classifiers and LLMs.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a content-moderation system combining classifiers and LLMs.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (394-395); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 394-395</li>
+</ul><div class="q-raw-link"><a href="content-moderation-system-combining-classifiers-llms-f2ee28.md">Raw Markdown (content-moderation-system-combining-classifiers-llms-f2ee28.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-content-recommendation-system-streaming-catalogue-including-2525f4" data-companies="consumer-ml" data-answered="0" data-title="design a content recommendation system for a streaming catalogue, including cold-start for new titles and new users."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-content-recommendation-system-streaming-catalogue-including-2525f4" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">20.</span><span class="q-title">Design a content recommendation system for a streaming catalogue, including cold-start for new titles and new users.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a content recommendation system for a streaming catalogue, including cold-start for new titles and new users.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1315-1315); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1315-1315</li>
+</ul><div class="q-raw-link"><a href="content-recommendation-system-streaming-catalogue-including-2525f4.md">Raw Markdown (content-recommendation-system-streaming-catalogue-including-2525f4.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-copilot-feature-answers-questions-over-user-b7f3f3" data-companies="microsoft" data-answered="0" data-title="design a copilot feature that answers questions over a user&#x27;s work email, documents and meetings, without ever leaking content the user can&#x27;t access."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-copilot-feature-answers-questions-over-user-b7f3f3" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">21.</span><span class="q-title">Design a Copilot feature that answers questions over a user&#x27;s work email, documents and meetings, without ever leaking content the user can&#x27;t access.</span><span class="q-meta-inline"><span class="tag-pill">microsoft</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a Copilot feature that answers questions over a user's work email, documents and meetings, without ever leaking content the user can't access.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1081-1081); mentioned companies: microsoft</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1081-1081</li>
+</ul><div class="q-raw-link"><a href="copilot-feature-answers-questions-over-user-b7f3f3.md">Raw Markdown (copilot-feature-answers-questions-over-user-b7f3f3.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-cursor-tab-next-edit-prediction-system-89c772" data-companies="cursor" data-answered="1" data-title="design cursor&#x27;s tab (next-edit prediction) system: it must feel instant (sub-100 ms perceived latency) for millions of daily users."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-cursor-tab-next-edit-prediction-system-89c772" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">22.</span><span class="q-title">Design Cursor&#x27;s tab (next-edit prediction) system: it must feel instant (sub-100 ms perceived latency) for millions of daily users.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design Cursor's tab (next-edit prediction) system: it must feel instant (sub-100 ms perceived latency) for millions of daily users.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-cursor-work">How does Cursor work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1600-1601); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1600-1601</li>
+</ul><div class="q-raw-link"><a href="cursor-tab-next-edit-prediction-system-89c772.md">Raw Markdown (cursor-tab-next-edit-prediction-system-89c772.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-data-engine-fleet-triggers-upload-labelling-48e914" data-companies="tesla" data-answered="0" data-title="design the data engine: fleet triggers → upload → labelling → retraining → shadow-mode validation → release."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-data-engine-fleet-triggers-upload-labelling-48e914" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">23.</span><span class="q-title">Design the data engine: fleet triggers → upload → labelling → retraining → shadow-mode validation → release.</span><span class="q-meta-inline"><span class="tag-pill">tesla</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the data engine: fleet triggers → upload → labelling → retraining → shadow-mode validation → release.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1279-1279); mentioned companies: tesla</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1279-1279</li>
+</ul><div class="q-raw-link"><a href="data-engine-fleet-triggers-upload-labelling-48e914.md">Raw Markdown (data-engine-fleet-triggers-upload-labelling-48e914.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-devin-runs-asynchronously-cloud-windsurf-cascade-fc2b1b" data-companies="cognition" data-answered="0" data-title="devin runs asynchronously in the cloud; windsurf&#x27;s cascade runs in the editor next to the user. what actually changes between those two products, technically?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-devin-runs-asynchronously-cloud-windsurf-cascade-fc2b1b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">24.</span><span class="q-title">Devin runs asynchronously in the cloud; Windsurf&#x27;s Cascade runs in the editor next to the user. What actually changes between those two products, technically?</span><span class="q-meta-inline"><span class="tag-pill">cognition</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Devin runs asynchronously in the cloud; Windsurf's Cascade runs in the editor next to the user. What actually changes between those two products, technically?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1641-1641); mentioned companies: cognition</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1641-1641</li>
+</ul><div class="q-raw-link"><a href="devin-runs-asynchronously-cloud-windsurf-cascade-fc2b1b.md">Raw Markdown (devin-runs-asynchronously-cloud-windsurf-cascade-fc2b1b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-discovery-search-across-millions-user-created-3ef898" data-companies="character-ai" data-answered="0" data-title="design discovery and search across millions of user-created characters."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-discovery-search-across-millions-user-created-3ef898" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">25.</span><span class="q-title">Design discovery and search across millions of user-created characters.</span><span class="q-meta-inline"><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design discovery and search across millions of user-created characters.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1815-1815); mentioned companies: character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1815-1815</li>
+</ul><div class="q-raw-link"><a href="discovery-search-across-millions-user-created-3ef898.md">Raw Markdown (discovery-search-across-millions-user-created-3ef898.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-distributed-search-system-billion-documents-at-2adfd6" data-companies="anthropic" data-answered="0" data-title="design a distributed search system for 1 billion documents at 1 million qps."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-distributed-search-system-billion-documents-at-2adfd6" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">26.</span><span class="q-title">Design a distributed search system for 1 billion documents at 1 million QPS.</span><span class="q-meta-inline"><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a distributed search system for 1 billion documents at 1 million QPS.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (499-499); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 499-499</li>
+</ul><div class="q-raw-link"><a href="distributed-search-system-billion-documents-at-2adfd6.md">Raw Markdown (distributed-search-system-billion-documents-at-2adfd6.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-document-intelligence-pipeline-scanned-pdfs-structured-d50aa1" data-companies="palantir" data-answered="0" data-title="design a document-intelligence pipeline: scanned pdfs in, structured fields out, at 10m documents."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-document-intelligence-pipeline-scanned-pdfs-structured-d50aa1" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">27.</span><span class="q-title">Design a document-intelligence pipeline: scanned PDFs in, structured fields out, at 10M documents.</span><span class="q-meta-inline"><span class="tag-pill">palantir</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a document-intelligence pipeline: scanned PDFs in, structured fields out, at 10M documents.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (396-397); mentioned companies: palantir</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 396-397</li>
+</ul><div class="q-raw-link"><a href="document-intelligence-pipeline-scanned-pdfs-structured-d50aa1.md">Raw Markdown (document-intelligence-pipeline-scanned-pdfs-structured-d50aa1.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-dynamic-pricing-surge-two-sided-marketplace-4815c7" data-companies="consumer-ml" data-answered="0" data-title="design dynamic pricing / surge for a two-sided marketplace and describe the feedback loops that can go wrong."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-dynamic-pricing-surge-two-sided-marketplace-4815c7" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">28.</span><span class="q-title">Design dynamic pricing / surge for a two-sided marketplace and describe the feedback loops that can go wrong.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design dynamic pricing / surge for a two-sided marketplace and describe the feedback loops that can go wrong.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1317-1317); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1317-1317</li>
+</ul><div class="q-raw-link"><a href="dynamic-pricing-surge-two-sided-marketplace-4815c7.md">Raw Markdown (dynamic-pricing-surge-two-sided-marketplace-4815c7.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-end-end-classification-pipeline-marketplace-listings-65256d" data-companies="meta" data-answered="0" data-title="design an end-to-end classification pipeline for marketplace listings."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-end-end-classification-pipeline-marketplace-listings-65256d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">29.</span><span class="q-title">Design an end-to-end classification pipeline for Marketplace listings.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an end-to-end classification pipeline for Marketplace listings.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (700-700); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 700-700</li>
+</ul><div class="q-raw-link"><a href="end-end-classification-pipeline-marketplace-listings-65256d.md">Raw Markdown (end-end-classification-pipeline-marketplace-listings-65256d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-end-end-pipeline-producing-rlhf-preference-03bdd0" data-companies="scale-ai" data-answered="1" data-title="design an end-to-end pipeline producing rlhf preference data for a frontier lab: 100k prompt-response comparisons a week, with quality guarantees."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-end-end-pipeline-producing-rlhf-preference-03bdd0" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">30.</span><span class="q-title">Design an end-to-end pipeline producing RLHF preference data for a frontier lab: 100k prompt-response comparisons a week, with quality guarantees.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">scale-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an end-to-end pipeline producing RLHF preference data for a frontier lab: 100k prompt-response comparisons a week, with quality guarantees.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/reinforcement-learning-from-human-feedback-rlhf">Reinforcement Learning from Human Feedback (RLHF)</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1494-1495); mentioned companies: scale-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1494-1495</li>
+</ul><div class="q-raw-link"><a href="end-end-pipeline-producing-rlhf-preference-03bdd0.md">Raw Markdown (end-end-pipeline-producing-rlhf-preference-03bdd0.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-eta-prediction-system-ride-hailing-marketplace-0f4fce" data-companies="consumer-ml" data-answered="0" data-title="design the eta prediction system for a ride-hailing marketplace. what features, what model, how do you serve it in &lt;100 ms?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-eta-prediction-system-ride-hailing-marketplace-0f4fce" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">31.</span><span class="q-title">Design the ETA prediction system for a ride-hailing marketplace. What features, what model, how do you serve it in &lt;100 ms?</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the ETA prediction system for a ride-hailing marketplace. What features, what model, how do you serve it in &lt;100 ms?</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1313-1313); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1313-1313</li>
+</ul><div class="q-raw-link"><a href="eta-prediction-system-ride-hailing-marketplace-0f4fce.md">Raw Markdown (eta-prediction-system-ride-hailing-marketplace-0f4fce.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-execution-environment-thousands-concurrent-cloud-coding-7e9853" data-companies="cognition" data-answered="0" data-title="design the execution environment for thousands of concurrent cloud coding agents. it must survive the agent waiting forty minutes for ci."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-execution-environment-thousands-concurrent-cloud-coding-7e9853" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">32.</span><span class="q-title">Design the execution environment for thousands of concurrent cloud coding agents. It must survive the agent waiting forty minutes for CI.</span><span class="q-meta-inline"><span class="tag-pill">cognition</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the execution environment for thousands of concurrent cloud coding agents. It must survive the agent waiting forty minutes for CI.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1640-1640); mentioned companies: cognition</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1640-1640</li>
+</ul><div class="q-raw-link"><a href="execution-environment-thousands-concurrent-cloud-coding-7e9853.md">Raw Markdown (execution-environment-thousands-concurrent-cloud-coding-7e9853.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-file-sharing-distribution-system-93616f" data-companies="anthropic" data-answered="0" data-title="design a file-sharing / distribution system."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-file-sharing-distribution-system-93616f" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">33.</span><span class="q-title">Design a file-sharing / distribution system.</span><span class="q-meta-inline"><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a file-sharing / distribution system.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (501-501); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 501-501</li>
+</ul><div class="q-raw-link"><a href="file-sharing-distribution-system-93616f.md">Raw Markdown (file-sharing-distribution-system-93616f.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-fraud-detection-system-with-heavy-class-12fdca" data-companies="consumer-ml" data-answered="0" data-title="design a fraud-detection system with heavy class imbalance and an adversarial opponent."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-fraud-detection-system-with-heavy-class-12fdca" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">34.</span><span class="q-title">Design a fraud-detection system with heavy class imbalance and an adversarial opponent.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a fraud-detection system with heavy class imbalance and an adversarial opponent.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1320-1320); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1320-1320</li>
+</ul><div class="q-raw-link"><a href="fraud-detection-system-with-heavy-class-12fdca.md">Raw Markdown (fraud-detection-system-with-heavy-class-12fdca.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-glean-ranking-leans-on-knowledge-graph-6e8f91" data-companies="glean" data-answered="1" data-title="glean&#x27;s ranking leans on a knowledge graph of people, content and activity. how would you build that graph, and how does it improve retrieval beyond embedding similarity?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-glean-ranking-leans-on-knowledge-graph-6e8f91" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">35.</span><span class="q-title">Glean&#x27;s ranking leans on a knowledge graph of people, content and activity. How would you build that graph, and how does it improve retrieval beyond embedding similarity?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Glean's ranking leans on a knowledge graph of people, content and activity. How would you build that graph, and how does it improve retrieval beyond embedding similarity?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/graphrag">GraphRAG</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1777-1778); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1777-1778</li>
+</ul><div class="q-raw-link"><a href="glean-ranking-leans-on-knowledge-graph-6e8f91.md">Raw Markdown (glean-ranking-leans-on-knowledge-graph-6e8f91.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-have-10-hours-demonstrations-new-task-03a13f" data-companies="figure-ai" data-answered="0" data-title="you have 10 hours of demonstrations for a new task and budget for 50 more. how do you decide what to collect, and what return do you expect?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-have-10-hours-demonstrations-new-task-03a13f" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">36.</span><span class="q-title">You have 10 hours of demonstrations for a new task and budget for 50 more. How do you decide what to collect, and what return do you expect?</span><span class="q-meta-inline"><span class="tag-pill">figure-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You have 10 hours of demonstrations for a new task and budget for 50 more. How do you decide what to collect, and what return do you expect?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1924-1924); mentioned companies: figure-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1924-1924</li>
+</ul><div class="q-raw-link"><a href="have-10-hours-demonstrations-new-task-03a13f.md">Raw Markdown (have-10-hours-demonstrations-new-task-03a13f.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-have-dozens-ranking-signals-brand-new-55134e" data-companies="glean" data-answered="0" data-title="you have dozens of ranking signals and a brand-new tenant with zero interaction data. how do you rank, and how do you improve?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-have-dozens-ranking-signals-brand-new-55134e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">37.</span><span class="q-title">You have dozens of ranking signals and a brand-new tenant with zero interaction data. How do you rank, and how do you improve?</span><span class="q-meta-inline"><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You have dozens of ranking signals and a brand-new tenant with zero interaction data. How do you rank, and how do you improve?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1779-1779); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1779-1779</li>
+</ul><div class="q-raw-link"><a href="have-dozens-ranking-signals-brand-new-55134e.md">Raw Markdown (have-dozens-ranking-signals-brand-new-55134e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-have-hundreds-millions-fleet-miles-find-9d2af2" data-companies="waymo" data-answered="0" data-title="you have hundreds of millions of fleet miles. how do you find and use the rare scenarios that matter?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-have-hundreds-millions-fleet-miles-find-9d2af2" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">38.</span><span class="q-title">You have hundreds of millions of fleet miles. How do you find and use the rare scenarios that matter?</span><span class="q-meta-inline"><span class="tag-pill">waymo</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You have hundreds of millions of fleet miles. How do you find and use the rare scenarios that matter?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1963-1963); mentioned companies: waymo</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1963-1963</li>
+</ul><div class="q-raw-link"><a href="have-hundreds-millions-fleet-miles-find-9d2af2.md">Raw Markdown (have-hundreds-millions-fleet-miles-find-9d2af2.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-hugging-face-hub-millions-git-repos-b03ef4" data-companies="hugging-face" data-answered="0" data-title="design the hugging face hub: millions of git repos where individual files are tens to hundreds of gb."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-hugging-face-hub-millions-git-repos-b03ef4" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">39.</span><span class="q-title">Design the Hugging Face Hub: millions of git repos where individual files are tens to hundreds of GB.</span><span class="q-meta-inline"><span class="tag-pill">hugging-face</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the Hugging Face Hub: millions of git repos where individual files are tens to hundreds of GB.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1466-1466); mentioned companies: hugging-face</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1466-1466</li>
+</ul><div class="q-raw-link"><a href="hugging-face-hub-millions-git-repos-b03ef4.md">Raw Markdown (hugging-face-hub-millions-git-repos-b03ef4.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-improve-product-search-results-focusing-on-b90415" data-companies="google-deepmind" data-answered="1" data-title="how would you improve product search results, focusing on the fraction of relevant documents retrieved (recall)?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-improve-product-search-results-focusing-on-b90415" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">40.</span><span class="q-title">How would you improve product search results, focusing on the fraction of relevant documents retrieved (recall)?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">google-deepmind</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you improve product search results, focusing on the fraction of relevant documents retrieved (recall)?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/precision-vs-recall">Precision vs Recall</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (637-638); mentioned companies: google-deepmind</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 637-638</li>
+</ul><div class="q-raw-link"><a href="improve-product-search-results-focusing-on-b90415.md">Raw Markdown (improve-product-search-results-focusing-on-b90415.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-index-100k-file-monorepo-so-ai-d903a9" data-companies="cursor" data-answered="1" data-title="how would you index a 100k-file monorepo so an ai editor can retrieve relevant context, and keep the index fresh as the user edits?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-index-100k-file-monorepo-so-ai-d903a9" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">41.</span><span class="q-title">How would you index a 100k-file monorepo so an AI editor can retrieve relevant context, and keep the index fresh as the user edits?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you index a 100k-file monorepo so an AI editor can retrieve relevant context, and keep the index fresh as the user edits?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-cursor-work">How does Cursor work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1602-1603); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1602-1603</li>
+</ul><div class="q-raw-link"><a href="index-100k-file-monorepo-so-ai-d903a9.md">Raw Markdown (index-100k-file-monorepo-so-ai-d903a9.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-justify-using-neural-network-given-problem-b34c6a" data-companies="google-deepmind" data-answered="0" data-title="justify using a neural network for a given problem: what do you need to know about the network, dataset, timeline and business context?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-justify-using-neural-network-given-problem-b34c6a" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">42.</span><span class="q-title">Justify using a neural network for a given problem: what do you need to know about the network, dataset, timeline and business context?</span><span class="q-meta-inline"><span class="tag-pill">google-deepmind</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Justify using a neural network for a given problem: what do you need to know about the network, dataset, timeline and business context?</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (639-639); mentioned companies: google-deepmind</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 639-639</li>
+</ul><div class="q-raw-link"><a href="justify-using-neural-network-given-problem-b34c6a.md">Raw Markdown (justify-using-neural-network-given-problem-b34c6a.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-language-translation-model-service-6240c4" data-companies="meta" data-answered="0" data-title="design a language translation model / service."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-language-translation-model-service-6240c4" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">43.</span><span class="q-title">Design a language translation model / service.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a language translation model / service.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (701-701); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 701-701</li>
+</ul><div class="q-raw-link"><a href="language-translation-model-service-6240c4.md">Raw Markdown (language-translation-model-service-6240c4.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-llm-powered-customer-support-assistant-on-ecc9ca" data-companies="consumer-ml" data-answered="0" data-title="design an llm-powered customer-support assistant on top of an existing help centre, with escalation to humans."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-llm-powered-customer-support-assistant-on-ecc9ca" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">44.</span><span class="q-title">Design an LLM-powered customer-support assistant on top of an existing help centre, with escalation to humans.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an LLM-powered customer-support assistant on top of an existing help centre, with escalation to humans.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1321-1321); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1321-1321</li>
+</ul><div class="q-raw-link"><a href="llm-powered-customer-support-assistant-on-ecc9ca.md">Raw Markdown (llm-powered-customer-support-assistant-on-ecc9ca.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-llm-powered-enterprise-search-system-5c2ca0" data-companies="openai" data-answered="0" data-title="how would you build an llm-powered enterprise search system?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-llm-powered-enterprise-search-system-5c2ca0" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">45.</span><span class="q-title">How would you build an LLM-powered enterprise search system?</span><span class="q-meta-inline"><span class="tag-pill">openai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you build an LLM-powered enterprise search system?</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (569-569); mentioned companies: openai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 569-569</li>
+</ul><div class="q-raw-link"><a href="llm-powered-enterprise-search-system-5c2ca0.md">Raw Markdown (llm-powered-enterprise-search-system-5c2ca0.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-meeting-assistant-recording-diarisation-summary-action-51bf0d" data-companies="microsoft" data-answered="0" data-title="design a meeting assistant: recording, diarisation, summary, action items, integrations."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-meeting-assistant-recording-diarisation-summary-action-51bf0d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">46.</span><span class="q-title">Design a meeting assistant: recording, diarisation, summary, action items, integrations.</span><span class="q-meta-inline"><span class="tag-pill">microsoft</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a meeting assistant: recording, diarisation, summary, action items, integrations.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (400-401); mentioned companies: microsoft</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 400-401</li>
+</ul><div class="q-raw-link"><a href="meeting-assistant-recording-diarisation-summary-action-51bf0d.md">Raw Markdown (meeting-assistant-recording-diarisation-summary-action-51bf0d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-memory-database-slack-2da885" data-companies="openai" data-answered="0" data-title="design an in-memory database. / design slack."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-memory-database-slack-2da885" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">47.</span><span class="q-title">Design an in-memory database. / Design Slack.</span><span class="q-meta-inline"><span class="tag-pill">openai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an in-memory database. / Design Slack.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (574-574); mentioned companies: openai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 574-574</li>
+</ul><div class="q-raw-link"><a href="memory-database-slack-2da885.md">Raw Markdown (memory-database-slack-2da885.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-ml-components-behind-instagram-story-feature-6112bd" data-companies="meta" data-answered="0" data-title="design the ml components behind an instagram story feature."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-ml-components-behind-instagram-story-feature-6112bd" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">48.</span><span class="q-title">Design the ML components behind an Instagram Story feature.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the ML components behind an Instagram Story feature.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (699-699); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 699-699</li>
+</ul><div class="q-raw-link"><a href="ml-components-behind-instagram-story-feature-6112bd.md">Raw Markdown (ml-components-behind-instagram-story-feature-6112bd.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-model-streaming-multi-file-edit-while-e1195a" data-companies="cursor" data-answered="0" data-title="the model is streaming a multi-file edit while the user keeps typing in one of those files. how do you apply the edits without corrupting the buffer?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-model-streaming-multi-file-edit-while-e1195a" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">49.</span><span class="q-title">The model is streaming a multi-file edit while the user keeps typing in one of those files. How do you apply the edits without corrupting the buffer?</span><span class="q-meta-inline"><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>The model is streaming a multi-file edit while the user keeps typing in one of those files. How do you apply the edits without corrupting the buffer?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1604-1604); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1604-1604</li>
+</ul><div class="q-raw-link"><a href="model-streaming-multi-file-edit-while-e1195a.md">Raw Markdown (model-streaming-multi-file-edit-while-e1195a.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-multi-tenant-inference-platform-serves-many-a7734f" data-companies="amazon-aws" data-answered="0" data-title="design a multi-tenant inference platform that serves many foundation models to thousands of customers (bedrock-shaped)."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-multi-tenant-inference-platform-serves-many-a7734f" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">50.</span><span class="q-title">Design a multi-tenant inference platform that serves many foundation models to thousands of customers (Bedrock-shaped).</span><span class="q-meta-inline"><span class="tag-pill">amazon-aws</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a multi-tenant inference platform that serves many foundation models to thousands of customers (Bedrock-shaped).</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1152-1152); mentioned companies: amazon-aws</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1152-1152</li>
+</ul><div class="q-raw-link"><a href="multi-tenant-inference-platform-serves-many-a7734f.md">Raw Markdown (multi-tenant-inference-platform-serves-many-a7734f.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-on-prem-deployment-open-weight-model-c85b89" data-companies="mistral" data-answered="0" data-title="design an on-prem deployment of an open-weight model for a european bank that cannot send data to any external api."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-on-prem-deployment-open-weight-model-c85b89" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">51.</span><span class="q-title">Design an on-prem deployment of an open-weight model for a European bank that cannot send data to any external API.</span><span class="q-meta-inline"><span class="tag-pill">mistral</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design an on-prem deployment of an open-weight model for a European bank that cannot send data to any external API.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (795-795); mentioned companies: mistral</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 795-795</li>
+</ul><div class="q-raw-link"><a href="on-prem-deployment-open-weight-model-c85b89.md">Raw Markdown (on-prem-deployment-open-weight-model-c85b89.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-opening-new-city-structure-safety-case-052587" data-companies="waymo" data-answered="0" data-title="you are opening in a new city. structure the safety case."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-opening-new-city-structure-safety-case-052587" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">52.</span><span class="q-title">You are opening in a new city. Structure the safety case.</span><span class="q-meta-inline"><span class="tag-pill">waymo</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You are opening in a new city. Structure the safety case.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1965-1965); mentioned companies: waymo</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1965-1965</li>
+</ul><div class="q-raw-link"><a href="opening-new-city-structure-safety-case-052587.md">Raw Markdown (opening-new-city-structure-safety-case-052587.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-pair-lpx-decode-accelerators-with-nvidia-78635e" data-companies="groq" data-answered="1" data-title="we pair lpx decode accelerators with nvidia gpus doing prefill and attention. design the serving path across those two machines."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-pair-lpx-decode-accelerators-with-nvidia-78635e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">53.</span><span class="q-title">We pair LPX decode accelerators with NVIDIA GPUs doing prefill and attention. Design the serving path across those two machines.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">groq</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>We pair LPX decode accelerators with NVIDIA GPUs doing prefill and attention. Design the serving path across those two machines.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/prefill-decode-disaggregation">Prefill-Decode Disaggregation in LLM Inference</a> and <a href="https://outcomeschool.com/blog/how-does-an-lpu-work">How does an LPU work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1392-1393); mentioned companies: groq</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1392-1393</li>
+</ul><div class="q-raw-link"><a href="pair-lpx-decode-accelerators-with-nvidia-78635e.md">Raw Markdown (pair-lpx-decode-accelerators-with-nvidia-78635e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-people-may-know-job-recommendation-ranking-3de881" data-companies="consumer-ml" data-answered="0" data-title="design “people you may know” / job-recommendation ranking at a professional network&#x27;s scale."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-people-may-know-job-recommendation-ranking-3de881" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">54.</span><span class="q-title">Design “people you may know” / job-recommendation ranking at a professional network&#x27;s scale.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design “people you may know” / job-recommendation ranking at a professional network's scale.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1316-1316); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1316-1316</li>
+</ul><div class="q-raw-link"><a href="people-may-know-job-recommendation-ranking-3de881.md">Raw Markdown (people-may-know-job-recommendation-ranking-3de881.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-personalised-feed-ranking-system-with-two-290670" data-companies="consumer-ml" data-answered="0" data-title="design a personalised feed ranking system with a two-stage candidate generation and ranking architecture."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-personalised-feed-ranking-system-with-two-290670" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">55.</span><span class="q-title">Design a personalised feed ranking system with a two-stage candidate generation and ranking architecture.</span><span class="q-meta-inline"><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a personalised feed ranking system with a two-stage candidate generation and ranking architecture.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1314-1314); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1314-1314</li>
+</ul><div class="q-raw-link"><a href="personalised-feed-ranking-system-with-two-290670.md">Raw Markdown (personalised-feed-ranking-system-with-two-290670.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-personalised-news-feed-ranking-system-next-03c6e8" data-companies="meta" data-answered="0" data-title="design a personalised news-feed ranking system / the “next post” logic for facebook&#x27;s feed."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-personalised-news-feed-ranking-system-next-03c6e8" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">56.</span><span class="q-title">Design a personalised news-feed ranking system / the “next post” logic for Facebook&#x27;s feed.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a personalised news-feed ranking system / the “next post” logic for Facebook's feed.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (697-697); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 697-697</li>
+</ul><div class="q-raw-link"><a href="personalised-news-feed-ranking-system-next-03c6e8.md">Raw Markdown (personalised-news-feed-ranking-system-next-03c6e8.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-personalised-recommendation-system-rental-listings-using-79a12b" data-companies="google-deepmind" data-answered="0" data-title="design a personalised recommendation system for rental listings using demographics, property metadata, amenities, price, reviews and location."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-personalised-recommendation-system-rental-listings-using-79a12b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">57.</span><span class="q-title">Design a personalised recommendation system for rental listings using demographics, property metadata, amenities, price, reviews and location.</span><span class="q-meta-inline"><span class="tag-pill">google-deepmind</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a personalised recommendation system for rental listings using demographics, property metadata, amenities, price, reviews and location.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (635-635); mentioned companies: google-deepmind</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 635-635</li>
+</ul><div class="q-raw-link"><a href="personalised-recommendation-system-rental-listings-using-79a12b.md">Raw Markdown (personalised-recommendation-system-rental-listings-using-79a12b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-platform-must-support-multiple-llm-providers-75c6f0" data-companies="palantir" data-answered="1" data-title="your platform must support multiple llm providers, including deployments in restricted environments where only some models are available. how do you architect model selection?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-platform-must-support-multiple-llm-providers-75c6f0" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">58.</span><span class="q-title">Your platform must support multiple LLM providers, including deployments in restricted environments where only some models are available. How do you architect model selection?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">palantir</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Your platform must support multiple LLM providers, including deployments in restricted environments where only some models are available. How do you architect model selection?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-routing">LLM Routing</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Forward-Deployed and Enterprise AI → <code>#### AI System Design</code> (2008-2009); mentioned companies: palantir</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 2008-2009</li>
+</ul><div class="q-raw-link"><a href="platform-must-support-multiple-llm-providers-75c6f0.md">Raw Markdown (platform-must-support-multiple-llm-providers-75c6f0.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-podcast-search-engine-with-transcript-indexing-778c39" data-companies="nvidia" data-answered="0" data-title="design a podcast search engine with transcript indexing. / design a recommendation algorithm for type-ahead search."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-podcast-search-engine-with-transcript-indexing-778c39" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">59.</span><span class="q-title">Design a podcast search engine with transcript indexing. / Design a recommendation algorithm for type-ahead search.</span><span class="q-meta-inline"><span class="tag-pill">nvidia</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a podcast search engine with transcript indexing. / Design a recommendation algorithm for type-ahead search.</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1243-1243); mentioned companies: nvidia</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1243-1243</li>
+</ul><div class="q-raw-link"><a href="podcast-search-engine-with-transcript-indexing-778c39.md">Raw Markdown (podcast-search-engine-with-transcript-indexing-778c39.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-present-architecture-workflow-reviewing-000-contracts-21592d" data-companies="harvey" data-answered="0" data-title="present the architecture for a workflow reviewing 5,000 contracts against an 18-question diligence checklist, returning a review grid."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-present-architecture-workflow-reviewing-000-contracts-21592d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">60.</span><span class="q-title">Present the architecture for a workflow reviewing 5,000 contracts against an 18-question diligence checklist, returning a review grid.</span><span class="q-meta-inline"><span class="tag-pill">harvey</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Present the architecture for a workflow reviewing 5,000 contracts against an 18-question diligence checklist, returning a review grid.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1728-1728); mentioned companies: harvey</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1728-1728</li>
+</ul><div class="q-raw-link"><a href="present-architecture-workflow-reviewing-000-contracts-21592d.md">Raw Markdown (present-architecture-workflow-reviewing-000-contracts-21592d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-private-llm-benchmark-leaderboard-seal-style-3366f8" data-companies="scale-ai" data-answered="0" data-title="design a private llm benchmark and leaderboard (seal-style). how do you keep it trustworthy as labs optimise against it?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-private-llm-benchmark-leaderboard-seal-style-3366f8" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">61.</span><span class="q-title">Design a private LLM benchmark and leaderboard (SEAL-style). How do you keep it trustworthy as labs optimise against it?</span><span class="q-meta-inline"><span class="tag-pill">scale-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a private LLM benchmark and leaderboard (SEAL-style). How do you keep it trustworthy as labs optimise against it?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1496-1496); mentioned companies: scale-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1496-1496</li>
+</ul><div class="q-raw-link"><a href="private-llm-benchmark-leaderboard-seal-style-3366f8.md">Raw Markdown (private-llm-benchmark-leaderboard-seal-style-3366f8.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-ranking-system-combining-bm25-dense-retrieval-22090d" data-companies="perplexity" data-answered="1" data-title="design the ranking system combining bm25, dense retrieval and llm reranking across multiple indexes."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-ranking-system-combining-bm25-dense-retrieval-22090d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">62.</span><span class="q-title">Design the ranking system combining BM25, dense retrieval and LLM reranking across multiple indexes.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the ranking system combining BM25, dense retrieval and LLM reranking across multiple indexes.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-hybrid-search-work">How does Hybrid Search work?</a> and <a href="https://outcomeschool.com/blog/how-does-a-reranker-work">How does a Reranker work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1546-1547); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1546-1547</li>
+</ul><div class="q-raw-link"><a href="ranking-system-combining-bm25-dense-retrieval-22090d.md">Raw Markdown (ranking-system-combining-bm25-dense-retrieval-22090d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-real-time-voice-agent-citizen-helpline-240618" data-companies="sarvam" data-answered="1" data-title="design a real-time voice agent for a citizen helpline in hindi and three regional languages, targeting sub-250 ms perceived latency over a phone line."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-real-time-voice-agent-citizen-helpline-240618" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">63.</span><span class="q-title">Design a real-time voice agent for a citizen helpline in Hindi and three regional languages, targeting sub-250 ms perceived latency over a phone line.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">sarvam</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a real-time voice agent for a citizen helpline in Hindi and three regional languages, targeting sub-250 ms perceived latency over a phone line.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/design-a-real-time-voice-ai-agent">Design a Real-Time Voice AI Agent</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (1037-1038); mentioned companies: sarvam</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1037-1038</li>
+</ul><div class="q-raw-link"><a href="real-time-voice-agent-citizen-helpline-240618.md">Raw Markdown (real-time-voice-agent-citizen-helpline-240618.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-recommendation-system-facebook-ads-evaluation-framework-975ad5" data-companies="meta" data-answered="0" data-title="design a recommendation system for facebook ads, and an evaluation framework for ads ranking."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-recommendation-system-facebook-ads-evaluation-framework-975ad5" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">64.</span><span class="q-title">Design a recommendation system for Facebook Ads, and an evaluation framework for ads ranking.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a recommendation system for Facebook Ads, and an evaluation framework for ads ranking.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (698-698); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 698-698</li>
+</ul><div class="q-raw-link"><a href="recommendation-system-facebook-ads-evaluation-framework-975ad5.md">Raw Markdown (recommendation-system-facebook-ads-evaluation-framework-975ad5.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-recommendation-system-instagram-reels-35f1a6" data-companies="meta" data-answered="0" data-title="design the recommendation system for instagram reels."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-recommendation-system-instagram-reels-35f1a6" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">65.</span><span class="q-title">Design the recommendation system for Instagram Reels.</span><span class="q-meta-inline"><span class="tag-pill">meta</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the recommendation system for Instagram Reels.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (696-696); mentioned companies: meta</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 696-696</li>
+</ul><div class="q-raw-link"><a href="recommendation-system-instagram-reels-35f1a6.md">Raw Markdown (recommendation-system-instagram-reels-35f1a6.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-recommendation-system-suggest-books-users-model-668b72" data-companies="amazon-aws" data-answered="0" data-title="how would you design a recommendation system to suggest books to users? how would you model a warehouse inventory problem?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-recommendation-system-suggest-books-users-model-668b72" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">66.</span><span class="q-title">How would you design a recommendation system to suggest books to users? How would you model a warehouse inventory problem?</span><span class="q-meta-inline"><span class="tag-pill">amazon-aws</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you design a recommendation system to suggest books to users? How would you model a warehouse inventory problem?</p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1153-1153); mentioned companies: amazon-aws</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1153-1153</li>
+</ul><div class="q-raw-link"><a href="recommendation-system-suggest-books-users-model-668b72.md">Raw Markdown (recommendation-system-suggest-books-users-model-668b72.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-retrieval-pipeline-pulling-from-100b-web-ca8c50" data-companies="perplexity" data-answered="0" data-title="design the retrieval pipeline pulling from 100b web pages with sub-second latency and freshness guarantees."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-retrieval-pipeline-pulling-from-100b-web-ca8c50" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">67.</span><span class="q-title">Design the retrieval pipeline pulling from 100B web pages with sub-second latency and freshness guarantees.</span><span class="q-meta-inline"><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the retrieval pipeline pulling from 100B web pages with sub-second latency and freshness guarantees.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1545-1545); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1545-1545</li>
+</ul><div class="q-raw-link"><a href="retrieval-pipeline-pulling-from-100b-web-ca8c50.md">Raw Markdown (retrieval-pipeline-pulling-from-100b-web-ca8c50.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-routing-layer-decides-whether-user-request-f0aa6d" data-companies="apple" data-answered="1" data-title="design the routing layer that decides whether a user request is handled on-device, by a first-party server model, or by a third-party model."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-routing-layer-decides-whether-user-request-f0aa6d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">68.</span><span class="q-title">Design the routing layer that decides whether a user request is handled on-device, by a first-party server model, or by a third-party model.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">apple</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the routing layer that decides whether a user request is handled on-device, by a first-party server model, or by a third-party model.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-routing">LLM Routing</a> and <a href="https://outcomeschool.com/blog/cloud-vs-on-device-model-deployment">Cloud vs On-Device Model Deployment</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1197-1198); mentioned companies: apple</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1197-1198</li>
+</ul><div class="q-raw-link"><a href="routing-layer-decides-whether-user-request-f0aa6d.md">Raw Markdown (routing-layer-decides-whether-user-request-f0aa6d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-semantic-search-over-large-product-catalogue-3398d6" data-companies="character-ai" data-answered="1" data-title="design semantic search over a large product catalogue."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-semantic-search-over-large-product-catalogue-3398d6" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">69.</span><span class="q-title">Design semantic search over a large product catalogue.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">character-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design semantic search over a large product catalogue.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-semantic-search-work">How does Semantic Search work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### AI System Design</code> (391-393); mentioned companies: character-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 391-393</li>
+</ul><div class="q-raw-link"><a href="semantic-search-over-large-product-catalogue-3398d6.md">Raw Markdown (semantic-search-over-large-product-catalogue-3398d6.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-serverless-inference-layer-any-thousands-hub-9c53fc" data-companies="hugging-face" data-answered="0" data-title="design the serverless inference layer: any of thousands of hub models can receive a request at any moment."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-serverless-inference-layer-any-thousands-hub-9c53fc" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">70.</span><span class="q-title">Design the serverless inference layer: any of thousands of Hub models can receive a request at any moment.</span><span class="q-meta-inline"><span class="tag-pill">hugging-face</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the serverless inference layer: any of thousands of Hub models can receive a request at any moment.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1467-1467); mentioned companies: hugging-face</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1467-1467</li>
+</ul><div class="q-raw-link"><a href="serverless-inference-layer-any-thousands-hub-9c53fc.md">Raw Markdown (serverless-inference-layer-any-thousands-hub-9c53fc.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-serverless-inference-platform-serving-100-open-6c2cbd" data-companies="together-ai" data-answered="1" data-title="design a serverless inference platform serving 100+ open models on a shared gpu fleet."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-serverless-inference-platform-serving-100-open-6c2cbd" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">71.</span><span class="q-title">Design a serverless inference platform serving 100+ open models on a shared GPU fleet.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">together-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a serverless inference platform serving 100+ open models on a shared GPU fleet.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-inference-optimization">LLM Inference Optimization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### AI System Design</code> (1430-1431); mentioned companies: together-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1430-1431</li>
+</ul><div class="q-raw-link"><a href="serverless-inference-platform-serving-100-open-6c2cbd.md">Raw Markdown (serverless-inference-platform-serving-100-open-6c2cbd.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-serving-stack-chatgpt-scale-consumer-assistant-f75969" data-companies="openai" data-answered="1" data-title="design the serving stack for a chatgpt-scale consumer assistant: hundreds of millions of weekly users, streaming chat, multiple model tiers."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-serving-stack-chatgpt-scale-consumer-assistant-f75969" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">72.</span><span class="q-title">Design the serving stack for a ChatGPT-scale consumer assistant: hundreds of millions of weekly users, streaming chat, multiple model tiers.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">openai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the serving stack for a ChatGPT-scale consumer assistant: hundreds of millions of weekly users, streaming chat, multiple model tiers.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.substack.com/p/inside-chatgpt-what-happens-after">Inside ChatGPT: What Happens After You Hit Enter</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (570-571); mentioned companies: openai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 570-571</li>
+</ul><div class="q-raw-link"><a href="serving-stack-chatgpt-scale-consumer-assistant-f75969.md">Raw Markdown (serving-stack-chatgpt-scale-consumer-assistant-f75969.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-serving-stack-consumer-chatbot-with-real-5bd4a6" data-companies="xai" data-answered="0" data-title="design the serving stack for a consumer chatbot with real-time search over a social-media firehose."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-serving-stack-consumer-chatbot-with-real-5bd4a6" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">73.</span><span class="q-title">Design the serving stack for a consumer chatbot with real-time search over a social-media firehose.</span><span class="q-meta-inline"><span class="tag-pill">xai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the serving stack for a consumer chatbot with real-time search over a social-media firehose.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (751-751); mentioned companies: xai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 751-751</li>
+</ul><div class="q-raw-link"><a href="serving-stack-consumer-chatbot-with-real-5bd4a6.md">Raw Markdown (serving-stack-consumer-chatbot-with-real-5bd4a6.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-serving-system-multimodal-assistant-text-image-3d8358" data-companies="google-deepmind" data-answered="0" data-title="design the serving system for a multimodal assistant (text + image in, streaming text out) at hundreds of millions of users."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-serving-system-multimodal-assistant-text-image-3d8358" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">74.</span><span class="q-title">Design the serving system for a multimodal assistant (text + image in, streaming text out) at hundreds of millions of users.</span><span class="q-meta-inline"><span class="tag-pill">google-deepmind</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the serving system for a multimodal assistant (text + image in, streaming text out) at hundreds of millions of users.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (634-634); mentioned companies: google-deepmind</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 634-634</li>
+</ul><div class="q-raw-link"><a href="serving-system-multimodal-assistant-text-image-3d8358.md">Raw Markdown (serving-system-multimodal-assistant-text-image-3d8358.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-system-enables-large-language-model-handle-f94c9c" data-companies="anthropic" data-answered="0" data-title="design a system that enables a large language model to handle multiple questions in a single thread."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-system-enables-large-language-model-handle-f94c9c" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">75.</span><span class="q-title">Design a system that enables a large language model to handle multiple questions in a single thread.</span><span class="q-meta-inline"><span class="tag-pill">anthropic</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a system that enables a large language model to handle multiple questions in a single thread.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (498-498); mentioned companies: anthropic</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 498-498</li>
+</ul><div class="q-raw-link"><a href="system-enables-large-language-model-handle-f94c9c.md">Raw Markdown (system-enables-large-language-model-handle-f94c9c.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-system-finds-driving-segments-similar-given-003267" data-companies="waymo" data-answered="0" data-title="design a system that finds driving segments similar to a given one across the entire fleet archive."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-system-finds-driving-segments-similar-given-003267" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">76.</span><span class="q-title">Design a system that finds driving segments similar to a given one across the entire fleet archive.</span><span class="q-meta-inline"><span class="tag-pill">waymo</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a system that finds driving segments similar to a given one across the entire fleet archive.</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1964-1964); mentioned companies: waymo</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1964-1964</li>
+</ul><div class="q-raw-link"><a href="system-finds-driving-segments-similar-given-003267.md">Raw Markdown (system-finds-driving-segments-similar-given-003267.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-system-schedule-jobs-distributed-environment-f8f56a" data-companies="openai" data-answered="0" data-title="design a system to schedule jobs in a distributed environment."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-system-schedule-jobs-distributed-environment-f8f56a" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">77.</span><span class="q-title">Design a system to schedule jobs in a distributed environment.</span><span class="q-meta-inline"><span class="tag-pill">openai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a system to schedule jobs in a distributed environment.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (573-573); mentioned companies: openai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 573-573</li>
+</ul><div class="q-raw-link"><a href="system-schedule-jobs-distributed-environment-f8f56a.md">Raw Markdown (system-schedule-jobs-distributed-environment-f8f56a.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-teleoperation-data-pipeline-data-collection-bottleneck-b7d9d2" data-companies="figure-ai" data-answered="0" data-title="design the teleoperation data pipeline. why is data collection the bottleneck in robotics rather than compute?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-teleoperation-data-pipeline-data-collection-bottleneck-b7d9d2" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">78.</span><span class="q-title">Design the teleoperation data pipeline. Why is data collection the bottleneck in robotics rather than compute?</span><span class="q-meta-inline"><span class="tag-pill">figure-ai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design the teleoperation data pipeline. Why is data collection the bottleneck in robotics rather than compute?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1923-1923); mentioned companies: figure-ai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1923-1923</li>
+</ul><div class="q-raw-link"><a href="teleoperation-data-pipeline-data-collection-bottleneck-b7d9d2.md">Raw Markdown (teleoperation-data-pipeline-data-collection-bottleneck-b7d9d2.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-user-says-send-maya-photos-from-428aff" data-companies="apple" data-answered="1" data-title="a user says “send maya the photos from saturday&#x27;s hike.” design the on-device path from that utterance to a structured app action with resolved parameters."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-user-says-send-maya-photos-from-428aff" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">79.</span><span class="q-title">A user says “send Maya the photos from Saturday&#x27;s hike.” Design the on-device path from that utterance to a structured app action with resolved parameters.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">apple</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A user says “send Maya the photos from Saturday's hike.” Design the on-device path from that utterance to a structured app action with resolved parameters.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-function-calling-work-in-llms">How does Function Calling work in LLMs?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1199-1200); mentioned companies: apple</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1199-1200</li>
+</ul><div class="q-raw-link"><a href="user-says-send-maya-photos-from-428aff.md">Raw Markdown (user-says-send-maya-photos-from-428aff.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-visual-search-system-user-uploads-image-7931a7" data-companies="consumer-ml" data-answered="1" data-title="design a visual search system: user uploads an image, you return visually similar in-catalogue items."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-visual-search-system-user-uploads-image-7931a7" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">80.</span><span class="q-title">Design a visual search system: user uploads an image, you return visually similar in-catalogue items.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">consumer-ml</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design a visual search system: user uploads an image, you return visually similar in-catalogue items.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-do-image-embeddings-work">How do Image Embeddings work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Big Tech AI Organizations → <code>#### AI System Design</code> (1318-1319); mentioned companies: consumer-ml</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1318-1319</li>
+</ul><div class="q-raw-link"><a href="visual-search-system-user-uploads-image-7931a7.md">Raw Markdown (visual-search-system-user-uploads-image-7931a7.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-webhook-delivery-system-reliably-delivers-events-a72fdf" data-companies="openai" data-answered="0" data-title="design and build a webhook delivery system that reliably delivers events to customer-registered urls."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-webhook-delivery-system-reliably-delivers-events-a72fdf" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">81.</span><span class="q-title">Design and build a webhook delivery system that reliably delivers events to customer-registered URLs.</span><span class="q-meta-inline"><span class="tag-pill">openai</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design and build a webhook delivery system that reliably delivers events to customer-registered URLs.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### AI System Design</code> (572-572); mentioned companies: openai</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 572-572</li>
+</ul><div class="q-raw-link"><a href="webhook-delivery-system-reliably-delivers-events-a72fdf.md">Raw Markdown (webhook-delivery-system-reliably-delivers-events-a72fdf.md)</a></div></div></details></div></article><article class="q-item" data-qkey="9.ai-system-design-writing-finished-note-back-into-epic-3aaaa2" data-companies="abridge" data-answered="0" data-title="walk me through writing a finished note back into epic. what goes wrong?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="9.ai-system-design-writing-finished-note-back-into-epic-3aaaa2" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">82.</span><span class="q-title">Walk me through writing a finished note back into Epic. What goes wrong?</span><span class="q-meta-inline"><span class="tag-pill">abridge</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Walk me through writing a finished note back into Epic. What goes wrong?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### AI System Design</code> (1888-1888); mentioned companies: abridge</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1888-1888</li>
+</ul><div class="q-raw-link"><a href="writing-finished-note-back-into-epic-3aaaa2.md">Raw Markdown (writing-finished-note-back-into-epic-3aaaa2.md)</a></div></div></details></div></article>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const STATUS_ORDER = ['empty', 'checked', 'classic'];
+      const STATUS_ICON = { empty: '', checked: '✓', classic: '★' };
+      function getStatus(key) {
+        try {
+          const v = localStorage.getItem('coding-ai-status:' + key);
+          return STATUS_ORDER.includes(v) ? v : 'empty';
+        } catch (_) { return 'empty'; }
+      }
+      function setStatus(key, val) {
+        try {
+          if (val === 'empty') localStorage.removeItem('coding-ai-status:' + key);
+          else localStorage.setItem('coding-ai-status:' + key, val);
+        } catch (_) {}
+      }
+      function paintBtn(btn, st) {
+        btn.dataset.status = st;
+        btn.textContent = STATUS_ICON[st];
+        btn.title = 'Status: ' + st + ' (click to cycle)';
+        btn.setAttribute('aria-label', 'Status: ' + st);
+      }
+
+      const items = Array.from(document.querySelectorAll('.q-item'));
+      const searchEl = document.getElementById('search-input');
+      const compEl = document.getElementById('company-filter');
+      const statusEl = document.getElementById('status-filter');
+      const countEl = document.getElementById('count');
+      const toggleBtn = document.getElementById('toggle-all-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      let expandedAll = false;
+
+      document.querySelectorAll('.q-status-btn[data-qkey]').forEach((btn) => {
+        paintBtn(btn, getStatus(btn.dataset.qkey));
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.qkey;
+          const next = STATUS_ORDER[(STATUS_ORDER.indexOf(getStatus(key)) + 1) % STATUS_ORDER.length];
+          setStatus(key, next);
+          paintBtn(btn, next);
+          if (statusEl.value !== 'all' && statusEl.value !== 'answered') applyFilters();
+        });
+      });
+
+      function applyFilters() {
+        const q = searchEl.value.trim().toLowerCase();
+        const comp = compEl.value;
+        const st = statusEl.value;
+        let visible = 0;
+        items.forEach((item) => {
+          const title = item.dataset.title || '';
+          const comps = item.dataset.companies ? item.dataset.companies.split(',') : [];
+          const answered = item.dataset.answered === '1';
+          const itemStatus = getStatus(item.dataset.qkey);
+          let show = true;
+          if (q && !title.includes(q)) show = false;
+          if (show && comp !== 'all' && !comps.includes(comp)) show = false;
+          if (show && st === 'answered' && !answered) show = false;
+          if (show && (st === 'empty' || st === 'checked' || st === 'classic') && itemStatus !== st) show = false;
+          item.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        countEl.textContent = `Showing ${visible} of ${items.length}`;
+      }
+
+      searchEl.addEventListener('input', applyFilters);
+      compEl.addEventListener('change', applyFilters);
+      statusEl.addEventListener('change', applyFilters);
+      toggleBtn.addEventListener('click', () => {
+        expandedAll = !expandedAll;
+        items.forEach((item) => {
+          if (item.style.display !== 'none') {
+            const det = item.querySelector('.q-details');
+            if (det) det.open = expandedAll;
+          }
+        });
+        toggleBtn.textContent = expandedAll ? 'Collapse All' : 'Expand All';
+      });
+      resetBtn.addEventListener('click', () => {
+        searchEl.value = '';
+        compEl.value = 'all';
+        statusEl.value = 'all';
+        applyFilters();
+      });
+
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

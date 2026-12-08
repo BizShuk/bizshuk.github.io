@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/linked_list"
+import ds "coding/data_structure/linked_list"
 
 // ListBuilder [Cyclic List Construction] turns the judge's (values, pos) encoding into linked nodes.
 type ListBuilder struct {

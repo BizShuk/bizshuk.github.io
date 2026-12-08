@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/linked_list"
+import ds "coding/data_structure/linked_list"
 
 // FromSlice [Linked List Codec] links values into a new list and returns its head (nil if empty).
 func FromSlice(values []int) *ds.ListNode[int] {

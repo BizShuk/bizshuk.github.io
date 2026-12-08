@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/binary_tree"
+import ds "coding/data_structure/binary_tree"
 
 // DepthScanner [Tree Depth Strategy] defines the contract for computing binary tree maximum depth.
 type DepthScanner interface {

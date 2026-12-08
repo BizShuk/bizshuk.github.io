@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/trie"
+import ds "coding/data_structure/trie"
 
 // BinaryTrie [Binary Trie] supports inserting integers and querying maximum XOR, powered by ds.BinaryTrie.
 type BinaryTrie struct {

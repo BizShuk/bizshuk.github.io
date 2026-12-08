@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure/heap"
+	ds "coding/data_structure/heap"
 )
 
 // ResourceAllocator [Greedy Ladder-Brick Swap] 管理梯子與磚塊之混合動態置換

@@ -3,7 +3,7 @@ package main
 import (
 	"errors"
 
-	"coding/pkg/algo/graph"
+	"coding/algo/graph"
 )
 
 // ErrCyclicDependency indicates that a circular dependency exists among projects.

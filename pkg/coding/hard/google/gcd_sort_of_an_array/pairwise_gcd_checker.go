@@ -3,7 +3,7 @@ package main
 import (
 	"slices"
 
-	ds "coding/pkg/data_structure/union_find"
+	ds "coding/data_structure/union_find"
 )
 
 // PairwiseGCDChecker [Pairwise GCD Oracle] is the naive baseline: union every index pair whose GCD exceeds 1.

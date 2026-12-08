@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure/heap"
+	ds "coding/data_structure/heap"
 	"math"
 )
 

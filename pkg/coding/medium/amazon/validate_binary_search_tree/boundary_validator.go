@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/binary_tree"
+import ds "coding/data_structure/binary_tree"
 
 // BoundaryValidator [Inherited Range Check] validates BST invariants using inherited lower and upper bounds.
 type BoundaryValidator struct{}

@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure/binary_tree"
+import ds "coding/data_structure/binary_tree"
 
 // PostOrderFinder [LCA Resolution] finds LCA using divide-and-conquer DFS post-order traversal.
 type PostOrderFinder struct{}

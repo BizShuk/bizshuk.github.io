@@ -3,7 +3,7 @@ package main
 import (
 	"slices"
 
-	"coding/pkg/algo/graph"
+	"coding/algo/graph"
 )
 
 // DFSPropagator [Delay Propagation] traverses downstream dependencies using depth-first search.

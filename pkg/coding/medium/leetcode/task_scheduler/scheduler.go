@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure/heap"
+	ds "coding/data_structure/heap"
 )
 
 // TaskScheduler [Greedy Frequency Scheduling] 負責驅動最大堆與冷卻佇列之任務調度

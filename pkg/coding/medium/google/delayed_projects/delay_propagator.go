@@ -1,7 +1,7 @@
 package main
 
 import (
-	"coding/pkg/algo/graph"
+	"coding/algo/graph"
 )
 
 // DelayPropagator [Delay Propagation] defines a traversal strategy for propagating delays across a DAG.
