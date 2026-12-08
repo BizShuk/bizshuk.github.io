@@ -319,20 +319,17 @@
 </head>
 <body>
   <main>
-    <nav class="footer-nav" style="margin-bottom:0.8rem;">
-      <a href="../index.html">Resume</a>
-      <a href="../../career-roadmap/index.html">Career Roadmap</a>
-      <a id="resume-md" href="../Resume.md">Resume.md</a>
-      <a href="../assets/Resume-ShukLiu.pdf">PDF</a>
-      <a href="../assets/Resume-ShukLiu-full.pdf">PDF (full)</a>
-      <a href="README.md">Ranked table</a>
-    </nav>
     <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
       <h1 style="margin:0;">JD Library</h1>
       <div class="loc-filter view-tabs">
         <button type="button" data-view="jobs" class="on">職缺列表</button>
         <button type="button" data-view="companies">公司列表 (88)</button>
       </div>
+      <nav class="footer-nav" style="margin-left:auto;">
+        <a href="../index.html">Resume</a>
+        <a href="../../career-roadmap/index.html">Career Roadmap</a>
+        <a href="../assets/Resume-ShukLiu.pdf">PDF</a>
+      </nav>
     </div>
     <div class="meta">
       <p id="summary">570 個職缺，橫跨 88 家公司。點欄位名稱可排序，點狀態圖示可切換投遞狀態。</p>
@@ -352,6 +349,7 @@
       </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="open">隱藏已關閉</button>
         <button type="button" data-st="applied">已投遞</button>
         <button type="button" data-st="closed">已關閉</button>
         <button type="button" data-st="interviewing">面試中</button>
@@ -396,8 +394,6 @@
         else if (sv && typeof sv === "object" && STATUSES[sv.st]) { j.st = STATUSES[sv.st]; j.via = sv.via || ""; }
       });
 
-      var resumeLink = document.getElementById("resume-md");
-      resumeLink.setAttribute("href", docUrl(resumeLink.getAttribute("href")));
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
       var coSelect = document.getElementById("co-filter");
@@ -453,7 +449,7 @@
         var cards = byCat[cat].sort(function (a, b) { return (coMax[b] - coMax[a]) || a.localeCompare(b); }).map(function (c) {
           var ms = coMax[c];
           var cls = ms >= 75 ? " s-75" : (ms >= 60 ? " s-60" : (ms >= 0 && ms <= 30 ? " s-low" : ""));
-          return '<a class="co-card' + cls + '" href="' + esc(coPages[c]) + '"><div><div>' + esc(c) + '</div><div style="font-size:0.74rem;font-weight:400;color:var(--muted);">' + esc(cat) + '</div></div><small>' + coCounts[c] + ' 筆 · 最高 ' + (ms >= 0 ? ms : "-") + '</small></a>';
+          return '<a class="co-card' + cls + '" href="' + esc(coPages[c]) + '" target="_blank" rel="noopener noreferrer"><div><div>' + esc(c) + '</div><div style="font-size:0.74rem;font-weight:400;color:var(--muted);">' + esc(cat) + '</div></div><small>' + coCounts[c] + ' 筆 · 最高 ' + (ms >= 0 ? ms : "-") + '</small></a>';
         }).join("");
         return '<div class="co-group"><h3>' + esc(cat) + ' (' + byCat[cat].length + ')</h3><div class="co-group-cards">' + cards + '</div></div>';
       }).join("");
@@ -494,6 +490,7 @@
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
           if (activeSt !== "all") {
             var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "open" && sk === "closed") return false;
             if (activeSt === "applied" && sk !== "applied") return false;
             if (activeSt === "closed" && sk !== "closed") return false;
             if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
@@ -518,7 +515,7 @@
         tbody.innerHTML = rows.map(function (j) {
           var sk = ICON_TO_KEY[j.st] || "unknown";
           var ex = j.x.map(function (f) {
-            return '<a class="tag" href="' + esc(docUrl(f[0])) + '">' + esc(f[1]) + '</a>';
+            return '<a class="tag" href="' + esc(docUrl(f[0])) + '" target="_blank" rel="noopener noreferrer">' + esc(f[1]) + '</a>';
           }).join("");
           var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
           var archTag = j.a ? '<span class="tag">archived</span>' : "";
@@ -528,7 +525,7 @@
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(docUrl(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '" target="_blank" rel="noopener noreferrer">' + esc(j.c) + '</a><a href="' + esc(docUrl(j.h)) + '" target="_blank" rel="noopener noreferrer">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
