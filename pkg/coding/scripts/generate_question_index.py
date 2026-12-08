@@ -1182,6 +1182,32 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       padding: 2rem 1rem;
       color: var(--muted);
     }}
+    .q-status-btn {{
+      width: 1.45rem;
+      height: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+      color: transparent;
+      user-select: none;
+    }}
+    .q-status-btn[data-status="checked"] {{
+      background: var(--ok-bg);
+      border-color: #9fd3b0;
+      color: var(--ok);
+    }}
+    .q-status-btn[data-status="classic"] {{
+      background: var(--warn-bg);
+      border-color: #e6c365;
+      color: var(--warn);
+    }}
     @media (max-width: 640px) {{
       body {{ padding: 0.75rem 0.6rem 2rem; }}
       main {{ padding: 1rem; }}
@@ -1206,6 +1232,12 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       <select class="filter-select" id="algo-filter" aria-label="Filter by algorithm">
         <option value="all">All algorithms</option>
       </select>
+      <select class="filter-select" id="status-filter" aria-label="Filter by status">
+        <option value="all">All status</option>
+        <option value="empty">Empty</option>
+        <option value="checked">Checked</option>
+        <option value="classic">Classic</option>
+      </select>
       <button type="button" class="reset-btn" id="reset-btn">Reset</button>
     </div>
 
@@ -1213,6 +1245,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       <table>
         <thead>
           <tr>
+            <th></th>
             <th>Level</th>
             <th>Question</th>
             <th>Companies</th>
@@ -1234,15 +1267,32 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       company: 'all',
       ds: 'all',
       algo: 'all',
+      status: 'all',
     }};
 
     const levelFilter = document.getElementById('level-filter');
     const companySel = document.getElementById('company-filter');
     const dsSel = document.getElementById('ds-filter');
     const algoSel = document.getElementById('algo-filter');
+    const statusSel = document.getElementById('status-filter');
     const resetBtn = document.getElementById('reset-btn');
     const tbody = document.getElementById('tbody');
     const countEl = document.getElementById('count');
+
+    const STATUS_ORDER = ['empty', 'checked', 'classic'];
+    const STATUS_ICON = {{ empty: '', checked: '✓', classic: '★' }};
+    function getStatus(key) {{
+      try {{
+        const v = localStorage.getItem('coding-q-status:' + key);
+        return STATUS_ORDER.includes(v) ? v : 'empty';
+      }} catch (_) {{ return 'empty'; }}
+    }}
+    function setStatus(key, val) {{
+      try {{
+        if (val === 'empty') localStorage.removeItem('coding-q-status:' + key);
+        else localStorage.setItem('coding-q-status:' + key, val);
+      }} catch (_) {{}}
+    }}
 
     function populateOptions(selectEl, values) {{
       values.forEach((v) => {{
@@ -1275,17 +1325,19 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
         if (state.company !== 'all' && !q.companies.includes(state.company)) return false;
         if (state.ds !== 'all' && !q.ds.includes(state.ds)) return false;
         if (state.algo !== 'all' && !q.algo.includes(state.algo)) return false;
+        if (state.status !== 'all' && getStatus(q.key) !== state.status) return false;
         return true;
       }});
 
       countEl.textContent = `Showing ${{filtered.length}} / ${{QUESTIONS.length}}`;
 
       if (filtered.length === 0) {{
-        tbody.innerHTML = '<tr><td colspan="4" class="empty">No matching questions.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">No matching questions.</td></tr>';
         return;
       }}
 
       tbody.innerHTML = filtered.map((q) => {{
+        const st = getStatus(q.key);
         const lvl = escapeHtml(q.level);
         const num = q.number ? `<span class="q-num">${{escapeHtml(q.number)}}</span>` : '';
         const compHtml = q.companies.length
@@ -1304,6 +1356,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
             : `<span class="tag-pill tag-algo">${{escapeHtml(a)}}</span>`;
         }}).join('');
         return `<tr>
+          <td><button type="button" class="q-status-btn" data-qkey="${{escapeHtml(q.key)}}" data-status="${{st}}" title="Status: ${{st}} (click to cycle)" aria-label="Status: ${{st}}">${{STATUS_ICON[st]}}</button></td>
           <td><span class="badge badge-${{lvl}}">${{lvl.toUpperCase()}}</span></td>
           <td><a class="q-title" href="${{escapeHtml(q.href)}}">${{escapeHtml(q.title)}}</a>${{num}}</td>
           <td><div class="tag-list">${{compHtml}}</div></td>
@@ -1322,21 +1375,33 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       }});
     }}
 
+    tbody.addEventListener('click', (e) => {{
+      const btn = e.target.closest('.q-status-btn[data-qkey]');
+      if (!btn) return;
+      const key = btn.dataset.qkey;
+      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(getStatus(key)) + 1) % STATUS_ORDER.length];
+      setStatus(key, next);
+      render();
+    }});
+
     companySel.addEventListener('change', () => {{ state.company = companySel.value; render(); }});
     dsSel.addEventListener('change', () => {{ state.ds = dsSel.value; render(); }});
     algoSel.addEventListener('change', () => {{ state.algo = algoSel.value; render(); }});
+    statusSel.addEventListener('change', () => {{ state.status = statusSel.value; render(); }});
 
     resetBtn.addEventListener('click', () => {{
       state.level = 'all';
       state.company = 'all';
       state.ds = 'all';
       state.algo = 'all';
+      state.status = 'all';
       if (levelFilter) {{
         levelFilter.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.level === 'all'));
       }}
       companySel.value = 'all';
       dsSel.value = 'all';
       algoSel.value = 'all';
+      statusSel.value = 'all';
       render();
     }});
 
@@ -1361,6 +1426,7 @@ def render_question_table(questions: list[dict], href_prefix: str) -> str:
         )
         rows.append(
             f'<tr data-level="{lvl}">'
+            f'<td><button type="button" class="q-status-btn" data-qkey="{html.escape(q["key"])}" data-status="empty" title="Status: empty (click to cycle)" aria-label="Status: empty"></button></td>'
             f'<td><span class="badge badge-{lvl}">{lvl.upper()}</span></td>'
             f'<td><a class="q-title" href="{html.escape(href_prefix + q["href"])}">{html.escape(q["title"])}</a>{num}</td>'
             f'<td><div class="tag-list">{comp}</div></td>'
@@ -1368,7 +1434,7 @@ def render_question_table(questions: list[dict], href_prefix: str) -> str:
         )
     return (
         '<div class="table-wrap q-table-wrap"><table>'
-        "<thead><tr><th>Level</th><th>Question</th><th>Companies</th></tr></thead>"
+        "<thead><tr><th></th><th>Level</th><th>Question</th><th>Companies</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody>"
         "</table></div>"
     )
@@ -1402,6 +1468,36 @@ def build_reference_page(
         """
   <script>
     (function() {
+      const STATUS_ORDER = ['empty', 'checked', 'classic'];
+      const STATUS_ICON = { empty: '', checked: '✓', classic: '★' };
+      function getStatus(key) {
+        try {
+          const v = localStorage.getItem('coding-q-status:' + key);
+          return STATUS_ORDER.includes(v) ? v : 'empty';
+        } catch (_) { return 'empty'; }
+      }
+      function setStatus(key, val) {
+        try {
+          if (val === 'empty') localStorage.removeItem('coding-q-status:' + key);
+          else localStorage.setItem('coding-q-status:' + key, val);
+        } catch (_) {}
+      }
+      function paintBtn(btn, st) {
+        btn.dataset.status = st;
+        btn.textContent = STATUS_ICON[st];
+        btn.title = 'Status: ' + st + ' (click to cycle)';
+        btn.setAttribute('aria-label', 'Status: ' + st);
+      }
+      document.querySelectorAll('.q-status-btn[data-qkey]').forEach((btn) => {
+        paintBtn(btn, getStatus(btn.dataset.qkey));
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.qkey;
+          const next = STATUS_ORDER[(STATUS_ORDER.indexOf(getStatus(key)) + 1) % STATUS_ORDER.length];
+          setStatus(key, next);
+          document.querySelectorAll(`.q-status-btn[data-qkey="${CSS.escape(key)}"]`).forEach((b) => paintBtn(b, next));
+        });
+      });
+
       const bar = document.getElementById('ref-level-filter');
       if (!bar) return;
       bar.addEventListener('click', (e) => {
@@ -1600,6 +1696,32 @@ def build_reference_page(
     .badge-medium {{ background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }}
     .badge-hard {{ background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }}
     .badge-count {{ background: #eef4f8; color: var(--link); border-color: #cde0ec; }}
+    .q-status-btn {{
+      width: 1.45rem;
+      height: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+      color: transparent;
+      user-select: none;
+    }}
+    .q-status-btn[data-status="checked"] {{
+      background: var(--ok-bg);
+      border-color: #9fd3b0;
+      color: var(--ok);
+    }}
+    .q-status-btn[data-status="classic"] {{
+      background: var(--warn-bg);
+      border-color: #e6c365;
+      color: var(--warn);
+    }}
     .q-title {{ font-weight: 600; }}
     .q-num {{ margin-left: 0.4rem; font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: var(--muted); }}
     .tag-list {{ display: flex; flex-wrap: wrap; gap: 0.3rem; }}
@@ -1893,6 +2015,7 @@ def main() -> None:
 
             records.append(
                 {
+                    "key": f"{level}/{tag}/{question_slug}",
                     "level": str(fm.get("level") or level).lower(),
                     "title": title,
                     "number": str(fm["number"]) if fm.get("number") else "",

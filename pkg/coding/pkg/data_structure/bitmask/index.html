@@ -167,6 +167,32 @@
     .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
     .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
     .badge-count { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .q-status-btn {
+      width: 1.45rem;
+      height: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+      color: transparent;
+      user-select: none;
+    }
+    .q-status-btn[data-status="checked"] {
+      background: var(--ok-bg);
+      border-color: #9fd3b0;
+      color: var(--ok);
+    }
+    .q-status-btn[data-status="classic"] {
+      background: var(--warn-bg);
+      border-color: #e6c365;
+      color: var(--warn);
+    }
     .q-title { font-weight: 600; }
     .q-num { margin-left: 0.4rem; font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: var(--muted); }
     .tag-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
@@ -314,7 +340,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <p class="subtitle">Integer bit-vectors representing subsets, states, or parity flags with O(1) bitwise transitions.</p>
     <div class="jump-bar"><a class="pill-link" href="#questions">Questions (3)</a></div>
     <div class="ref-level-bar" id="ref-level-filter"><button type="button" class="on" data-level="all">All</button><button type="button" data-level="easy">Easy</button><button type="button" data-level="medium">Medium</button><button type="button" data-level="hard">Hard</button></div>
-    <section class="def-section" id="overview"><div class="def-meta"><div><strong>Complexity:</strong> <code>State space O(2^N), Transition O(1)</code></div><div><strong>When to use:</strong> Subset DP (TSP/assignment), XOR properties, and compact state compression.</div></div></section><section class="def-section" id="questions"><h2>Questions <span class="badge badge-count">3</span></h2><div class="table-wrap q-table-wrap"><table><thead><tr><th>Level</th><th>Question</th><th>Companies</th></tr></thead><tbody><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/hackerrank/contacts/index.html">Contacts (Trie Prefix Frequency &amp; Dynamic Count)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hackerrank/bitmask_dp/index.html">Bitmask Dynamic Programming (State Compression DP)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hackerrank/maximum_xor/index.html">Maximum XOR (Binary Trie &amp; Bitwise Greedy Search)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr></tbody></table></div></section>
+    <section class="def-section" id="overview"><div class="def-meta"><div><strong>Complexity:</strong> <code>State space O(2^N), Transition O(1)</code></div><div><strong>When to use:</strong> Subset DP (TSP/assignment), XOR properties, and compact state compression.</div></div></section><section class="def-section" id="questions"><h2>Questions <span class="badge badge-count">3</span></h2><div class="table-wrap q-table-wrap"><table><thead><tr><th></th><th>Level</th><th>Question</th><th>Companies</th></tr></thead><tbody><tr data-level="medium"><td><button type="button" class="q-status-btn" data-qkey="medium/hackerrank/contacts" data-status="empty" title="Status: empty (click to cycle)" aria-label="Status: empty"></button></td><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/hackerrank/contacts/index.html">Contacts (Trie Prefix Frequency &amp; Dynamic Count)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><button type="button" class="q-status-btn" data-qkey="hard/hackerrank/bitmask_dp" data-status="empty" title="Status: empty (click to cycle)" aria-label="Status: empty"></button></td><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hackerrank/bitmask_dp/index.html">Bitmask Dynamic Programming (State Compression DP)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><button type="button" class="q-status-btn" data-qkey="hard/hackerrank/maximum_xor" data-status="empty" title="Status: empty (click to cycle)" aria-label="Status: empty"></button></td><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hackerrank/maximum_xor/index.html">Maximum XOR (Binary Trie &amp; Bitwise Greedy Search)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr></tbody></table></div></section>
   </main>
   
   <script>
@@ -347,6 +373,36 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   </script>
   <script>
     (function() {
+      const STATUS_ORDER = ['empty', 'checked', 'classic'];
+      const STATUS_ICON = { empty: '', checked: '✓', classic: '★' };
+      function getStatus(key) {
+        try {
+          const v = localStorage.getItem('coding-q-status:' + key);
+          return STATUS_ORDER.includes(v) ? v : 'empty';
+        } catch (_) { return 'empty'; }
+      }
+      function setStatus(key, val) {
+        try {
+          if (val === 'empty') localStorage.removeItem('coding-q-status:' + key);
+          else localStorage.setItem('coding-q-status:' + key, val);
+        } catch (_) {}
+      }
+      function paintBtn(btn, st) {
+        btn.dataset.status = st;
+        btn.textContent = STATUS_ICON[st];
+        btn.title = 'Status: ' + st + ' (click to cycle)';
+        btn.setAttribute('aria-label', 'Status: ' + st);
+      }
+      document.querySelectorAll('.q-status-btn[data-qkey]').forEach((btn) => {
+        paintBtn(btn, getStatus(btn.dataset.qkey));
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.qkey;
+          const next = STATUS_ORDER[(STATUS_ORDER.indexOf(getStatus(key)) + 1) % STATUS_ORDER.length];
+          setStatus(key, next);
+          document.querySelectorAll(`.q-status-btn[data-qkey="${CSS.escape(key)}"]`).forEach((b) => paintBtn(b, next));
+        });
+      });
+
       const bar = document.getElementById('ref-level-filter');
       if (!bar) return;
       bar.addEventListener('click', (e) => {
