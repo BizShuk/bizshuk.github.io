@@ -1,7 +1,7 @@
 // Package lrucache solves Interview Query "Implement LRU Cache".
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/linked_list"
 
 type cacheEntry struct {
 	key   string

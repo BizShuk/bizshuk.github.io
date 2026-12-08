@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/binary_tree"
 
 // QueueInverter [Iterative BFS Inversion] swaps child pointers iteratively using a FIFO queue.
 type QueueInverter struct{}

@@ -1,4 +1,4 @@
-package data_structure
+package linked_list
 
 // ListNode represents a singly linked list node with generic value.
 type ListNode[T any] struct {

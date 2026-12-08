@@ -1,4 +1,4 @@
-package data_structure
+package binary_tree
 
 // TreeNode represents a binary tree node with generic value.
 type TreeNode[T any] struct {

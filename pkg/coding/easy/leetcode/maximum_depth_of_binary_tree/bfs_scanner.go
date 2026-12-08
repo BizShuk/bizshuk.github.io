@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/binary_tree"
 
 // BFSScanner [Level-Order BFS Depth] computes maximum depth using breadth-first level-order queue traversal.
 type BFSScanner struct{}

@@ -1,7 +1,7 @@
 package graph
 
 import (
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/union_find"
 )
 
 // MinimumSpanningForest 實作最小生成森林分析與圖分割演算法（MSF & Graph Partitioning）。

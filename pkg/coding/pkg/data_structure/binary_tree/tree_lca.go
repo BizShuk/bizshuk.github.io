@@ -1,4 +1,4 @@
-package data_structure
+package binary_tree
 
 const defaultTreeLCAMaxLog = 20
 

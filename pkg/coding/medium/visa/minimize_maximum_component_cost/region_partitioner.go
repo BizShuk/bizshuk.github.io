@@ -1,7 +1,8 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure"
+	"coding/pkg/data_structure/union_find"
+	"coding/pkg/data_structure/heap"
 	"sort"
 )
 
@@ -73,7 +74,7 @@ func (partitioner *RegionPartitioner) NodeCount() int {
 
 // CountComponentsWithLatencyCap [DSU Threshold Connectivity] counts connected regions when only edges with latency <= latencyCap are kept using DSU.
 func (partitioner *RegionPartitioner) CountComponentsWithLatencyCap(latencyCap int) int {
-	disjointSet := ds.NewUnionFind(partitioner.nodeCount)
+	disjointSet := union_find.NewUnionFind(partitioner.nodeCount)
 	disjointSet.InitAll()
 
 	for _, edge := range partitioner.edges {
@@ -128,7 +129,7 @@ func (partitioner *RegionPartitioner) ComputeMinimumSpanningForestEdges() ([]int
 			initialComponentCount++
 			visited[startNode] = true
 
-			priorityQueue := ds.NewPriorityQueue(func(candidateA, candidateB primCutCandidate) bool {
+			priorityQueue := heap.NewPriorityQueue(func(candidateA, candidateB primCutCandidate) bool {
 				return candidateA.latency < candidateB.latency
 			})
 

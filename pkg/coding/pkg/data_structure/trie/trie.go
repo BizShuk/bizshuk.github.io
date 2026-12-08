@@ -1,4 +1,4 @@
-package data_structure
+package trie
 
 // TrieNode represents a single character node in a lowercase 26-character Trie.
 type TrieNode struct {

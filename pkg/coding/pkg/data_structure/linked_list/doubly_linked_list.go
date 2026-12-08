@@ -1,4 +1,4 @@
-package data_structure
+package linked_list
 
 // DNode represents a node in a DoublyLinkedList containing a value of type T.
 type DNode[T any] struct {

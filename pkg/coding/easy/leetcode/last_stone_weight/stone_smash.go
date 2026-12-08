@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/heap"
 )
 
 // StoneSmasher [Max-Heap Simulation] 封裝石頭對撞粉碎過程之狀態機

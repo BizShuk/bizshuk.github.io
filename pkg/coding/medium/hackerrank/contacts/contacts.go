@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/trie"
 
 // ContactsTrie [Prefix Trie] manages contacts with prefix count capabilities, powered by ds.Trie.
 type ContactsTrie struct {

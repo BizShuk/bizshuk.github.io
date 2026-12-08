@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/union_find"
 
 // FactorConnector [Factor Union-Find] unions every value with its prime factors so values sharing a prime become connected.
 type FactorConnector struct {

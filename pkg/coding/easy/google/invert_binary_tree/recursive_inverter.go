@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/binary_tree"
 
 // RecursiveInverter [Recursive DFS Inversion] swaps child pointers using DFS post-order recursion.
 type RecursiveInverter struct{}

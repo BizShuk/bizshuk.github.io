@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/binary_tree"
 
 // ParentMapFinder [LCA Resolution] finds LCA by maintaining parent pointers and tracing ancestors.
 type ParentMapFinder struct{}

@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/binary_tree"
 
 // InOrderValidator [In-Order Monotonic Check] validates BST invariants by verifying strict monotonic order.
 type InOrderValidator struct{}

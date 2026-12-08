@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/heap"
 
 // MedianFinder maintains a balanced dual-heap over a streaming sequence.
 type MedianFinder struct {

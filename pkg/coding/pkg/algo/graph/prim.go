@@ -1,7 +1,7 @@
 package graph
 
 import (
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/heap"
 )
 
 // Prim 實作普林最小生成樹演算法（Prim's Algorithm）。

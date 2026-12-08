@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/linked_list"
 
 // VisitedSetDetector [Visited-Set Cycle Detection] remembers every node walked: O(n) time, O(n) space.
 type VisitedSetDetector struct{}

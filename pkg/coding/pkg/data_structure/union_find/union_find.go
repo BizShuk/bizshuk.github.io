@@ -1,4 +1,4 @@
-package data_structure
+package union_find
 
 // UnionFind implements a disjoint-set forest with path halving and union-by-size.
 type UnionFind struct {

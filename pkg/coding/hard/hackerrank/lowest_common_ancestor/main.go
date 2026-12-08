@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/binary_tree"
 )
 
 func main() {

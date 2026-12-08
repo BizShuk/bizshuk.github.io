@@ -1,7 +1,7 @@
 package graph
 
 import (
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/union_find"
 )
 
 // Boruvka 實作博魯夫卡（索林）最小生成樹演算法（Borůvka's / Sollin's Algorithm）。

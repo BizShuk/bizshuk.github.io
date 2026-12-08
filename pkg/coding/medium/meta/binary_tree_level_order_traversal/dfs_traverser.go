@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/binary_tree"
 
 // DFSTraverser [Level-Order Traversal] extracts tree levels recursively by passing current depth.
 type DFSTraverser struct{}

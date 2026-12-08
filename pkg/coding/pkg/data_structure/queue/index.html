@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Queue / Deque — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.6rem; font-weight: 700; }
+    .subtitle { margin: 0 0 1rem; color: var(--muted); font-size: 0.93rem; }
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .ref-level-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .ref-level-bar button {
+      padding: 0.32rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .ref-level-bar button.on {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+    .domain-card {
+      display: block;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .domain-card:hover {
+      border-color: var(--link);
+      background: #ffffff;
+      text-decoration: none;
+    }
+    .domain-card h3 { margin: 0 0 0.3rem; font-size: 1.02rem; color: var(--link); }
+    .domain-card p { margin: 0 0 0.45rem; font-size: 0.84rem; color: var(--muted); }
+    .domain-meta { font-size: 0.76rem; font-family: "JetBrains Mono", monospace; color: var(--ink); }
+    .def-section {
+      padding: 1.25rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 1rem;
+    }
+    .def-section:last-of-type { border-bottom: none; }
+    .def-section h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .def-meta {
+      margin: 0.5rem 0 0.9rem;
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    .def-meta div { margin: 0.2rem 0; }
+    .muted-note { color: var(--muted); font-size: 0.86rem; }
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: var(--header); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
+    tbody tr:hover { background: #faf8f3; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-count { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .q-title { font-weight: 600; }
+    .q-num { margin-left: 0.4rem; font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: var(--muted); }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #f3f1eb;
+      color: var(--ink);
+    }
+    .source-section { margin-top: 1rem; }
+    .code-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .code-panel { display: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0.8rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.74rem;
+      padding: 0.18rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-body pre {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      background: #faf8f3;
+    }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/index.html">Portfolio</a><span class="sep">/</span><a href="../../../index.html">coding</a><span class="sep">/</span><a href="../index.html">data_structure</a><span class="sep">/</span><strong>queue</strong></nav>
+      <div class="nav-links"><a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Data Structures</a><a class="pill-link" href="../../algo/index.html">Algorithms</a></div>
+    </header>
+    <h1>Queue / Deque</h1>
+    <p class="subtitle">FIFO queue and double-ended monotonic deque for level-order traversal and sliding-window extrema.</p>
+    <div class="jump-bar"><a class="pill-link" href="#questions">Questions (24)</a><a class="pill-link" href="#go-impl">Go Implementations</a></div>
+    <div class="ref-level-bar" id="ref-level-filter"><button type="button" class="on" data-level="all">All</button><button type="button" data-level="easy">Easy</button><button type="button" data-level="medium">Medium</button><button type="button" data-level="hard">Hard</button></div>
+    <section class="def-section" id="overview"><div class="def-meta"><div><strong>Complexity:</strong> <code>Enqueue/Dequeue O(1), Space O(N)</code></div><div><strong>When to use:</strong> BFS frontiers, task cooldown scheduling, and O(N) sliding window maximum/minimum.</div></div></section><section class="def-section" id="questions"><h2>Questions <span class="badge badge-count">24</span></h2><div class="table-wrap q-table-wrap"><table><thead><tr><th>Level</th><th>Question</th><th>Companies</th></tr></thead><tbody><tr data-level="easy"><td><span class="badge badge-easy">EASY</span></td><td><a class="q-title" href="../../../easy/google/invert_binary_tree/index.html">Invert Binary Tree</a><span class="q-num">LC-226</span></td><td><div class="tag-list"><span class="tag-pill">google</span></div></td></tr><tr data-level="easy"><td><span class="badge badge-easy">EASY</span></td><td><a class="q-title" href="../../../easy/leetcode/last_stone_weight/index.html">Last Stone Weight</a><span class="q-num">LC-1046</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="easy"><td><span class="badge badge-easy">EASY</span></td><td><a class="q-title" href="../../../easy/leetcode/maximum_depth_of_binary_tree/index.html">Maximum Depth of Binary Tree</a><span class="q-num">LC-104</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="easy"><td><span class="badge badge-easy">EASY</span></td><td><a class="q-title" href="../../../easy/leetcode/relative_ranks/index.html">Relative Ranks</a><span class="q-num">LC-506</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/google/delayed_projects/index.html">Delayed Projects (專案依賴與延遲擴散)</a></td><td><div class="tag-list"><span class="tag-pill">google</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/google/maximum_level_sum_of_a_binary_tree/index.html">Maximum Level Sum of a Binary Tree (二元樹最大層總和深度)</a><span class="q-num">LC-1161</span></td><td><div class="tag-list"><span class="tag-pill">google</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/hackerrank/roads_and_libraries/index.html">Roads and Libraries (Graph Traversal &amp; Connected Components)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/hackerrank/shortest_reach/index.html">Dijkstra: Shortest Reach 2 (Single-Source Shortest Path)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/leetcode/asteroid_collision/index.html">Asteroid Collision with Stationary Obstacles</a><span class="q-num">LC-735</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/leetcode/furthest_building_you_can_reach/index.html">Furthest Building You Can Reach</a><span class="q-num">LC-1642</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/leetcode/task_scheduler/index.html">Task Scheduler</a><span class="q-num">LC-621</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/meta/binary_tree_level_order_traversal/index.html">Binary Tree Level Order Traversal</a><span class="q-num">LC-102</span></td><td><div class="tag-list"><span class="tag-pill">meta</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/meta/lowest_common_ancestor_binary_tree/index.html">Lowest Common Ancestor of a Binary Tree</a><span class="q-num">LC-236</span></td><td><div class="tag-list"><span class="tag-pill">meta</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/optiver/course_schedule_ii/index.html">Course Schedule II</a><span class="q-num">LC-210</span></td><td><div class="tag-list"><span class="tag-pill">optiver</span></div></td></tr><tr data-level="medium"><td><span class="badge badge-medium">MEDIUM</span></td><td><a class="q-title" href="../../../medium/visa/minimize_maximum_component_cost/index.html">Minimize Maximum Component Cost (Network Partition to Minimize Latency)</a><span class="q-num">3613</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/general/edit_distance/index.html">Edit Distance in a Word Ladder</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/general/strongly_connected_components/index.html">Strongly Connected Components &amp; Dependency Scheduling (Tarjan DFS + Topological BFS)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/google/shortest_path_with_obstacles_elimination/index.html">Shortest Path in a Grid with Obstacles Elimination (消除障礙物的網格最短路徑)</a><span class="q-num">LC-1293</span></td><td><div class="tag-list"><span class="tag-pill">google</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hackerrank/max_flow/index.html">Maximum Network Flow &amp; Bipartite Matching (Dinic&#x27;s Algorithm)</a></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/hrt/sliding_window_maximum/index.html">Sliding Window Maximum</a><span class="q-num">LC-239</span></td><td><div class="tag-list"><span class="tag-pill">hrt</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/leetcode/ipo/index.html">IPO (Capital Maximization)</a><span class="q-num">LC-502</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/leetcode/minimum_cost_to_hire_k_workers/index.html">Minimum Cost to Hire K Workers</a><span class="q-num">LC-857</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/leetcode/word_ladder_ii/index.html">Word Ladder II (BFS + DFS 最短轉換序列全枚舉)</a><span class="q-num">126</span></td><td><div class="tag-list"><span class="muted-note">—</span></div></td></tr><tr data-level="hard"><td><span class="badge badge-hard">HARD</span></td><td><a class="q-title" href="../../../hard/visa/cross_border_refueling_relay/index.html">Cross-Border Payment Settlement Relays with Reserve Replenishment</a><span class="q-num">LC-871</span></td><td><div class="tag-list"><span class="tag-pill">visa</span></div></td></tr></tbody></table></div></section><section class="def-section" id="go-impl"><h2>Go Reference Implementations (<code>pkg/data_structure/queue</code>)</h2><section class="source-section"><div class="code-tabs"><button type="button" class="code-tab active" data-tab="ds-queue-0">monotonic_queue.go</button></div><div class="code-panels"><div class="code-panel active" id="ds-queue-0"><div class="code-toolbar"><span class="code-filename">monotonic_queue.go</span><button type="button" class="copy-btn" data-copy-target="ds-queue-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">queue</span>
+</pre></div>
+</div></div></div></section></section>
+  </main>
+  
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const scope = btn.closest('.source-section') || document;
+        const target = btn.getAttribute('data-tab');
+        scope.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        scope.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const bar = document.getElementById('ref-level-filter');
+      if (!bar) return;
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-level]');
+        if (!btn) return;
+        const lvl = btn.dataset.level;
+        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        document.querySelectorAll('.q-table-wrap').forEach((wrap) => {
+          const rows = wrap.querySelectorAll('tbody tr[data-level]');
+          let visible = 0;
+          rows.forEach((tr) => {
+            const show = lvl === 'all' || tr.dataset.level === lvl;
+            tr.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+          const sec = wrap.closest('.def-section');
+          const badge = sec ? sec.querySelector('.badge-count') : null;
+          if (badge) {
+            if (!badge.dataset.total) badge.dataset.total = badge.textContent;
+            badge.textContent = lvl === 'all' ? badge.dataset.total : `${visible} / ${rows.length}`;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

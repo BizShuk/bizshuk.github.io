@@ -362,6 +362,17 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
         codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
       }});
 
+      funcEditor.addEventListener('keydown', (e) => {{
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const start = funcEditor.selectionStart;
+        const end = funcEditor.selectionEnd;
+        const val = funcEditor.value;
+        funcEditor.value = val.slice(0, start) + '    ' + val.slice(end);
+        funcEditor.selectionStart = funcEditor.selectionEnd = start + 4;
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      }});
+
       langPills.addEventListener('click', (e) => {{
         const btn = e.target.closest('button[data-lang]');
         if (!btn) return;
@@ -844,7 +855,7 @@ def build_html(qdir: Path) -> str:
   <main>
     <header class="topbar">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../../../../index.html">Portfolio</a>
+        <a href="/index.html">Portfolio</a>
         <span class="sep">/</span>
         <a href="../../../index.html">coding</a>
         <span class="sep">/</span>
@@ -854,9 +865,6 @@ def build_html(qdir: Path) -> str:
         <span class="sep">/</span>
         <strong>{html.escape(question_slug)}</strong>
       </nav>
-      <div class="nav-links">
-        <a class="pill-link" href="README.md">README.md</a>
-      </div>
     </header>
 
     <h1>{html.escape(title)}</h1>
@@ -1000,7 +1008,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
     data_json = json.dumps(filtered_records, ensure_ascii=False)
     base_prefix = "../" if fixed_level else ""
-    ds_hrefs_json = json.dumps({k: get_ds_href(k, base_prefix) for k in DS_CATALOG if k != "Range & Probabilistic"}, ensure_ascii=False)
+    ds_hrefs_json = json.dumps({k: get_ds_href(k, base_prefix) for k in DS_CATALOG}, ensure_ascii=False)
     all_algos = [a for d in ALGO_DOMAIN_CATALOG.values() for a in d["algos"]] + list(GENERAL_ALGOS.keys())
     algo_hrefs_json = json.dumps({a: get_algo_href(a, base_prefix) for a in all_algos}, ensure_ascii=False)
     return f"""<!DOCTYPE html>
@@ -1352,14 +1360,14 @@ def render_question_table(questions: list[dict], href_prefix: str) -> str:
             else '<span class="muted-note">—</span>'
         )
         rows.append(
-            f"<tr>"
+            f'<tr data-level="{lvl}">'
             f'<td><span class="badge badge-{lvl}">{lvl.upper()}</span></td>'
             f'<td><a class="q-title" href="{html.escape(href_prefix + q["href"])}">{html.escape(q["title"])}</a>{num}</td>'
             f'<td><div class="tag-list">{comp}</div></td>'
             f"</tr>"
         )
     return (
-        '<div class="table-wrap"><table>'
+        '<div class="table-wrap q-table-wrap"><table>'
         "<thead><tr><th>Level</th><th>Question</th><th>Companies</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody>"
         "</table></div>"
@@ -1379,6 +1387,50 @@ def build_reference_page(
         f'<a class="pill-link" href="#{html.escape(slug)}">{html.escape(label)}</a>'
         for slug, label in jump_links
     )
+    has_tables = "q-table-wrap" in sections_html
+    level_bar_html = (
+        '<div class="ref-level-bar" id="ref-level-filter">'
+        '<button type="button" class="on" data-level="all">All</button>'
+        '<button type="button" data-level="easy">Easy</button>'
+        '<button type="button" data-level="medium">Medium</button>'
+        '<button type="button" data-level="hard">Hard</button>'
+        "</div>"
+        if has_tables
+        else ""
+    )
+    level_filter_js = (
+        """
+  <script>
+    (function() {
+      const bar = document.getElementById('ref-level-filter');
+      if (!bar) return;
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-level]');
+        if (!btn) return;
+        const lvl = btn.dataset.level;
+        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        document.querySelectorAll('.q-table-wrap').forEach((wrap) => {
+          const rows = wrap.querySelectorAll('tbody tr[data-level]');
+          let visible = 0;
+          rows.forEach((tr) => {
+            const show = lvl === 'all' || tr.dataset.level === lvl;
+            tr.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+          const sec = wrap.closest('.def-section');
+          const badge = sec ? sec.querySelector('.badge-count') : null;
+          if (badge) {
+            if (!badge.dataset.total) badge.dataset.total = badge.textContent;
+            badge.textContent = lvl === 'all' ? badge.dataset.total : `${visible} / ${rows.length}`;
+          }
+        });
+      });
+    })();
+  </script>"""
+        if has_tables
+        else ""
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -1456,9 +1508,32 @@ def build_reference_page(
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--line);
+    }}
+    .ref-level-bar {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }}
+    .ref-level-bar button {{
+      padding: 0.32rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }}
+    .ref-level-bar button.on {{
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
     }}
     .domain-grid {{
       display: grid;
@@ -1597,42 +1672,33 @@ def build_reference_page(
     <h1>{html.escape(title)}</h1>
     <p class="subtitle">{html.escape(subtitle)}</p>
     <div class="jump-bar">{jumps}</div>
+    {level_bar_html}
     {sections_html}
   </main>
-  {CODE_TAB_JS}
+  {CODE_TAB_JS}{level_filter_js}
 </body>
 </html>
 """
 
 
 def build_data_structure_index(records: list[dict]) -> str:
-    ds_dir = CODING_ROOT / "pkg" / "data_structure"
-    jump_links = [(info["slug"], name) for name, info in DS_CATALOG.items()]
-    sections = []
-
+    ds_root = CODING_ROOT / "pkg" / "data_structure"
+    cards = []
     for name, info in DS_CATALOG.items():
-        slug = info["slug"]
-        matching = [q for q in records if name in q["ds"]]
-        go_paths = [ds_dir / fname for fname in info["files"] if (ds_dir / fname).is_file()]
-        go_html = render_go_tabs(go_paths, prefix=f"ds-{slug}", heading="") if go_paths else ""
-        q_html = render_question_table(matching, "../../") if name != "Range & Probabilistic" else ""
-        count_badge = f'<span class="badge badge-count">{len(matching)} questions</span>' if name != "Range & Probabilistic" else ""
-
-        sections.append(
-            f'<section class="def-section" id="{html.escape(slug)}">'
-            f"<h2>{html.escape(name)} {count_badge}</h2>"
+        folder = info["folder"]
+        q_count = sum(1 for q in records if name in q["ds"])
+        go_count = len(list((ds_root / folder).glob("*.go"))) if (ds_root / folder).is_dir() else 0
+        meta = f"{q_count} questions" + (f" · {go_count} Go files" if go_count else "")
+        cards.append(
+            f'<a class="domain-card" href="{html.escape(folder)}/index.html">'
+            f"<h3>{html.escape(name)}</h3>"
             f'<p>{html.escape(info["summary"])}</p>'
-            f'<div class="def-meta">'
-            f'<div><strong>Complexity:</strong> <code>{html.escape(info["complexity"])}</code></div>'
-            f'<div><strong>When to use:</strong> {html.escape(info["when"])}</div>'
-            f"</div>"
-            f"{go_html}"
-            f"{q_html}"
-            f"</section>"
+            f'<div class="domain-meta">{meta}</div>'
+            f"</a>"
         )
 
     breadcrumb = (
-        '<a href="../../../../index.html">Portfolio</a>'
+        '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
         '<a href="../../index.html">coding</a>'
         '<span class="sep">/</span>'
@@ -1641,9 +1707,61 @@ def build_data_structure_index(records: list[dict]) -> str:
     nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../algo/index.html">Algorithms</a>'
     return build_reference_page(
         title="Data Structures",
-        subtitle="Core data structures, Go reference implementations in pkg/data_structure, and matching coding questions.",
+        subtitle="Data structure packages under pkg/data_structure, concepts, and matching coding questions.",
         breadcrumb_html=breadcrumb,
         favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
+        jump_links=[],
+        sections_html=f'<div class="domain-grid">{"".join(cards)}</div>',
+        extra_nav_html=nav,
+    )
+
+
+def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
+    info = DS_CATALOG[name]
+    folder = info["folder"]
+    folder_dir = CODING_ROOT / "pkg" / "data_structure" / folder
+    matching = [q for q in records if name in q["ds"]]
+    go_files = sorted(p for p in folder_dir.glob("*.go") if p.is_file()) if folder_dir.is_dir() else []
+
+    jump_links = [("questions", f"Questions ({len(matching)})")]
+    if go_files:
+        jump_links.append(("go-impl", "Go Implementations"))
+
+    sections = [
+        f'<section class="def-section" id="overview">'
+        f'<div class="def-meta">'
+        f'<div><strong>Complexity:</strong> <code>{html.escape(info["complexity"])}</code></div>'
+        f'<div><strong>When to use:</strong> {html.escape(info["when"])}</div>'
+        f"</div>"
+        f"</section>"
+        f'<section class="def-section" id="questions">'
+        f'<h2>Questions <span class="badge badge-count">{len(matching)}</span></h2>'
+        f"{render_question_table(matching, '../../../')}"
+        f"</section>"
+    ]
+    if go_files:
+        sections.append(
+            f'<section class="def-section" id="go-impl">'
+            f'<h2>Go Reference Implementations (<code>pkg/data_structure/{html.escape(folder)}</code>)</h2>'
+            f'{render_go_tabs(go_files, prefix=f"ds-{folder}", heading="")}'
+            f"</section>"
+        )
+
+    breadcrumb = (
+        '<a href="/index.html">Portfolio</a>'
+        '<span class="sep">/</span>'
+        '<a href="../../../index.html">coding</a>'
+        '<span class="sep">/</span>'
+        '<a href="../index.html">data_structure</a>'
+        '<span class="sep">/</span>'
+        f"<strong>{html.escape(folder)}</strong>"
+    )
+    nav = '<a class="pill-link" href="../../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Data Structures</a><a class="pill-link" href="../../algo/index.html">Algorithms</a>'
+    return build_reference_page(
+        title=name,
+        subtitle=info["summary"],
+        breadcrumb_html=breadcrumb,
+        favicon_href="../../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=jump_links,
         sections_html="".join(sections),
         extra_nav_html=nav,
@@ -1679,7 +1797,7 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
         )
 
     breadcrumb = (
-        '<a href="../../../../../index.html">Portfolio</a>'
+        '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
         '<a href="../../../index.html">coding</a>'
         '<span class="sep">/</span>'
@@ -1727,7 +1845,7 @@ def build_algo_root_index(records: list[dict]) -> str:
         )
 
     breadcrumb = (
-        '<a href="../../../../index.html">Portfolio</a>'
+        '<a href="/index.html">Portfolio</a>'
         '<span class="sep">/</span>'
         '<a href="../../index.html">coding</a>'
         '<span class="sep">/</span>'
@@ -1794,6 +1912,12 @@ def main() -> None:
     (CODING_ROOT / "pkg" / "data_structure" / "index.html").write_text(
         build_data_structure_index(records), encoding="utf-8"
     )
+    for name, info in DS_CATALOG.items():
+        ds_folder_dir = CODING_ROOT / "pkg" / "data_structure" / info["folder"]
+        ds_folder_dir.mkdir(parents=True, exist_ok=True)
+        (ds_folder_dir / "index.html").write_text(
+            build_data_structure_folder_index(name, records), encoding="utf-8"
+        )
     (CODING_ROOT / "pkg" / "algo" / "index.html").write_text(
         build_algo_root_index(records), encoding="utf-8"
     )

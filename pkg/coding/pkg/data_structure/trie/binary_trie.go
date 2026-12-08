@@ -1,4 +1,4 @@
-package data_structure
+package trie
 
 const defaultBinaryTrieBitWidth = 30
 

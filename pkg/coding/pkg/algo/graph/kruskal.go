@@ -1,7 +1,7 @@
 package graph
 
 import (
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/union_find"
 	"sort"
 )
 

@@ -438,7 +438,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   <main>
     <header class="topbar">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../../../../index.html">Portfolio</a>
+        <a href="/index.html">Portfolio</a>
         <span class="sep">/</span>
         <a href="../../../index.html">coding</a>
         <span class="sep">/</span>
@@ -448,9 +448,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         <span class="sep">/</span>
         <strong>minimize_maximum_component_cost</strong>
       </nav>
-      <div class="nav-links">
-        <a class="pill-link" href="README.md">README.md</a>
-      </div>
     </header>
 
     <h1>Minimize Maximum Component Cost (Network Partition to Minimize Latency)</h1>
@@ -1026,7 +1023,7 @@ Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span cla
 </div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">kruskal_greedy_partitioner.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/pkg/data_structure&quot;</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/pkg/data_structure/union_find&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// KruskalGreedyPartitioner [Kruskal Bottleneck MST] partitions the network by contracting edges in increasing order of latency using DSU.</span>
@@ -1116,7 +1113,8 @@ Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span cla
 </div></div><div class="code-panel" id="file-5"><div class="code-toolbar"><span class="code-filename">region_partitioner.go</span><button type="button" class="copy-btn" data-copy-target="file-5">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/pkg/data_structure&quot;</span>
+<span class="w">	</span><span class="s">&quot;coding/pkg/data_structure/union_find&quot;</span>
+<span class="w">	</span><span class="s">&quot;coding/pkg/data_structure/heap&quot;</span>
 <span class="w">	</span><span class="s">&quot;sort&quot;</span>
 <span class="p">)</span>
 
@@ -1188,7 +1186,7 @@ Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span cla
 
 <span class="c1">// CountComponentsWithLatencyCap [DSU Threshold Connectivity] counts connected regions when only edges with latency &lt;= latencyCap are kept using DSU.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">partitioner</span><span class="w"> </span><span class="o">*</span><span class="nx">RegionPartitioner</span><span class="p">)</span><span class="w"> </span><span class="nx">CountComponentsWithLatencyCap</span><span class="p">(</span><span class="nx">latencyCap</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">disjointSet</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ds</span><span class="p">.</span><span class="nx">NewUnionFind</span><span class="p">(</span><span class="nx">partitioner</span><span class="p">.</span><span class="nx">nodeCount</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">disjointSet</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">union_find</span><span class="p">.</span><span class="nx">NewUnionFind</span><span class="p">(</span><span class="nx">partitioner</span><span class="p">.</span><span class="nx">nodeCount</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">disjointSet</span><span class="p">.</span><span class="nx">InitAll</span><span class="p">()</span>
 
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">edge</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">partitioner</span><span class="p">.</span><span class="nx">edges</span><span class="w"> </span><span class="p">{</span>
@@ -1243,7 +1241,7 @@ Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span cla
 <span class="w">			</span><span class="nx">initialComponentCount</span><span class="o">++</span>
 <span class="w">			</span><span class="nx">visited</span><span class="p">[</span><span class="nx">startNode</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
 
-<span class="w">			</span><span class="nx">priorityQueue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ds</span><span class="p">.</span><span class="nx">NewPriorityQueue</span><span class="p">(</span><span class="kd">func</span><span class="p">(</span><span class="nx">candidateA</span><span class="p">,</span><span class="w"> </span><span class="nx">candidateB</span><span class="w"> </span><span class="nx">primCutCandidate</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">priorityQueue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">NewPriorityQueue</span><span class="p">(</span><span class="kd">func</span><span class="p">(</span><span class="nx">candidateA</span><span class="p">,</span><span class="w"> </span><span class="nx">candidateB</span><span class="w"> </span><span class="nx">primCutCandidate</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">				</span><span class="k">return</span><span class="w"> </span><span class="nx">candidateA</span><span class="p">.</span><span class="nx">latency</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">candidateB</span><span class="p">.</span><span class="nx">latency</span>
 <span class="w">			</span><span class="p">})</span>
 
@@ -1417,6 +1415,17 @@ Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span cla
       }
 
       funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      funcEditor.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const start = funcEditor.selectionStart;
+        const end = funcEditor.selectionEnd;
+        const val = funcEditor.value;
+        funcEditor.value = val.slice(0, start) + '    ' + val.slice(end);
+        funcEditor.selectionStart = funcEditor.selectionEnd = start + 4;
         codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
       });
 

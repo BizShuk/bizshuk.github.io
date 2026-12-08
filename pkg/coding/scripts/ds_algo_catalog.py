@@ -4,109 +4,118 @@ from __future__ import annotations
 
 DS_CATALOG: dict[str, dict] = {
     "Array / Slice": {
-        "slug": "array-slice",
+        "folder": "array_slice",
         "summary": "Contiguous indexed sequence supporting O(1) random access and cache-friendly linear scans.",
         "complexity": "Access O(1), Append O(1) amortized, Insert/Delete O(N)",
         "when": "Fixed/dynamic sequences, in-place indexing, prefix/suffix scans, and DP tables.",
-        "files": [],
     },
     "Hash Map / Set": {
-        "slug": "hash-map-set",
+        "folder": "hash_map_set",
         "summary": "Key-value associative table or membership set using hashing for average O(1) lookup and insert.",
         "complexity": "Lookup/Insert/Delete O(1) avg, Space O(N)",
         "when": "Complement lookups, frequency counting, deduplication, visited tracking, and grouping.",
-        "files": [],
     },
     "String": {
-        "slug": "string",
+        "folder": "string",
         "summary": "Immutable/mutable character sequence for pattern matching, parsing, palindromes, and encoding.",
         "complexity": "Index O(1), Concat/Slice O(N)",
         "when": "Substrings, anagrams, parentheses validation, path normalization, and palindrome checks.",
-        "files": [],
     },
     "Stack": {
-        "slug": "stack",
+        "folder": "stack",
         "summary": "LIFO container (and monotonic stack variant) for nested structure matching and nearest-greater/smaller queries.",
         "complexity": "Push/Pop/Peek O(1), Space O(N)",
         "when": "Parentheses matching, expression/path parsing, collision resolution, and monotonic spans.",
-        "files": ["monotonic_stack.go"],
     },
     "Queue / Deque": {
-        "slug": "queue-deque",
+        "folder": "queue",
         "summary": "FIFO queue and double-ended monotonic deque for level-order traversal and sliding-window extrema.",
         "complexity": "Enqueue/Dequeue O(1), Space O(N)",
         "when": "BFS frontiers, task cooldown scheduling, and O(N) sliding window maximum/minimum.",
-        "files": ["monotonic_queue.go"],
     },
     "Heap / Priority Queue": {
-        "slug": "heap-priority-queue",
+        "folder": "heap",
         "summary": "Binary heap maintaining min or max element at the root for O(log N) insert/extract and O(1) peek.",
         "complexity": "Push/Pop O(log N), Peek O(1), Heapify O(N)",
         "when": "Top-K, running median (dual heap), greedy resource reservation, and Dijkstra/Prim.",
-        "files": ["priority_queue.go", "min_heap.go", "max_heap.go"],
     },
     "Linked List": {
-        "slug": "linked-list",
+        "folder": "linked_list",
         "summary": "Pointer-linked nodes (singly or doubly linked) enabling O(1) splice/unlink given a node reference.",
         "complexity": "Insert/Delete at node O(1), Search O(N)",
         "when": "LRU Cache (with HashMap), cycle detection, list merging, and in-place pointer rewiring.",
-        "files": ["list_node.go", "doubly_linked_list.go"],
     },
     "Binary Tree / BST": {
-        "slug": "binary-tree-bst",
+        "folder": "binary_tree",
         "summary": "Hierarchical node structure where each node has up to two children; BST enforces left < root < right.",
         "complexity": "Traversal O(N), Balanced BST Search/Insert O(log N)",
         "when": "Tree DP, LCA queries, level-order/depth scans, BST validation, and serialization.",
-        "files": ["tree_node.go", "tree_lca.go"],
     },
     "Trie": {
-        "slug": "trie",
+        "folder": "trie",
         "summary": "Prefix tree (character or bitwise binary trie) sharing common prefixes across keys.",
         "complexity": "Insert/Search O(L) where L is key length / bit width",
         "when": "Prefix autocomplete, word/BIN routing, and maximum XOR pair queries (BinaryTrie).",
-        "files": ["trie.go", "binary_trie.go"],
     },
     "Union-Find (DSU)": {
-        "slug": "union-find",
+        "folder": "union_find",
         "summary": "Disjoint-set forest with path compression and union by rank for near-constant connectivity queries.",
         "complexity": "Find/Union O(α(N)) ≈ O(1) amortized, Space O(N)",
         "when": "Dynamic connected components, cycle detection, Kruskal MST, and equivalence grouping.",
-        "files": ["union_find.go"],
     },
     "Graph": {
-        "slug": "graph",
+        "folder": "graph",
         "summary": "Vertices and edges (directed/undirected, weighted/unweighted) modeling networks and dependencies.",
         "complexity": "Adjacency List Space O(V + E)",
         "when": "Reachability, shortest paths, dependency scheduling (DAG), SCCs, and network flow.",
-        "files": [],
     },
     "Matrix / Grid": {
-        "slug": "matrix-grid",
+        "folder": "matrix_grid",
         "summary": "2D array representing spatial grids, boards, or DP state tables with 4/8-directional neighbors.",
         "complexity": "Space O(R × C), Full scan O(R × C)",
         "when": "Flood fill, multi-source grid BFS, 2D DP, and robot/simulation movement.",
-        "files": [],
     },
     "Interval": {
-        "slug": "interval",
+        "folder": "interval",
         "summary": "Closed/half-open [start, end] ranges typically processed by sorting endpoints and sweeping.",
         "complexity": "Sort + Sweep O(N log N)",
         "when": "Merging overlapping intervals, scheduling, and sweep-line event counting.",
-        "files": [],
     },
     "Bitmask": {
-        "slug": "bitmask",
+        "folder": "bitmask",
         "summary": "Integer bit-vectors representing subsets, states, or parity flags with O(1) bitwise transitions.",
         "complexity": "State space O(2^N), Transition O(1)",
         "when": "Subset DP (TSP/assignment), XOR properties, and compact state compression.",
-        "files": [],
     },
-    "Range & Probabilistic": {
-        "slug": "range-probabilistic",
-        "summary": "Specialized structures in pkg/data_structure for range queries, ordered skip lists, and membership tests.",
-        "complexity": "Fenwick/Segment O(log N), Sparse Table O(1) query, Bloom Filter O(k)",
-        "when": "Range sum/min queries, dynamic prefix updates, and space-efficient membership checks.",
-        "files": ["fenwick_tree.go", "segment_tree.go", "sparse_table.go", "skip_list.go", "bloom_filter.go"],
+    "Fenwick Tree": {
+        "folder": "fenwick_tree",
+        "summary": "Binary Indexed Tree supporting prefix sum queries and point updates in O(log N) with minimal memory.",
+        "complexity": "Update/Query O(log N), Space O(N)",
+        "when": "Dynamic prefix sums, inversion counting, and frequency queries.",
+    },
+    "Segment Tree": {
+        "folder": "segment_tree",
+        "summary": "Binary tree over array intervals supporting arbitrary associative range queries and point/range updates.",
+        "complexity": "Build O(N), Query/Update O(log N), Space O(4N)",
+        "when": "Range min/max/sum queries with dynamic updates.",
+    },
+    "Sparse Table": {
+        "folder": "sparse_table",
+        "summary": "Precomputed power-of-two jump table for static idempotent range queries (RMQ) in O(1).",
+        "complexity": "Build O(N log N), Query O(1), Space O(N log N)",
+        "when": "Static range minimum/maximum/GCD queries without updates.",
+    },
+    "Skip List": {
+        "folder": "skip_list",
+        "summary": "Probabilistic multi-level linked list providing balanced-tree-like O(log N) search, insert, and delete.",
+        "complexity": "Search/Insert/Delete O(log N) expected, Space O(N)",
+        "when": "Ordered key-value maps and concurrent-friendly sorted indexes.",
+    },
+    "Bloom Filter": {
+        "folder": "bloom_filter",
+        "summary": "Space-efficient probabilistic bit-array for fast set membership testing with zero false negatives.",
+        "complexity": "Insert/Query O(k) hash probes, Space O(m bits)",
+        "when": "Pre-filtering cache/disk lookups and streaming deduplication.",
     },
 }
 
@@ -224,8 +233,8 @@ GENERAL_ALGOS: dict[str, dict] = {
 
 
 def get_ds_href(ds_name: str, base_prefix: str) -> str:
-    slug = DS_CATALOG[ds_name]["slug"]
-    return f"{base_prefix}pkg/data_structure/index.html#{slug}"
+    folder = DS_CATALOG[ds_name]["folder"]
+    return f"{base_prefix}pkg/data_structure/{folder}/index.html"
 
 
 def get_algo_href(algo_name: str, base_prefix: str) -> str:

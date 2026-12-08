@@ -1,7 +1,7 @@
 package main
 
 import (
-	ds "coding/pkg/data_structure"
+	ds "coding/pkg/data_structure/union_find"
 )
 
 // KruskalGreedyPartitioner [Kruskal Bottleneck MST] partitions the network by contracting edges in increasing order of latency using DSU.

@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/linked_list"
 
 // Splicer [Sentinel List Splicing] builds a list out of existing nodes. The sentinel head means the
 // first append needs no special case.

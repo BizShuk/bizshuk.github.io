@@ -1,6 +1,6 @@
 package main
 
-import ds "coding/pkg/data_structure"
+import ds "coding/pkg/data_structure/linked_list"
 
 // FloydDetector [Floyd Cycle Detection] runs a slow (1 step) and a fast (2 steps) pointer:
 // O(n) time, O(1) space.
