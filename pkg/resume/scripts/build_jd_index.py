@@ -264,6 +264,15 @@ COMPANY_CAREERS = {
     "xingyun": "https://xingyun.jobs.feishu.cn/index",
     "youtrip": "https://apply.workable.com/youtrip/",
     "zscaler": "https://www.zscaler.com/careers",
+    "xtx_markets": "https://www.xtxmarkets.com/careers/",
+    "auros": "https://www.auros.global/careers",
+    "akuna_capital": "https://akunacapital.com/careers/",
+    "graviton": "https://job-boards.greenhouse.io/gravitonresearchcapital",
+    "flowdesk": "https://www.flowdesk.co/careers",
+    "schonfeld": "https://www.schonfeld.com/careers/opportunities/",
+    "qcp_capital": "https://www.qcpgroup.com/careers/",
+    "de_shaw": "https://www.deshaw.com/careers",
+    "headlands": "https://www.headlandstech.com/careers/",
 }
 
 
