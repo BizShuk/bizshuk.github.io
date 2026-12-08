@@ -725,7 +725,7 @@ page = f"""<!DOCTYPE html>
     <footer>
       <nav class="footer-nav">
         <a href="../index.html">Resume</a>
-        <a href="../Resume.md">Resume.md</a>
+        <a id="resume-md" href="../Resume.md">Resume.md</a>
         <a href="../assets/Resume-ShukLiu.pdf">PDF</a>
         <a href="../assets/Resume-ShukLiu-full.pdf">PDF (full)</a>
         <a href="README.md">Ranked table</a>
@@ -747,6 +747,8 @@ page = f"""<!DOCTYPE html>
         else if (sv && typeof sv === "object" && STATUSES[sv.st]) {{ j.st = STATUSES[sv.st]; j.via = sv.via || ""; }}
       }});
 
+      var resumeLink = document.getElementById("resume-md");
+      resumeLink.setAttribute("href", docUrl(resumeLink.getAttribute("href")));
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
       var coSelect = document.getElementById("co-filter");
@@ -820,6 +822,8 @@ page = f"""<!DOCTYPE html>
         }});
       }});
 
+      // GitHub Pages (Jekyll) publishes x.md as x.html; other servers keep the .md file.
+      function docUrl(p) {{ return /\\.github\\.io$/.test(location.hostname) ? p.replace(/\\.md$/, ".html") : p; }}
       function esc(x) {{
         var d = document.createElement("div");
         d.textContent = x;
@@ -865,7 +869,7 @@ page = f"""<!DOCTYPE html>
         tbody.innerHTML = rows.map(function (j) {{
           var sk = ICON_TO_KEY[j.st] || "unknown";
           var ex = j.x.map(function (f) {{
-            return '<a class="tag" href="' + esc(f[0]) + '">' + esc(f[1]) + '</a>';
+            return '<a class="tag" href="' + esc(docUrl(f[0])) + '">' + esc(f[1]) + '</a>';
           }}).join("");
           var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
           var archTag = j.a ? '<span class="tag">archived</span>' : "";
@@ -875,7 +879,7 @@ page = f"""<!DOCTYPE html>
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(j.h) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(docUrl(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -1148,6 +1152,8 @@ for d_name in all_dirs:
       var summary = document.getElementById("summary");
       var headers = document.querySelectorAll("#jobs thead th");
       var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      // GitHub Pages (Jekyll) publishes x.md as x.html; other servers keep the .md file.
+      function docUrl(p) {{ return /\\.github\\.io$/.test(location.hostname) ? p.replace(/\\.md$/, ".html") : p; }}
       function esc(x) {{ var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }}
       function relPath(p) {{
         if ("{up_prefix}" === "../../") return p.indexOf("archived/{d_name}/") === 0 ? p.slice({len("archived/") + len(d_name) + 1}) : "../../" + p;
@@ -1179,7 +1185,7 @@ for d_name in all_dirs:
         }});
         tbody.innerHTML = rows.map(function (j) {{
           var sk = ICON_TO_KEY[j.st] || "unknown";
-          var ex = j.x.map(function (f) {{ return '<a class="tag" href="' + esc(relPath(f[0])) + '">' + esc(f[1]) + '</a>'; }}).join("");
+          var ex = j.x.map(function (f) {{ return '<a class="tag" href="' + esc(docUrl(relPath(f[0]))) + '">' + esc(f[1]) + '</a>'; }}).join("");
           var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
           var archTag = j.a ? '<span class="tag">archived</span>' : "";
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
@@ -1188,7 +1194,7 @@ for d_name in all_dirs:
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(relPath(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(docUrl(relPath(j.h))) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
