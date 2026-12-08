@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate pkg/resume/jd/index.html: JD library table with filters and status picker."""
+import html
 import json
 import re
 from pathlib import Path
@@ -181,6 +182,98 @@ COMPANY_INFO = {
     "youtrip": "【商業邏輯】YouTrip 是新加坡領先的多幣別旅遊電子錢包與企業卡金融科技平台，對個人用戶主打免外匯手續費吸引高頻使用，主要透過批發外匯換匯點差與 Mastercard 商戶交換手續費 (Interchange) 以及 B2B 企業卡方案 YouBiz 獲利。【目前主力】技術主力集中在高可用多幣別錢包帳務與即時換匯引擎、與卡組織對接的發卡處理系統、KYC/反洗錢風控以及高併發旅遊消費峰值承載。【市場定位】在新加坡旅遊錢包市場市佔領先並拓展至泰國與東南亞，核心產品與工程團隊駐紮於新加坡。",
     "zscaler": "【商業邏輯】Zscaler 是全球雲原生零信任網路安全 (SSE / Zero Trust Exchange) 領導者，採企業級 SaaS 年約訂閱制，依用戶席次與流量模組收費，取代傳統企業機房 VPN 與硬體防火牆，將所有上網與內網存取導流至雲端邊緣節點檢查。【目前主力】目前主力包括 ZIA (上網安全)、ZPA (零信任私有存取)、ZDX (數位體驗監控) 與雲端資料外洩防護 (DLP / AI 安全)，對全球分散式資料平面延遲與可用性要求極高。【市場定位】服務超過四成 Fortune 500 企業與各國政府；新加坡為亞太銷售、資安架構支援與區域雲端節點營運重鎮。",
 }
+
+# 官方招募頁 (Official careers page) per company folder.
+# 有穩定的新加坡篩選網址時優先使用; 找不到官方招募頁的公司留空字串, 頁面上不顯示連結.
+COMPANY_CAREERS = {
+    "adyen": "https://careers.adyen.com/",
+    "agoda": "https://careersatagoda.com/",
+    "airwallex": "https://careers.airwallex.com/",
+    "amazon": "https://www.amazon.jobs/en/search?loc_query=Singapore&country=SGP",
+    "ambiq": "https://ambiq.com/careers/",
+    "anthropic": "https://www.anthropic.com/careers/jobs",
+    "apple": "https://jobs.apple.com/en-sg/search?location=singapore-SGP",
+    "autodesk": "https://jobs.autodesk.com/careers",
+    "balyasny": "https://www.bamfunds.com/careers",
+    "binance": "https://job-boards.eu.greenhouse.io/binance",
+    "bytedance": "https://joinbytedance.com/",
+    "carharbor": "",
+    "cettire": "",
+    "citadel": "https://www.citadel.com/careers/open-opportunities/",
+    "citadel_securities": "https://www.citadelsecurities.com/careers/open-opportunities/",
+    "citibank": "https://jobs.citi.com/",
+    "coupang": "https://www.coupang.jobs/en/",
+    "databricks": "https://www.databricks.com/company/careers/open-positions",
+    "dbs": "https://www.dbs.com/careers/default.page",
+    "dell": "https://jobs.dell.com/",
+    "drw": "https://www.drw.com/work-at-drw/listings",
+    "flo_energy": "https://ats.rippling.com/flo-energy/jobs",
+    "foodpanda": "https://careers.foodpanda.com/singapore",
+    "gic": "https://careers.gic.com.sg/",
+    "google": "https://www.google.com/about/careers/applications/jobs/results/?location=Singapore",
+    "govtech": "https://jobs.careers.gov.sg/",
+    "grab": "https://www.grab.careers/en/jobs/",
+    "hudson_river_trading": "https://www.hudsonrivertrading.com/careers/",
+    "jane_street": "https://www.janestreet.com/join-jane-street/open-roles/",
+    "jpmorgan_chase": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs",
+    "jump_trading": "https://www.jumptrading.com/careers",
+    "keysight": "https://jobs.keysight.com/",
+    "longbridge": "https://longbridge.com/jobs/search",
+    "mastercard": "https://careers.mastercard.com/us/en",
+    "meta": "https://www.metacareers.com/jobs?offices%5B0%5D=Singapore",
+    "microsoft": "https://apply.careers.microsoft.com/careers?lc=Singapore",
+    "millennium": "https://career.mlp.com/careers",
+    "monetary_authority_of_singapore": "https://www.mas.gov.sg/careers",
+    "motional": "https://motional.com/open-positions",
+    "ntt": "https://ntt-data-singapore.careers-page.com/",
+    "nus": "https://careers.nus.edu.sg/",
+    "ogp": "https://careers.open.gov.sg/",
+    "okx": "https://www.okx.com/en-sg/join-us",
+    "openai": "https://openai.com/careers/",
+    "optiver": "https://www.optiver.com/join-us/jobs/",
+    "payermax": "https://payermax.jobs.feishu.cn/958616",
+    "point72": "https://careers.point72.com/",
+    "qrt": "https://job-boards.greenhouse.io/quberesearchandtechnologies",
+    "rakuten": "https://rakuten.wd1.myworkdayjobs.com/en-US/RakutenAsia",
+    "redhat": "https://www.redhat.com/en/jobs",
+    "revenuecat": "https://jobs.ashbyhq.com/revenuecat",
+    "sea": "https://career.sea.com/",
+    "shield": "https://shield.com/careers",
+    "shopify": "https://www.shopify.com/careers",
+    "singapore_airlines": "https://careers.singaporeair.com/",
+    "snowflake": "https://careers.snowflake.com/us/en",
+    "societe_generale": "https://careers.societegenerale.com/",
+    "squarepoint_capital": "https://www.squarepoint-capital.com/open-opportunities",
+    "st_engineering": "https://www.stengg.com/en/careers/",
+    "standard_chartered": "https://jobs.standardchartered.com/",
+    "straitsx": "https://job-boards.greenhouse.io/straitsx",
+    "stripe": "https://stripe.com/careers/search",
+    "temasek": "https://jobs.temasek.com.sg/",
+    "tencent": "https://tencent.wd1.myworkdayjobs.com/en-US/Tencent_Careers",
+    "thoughtworks": "https://www.thoughtworks.com/careers/jobs",
+    "thunes": "https://www.thunes.com/jobs",
+    "tiktok": "https://lifeattiktok.com/",
+    "tower_research": "https://tower-research.com/open-positions/",
+    "tsmc": "https://careers.tsmc.com/en_US/careers",
+    "virtu_financial": "https://www.virtu.com/careers/",
+    "visa": "https://corporate.visa.com/en/careers.html",
+    "wintermute": "https://jobs.lever.co/wintermute-trading",
+    "wise": "https://wise.jobs/",
+    "workato": "https://www.workato.com/careers",
+    "worldquant": "https://www.worldquant.com/career-listing/",
+    "xingyun": "https://xingyun.jobs.feishu.cn/index",
+    "youtrip": "https://apply.workable.com/youtrip/",
+    "zscaler": "https://www.zscaler.com/careers",
+}
+
+
+def careers_link_html(d_name: str) -> str:
+    url = COMPANY_CAREERS.get(d_name, "")
+    if not url:
+        return ""
+    href = html.escape(url, quote=True)
+    return f'<a class="careers-link" href="{href}" target="_blank" rel="noopener noreferrer">官方招募頁 ↗</a>'
+
 
 
 def front(p: Path) -> dict:
@@ -1017,6 +1110,8 @@ for d_name in all_dirs:
         continue
     co_name = co_jobs[0]["c"]
     co_intro = COMPANY_INFO.get(d_name, f"{co_name} 的商業模式、主力產品與市場佈局。")
+    careers_link = careers_link_html(d_name)
+    careers_suffix = f"\n      {careers_link}" if careers_link else ""
     co_data = json.dumps(co_jobs, ensure_ascii=False).replace("</", "<\\/")
     co_page = f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -1035,6 +1130,8 @@ for d_name in all_dirs:
     .co-intro {{ margin:0 0 1rem;padding:0.55rem 0.85rem;border:1px solid var(--line);border-radius:8px;background:#faf8f3;font-size:0.88rem;color:var(--ink); }}
     .co-intro summary {{ cursor:pointer;font-weight:600;color:var(--muted);user-select:none; }}
     .co-intro p {{ margin:0.45rem 0 0;line-height:1.55; }}
+    .careers-link {{ font-size:0.9rem;font-weight:600;padding:0.15rem 0.6rem;border:1px solid var(--link);border-radius:999px;white-space:nowrap; }}
+    .careers-link:hover {{ background:var(--link);color:#fff;text-decoration:none; }}
     .filters {{ display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }}
     .level-filter,.loc-filter,.st-filter {{ display:flex;flex-wrap:wrap;gap:0.45rem; }}
     .level-filter button,.loc-filter button,.st-filter button {{ padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }}
@@ -1079,7 +1176,7 @@ for d_name in all_dirs:
   <main>
     <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
       <h1 style="margin:0;">{co_name} 職缺評分表</h1>
-      <a href="{up_prefix}index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+      <a href="{up_prefix}index.html" style="font-size:0.9rem;">← 回到 JD Library</a>{careers_suffix}
     </div>
     <div class="meta">
       <span id="summary">共 {len(co_jobs)} 個職缺</span>
