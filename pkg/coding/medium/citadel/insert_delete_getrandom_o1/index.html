@@ -471,13 +471,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   3. On <code>GetRandom</code>, return <code>values[rand.IntN(len(values))]</code>.</li>
 <li><strong>What It Looks For</strong>: Boolean results for <code>Insert</code>/<code>Remove</code>, and a uniformly distributed random <code>int</code> for <code>GetRandom</code>.</li>
 </ul>
-<h3>Signature</h3>
-<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">NewRandomizedSet</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">RandomizedSet</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">set</span><span class="w"> </span><span class="o">*</span><span class="nx">RandomizedSet</span><span class="p">)</span><span class="w"> </span><span class="nx">Insert</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">set</span><span class="w"> </span><span class="o">*</span><span class="nx">RandomizedSet</span><span class="p">)</span><span class="w"> </span><span class="nx">Remove</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">set</span><span class="w"> </span><span class="o">*</span><span class="nx">RandomizedSet</span><span class="p">)</span><span class="w"> </span><span class="nx">GetRandom</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span>
-</code></pre></div>
-
 <h3>Constraints</h3>
 <ul>
 <li><span class="math-inline">$-2^{31} \le \text{value} \le 2^{31} - 1$</span></li>
@@ -575,18 +568,18 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">randomized_set.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">randomized_set.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;math/rand/v2&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"math/rand/v2"</span>
 
 <span class="c1">// RandomizedSet supports O(1) average insert, remove, and uniform random sampling.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">RandomizedSet</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">values</span><span class="w">     </span><span class="p">[]</span><span class="kt">int</span>
-<span class="w">	</span><span class="nx">indexByVal</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">indexByVal</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span>
 <span class="p">}</span>
 
 <span class="c1">// NewRandomizedSet initializes an empty RandomizedSet.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewRandomizedSet</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">RandomizedSet</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">RandomizedSet</span><span class="p">{</span>
-<span class="w">		</span><span class="nx">indexByVal</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span><span class="p">),</span>
+<span class="w">		</span><span class="nx">indexByVal</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span><span class="p">),</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -595,22 +588,22 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">[</span><span class="nx">value</span><span class="p">];</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">[</span><span class="nx">value</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">[</span><span class="nx">value</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">)</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 
 <span class="c1">// Remove deletes value if present and returns true; returns false otherwise.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">set</span><span class="w"> </span><span class="o">*</span><span class="nx">RandomizedSet</span><span class="p">)</span><span class="w"> </span><span class="nx">Remove</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">targetIdx</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">[</span><span class="nx">value</span><span class="p">]</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">lastIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">	</span><span class="nx">lastVal</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">[</span><span class="nx">lastIdx</span><span class="p">]</span>
-<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">[</span><span class="nx">targetIdx</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">lastVal</span>
-<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">[</span><span class="nx">lastVal</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">targetIdx</span>
-<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">[:</span><span class="nx">lastIdx</span><span class="p">]</span>
+<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">[</span><span class="nx">targetIdx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">lastVal</span>
+<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">[</span><span class="nx">lastVal</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">targetIdx</span>
+<span class="w">	</span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">values</span><span class="p">[:</span><span class="nx">lastIdx</span><span class="p">]</span>
 <span class="w">	</span><span class="nb">delete</span><span class="p">(</span><span class="nx">set</span><span class="p">.</span><span class="nx">indexByVal</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">)</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
@@ -622,15 +615,15 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">set</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewRandomizedSet</span><span class="p">()</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Insert 10:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Insert 20:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Insert 10:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Remove 10:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Remove</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;GetRandom:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">GetRandom</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Insert 10:"</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Insert 20:"</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Insert 10:"</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Insert</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Remove 10:"</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">Remove</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"GetRandom:"</span><span class="p">,</span><span class="w"> </span><span class="nx">set</span><span class="p">.</span><span class="nx">GetRandom</span><span class="p">())</span>
 <span class="p">}</span>
 </pre></div>
 </div></div></div></section>
@@ -665,7 +658,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   </script>
   <script>
     (function() {
-      const SIGS = [{"name": "NewRandomizedSet", "pyName": "new_randomized_set", "jsName": "newRandomizedSet", "javaName": "newRandomizedSet", "recv": "", "params": [], "signatures": {"go": "func NewRandomizedSet() *RandomizedSet", "python": "def new_randomized_set() -> Optional[RandomizedSet]:", "js": "function newRandomizedSet()", "java": "public RandomizedSet newRandomizedSet()"}}, {"name": "Insert", "pyName": "insert", "jsName": "insert", "javaName": "insert", "recv": "set *RandomizedSet", "params": [{"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}], "signatures": {"go": "func (set *RandomizedSet) Insert(value int) bool", "python": "def insert(self, value: int) -> bool:", "js": "function insert(value)", "java": "public boolean insert(int value)"}}, {"name": "Remove", "pyName": "remove", "jsName": "remove", "javaName": "remove", "recv": "set *RandomizedSet", "params": [{"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}], "signatures": {"go": "func (set *RandomizedSet) Remove(value int) bool", "python": "def remove(self, value: int) -> bool:", "js": "function remove(value)", "java": "public boolean remove(int value)"}}, {"name": "GetRandom", "pyName": "get_random", "jsName": "getRandom", "javaName": "getRandom", "recv": "set *RandomizedSet", "params": [], "signatures": {"go": "func (set *RandomizedSet) GetRandom() int", "python": "def get_random(self) -> int:", "js": "function getRandom()", "java": "public int getRandom()"}}];
+      const SIGS = [{"name": "NewRandomizedSet", "pyName": "new_randomized_set", "jsName": "newRandomizedSet", "javaName": "newRandomizedSet", "recv": "", "params": [], "typeDefs": {"go": "type RandomizedSet struct {\n\t\n}", "python": "class RandomizedSet:\n    pass", "js": "class RandomizedSet {\n  \n}", "java": "class RandomizedSet {\n    \n}"}, "signatures": {"go": "func NewRandomizedSet() *RandomizedSet", "python": "def new_randomized_set() -> Optional[RandomizedSet]:", "js": "function newRandomizedSet()", "java": "public RandomizedSet newRandomizedSet()"}}, {"name": "Insert", "pyName": "insert", "jsName": "insert", "javaName": "insert", "recv": "set *RandomizedSet", "params": [{"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type RandomizedSet struct {\n\t\n}", "python": "class RandomizedSet:\n    pass", "js": "class RandomizedSet {\n  \n}", "java": "class RandomizedSet {\n    \n}"}, "signatures": {"go": "func (set *RandomizedSet) Insert(value int) bool", "python": "def insert(self, value: int) -> bool:", "js": "function insert(value)", "java": "public boolean insert(int value)"}}, {"name": "Remove", "pyName": "remove", "jsName": "remove", "javaName": "remove", "recv": "set *RandomizedSet", "params": [{"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type RandomizedSet struct {\n\t\n}", "python": "class RandomizedSet:\n    pass", "js": "class RandomizedSet {\n  \n}", "java": "class RandomizedSet {\n    \n}"}, "signatures": {"go": "func (set *RandomizedSet) Remove(value int) bool", "python": "def remove(self, value: int) -> bool:", "js": "function remove(value)", "java": "public boolean remove(int value)"}}, {"name": "GetRandom", "pyName": "get_random", "jsName": "getRandom", "javaName": "getRandom", "recv": "set *RandomizedSet", "params": [], "typeDefs": {"go": "type RandomizedSet struct {\n\t\n}", "python": "class RandomizedSet:\n    pass", "js": "class RandomizedSet {\n  \n}", "java": "class RandomizedSet {\n    \n}"}, "signatures": {"go": "func (set *RandomizedSet) GetRandom() int", "python": "def get_random(self) -> int:", "js": "function getRandom()", "java": "public int getRandom()"}}];
       let lang = 'go';
       let funcIdx = 0;
       const codeDrafts = {};
@@ -690,10 +683,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       }
       function defaultStub(sig, l) {
         const header = sig.signatures[l] || sig.signatures.go;
-        if (l === 'python') return `${header}\n    pass`;
-        if (l === 'go') return `${header} {\n\t\n}`;
-        if (l === 'js') return `${header} {\n  \n}`;
-        return `${header} {\n    \n}`;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
       }
 
       function renderStudio() {
@@ -701,7 +695,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         const key = funcIdx + ':' + lang;
         funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
         ioInput.placeholder = sig.params.length
-          ? sig.params.map((p) => `${paramNameForLang(p)} = ${p.placeholder}`).join(', ')
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
           : 'No parameters';
       }
 

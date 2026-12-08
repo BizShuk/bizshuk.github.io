@@ -460,10 +460,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </blockquote>
 <h2>Problem</h2>
 <p>給定整數陣列 <code>nums</code>. 每次操作可以把任一元素改成任意整數. 至多操作 3 次後, 求 <code>max(nums) - min(nums)</code> 的最小值.</p>
-<h3>Signature</h3>
-<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">MinAmplitude</span><span class="p">(</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span>
-</code></pre></div>
-
 <h3>Constraints</h3>
 <ul>
 <li><span class="math-inline">$1 \le N \le 10^5$</span></li>
@@ -587,7 +583,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">boundary_collector.go</button><button type="button" class="code-tab" data-tab="file-1">min_amplitude_after_three_modifications.go</button><button type="button" class="code-tab" data-tab="file-2">removal_plan_evaluator.go</button><button type="button" class="code-tab" data-tab="file-3">single_pass_collector.go</button><button type="button" class="code-tab" data-tab="file-4">sorting_collector.go</button><button type="button" class="code-tab" data-tab="file-5">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">boundary_collector.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="c1">// boundarySize is how many extreme values on each side three removals can touch.</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">boundarySize</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">4</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">boundarySize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span>
 
 <span class="c1">// BoundaryCollector [Boundary Collection] returns the boundarySize smallest and largest values, both in ascending order.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">BoundaryCollector</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span>
@@ -621,7 +617,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">removal_plan_evaluator.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;math&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"math"</span>
 
 <span class="c1">// RemovalPlanEvaluator [Removal Plan Evaluation] scores every split of three removals between the small and large ends.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">RemovalPlanEvaluator</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
@@ -639,8 +635,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// Best [Removal Plan Evaluation] returns the minimum amplitude over all four removal plans.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="w"> </span><span class="o">*</span><span class="nx">RemovalPlanEvaluator</span><span class="p">)</span><span class="w"> </span><span class="nx">Best</span><span class="p">(</span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="w"> </span><span class="p">[</span><span class="nx">boundarySize</span><span class="p">]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">best</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">MaxInt</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">boundarySize</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">best</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">PlanAmplitude</span><span class="p">(</span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="p">,</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="p">))</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">boundarySize</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">PlanAmplitude</span><span class="p">(</span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="p">,</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="p">))</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">best</span>
 <span class="p">}</span>
@@ -663,23 +659,23 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">insertionSort</span><span class="p">(</span><span class="nx">smallest</span><span class="p">[:])</span>
 <span class="w">	</span><span class="nx">insertionSort</span><span class="p">(</span><span class="nx">largest</span><span class="p">[:])</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">nums</span><span class="p">[</span><span class="nx">boundarySize</span><span class="p">:]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">smallest</span><span class="p">[</span><span class="nx">boundarySize</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">smallest</span><span class="p">[</span><span class="nx">boundarySize</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="c1">// [Smallest Boundary Maintenance] replace the current 4th smallest and bubble value left into place</span>
 <span class="w">			</span><span class="nx">slot</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">boundarySize</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
-<span class="w">			</span><span class="k">for</span><span class="w"> </span><span class="nx">slot</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="k">for</span><span class="w"> </span><span class="nx">slot</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <span class="w">				</span><span class="nx">slot</span><span class="o">--</span>
 <span class="w">			</span><span class="p">}</span>
-<span class="w">			</span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">value</span>
+<span class="w">			</span><span class="nx">smallest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">value</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">largest</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">largest</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="c1">// [Largest Boundary Maintenance] replace the current 4th largest and bubble value right into place</span>
 <span class="w">			</span><span class="nx">slot</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
-<span class="w">			</span><span class="k">for</span><span class="w"> </span><span class="nx">slot</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">boundarySize</span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="k">for</span><span class="w"> </span><span class="nx">slot</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">boundarySize</span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
 <span class="w">				</span><span class="nx">slot</span><span class="o">++</span>
 <span class="w">			</span><span class="p">}</span>
-<span class="w">			</span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">value</span>
+<span class="w">			</span><span class="nx">largest</span><span class="p">[</span><span class="nx">slot</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">value</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span>
@@ -687,16 +683,16 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// [Boundary Sorting]</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">insertionSort</span><span class="p">(</span><span class="nx">values</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">values</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">i</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="p">];</span><span class="w"> </span><span class="nx">j</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">values</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">i</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="p">];</span><span class="w"> </span><span class="nx">j</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">values</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">sorting_collector.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;slices&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"slices"</span>
 
 <span class="c1">// SortingCollector [Boundary Collection] sorts a copy of the input and slices its head and tail.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">SortingCollector</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
@@ -717,7 +713,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-5"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-5">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -728,11 +724,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">nums</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewSinglePassCollector</span><span class="p">().</span><span class="nx">Collect</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;smallest=%v largest=%v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"smallest=%v largest=%v\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="p">)</span>
 
 <span class="w">	</span><span class="nx">evaluator</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewRemovalPlanEvaluator</span><span class="p">()</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">boundarySize</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;drop %d small + %d large: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="p">,</span><span class="w"> </span><span class="nx">boundarySize</span><span class="o">-</span><span class="mi">1</span><span class="o">-</span><span class="nx">droppedSmall</span><span class="p">,</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">boundarySize</span><span class="p">;</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"drop %d small + %d large: %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="p">,</span><span class="w"> </span><span class="nx">boundarySize</span><span class="o">-</span><span class="mi">1</span><span class="o">-</span><span class="nx">droppedSmall</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">PlanAmplitude</span><span class="p">(</span><span class="nx">smallest</span><span class="p">,</span><span class="w"> </span><span class="nx">largest</span><span class="p">,</span><span class="w"> </span><span class="nx">droppedSmall</span><span class="p">))</span>
 <span class="w">	</span><span class="p">}</span>
 
@@ -776,7 +772,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   </script>
   <script>
     (function() {
-      const SIGS = [{"name": "MinAmplitude", "pyName": "min_amplitude", "jsName": "minAmplitude", "javaName": "minAmplitude", "recv": "", "params": [{"name": "nums", "goType": "[]int", "pyType": "list[int]", "jsType": "number[]", "javaType": "int[]", "placeholder": "[1, 2, 3]"}], "signatures": {"go": "func MinAmplitude(nums []int) int", "python": "def min_amplitude(nums: list[int]) -> int:", "js": "function minAmplitude(nums)", "java": "public int minAmplitude(int[] nums)"}}];
+      const SIGS = [{"name": "MinAmplitude", "pyName": "min_amplitude", "jsName": "minAmplitude", "javaName": "minAmplitude", "recv": "", "params": [{"name": "nums", "goType": "[]int", "pyType": "list[int]", "jsType": "number[]", "javaType": "int[]", "placeholder": "[1, 2, 3]", "placeholders": {"go": "[1, 2, 3]", "python": "[1, 2, 3]", "js": "[1, 2, 3]", "java": "new int[]{1, 2, 3}"}}], "typeDefs": {}, "signatures": {"go": "func MinAmplitude(nums []int) int", "python": "def min_amplitude(nums: list[int]) -> int:", "js": "function minAmplitude(nums)", "java": "public int minAmplitude(int[] nums)"}}];
       let lang = 'go';
       let funcIdx = 0;
       const codeDrafts = {};
@@ -801,10 +797,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       }
       function defaultStub(sig, l) {
         const header = sig.signatures[l] || sig.signatures.go;
-        if (l === 'python') return `${header}\n    pass`;
-        if (l === 'go') return `${header} {\n\t\n}`;
-        if (l === 'js') return `${header} {\n  \n}`;
-        return `${header} {\n    \n}`;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
       }
 
       function renderStudio() {
@@ -812,7 +809,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         const key = funcIdx + ':' + lang;
         funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
         ioInput.placeholder = sig.params.length
-          ? sig.params.map((p) => `${paramNameForLang(p)} = ${p.placeholder}`).join(', ')
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
           : 'No parameters';
       }
 

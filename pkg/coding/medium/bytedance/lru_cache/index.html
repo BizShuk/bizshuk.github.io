@@ -471,12 +471,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   3. On <code>Put</code> miss: if <code>len(nodeByKey) == capacity</code>, unlink <code>tail.prev</code> and delete its key from <code>nodeByKey</code>; then allocate a new node, insert after <code>head</code>, and store in <code>nodeByKey</code>.</li>
 <li><strong>What It Looks For</strong>: For <code>Get</code>, the integer value or <code>-1</code> on miss; for <code>Put</code>, in-place cache state updates with strict capacity and LRU eviction.</li>
 </ul>
-<h3>Signature</h3>
-<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">NewLRUCache</span><span class="p">(</span><span class="nx">capacity</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cache</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="p">)</span><span class="w"> </span><span class="nx">Get</span><span class="p">(</span><span class="nx">key</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cache</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="p">)</span><span class="w"> </span><span class="nx">Put</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span>
-</code></pre></div>
-
 <h3>Constraints</h3>
 <ul>
 <li><span class="math-inline">$1 \le \text{capacity} \le 3000$</span></li>
@@ -584,7 +578,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// LRUCache supports O(1) Get and Put with least-recently-used eviction.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">LRUCache</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">capacity</span><span class="w">  </span><span class="kt">int</span>
-<span class="w">	</span><span class="nx">nodeByKey</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="o">*</span><span class="nx">cacheNode</span>
+<span class="w">	</span><span class="nx">nodeByKey</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="o">*</span><span class="nx">cacheNode</span>
 <span class="w">	</span><span class="nx">head</span><span class="w">      </span><span class="o">*</span><span class="nx">cacheNode</span>
 <span class="w">	</span><span class="nx">tail</span><span class="w">      </span><span class="o">*</span><span class="nx">cacheNode</span>
 <span class="p">}</span>
@@ -593,32 +587,32 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewLRUCache</span><span class="p">(</span><span class="nx">capacity</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">head</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">cacheNode</span><span class="p">{}</span>
 <span class="w">	</span><span class="nx">tail</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">cacheNode</span><span class="p">{}</span>
-<span class="w">	</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">tail</span>
-<span class="w">	</span><span class="nx">tail</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">head</span>
+<span class="w">	</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tail</span>
+<span class="w">	</span><span class="nx">tail</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">head</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">LRUCache</span><span class="p">{</span>
 <span class="w">		</span><span class="nx">capacity</span><span class="p">:</span><span class="w">  </span><span class="nx">capacity</span><span class="p">,</span>
-<span class="w">		</span><span class="nx">nodeByKey</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="o">*</span><span class="nx">cacheNode</span><span class="p">,</span><span class="w"> </span><span class="nx">capacity</span><span class="p">),</span>
+<span class="w">		</span><span class="nx">nodeByKey</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="o">*</span><span class="nx">cacheNode</span><span class="p">,</span><span class="w"> </span><span class="nx">capacity</span><span class="p">),</span>
 <span class="w">		</span><span class="nx">head</span><span class="p">:</span><span class="w">      </span><span class="nx">head</span><span class="p">,</span>
 <span class="w">		</span><span class="nx">tail</span><span class="p">:</span><span class="w">      </span><span class="nx">tail</span><span class="p">,</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cache</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="p">)</span><span class="w"> </span><span class="nx">removeNode</span><span class="p">(</span><span class="nx">node</span><span class="w"> </span><span class="o">*</span><span class="nx">cacheNode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">prev</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nx">next</span>
-<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">next</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nx">prev</span>
+<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">prev</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nx">next</span>
+<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">next</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nx">prev</span>
 <span class="p">}</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cache</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="p">)</span><span class="w"> </span><span class="nx">insertFront</span><span class="p">(</span><span class="nx">node</span><span class="w"> </span><span class="o">*</span><span class="nx">cacheNode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span>
-<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span>
-<span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">node</span>
-<span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">node</span>
+<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span>
+<span class="w">	</span><span class="nx">node</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span>
+<span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span><span class="p">.</span><span class="nx">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">node</span>
+<span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">node</span>
 <span class="p">}</span>
 
 <span class="c1">// Get returns the value for key if present (marking it most recently used), or -1.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cache</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="p">)</span><span class="w"> </span><span class="nx">Get</span><span class="p">(</span><span class="nx">key</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">node</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">nodeByKey</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">removeNode</span><span class="p">(</span><span class="nx">node</span><span class="p">)</span>
@@ -629,7 +623,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// Put inserts or updates key with value, evicting the least recently used entry if over capacity.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">cache</span><span class="w"> </span><span class="o">*</span><span class="nx">LRUCache</span><span class="p">)</span><span class="w"> </span><span class="nx">Put</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">node</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">nodeByKey</span><span class="p">[</span><span class="nx">key</span><span class="p">];</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">node</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">value</span>
+<span class="w">		</span><span class="nx">node</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">value</span>
 <span class="w">		</span><span class="nx">cache</span><span class="p">.</span><span class="nx">removeNode</span><span class="p">(</span><span class="nx">node</span><span class="p">)</span>
 <span class="w">		</span><span class="nx">cache</span><span class="p">.</span><span class="nx">insertFront</span><span class="p">(</span><span class="nx">node</span><span class="p">)</span>
 <span class="w">		</span><span class="k">return</span>
@@ -642,22 +636,22 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">fresh</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">cacheNode</span><span class="p">{</span><span class="nx">key</span><span class="p">:</span><span class="w"> </span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">:</span><span class="w"> </span><span class="nx">value</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">nodeByKey</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">fresh</span>
+<span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">nodeByKey</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">fresh</span>
 <span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">insertFront</span><span class="p">(</span><span class="nx">fresh</span><span class="p">)</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">cache</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewLRUCache</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">Put</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">Put</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Get(1):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Get(1):"</span><span class="p">,</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
 <span class="w">	</span><span class="nx">cache</span><span class="p">.</span><span class="nx">Put</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Get(2) after evict:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Get(3):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Get(2) after evict:"</span><span class="p">,</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Get(3):"</span><span class="p">,</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">Get</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 <span class="p">}</span>
 </pre></div>
 </div></div></div></section>
@@ -692,7 +686,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   </script>
   <script>
     (function() {
-      const SIGS = [{"name": "NewLRUCache", "pyName": "new_lru_cache", "jsName": "newLRUCache", "javaName": "newLRUCache", "recv": "", "params": [{"name": "capacity", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}], "signatures": {"go": "func NewLRUCache(capacity int) *LRUCache", "python": "def new_lru_cache(capacity: int) -> Optional[LRUCache]:", "js": "function newLRUCache(capacity)", "java": "public LRUCache newLRUCache(int capacity)"}}, {"name": "Get", "pyName": "get", "jsName": "get", "javaName": "get", "recv": "cache *LRUCache", "params": [{"name": "key", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}], "signatures": {"go": "func (cache *LRUCache) Get(key int) int", "python": "def get(self, key: int) -> int:", "js": "function get(key)", "java": "public int get(int key)"}}, {"name": "Put", "pyName": "put", "jsName": "put", "javaName": "put", "recv": "cache *LRUCache", "params": [{"name": "key", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}, {"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}], "signatures": {"go": "func (cache *LRUCache) Put(key, value int)", "python": "def put(self, key: int, value: int) -> None:", "js": "function put(key, value)", "java": "public void put(int key, int value)"}}];
+      const SIGS = [{"name": "NewLRUCache", "pyName": "new_lru_cache", "jsName": "newLRUCache", "javaName": "newLRUCache", "recv": "", "params": [{"name": "capacity", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type LRUCache struct {\n\t\n}", "python": "class LRUCache:\n    pass", "js": "class LRUCache {\n  \n}", "java": "class LRUCache {\n    \n}"}, "signatures": {"go": "func NewLRUCache(capacity int) *LRUCache", "python": "def new_lru_cache(capacity: int) -> Optional[LRUCache]:", "js": "function newLRUCache(capacity)", "java": "public LRUCache newLRUCache(int capacity)"}}, {"name": "Get", "pyName": "get", "jsName": "get", "javaName": "get", "recv": "cache *LRUCache", "params": [{"name": "key", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type LRUCache struct {\n\t\n}", "python": "class LRUCache:\n    pass", "js": "class LRUCache {\n  \n}", "java": "class LRUCache {\n    \n}"}, "signatures": {"go": "func (cache *LRUCache) Get(key int) int", "python": "def get(self, key: int) -> int:", "js": "function get(key)", "java": "public int get(int key)"}}, {"name": "Put", "pyName": "put", "jsName": "put", "javaName": "put", "recv": "cache *LRUCache", "params": [{"name": "key", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}, {"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type LRUCache struct {\n\t\n}", "python": "class LRUCache:\n    pass", "js": "class LRUCache {\n  \n}", "java": "class LRUCache {\n    \n}"}, "signatures": {"go": "func (cache *LRUCache) Put(key, value int)", "python": "def put(self, key: int, value: int) -> None:", "js": "function put(key, value)", "java": "public void put(int key, int value)"}}];
       let lang = 'go';
       let funcIdx = 0;
       const codeDrafts = {};
@@ -717,10 +711,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       }
       function defaultStub(sig, l) {
         const header = sig.signatures[l] || sig.signatures.go;
-        if (l === 'python') return `${header}\n    pass`;
-        if (l === 'go') return `${header} {\n\t\n}`;
-        if (l === 'js') return `${header} {\n  \n}`;
-        return `${header} {\n    \n}`;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
       }
 
       function renderStudio() {
@@ -728,7 +723,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         const key = funcIdx + ':' + lang;
         funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
         ioInput.placeholder = sig.params.length
-          ? sig.params.map((p) => `${paramNameForLang(p)} = ${p.placeholder}`).join(', ')
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
           : 'No parameters';
       }
 

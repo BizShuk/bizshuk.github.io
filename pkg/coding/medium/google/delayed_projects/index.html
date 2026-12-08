@@ -461,10 +461,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <h2>Problem</h2>
 <p>給定一組專案名稱列表 <code>projects</code>、單向依賴邊列表 <code>dependencies</code>（其中 <code>[dependent, prerequisite]</code> 代表 <code>dependent</code> 依賴 <code>prerequisite</code>，即 <code>prerequisite</code> 必須先完成），以及初始延遲專案列表 <code>initialDelayed</code>。</p>
 <p>若某個前置專案延遲，所有直接或間接依賴它的下游專案皆會延遲。請找出所有最終受到影響的延遲專案列表（包含初始延遲專案），並<strong>依字典序由小到大排序</strong>回傳；若依賴關係中存在<strong>循環依賴（Cycle）</strong>，則回傳 <code>ErrCyclicDependency</code>。</p>
-<h3>Signature</h3>
-<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">FindDelayedProjects</span><span class="p">(</span><span class="nx">projects</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">dependencies</span><span class="w"> </span><span class="p">[][</span><span class="mi">2</span><span class="p">]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span>
-</code></pre></div>
-
 <h3>Constraints</h3>
 <ul>
 <li><span class="math-inline">$1 \le |\text{projects}| \le 10^4$</span></li>
@@ -593,9 +589,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">bfs_propagator.go</button><button type="button" class="code-tab" data-tab="file-1">cycle_detector.go</button><button type="button" class="code-tab" data-tab="file-2">delay_propagator.go</button><button type="button" class="code-tab" data-tab="file-3">delayed_projects.go</button><button type="button" class="code-tab" data-tab="file-4">dependency_graph.go</button><button type="button" class="code-tab" data-tab="file-5">dfs_propagator.go</button><button type="button" class="code-tab" data-tab="file-6">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">bfs_propagator.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">&quot;slices&quot;</span>
+<span class="w">	</span><span class="s">"slices"</span>
 
-<span class="w">	</span><span class="s">&quot;coding/algo/graph&quot;</span>
+<span class="w">	</span><span class="s">"coding/algo/graph"</span>
 <span class="p">)</span>
 
 <span class="c1">// BFSPropagator [Delay Propagation] traverses downstream dependencies using multi-source breadth-first search.</span>
@@ -608,24 +604,24 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Propagate [Delay Propagation] returns all lexicographically sorted projects reachable from initialDelayed.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">BFSPropagator</span><span class="p">)</span><span class="w"> </span><span class="nx">Propagate</span><span class="p">(</span><span class="nx">depGraph</span><span class="w"> </span><span class="o">*</span><span class="nx">graph</span><span class="p">.</span><span class="nx">Graph</span><span class="p">[</span><span class="kt">string</span><span class="p">],</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">queue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">initialDelayed</span><span class="p">))</span>
 
 <span class="w">	</span><span class="c1">// [Multi-Source BFS Initialization]</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="p">)</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [BFS Reachability Expansion]</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">queueHead</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">queueHead</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">);</span><span class="w"> </span><span class="nx">queueHead</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">queueHead</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">queueHead</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">);</span><span class="w"> </span><span class="nx">queueHead</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">currentProject</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="nx">queueHead</span><span class="p">]</span>
 <span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">dependentProject</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">depGraph</span><span class="p">.</span><span class="nx">Neighbors</span><span class="p">(</span><span class="nx">currentProject</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">				</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">dependentProject</span><span class="p">)</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">				</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">dependentProject</span><span class="p">)</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
@@ -633,7 +629,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="c1">// [Lexicographical Sorting]</span>
 <span class="w">	</span><span class="nx">delayedList</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">visited</span><span class="p">))</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">projectID</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">visited</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">delayedList</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">delayedList</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">delayedList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">delayedList</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">slices</span><span class="p">.</span><span class="nx">Sort</span><span class="p">(</span><span class="nx">delayedList</span><span class="p">)</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">delayedList</span>
@@ -642,20 +638,20 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">cycle_detector.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">&quot;errors&quot;</span>
+<span class="w">	</span><span class="s">"errors"</span>
 
-<span class="w">	</span><span class="s">&quot;coding/algo/graph&quot;</span>
+<span class="w">	</span><span class="s">"coding/algo/graph"</span>
 <span class="p">)</span>
 
 <span class="c1">// ErrCyclicDependency indicates that a circular dependency exists among projects.</span>
-<span class="kd">var</span><span class="w"> </span><span class="nx">ErrCyclicDependency</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="s">&quot;circular dependency detected in project graph&quot;</span><span class="p">)</span>
+<span class="kd">var</span><span class="w"> </span><span class="nx">ErrCyclicDependency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="s">"circular dependency detected in project graph"</span><span class="p">)</span>
 
 <span class="c1">// CycleDetector [Cycle Detection] checks whether a directed dependency graph contains any cycle.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">CycleDetector</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">topologicalSorter</span><span class="w"> </span><span class="o">*</span><span class="nx">graph</span><span class="p">.</span><span class="nx">KahnTopologicalSort</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span>
 <span class="p">}</span>
 
-<span class="c1">// NewCycleDetector creates a CycleDetector backed by Kahn&#39;s topological sort.</span>
+<span class="c1">// NewCycleDetector creates a CycleDetector backed by Kahn's topological sort.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewCycleDetector</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleDetector</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">CycleDetector</span><span class="p">{</span>
 <span class="w">		</span><span class="nx">topologicalSorter</span><span class="p">:</span><span class="w"> </span><span class="nx">graph</span><span class="p">.</span><span class="nx">NewKahnTopologicalSort</span><span class="p">[</span><span class="kt">string</span><span class="p">](),</span>
@@ -665,13 +661,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// HasCycle [Cycle Detection] reports whether depGraph contains at least one directed cycle.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">d</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleDetector</span><span class="p">)</span><span class="w"> </span><span class="nx">HasCycle</span><span class="p">(</span><span class="nx">depGraph</span><span class="w"> </span><span class="o">*</span><span class="nx">graph</span><span class="p">.</span><span class="nx">Graph</span><span class="p">[</span><span class="kt">string</span><span class="p">])</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">isDAG</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">topologicalSorter</span><span class="p">.</span><span class="nx">Sort</span><span class="p">(</span><span class="nx">depGraph</span><span class="p">)</span>
-<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="p">!</span><span class="nx">isDAG</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">!</span><span class="nx">isDAG</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">delay_propagator.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">&quot;coding/algo/graph&quot;</span>
+<span class="w">	</span><span class="s">"coding/algo/graph"</span>
 <span class="p">)</span>
 
 <span class="c1">// DelayPropagator [Delay Propagation] defines a traversal strategy for propagating delays across a DAG.</span>
@@ -716,7 +712,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">dependency_graph.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">&quot;coding/algo/graph&quot;</span>
+<span class="w">	</span><span class="s">"coding/algo/graph"</span>
 <span class="p">)</span>
 
 <span class="c1">// DependencyGraphBuilder [Dependency Graph Construction] builds a directed propagation graph where edges point</span>
@@ -756,9 +752,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-5"><div class="code-toolbar"><span class="code-filename">dfs_propagator.go</span><button type="button" class="copy-btn" data-copy-target="file-5">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">&quot;slices&quot;</span>
+<span class="w">	</span><span class="s">"slices"</span>
 
-<span class="w">	</span><span class="s">&quot;coding/algo/graph&quot;</span>
+<span class="w">	</span><span class="s">"coding/algo/graph"</span>
 <span class="p">)</span>
 
 <span class="c1">// DFSPropagator [Delay Propagation] traverses downstream dependencies using depth-first search.</span>
@@ -771,13 +767,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Propagate [Delay Propagation] returns all lexicographically sorted projects reachable from initialDelayed.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">DFSPropagator</span><span class="p">)</span><span class="w"> </span><span class="nx">Propagate</span><span class="p">(</span><span class="nx">depGraph</span><span class="w"> </span><span class="o">*</span><span class="nx">graph</span><span class="p">.</span><span class="nx">Graph</span><span class="p">[</span><span class="kt">string</span><span class="p">],</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">)</span>
 
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">explore</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">currentProject</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">explore</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">currentProject</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">explore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">currentProject</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">dependentProject</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">depGraph</span><span class="p">.</span><span class="nx">Neighbors</span><span class="p">(</span><span class="nx">currentProject</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">visited</span><span class="p">[</span><span class="nx">dependentProject</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">				</span><span class="nx">explore</span><span class="p">(</span><span class="nx">dependentProject</span><span class="p">)</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">		</span><span class="p">}</span>
@@ -785,8 +781,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="w">	</span><span class="c1">// [Multi-Source DFS Traversal]</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">visited</span><span class="p">[</span><span class="nx">projectID</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">			</span><span class="nx">explore</span><span class="p">(</span><span class="nx">projectID</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
@@ -794,7 +790,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="c1">// [Lexicographical Sorting]</span>
 <span class="w">	</span><span class="nx">delayedList</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">visited</span><span class="p">))</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">projectID</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">visited</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">delayedList</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">delayedList</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">delayedList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">delayedList</span><span class="p">,</span><span class="w"> </span><span class="nx">projectID</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">slices</span><span class="p">.</span><span class="nx">Sort</span><span class="p">(</span><span class="nx">delayedList</span><span class="p">)</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">delayedList</span>
@@ -803,7 +799,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-6"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-6">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
+<span class="w">	</span><span class="s">"fmt"</span>
 <span class="p">)</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -812,21 +808,21 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Example_integration demonstrates graph construction, cycle detection, and BFS/DFS propagation.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">projects</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">&quot;A&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;B&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;D&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;E&quot;</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">dependencies</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[][</span><span class="mi">2</span><span class="p">]</span><span class="kt">string</span><span class="p">{{</span><span class="s">&quot;B&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;A&quot;</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;C&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;B&quot;</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;D&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;A&quot;</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;E&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;D&quot;</span><span class="p">}}</span>
-<span class="w">	</span><span class="nx">initialDelayed</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">&quot;B&quot;</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">projects</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="s">"D"</span><span class="p">,</span><span class="w"> </span><span class="s">"E"</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">dependencies</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[][</span><span class="mi">2</span><span class="p">]</span><span class="kt">string</span><span class="p">{{</span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"A"</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">"D"</span><span class="p">,</span><span class="w"> </span><span class="s">"A"</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">"E"</span><span class="p">,</span><span class="w"> </span><span class="s">"D"</span><span class="p">}}</span>
+<span class="w">	</span><span class="nx">initialDelayed</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"B"</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">builder</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewDependencyGraphBuilder</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">depGraph</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">builder</span><span class="p">.</span><span class="nx">Build</span><span class="p">(</span><span class="nx">projects</span><span class="p">,</span><span class="w"> </span><span class="nx">dependencies</span><span class="p">,</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="p">)</span>
 
 <span class="w">	</span><span class="nx">detector</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewCycleDetector</span><span class="p">()</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Has cycle: %v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">detector</span><span class="p">.</span><span class="nx">HasCycle</span><span class="p">(</span><span class="nx">depGraph</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Has cycle: %v\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">detector</span><span class="p">.</span><span class="nx">HasCycle</span><span class="p">(</span><span class="nx">depGraph</span><span class="p">))</span>
 
 <span class="w">	</span><span class="nx">bfsResult</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewBFSPropagator</span><span class="p">().</span><span class="nx">Propagate</span><span class="p">(</span><span class="nx">depGraph</span><span class="p">,</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;BFS delayed: %v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">bfsResult</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"BFS delayed: %v\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">bfsResult</span><span class="p">)</span>
 
 <span class="w">	</span><span class="nx">dfsResult</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewDFSPropagator</span><span class="p">().</span><span class="nx">Propagate</span><span class="p">(</span><span class="nx">depGraph</span><span class="p">,</span><span class="w"> </span><span class="nx">initialDelayed</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;DFS delayed: %v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">dfsResult</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"DFS delayed: %v\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">dfsResult</span><span class="p">)</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Has cycle: false</span>
@@ -866,7 +862,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   </script>
   <script>
     (function() {
-      const SIGS = [{"name": "FindDelayedProjects", "pyName": "find_delayed_projects", "jsName": "findDelayedProjects", "javaName": "findDelayedProjects", "recv": "", "params": [{"name": "projects", "goType": "[]string", "pyType": "list[str]", "jsType": "string[]", "javaType": "String[]", "placeholder": "[\"a\", \"b\"]"}, {"name": "dependencies", "goType": "[][2]string", "pyType": "list[[2]string]", "jsType": "[2]string[]", "javaType": "[2]string[]", "placeholder": "[1, 2, 3]"}, {"name": "initialDelayed", "goType": "[]string", "pyType": "list[str]", "jsType": "string[]", "javaType": "String[]", "placeholder": "[\"a\", \"b\"]"}], "signatures": {"go": "func FindDelayedProjects(projects []string, dependencies [][2]string, initialDelayed []string) ([]string, error)", "python": "def find_delayed_projects(projects: list[str], dependencies: list[[2]string], initial_delayed: list[str]) -> tuple[list[str], error]:", "js": "function findDelayedProjects(projects, dependencies, initialDelayed)", "java": "public String[] findDelayedProjects(String[] projects, [2]string[] dependencies, String[] initialDelayed)"}}];
+      const SIGS = [{"name": "FindDelayedProjects", "pyName": "find_delayed_projects", "jsName": "findDelayedProjects", "javaName": "findDelayedProjects", "recv": "", "params": [{"name": "projects", "goType": "[]string", "pyType": "list[str]", "jsType": "string[]", "javaType": "String[]", "placeholder": "[\"a\", \"b\"]", "placeholders": {"go": "[\"a\", \"b\"]", "python": "[\"a\", \"b\"]", "js": "[\"a\", \"b\"]", "java": "new String[]{\"a\", \"b\"}"}}, {"name": "dependencies", "goType": "[][2]string", "pyType": "list[[2]string]", "jsType": "[2]string[]", "javaType": "[2]string[]", "placeholder": "[[\"a\", \"b\"]]", "placeholders": {"go": "[[\"a\", \"b\"]]", "python": "[[\"a\", \"b\"]]", "js": "[[\"a\", \"b\"]]", "java": "new String[][]{{\"a\", \"b\"}}"}}, {"name": "initialDelayed", "goType": "[]string", "pyType": "list[str]", "jsType": "string[]", "javaType": "String[]", "placeholder": "[\"a\", \"b\"]", "placeholders": {"go": "[\"a\", \"b\"]", "python": "[\"a\", \"b\"]", "js": "[\"a\", \"b\"]", "java": "new String[]{\"a\", \"b\"}"}}], "typeDefs": {}, "signatures": {"go": "func FindDelayedProjects(projects []string, dependencies [][2]string, initialDelayed []string) ([]string, error)", "python": "def find_delayed_projects(projects: list[str], dependencies: list[[2]string], initial_delayed: list[str]) -> tuple[list[str], error]:", "js": "function findDelayedProjects(projects, dependencies, initialDelayed)", "java": "public String[] findDelayedProjects(String[] projects, [2]string[] dependencies, String[] initialDelayed)"}}];
       let lang = 'go';
       let funcIdx = 0;
       const codeDrafts = {};
@@ -891,10 +887,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       }
       function defaultStub(sig, l) {
         const header = sig.signatures[l] || sig.signatures.go;
-        if (l === 'python') return `${header}\n    pass`;
-        if (l === 'go') return `${header} {\n\t\n}`;
-        if (l === 'js') return `${header} {\n  \n}`;
-        return `${header} {\n    \n}`;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
       }
 
       function renderStudio() {
@@ -902,7 +899,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         const key = funcIdx + ':' + lang;
         funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
         ioInput.placeholder = sig.params.length
-          ? sig.params.map((p) => `${paramNameForLang(p)} = ${p.placeholder}`).join(', ')
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
           : 'No parameters';
       }
 

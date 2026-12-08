@@ -343,10 +343,11 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
       }}
       function defaultStub(sig, l) {{
         const header = sig.signatures[l] || sig.signatures.go;
-        if (l === 'python') return `${{header}}\\n    pass`;
-        if (l === 'go') return `${{header}} {{\\n\\t\\n}}`;
-        if (l === 'js') return `${{header}} {{\\n  \\n}}`;
-        return `${{header}} {{\\n    \\n}}`;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${{sig.typeDefs[l]}}\\n\\n` : '';
+        if (l === 'python') return `${{typePrefix}}${{header}}\\n    pass`;
+        if (l === 'go') return `${{typePrefix}}${{header}} {{\\n\\t\\n}}`;
+        if (l === 'js') return `${{typePrefix}}${{header}} {{\\n  \\n}}`;
+        return `${{typePrefix}}${{header}} {{\\n    \\n}}`;
       }}
 
       function renderStudio() {{
@@ -354,7 +355,7 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
         const key = funcIdx + ':' + lang;
         funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
         ioInput.placeholder = sig.params.length
-          ? sig.params.map((p) => `${{paramNameForLang(p)}} = ${{p.placeholder}}`).join(', ')
+          ? sig.params.map((p) => `${{paramNameForLang(p)}} = ${{(p.placeholders && p.placeholders[lang]) || p.placeholder}}`).join(', ')
           : 'No parameters';
       }}
 
@@ -461,7 +462,14 @@ def build_html(qdir: Path) -> str:
     fm, body = parse_frontmatter(readme_text)
     title, body_no_h1 = extract_title(body, question_slug)
     rendered_md, has_mermaid, has_math = render_markdown_with_assets(body_no_h1)
-    sigs = extract_signatures(body)
+    sigs = extract_signatures(body, qdir)
+    if sigs:
+        rendered_md = re.sub(
+            r'<h3>\s*Signature\s*</h3>\s*<div class="highlight">.*?</div>\s*',
+            "",
+            rendered_md,
+            flags=re.DOTALL,
+        )
     sig_studio_html, sig_studio_js = render_sig_studio(sigs)
     rendered_md = order_sections_and_insert_studio(rendered_md, sig_studio_html)
 

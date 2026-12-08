@@ -472,12 +472,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   4. On <code>FindMedian()</code>, return <code>lowerHalf.Peek()</code> if <code>lowerHalf.Len() &gt; upperHalf.Len()</code>, otherwise average <code>lowerHalf.Peek()</code> and <code>upperHalf.Peek()</code>.</li>
 <li><strong>What It Looks For</strong>: The running median as a <code>float64</code> after any sequence of <code>AddNum</code> and <code>FindMedian</code> calls.</li>
 </ul>
-<h3>Signature</h3>
-<div class="highlight"><pre><span></span><code><span class="kd">func</span><span class="w"> </span><span class="nx">NewMedianFinder</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">MedianFinder</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">finder</span><span class="w"> </span><span class="o">*</span><span class="nx">MedianFinder</span><span class="p">)</span><span class="w"> </span><span class="nx">AddNum</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span>
-<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">finder</span><span class="w"> </span><span class="o">*</span><span class="nx">MedianFinder</span><span class="p">)</span><span class="w"> </span><span class="nx">FindMedian</span><span class="p">()</span><span class="w"> </span><span class="kt">float64</span>
-</code></pre></div>
-
 <h3>Constraints</h3>
 <ul>
 <li><span class="math-inline">$-10^5 \le \text{value} \le 10^5$</span></li>
@@ -575,7 +569,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">median_finder.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">median_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/heap&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/heap"</span>
 
 <span class="c1">// MedianFinder maintains a balanced dual-heap over a streaming sequence.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">MedianFinder</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -595,7 +589,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">finder</span><span class="w"> </span><span class="o">*</span><span class="nx">MedianFinder</span><span class="p">)</span><span class="w"> </span><span class="nx">AddNum</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">value</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Pop</span><span class="p">())</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Pop</span><span class="p">())</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
@@ -603,23 +597,23 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// FindMedian returns the median of all inserted integers.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">finder</span><span class="w"> </span><span class="o">*</span><span class="nx">MedianFinder</span><span class="p">)</span><span class="w"> </span><span class="nx">FindMedian</span><span class="p">()</span><span class="w"> </span><span class="kt">float64</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">lowerTop</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Peek</span><span class="p">()</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nb">float64</span><span class="p">(</span><span class="nx">lowerTop</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">lowerHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kt">float64</span><span class="p">(</span><span class="nx">lowerTop</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">upperTop</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">upperHalf</span><span class="p">.</span><span class="nx">Peek</span><span class="p">()</span>
-<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nb">float64</span><span class="p">(</span><span class="nx">lowerTop</span><span class="o">+</span><span class="nx">upperTop</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kt">float64</span><span class="p">(</span><span class="nx">lowerTop</span><span class="o">+</span><span class="nx">upperTop</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">finder</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewMedianFinder</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">stream</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">}</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">stream</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">finder</span><span class="p">.</span><span class="nx">AddNum</span><span class="p">(</span><span class="nx">value</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Added %d -&gt; median: %.1f\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">FindMedian</span><span class="p">())</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Added %d -&gt; median: %.1f\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">finder</span><span class="p">.</span><span class="nx">FindMedian</span><span class="p">())</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
@@ -655,7 +649,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   </script>
   <script>
     (function() {
-      const SIGS = [{"name": "NewMedianFinder", "pyName": "new_median_finder", "jsName": "newMedianFinder", "javaName": "newMedianFinder", "recv": "", "params": [], "signatures": {"go": "func NewMedianFinder() *MedianFinder", "python": "def new_median_finder() -> Optional[MedianFinder]:", "js": "function newMedianFinder()", "java": "public MedianFinder newMedianFinder()"}}, {"name": "AddNum", "pyName": "add_num", "jsName": "addNum", "javaName": "addNum", "recv": "finder *MedianFinder", "params": [{"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0"}], "signatures": {"go": "func (finder *MedianFinder) AddNum(value int)", "python": "def add_num(self, value: int) -> None:", "js": "function addNum(value)", "java": "public void addNum(int value)"}}, {"name": "FindMedian", "pyName": "find_median", "jsName": "findMedian", "javaName": "findMedian", "recv": "finder *MedianFinder", "params": [], "signatures": {"go": "func (finder *MedianFinder) FindMedian() float64", "python": "def find_median(self) -> float:", "js": "function findMedian()", "java": "public double findMedian()"}}];
+      const SIGS = [{"name": "NewMedianFinder", "pyName": "new_median_finder", "jsName": "newMedianFinder", "javaName": "newMedianFinder", "recv": "", "params": [], "typeDefs": {"go": "type MedianFinder struct {\n\t\n}", "python": "class MedianFinder:\n    pass", "js": "class MedianFinder {\n  \n}", "java": "class MedianFinder {\n    \n}"}, "signatures": {"go": "func NewMedianFinder() *MedianFinder", "python": "def new_median_finder() -> Optional[MedianFinder]:", "js": "function newMedianFinder()", "java": "public MedianFinder newMedianFinder()"}}, {"name": "AddNum", "pyName": "add_num", "jsName": "addNum", "javaName": "addNum", "recv": "finder *MedianFinder", "params": [{"name": "value", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type MedianFinder struct {\n\t\n}", "python": "class MedianFinder:\n    pass", "js": "class MedianFinder {\n  \n}", "java": "class MedianFinder {\n    \n}"}, "signatures": {"go": "func (finder *MedianFinder) AddNum(value int)", "python": "def add_num(self, value: int) -> None:", "js": "function addNum(value)", "java": "public void addNum(int value)"}}, {"name": "FindMedian", "pyName": "find_median", "jsName": "findMedian", "javaName": "findMedian", "recv": "finder *MedianFinder", "params": [], "typeDefs": {"go": "type MedianFinder struct {\n\t\n}", "python": "class MedianFinder:\n    pass", "js": "class MedianFinder {\n  \n}", "java": "class MedianFinder {\n    \n}"}, "signatures": {"go": "func (finder *MedianFinder) FindMedian() float64", "python": "def find_median(self) -> float:", "js": "function findMedian()", "java": "public double findMedian()"}}];
       let lang = 'go';
       let funcIdx = 0;
       const codeDrafts = {};
@@ -680,10 +674,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       }
       function defaultStub(sig, l) {
         const header = sig.signatures[l] || sig.signatures.go;
-        if (l === 'python') return `${header}\n    pass`;
-        if (l === 'go') return `${header} {\n\t\n}`;
-        if (l === 'js') return `${header} {\n  \n}`;
-        return `${header} {\n    \n}`;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
       }
 
       function renderStudio() {
@@ -691,7 +686,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         const key = funcIdx + ':' + lang;
         funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
         ioInput.placeholder = sig.params.length
-          ? sig.params.map((p) => `${paramNameForLang(p)} = ${p.placeholder}`).join(', ')
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
           : 'No parameters';
       }
 
