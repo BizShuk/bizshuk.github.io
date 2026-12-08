@@ -15,16 +15,16 @@ created: 2026-11-27
 min_years: 6
 education: null
 score: 78
-status: not_applied
-status_updated: 2026-11-27
+status: closed
+status_updated: 2026-12-08
 ---
 # Airwallex - Staff Software Engineer, Infrastructure
 
-[← 回到 Airwallex 職缺評分表](index.html)
+[← 回到 Airwallex 職缺評分表](../../airwallex/index.html)
 
 > ## 評估摘要 (Evaluation Summary)
 >
-> `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)
+> `評估日期`: 2026-11-27, 對照 [Resume.md](../../../Resume.md)
 >
 > `匹配度 (Profile Matching Score)`: `78 / 100`
 >
@@ -67,7 +67,7 @@ status_updated: 2026-11-27
 | 薪酬 (Package) | SGD 18,000 - 28,000 / 月 |
 | 最低年資 (Min Experience) | `6 年` |
 | 學歷要求 (Min Qualification) | 正文未寫 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `closed` (更新於 2026-12-08, 新加坡職缺已關閉) |
 | 抓取日期 (Fetched) | 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
