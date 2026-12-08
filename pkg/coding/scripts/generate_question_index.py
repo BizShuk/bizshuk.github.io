@@ -2086,8 +2086,12 @@ def main() -> None:
             build_general_algo_folder_index(name, records), encoding="utf-8"
         )
 
+    from ai_index_builder import generate_ai_indexes
+
+    ai_chapters, ai_questions = generate_ai_indexes()
+
     print(
-        f"Generated {count} question pages + root/level indexes + data_structure/index.html + {len(ALGO_DOMAIN_CATALOG) + 1} algo pages."
+        f"Generated {count} question pages + root/level indexes + data_structure/index.html + {len(ALGO_DOMAIN_CATALOG) + 1} algo pages + ai/index.html ({ai_chapters} chapters, {ai_questions} questions)."
     )
 
 

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>3. RAG and Retrieval — AI Interview Questions</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.55rem; font-weight: 700; }
+    .subtitle { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.93rem; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #f3f1eb;
+      color: var(--ink);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-count { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 2rem; }
+      main { padding: 1.15rem 1rem 1.5rem; }
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-input, .filter-select {
+      padding: 0.36rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.83rem;
+    }
+    .search-input { flex: 1 1 220px; min-width: 180px; }
+    .btn-lite {
+      padding: 0.36rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .btn-lite:hover { background: var(--header); }
+    .count { font-size: 0.84rem; color: var(--muted); margin-left: auto; }
+    .q-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .q-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf8f3;
+      padding: 0.65rem 0.85rem;
+    }
+    .q-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+    .q-status-btn {
+      flex: 0 0 auto;
+      margin-top: 0.15rem;
+      width: 1.45rem;
+      height: 1.45rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1;
+      padding: 0;
+      color: transparent;
+      user-select: none;
+    }
+    .q-status-btn[data-status="checked"] {
+      background: var(--ok-bg);
+      border-color: #9fd3b0;
+      color: var(--ok);
+    }
+    .q-status-btn[data-status="classic"] {
+      background: var(--warn-bg);
+      border-color: #e6c365;
+      color: var(--warn);
+    }
+    .q-details { flex: 1 1 auto; min-width: 0; }
+    .q-summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.4rem;
+      font-size: 0.93rem;
+    }
+    .q-summary::-webkit-details-marker { display: none; }
+    .q-idx {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .q-title { font-weight: 600; color: var(--ink); }
+    .q-details[open] .q-title { color: var(--link); }
+    .q-meta-inline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-left: auto;
+    }
+    .q-body {
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+    .q-body h2 { font-size: 1rem; margin: 0.85rem 0 0.35rem; }
+    .q-body h2:first-child { margin-top: 0; }
+    .q-body pre {
+      padding: 0.75rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.81rem;
+    }
+    .q-body code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+    }
+    .q-raw-link {
+      margin-top: 0.75rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      font-family: "JetBrains Mono", monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../index.html">ai</a>
+        <span class="sep">/</span>
+        <strong>3.rag-and-retrieval</strong>
+      </nav>
+      <div class="nav-links"><a class="pill-link" href="../index.html">All AI Topics</a><a class="pill-link" href="../2.inference-serving-and-gpu-performance/index.html">← Ch. 2</a><a class="pill-link" href="../4.agents-and-tool-use/index.html">Ch. 4 →</a><a class="pill-link" href="../../../index.html">All Coding</a></div>
+    </header>
+    <h1>3. RAG and Retrieval</h1>
+    <p class="subtitle">檢索增強生成 (embedding、vector store、hybrid search、reranking、chunking 策略) · 28 questions</p>
+
+    <div class="filters">
+      <input type="search" class="search-input" id="search-input" placeholder="Search questions..." aria-label="Search questions" />
+      <select class="filter-select" id="company-filter" aria-label="Filter by company">
+        <option value="all">All companies</option>
+        <option value="abridge">abridge</option><option value="cohere">cohere</option><option value="cursor">cursor</option><option value="databricks">databricks</option><option value="glean">glean</option><option value="harvey">harvey</option><option value="microsoft">microsoft</option><option value="moonshot-kimi">moonshot-kimi</option><option value="palantir">palantir</option><option value="perplexity">perplexity</option><option value="sarvam">sarvam</option><option value="sierra">sierra</option>
+      </select>
+      <select class="filter-select" id="status-filter" aria-label="Filter by status">
+        <option value="all">All status</option>
+        <option value="answered">Has Answer</option>
+        <option value="empty">Empty</option>
+        <option value="checked">Checked</option>
+        <option value="classic">Classic</option>
+      </select>
+      <button type="button" class="btn-lite" id="toggle-all-btn">Expand All</button>
+      <button type="button" class="btn-lite" id="reset-btn">Reset</button>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="q-list" id="q-list">
+      <article class="q-item" data-qkey="3.rag-and-retrieval-permission-aware-retrieval-users-must-never-a1b7e8" data-companies="microsoft,databricks,glean,palantir" data-answered="0" data-title="design permission-aware retrieval: users must never see content they can&#x27;t access in the source system."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-permission-aware-retrieval-users-must-never-a1b7e8" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">1.</span><span class="q-title">Design permission-aware retrieval: users must never see content they can&#x27;t access in the source system.</span><span class="q-meta-inline"><span class="tag-pill">microsoft</span><span class="tag-pill">databricks</span><span class="tag-pill">glean</span><span class="tag-pill">palantir</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design permission-aware retrieval: users must never see content they can't access in the source system.</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (227-228); mentioned companies: microsoft/databricks/glean/palantir</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 227-228</li>
+</ul><div class="q-raw-link"><a href="permission-aware-retrieval-users-must-never-a1b7e8.md">Raw Markdown (permission-aware-retrieval-users-must-never-a1b7e8.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-attribute-every-claim-generated-answer-specific-50b9ed" data-companies="perplexity,harvey,abridge" data-answered="0" data-title="how do you attribute every claim in a generated answer to a specific retrieved span?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-attribute-every-claim-generated-answer-specific-50b9ed" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">2.</span><span class="q-title">How do you attribute every claim in a generated answer to a specific retrieved span?</span><span class="q-meta-inline"><span class="tag-pill">perplexity</span><span class="tag-pill">harvey</span><span class="tag-pill">abridge</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How do you attribute every claim in a generated answer to a specific retrieved span?</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (234-235); mentioned companies: perplexity/harvey/abridge</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 234-235</li>
+</ul><div class="q-raw-link"><a href="attribute-every-claim-generated-answer-specific-50b9ed.md">Raw Markdown (attribute-every-claim-generated-answer-specific-50b9ed.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-choose-sparse-retriever-bm25-dense-retriever-e949cb" data-companies="microsoft,perplexity,glean" data-answered="1" data-title="how do you choose between a sparse retriever (bm25) and a dense retriever? when do you need both?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-choose-sparse-retriever-bm25-dense-retriever-e949cb" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">3.</span><span class="q-title">How do you choose between a sparse retriever (BM25) and a dense retriever? When do you need both?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">microsoft</span><span class="tag-pill">perplexity</span><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How do you choose between a sparse retriever (BM25) and a dense retriever? When do you need both?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-hybrid-search-work">How does Hybrid Search work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (212-214); mentioned companies: microsoft/perplexity/glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 212-214</li>
+</ul><div class="q-raw-link"><a href="choose-sparse-retriever-bm25-dense-retriever-e949cb.md">Raw Markdown (choose-sparse-retriever-bm25-dense-retriever-e949cb.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-reranker-use-one-cross-encoder-cost-70cd21" data-companies="cohere,microsoft,perplexity" data-answered="1" data-title="what is a reranker, when should you use one, and what does a cross-encoder cost you?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-reranker-use-one-cross-encoder-cost-70cd21" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">4.</span><span class="q-title">What is a reranker, when should you use one, and what does a cross-encoder cost you?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cohere</span><span class="tag-pill">microsoft</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What is a reranker, when should you use one, and what does a cross-encoder cost you?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-a-reranker-work">How does a Reranker work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (215-217); mentioned companies: cohere/microsoft/perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 215-217</li>
+</ul><div class="q-raw-link"><a href="reranker-use-one-cross-encoder-cost-70cd21.md">Raw Markdown (reranker-use-one-cross-encoder-cost-70cd21.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-keep-index-fresh-underlying-corpus-changes-8e78ff" data-companies="perplexity,cursor" data-answered="0" data-title="how do you keep an index fresh when the underlying corpus changes continuously?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-keep-index-fresh-underlying-corpus-changes-8e78ff" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">5.</span><span class="q-title">How do you keep an index fresh when the underlying corpus changes continuously?</span><span class="q-meta-inline"><span class="tag-pill">perplexity</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How do you keep an index fresh when the underlying corpus changes continuously?</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (232-233); mentioned companies: perplexity/cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 232-233</li>
+</ul><div class="q-raw-link"><a href="keep-index-fresh-underlying-corpus-changes-8e78ff.md">Raw Markdown (keep-index-fresh-underlying-corpus-changes-8e78ff.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-agent-answers-from-customer-knowledge-base-b7eaa4" data-companies="sierra" data-answered="0" data-title="the agent answers from a customer&#x27;s knowledge base, which contains outdated and contradictory articles. how do you prevent confidently wrong answers?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-agent-answers-from-customer-knowledge-base-b7eaa4" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">6.</span><span class="q-title">The agent answers from a customer&#x27;s knowledge base, which contains outdated and contradictory articles. How do you prevent confidently wrong answers?</span><span class="q-meta-inline"><span class="tag-pill">sierra</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>The agent answers from a customer's knowledge base, which contains outdated and contradictory articles. How do you prevent confidently wrong answers?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1670-1670); mentioned companies: sierra</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1670-1670</li>
+</ul><div class="q-raw-link"><a href="agent-answers-from-customer-knowledge-base-b7eaa4.md">Raw Markdown (agent-answers-from-customer-knowledge-base-b7eaa4.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-causes-semantic-drift-embedding-search-detect-a4dfea" data-companies="cohere" data-answered="0" data-title="what causes semantic drift in embedding search and how do you detect it?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-causes-semantic-drift-embedding-search-detect-a4dfea" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">7.</span><span class="q-title">What causes semantic drift in embedding search and how do you detect it?</span><span class="q-meta-inline"><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What causes semantic drift in embedding search and how do you detect it?</p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (225-226); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 225-226</li>
+</ul><div class="q-raw-link"><a href="causes-semantic-drift-embedding-search-detect-a4dfea.md">Raw Markdown (causes-semantic-drift-embedding-search-detect-a4dfea.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-chunk-embed-heterogeneous-enterprise-content-slack-9a4c42" data-companies="glean" data-answered="1" data-title="how would you chunk and embed heterogeneous enterprise content: slack threads, jira tickets, google docs, pdfs?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-chunk-embed-heterogeneous-enterprise-content-slack-9a4c42" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">8.</span><span class="q-title">How would you chunk and embed heterogeneous enterprise content: Slack threads, Jira tickets, Google Docs, PDFs?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you chunk and embed heterogeneous enterprise content: Slack threads, Jira tickets, Google Docs, PDFs?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag">Chunking Strategies for RAG</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1763-1764); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1763-1764</li>
+</ul><div class="q-raw-link"><a href="chunk-embed-heterogeneous-enterprise-content-slack-9a4c42.md">Raw Markdown (chunk-embed-heterogeneous-enterprise-content-slack-9a4c42.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-chunking-strategy-use-large-technical-documentation-a2bb8e" data-companies="glean" data-answered="1" data-title="what chunking strategy would you use for a large technical documentation corpus, and why?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-chunking-strategy-use-large-technical-documentation-a2bb8e" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">9.</span><span class="q-title">What chunking strategy would you use for a large technical documentation corpus, and why?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What chunking strategy would you use for a large technical documentation corpus, and why?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag">Chunking Strategies for RAG</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (209-211); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 209-211</li>
+</ul><div class="q-raw-link"><a href="chunking-strategy-use-large-technical-documentation-a2bb8e.md">Raw Markdown (chunking-strategy-use-large-technical-documentation-a2bb8e.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-cross-lingual-rag-knowledge-base-english-366b74" data-companies="sarvam" data-answered="0" data-title="design cross-lingual rag: the knowledge base is in english and hindi, but users ask in tamil, telugu or transliterated hinglish."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-cross-lingual-rag-knowledge-base-english-366b74" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">10.</span><span class="q-title">Design cross-lingual RAG: the knowledge base is in English and Hindi, but users ask in Tamil, Telugu or transliterated Hinglish.</span><span class="q-meta-inline"><span class="tag-pill">sarvam</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Design cross-lingual RAG: the knowledge base is in English and Hindi, but users ask in Tamil, Telugu or transliterated Hinglish.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### RAG and Retrieval</code> (1026-1026); mentioned companies: sarvam</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1026-1026</li>
+</ul><div class="q-raw-link"><a href="cross-lingual-rag-knowledge-base-english-366b74.md">Raw Markdown (cross-lingual-rag-knowledge-base-english-366b74.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-customer-10x-their-indexed-documents-reports-e3bdd7" data-companies="cohere" data-answered="0" data-title="a customer 10x&#x27;d their indexed documents and reports answer quality “got noticeably worse.” drive the investigation."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-customer-10x-their-indexed-documents-reports-e3bdd7" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">11.</span><span class="q-title">A customer 10x&#x27;d their indexed documents and reports answer quality “got noticeably worse.” Drive the investigation.</span><span class="q-meta-inline"><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A customer 10x'd their indexed documents and reports answer quality “got noticeably worse.” Drive the investigation.</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### RAG and Retrieval</code> (821-821); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 821-821</li>
+</ul><div class="q-raw-link"><a href="customer-10x-their-indexed-documents-reports-e3bdd7.md">Raw Markdown (customer-10x-their-indexed-documents-reports-e3bdd7.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-discuss-reranker-architecture-choices-cross-encoder-d709fa" data-companies="perplexity" data-answered="1" data-title="discuss reranker architecture choices: cross-encoder, colbert, llm-based."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-discuss-reranker-architecture-choices-cross-encoder-d709fa" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">12.</span><span class="q-title">Discuss reranker architecture choices: cross-encoder, ColBERT, LLM-based.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Discuss reranker architecture choices: cross-encoder, ColBERT, LLM-based.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-a-reranker-work">How does a Reranker work?</a> and <a href="https://outcomeschool.com/blog/decoding-colbert">ColBERT - Late Interaction Retrieval Explained</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### RAG and Retrieval</code> (1537-1538); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1537-1538</li>
+</ul><div class="q-raw-link"><a href="discuss-reranker-architecture-choices-cross-encoder-d709fa.md">Raw Markdown (discuss-reranker-architecture-choices-cross-encoder-d709fa.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-enterprise-wants-semantic-search-over-100m-35234d" data-companies="cohere" data-answered="1" data-title="an enterprise wants semantic search over ~100m documents but is balking at vector-index cost. walk me through embedding compression options and the maths."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-enterprise-wants-semantic-search-over-100m-35234d" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">13.</span><span class="q-title">An enterprise wants semantic search over ~100M documents but is balking at vector-index cost. Walk me through embedding compression options and the maths.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>An enterprise wants semantic search over ~100M documents but is balking at vector-index cost. Walk me through embedding compression options and the maths.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-a-vector-database-work">How does a Vector Database work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### RAG and Retrieval</code> (818-819); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 818-819</li>
+</ul><div class="q-raw-link"><a href="enterprise-wants-semantic-search-over-100m-35234d.md">Raw Markdown (enterprise-wants-semantic-search-over-100m-35234d.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-evaluate-multilingual-retrieval-quality-employees-query-94e02b" data-companies="cohere" data-answered="0" data-title="how would you evaluate multilingual retrieval quality when employees query in french and korean over mostly-english documents?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-evaluate-multilingual-retrieval-quality-employees-query-94e02b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">14.</span><span class="q-title">How would you evaluate multilingual retrieval quality when employees query in French and Korean over mostly-English documents?</span><span class="q-meta-inline"><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you evaluate multilingual retrieval quality when employees query in French and Korean over mostly-English documents?</p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### RAG and Retrieval</code> (820-820); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 820-820</li>
+</ul><div class="q-raw-link"><a href="evaluate-multilingual-retrieval-quality-employees-query-94e02b.md">Raw Markdown (evaluate-multilingual-retrieval-quality-employees-query-94e02b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-evaluate-quality-rag-pipeline-retrieval-generation-a1b601" data-companies="cohere" data-answered="1" data-title="how would you evaluate the quality of a rag pipeline: retrieval and generation separately?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-evaluate-quality-rag-pipeline-retrieval-generation-a1b601" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">15.</span><span class="q-title">How would you evaluate the quality of a RAG pipeline: retrieval and generation separately?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How would you evaluate the quality of a RAG pipeline: retrieval and generation separately?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/llm-evaluation">LLM Evaluation</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Common Questions Asked Across Companies → <code>#### RAG and Retrieval</code> (218-220); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 218-220</li>
+</ul><div class="q-raw-link"><a href="evaluate-quality-rag-pipeline-retrieval-generation-a1b601.md">Raw Markdown (evaluate-quality-rag-pipeline-retrieval-generation-a1b601.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-have-embedding-model-reranker-sell-both-eb6433" data-companies="cohere" data-answered="1" data-title="you have an embedding model and a reranker. why sell both? design the two-stage retrieval pipeline and tell me when the reranker earns its latency."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-have-embedding-model-reranker-sell-both-eb6433" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">16.</span><span class="q-title">You have an embedding model and a reranker. Why sell both? Design the two-stage retrieval pipeline and tell me when the reranker earns its latency.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cohere</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You have an embedding model and a reranker. Why sell both? Design the two-stage retrieval pipeline and tell me when the reranker earns its latency.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-a-reranker-work">How does a Reranker work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### RAG and Retrieval</code> (816-817); mentioned companies: cohere</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 816-817</li>
+</ul><div class="q-raw-link"><a href="have-embedding-model-reranker-sell-both-eb6433.md">Raw Markdown (have-embedding-model-reranker-sell-both-eb6433.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-lawyer-asks-200-page-credit-agreement-59a370" data-companies="harvey" data-answered="1" data-title="a lawyer asks about a 200-page credit agreement where the operative clause on page 140 depends on a defined term on page 8. how do you build retrieval that gets this right?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-lawyer-asks-200-page-credit-agreement-59a370" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">17.</span><span class="q-title">A lawyer asks about a 200-page credit agreement where the operative clause on page 140 depends on a defined term on page 8. How do you build retrieval that gets this right?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">harvey</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>A lawyer asks about a 200-page credit agreement where the operative clause on page 140 depends on a defined term on page 8. How do you build retrieval that gets this right?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/chunking-strategies-for-rag">Chunking Strategies for RAG</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1717-1718); mentioned companies: harvey</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1717-1718</li>
+</ul><div class="q-raw-link"><a href="lawyer-asks-200-page-credit-agreement-59a370.md">Raw Markdown (lawyer-asks-200-page-credit-agreement-59a370.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-long-context-assistant-1m-token-context-7f6fe2" data-companies="moonshot-kimi" data-answered="1" data-title="for a long-context assistant, when is a 1m-token context window the right tool, and when should you use retrieval instead?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-long-context-assistant-1m-token-context-7f6fe2" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">18.</span><span class="q-title">For a long-context assistant, when is a 1M-token context window the right tool, and when should you use retrieval instead?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">moonshot-kimi</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>For a long-context assistant, when is a 1M-token context window the right tool, and when should you use retrieval instead?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms">The Lost in the Middle Problem in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>Frontier AI Labs → <code>#### RAG and Retrieval</code> (902-903); mentioned companies: moonshot-kimi</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 902-903</li>
+</ul><div class="q-raw-link"><a href="long-context-assistant-1m-token-context-7f6fe2.md">Raw Markdown (long-context-assistant-1m-token-context-7f6fe2.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-long-context-windows-keep-getting-cheaper-afee84" data-companies="cursor" data-answered="1" data-title="long context windows keep getting cheaper. why not drop retrieval and stuff the whole repo into context for every request?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-long-context-windows-keep-getting-cheaper-afee84" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">19.</span><span class="q-title">Long context windows keep getting cheaper. Why not drop retrieval and stuff the whole repo into context for every request?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">cursor</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Long context windows keep getting cheaper. Why not drop retrieval and stuff the whole repo into context for every request?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms">The Lost in the Middle Problem in LLMs</a> and <a href="https://outcomeschool.com/blog/how-does-cursor-work">How does Cursor work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1589-1590); mentioned companies: cursor</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1589-1590</li>
+</ul><div class="q-raw-link"><a href="long-context-windows-keep-getting-cheaper-afee84.md">Raw Markdown (long-context-windows-keep-getting-cheaper-afee84.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-patient-chart-already-lists-their-medications-64343f" data-companies="abridge" data-answered="0" data-title="the patient&#x27;s chart already lists their medications. how would you use that to improve transcription of drug names, and how would you keep it from backfiring?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-patient-chart-already-lists-their-medications-64343f" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">20.</span><span class="q-title">The patient&#x27;s chart already lists their medications. How would you use that to improve transcription of drug names, and how would you keep it from backfiring?</span><span class="q-meta-inline"><span class="tag-pill">abridge</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>The patient's chart already lists their medications. How would you use that to improve transcription of drug names, and how would you keep it from backfiring?</p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1879-1879); mentioned companies: abridge</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1879-1879</li>
+</ul><div class="q-raw-link"><a href="patient-chart-already-lists-their-medications-64343f.md">Raw Markdown (patient-chart-already-lists-their-medications-64343f.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-put-whole-contract-context-window-instead-86e1d1" data-companies="harvey" data-answered="1" data-title="when would you put a whole contract in the context window instead of retrieving over it? defend the answer with numbers."><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-put-whole-contract-context-window-instead-86e1d1" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">21.</span><span class="q-title">When would you put a whole contract in the context window instead of retrieving over it? Defend the answer with numbers.</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">harvey</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>When would you put a whole contract in the context window instead of retrieving over it? Defend the answer with numbers.</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms">The Lost in the Middle Problem in LLMs</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1719-1720); mentioned companies: harvey</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1719-1720</li>
+</ul><div class="q-raw-link"><a href="put-whole-contract-context-window-instead-86e1d1.md">Raw Markdown (put-whole-contract-context-window-instead-86e1d1.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-rag-right-architecture-enterprise-assistant-instead-506246" data-companies="glean" data-answered="1" data-title="why is rag the right architecture for an enterprise assistant instead of fine-tuning on the company&#x27;s data? where does rag break?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-rag-right-architecture-enterprise-assistant-instead-506246" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">22.</span><span class="q-title">Why is RAG the right architecture for an enterprise assistant instead of fine-tuning on the company&#x27;s data? Where does RAG break?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">glean</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Why is RAG the right architecture for an enterprise assistant instead of fine-tuning on the company's data? Where does RAG break?</p>
+<h2>Answer</h2>
+<p>Explained in this video: <a href="https://www.youtube.com/watch?v=lnfWvX66FUk">AI Engineering Explained: LLM, RAG, MCP, Agent, Fine-Tuning, Quantization</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI-Native Product Companies → <code>#### RAG and Retrieval</code> (1765-1766); mentioned companies: glean</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1765-1766</li>
+</ul><div class="q-raw-link"><a href="rag-right-architecture-enterprise-assistant-instead-506246.md">Raw Markdown (rag-right-architecture-enterprise-assistant-instead-506246.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-retrieved-50-candidate-passages-but-model-6ddce1" data-companies="perplexity" data-answered="1" data-title="you retrieved 50 candidate passages but the model&#x27;s useful context budget is ~10. how do you choose, and how do you know your choices are good?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-retrieved-50-candidate-passages-but-model-6ddce1" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">23.</span><span class="q-title">You retrieved 50 candidate passages but the model&#x27;s useful context budget is ~10. How do you choose, and how do you know your choices are good?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span><span class="tag-pill">perplexity</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>You retrieved 50 candidate passages but the model's useful context budget is ~10. How do you choose, and how do you know your choices are good?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-a-reranker-work">How does a Reranker work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>AI Infrastructure and Platform Companies → <code>#### RAG and Retrieval</code> (1539-1540); mentioned companies: perplexity</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1539-1540</li>
+</ul><div class="q-raw-link"><a href="retrieved-50-candidate-passages-but-model-6ddce1.md">Raw Markdown (retrieved-50-candidate-passages-but-model-6ddce1.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-users-ask-many-open-orders-blocked-b2517b" data-companies="palantir" data-answered="0" data-title="users ask “how many open orders are blocked on a supplier issue?” plain rag gets this wrong. why, and what&#x27;s the right architecture?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-users-ask-many-open-orders-blocked-b2517b" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">24.</span><span class="q-title">Users ask “how many open orders are blocked on a supplier issue?” Plain RAG gets this wrong. Why, and what&#x27;s the right architecture?</span><span class="q-meta-inline"><span class="tag-pill">palantir</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Users ask “how many open orders are blocked on a supplier issue?” Plain RAG gets this wrong. Why, and what's the right architecture?</p>
+<h2>Sources</h2>
+<ul>
+<li>Forward-Deployed and Enterprise AI → <code>#### RAG and Retrieval</code> (1999-1999); mentioned companies: palantir</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 1999-1999</li>
+</ul><div class="q-raw-link"><a href="users-ask-many-open-orders-blocked-b2517b.md">Raw Markdown (users-ask-many-open-orders-blocked-b2517b.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-agentic-rag-differ-from-standard-rag-cef924" data-companies="" data-answered="1" data-title="how does agentic rag differ from standard rag, and when is the extra complexity justified?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-agentic-rag-differ-from-standard-rag-cef924" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">25.</span><span class="q-title">How does agentic RAG differ from standard RAG, and when is the extra complexity justified?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>How does agentic RAG differ from standard RAG, and when is the extra complexity justified?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/agentic-rag">Agentic RAG</a></p>
+<h2>Sources</h2>
+<ul>
+<li>(no <code>Asked at:</code> metadata in source)</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 223-224</li>
+</ul><div class="q-raw-link"><a href="agentic-rag-differ-from-standard-rag-cef924.md">Raw Markdown (agentic-rag-differ-from-standard-rag-cef924.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-handle-tables-figures-multi-column-pdfs-fc2283" data-companies="" data-answered="0" data-title="how do you handle tables, figures and multi-column pdfs in a retrieval pipeline?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-handle-tables-figures-multi-column-pdfs-fc2283" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">26.</span><span class="q-title">How do you handle tables, figures and multi-column PDFs in a retrieval pipeline?</span><span class="q-meta-inline"></span></summary><div class="q-body"><h2>Question</h2>
+<p>How do you handle tables, figures and multi-column PDFs in a retrieval pipeline?</p>
+<h2>Sources</h2>
+<ul>
+<li>(no <code>Asked at:</code> metadata in source)</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 231-231</li>
+</ul><div class="q-raw-link"><a href="handle-tables-figures-multi-column-pdfs-fc2283.md">Raw Markdown (handle-tables-figures-multi-column-pdfs-fc2283.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-hnsw-ivf-pq-flat-indexes-pick-dc0fcb" data-companies="" data-answered="1" data-title="compare hnsw, ivf-pq and flat indexes. how do you pick, and what does recall@k cost in latency?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-hnsw-ivf-pq-flat-indexes-pick-dc0fcb" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">27.</span><span class="q-title">Compare HNSW, IVF-PQ and flat indexes. How do you pick, and what does recall@k cost in latency?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>Compare HNSW, IVF-PQ and flat indexes. How do you pick, and what does recall@k cost in latency?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-approximate-nearest-neighbor-ann-search-work">How does Approximate Nearest Neighbor (ANN) search work?</a> and <a href="https://outcomeschool.com/blog/how-does-a-vector-database-work">How does a Vector Database work?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>(no <code>Asked at:</code> metadata in source)</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 229-230</li>
+</ul><div class="q-raw-link"><a href="hnsw-ivf-pq-flat-indexes-pick-dc0fcb.md">Raw Markdown (hnsw-ivf-pq-flat-indexes-pick-dc0fcb.md)</a></div></div></details></div></article><article class="q-item" data-qkey="3.rag-and-retrieval-hyde-hypothetical-document-embeddings-outperform-standard-bf9ead" data-companies="" data-answered="1" data-title="what is hyde (hypothetical document embeddings) and when does it outperform standard dense retrieval?"><div class="q-item-head"><button type="button" class="q-status-btn" data-qkey="3.rag-and-retrieval-hyde-hypothetical-document-embeddings-outperform-standard-bf9ead" aria-label="Status: empty"></button><details class="q-details"><summary class="q-summary"><span class="q-idx">28.</span><span class="q-title">What is HyDE (hypothetical document embeddings) and when does it outperform standard dense retrieval?</span><span class="q-meta-inline"><span class="badge badge-ok">Answer</span></span></summary><div class="q-body"><h2>Question</h2>
+<p>What is HyDE (hypothetical document embeddings) and when does it outperform standard dense retrieval?</p>
+<h2>Answer</h2>
+<p><a href="https://outcomeschool.com/blog/how-does-hyde-work">How does HyDE work in RAG?</a></p>
+<h2>Sources</h2>
+<ul>
+<li>(no <code>Asked at:</code> metadata in source)</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</li>
+<li>Raw permalink: https://raw.githubusercontent.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise/14c0106e2794bd4d355e6a9145b375a19b912bac/README.md</li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.14c0106e2794bd4d355e6a9145b375a19b912bac.md</code> line 221-222</li>
+</ul><div class="q-raw-link"><a href="hyde-hypothetical-document-embeddings-outperform-standard-bf9ead.md">Raw Markdown (hyde-hypothetical-document-embeddings-outperform-standard-bf9ead.md)</a></div></div></details></div></article>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const STATUS_ORDER = ['empty', 'checked', 'classic'];
+      const STATUS_ICON = { empty: '', checked: '✓', classic: '★' };
+      function getStatus(key) {
+        try {
+          const v = localStorage.getItem('coding-ai-status:' + key);
+          return STATUS_ORDER.includes(v) ? v : 'empty';
+        } catch (_) { return 'empty'; }
+      }
+      function setStatus(key, val) {
+        try {
+          if (val === 'empty') localStorage.removeItem('coding-ai-status:' + key);
+          else localStorage.setItem('coding-ai-status:' + key, val);
+        } catch (_) {}
+      }
+      function paintBtn(btn, st) {
+        btn.dataset.status = st;
+        btn.textContent = STATUS_ICON[st];
+        btn.title = 'Status: ' + st + ' (click to cycle)';
+        btn.setAttribute('aria-label', 'Status: ' + st);
+      }
+
+      const items = Array.from(document.querySelectorAll('.q-item'));
+      const searchEl = document.getElementById('search-input');
+      const compEl = document.getElementById('company-filter');
+      const statusEl = document.getElementById('status-filter');
+      const countEl = document.getElementById('count');
+      const toggleBtn = document.getElementById('toggle-all-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      let expandedAll = false;
+
+      document.querySelectorAll('.q-status-btn[data-qkey]').forEach((btn) => {
+        paintBtn(btn, getStatus(btn.dataset.qkey));
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.qkey;
+          const next = STATUS_ORDER[(STATUS_ORDER.indexOf(getStatus(key)) + 1) % STATUS_ORDER.length];
+          setStatus(key, next);
+          paintBtn(btn, next);
+          if (statusEl.value !== 'all' && statusEl.value !== 'answered') applyFilters();
+        });
+      });
+
+      function applyFilters() {
+        const q = searchEl.value.trim().toLowerCase();
+        const comp = compEl.value;
+        const st = statusEl.value;
+        let visible = 0;
+        items.forEach((item) => {
+          const title = item.dataset.title || '';
+          const comps = item.dataset.companies ? item.dataset.companies.split(',') : [];
+          const answered = item.dataset.answered === '1';
+          const itemStatus = getStatus(item.dataset.qkey);
+          let show = true;
+          if (q && !title.includes(q)) show = false;
+          if (show && comp !== 'all' && !comps.includes(comp)) show = false;
+          if (show && st === 'answered' && !answered) show = false;
+          if (show && (st === 'empty' || st === 'checked' || st === 'classic') && itemStatus !== st) show = false;
+          item.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        countEl.textContent = `Showing ${visible} of ${items.length}`;
+      }
+
+      searchEl.addEventListener('input', applyFilters);
+      compEl.addEventListener('change', applyFilters);
+      statusEl.addEventListener('change', applyFilters);
+      toggleBtn.addEventListener('click', () => {
+        expandedAll = !expandedAll;
+        items.forEach((item) => {
+          if (item.style.display !== 'none') {
+            const det = item.querySelector('.q-details');
+            if (det) det.open = expandedAll;
+          }
+        });
+        toggleBtn.textContent = expandedAll ? 'Collapse All' : 'Expand All';
+      });
+      resetBtn.addEventListener('click', () => {
+        searchEl.value = '';
+        compEl.value = 'all';
+        statusEl.value = 'all';
+        applyFilters();
+      });
+
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>
