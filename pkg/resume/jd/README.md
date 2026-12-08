@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-08 · `最近一次狀態盤點`: 2026-12-08 · 共 `456` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-08 · `最近一次狀態盤點`: 2026-12-08 · 共 `570` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -115,6 +115,12 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [google/technical_solutions_engineer.infrastructure_data_center.md](google/technical_solutions_engineer.infrastructure_data_center.md) - Google Cloud TSE 基礎設施 (資料中心供應鏈軟體棧) 的對外客戶倡議與輪班條件缺口 (技術支援職系)
 - [google/technical_solutions_engineer.cloud_billing.md](google/technical_solutions_engineer.cloud_billing.md) - Google Cloud TSE 計費的客戶倡議, 網路封包層與輪班缺口 (技術支援職系)
 - [google/customer_solutions_engineer.infrastructure_mandarin.md](google/customer_solutions_engineer.infrastructure_mandarin.md) - Google Cloud CSE 基礎設施的對外客戶專案, GCP 與夜班輪值缺口 (技術支援職系)
+- [google/staff_partner_forward_deployed_engineer.genai_google_cloud.md](google/staff_partner_forward_deployed_engineer.genai_google_cloud.md) - Google Cloud Staff Partner FDE GenAI 的 GCP AI 架構, RAG 管線, 客戶上線與客戶技術探索缺口 (客戶面向 FDE 職系), 分數 `46`
+- [google/ai_outcome_customer_engineer.google_cloud.md](google/ai_outcome_customer_engineer.google_cloud.md) - Google Cloud AI Outcome CE 的客戶面向雲原生架構年資與代理編排框架缺口 (客戶面向職系), 分數 `44`
+- [google/data_and_analytics_lead.professional_services.md](google/data_and_analytics_lead.professional_services.md) - Google gTech Data and Analytics Lead 的 8 年客戶端 Web 技術與對外專業服務缺口 (專業服務職系), 分數 `40`
+- [archived/google/staff_information_security_engineer.product_security.md](archived/google/staff_information_security_engineer.product_security.md) - Google Staff ISE Product Security 的兩項 8 年資安最低資格缺口 (已下架, `closed`), 分數 `32`
+- [google/ai_customer_engineer.google_cloud.md](google/ai_customer_engineer.google_cloud.md) - Google Cloud AI Customer Engineer 台北的 10 年客戶面向雲原生架構, 搜尋系統與 RAG 缺口, 以及搬遷決策 (客戶面向售前職系), 分數 `32`
+- [google/staff_software_engineer.bmc_software.md](google/staff_software_engineer.bmc_software.md) - Google Staff SWE BMC Software 台北的 8 年嵌入式或 Linux 驅動程式領域硬缺口, 以及搬遷決策 (嵌入式韌體軌道), 分數 `18`
 - [airwallex/staff_software_engineer.billing_backend.md](airwallex/staff_software_engineer.billing_backend.md) - Airwallex Staff Software Engineer Backend, Billing 的結構性缺口 (見檔內缺口分析), 分數 `58`
 - [airwallex/engineering_director.payments_platform.md](airwallex/engineering_director.payments_platform.md) - Airwallex Engineering Director, Payments Platform 的結構性缺口 (見檔內缺口分析), 分數 `52`
 - [airwallex/head_of_engineering.payments_platform.md](airwallex/head_of_engineering.payments_platform.md) - Airwallex Head of Engineering, Payments Platform 的結構性缺口 (見檔內缺口分析), 分數 `52`

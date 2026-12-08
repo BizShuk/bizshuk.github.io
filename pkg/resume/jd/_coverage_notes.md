@@ -487,3 +487,15 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `無法讀取`: Kronos Research (Greenhouse board 與官網 careers 皆 404), Kaiyuan (官網連不上), Maven Securities (職缺頁有機器人驗證), Marshall Wace 主站 (逾時).
 
 `評分`: 沿用 job-analyze 與 jd README `語言評分`: 履歷語言與通用 Python 滿分; 其他非硬性語言給 `80%`; 量化公司偏好 C++ / Rust 與高效能 Python 給 `60%`; 明示年資門檻與領域綁定 (低延遲 C++, kdb+/q, FIX, pandas / NumPy) 為缺口. Kubernetes 與 Terraform 只算部署使用.
+
+## 2026-12-08 補建手寫 Google 頁上未建檔的 6 個職缺 (Shuk pt84u)
+
+`來源`: 原本手寫的 Google 與 Airwallex 公司頁 (commit `88c950b` 之前). 手寫 Google 頁列出 22 個職缺, 其中 6 個沒有 JD 檔, 先前在本檔記為 `未建檔 (低於 50)`; 依指示補建. 手寫 Airwallex 頁 53 列全部已有 JD 檔 (含封存), 不需補建.
+
+`官方頁狀態 (2026-12-08)`: Staff Partner FDE GenAI (`124326910145503942`), AI Outcome Customer Engineer (`127719054109483718`), Data and Analytics Lead (`101445527979074246`), AI Customer Engineer (`90361634727305926`), Staff SWE BMC Software (`75103981377856198`) 官方頁仍開 (有 Apply 按鈕). Staff Information Security Engineer, Product Security (`95378910295794374`) 官方頁顯示 `Job not found. This job may have been taken down.`, 全文取自 2026-12-06 與 2026-12-07 的官方頁快取, 標 `closed` 並直接放入 `archived/google/`.
+
+`重評 (手寫頁參考分數 -> 本次)`: Staff Partner FDE GenAI `46` -> `46`; AI Outcome Customer Engineer `46` -> `44`; Data and Analytics Lead `40` -> `40`; Staff Information Security Engineer `34` -> `32`; AI Customer Engineer `32` -> `32`; Staff SWE BMC Software `18` -> `18`. 6 檔都附缺口分析.
+
+`Google 公司頁`: 由 `27` 列增為 `33` 列 (含封存 `10` 列).
+
+`檔數`: 含封存共 `570` 檔.
