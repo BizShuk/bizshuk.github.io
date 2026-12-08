@@ -31,6 +31,9 @@ bizshuk.github.io/
 │   └── release-store.sh    # 同步 ../iphone/<app>/appstore/ 至 pkg/copyright/<route>/
 │
 └── pkg/                    # 各自封裝的子頁面 (subpage packages)
+    ├── career-roadmap/     # 職涯路線圖與領域實戰指南 (HFT 等), 對位 pkg/resume/
+    │   ├── index.html      # 總覽頁
+    │   └── hft/            # HFT / 高可用交易系統 (README.md, guide.md, index.html)
     ├── copyright/          # App Store 政策頁整合目錄
     │   ├── index.html      # 8 個 app 政策頁索引
     │   ├── MinimalBrowser/
@@ -103,6 +106,7 @@ bizshuk.github.io/
 | 個人作品集 (Personal Portfolio) | `index.html` (樣式與腳本 inline), `data/gallery.json`            | `index.html` inline `<script>` 的 `DOMContentLoaded` |
 | 履歷展示 (Resume Showcase)      | `pkg/resume/index.html` (樣式與腳本 inline)                         | 頁尾 inline `<script>` (年份 + 捲動顯影)       |
 | 衝浪頁 (Surf Page)              | `pkg/surf/index.html` (樣式與腳本 inline)                           | `pkg/surf/index.html` inline `<script>` 的 `DOMContentLoaded` |
+| 職涯路線圖 (Career Roadmap)     | `pkg/career-roadmap/` (`index.html`, `hft/index.html`, `hft/guide.md`) | `pkg/career-roadmap/index.html`, `pkg/career-roadmap/hft/index.html` |
 | App Store 政策頁 (Policy Pages) | `pkg/copyright/` (`index.html` + 8 個 app 子目錄)                   | `pkg/copyright/index.html`, `scripts/release-store.sh` |
 
 ## 開發指南 (Development Guide)

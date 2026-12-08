@@ -68,3 +68,4 @@
 - `data/` 的就業結果資料集提供市場基準背景, 與 `jd/` 共同服務投遞決策.
 - 術語單一事實來源與適用範圍見 [docs/terminology.md](docs/terminology.md) 與
   [docs/scope.md](docs/scope.md); 角色地圖與領域導覽見 `docs/tutorials/`.
+- 跨領域職涯轉軌與技術路線圖見 [pkg/career-roadmap](../career-roadmap/README.md) (含 [HFT 實戰路線圖](../career-roadmap/hft/README.md)).
