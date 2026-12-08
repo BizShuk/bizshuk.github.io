@@ -20,6 +20,8 @@ status_updated: 2026-11-27
 ---
 # Standard Chartered - Senior Software Engineer, Distributed Systems
 
+[← 回到 Standard Chartered 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)

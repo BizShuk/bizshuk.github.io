@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Airwallex - Staff Software Engineer, Billing
 
+[← 回到 Airwallex 職缺評分表](../../airwallex/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-03, 對照 [Resume.md](../../Resume.md)

@@ -20,6 +20,8 @@ status_updated: 2026-09-19
 ---
 # AWS - Senior Solution Architect, AI Engineering, ASEAN Tech (Singapore)
 
+[← 回到 Amazon Web Services 職缺評分表](../../amazon/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-03, 對照 [Resume.md](../../Resume.md)

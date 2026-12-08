@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Mastercard - Senior AI Engineer (AI Foundations)
 
+[← 回到 Mastercard 職缺評分表](../../mastercard/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-22, 對照 [Resume.md](../../Resume.md)

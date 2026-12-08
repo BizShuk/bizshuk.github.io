@@ -20,6 +20,8 @@ status_updated: 2026-11-27
 ---
 # Stripe - Engineering Manager, Money as a Service (MaaS)
 
+[← 回到 Stripe 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)

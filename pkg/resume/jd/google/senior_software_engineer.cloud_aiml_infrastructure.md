@@ -20,6 +20,8 @@ status_updated: 2026-12-06
 ---
 # Google - Senior Software Engineer, Cloud AI/ML Infrastructure
 
+[← 回到 Google 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-12-06, 對照 [Resume.md](../../Resume.md)

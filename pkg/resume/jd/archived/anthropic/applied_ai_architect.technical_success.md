@@ -20,6 +20,8 @@ status_updated: 2026-12-05
 ---
 # Anthropic - Applied AI Architect (Singapore)
 
+[← 回到 Anthropic 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-17, 對照 [Resume.md](../../Resume.md)

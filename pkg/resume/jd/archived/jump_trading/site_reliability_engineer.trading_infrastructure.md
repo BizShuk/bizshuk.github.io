@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Jump Trading - Site Reliability Engineer, Trading Infrastructure
 
+[← 回到 Jump Trading Group 職缺評分表](../../jump_trading/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)

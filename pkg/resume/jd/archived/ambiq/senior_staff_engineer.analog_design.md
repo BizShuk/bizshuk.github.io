@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Ambiq - Senior Staff Engineer, Analog Design
 
+[← 回到 Ambiq 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-22, 對照 [Resume.md](../../Resume.md)

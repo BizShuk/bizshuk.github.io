@@ -20,6 +20,8 @@ status_updated: 2026-12-04
 ---
 # Grab - Lead Software Engineer, Backend (新加坡)
 
+[← 回到 Grab 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-08, 對照 [Resume.md](../../Resume.md)

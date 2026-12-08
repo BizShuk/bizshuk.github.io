@@ -21,6 +21,8 @@ status_updated: 2026-12-05
 
 # Airwallex - Engineering Lead, Infrastructure (Data & AI)
 
+[← 回到 Airwallex 職缺評分表](../../airwallex/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)

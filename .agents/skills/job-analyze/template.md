@@ -26,6 +26,8 @@ status_updated: YYYY-MM-DD
 ---
 # 公司 - 職稱
 
+[← 回到 公司 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: YYYY-MM-DD, 對照 [Resume.md](../../Resume.md)

@@ -20,6 +20,8 @@ status_updated: 2026-12-04
 ---
 # Wise - Senior Software Engineer, Cards API team
 
+[← 回到 Wise 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-12-04, 對照 [Resume.md](../../Resume.md)

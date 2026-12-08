@@ -20,6 +20,8 @@ status_updated: 2026-09-17
 ---
 # National University of Singapore - Senior Software Engineer, AICET (新加坡, 1 年約可續)
 
+[← 回到 National University of Singapore 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-17, 對照 [Resume.md](../../Resume.md)

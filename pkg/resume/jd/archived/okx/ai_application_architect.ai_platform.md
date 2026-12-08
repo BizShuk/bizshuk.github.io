@@ -20,6 +20,8 @@ status_updated: 2026-09-03
 ---
 # OKX - AI Application Architect
 
+[← 回到 OKX 職缺評分表](../../okx/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)

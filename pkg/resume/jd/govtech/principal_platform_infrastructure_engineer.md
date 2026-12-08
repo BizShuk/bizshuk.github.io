@@ -20,6 +20,8 @@ status_updated: 2026-11-27
 ---
 # GovTech - Principal Platform Infrastructure Engineer
 
+[← 回到 GovTech 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)

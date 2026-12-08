@@ -20,6 +20,8 @@ status_updated: 2026-12-07
 ---
 # DBS Bank - AVP, Fullstack Developer, Core Banking Technology, Group Technology (WD89706)
 
+[← 回到 DBS Bank 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-12-07, 對照 [Resume.md](../../Resume.md)

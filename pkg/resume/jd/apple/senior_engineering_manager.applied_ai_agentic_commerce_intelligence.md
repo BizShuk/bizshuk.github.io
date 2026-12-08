@@ -20,6 +20,8 @@ status_updated: 2026-12-07
 ---
 # Apple - Senior Engineering Manager, Applied AI & Agentic Commerce Intelligence
 
+[← 回到 Apple 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-12-07, 對照 [Resume.md](../../Resume.md)

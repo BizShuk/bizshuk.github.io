@@ -21,6 +21,8 @@ status_updated: 2026-12-07
 
 # Singapore Airlines - Information Technology - Application Developer (AOS)
 
+[← 回到 Singapore Airlines 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-12-07, 對照 [Resume.md](../../Resume.md)

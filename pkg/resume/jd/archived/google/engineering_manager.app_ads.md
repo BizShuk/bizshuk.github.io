@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Google - Engineering Manager, App Ads
 
+[← 回到 Google 職缺評分表](../../google/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)

@@ -20,6 +20,8 @@ status_updated: 2026-11-27
 ---
 # Snowflake - Senior AI/ML Architect, Applied Field Engineering/Field CTO
 
+[← 回到 Snowflake 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-11-27, 對照 [Resume.md](../../Resume.md)

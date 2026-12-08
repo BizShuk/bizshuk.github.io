@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Stripe - Engineering Manager, APAC & EMEA Cards
 
+[← 回到 Stripe 職缺評分表](../../stripe/index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-02, 對照 [Resume.md](../../Resume.md)

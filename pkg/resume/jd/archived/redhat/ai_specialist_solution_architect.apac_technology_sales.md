@@ -20,6 +20,8 @@ status_updated: 2026-11-24
 ---
 # Red Hat - AI Specialist Solution Architect, Southeast Asia (新加坡)
 
+[← 回到 Red Hat 職缺評分表](index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-07, 對照 [Resume.md](../../Resume.md)

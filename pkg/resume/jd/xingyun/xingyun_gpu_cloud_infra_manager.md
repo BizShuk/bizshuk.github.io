@@ -1,5 +1,7 @@
 # 職位描述 (JD) - GPU 雲與 AI 基礎設施技術經理
 
+[← 回到 JD Library](../index.html)
+
 > ## 評估摘要 (Evaluation Summary)
 >
 > `評估日期`: 2026-09-02, 對照 `pkg/resume/index.html`
