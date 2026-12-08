@@ -829,10 +829,10 @@ page = f"""<!DOCTYPE html>
     <footer>
       <nav class="footer-nav">
         <a href="../index.html">Resume</a>
-        <a id="resume-md" href="../Resume.md">Resume.md</a>
+        <a href="../Resume.html">Resume.md</a>
         <a href="../assets/Resume-ShukLiu.pdf">PDF</a>
         <a href="../assets/Resume-ShukLiu-full.pdf">PDF (full)</a>
-        <a href="README.md">Ranked table</a>
+        <a href="README.html">Ranked table</a>
       </nav>
       <span>Shuk Liu &copy; 2026</span>
     </footer>
@@ -851,8 +851,6 @@ page = f"""<!DOCTYPE html>
         else if (sv && typeof sv === "object" && STATUSES[sv.st]) {{ j.st = STATUSES[sv.st]; j.via = sv.via || ""; }}
       }});
 
-      var resumeLink = document.getElementById("resume-md");
-      resumeLink.setAttribute("href", docUrl(resumeLink.getAttribute("href")));
       var tbody = document.getElementById("tbody");
       var q = document.getElementById("q");
       var coSelect = document.getElementById("co-filter");
@@ -926,8 +924,8 @@ page = f"""<!DOCTYPE html>
         }});
       }});
 
-      // GitHub Pages (Jekyll) publishes x.md as x.html; other servers keep the .md file.
-      function docUrl(p) {{ return /\\.github\\.io$/.test(location.hostname) ? p.replace(/\\.md$/, ".html") : p; }}
+      // GitHub Pages (Jekyll) publishes x.md as x.html.
+      function docUrl(p) {{ return p.replace(/\\.md$/, ".html"); }}
       function esc(x) {{
         var d = document.createElement("div");
         d.textContent = x;
@@ -1257,8 +1255,8 @@ for d_name in all_dirs:
       var summary = document.getElementById("summary");
       var headers = document.querySelectorAll("#jobs thead th");
       var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
-      // GitHub Pages (Jekyll) publishes x.md as x.html; other servers keep the .md file.
-      function docUrl(p) {{ return /\\.github\\.io$/.test(location.hostname) ? p.replace(/\\.md$/, ".html") : p; }}
+      // GitHub Pages (Jekyll) publishes x.md as x.html.
+      function docUrl(p) {{ return p.replace(/\\.md$/, ".html"); }}
       function esc(x) {{ var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }}
       function relPath(p) {{
         if ("{up_prefix}" === "../../") return p.indexOf("archived/{d_name}/") === 0 ? p.slice({len("archived/") + len(d_name) + 1}) : "../../" + p;
