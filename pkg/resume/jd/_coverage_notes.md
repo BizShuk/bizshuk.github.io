@@ -534,7 +534,7 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 
 `分數分布`: `60-69` 1 檔 (Senior SRE Infrastructure `62`), `50-59` 2 檔 (Pre Production Engineer `58`, Senior Test Development Engineer, Data Center System Software `52`), `40-49` 3 檔, `30-39` 8 檔, 其餘 `92` 檔低於 `30`, 以硬體, 晶片, 製造職系 (最低資格是硬體年資) 與研究職 (PhD 與論文) 為主. 每檔都內嵌缺口分析.
 
-`重複的 JD`: 兩份 `AI Research Scientist` (`JR2015372`, `JR2017533`) 內容逐字相同, 兩份 `Production Application Engineer, Enterprise` (`JR2027808`, `JR2027884`) 與兩份 `Product Development Engineer` (`JR2020071`, `JR2029170`, 內容不同) 為不同職缺編號, 依編號各自建檔; 同名的 Mask Layout, Mixed Signal 系列各檔以職缺編號區分, 見檔內 `job_post_id`.
+`重複的 JD`: 兩份 `AI Research Scientist` (`JR2015372`, `JR2017533`) 與兩份 `Production Application Engineer, Enterprise` (`JR2027808`, `JR2027884`) 內文逐字相同, 只有職缺編號不同, 依規則各自建檔並分數相同, 投遞時擇一即可. 同名但內文不同的 (兩份 `Product Development Engineer`, 兩份 `Senior Mask Layout Design Engineer`, 多份 `Senior Mixed Signal Design Engineer`) 各自獨立建檔, 以職缺編號區分.
 
 `邊界判斷`: Developer Relations Manager 4 檔與 Solutions Architect 類 (客戶面向) 視為技術職收錄; Senior Technical Customer Program Manager, Product Program Manager, NPI TPM 屬 TPM 職系收錄.
 
