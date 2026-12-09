@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-09 · `最近一次狀態盤點`: 2026-12-08 · 共 `654` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-09 · `最近一次狀態盤點`: 2026-12-08 · 共 `760` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -67,7 +67,7 @@
 ## 台灣職缺的地點前提 (Taiwan Postings)
 
 本庫預設以`新加坡`為工作地點, 因為履歷現況是新加坡 PR 且常駐新加坡.
-`tsmc/` 底下的台灣職缺, 以及 2026-12-06 起收入的 Google 台灣職缺 (台北 / 新北板橋 / 新竹竹北; 2026-12-09 全量掃描後擴及硬體與 TPM 等職系), 是例外, 工作地點在`台灣`.
+`tsmc/` 底下的台灣職缺, 以及 2026-12-06 起收入的 Google 台灣職缺 (台北 / 新北板橋 / 新竹竹北; 2026-12-09 全量掃描後擴及硬體與 TPM 等職系) 與 2026-12-09 全量掃描收入的 `nvidia/` 台灣職缺 (台北 / 新竹), 是例外, 工作地點在`台灣`.
 
 這批的評分`仍然只計算履歷對 JD 硬性要求的覆蓋率`, 不因地點折抵, 以維持與其他檔案的可比性.
 實際投遞前必須處理 `搬遷`: 薪酬需以台灣計價, 且涉及放棄新加坡在地累積, 這是分數之外的獨立決策, 寫在各檔的 `我的對位敘事`.
@@ -623,6 +623,112 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Google - Senior CPU RTL Design Engineer, Subsystem](google/senior_cpu_rtl_design_engineer.subsystem.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
 - [Google - Product Design Engineer, Pixel](google/product_design_engineer.pixel.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
 - [Google - Staff Hardware Engineer, TPU/CPU, Interconnect and Packaging](google/staff_hardware_engineer.tpu_cpu_interconnect_packaging.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Site Reliability Engineer - Infrastructure](nvidia/senior_site_reliability_engineer.infrastructure.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `62`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Pre Production Engineer](nvidia/pre_production_engineer.dsx_os.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `58`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Test Development Engineer - Data Center System Software](nvidia/senior_test_development_engineer.data_center_system_software.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `52`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Developer Relations Manager - Agentic AI](nvidia/developer_relations_manager.agentic_ai_taiwan.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `42`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Program Manager, Architecture Review Board](nvidia/senior_program_manager.architecture_review_board.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `40`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Senior Cloud Infrastructure Automation Solutions Architect](nvidia/senior_cloud_infrastructure_automation_solutions_architect.nvidia_infra.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `40`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Product Program Manager](nvidia/product_program_manager.graphics_board_products.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `38`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Developer Relations Manager – Cloud Provider AI Factory](nvidia/senior_developer_relations_manager.cloud_provider_ai_factory.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `38`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Senior Technical Customer Program Manager, AI Factory and Software Solutions](nvidia/senior_technical_customer_program_manager.ai_factory_software_solutions.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `36`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Developer Relations Manager - Manufacturing](nvidia/developer_relations_manager.manufacturing_physical_ai_taiwan.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `34`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Solution Architect, AI Compute Engineer - NVIS](nvidia/senior_solution_architect.ai_compute_nvis.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `32`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Manager, Technical Delivery APAC  - NVIS](nvidia/manager_technical_delivery_apac.nvis.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `30`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Senior Solutions Architect, Engagement Management - NVIS](nvidia/senior_solutions_architect.engagement_management_nvis.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `30`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Senior System Software Engineer - GPU Server](nvidia/senior_system_software_engineer.gpu_server_diagnostics.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `30`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Developer Relations Manager - Robotics and Generative AI](nvidia/developer_relations_manager.robotics_generative_ai_singapore.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `28`, 分軌 `business`, 地點新加坡
+- [NVIDIA - AI Computing Software Development Engineer, TensorRT-LLM](nvidia/ai_computing_software_development_engineer.tensorrt_llm.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `28`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Project Delivery Manager, NVIS](nvidia/senior_project_delivery_manager.nvis.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `28`, 分軌 `business`, 地點新加坡
+- [NVIDIA - AI Computing Software Developer - New College Graduate 2027](nvidia/ai_computing_software_developer.new_college_graduate_2027.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `25`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Technical Customer Program Manager - Enterprise](nvidia/senior_technical_customer_program_manager.enterprise.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `24`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Solutions Architect, Data Center Infrastructure](nvidia/solutions_architect.data_center_infrastructure.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Solutions Architect, NVIDIA Cloud Partners](nvidia/solutions_architect.nvidia_cloud_partners.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Manager, Technical Software Program Management](nvidia/manager_technical_software_program_management.server_pc.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior System Software Engineer - Integration and Analytics](nvidia/senior_system_software_engineer.integration_and_analytics.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `20`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Test Engineer](nvidia/test_engineer.slt_npi.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `18`, 分軌 `infra`, 地點新加坡
+- [NVIDIA - Solutions Architect](nvidia/solutions_architect.ai_for_science_taiwan.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `18`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Firmware System Engineer](nvidia/senior_firmware_system_engineer.production_validation.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `18`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Solutions Architect, Speech AI](nvidia/solutions_architect.speech_ai.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `15`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Solutions Architect, Vision AI](nvidia/solutions_architect.vision_ai.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `15`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Data Center Infrastructure Specialist](nvidia/data_center_infrastructure_specialist.professional_services.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `14`, 分軌 `business`, 地點新加坡
+- [NVIDIA - Manager, Data Center MODS](nvidia/manager_data_center_mods.system_software.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `14`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - PCB Design EDA and AI Engineer - New College Graduate 2027](nvidia/pcb_design_eda_and_ai_engineer.new_college_graduate_2027.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `14`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Systems Software Manager, CPU](nvidia/systems_software_manager.cpu_mods.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `14`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Firmware Application Engineer](nvidia/senior_firmware_application_engineer.server_bios_bmc.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `14`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Package Design Methodology Engineer](nvidia/package_design_methodology_engineer.vlsi_package.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `14`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Network Engineer, DGX Cloud - Backbone](nvidia/senior_network_engineer.dgx_cloud_backbone.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `infra`, 地點新加坡
+- [NVIDIA - Senior System Software Engineer — CPU Platform Debugging](nvidia/senior_system_software_engineer.cpu_platform_debugging.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Manager, Client Platform Firmware](nvidia/manager_client_platform_firmware.embedded_controller_uefi.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Embedded System Software Engineer - Camera and Display](nvidia/senior_embedded_system_software_engineer.camera_and_display.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior System Software Engineer, SOC](nvidia/senior_system_software_engineer.soc.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Technical Program Manager – Regional JDM Programs](nvidia/senior_technical_program_manager.regional_jdm_programs.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Firmware Application Engineer - System Software](nvidia/senior_firmware_application_engineer.openbmc.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior System Software Engineer - GPU](nvidia/senior_system_software_engineer.gpu.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior NPI Technical Program Manager - Operations](nvidia/senior_npi_technical_program_manager.operations.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `business`, 地點台灣 (需搬遷)
+- [NVIDIA - Research Scientist - AI](nvidia/research_scientist.ai_nvidia_research_singapore.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`, 地點新加坡
+- [NVIDIA - System Test Engineer](nvidia/system_test_engineer.manufacturing_test_solutions.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Firmware Engineer - GPU](nvidia/firmware_engineer.gpu_oobhub.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior MGX Ecosystem Engineer](nvidia/senior_mgx_ecosystem_engineer.server_platforms.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior SOC Infrastructure and Methodology Design Engineer](nvidia/senior_soc_infrastructure_and_methodology_design_engineer.soc_asic.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `6`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Power Integrity Methodology CAD Engineer](nvidia/senior_power_integrity_methodology_cad_engineer.emir.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `6`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - IC Test Engineer](nvidia/ic_test_engineer.networking_production_test.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `5`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - AI Research Scientist](nvidia/ai_research_scientist.nvidia_research_singapore_a.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點新加坡
+- [NVIDIA - AI Research Scientist](nvidia/ai_research_scientist.nvidia_research_singapore_b.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點新加坡
+- [NVIDIA - System Application Engineer - Hardware](nvidia/system_application_engineer.hardware.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - ATE Test Engineer](nvidia/ate_test_engineer.production_test.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - System Application Engineer](nvidia/system_application_engineer.arm_soc.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior System Application Engineer](nvidia/senior_system_application_engineer.gpu_server_rack.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior System Level Product Development Engineer](nvidia/senior_system_level_product_development_engineer.system_level.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Board Test Engineer](nvidia/senior_board_test_engineer.board_test.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Research Scientist, Deep Learning and Computer Vision - New College Graduate](nvidia/research_scientist.deep_learning_computer_vision_new_college_graduate.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Product Development Engineer](nvidia/product_development_engineer.silicon_product.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Product Engineer - Server](nvidia/product_engineer_server.server_products.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Product Engineer - Board](nvidia/product_engineer_board.board_products.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Product Engineer - Board](nvidia/senior_product_engineer_board.board_products.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Product Engineer - PCBA](nvidia/product_engineer_pcba.pcba.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Product Development Engineer](nvidia/senior_product_development_engineer.silicon_product.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Production Application Engineer, Enterprise](nvidia/production_application_engineer_enterprise.server_manufacturing.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Production Application Engineer, Enterprise](nvidia/production_application_engineer_enterprise.server_manufacturing_2.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Product Development Engineer](nvidia/product_development_engineer.silicon_product_2.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Research Scientist - Autonomous Vehicles](nvidia/senior_research_scientist.autonomous_vehicles.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點新加坡
+- [NVIDIA - Manager, Product Quality Engineering](nvidia/manager_product_quality_engineering.failure_analysis.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Co-Packaged Optics Process Engineer](nvidia/senior_co_packaged_optics_process_engineer.cpo_process.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Director, APAC Test Operations](nvidia/senior_director.apac_test_operations.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal Design Verification Engineer](nvidia/senior_mixed_signal_design_verification_engineer.mixed_signal.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - System Design Engineer](nvidia/system_design_engineer.system_design.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal Design Engineer](nvidia/senior_mixed_signal_design_engineer.mixed_signal_a.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Product Development Engineer for Mechanical Assembly](nvidia/senior_product_development_engineer.mechanical_assembly.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - System Design Power Validation Engineer](nvidia/system_design_power_validation_engineer.power_validation.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Board Design Engineer, LDE - New College Graduate](nvidia/board_design_engineer.lde_new_college_graduate.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Manager, SMTA Engineering](nvidia/manager_smta_engineering.smt_process.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Optical Product Test Development Engineer](nvidia/senior_optical_product_test_development_engineer.optical_test.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Manufacturing Development Engineer - Automation](nvidia/senior_manufacturing_development_engineer.automation.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal Design Engineer](nvidia/senior_mixed_signal_design_engineer.mixed_signal_b.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal Circuit Design Engineer](nvidia/senior_mixed_signal_circuit_design_engineer.mixed_signal_b.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal and Analog Circuit Designer](nvidia/senior_mixed_signal_and_analog_circuit_designer.analog.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal Design Engineer](nvidia/senior_mixed_signal_design_engineer.mixed_signal_c.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Packaging Technical Engineer - Hardware](nvidia/senior_packaging_technical_engineer.hardware_packaging.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mask Design Engineer – Hardware](nvidia/senior_mask_design_engineer.hardware.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Electrical Failure Analysis Engineer](nvidia/electrical_failure_analysis_engineer.chip_fa.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior PCB Fab Supplier and Quality Engineer](nvidia/senior_pcb_fab_supplier_and_quality_engineer.pcb_supplier_quality.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior SMTA Engineer](nvidia/senior_smta_engineer.smt_process.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mechanical Engineer](nvidia/senior_mechanical_engineer.mechanical.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Memory Silicon Validation Engineer](nvidia/memory_silicon_validation_engineer.silicon_validation.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mixed Signal Circuit Design Engineer](nvidia/senior_mixed_signal_circuit_design_engineer.mixed_signal_a.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - PCB Design Engineer - New College Grad 2027](nvidia/pcb_design_engineer.new_college_grad_2027.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Board Design Hardware Engineer](nvidia/senior_board_design_hardware_engineer.board_design.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Assembly Process Engineer](nvidia/senior_assembly_process_engineer.assembly_process.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mask Layout Design Engineer](nvidia/senior_mask_layout_design_engineer.mask_layout_b.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - ASIC Physical Design Engineer - New College Graduate](nvidia/asic_physical_design_engineer.new_college_graduate.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Mask Layout Design Engineer](nvidia/senior_mask_layout_design_engineer.mask_layout_a.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Digital Design Engineer, Coherent High Speed Interconnect - New College Graduate](nvidia/digital_design_engineer.coherent_high_speed_interconnect_ncg.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Co-packaged Optics Product Engineer](nvidia/senior_co_packaged_optics_product_engineer.cpo_product.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Package Layout Engineer](nvidia/senior_package_layout_engineer.package_layout.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior ASIC Verification Engineer, Coherent High Speed Interconnect](nvidia/senior_asic_verification_engineer.coherent_high_speed_interconnect.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior ASIC Verification Engineer - Hardware](nvidia/senior_asic_verification_engineer.hardware.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Design Verification Engineer](nvidia/design_verification_engineer.digital_ic.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [NVIDIA - Senior Design Engineer, Coherent High Speed Interconnect](nvidia/senior_design_engineer.coherent_high_speed_interconnect.md) - 2026-12-09 新收 (NVIDIA 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
 
 以下為`獨立檔案`的舊式缺口分析, 尚未收回本文:
 

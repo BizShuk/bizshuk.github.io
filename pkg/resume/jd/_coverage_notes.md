@@ -523,3 +523,23 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `封存掃描`: `archive_stale.py --dry-run` 列出 12 檔可封存 (Jump Senior SWE Core Development 與 11 個 TSMC); 使用者先前尚未決定, 本次未執行.
 
 `檔數`: 含封存共 `654` 檔.
+
+## 2026-12-09 NVIDIA 新加坡 / 台灣工程職缺全量掃描 (Shuk pt96u)
+
+`選取方式`: 使用者要求解析 NVIDIA 在新加坡與台灣的職缺, 工程職缺全部建檔, 不論分數. 工程定義為技術職: 軟體 / 韌體 / 系統軟體, SRE 與測試, 雲端與基礎設施, 解決方案架構, 硬體 / ASIC / VLSI / 驗證 / 封裝 / 製造工程, 資料中心, 網路, TPM 與工程經理, AI 研究與開發者關係. 排除實習 (含台灣 RDSS 替代役實習, 共 `41`), 純銷售 (Senior Account Manager 2), HR (2), 財務稽核 (Internal Auditor), 供應鏈 / 採購 (Substrates Commodity Manager), 營運規劃 (Regional Planner, Fulfillment and Logistics PM), 不動產 / 辦公室設計 (Director Real Estate Development, Workplace Designer) 與技術培訓內容職 (Senior Technical Trainer and Content Developer), 共 `11`.
+
+`來源與方法`: NVIDIA 官方 Workday 職缺站 `nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite` 的公開 CXS JSON 端點: `POST /wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs` 以 `locationHierarchy1` (Singapore `2fcb99c455831013ea52df1adb7432a8`, Taiwan `2fcb99c455831013ea52ed162d4932c0`) 與 `locations` (新加坡 3 處, 台灣 Hsinchu / Taipei / Remote) 兩種篩選互相交叉核對, 兩者皆回 `158` 筆, 每頁 20 筆; 再以 `GET /wday/cxs/nvidia/NVIDIAExternalCareerSite/job/<externalPath>` 逐筆取全文. 列表端點約每 5 頁會回 `429`, 退避 5-25 秒後重試即可; 詳情端點以 `curl` 逐筆連續取會偶發逾時, 需間隔 0.5 秒以上. 原始 JSON 存在 box 的 `/workspace/nvidia-sweep-raw/` (`list_*.json`, `jobs/`, `parsed.json`).
+
+`結果`: 職缺編號去重後 `158` 個 (新加坡 `24`, 台灣 `134`; 含 2 地點以上的職缺, 皆為台北 + 新竹或新加坡現場 + 遠端); 納入工程職缺 `106` 個 (新加坡 `20`, 台灣 `86`), 全部新建檔, 庫內與 `archived/` 原本沒有任何 NVIDIA 檔案. 依職系: 硬體 / 晶片 / 製造 `56`, 韌體 / 系統軟體 `14`, 軟體 / SRE / 測試 / 網路 `9`, TPM / 專案管理 `9`, 解決方案架構與交付 `9`, 研究 `5`, 開發者關係 `4`.
+
+`分數分布`: `60-69` 1 檔 (Senior SRE Infrastructure `62`), `50-59` 2 檔 (Pre Production Engineer `58`, Senior Test Development Engineer, Data Center System Software `52`), `40-49` 3 檔, `30-39` 8 檔, 其餘 `92` 檔低於 `30`, 以硬體, 晶片, 製造職系 (最低資格是硬體年資) 與研究職 (PhD 與論文) 為主. 每檔都內嵌缺口分析.
+
+`重複的 JD`: 兩份 `AI Research Scientist` (`JR2015372`, `JR2017533`) 內容逐字相同, 兩份 `Production Application Engineer, Enterprise` (`JR2027808`, `JR2027884`) 與兩份 `Product Development Engineer` (`JR2020071`, `JR2029170`, 內容不同) 為不同職缺編號, 依編號各自建檔; 同名的 Mask Layout, Mixed Signal 系列各檔以職缺編號區分, 見檔內 `job_post_id`.
+
+`邊界判斷`: Developer Relations Manager 4 檔與 Solutions Architect 類 (客戶面向) 視為技術職收錄; Senior Technical Customer Program Manager, Product Program Manager, NPI TPM 屬 TPM 職系收錄.
+
+`評分`: 沿用 job-analyze 與 jd README `語言評分`; Kubernetes 與 Terraform 只到部署; Python 只算腳本與簡單測試; 不宣稱 CUDA / GPU 程式設計, ASIC / 硬體, 低延遲 C++, DB 引擎內部, 量化等經驗; 明示年資門檻的 C++ (`3+ years C++`) 與具名框架 (PyTorch, HuggingFace) 算缺口. 台灣職缺不因地點折抵, 搬遷寫在檔內.
+
+`posted`: 取 Workday 的 `startDate`; 官方列表只顯示 `Posted 30+ Days Ago` 等相對時間.
+
+`檔數`: 含封存共 `760` 檔.
