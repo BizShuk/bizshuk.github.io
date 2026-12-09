@@ -39,6 +39,10 @@
 
 取清單後篩新加坡 / APAC / Worldwide, 其餘步驟與網站來源相同.
 
+## 其他國家的來源目錄
+
+按國家整理的來源目錄 (各國職缺網站, 本土公司, 跨國公司總表, 工作權) 在 [pkg/resume/job-sources/](../../../../pkg/resume/job-sources/README.md). 目前有 [澳洲](../../../../pkg/resume/job-sources/australia.md) 與 [跨國公司總表](../../../../pkg/resume/job-sources/multinationals.md). 新加坡的掃描輸入仍以本目錄的 `job.site` / `company.site` 為準.
+
 ## 擴充一個來源
 
 1. 先用 `curl` 確認不被擋 (`200` 且內容有職缺, 不是 Cloudflare 頁).
