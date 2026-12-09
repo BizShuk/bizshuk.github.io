@@ -309,6 +309,12 @@ def level_of(d: dict) -> str:
         return "staff"
     if re.search(r"\b(senior|sr\.?)\b", t):
         return "senior"
+    # 職稱沒寫職級時, 要求 5 年以上經驗預設為 senior.
+    try:
+        if int(float(str(d.get("min_years", "")).strip())) >= 5:
+            return "senior"
+    except ValueError:
+        pass
     return "junior"
 
 
