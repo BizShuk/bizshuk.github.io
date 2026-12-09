@@ -18,9 +18,9 @@
     .careers-link { font-size:0.9rem;font-weight:600;padding:0.15rem 0.6rem;border:1px solid var(--link);border-radius:999px;white-space:nowrap; }
     .careers-link:hover { background:var(--link);color:#fff;text-decoration:none; }
     .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
-    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
-    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
-    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .level-filter,.loc-filter,.st-filter,.track-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button,.track-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on,.track-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
     .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
     .search:focus { border-color:var(--link); }
     .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
@@ -91,6 +91,11 @@
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
+      <div class="track-filter">
+        <button type="button" data-track="all" class="on">全部路線</button>
+        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
+        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+      </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
         <button type="button" data-st="applied">已投遞</button>
@@ -120,7 +125,7 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "ST Engineering", "t": "Lead Software Engineer (Application Support)(DSC|SN) (Cyber Team)", "s": 32, "st": "⬜", "via": "", "a": false, "lv": "staff", "loc": "新加坡", "h": "st_engineering/lead_software_engineer.application_support.md", "dir": "st_engineering", "cat": "半導體 / 硬體 / 交通與能源", "pg": "st_engineering/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/lead-software-engineer-st-engineering-info-security-03fbe6dfeb796ac7fc58c8c7626a22a3", "rq": ["至少 6 年 C/C++ 生產軟體開發經驗.", "熟悉原始碼版控, 例如 Git.", "對軟體開發與工程有強烈興趣.", "有主動性並願意學習."], "ds": "不建議投. 這是資安事業群底下的應用支援 Lead, 硬性主軸是 6 年 C/C++ 生產軟體, 履歷沒有這條本業. 另一條硬性資格是 Singaporeans only, 新加坡 PR 不是公民, 門檻直接不合. 分數是硬性覆蓋率,...", "gp": ["至少 6 年 C/C++ 生產軟體開發", "Singaporeans only", "職責主體是 case management, onsite engineering support, 伺服器與工作站維運"], "x": []}];
+      var DATA = [{"c": "ST Engineering", "t": "Lead Software Engineer (Application Support)(DSC|SN) (Cyber Team)", "s": 32, "st": "⬜", "via": "", "a": false, "lv": "staff", "tk": "ic", "loc": "新加坡", "h": "st_engineering/lead_software_engineer.application_support.md", "dir": "st_engineering", "cat": "半導體 / 硬體 / 交通與能源", "pg": "st_engineering/index.html", "u": "https://www.mycareersfuture.gov.sg/job/information-technology/lead-software-engineer-st-engineering-info-security-03fbe6dfeb796ac7fc58c8c7626a22a3", "rq": ["至少 6 年 C/C++ 生產軟體開發經驗.", "熟悉原始碼版控, 例如 Git.", "對軟體開發與工程有強烈興趣.", "有主動性並願意學習."], "ds": "不建議投. 這是資安事業群底下的應用支援 Lead, 硬性主軸是 6 年 C/C++ 生產軟體, 履歷沒有這條本業. 另一條硬性資格是 Singaporeans only, 新加坡 PR 不是公民, 門檻直接不合. 分數是硬性覆蓋率,...", "gp": ["至少 6 年 C/C++ 生產軟體開發", "Singaporeans only", "職責主體是 case management, onsite engineering support, 伺服器與工作站維運"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
@@ -135,7 +140,7 @@
       var q = document.getElementById("q");
       var summary = document.getElementById("summary");
       var headers = document.querySelectorAll("#jobs thead th");
-      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      var activeLoc = "all", activeLevel = "all", activeTrack = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
       // GitHub Pages (Jekyll) publishes x.md as x.html.
       function docUrl(p) { return p.replace(/\.md$/, ".html"); }
       function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
@@ -150,6 +155,7 @@
           if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeTrack !== "all" && j.tk !== activeTrack) return false;
           if (activeSt !== "all") {
             var sk = ICON_TO_KEY[j.st] || "";
             if (activeSt === "applied" && sk !== "applied") return false;
@@ -180,7 +186,7 @@
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -193,6 +199,13 @@
         btn.addEventListener("click", function () {
           activeLoc = btn.getAttribute("data-loc");
           document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".track-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTrack = btn.getAttribute("data-track");
+          document.querySelectorAll(".track-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
           render();
         });
       });

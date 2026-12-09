@@ -18,9 +18,9 @@
     .careers-link { font-size:0.9rem;font-weight:600;padding:0.15rem 0.6rem;border:1px solid var(--link);border-radius:999px;white-space:nowrap; }
     .careers-link:hover { background:var(--link);color:#fff;text-decoration:none; }
     .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
-    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
-    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
-    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .level-filter,.loc-filter,.st-filter,.track-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button,.track-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on,.track-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
     .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
     .search:focus { border-color:var(--link); }
     .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
@@ -91,6 +91,11 @@
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
+      <div class="track-filter">
+        <button type="button" data-track="all" class="on">全部路線</button>
+        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
+        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+      </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
         <button type="button" data-st="applied">已投遞</button>
@@ -120,7 +125,7 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "Open Government Products", "t": "Lead Software Engineer (Technical Lead Manager), HealthTech (HealthTech)", "s": 66, "st": "⬜", "via": "", "a": false, "lv": "staff", "loc": "新加坡", "h": "ogp/lead_software_engineer.healthtech.md", "dir": "ogp", "cat": "政府 / 學術與技術顧問", "pg": "ogp/index.html", "u": "https://careers.open.gov.sg/o/lead-software-engineer-technical-lead-manager-healthtech", "rq": ["Proven track record as a Senior/Lead Engineer, building and scaling production systems end", "Strong foundation across modern software engineering and multiple layers of the stack.", "Demonstrated ability to lead teams, make tough trade-offs, and set clear technical directi", "Excellent communication and stakeholder management skills, including with non-technical au"], "ds": "OGP HealthTech 的 Lead Software Engineer, 職稱另掛 Technical Lead Manager. 原文要一個人同時當 Tech Lead 與 Manager: 訂架構, 整合, 可靠度, 可觀...", "gp": ["角色明確包含 Manager", "Strong foundation across modern software engineering and mul", "產品是新加坡公衛與社區照護系統 (HAS, Referral Exchange, Rooster, Care360, S"], "x": []}];
+      var DATA = [{"c": "Open Government Products", "t": "Lead Software Engineer (Technical Lead Manager), HealthTech (HealthTech)", "s": 66, "st": "⬜", "via": "", "a": false, "lv": "staff", "tk": "manager", "loc": "新加坡", "h": "ogp/lead_software_engineer.healthtech.md", "dir": "ogp", "cat": "政府 / 學術與技術顧問", "pg": "ogp/index.html", "u": "https://careers.open.gov.sg/o/lead-software-engineer-technical-lead-manager-healthtech", "rq": ["Proven track record as a Senior/Lead Engineer, building and scaling production systems end", "Strong foundation across modern software engineering and multiple layers of the stack.", "Demonstrated ability to lead teams, make tough trade-offs, and set clear technical directi", "Excellent communication and stakeholder management skills, including with non-technical au"], "ds": "OGP HealthTech 的 Lead Software Engineer, 職稱另掛 Technical Lead Manager. 原文要一個人同時當 Tech Lead 與 Manager: 訂架構, 整合, 可靠度, 可觀...", "gp": ["角色明確包含 Manager", "Strong foundation across modern software engineering and mul", "產品是新加坡公衛與社區照護系統 (HAS, Referral Exchange, Rooster, Care360, S"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
@@ -135,7 +140,7 @@
       var q = document.getElementById("q");
       var summary = document.getElementById("summary");
       var headers = document.querySelectorAll("#jobs thead th");
-      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      var activeLoc = "all", activeLevel = "all", activeTrack = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
       // GitHub Pages (Jekyll) publishes x.md as x.html.
       function docUrl(p) { return p.replace(/\.md$/, ".html"); }
       function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
@@ -150,6 +155,7 @@
           if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeTrack !== "all" && j.tk !== activeTrack) return false;
           if (activeSt !== "all") {
             var sk = ICON_TO_KEY[j.st] || "";
             if (activeSt === "applied" && sk !== "applied") return false;
@@ -180,7 +186,7 @@
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -193,6 +199,13 @@
         btn.addEventListener("click", function () {
           activeLoc = btn.getAttribute("data-loc");
           document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".track-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTrack = btn.getAttribute("data-track");
+          document.querySelectorAll(".track-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
           render();
         });
       });

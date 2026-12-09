@@ -18,9 +18,9 @@
     .careers-link { font-size:0.9rem;font-weight:600;padding:0.15rem 0.6rem;border:1px solid var(--link);border-radius:999px;white-space:nowrap; }
     .careers-link:hover { background:var(--link);color:#fff;text-decoration:none; }
     .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
-    .level-filter,.loc-filter,.st-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
-    .level-filter button,.loc-filter button,.st-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
-    .level-filter button.on,.loc-filter button.on,.st-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .level-filter,.loc-filter,.st-filter,.track-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button,.track-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on,.track-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
     .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
     .search:focus { border-color:var(--link); }
     .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
@@ -91,6 +91,11 @@
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
+      <div class="track-filter">
+        <button type="button" data-track="all" class="on">全部路線</button>
+        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
+        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+      </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
         <button type="button" data-st="applied">已投遞</button>
@@ -120,7 +125,7 @@
   </main>
   <script>
     (function () {
-      var DATA = [{"c": "Ambiq", "t": "Senior Staff Engineer, Analog Design (Analog Design & Architecture)", "s": 25, "st": "🔒", "via": "", "a": true, "lv": "staff", "loc": "新加坡", "h": "archived/ambiq/senior_staff_engineer.analog_design.md", "dir": "ambiq", "cat": "半導體 / 硬體 / 交通與能源", "pg": "archived/ambiq/index.html", "u": "https://builtin.com/job/senior-staff-engineer-analog-design/11249906", "rq": ["年資: 8 年以上類比晶片設計實務經驗", "學歷: Bachelor's or Master's in Electrical Engineering (EE)"], "ds": "硬體與半導體實體電路領域，與軟體履歷核心錯位. 該職缺為純硬體晶片類比電路設計 (Analog IC Design)，主導 PMU、時脈產生器、ADC/DAC 等電晶體級電路與 22nm/12nm 製程佈局。履歷為分散式系統、雲原生架...", "gp": ["專業領域完全不同", "學歷與專業背景要求", "5 天全現場辦公"], "x": []}];
+      var DATA = [{"c": "Ambiq", "t": "Senior Staff Engineer, Analog Design (Analog Design & Architecture)", "s": 25, "st": "🔒", "via": "", "a": true, "lv": "staff", "tk": "ic", "loc": "新加坡", "h": "archived/ambiq/senior_staff_engineer.analog_design.md", "dir": "ambiq", "cat": "半導體 / 硬體 / 交通與能源", "pg": "archived/ambiq/index.html", "u": "https://builtin.com/job/senior-staff-engineer-analog-design/11249906", "rq": ["年資: 8 年以上類比晶片設計實務經驗", "學歷: Bachelor's or Master's in Electrical Engineering (EE)"], "ds": "硬體與半導體實體電路領域，與軟體履歷核心錯位. 該職缺為純硬體晶片類比電路設計 (Analog IC Design)，主導 PMU、時脈產生器、ADC/DAC 等電晶體級電路與 22nm/12nm 製程佈局。履歷為分散式系統、雲原生架...", "gp": ["專業領域完全不同", "學歷與專業背景要求", "5 天全現場辦公"], "x": []}];
       var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
       var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
       var ICON_TO_KEY = {};
@@ -135,7 +140,7 @@
       var q = document.getElementById("q");
       var summary = document.getElementById("summary");
       var headers = document.querySelectorAll("#jobs thead th");
-      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      var activeLoc = "all", activeLevel = "all", activeTrack = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
       // GitHub Pages (Jekyll) publishes x.md as x.html.
       function docUrl(p) { return p.replace(/\.md$/, ".html"); }
       function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
@@ -150,6 +155,7 @@
           if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeTrack !== "all" && j.tk !== activeTrack) return false;
           if (activeSt !== "all") {
             var sk = ICON_TO_KEY[j.st] || "";
             if (activeSt === "applied" && sk !== "applied") return false;
@@ -180,7 +186,7 @@
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -193,6 +199,13 @@
         btn.addEventListener("click", function () {
           activeLoc = btn.getAttribute("data-loc");
           document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".track-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTrack = btn.getAttribute("data-track");
+          document.querySelectorAll(".track-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
           render();
         });
       });

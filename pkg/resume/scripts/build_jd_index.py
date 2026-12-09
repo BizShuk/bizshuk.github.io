@@ -318,6 +318,16 @@ def level_of(d: dict) -> str:
     return "junior"
 
 
+def track_of(d: dict) -> str:
+    # 路線: manager = 人員管理 (Manager / Director / VP / Head, 含 Senior Manager); ic = 技術路線 (含 Tech Lead / Staff / Principal / Architect).
+    t = d["title"].lower()
+    rt = d.get("role_type", "").lower()
+    t_people = re.sub(r"\b(program|product|project)\s+manag\w*", " ", t)
+    if rt in ("manager", "director") or re.search(r"\b(manager|director|vp|vice president|head)\b", t_people):
+        return "manager"
+    return "ic"
+
+
 def loc_of(txt: str) -> str:
     m = re.search(r"\|\s*地點[^|]*\|\s*([^|\n]+)", txt)
     loc = m.group(1).strip() if m else ""
@@ -443,6 +453,7 @@ for c, items in groups.items():
                 "via": i["via"],
                 "a": i["archived"],
                 "lv": level_of(i),
+                "tk": track_of(i),
                 "loc": i["loc"],
                 "h": i["rel"],
                 "dir": i["rel"].split("/")[1] if i["archived"] else i["rel"].split("/")[0],
@@ -527,13 +538,13 @@ page = f"""<!DOCTYPE html>
       margin: 0 0 1rem;
     }}
 
-    .level-filter, .loc-filter, .st-filter {{
+    .level-filter, .loc-filter, .st-filter, .track-filter {{
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
     }}
 
-    .level-filter button, .loc-filter button, .st-filter button {{
+    .level-filter button, .loc-filter button, .st-filter button, .track-filter button {{
       padding: 0.35rem 0.8rem;
       border: 1px solid var(--line);
       border-radius: 6px;
@@ -544,7 +555,7 @@ page = f"""<!DOCTYPE html>
       font-size: 0.85rem;
     }}
 
-    .level-filter button.on, .loc-filter button.on, .st-filter button.on {{
+    .level-filter button.on, .loc-filter button.on, .st-filter button.on, .track-filter button.on {{
       background: var(--ink);
       color: #ffffff;
       border-color: var(--ink);
@@ -808,6 +819,11 @@ page = f"""<!DOCTYPE html>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
+      <div class="track-filter">
+        <button type="button" data-track="all" class="on">全部路線</button>
+        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
+        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+      </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
         <button type="button" data-st="applied">已投遞</button>
@@ -873,6 +889,7 @@ page = f"""<!DOCTYPE html>
       var activeView = "jobs";
       var activeLoc = "all";
       var activeLevel = "all";
+      var activeTrack = "all";
       var activeSt = "all";
       var activeCo = "all";
       var sortCol = "s";
@@ -955,6 +972,7 @@ page = f"""<!DOCTYPE html>
           if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeTrack !== "all" && j.tk !== activeTrack) return false;
           if (activeSt !== "all") {{
             var sk = ICON_TO_KEY[j.st] || "";
             if (activeSt === "applied" && sk !== "applied") return false;
@@ -993,7 +1011,7 @@ page = f"""<!DOCTYPE html>
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(hasU ? j.u : docUrl(j.h)) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(hasU ? j.u : docUrl(j.h)) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -1014,6 +1032,13 @@ page = f"""<!DOCTYPE html>
         }});
       }});
 
+      document.querySelectorAll(".track-filter button").forEach(function (btn) {{
+        btn.addEventListener("click", function () {{
+          activeTrack = btn.getAttribute("data-track");
+          document.querySelectorAll(".track-filter button").forEach(function (b) {{ b.classList.toggle("on", b === btn); }});
+          render();
+        }});
+      }});
       document.querySelectorAll(".level-filter button").forEach(function (btn) {{
         btn.addEventListener("click", function () {{
           activeLevel = btn.getAttribute("data-level");
@@ -1151,9 +1176,9 @@ for d_name in all_dirs:
     .careers-link {{ font-size:0.9rem;font-weight:600;padding:0.15rem 0.6rem;border:1px solid var(--link);border-radius:999px;white-space:nowrap; }}
     .careers-link:hover {{ background:var(--link);color:#fff;text-decoration:none; }}
     .filters {{ display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }}
-    .level-filter,.loc-filter,.st-filter {{ display:flex;flex-wrap:wrap;gap:0.45rem; }}
-    .level-filter button,.loc-filter button,.st-filter button {{ padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }}
-    .level-filter button.on,.loc-filter button.on,.st-filter button.on {{ background:var(--ink);color:#fff;border-color:var(--ink); }}
+    .level-filter,.loc-filter,.st-filter,.track-filter {{ display:flex;flex-wrap:wrap;gap:0.45rem; }}
+    .level-filter button,.loc-filter button,.st-filter button,.track-filter button {{ padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }}
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on,.track-filter button.on {{ background:var(--ink);color:#fff;border-color:var(--ink); }}
     .search {{ flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }}
     .search:focus {{ border-color:var(--link); }}
     .table-wrap {{ overflow-x:auto;border:1px solid var(--line);border-radius:8px; }}
@@ -1223,6 +1248,11 @@ for d_name in all_dirs:
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
+      <div class="track-filter">
+        <button type="button" data-track="all" class="on">全部路線</button>
+        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
+        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+      </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
         <button type="button" data-st="applied">已投遞</button>
@@ -1267,7 +1297,7 @@ for d_name in all_dirs:
       var q = document.getElementById("q");
       var summary = document.getElementById("summary");
       var headers = document.querySelectorAll("#jobs thead th");
-      var activeLoc = "all", activeLevel = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      var activeLoc = "all", activeLevel = "all", activeTrack = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
       // GitHub Pages (Jekyll) publishes x.md as x.html.
       function docUrl(p) {{ return p.replace(/\\.md$/, ".html"); }}
       function esc(x) {{ var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }}
@@ -1282,6 +1312,7 @@ for d_name in all_dirs:
           if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeTrack !== "all" && j.tk !== activeTrack) return false;
           if (activeSt !== "all") {{
             var sk = ICON_TO_KEY[j.st] || "";
             if (activeSt === "applied" && sk !== "applied") return false;
@@ -1312,7 +1343,7 @@ for d_name in all_dirs:
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -1325,6 +1356,13 @@ for d_name in all_dirs:
         btn.addEventListener("click", function () {{
           activeLoc = btn.getAttribute("data-loc");
           document.querySelectorAll(".loc-filter button").forEach(function (b) {{ b.classList.toggle("on", b === btn); }});
+          render();
+        }});
+      }});
+      document.querySelectorAll(".track-filter button").forEach(function (btn) {{
+        btn.addEventListener("click", function () {{
+          activeTrack = btn.getAttribute("data-track");
+          document.querySelectorAll(".track-filter button").forEach(function (b) {{ b.classList.toggle("on", b === btn); }});
           render();
         }});
       }});
