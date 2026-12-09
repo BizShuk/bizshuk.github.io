@@ -795,6 +795,7 @@ page = f"""<!DOCTYPE html>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
         <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="lead">Lead / Manager</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
@@ -1207,6 +1208,7 @@ for d_name in all_dirs:
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
         <button type="button" data-level="staff">Staff</button>
+        <button type="button" data-level="lead">Lead / Manager</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
