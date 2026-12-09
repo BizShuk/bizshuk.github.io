@@ -318,13 +318,54 @@ def level_of(d: dict) -> str:
     return "junior"
 
 
+PEOPLE_MGMT_RE = re.compile(
+    r"\bdirect reports?\b|performance (reviews?|appraisals?)|people manage(ment|r)|\bline manage(ment|r)|"
+    r"hire,? (develop|grow) and (retain|manage)|career (development|growth) of (your|the) team",
+    re.I,
+)
+# 否定或加分語境 (not people management / 沒有寫 direct report / is a plus) 不算要做考核.
+NOT_MGMT_RE = re.compile(r"(\bnot\b|\bwithout\b|\bno\b|沒有|不是|非)[^.\n]{0,20}$", re.I)
+PLUS_RE = re.compile(r"^[^.\n]{0,40}(is a plus|nice to have|preferred|加分)", re.I)
+
+
+def needs_people_mgmt(body: str) -> bool:
+    for m in PEOPLE_MGMT_RE.finditer(body):
+        # 只看 JD 原文: 含中文的行是分析筆記, 不算.
+        line = body[body.rfind("\n", 0, m.start()) + 1:body.find("\n", m.end()) if body.find("\n", m.end()) != -1 else len(body)]
+        if re.search(r"[\u4e00-\u9fff]", line):
+            continue
+        if NOT_MGMT_RE.search(body[max(0, m.start() - 40):m.start()]) or PLUS_RE.search(body[m.end():m.end() + 60]):
+            continue
+        return True
+    return False
+
+
+TEAM_LEAD_RE = re.compile(
+    r"\blead(ing)? (a|an|the)? ?(small |cross-functional |high-performing )?(team|squad|group) of|\blead(ing)? (a|the) (small )?team\b|"
+    r"\bteam of \d+\+? (engineers|developers)|\bguide (a|the) team\b|\btech(nical)? lead(ership)? (for|of) (a|the) team",
+    re.I,
+)
+
+
 def track_of(d: dict) -> str:
-    # 路線: manager = 人員管理 (Manager / Director / VP / Head, 含 Senior Manager); ic = 技術路線 (含 Tech Lead / Staff / Principal / Architect).
+    # 路線: manager = 人員管理, 要做考核 (Manager / Director / VP / Head, 或 JD 寫 direct reports / performance review);
+    #       lead = Team Lead, 帶團隊但不做考核 (Tech Lead / Team Lead / Engineering Lead, 或 JD 寫 lead a team), Senior / Staff 都可能;
+    #       ic = 純 IC.
     t = d["title"].lower()
     rt = d.get("role_type", "").lower()
     t_people = re.sub(r"\b(program|product|project)\s+manag\w*", " ", t)
-    if rt in ("manager", "director") or re.search(r"\b(manager|director|vp|vice president|head)\b", t_people):
+    try:
+        body = (JD / d["rel"]).read_text(encoding="utf-8")
+    except OSError:
+        body = ""
+    title_mgmt = re.search(r"\b(manager|director|vp|vice president|head)\b", t_people)
+    # Principal / Distinguished Engineer 是 IC, role_type 誤標 director 時不算管理.
+    if not title_mgmt and re.search(r"\b(principal|distinguished|fellow)\b", t):
+        rt = "" if rt in ("manager", "director") else rt
+    if rt in ("manager", "director") or title_mgmt or needs_people_mgmt(body):
         return "manager"
+    if rt == "lead" or re.search(r"\blead(er)?\b", t) or TEAM_LEAD_RE.search(body):
+        return "lead"
     return "ic"
 
 
@@ -821,8 +862,9 @@ page = f"""<!DOCTYPE html>
       </div>
       <div class="track-filter">
         <button type="button" data-track="all" class="on">全部路線</button>
-        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
-        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+        <button type="button" data-track="ic">純 IC</button>
+        <button type="button" data-track="lead">Team Lead (帶人不考核)</button>
+        <button type="button" data-track="manager">People Manager (帶人要考核)</button>
       </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
@@ -1011,7 +1053,7 @@ page = f"""<!DOCTYPE html>
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(hasU ? j.u : docUrl(j.h)) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
+            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(hasU ? j.u : docUrl(j.h)) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">People Manager</span>' : j.tk === "lead" ? '<span class="tag">Team Lead</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -1250,8 +1292,9 @@ for d_name in all_dirs:
       </div>
       <div class="track-filter">
         <button type="button" data-track="all" class="on">全部路線</button>
-        <button type="button" data-track="ic">技術領導 (IC: Tech Lead / Staff / Principal)</button>
-        <button type="button" data-track="manager">人員管理 (Manager / Director / VP)</button>
+        <button type="button" data-track="ic">純 IC</button>
+        <button type="button" data-track="lead">Team Lead (帶人不考核)</button>
+        <button type="button" data-track="manager">People Manager (帶人要考核)</button>
       </div>
       <div class="st-filter">
         <button type="button" data-st="all" class="on">全部狀態</button>
@@ -1343,7 +1386,7 @@ for d_name in all_dirs:
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">人員管理</span>' : "") + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">People Manager</span>' : j.tk === "lead" ? '<span class="tag">Team Lead</span>' : "") + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
