@@ -296,15 +296,16 @@ def front(p: Path) -> dict:
 
 
 def level_of(d: dict) -> str:
+    # 職級階梯: junior -> senior -> staff (Staff / Lead / Manager, 含 Senior Manager) -> principal (Principal / Director / VP)
     t = d["title"].lower()
     rt = d.get("role_type", "").lower()
-    # Program/Product Manager 是 IC 職, 不算帶人的 Manager.
+    # Program/Product/Project Manager 是 IC 職, 不算帶人的 Manager.
     t_people = re.sub(r"\b(program|product|project)\s+manag\w*", " ", t)
-    if rt in ("manager", "director") or re.search(r"\b(manager|director|head|vp)\b", t_people):
-        return "manager"
-    if rt in ("staff_ic", "lead", "architect", "strategy_lead") or re.search(
-        r"\b(staff|principal|lead|architect)\b", t
-    ):
+    if rt == "director" or re.search(r"\b(principal|director|vp|vice president|head|distinguished|fellow)\b", t):
+        return "principal"
+    if rt in ("staff_ic", "lead", "architect", "strategy_lead", "manager") or re.search(
+        r"\b(staff|lead|architect)\b", t
+    ) or re.search(r"\bmanager\b", t_people):
         return "staff"
     if re.search(r"\b(senior|sr\.?)\b", t):
         return "senior"
@@ -796,8 +797,8 @@ page = f"""<!DOCTYPE html>
       </div>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
-        <button type="button" data-level="manager">Manager</button>
-        <button type="button" data-level="staff">Staff / Lead</button>
+        <button type="button" data-level="principal">Principal / Director / VP</button>
+        <button type="button" data-level="staff">Staff / Lead / Manager</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
@@ -1209,8 +1210,8 @@ for d_name in all_dirs:
       </div>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
-        <button type="button" data-level="manager">Manager</button>
-        <button type="button" data-level="staff">Staff / Lead</button>
+        <button type="button" data-level="principal">Principal / Director / VP</button>
+        <button type="button" data-level="staff">Staff / Lead / Manager</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
