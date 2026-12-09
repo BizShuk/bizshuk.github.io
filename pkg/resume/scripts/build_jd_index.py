@@ -977,7 +977,9 @@ page = f"""<!DOCTYPE html>
           var ex = j.x.map(function (f) {{
             return '<a class="tag" href="' + esc(docUrl(f[0])) + '">' + esc(f[1]) + '</a>';
           }}).join("");
-          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var hasU = (j.u && j.u !== "null");
+          var md = '<a class="tag" href="' + esc(docUrl(j.h)) + '">MD</a>';
+          var u = md;
           var archTag = j.a ? '<span class="tag">archived</span>' : "";
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) {{ return "<li>" + esc(r) + "</li>"; }}).join("") + "</ul>" : "-";
@@ -985,7 +987,7 @@ page = f"""<!DOCTYPE html>
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(docUrl(j.h)) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a class="tag" style="margin-left:0;margin-right:.35rem;font-weight:650;" href="' + esc(j.pg) + '">' + esc(j.c) + '</a><a href="' + esc(hasU ? j.u : docUrl(j.h)) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
@@ -1294,7 +1296,9 @@ for d_name in all_dirs:
         tbody.innerHTML = rows.map(function (j) {{
           var sk = ICON_TO_KEY[j.st] || "unknown";
           var ex = j.x.map(function (f) {{ return '<a class="tag" href="' + esc(docUrl(relPath(f[0]))) + '">' + esc(f[1]) + '</a>'; }}).join("");
-          var u = (j.u && j.u !== "null") ? '<a class="tag" href="' + esc(j.u) + '" target="_blank" rel="noopener noreferrer">原文</a>' : "";
+          var hasU = (j.u && j.u !== "null");
+          var md = '<a class="tag" href="' + esc(docUrl(relPath(j.h))) + '">MD</a>';
+          var u = md;
           var archTag = j.a ? '<span class="tag">archived</span>' : "";
           var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
           var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) {{ return "<li>" + esc(r) + "</li>"; }}).join("") + "</ul>" : "-";
@@ -1302,7 +1306,7 @@ for d_name in all_dirs:
           var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
           return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
             '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
-            '<td class="title-cell"><a href="' + esc(docUrl(relPath(j.h))) + '">' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + u + ex + '</td>' +
             '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
             '<td class="req">' + reqHtml + '</td>' +
             '<td class="desc">' + esc(j.ds || "-") + '</td>' +
