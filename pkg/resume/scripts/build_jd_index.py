@@ -305,7 +305,7 @@ def level_of(d: dict) -> str:
     if rt in ("manager", "lead", "director", "architect", "program_manager", "strategy_lead") or re.search(
         r"\b(lead|manager|director|architect|head)\b", t
     ):
-        return "lead"
+        return "staff"
     return "junior"
 
 
@@ -794,8 +794,7 @@ page = f"""<!DOCTYPE html>
       </div>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
-        <button type="button" data-level="staff">Staff</button>
-        <button type="button" data-level="lead">Lead / Manager</button>
+        <button type="button" data-level="staff">Staff / Lead</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
@@ -1207,8 +1206,7 @@ for d_name in all_dirs:
       </div>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
-        <button type="button" data-level="staff">Staff</button>
-        <button type="button" data-level="lead">Lead / Manager</button>
+        <button type="button" data-level="staff">Staff / Lead</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
       </div>
