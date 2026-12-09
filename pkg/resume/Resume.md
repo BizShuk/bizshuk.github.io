@@ -24,7 +24,7 @@ Tools matter less than the patterns and concepts behind them.
 | Test            | Unit test (mock), integration test, stress / load testing, capacity planning; coverage above 90%                                                                                                                                                                                                                                                     |
 | Infra / Tooling | AWS (EC2, S3, RDS, SQS, SNS), Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, Docker, Linux, GitLab, Azure DevOps, MySQL, PostgreSQL, Redis, MongoDB, DynamoDB, Elasticsearch, Kafka, RocketMQ, RabbitMQ, DataDog, Prometheus, Grafana, EFK, distributed tracing (Jaeger)                                                                  |
 | Concept         | Microservice decomposition and service governance, event-driven, HA, high concurrency (millions of QPS), scalability, payments / wallet, sharding and read/write splitting, SQL tuning and index design, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, SLO / SLA, on-call and incident handling, MLOps (GPU scheduling for inference serving) |
-| Engineering     | Tech lead of teams of ~3–6 engineers, code review standards, technical design docs (RFC), interviewing / hiring, cross-team coordination and tech selection                                                                                                                                                                                                                                |
+| Engineering     | Tech lead (ByteDance 3–6 engineers, Change Healthcare ~5, TSMC 2), code review standards, technical design docs (RFC), interviewing / hiring, cross-team coordination and tech selection                                                                                                                                                                                                                                |
 | Methodology     | Scrum, Agile, Lean                                                                                                                                                                                                                                                                                                                                   |
 
 ## Work Experience
@@ -42,26 +42,44 @@ Tools matter less than the patterns and concepts behind them.
 
 Owned the wallet data architecture roadmap and its data SDLC, turning "where data lives" from one-off
 migration projects into a platform property. Built Go microservices with Kitex/gRPC on the wallet data
-layer, including reconciliation and transaction consistency. Tech lead of a team of ~3–6 engineers.
+layer, including reconciliation and transaction consistency. Tech lead of a team of 3–6 engineers,
+covering cross-datacenter data disaster recovery, cross-region compliance data migration and
+cross-region data consistency. Wallet DB ~20k TPS (~150–200 account TPS), >20 TB, ~500M users.
 
-- ~3 years of cross-department collaboration (internal stakeholders), coordinating across teams.
-- Aligned internal and external services onto a new data centre, coordinating across teams to land the
-  region before any of the data work could start.
+- Over ~3 years of cross-department collaboration (internal stakeholders), aligned internal and external
+  services onto a new data centre before any of the data work could start, and drove cross-team
+  priorities such as automated cross-region DR reconciliation (with the reconciliation team) and
+  offline data-warehouse backfill (with the offline data team).
 - Delivered a deadline-driven EU data migration for wallet, then generalised it into global change-region
-  compliance under eventual compliance consistency across data centres.
-- Upgraded that migration into a high-abstraction process serving multiple purposes, adopted by business
-  lines outside wallet rather than staying a wallet-only tool.
+  compliance under eventual compliance consistency across data centres. It was an online, zero-downtime,
+  user-level migration of money data taking ~25 days in total (including a ~1-week pause for binlog
+  backlog caused by service load), with no migration at night or on weekends and end-to-end monitoring
+  of the service, DB, binlog and MQ clusters; it pushed MQ to 100k QPS and MySQL CPU to 70%, hitting
+  the limits of the DB and MQ clusters, and met the deadline.
+- Upgraded that migration into a high-abstraction process serving multiple purposes; 2 business lines
+  used this compliance / migration approach, and the broader organisation built its own version
+  referencing it.
 - Defined the data SDLC behind it, so residency, retention and compliance consistency became a lifecycle
   property instead of a per-project checklist.
-- Designed and built the data-layer remote data-centre backup (cross-DC redundancy) framework:
+- Designed, as a senior engineer, the data-layer remote data-centre backup (cross-DC redundancy)
+  framework, a binlog-based replication design scoped for staff level, delivered with 2 junior engineers:
   consolidated the one-off cross-data-centre channels left by the deadline-driven phase into a single
-  transport, and designed transaction data redundancy across data centres, lowering implementation and
-  maintenance effort by 2 job grades.
-- Sharded the wallet data layer mostly by user id, with special cases by order id, under peak traffic of
-  ~5M QPS globally (~2M QPS per datacentre); carried Kafka / RocketMQ messaging at up to 100k QPS.
+  transport, and designed transaction data redundancy across data centres. Adopted by all of the wallet
+  team's databases and extended to a neighbouring team; RPO ≤1 minute, RTO 5 minutes (alert and deploy
+  operations), with forced routing on three levels (user country, target DC, target region) when a whole
+  data centre fails.
+- Sharded the wallet data layer mostly by user id, with special cases by order id, to address DB capacity
+  limits, under peak traffic of ~5M QPS globally (~2M QPS per datacentre); carried Kafka / RocketMQ
+  messaging at up to 100k QPS.
 - Set a 99.99% availability SLO that held except in whole single-datacentre infrastructure failures;
   load-tested at 2x single-datacentre traffic and, under resource constraints, expanded
-  data-centre capacity by only ~50%.
+  data-centre capacity by only ~50%. The 99.99% is the success rate of normal QPS (including stable
+  errors). Handled incidents such as a Redis single-shard failure and the resulting cascade, recovered
+  with a circuit breaker.
+- Resolved a production DB outage caused by lock contention from a legacy retry job by tracing the
+  retries through metrics and stopping them; the DB team's automatic failover restored the database in
+  ~5 minutes.
+- ~3.5 years of on-call and incident handling.
 
 ### Senior Engineer — TSMC, Hsinchu, TW · 2022/03 ~ 2022/07
 
@@ -69,13 +87,15 @@ The largest semiconductor company.
 Stack: Kubernetes (Docker, Istio, EFK, Prometheus, Grafana, Argo CD, NATS), Terraform, Node.js, Redis, Azure DevOps, MLOps (GPU inference scheduling).
 
 - Acted as technical project manager: broke work into tasks and set target schedules against goals.
-- Tech lead of a team of ~3–6 engineers.
+- Tech lead of 2 engineers on GPU task scheduling; ran scrum meetings.
 - Architected the AI platform to make scope explicit, drive direction and align with business needs.
 - Set a high project standard: functions under 30 lines, testing coverage above 90%; established code review standards.
-- Deployed services with GitOps (Argo CD) and Terraform so environments stayed reproducible and reviewable.
+- Deployed services with GitOps (Argo CD) and Terraform so environments stayed reproducible and reviewable,
+  making testing and releases significantly faster.
 - Owned MLOps for the inference tier: a GPU job scheduler that packs n queued inference tasks onto m GPU
   resources and immediately admits the next task whenever one finishes, keeping the pool saturated and
-  the queue draining under a fixed accelerator budget.
+  the queue draining under a fixed accelerator budget. Before this there was no scheduling and dead
+  tasks were handled manually.
 - Projects: GPU inference job scheduler, PoC tooling, CI/CD flow on Azure.
 - Left over company culture fit, with appreciation from both managers and the department manager.
 
@@ -84,8 +104,10 @@ Stack: Kubernetes (Docker, Istio, EFK, Prometheus, Grafana, Argo CD, NATS), Terr
 US healthcare company (remote).
 Stack: Scrum, AWS, Golang, Java (Spring Boot, MVC, Batch, Data), Elasticsearch, React.
 
-- Managed 5 people, coordinated across teams, established code review standards, and assessed candidates over 30+ interview rounds.
-- Authored shared frameworks: an AWS Lambda framework that removed repeated boilerplate across functions, event annotation, a Spring Secret Manager plugin and EventBus.
+- Tech lead of ~5 engineers on the referral system in the Taiwan team, collaborating with the US team;
+  mentored junior engineers, coordinated across teams, and interviewed candidates over 30+ interview rounds.
+- Authored shared frameworks: an AWS Lambda framework that removed repeated boilerplate across functions, event annotation, a Spring Secret Manager plugin and EventBus. The internal framework was used by
+  our own team and reduced repeated development by wrapping DB requests and config reading.
 - Designed and resolved security issues: email unsubscribe with JWT, KMS in Jenkins CI, Fortify findings.
 - Projects: async file event batch processing (S3), user engagement service (Pinpoint, CloudFront),
   log alerting (CloudWatch, SNS), enterprise solutions migration (AWS, Apigee).
