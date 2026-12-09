@@ -24,7 +24,7 @@ Tools matter less than the patterns and concepts behind them.
 | Test            | Unit test (mock), integration test, stress / load testing, capacity planning; coverage above 90%                                                                                                                                                                                                                                                     |
 | Infra / Tooling | AWS (EC2, S3, RDS, SQS, SNS), Kubernetes (Istio), Terraform, GitOps (Argo CD), Ansible, Docker, Linux, GitLab, Azure DevOps, MySQL, PostgreSQL, Redis, MongoDB, DynamoDB, Elasticsearch, Kafka, RocketMQ, RabbitMQ, DataDog, Prometheus, Grafana, EFK, distributed tracing (Jaeger)                                                                  |
 | Concept         | Microservice decomposition and service governance, event-driven, HA, high concurrency (millions of QPS), scalability, payments / wallet, sharding and read/write splitting, SQL tuning and index design, SOLID, design pattern, CI/CD, cache, TDD, RWD, SDLC, SLO / SLA, on-call and incident handling, MLOps (GPU scheduling for inference serving) |
-| Engineering     | Code review standards, technical design docs (RFC), interviewing / hiring, cross-team coordination and tech selection                                                                                                                                                                                                                                |
+| Engineering     | Tech lead of teams of ~3–6 engineers, code review standards, technical design docs (RFC), interviewing / hiring, cross-team coordination and tech selection                                                                                                                                                                                                                                |
 | Methodology     | Scrum, Agile, Lean                                                                                                                                                                                                                                                                                                                                   |
 
 ## Work Experience
@@ -32,17 +32,19 @@ Tools matter less than the patterns and concepts behind them.
 ### AI Engineer — self-directed · 2026/06 ~ present
 
 - Work across a variety of AI models: Gemini, Claude, GPT, Grok, MiniMax, DeepSeek, Qwen, ElevenLabs.
-- Built an Agent SDK that accommodates different providers and models behind one interface.
+- Built an Agent SDK that accommodates different providers and models behind one interface; uses MCP, with a backend built on Google GenAI ADK.
 - Orchestrated personal infrastructure covering account, payment and cloud.
 - Shipped several iOS tool apps, one product service, a surfing tracker and two voice agent prototypes
-  (tutor, customer service).
+  (tutor, customer service), using AI-assisted mobile / iOS development.
+- Currently integrating SEO and Google AdSense for growth in a personal project (in progress).
 
 ### Senior Software Engineer (Tech Lead) — ByteDance (TikTok PTE. LTD.), Singapore · 2023/01 ~ 2026/08
 
 Owned the wallet data architecture roadmap and its data SDLC, turning "where data lives" from one-off
 migration projects into a platform property. Built Go microservices with Kitex/gRPC on the wallet data
-layer, including reconciliation and transaction consistency.
+layer, including reconciliation and transaction consistency. Tech lead of a team of ~3–6 engineers.
 
+- ~3 years of cross-department collaboration (internal stakeholders), coordinating across teams.
 - Aligned internal and external services onto a new data centre, coordinating across teams to land the
   region before any of the data work could start.
 - Delivered a deadline-driven EU data migration for wallet, then generalised it into global change-region
@@ -67,6 +69,7 @@ The largest semiconductor company.
 Stack: Kubernetes (Docker, Istio, EFK, Prometheus, Grafana, Argo CD, NATS), Terraform, Node.js, Redis, Azure DevOps, MLOps (GPU inference scheduling).
 
 - Acted as technical project manager: broke work into tasks and set target schedules against goals.
+- Tech lead of a team of ~3–6 engineers.
 - Architected the AI platform to make scope explicit, drive direction and align with business needs.
 - Set a high project standard: functions under 30 lines, testing coverage above 90%; established code review standards.
 - Deployed services with GitOps (Argo CD) and Terraform so environments stayed reproducible and reviewable.
