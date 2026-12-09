@@ -499,3 +499,27 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `Google 公司頁`: 由 `27` 列增為 `33` 列 (含封存 `10` 列).
 
 `檔數`: 含封存共 `570` 檔.
+
+## 2026-12-09 Google Careers 新加坡 / 台灣工程職缺全量掃描 (Shuk pt86u)
+
+`選取方式`: 使用者要求把 Google Careers 上新加坡與台灣的工程職缺全部收錄, 不論分數都建檔 (一般門檻 `65` 不適用). 工程定義為技術職: 軟體, SRE, TPM, 硬體 / 晶片 / 製造, 資料中心, 網路, 資安, ML / 研究, 客戶 / 解決方案工程師, 工程經理與技術主管. 排除純銷售, 行銷, 財務, 法務, HR, 招募, 非技術營運與實習.
+
+`來源與方法`: 官方 Google Careers 搜尋結果頁 `?location=Singapore&page=N` (`141` 筆, 8 頁) 與 `?location=Taiwan&page=N` (`56` 筆, 3 頁), 每頁 20 筆; 頁面內嵌的 `ds:1` 資料含完整職責與任職要求, 不需另抓詳情頁. 另以 `Taipei` (`41`), `New Taipei` (`20`), `Hsinchu` (`53`), `Changhua` (`1`), `Taichung` / `Kaohsiung` / `Tainan` (各 `3`) 交叉核對, 沒有 `Taiwan` 結果以外的新編號. 全程 `200`, 沒有限流. 原始頁存在 box 的 `/workspace/google-sweep-raw/`.
+
+`結果`: 去重後 `195` 個職缺編號 (新加坡 `139`, 台灣 `54`, 兩地皆列 `2`); 工程職缺 `105` 個 (新加坡 `68`, 台灣 `35`, 兩地 `2`). 庫內已有 `21` 個 (含 Full Stack 重新上架合併), 新建 `84` 檔 (新加坡 `54`, 台灣 `29`, 兩地 `1`). 依職系: 客戶 / 解決方案工程 `25`, 軟體工程 / 工程管理 `18`, 硬體 / 晶片 / 製造 `15`, TPM `10`, 研究 / ML 研究工程 `6`, 資料中心維運 `5`, 資安 `5`.
+
+`新檔分數分布`: `65` 以上 `5` 檔 (Business Mobile App Payments `68`, Senior TPM AI Outcome Engineering `66`, SWE III Android Velocity AI Agents `66`, Strategic Cloud Engineer Data Analytics 6 年版 `66`, Android App Security `65`); `50-64` 的拉伸型 `16` 檔; 其餘為職系不符 (硬體, 研究, 語言條件, 資料中心現場) 的門檻參照. 每檔都內嵌缺口分析.
+
+`合併`: Software Engineer III, Full Stack (卡片代碼化) 原編號 `97266496882778822` 已 Job not found, 同一職缺以 `113520634184508102` 重新上架 (內容逐字相同), 就地更新原檔編號與連結, `created`, `status`, 分數不變, 未另建檔.
+
+`重新上架`: Software Engineering Manager, Cloud and Third-Party Platform Security 以新編號 `121094482593489606` 重新上架; 舊檔 (`97570282872414918`) 已封存且封存檔不得回到主表, 因此另建 `software_engineering_manager.cloud_and_third_party_platform_security_repost.md`, 沿用 `62` 分.
+
+`庫內現役但已下架`: Technical Solutions Engineer, Cloud Billing (`133385136027640518`) 官方頁顯示 Job not found, 搜尋結果也沒有; 依指示只回報, 未改狀態.
+
+`邊界判斷 (未收為工程職缺)`: Program Manager, Data Center Equipment Delivery (供應鏈 / 營建 PM), Manager, AI and Infrastructure Strategic Initiatives (業務開發), Data Transformation Lead (廣告量測顧問), AI Value Creation Senior Principal (價值銷售), Director, Singapore/Malaysia Core (銷售), GSOC Supervisor (實體保全), Open Career Opportunities, Wing (無 JD 內容), 以及 7 個 2027 實習.
+
+`評分`: 沿用 job-analyze 與 jd README `語言評分`; Kubernetes 與 Terraform 只到部署; Python 只算腳本; 不宣稱 X509, 低延遲 C++, DB 引擎內部, 量化, 卡組織 / 發卡, 清算, 帳本設計. 中文流利視為推論 (台灣出身, 全程台灣受教育); 日語, 韓語, 泰語, 印尼語為硬性缺口. 台灣職缺不因地點折抵, 搬遷寫在檔內.
+
+`封存掃描`: `archive_stale.py --dry-run` 列出 12 檔可封存 (Jump Senior SWE Core Development 與 11 個 TSMC); 使用者先前尚未決定, 本次未執行.
+
+`檔數`: 含封存共 `654` 檔.

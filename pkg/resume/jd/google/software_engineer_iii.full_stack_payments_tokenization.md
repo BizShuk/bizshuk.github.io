@@ -5,12 +5,12 @@ department: "Google Pay, Card Tokenization Platform"
 role_type: ic
 role_facing: internal
 domain: payments
-job_post_id: "97266496882778822"
-url: "https://www.google.com/about/careers/applications/jobs/results/97266496882778822-software-engineer-iii-full-stack/"
+job_post_id: "113520634184508102"
+url: "https://www.google.com/about/careers/applications/jobs/results/113520634184508102-software-engineer-iii-full-stack/"
 source: direct
 posted: null
 expiry: null
-fetched: 2026-12-07
+fetched: 2026-12-09
 created: 2026-12-07
 min_years: 2
 education: bachelor
@@ -62,13 +62,13 @@ status_updated: 2026-12-07
 | 分軌 (Track) | `business` (卡片代碼化平台, 支付) |
 | 職級 (Level) | `Mid` (SWE III), 可能降級 |
 | 地點 (Location) | 新加坡 |
-| 職缺編號 (Job Post ID) | Google Careers `97266496882778822` |
-| 原始連結 (Original Link) | [Google Careers](https://www.google.com/about/careers/applications/jobs/results/97266496882778822-software-engineer-iii-full-stack/) |
+| 職缺編號 (Job Post ID) | Google Careers `113520634184508102` (原編號 `97266496882778822` 已下架) |
+| 原始連結 (Original Link) | [Google Careers](https://www.google.com/about/careers/applications/jobs/results/113520634184508102-software-engineer-iii-full-stack/) |
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `2` 年軟體開發; `2` 年全端 (後端 + 前端) |
 | 學歷要求 (Min Qualification) | Bachelor's degree 或同等實務經驗 |
 | 投遞狀態 (Status) | `not_applied` (更新於 2026-12-07) |
-| 抓取日期 (Fetched) | 2026-12-07 |
+| 抓取日期 (Fetched) | 2026-12-09 |
 | 建立日期 (Created) | 2026-12-07 |
 
 ## 團隊背景 (Team Context)
@@ -100,7 +100,7 @@ Google Pay 的卡片代碼化平台團隊: 建置並營運代碼供應旅程, �
 `其他條件 (Other)`:
 
 - 官方頁: Google will be prioritizing applicants who have a current right to work in Singapore, and do not require Google's sponsorship of a visa. 新加坡 PR 符合.
-- `source` 寫 `direct`, 2026-12-07 以官方 Google Careers 取得全文, 頁面仍可開啟並顯示完整職缺.
+- `source` 寫 `direct`, 2026-12-07 以官方 Google Careers 取得全文. 2026-12-09 全量掃描時原編號 `97266496882778822` 顯示 Job not found, 同一職缺以新編號 `113520634184508102` 重新上架 (團隊描述, 職責與任職要求逐字相同), 依合併規則就地更新編號與連結, `created`, `status` 與分數不變.
 
 ## 我的對位敘事 (Positioning Angle)
 

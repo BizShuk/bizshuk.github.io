@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-08 · `最近一次狀態盤點`: 2026-12-08 · 共 `570` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-09 · `最近一次狀態盤點`: 2026-12-08 · 共 `654` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -67,7 +67,7 @@
 ## 台灣職缺的地點前提 (Taiwan Postings)
 
 本庫預設以`新加坡`為工作地點, 因為履歷現況是新加坡 PR 且常駐新加坡.
-`tsmc/` 底下的台灣職缺, 以及 2026-12-06 收入的 Google 台灣職缺 (台北 / 板橋), 是例外, 工作地點在`台灣`.
+`tsmc/` 底下的台灣職缺, 以及 2026-12-06 起收入的 Google 台灣職缺 (台北 / 新北板橋 / 新竹竹北; 2026-12-09 全量掃描後擴及硬體與 TPM 等職系), 是例外, 工作地點在`台灣`.
 
 這批的評分`仍然只計算履歷對 JD 硬性要求的覆蓋率`, 不因地點折抵, 以維持與其他檔案的可比性.
 實際投遞前必須處理 `搬遷`: 薪酬需以台灣計價, 且涉及放棄新加坡在地累積, 這是分數之外的獨立決策, 寫在各檔的 `我的對位敘事`.
@@ -539,6 +539,90 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [Headlands Technologies - Java Software Developer](headlands/java_software_developer.platform.md) - 2026-12-08 新收, 分數 `74`, 分軌 `business`
 - [Headlands Technologies - C++ Software Developer](headlands/cpp_software_developer.platform.md) - 2026-12-08 新收, 分數 `58`, 分軌 `business`
 - [Headlands Technologies - FPGA Engineer](headlands/fpga_engineer.platform.md) - 2026-12-08 新收, 分數 `5`, 分軌 `infra`
+- [Google - Software Engineer, Business Mobile App, Payments](google/software_engineer.business_mobile_app_payments.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `68`, 分軌 `business`
+- [Google - Senior Technical Program Manager, AI Outcome Engineering](google/senior_technical_program_manager.ai_outcome_engineering.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `66`, 分軌 `business`
+- [Google - Software Engineer lll, Android Velocity and Quality AI Agents](google/software_engineer_iii.android_velocity_quality_ai_agents.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `66`, 分軌 `infra`
+- [Google - Strategic Cloud Engineer, Data Analytics](google/strategic_cloud_engineer.data_analytics_6y.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `66`, 分軌 `business`
+- [Google - Software Engineer, Android App Security, Content Abuse](google/software_engineer.android_app_security_content_abuse.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `65`, 分軌 `infra`
+- [Google - Software Engineer III, AI Infrastructure](google/software_engineer_iii.ai_infrastructure.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `64`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Software Engineering Manager, Cloud and Third-Party Platform Security](google/software_engineering_manager.cloud_and_third_party_platform_security_repost.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `62`, 分軌 `infra`
+- [Google - Software Engineer II, Emergent AI Infrastructure, Google Cloud](google/software_engineer_ii.emergent_ai_infrastructure.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `60`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Software Engineer, Google Ads Team](google/software_engineer.google_ads_team.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `60`, 分軌 `business`
+- [Google - Technical Program Manager, Applied AI](google/technical_program_manager.applied_ai.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `60`, 分軌 `business`
+- [Google - Engineering Manager, Developer and Agent Experience, Android Velocity and Quality](google/engineering_manager.android_developer_agent_experience.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `58`, 分軌 `infra`
+- [Google - Software Engineer II, AI Infrastructure](google/software_engineer_ii.ai_infrastructure.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `58`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Strategic Cloud Engineer, Data Analytics](google/strategic_cloud_engineer.data_analytics_8y.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `58`, 分軌 `business`
+- [Google - AI Outcome Customer Engineer, Google Cloud](google/ai_outcome_customer_engineer.google_cloud_taipei.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `56`, 分軌 `business`, 地點台灣 (需搬遷)
+- [Google - Product Solutions Consultant, gTech Ads CX (Fixed-Term Contract)](google/product_solutions_consultant.gtech_ads_cx_fixed_term.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `56`, 分軌 `business`
+- [Google - Associate Partner Solutions Engineer (English)](google/associate_partner_solutions_engineer.gtech_english.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `55`, 分軌 `business`
+- [Google - Enterprise Architect, Professional Services, Google Cloud](google/enterprise_architect.professional_services_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `55`, 分軌 `business`
+- [Google - Software Engineer II, On-prem AI/TPU Infrastructure, Google Cloud](google/software_engineer_ii.onprem_ai_tpu_infrastructure.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `55`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Software Engineer III, AI Infrastructure, Networking](google/software_engineer_iii.ai_infrastructure_networking.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `55`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Forward Deployed Engineer, Generative AI, Google Cloud](google/forward_deployed_engineer.generative_ai_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `52`, 分軌 `business`
+- [Google - Forward Deployed Engineering Manager, GenAI (Mandarin, English)](google/forward_deployed_engineering_manager.genai_mandarin.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `52`, 分軌 `business`
+- [Google - Customer Engineer, Platform, Enterprise, Google Cloud](google/customer_engineer.platform_enterprise_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `48`, 分軌 `infra`
+- [Google - Partner Solutions Consultant, gTech Ads Sellside, Global Exchange Platforms](google/partner_solutions_consultant.gtech_ads_sellside_exchange.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `45`, 分軌 `business`, 新加坡或台灣
+- [Google - Customer Engineer, Platform, Strategic Pursuits, Google Cloud](google/customer_engineer.platform_strategic_pursuits_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `42`, 分軌 `infra`
+- [Google - Software Engineer, Android Laptops and Tablets Camera](google/software_engineer.android_laptops_tablets_camera.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `40`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Software Engineer, BMC software, Platforms, Google Cloud](google/software_engineer.bmc_software_platforms_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `40`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Software Engineer, XR Platform Automation Infra](google/software_engineer.xr_platform_automation_infra.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `38`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Technical Program Manager, Data Center Equipment Supply Chain](google/technical_program_manager.data_center_equipment_supply_chain.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `38`, 分軌 `infra`
+- [Google - Agentic Data Cloud Customer Engineer, Google Cloud](google/agentic_data_cloud_customer_engineer.google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `35`, 分軌 `business`
+- [Google - Content Partner Engineer, YouTube (Japanese, English)](google/content_partner_engineer.youtube_japanese.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `35`, 分軌 `business`
+- [Google - Content Partner Engineer, YouTube (Thai, English)](google/content_partner_engineer.youtube_thai.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `35`, 分軌 `business`
+- [Google - AI Customer Engineer, Google Cloud](google/ai_customer_engineer.google_cloud_singapore.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `32`, 分軌 `business`
+- [Google - Staff Software Engineer, Machine Learning, TPU Workload Optimization](google/staff_software_engineer.machine_learning_tpu_workload_optimization.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `32`, 分軌 `infra`
+- [Google - AI Outcome Customer Engineer, Google Cloud (Bahasa Indonesia)](google/ai_outcome_customer_engineer.google_cloud_bahasa_indonesia.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `30`, 分軌 `business`
+- [Google - AI Outcome Customer Engineer, Google Cloud (Thai)](google/ai_outcome_customer_engineer.google_cloud_thai.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `30`, 分軌 `business`
+- [Google - Staff Forward Deployed Engineer, GenAI, Google Cloud](google/staff_forward_deployed_engineer.genai_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `30`, 分軌 `business`
+- [Google - Customer Engineer, AI, Google Cloud (Bahasa Indonesia)](google/customer_engineer.ai_google_cloud_bahasa_indonesia.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `28`, 分軌 `business`
+- [Google - Customer Engineer, AI, Google Cloud (Thai, English)](google/customer_engineer.ai_google_cloud_thai.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `28`, 分軌 `business`
+- [Google - Staff Research Engineer, Applied AI, DeepMind](google/staff_research_engineer.applied_ai_deepmind.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `28`, 分軌 `infra`
+- [Google - Customer Engineer, Applied AI, Google Cloud](google/customer_engineer.applied_ai_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `25`, 分軌 `business`
+- [Google - Data Center Technician, Global Data Center Server Operations](google/data_center_technician.global_server_operations.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `25`, 分軌 `infra`
+- [Google - Forward Deployed Engineer, GenAI, Google Cloud (Korean, English)](google/forward_deployed_engineer.genai_google_cloud_korean.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `25`, 分軌 `business`
+- [Google - Technical Program Manager, APAC Data Analytics and Energy Modeling](google/technical_program_manager.apac_data_analytics_energy_modeling.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `25`, 分軌 `infra`
+- [Google - Technical Program Manager, DCNet Delivery, Global Network Delivery](google/technical_program_manager.dcnet_delivery_global_network.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `25`, 分軌 `infra`
+- [Google - GenAI Forward Deployed Engineer, Google Cloud (English, Korean)](google/genai_forward_deployed_engineer.google_cloud_english_korean.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `24`, 分軌 `business`
+- [Google - Data Center Technician, Third Party Data Centers](google/data_center_technician.third_party_data_centers.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `infra`
+- [Google - Senior Storage Qualification Engineer, Google Cloud](google/senior_storage_qualification_engineer.google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Technical Program Manager, Strategic Programs](google/technical_program_manager.strategic_programs_security_risk.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `business`
+- [Google - Technical Lead Manager, Applied AI, DeepMind](google/technical_lead_manager.applied_ai_deepmind.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `22`, 分軌 `infra`
+- [Google - Customer Engineer, High Performance Computing](google/customer_engineer.high_performance_computing.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `15`, 分軌 `infra`
+- [Google - Director, Platforms System Development Site Lead, GCP](google/director.platforms_system_development_site_lead.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `15`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Incident Response Consultant, Mandiant](google/incident_response_consultant.mandiant.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `15`, 分軌 `business`
+- [Google - Software Engineering Manager, Server System, Cloud Platforms Infrastructure](google/software_engineering_manager.server_system_cloud_platforms.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `15`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Network Implementation Engineer, AutoCAD Drafter](google/network_implementation_engineer.autocad_drafter.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `infra`
+- [Google - Partner Sales Engineer, APAC LCS Agency and Third-Party Ecosystems](google/partner_sales_engineer.apac_lcs_agency_ecosystems.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `business`
+- [Google - Senior Intelligence Analyst, Google Threat Intelligence Delivery (Traditional Chinese, Mandarin, English)](google/senior_intelligence_analyst.threat_intelligence_delivery_traditional_chinese.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `business`, 地點台灣 (需搬遷)
+- [Google - Software Engineering Manager, Embedded Software](google/software_engineering_manager.embedded_software.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `12`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Fraud Defense Customer Engineer (Japanese, English)](google/fraud_defense_customer_engineer.japanese.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `business`
+- [Google - Principal Strategic Consultant, AI Security, Mandiant Consulting](google/principal_strategic_consultant.ai_security_mandiant.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `business`
+- [Google - Senior Technical Program Manager, APAC 3PDC Sub-Region Delivery](google/senior_technical_program_manager.apac_3pdc_sub_region_delivery.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `infra`
+- [Google - Software Engineering Manager, Pixel Storage UFS](google/software_engineering_manager.pixel_storage_ufs.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `10`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Offensive Security Consultant, Mandiant](google/offensive_security_consultant.mandiant.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `business`
+- [Google - Senior Manager, Technical Program Management, Platforms and Devices](google/senior_manager.technical_program_management_platforms_devices.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Technical Program Manager, Energy Asset Delivery and Management](google/technical_program_manager.energy_asset_delivery_management.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`
+- [Google - Technical Program Manager, Offsite Infrastructure Delivery](google/technical_program_manager.offsite_infrastructure_delivery.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `8`, 分軌 `infra`
+- [Google - Senior Manufacturing Test Development Lead, AI/ML Systems, Google Cloud](google/senior_manufacturing_test_development_lead.aiml_systems_google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `6`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Data Center Facilities Electrical Technician](google/data_center_facilities_electrical_technician.data_center_operations.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `5`, 分軌 `infra`
+- [Google - Research Scientist, AI Safety and Security](google/research_scientist.ai_safety_security.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `5`, 分軌 `infra`
+- [Google - Research Scientist, Recursive Self Improvement and Post Training, DeepMind](google/research_scientist.recursive_self_improvement_post_training_deepmind.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`
+- [Google - Senior Research Scientist, AI Safety and Security](google/senior_research_scientist.ai_safety_security.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`
+- [Google - Supplier Quality Engineer, Power Rack](google/supplier_quality_engineer.power_rack.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Test Engineer, WiFi Test Lead](google/test_engineer.wifi_test_lead.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `4`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - CPU RTL Design Engineer](google/cpu_rtl_design_engineer.silicon_banqiao_zhubei.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Electrical Facilities Engineer, Data Center Operations](google/electrical_facilities_engineer.data_center_operations.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`
+- [Google - Hardware Electrical Engineer, Pixel Watch](google/hardware_electrical_engineer.pixel_watch.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Product Quality Engineer, Glasses System, XR](google/product_quality_engineer.glasses_system_xr.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Senior Manager, Firmware Engineering, Modem Protocol Stack](google/senior_manager.firmware_engineering_modem_protocol_stack.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Silicon High Volume Ramp Manufacturing Operations Lead](google/silicon_high_volume_ramp_manufacturing_operations_lead.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - SoC Product Engineer, Google Cloud](google/soc_product_engineer.google_cloud.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Staff Research Scientist, AI Alignment](google/staff_research_scientist.ai_alignment.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`
+- [Google - Supplier Quality Engineer, Glasses System Hardware, XR](google/supplier_quality_engineer.glasses_system_hardware_xr.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `3`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Senior CPU RTL Design Engineer, Subsystem](google/senior_cpu_rtl_design_engineer.subsystem.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Product Design Engineer, Pixel](google/product_design_engineer.pixel.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
+- [Google - Staff Hardware Engineer, TPU/CPU, Interconnect and Packaging](google/staff_hardware_engineer.tpu_cpu_interconnect_packaging.md) - 2026-12-09 新收 (Google 新加坡 / 台灣工程職缺全量掃描), 分數 `2`, 分軌 `infra`, 地點台灣 (需搬遷)
 
 以下為`獨立檔案`的舊式缺口分析, 尚未收回本文:
 
