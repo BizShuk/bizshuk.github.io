@@ -298,14 +298,16 @@ def front(p: Path) -> dict:
 def level_of(d: dict) -> str:
     t = d["title"].lower()
     rt = d.get("role_type", "").lower()
-    if rt == "staff_ic" or re.search(r"\b(staff|principal)\b", t):
+    # Program/Product Manager 是 IC 職, 不算帶人的 Manager.
+    t_people = re.sub(r"\b(program|product|project)\s+manag\w*", " ", t)
+    if rt in ("manager", "director") or re.search(r"\b(manager|director|head|vp)\b", t_people):
+        return "manager"
+    if rt in ("staff_ic", "lead", "architect", "strategy_lead") or re.search(
+        r"\b(staff|principal|lead|architect)\b", t
+    ):
         return "staff"
     if re.search(r"\b(senior|sr\.?)\b", t):
         return "senior"
-    if rt in ("manager", "lead", "director", "architect", "program_manager", "strategy_lead") or re.search(
-        r"\b(lead|manager|director|architect|head)\b", t
-    ):
-        return "staff"
     return "junior"
 
 
@@ -794,6 +796,7 @@ page = f"""<!DOCTYPE html>
       </div>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="manager">Manager</button>
         <button type="button" data-level="staff">Staff / Lead</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
@@ -1206,6 +1209,7 @@ for d_name in all_dirs:
       </div>
       <div class="level-filter">
         <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="manager">Manager</button>
         <button type="button" data-level="staff">Staff / Lead</button>
         <button type="button" data-level="senior">Senior</button>
         <button type="button" data-level="junior">Junior</button>
