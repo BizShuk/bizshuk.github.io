@@ -15,16 +15,16 @@ created: 2026-12-06
 min_years: 8
 education: bachelor
 score: 78
-status: applied
-status_updated: 2026-12-07
+status: closed
+status_updated: 2026-12-09
 ---
 # Google - Staff Software Engineer, Consumer Payments (Growth)
 
-[← 回到 Google 職缺評分表](index.html)
+[← 回到 Google 職缺評分表](../../google/index.html)
 
 > ## 評估摘要 (Evaluation Summary)
 >
-> `評估日期`: 2026-12-06, 對照 [Resume.md](../../Resume.md)
+> `評估日期`: 2026-12-06, 對照 [Resume.md](../../../Resume.md)
 >
 > `匹配度 (Profile Matching Score)`: `78 / 100`
 >

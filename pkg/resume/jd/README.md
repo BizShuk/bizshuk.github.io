@@ -255,7 +255,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 - [citadel_securities/fpga_engineer.engineering.md](citadel_securities/fpga_engineer.engineering.md) - Citadel Securities FPGA Engineer 的結構性缺口 (HDL / FPGA 設計), 分數 `5`
 - [headlands/fpga_engineer.platform.md](headlands/fpga_engineer.platform.md) - Headlands Technologies FPGA Engineer 的結構性缺口 (FPGA / HDL), 分數 `5`
 
-- [Google - Staff Software Engineer, Consumer Payments (Growth)](google/staff_software_engineer.consumer_payments_growth.md) - 2026-12-06 新收, 分數 `78`, 分軌 `business`
+- [Google - Staff Software Engineer, Consumer Payments (Growth)](archived/google/staff_software_engineer.consumer_payments_growth.md) - 2026-12-06 新收, 分數 `78`, 分軌 `business`, 2026-12-09 `closed` 已封存
 - [Google - Senior Software Engineer, Cloud Networking (Mandarin, English)](google/senior_software_engineer.cloud_networking_interconnect.md) - 2026-12-06 新收, 分數 `64`, 分軌 `infra`
 - [Google - Senior Software Engineer, Android Trust](google/senior_software_engineer.android_trust.md) - 2026-12-06 新收, 分數 `55`, 分軌 `infra`
 - [Balyasny Asset Management - Macro Software Engineer](balyasny/macro_software_engineer.macro_technology.md) - 2026-12-07 新收, 分數 `82`, 分軌 `business`
