@@ -55,7 +55,7 @@ cross-region data consistency. Wallet DB ~20k TPS (~150–200 account TPS), >20 
   user-level migration of money data taking ~25 days in total (including a ~1-week pause for binlog
   backlog caused by service load), with no migration at night or on weekends and end-to-end monitoring
   of the service, DB, binlog and MQ clusters; it pushed MQ to 100k QPS and MySQL CPU to 70%, hitting
-  the limits of the DB and MQ clusters, and met the deadline.
+  the limits of the DB and MQ clusters, and met the deadline (with 2 days of overtime at launch).
 - Upgraded that migration into a high-abstraction process serving multiple purposes; 2 business lines
   used this compliance / migration approach, and the broader organisation built its own version
   referencing it.
