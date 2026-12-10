@@ -49,9 +49,57 @@ flowchart LR
 
 - Output: `"BANC"`.
 
-## 解題口訣
+### 口訣與 Go 參考實作
 
-> **口訣:** 右擴湊齊目標字元數與種類數 (`formed == required`), 達標後就持續左縮更新最短區間, 直到缺字元為止.
+> **口訣：** 右擴湊齊目標字元數與種類數（`have == need`），達標後就持續左縮更新最短區間，直到缺字元為止。
+
+```go
+func MinWindow(source, target string) string {
+	if len(target) == 0 || len(source) < len(target) {
+		return ""
+	}
+
+	var needCount, windowCount [128]int
+	requiredUnique := 0
+	for i := 0; i < len(target); i++ {
+		ch := target[i]
+		if needCount[ch] == 0 {
+			requiredUnique++
+		}
+		needCount[ch]++
+	}
+
+	formedUnique, left := 0, 0
+	bestStart, bestLen := 0, len(source)+1
+
+	for right := 0; right < len(source); right++ {
+		ch := source[right]
+		windowCount[ch]++
+		if needCount[ch] > 0 && windowCount[ch] == needCount[ch] {
+			formedUnique++ // 剛好達標才加 1
+		}
+
+		for formedUnique == requiredUnique {
+			if right-left+1 < bestLen {
+				bestLen = right - left + 1
+				bestStart = left
+			}
+
+			out := source[left]
+			windowCount[out]--
+			if needCount[out] > 0 && windowCount[out] < needCount[out] {
+				formedUnique-- // 跌破目標才減 1
+			}
+			left++
+		}
+	}
+
+	if bestLen > len(source) {
+		return ""
+	}
+	return source[bestStart : bestStart+bestLen]
+}
+```
 
 ## Sub-problems
 
