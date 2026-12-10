@@ -50,6 +50,10 @@ flowchart LR
 
 - Output: `"/home/user/Pictures"`.
 
+## 解題口訣
+
+> **口訣:** 以 `'/'` 切分路徑段並用 stack 維護目前目錄: 遇空字串或 `'.'` 跳過, 遇 `'..'` 且 stack 非空則彈出, 其餘壓入, 最後補前導 `'/'` 串接.
+
 ## Sub-problems
 
 1. Stack Directory Segment Normalizer -> `simplify_path.go` (`SimplifyPath`), $O(N)$ time, $O(N)$ space.

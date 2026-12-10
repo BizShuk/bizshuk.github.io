@@ -59,6 +59,10 @@ flowchart LR
   - Index 3: reach $\max(3, 3+0) = 3$.
   - At index 4, `currentIndex (4) > maxReach (3)` -> unreachable, return `false`.
 
+## 解題口訣
+
+> **口訣:** 貪心維護目前可達最遠邊界 `maxReach`: 只要當前索引超過 `maxReach` 就斷路回傳 `false`, 否則不斷推遠邊界直到涵蓋終點.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

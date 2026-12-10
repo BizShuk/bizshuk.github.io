@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -461,7 +502,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p>Constraints (assumed, typical for this question): <code>len(nums)</code> up to <code>10⁴</code>-<code>10⁵</code>, values and <code>target</code> fit in <code>int</code>, values may be negative, zero, or repeated.</p>
 <p>Example: <code>nums = [2, 7, 11, 15], target = 9</code> gives <code>[0, 1]</code> because <code>2 + 7 = 9</code>.</p>
 <p>"Appears first" is read as <code>the pair that completes earliest while scanning left to right</code>: smallest second index <code>j</code>, and for that <code>j</code> the smallest first index <code>i</code>. For <code>[1, 2, 3, 4], target = 5</code> the answer is <code>[1, 2]</code> (completes at index 2), not <code>[0, 3]</code>.</p>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 由左向右單次掃描, 先查 Hash Map 是否已存在 target - nums[j], 命中即回傳 [i, j]; 未命中再把當前值首次出現索引存入表中.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -562,12 +607,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// ComplementIndex [Complement Lookup] remembers the first index at which each value was seen.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">ComplementIndex</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">first</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">first</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span>
 <span class="p">}</span>
 
 <span class="c1">// NewComplementIndex returns an empty index sized for about capacity values.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewComplementIndex</span><span class="p">(</span><span class="nx">capacity</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">ComplementIndex</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">ComplementIndex</span><span class="p">{</span><span class="nx">first</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">capacity</span><span class="p">)}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">ComplementIndex</span><span class="p">{</span><span class="nx">first</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">capacity</span><span class="p">)}</span>
 <span class="p">}</span>
 
 <span class="c1">// Find [Complement Lookup] reports the first index recorded for value.</span>
@@ -578,8 +623,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Record [First-Index Recording] stores index for value unless an earlier index is already kept.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">index</span><span class="w"> </span><span class="o">*</span><span class="nx">ComplementIndex</span><span class="p">)</span><span class="w"> </span><span class="nx">Record</span><span class="p">(</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">recordedIndex</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">value</span><span class="p">];</span><span class="w"> </span><span class="o">!</span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">index</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">value</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">recordedIndex</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">value</span><span class="p">];</span><span class="w"> </span><span class="p">!</span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">index</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">value</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">recordedIndex</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
@@ -602,25 +647,25 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
 <span class="p">}</span>
 
 <span class="c1">// Example_integration runs the whole one-pass scan: ComplementIndex answers</span>
-<span class="c1">// "have I already seen target-x?" and TwoSum is the loop that keeps asking.</span>
+<span class="c1">// &quot;have I already seen target-x?&quot; and TwoSum is the loop that keeps asking.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">},</span><span class="w"> </span><span class="mi">9</span>
 
 <span class="w">	</span><span class="nx">index</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewComplementIndex</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nx">nums</span><span class="p">))</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">nums</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">prevIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">Find</span><span class="p">(</span><span class="nx">target</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">value</span><span class="p">);</span><span class="w"> </span><span class="nx">exists</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"nums[%d]=%d completes nums[%d]=%d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">prevIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">nums</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">])</span>
+<span class="w">			</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;nums[%d]=%d completes nums[%d]=%d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">prevIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">nums</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">])</span>
 <span class="w">			</span><span class="k">break</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">index</span><span class="p">.</span><span class="nx">Record</span><span class="p">(</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"nums[%d]=%d recorded, no partner yet\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;nums[%d]=%d recorded, no partner yet\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>

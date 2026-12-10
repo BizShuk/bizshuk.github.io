@@ -28,6 +28,7 @@ CODING_ROOT = Path(__file__).resolve().parent.parent
 LEVELS = ("easy", "medium", "hard")
 
 MERMAID_RE = re.compile(r"```mermaid\s*\n(.*?)```", re.DOTALL)
+SVG_RE = re.compile(r"<svg\b[^>]*>.*?</svg>", re.DOTALL | re.IGNORECASE)
 FENCED_CODE_RE = re.compile(r"```([^\n`]*)\n(.*?)```", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
 DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.DOTALL)
@@ -78,6 +79,12 @@ def render_markdown_with_assets(body: str) -> tuple[str, bool, bool]:
         return stash(f'<div class="mermaid-wrap"><pre class="mermaid">{html.escape(diagram)}</pre></div>')
 
     text = MERMAID_RE.sub(repl_mermaid, body)
+
+    # 1b. Extract inline SVG blocks before markdown/math touches them.
+    def repl_svg(match: re.Match[str]) -> str:
+        return stash(f'<div class="svg-wrap">{match.group(0)}</div>')
+
+    text = SVG_RE.sub(repl_svg, text)
 
     # 2. Protect fenced code blocks so math regex never touches code.
     code_stash: dict[str, str] = {}
@@ -416,6 +423,8 @@ def _section_rank(h2_html: str) -> int:
     title = re.sub(r"<[^>]+>", "", h2_html).strip().lower()
     if title.startswith("problem") or title in ("description", "overview"):
         return 0
+    if "解題口訣" in title or "口訣" in title or "mnemonic" in title:
+        return 1
     if "data structure" in title:
         return 2
     if "solving direction" in title or "approach" in title or "algorithm" in title:
@@ -448,6 +457,8 @@ def order_sections_and_insert_studio(rendered_md: str, sig_studio_html: str) -> 
         if not inserted and rank >= 2:
             out.append(sig_studio_html)
             inserted = True
+        if rank == 1:
+            sec_html = f'<section class="mnemonic-section">{sec_html}</section>'
         out.append(sec_html)
     if not inserted:
         out.append(sig_studio_html)
@@ -682,6 +693,32 @@ def build_html(qdir: Path) -> str:
       background: #faf8f3;
       color: #3a4650;
     }}
+    .mnemonic-section {{
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }}
+    article .mnemonic-section h2 {{
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }}
+    article .mnemonic-section blockquote {{
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }}
+    article .mnemonic-section p {{
+      margin: 0.35rem 0 0;
+    }}
     .mermaid-wrap {{
       margin: 1rem 0;
       padding: 0.75rem;
@@ -696,6 +733,21 @@ def build_html(qdir: Path) -> str:
       margin: 0;
       padding: 0;
       text-align: center;
+    }}
+    .svg-wrap {{
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }}
+    .svg-wrap svg, article img {{
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }}
     .source-section {{
       margin-top: 2.25rem;

@@ -26,6 +26,12 @@ space_complexity: easy O(N x L) -> hard O(N x L)
 
 ---
 
+## 解題口訣
+
+> **口訣:** Trie 每個節點直接存通過字數 `count`; 新增沿路加一, 查詢走到前綴尾端即 O(L) 取值.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

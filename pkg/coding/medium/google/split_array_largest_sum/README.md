@@ -49,6 +49,10 @@ flowchart LR
 
 - Output: `18`.
 
+## 解題口訣
+
+> **口訣:** 二分搜尋答案區間 `[max(nums), sum(nums)]`, 每次用貪心順序切段檢查是否不超過目標總和且段數 `<= partitions`.
+
 ## Sub-problems
 
 1. Binary Search on Answer + Greedy Feasibility Check -> `split_array.go` (`SplitArray`), $O(N \log \text{Sum})$ time, $O(1)$ space.

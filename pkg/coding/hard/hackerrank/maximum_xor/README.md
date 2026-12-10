@@ -27,6 +27,12 @@ $$\max_{0 \le i < j < n} (arr[i] \oplus arr[j])$$
 
 ---
 
+## 解題口訣
+
+> **口訣:** 把數字二進位從最高位到最低位塞進 Binary Trie, 查詢時每層貪婪走與當前位元相反的分支, 走不通才走同邊.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

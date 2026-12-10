@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -481,7 +522,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     S0 --&gt; S1: inOrder + crossOrder
     S1 --&gt; S2: inOrder only
     S2 --&gt; S3: crossOrder only</pre></div>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 每位只存 keep 與 swap 兩狀態; 同側遞增就沿用前狀態, 交叉遞增就反轉前狀態, 兩者皆成立取 min.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -577,8 +622,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">exhaustive_swap_solver.go</button><button type="button" class="code-tab" data-tab="file-1">minimum_swaps_to_make_sequences_increasing.go</button><button type="button" class="code-tab" data-tab="file-2">pair_transition.go</button><button type="button" class="code-tab" data-tab="file-3">swap_state_dp.go</button><button type="button" class="code-tab" data-tab="file-4">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">exhaustive_swap_solver.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"math"</span>
-<span class="w">	</span><span class="s">"math/bits"</span>
+<span class="w">	</span><span class="s">&quot;math&quot;</span>
+<span class="w">	</span><span class="s">&quot;math/bits&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// ExhaustiveSwapSolver [Exhaustive Swap Search] enumerates every swap mask; it is the naive baseline used to cross-check the DP.</span>
@@ -593,9 +638,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="w"> </span><span class="o">*</span><span class="nx">ExhaustiveSwapSolver</span><span class="p">)</span><span class="w"> </span><span class="nx">Solve</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">length</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">best</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">MaxInt</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">swapMask</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">swapMask</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="o">&lt;&lt;</span><span class="nx">length</span><span class="p">;</span><span class="w"> </span><span class="nx">swapMask</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">swapMask</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">swapMask</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="o">&lt;&lt;</span><span class="nx">length</span><span class="p">;</span><span class="w"> </span><span class="nx">swapMask</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">isIncreasing</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">,</span><span class="w"> </span><span class="nx">swapMask</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">bits</span><span class="p">.</span><span class="nx">OnesCount</span><span class="p">(</span><span class="kt">uint</span><span class="p">(</span><span class="nx">swapMask</span><span class="p">)))</span>
+<span class="w">			</span><span class="nx">best</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">bits</span><span class="p">.</span><span class="nx">OnesCount</span><span class="p">(</span><span class="nb">uint</span><span class="p">(</span><span class="nx">swapMask</span><span class="p">)))</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">MaxInt</span><span class="w"> </span><span class="p">{</span>
@@ -613,12 +658,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">position</span><span class="p">],</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">position</span><span class="p">]</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">prevA</span><span class="p">,</span><span class="w"> </span><span class="nx">prevB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">valueAt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">position</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">position</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">);</span><span class="w"> </span><span class="nx">position</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">position</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">position</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">);</span><span class="w"> </span><span class="nx">position</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">currA</span><span class="p">,</span><span class="w"> </span><span class="nx">currB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">valueAt</span><span class="p">(</span><span class="nx">position</span><span class="p">)</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">currA</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">prevA</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">currB</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">prevB</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">prevA</span><span class="p">,</span><span class="w"> </span><span class="nx">prevB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">currA</span><span class="p">,</span><span class="w"> </span><span class="nx">currB</span>
+<span class="w">		</span><span class="nx">prevA</span><span class="p">,</span><span class="w"> </span><span class="nx">prevB</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currA</span><span class="p">,</span><span class="w"> </span><span class="nx">currB</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
@@ -637,7 +682,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">*</span><span class="nx">MinSwapSolver</span><span class="p">)</span><span class="w"> </span><span class="nx">Solve</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="c1">// [Rolling Swap State DP]</span>
 <span class="w">	</span><span class="nx">stateDP</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewSwapStateDP</span><span class="p">()</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">prevIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">+</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">);</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">prevIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">+</span><span class="mi">1</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">);</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="c1">// [Pair Transition Detection]</span>
 <span class="w">		</span><span class="nx">stateDP</span><span class="p">.</span><span class="nx">Advance</span><span class="p">(</span><span class="nx">NewPairTransition</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">,</span><span class="w"> </span><span class="nx">prevIndex</span><span class="p">))</span>
 <span class="w">	</span><span class="p">}</span>
@@ -656,8 +701,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewPairTransition</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">prevIndex</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="nx">PairTransition</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">currIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">prevIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">PairTransition</span><span class="p">{</span>
-<span class="w">		</span><span class="nx">inOrder</span><span class="p">:</span><span class="w">    </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">],</span>
-<span class="w">		</span><span class="nx">crossOrder</span><span class="p">:</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">],</span>
+<span class="w">		</span><span class="nx">inOrder</span><span class="p">:</span><span class="w">    </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">],</span>
+<span class="w">		</span><span class="nx">crossOrder</span><span class="p">:</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">[</span><span class="nx">currIndex</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">sequenceA</span><span class="p">[</span><span class="nx">prevIndex</span><span class="p">],</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -669,7 +714,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">swap_state_dp.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"math"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;math&quot;</span>
 
 <span class="c1">// SwapStateDP [Rolling Swap State DP] keeps the rolling keep/swap minimum swap counts of a prefix.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">SwapStateDP</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -687,15 +732,15 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">nextSwap</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">MaxInt</span><span class="p">,</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">MaxInt</span>
 <span class="w">	</span><span class="c1">// [Same-State Transition]</span>
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">transition</span><span class="p">.</span><span class="nx">InOrder</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">nextKeep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">keepCost</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">nextSwap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextSwap</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">swapCost</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">nextKeep</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">keepCost</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">nextSwap</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextSwap</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">swapCost</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="c1">// [Cross-State Transition]</span>
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">transition</span><span class="p">.</span><span class="nx">CrossOrder</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">nextKeep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">swapCost</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">nextSwap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextSwap</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">keepCost</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">nextKeep</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">swapCost</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">nextSwap</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">nextSwap</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">keepCost</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">d</span><span class="p">.</span><span class="nx">keepCost</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">swapCost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">nextSwap</span>
+<span class="w">	</span><span class="nx">d</span><span class="p">.</span><span class="nx">keepCost</span><span class="p">,</span><span class="w"> </span><span class="nx">d</span><span class="p">.</span><span class="nx">swapCost</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">nextKeep</span><span class="p">,</span><span class="w"> </span><span class="nx">nextSwap</span>
 <span class="p">}</span>
 
 <span class="c1">// Keep [Rolling Swap State DP] returns the current keep-state cost.</span>
@@ -709,7 +754,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -721,14 +766,14 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">sequenceB</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">stateDP</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewSwapStateDP</span><span class="p">()</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">prevIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">+</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">);</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">prevIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">+</span><span class="mi">1</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">);</span><span class="w"> </span><span class="nx">prevIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">transition</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewPairTransition</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">,</span><span class="w"> </span><span class="nx">prevIndex</span><span class="p">)</span>
 <span class="w">		</span><span class="nx">stateDP</span><span class="p">.</span><span class="nx">Advance</span><span class="p">(</span><span class="nx">transition</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"i=%d inOrder=%v crossOrder=%v keep=%d swap=%d\n"</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;i=%d inOrder=%v crossOrder=%v keep=%d swap=%d\n&quot;</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">prevIndex</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">transition</span><span class="p">.</span><span class="nx">InOrder</span><span class="p">(),</span><span class="w"> </span><span class="nx">transition</span><span class="p">.</span><span class="nx">CrossOrder</span><span class="p">(),</span><span class="w"> </span><span class="nx">stateDP</span><span class="p">.</span><span class="nx">Keep</span><span class="p">(),</span><span class="w"> </span><span class="nx">stateDP</span><span class="p">.</span><span class="nx">Swap</span><span class="p">())</span>
 <span class="w">	</span><span class="p">}</span>
 
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Exhaustive: %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">NewExhaustiveSwapSolver</span><span class="p">().</span><span class="nx">Solve</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Exhaustive: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NewExhaustiveSwapSolver</span><span class="p">().</span><span class="nx">Solve</span><span class="p">(</span><span class="nx">sequenceA</span><span class="p">,</span><span class="w"> </span><span class="nx">sequenceB</span><span class="p">))</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// i=1 inOrder=true crossOrder=true keep=0 swap=1</span>

@@ -22,6 +22,10 @@ Constraints (assumed, typical for this question): `len(strs)` up to `10⁴`, eac
 
 Example: `["eat", "tea", "tan", "ate", "nat", "bat"]` gives `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]` in any order.
 
+## 解題口訣
+
+> **口訣:** 幫每個單字算正規化簽章 (字元排序或 26 字母計數), 異位詞必得同一把 Key, 進雜湊表同桶歸位.
+
 ## Data Structures
 
 | Structure                  | Stores                                                                                        | Why it fits                                                                  | Cost                                                        |

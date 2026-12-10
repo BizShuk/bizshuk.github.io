@@ -83,3 +83,7 @@ sequenceDiagram
     R->>C2: accepted (rem: 0, count: 2)
     Note over R: Final counts: C0: 1, C1: 2, C2: 2. Tie-break -> Index 2
 ```
+
+## 解題口訣
+
+> **口訣:** 以循環指標 `currentPointer` 依序掃描未關閉節點並扣減剩餘容量; 若繞行一圈仍無人可收且尚有開啟節點, 則全體開啟節點重置容量後立刻重掃, 同分取最大索引.

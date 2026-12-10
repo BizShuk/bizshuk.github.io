@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -490,7 +531,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>Pair <code>(10, 1000)</code>: common prefix is <code>"10"</code>, length = 2.</li>
 <li>Pair <code>(100, 1000)</code>: common prefix is <code>"100"</code>, length = 3.</li>
 <li>Longest common prefix length across all pairs = 3.</li>
-</ul><section class="sig-studio" id="sig-studio">
+</ul>
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 先把 <code>arr1</code> 每個數字從高位到低位拆成十進位字元建入 Digit Trie, 再拿 <code>arr2</code> 逐字走訪 Trie 比對最大深度, 即為最長共同前綴長度.</p>
+</blockquote></section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -530,14 +575,14 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">digit_trie.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button><button type="button" class="code-tab" data-tab="file-2">example.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">digit_trie.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"strconv"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;strconv&quot;</span>
 
 <span class="c1">// DigitTrieNode [Decimal Digit Trie] represents a node in a base-10 digit prefix tree.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">DigitTrieNode</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">children</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">]</span><span class="o">*</span><span class="nx">DigitTrieNode</span>
 <span class="p">}</span>
 
-<span class="c1">// DigitTrie [Decimal Digit Trie] is a prefix tree optimized for decimal digits ('0'-'9').</span>
+<span class="c1">// DigitTrie [Decimal Digit Trie] is a prefix tree optimized for decimal digits (&#39;0&#39;-&#39;9&#39;).</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">DigitTrie</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">root</span><span class="w"> </span><span class="o">*</span><span class="nx">DigitTrieNode</span>
 <span class="p">}</span>
@@ -556,12 +601,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">digits</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strconv</span><span class="p">.</span><span class="nx">Itoa</span><span class="p">(</span><span class="nx">number</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">current</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">root</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">digits</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">digitIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">digits</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'0'</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">digits</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">digitIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">digits</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">&#39;0&#39;</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">DigitTrieNode</span><span class="p">{}</span>
+<span class="w">			</span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">DigitTrieNode</span><span class="p">{}</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -574,13 +619,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">current</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">root</span>
 <span class="w">	</span><span class="nx">matchedLength</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
 
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">digits</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">digitIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">digits</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'0'</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">digits</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">digitIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">digits</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">&#39;0&#39;</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">break</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">matchedLength</span><span class="o">++</span>
-<span class="w">		</span><span class="nx">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">current</span><span class="p">.</span><span class="nx">children</span><span class="p">[</span><span class="nx">digitIndex</span><span class="p">]</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">matchedLength</span>
@@ -588,7 +633,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">arr1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">}</span>
@@ -601,17 +646,17 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="w">	</span><span class="nx">maxPrefixLength</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">number</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">arr2</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">prefixLength</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">LongestPrefixLength</span><span class="p">(</span><span class="nx">number</span><span class="p">);</span><span class="w"> </span><span class="nx">prefixLength</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">maxPrefixLength</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">maxPrefixLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">prefixLength</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">prefixLength</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">LongestPrefixLength</span><span class="p">(</span><span class="nx">number</span><span class="p">);</span><span class="w"> </span><span class="nx">prefixLength</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">maxPrefixLength</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">maxPrefixLength</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">prefixLength</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Longest Common Prefix Length: %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">maxPrefixLength</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Longest Common Prefix Length: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">maxPrefixLength</span><span class="p">)</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">example.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="c1">// Example_integration demonstrates Trie insertion and prefix querying across card prefixes.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -625,7 +670,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">directMatch</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trie</span><span class="p">.</span><span class="nx">LongestPrefixLength</span><span class="p">(</span><span class="nx">acquirerPrefixes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Direct Trie match for %d: %d digits\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">acquirerPrefixes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="nx">directMatch</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Direct Trie match for %d: %d digits\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">acquirerPrefixes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="nx">directMatch</span><span class="p">)</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Direct Trie match for 1000: 3 digits</span>

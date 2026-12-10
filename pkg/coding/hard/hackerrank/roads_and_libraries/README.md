@@ -31,6 +31,12 @@ space_complexity: easy O(V x V) -> hard O(V + E)
 
 ---
 
+## 解題口訣
+
+> **口訣:** 圖書館比路便宜就直接每城蓋一座; 否則找每個大小為 k 的連通分量, 各蓋 1 座圖書館加上 k-1 條生成樹道路.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

@@ -52,6 +52,10 @@ flowchart LR
 
 - After `Remove(10)`, `GetRandom()` returns `20`.
 
+## 解題口訣
+
+> **口訣:** 陣列配雜湊表各司其職: 陣列支援 O(1) 隨機取樣, 刪除時把目標跟尾元素交換後再 pop, 並同步更新尾元素索引.
+
 ## Sub-problems
 
 1. Swap-and-Pop Contiguous Array + Index Map -> `randomized_set.go` (`RandomizedSet`), $O(1)$ average time, $O(N)$ space.

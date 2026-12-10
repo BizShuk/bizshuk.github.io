@@ -40,6 +40,10 @@ graph TD
     N20 --> N7
 ```
 
+## 解題口訣
+
+> **口訣:** 後序 DFS 回傳 1 + max(左子樹深度, 右子樹深度) 且空節點為 0; 或用 BFS 逐層清空佇列並累加層數.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

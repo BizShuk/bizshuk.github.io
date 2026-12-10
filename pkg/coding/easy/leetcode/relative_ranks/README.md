@@ -52,6 +52,10 @@ flowchart TD
     Pop5 --> Output
 ```
 
+## 解題口訣
+
+> **口訣:** 把 (score, originalIndex) 放進 MaxHeap (或依分數降序排序), 依序彈出並按名次填入金銀銅牌或數字字串回填到原索引位置.
+
 ## Data Structures
 
 | Structure                        | Stores                                      | Why it fits                                     | Cost                                 |

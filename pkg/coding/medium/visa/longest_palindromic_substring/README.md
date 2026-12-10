@@ -53,6 +53,10 @@ flowchart TD
   - `"bb"` is the longest palindromic substring of length 2.
   - Output: `"bb"`.
 
+## 解題口訣
+
+> **口訣:** 列舉全部 `2N - 1` 個中心點 (單字元奇數中心與雙字元偶數中心), 各自向左右雙指針擴展直到字元不等或越界, 全程更新最長回文的起點與長度.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

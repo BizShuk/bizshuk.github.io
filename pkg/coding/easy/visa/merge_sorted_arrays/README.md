@@ -63,6 +63,10 @@ flowchart LR
   6. Final element `1` already in place at index 0.
 - Result: `[1, 2, 2, 3, 5, 6]`.
 
+## 解題口訣
+
+> **口訣:** 兩陣列尾端元素由後往前比大小, 較大者寫入 primaryArray 末尾緩衝區並遞減指標; 若 secondaryArray 還有剩餘直接覆寫到最前方.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

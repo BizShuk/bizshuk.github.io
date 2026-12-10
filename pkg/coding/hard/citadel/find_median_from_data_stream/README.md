@@ -52,6 +52,10 @@ flowchart LR
 
 - After `[5, 15, 1, 3]`, `lowerHalf` top is `3` and `upperHalf` top is `5`, yielding `(3 + 5) / 2.0 = 4.0`.
 
+## 解題口訣
+
+> **口訣:** 維護左大頂堆 (存較小半邊) 與右小頂堆 (存較大半邊), 新數字先入左堆再把左堆頂轉入右堆, 若右堆較長再移回左堆保持兩堆大小差不超過 1.
+
 ## Sub-problems
 
 1. Balanced Dual-Heap Stream Partitioning -> `median_finder.go` (`MedianFinder`), $O(\log N)$ per `AddNum`, $O(1)$ per `FindMedian`, $O(N)$ space.

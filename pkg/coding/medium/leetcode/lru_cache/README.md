@@ -24,6 +24,10 @@ Constraints (assumed): `n >= 0`, keys and values are strings, number of operatio
 
 Example: with `n = 2`, `set(user1, Alex)`, `set(user2, Brian)`, `set(user3, Chris)` evicts `user1`, so `get(user1)` is `None`, `get(user2)` is `Brian`, `get(user3)` is `Chris`.
 
+## 解題口訣
+
+> **口訣:** 雜湊表查節點, 哨兵雙向鏈結維護新舊序; 存取與更新一律移至隊頭, 滿載時淘汰隊尾最久未用.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

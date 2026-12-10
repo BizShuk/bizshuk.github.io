@@ -49,6 +49,10 @@ flowchart LR
 
 - Output: `"BANC"`.
 
+## 解題口訣
+
+> **口訣:** 右擴湊齊目標字元數與種類數 (`formed == required`), 達標後就持續左縮更新最短區間, 直到缺字元為止.
+
 ## Sub-problems
 
 1. Two-Pointer Sliding Window Frequency Matcher -> `minimum_window_substring.go` (`MinWindow`), $O(S + T)$ time, $O(1)$ ASCII array space.

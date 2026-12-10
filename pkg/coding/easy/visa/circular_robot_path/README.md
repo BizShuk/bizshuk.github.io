@@ -70,6 +70,10 @@ stateDiagram-v2
   - Ending facing West.
   - Repeating 4 cycles returns to `(0, 0)` facing North -> `true`.
 
+## 解題口訣
+
+> **口訣:** 只需完整模擬一輪指令後的位移與朝向: 只要回到原點 (0, 0), 或結束時不再朝北 (方向有偏轉), 經過最多 4 輪必成閉環.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

@@ -72,3 +72,7 @@ flowchart TD
     - Total Cost for Template 1 = $2 + 0 + 3 = 5$. Resulting array: `[1, 6, 1]`.
 
 Minimum operations = $\min(1, 5) = 1$.
+
+## 解題口訣
+
+> **口訣:** 交替奇偶只有 "偶奇偶..." 與 "奇偶奇..." 兩種目標模板, 分別計算各元素不斷除以 2 直到翻轉成目標奇偶的步數並取兩模板總和最小值.

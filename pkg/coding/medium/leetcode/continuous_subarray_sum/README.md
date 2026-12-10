@@ -22,6 +22,10 @@ Constraints (assumed, typical for this question): `len(nums)` up to `10⁵`, `nu
 
 Example: `nums = [23, 2, 4, 7], k = 6` gives `true` because `[2, 4]` sums to `6`.
 
+## 解題口訣
+
+> **口訣:** 前綴和同餘 `mod k` 代表中間段差為 `k` 的倍數; 雜湊表只記最早索引 (預埋 `0 -> -1`), 同餘重逢且距離 `>= 2` 即成立.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

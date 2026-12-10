@@ -48,6 +48,10 @@ flowchart LR
 
 - Output: `[[1,6],[8,10],[15,18]]`.
 
+## 解題口訣
+
+> **口訣:** 先按起點升序排, 再逐一掃描; 新區間起點小於等於前區間終點就取 max 合併, 否則直接開新區間.
+
 ## Sub-problems
 
 1. Start-Sorted Interval Sweep -> `merge_intervals.go` (`Merge`), $O(N \log N)$ time, $O(N)$ space.

@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -495,7 +536,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     Clean --&gt; D1[&quot;06-01: Dose 1 accepted&quot;]
     D1 --&gt; D2[&quot;06-15: 14 days &lt; 21 -&gt; skipped&quot;]
     D2 --&gt; D3[&quot;06-25: 24 days &gt;= 21 -&gt; Dose 2 accepted -&gt; Fully Vaccinated&quot;]</pre></div>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 先洗資料再套規則: 過濾未來或出生前無效日期並按日去重排序, 再依序檢查劑數, 最小間隔天數, 排除加強針與年齡豁免.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -587,14 +632,14 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">record_validator.go</button><button type="button" class="code-tab" data-tab="file-1">regimen_policy.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">record_validator.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"errors"</span>
-<span class="w">	</span><span class="s">"fmt"</span>
-<span class="w">	</span><span class="s">"sort"</span>
-<span class="w">	</span><span class="s">"strings"</span>
-<span class="w">	</span><span class="s">"time"</span>
+<span class="w">	</span><span class="s">&quot;errors&quot;</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
+<span class="w">	</span><span class="s">&quot;sort&quot;</span>
+<span class="w">	</span><span class="s">&quot;strings&quot;</span>
+<span class="w">	</span><span class="s">&quot;time&quot;</span>
 <span class="p">)</span>
 
-<span class="kd">const</span><span class="w"> </span><span class="nx">dateLayout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"2006-01-02"</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">dateLayout</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;2006-01-02&quot;</span>
 
 <span class="c1">// DoseRecord represents a raw vaccination entry from an external registry.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">DoseRecord</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -603,7 +648,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">IsBooster</span><span class="w"> </span><span class="kt">bool</span>
 <span class="p">}</span>
 
-<span class="c1">// CitizenProfile represents a citizen's demographic and vaccination history.</span>
+<span class="c1">// CitizenProfile represents a citizen&#39;s demographic and vaccination history.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">CitizenProfile</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">BirthDate</span><span class="w"> </span><span class="kt">string</span>
 <span class="w">	</span><span class="nx">Records</span><span class="w">   </span><span class="p">[]</span><span class="nx">DoseRecord</span>
@@ -626,12 +671,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// ParseDate [Date Parsing] parses a YYYY-MM-DD date string in UTC.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="o">*</span><span class="nx">RecordValidator</span><span class="p">)</span><span class="w"> </span><span class="nx">ParseDate</span><span class="p">(</span><span class="nx">rawDate</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">trimmed</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rawDate</span><span class="p">)</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">trimmed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">{},</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="s">"empty date string"</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">trimmed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">{},</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="s">&quot;empty date string&quot;</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">parsed</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Parse</span><span class="p">(</span><span class="nx">dateLayout</span><span class="p">,</span><span class="w"> </span><span class="nx">trimmed</span><span class="p">)</span>
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">{},</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">"invalid date %q: %w"</span><span class="p">,</span><span class="w"> </span><span class="nx">rawDate</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">{},</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">&quot;invalid date %q: %w&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">rawDate</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">parsed</span><span class="p">.</span><span class="nx">UTC</span><span class="p">(),</span><span class="w"> </span><span class="kc">nil</span>
 <span class="p">}</span>
@@ -644,10 +689,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="w">	</span><span class="c1">// [Date &amp; Bounds Filtering]</span>
 <span class="w">	</span><span class="nx">valid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">parsedDose</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">records</span><span class="p">))</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">records</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">records</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">rec</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">records</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
 <span class="w">		</span><span class="nx">brand</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">ToLower</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">.</span><span class="nx">Brand</span><span class="p">))</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">brand</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">brand</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">doseDate</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">v</span><span class="p">.</span><span class="nx">ParseDate</span><span class="p">(</span><span class="nx">rec</span><span class="p">.</span><span class="nx">Date</span><span class="p">)</span>
@@ -657,7 +702,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">doseDate</span><span class="p">.</span><span class="nx">Before</span><span class="p">(</span><span class="nx">birthDate</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">doseDate</span><span class="p">.</span><span class="nx">After</span><span class="p">(</span><span class="nx">refDate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">valid</span><span class="p">,</span><span class="w"> </span><span class="nx">parsedDose</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">valid</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">valid</span><span class="p">,</span><span class="w"> </span><span class="nx">parsedDose</span><span class="p">{</span>
 <span class="w">			</span><span class="nx">brand</span><span class="p">:</span><span class="w">     </span><span class="nx">brand</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">date</span><span class="p">:</span><span class="w">      </span><span class="nx">doseDate</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">isBooster</span><span class="p">:</span><span class="w"> </span><span class="nx">rec</span><span class="p">.</span><span class="nx">IsBooster</span><span class="p">,</span>
@@ -666,30 +711,30 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="w">	</span><span class="c1">// [Chronological Sorting]</span>
 <span class="w">	</span><span class="nx">sort</span><span class="p">.</span><span class="nx">Slice</span><span class="p">(</span><span class="nx">valid</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">leftIdx</span><span class="p">,</span><span class="w"> </span><span class="nx">rightIdx</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">valid</span><span class="p">[</span><span class="nx">leftIdx</span><span class="p">].</span><span class="nx">date</span><span class="p">.</span><span class="nx">Equal</span><span class="p">(</span><span class="nx">valid</span><span class="p">[</span><span class="nx">rightIdx</span><span class="p">].</span><span class="nx">date</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">valid</span><span class="p">[</span><span class="nx">leftIdx</span><span class="p">].</span><span class="nx">date</span><span class="p">.</span><span class="nx">Equal</span><span class="p">(</span><span class="nx">valid</span><span class="p">[</span><span class="nx">rightIdx</span><span class="p">].</span><span class="nx">date</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">valid</span><span class="p">[</span><span class="nx">leftIdx</span><span class="p">].</span><span class="nx">date</span><span class="p">.</span><span class="nx">Before</span><span class="p">(</span><span class="nx">valid</span><span class="p">[</span><span class="nx">rightIdx</span><span class="p">].</span><span class="nx">date</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="c1">// Prefer primary dose over booster if both are logged on the same day.</span>
-<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="o">!</span><span class="nx">valid</span><span class="p">[</span><span class="nx">leftIdx</span><span class="p">].</span><span class="nx">isBooster</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">valid</span><span class="p">[</span><span class="nx">rightIdx</span><span class="p">].</span><span class="nx">isBooster</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">!</span><span class="nx">valid</span><span class="p">[</span><span class="nx">leftIdx</span><span class="p">].</span><span class="nx">isBooster</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">valid</span><span class="p">[</span><span class="nx">rightIdx</span><span class="p">].</span><span class="nx">isBooster</span>
 <span class="w">	</span><span class="p">})</span>
 
 <span class="w">	</span><span class="c1">// [Same-Day Deduplication]</span>
 <span class="w">	</span><span class="nx">deduped</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">parsedDose</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">valid</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">seenDate</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">)</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">valid</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">seenDate</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">valid</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">dayKey</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">valid</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">date</span><span class="p">.</span><span class="nx">Format</span><span class="p">(</span><span class="nx">dateLayout</span><span class="p">)</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">seenDate</span><span class="p">[</span><span class="nx">dayKey</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">seenDate</span><span class="p">[</span><span class="nx">dayKey</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">		</span><span class="nx">deduped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">deduped</span><span class="p">,</span><span class="w"> </span><span class="nx">valid</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
+<span class="w">		</span><span class="nx">seenDate</span><span class="p">[</span><span class="nx">dayKey</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">		</span><span class="nx">deduped</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">deduped</span><span class="p">,</span><span class="w"> </span><span class="nx">valid</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">deduped</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">regimen_policy.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"time"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;time&quot;</span>
 
 <span class="c1">// VaccinationStatus summarizes the evaluation outcome for a citizen.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">VaccinationStatus</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -702,7 +747,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">type</span><span class="w"> </span><span class="nx">RegimenPolicy</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">minIntervalDays</span><span class="w"> </span><span class="kt">int</span>
 <span class="w">	</span><span class="nx">exemptUnderAge</span><span class="w">  </span><span class="kt">int</span>
-<span class="w">	</span><span class="nx">singleDoseBrand</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span>
+<span class="w">	</span><span class="nx">singleDoseBrand</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span>
 <span class="p">}</span>
 
 <span class="c1">// NewDefaultRegimenPolicy constructs the standard vaccination policy.</span>
@@ -710,9 +755,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">RegimenPolicy</span><span class="p">{</span>
 <span class="w">		</span><span class="nx">minIntervalDays</span><span class="p">:</span><span class="w"> </span><span class="mi">21</span><span class="p">,</span>
 <span class="w">		</span><span class="nx">exemptUnderAge</span><span class="p">:</span><span class="w">  </span><span class="mi">5</span><span class="p">,</span>
-<span class="w">		</span><span class="nx">singleDoseBrand</span><span class="p">:</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{</span>
-<span class="w">			</span><span class="s">"janssen"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">			</span><span class="s">"johnson"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">singleDoseBrand</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{</span>
+<span class="w">			</span><span class="s">&quot;janssen&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">			</span><span class="s">&quot;johnson&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">		</span><span class="p">},</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
@@ -720,8 +765,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// CompletedYears [Age Exemption Check] calculates full age in years on refDate.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">RegimenPolicy</span><span class="p">)</span><span class="w"> </span><span class="nx">CompletedYears</span><span class="p">(</span><span class="nx">birthDate</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">,</span><span class="w"> </span><span class="nx">refDate</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">years</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Year</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Year</span><span class="p">()</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">||</span>
-<span class="w">		</span><span class="p">(</span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Day</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Day</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">||</span>
+<span class="w">		</span><span class="p">(</span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Month</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">refDate</span><span class="p">.</span><span class="nx">Day</span><span class="p">()</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">birthDate</span><span class="p">.</span><span class="nx">Day</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">years</span><span class="o">--</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">years</span>
@@ -730,11 +775,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// Evaluate [Regimen Eligibility Evaluation] determines whether sanitized doses satisfy the primary vaccination regimen.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">RegimenPolicy</span><span class="p">)</span><span class="w"> </span><span class="nx">Evaluate</span><span class="p">(</span><span class="nx">doses</span><span class="w"> </span><span class="p">[]</span><span class="nx">parsedDose</span><span class="p">,</span><span class="w"> </span><span class="nx">birthDate</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">,</span><span class="w"> </span><span class="nx">refDate</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span><span class="p">)</span><span class="w"> </span><span class="nx">VaccinationStatus</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="c1">// [Age Exemption Check]</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">CompletedYears</span><span class="p">(</span><span class="nx">birthDate</span><span class="p">,</span><span class="w"> </span><span class="nx">refDate</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">exemptUnderAge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">CompletedYears</span><span class="p">(</span><span class="nx">birthDate</span><span class="p">,</span><span class="w"> </span><span class="nx">refDate</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">exemptUnderAge</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">VaccinationStatus</span><span class="p">{</span>
 <span class="w">			</span><span class="nx">IsFullyVaccinated</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">ValidPrimaryDoses</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<span class="w">			</span><span class="nx">Reason</span><span class="p">:</span><span class="w">            </span><span class="s">"age_exempt"</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">Reason</span><span class="p">:</span><span class="w">            </span><span class="s">&quot;age_exempt&quot;</span><span class="p">,</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
@@ -743,26 +788,26 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">lastAcceptedDate</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Time</span>
 
 <span class="w">	</span><span class="c1">// [Interval &amp; Brand Regimen Walk]</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">doses</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">doses</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">dose</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">doses</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">dose</span><span class="p">.</span><span class="nx">isBooster</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">acceptedCount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">acceptedCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
-<span class="w">			</span><span class="nx">lastAcceptedDate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">dose</span><span class="p">.</span><span class="nx">date</span>
+<span class="w">			</span><span class="nx">acceptedCount</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="nx">lastAcceptedDate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dose</span><span class="p">.</span><span class="nx">date</span>
 <span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">singleDoseBrand</span><span class="p">[</span><span class="nx">dose</span><span class="p">.</span><span class="nx">brand</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">requiredDoses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">				</span><span class="nx">requiredDoses</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
 
-<span class="w">		</span><span class="nx">daysSinceLast</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="nx">dose</span><span class="p">.</span><span class="nx">date</span><span class="p">.</span><span class="nx">Sub</span><span class="p">(</span><span class="nx">lastAcceptedDate</span><span class="p">).</span><span class="nx">Hours</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">24</span><span class="p">)</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">daysSinceLast</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">minIntervalDays</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">daysSinceLast</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">int</span><span class="p">(</span><span class="nx">dose</span><span class="p">.</span><span class="nx">date</span><span class="p">.</span><span class="nx">Sub</span><span class="p">(</span><span class="nx">lastAcceptedDate</span><span class="p">).</span><span class="nx">Hours</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">24</span><span class="p">)</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">daysSinceLast</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">minIntervalDays</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">acceptedCount</span><span class="o">++</span>
-<span class="w">		</span><span class="nx">lastAcceptedDate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">dose</span><span class="p">.</span><span class="nx">date</span>
+<span class="w">		</span><span class="nx">lastAcceptedDate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dose</span><span class="p">.</span><span class="nx">date</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [Eligibility Determination]</span>
@@ -770,20 +815,20 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">VaccinationStatus</span><span class="p">{</span>
 <span class="w">			</span><span class="nx">IsFullyVaccinated</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">ValidPrimaryDoses</span><span class="p">:</span><span class="w"> </span><span class="nx">acceptedCount</span><span class="p">,</span>
-<span class="w">			</span><span class="nx">Reason</span><span class="p">:</span><span class="w">            </span><span class="s">"primary_series_complete"</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">Reason</span><span class="p">:</span><span class="w">            </span><span class="s">&quot;primary_series_complete&quot;</span><span class="p">,</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">VaccinationStatus</span><span class="p">{</span>
 <span class="w">		</span><span class="nx">IsFullyVaccinated</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">		</span><span class="nx">ValidPrimaryDoses</span><span class="p">:</span><span class="w"> </span><span class="nx">acceptedCount</span><span class="p">,</span>
-<span class="w">		</span><span class="nx">Reason</span><span class="p">:</span><span class="w">            </span><span class="s">"insufficient_valid_primary_doses"</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">Reason</span><span class="p">:</span><span class="w">            </span><span class="s">&quot;insufficient_valid_primary_doses&quot;</span><span class="p">,</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -792,21 +837,21 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// Example_integration demonstrates RecordValidator and DefaultRegimenPolicy on dirty data.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">validator</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewRecordValidator</span><span class="p">()</span>
-<span class="w">	</span><span class="nx">birth</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">validator</span><span class="p">.</span><span class="nx">ParseDate</span><span class="p">(</span><span class="s">"1990-05-01"</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">ref</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">validator</span><span class="p">.</span><span class="nx">ParseDate</span><span class="p">(</span><span class="s">"2026-11-24"</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">birth</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">validator</span><span class="p">.</span><span class="nx">ParseDate</span><span class="p">(</span><span class="s">&quot;1990-05-01&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ref</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">validator</span><span class="p">.</span><span class="nx">ParseDate</span><span class="p">(</span><span class="s">&quot;2026-11-24&quot;</span><span class="p">)</span>
 
 <span class="w">	</span><span class="nx">raw</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">DoseRecord</span><span class="p">{</span>
-<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">"Pfizer"</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">"2021-06-15"</span><span class="p">},</span>
-<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">"Pfizer"</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">"2021-06-01"</span><span class="p">},</span>
-<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">"Pfizer"</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">"2021-06-01"</span><span class="p">},</span>
-<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">"Pfizer"</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">"2021-06-25"</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Pfizer&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2021-06-15&quot;</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Pfizer&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2021-06-01&quot;</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Pfizer&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2021-06-01&quot;</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">Brand</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Pfizer&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">Date</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2021-06-25&quot;</span><span class="p">},</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">sanitized</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">validator</span><span class="p">.</span><span class="nx">Sanitize</span><span class="p">(</span><span class="nx">raw</span><span class="p">,</span><span class="w"> </span><span class="nx">birth</span><span class="p">,</span><span class="w"> </span><span class="nx">ref</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Sanitized unique valid dates: %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sanitized</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Sanitized unique valid dates: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">sanitized</span><span class="p">))</span>
 
 <span class="w">	</span><span class="nx">policy</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewDefaultRegimenPolicy</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">status</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">policy</span><span class="p">.</span><span class="nx">Evaluate</span><span class="p">(</span><span class="nx">sanitized</span><span class="p">,</span><span class="w"> </span><span class="nx">birth</span><span class="p">,</span><span class="w"> </span><span class="nx">ref</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Fully vaccinated: %v (valid doses: %d)\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="p">.</span><span class="nx">IsFullyVaccinated</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="p">.</span><span class="nx">ValidPrimaryDoses</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Fully vaccinated: %v (valid doses: %d)\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="p">.</span><span class="nx">IsFullyVaccinated</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="p">.</span><span class="nx">ValidPrimaryDoses</span><span class="p">)</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Sanitized unique valid dates: 3</span>
 <span class="w">	</span><span class="c1">// Fully vaccinated: true (valid doses: 2)</span>

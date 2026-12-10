@@ -48,6 +48,10 @@ flowchart LR
 
 - Output: `3`.
 
+## 解題口訣
+
+> **口訣:** 掃描網格遇到陸地 `'1'` 就島數加一, 並啟動四方向 Flood-Fill 把相連陸地原地沉成 `'0'` 避免重複計算.
+
 ## Sub-problems
 
 1. Grid Flood-Fill DFS -> `number_of_islands.go` (`NumIslands`), $O(R \cdot C)$ time, $O(R \cdot C)$ recursion stack worst-case.

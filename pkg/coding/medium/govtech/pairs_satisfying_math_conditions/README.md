@@ -50,6 +50,10 @@ flowchart LR
     N3 --> N4["40 (rem 40): match 20 -> +1 -> total=3"]
 ```
 
+## 解題口訣
+
+> **口訣:** 餘數加總題把負餘數正規化後用雜湊表配對互補餘數; 絕對值不等式化簡為 `2*max(|a|,|b|) <= limit`, 取絕對值排序後雙指標計數.
+
 ## Sub-problems
 
 1. Modular complement hash counter -> `modulo_pair_counter.go` (`ModuloPairCounter`), $O(N)$ time, $O(\min(N, \text{divisor}))$ space.

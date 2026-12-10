@@ -28,6 +28,12 @@ space_complexity: easy O(V + E) -> hard O(V + E)
 
 ---
 
+## 解題口訣
+
+> **口訣:** Dinic 先用 BFS 建分層圖確認可達匯點, 再用 DFS 搭配當前弧優化與反向邊一次推完阻塞流.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

@@ -50,6 +50,36 @@ flowchart LR
 
 - Output: `[3, 3, 5, 5, 6, 7]`.
 
+### Go 參考實作
+
+```go
+func MaxSlidingWindow(nums []int, windowSize int) []int {
+	if len(nums) == 0 || windowSize <= 0 {
+		return nil
+	}
+	deque := make([]int, 0, len(nums))
+	result := make([]int, 0, len(nums)-windowSize+1)
+
+	for right, val := range nums {
+		for len(deque) > 0 && nums[deque[len(deque)-1]] <= val {
+			deque = deque[:len(deque)-1] // 淘汰隊尾較小或同值較舊的索引
+		}
+		deque = append(deque, right)
+		if deque[0] <= right-windowSize {
+			deque = deque[1:] // 隊頭滑出視窗左邊界即移除
+		}
+		if right >= windowSize-1 {
+			result = append(result, nums[deque[0]])
+		}
+	}
+	return result
+}
+```
+
+## 解題口訣
+
+> **口訣:** 隊尾踢掉又舊又小, 新索引入隊; 隊頭過期就移出, 視窗滿了取隊頭.
+
 ## Sub-problems
 
 1. Monotonic Decreasing Deque -> `sliding_window_maximum.go` (`MaxSlidingWindow`), $O(N)$ time, $O(K)$ space.

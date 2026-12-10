@@ -36,6 +36,10 @@ Worked example: `[2, 3, -2, 4]`
 
 Answer = `7`, span `[0, 3]`. For `[1, -1, -5, -4]` the answer is the single element `1`.
 
+## 解題口訣
+
+> **口訣:** 負的前綴只會拖累後面, 當累加小於自己就果斷重開; 邊掃邊記歷史最大, 全負陣列初值取首元素.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

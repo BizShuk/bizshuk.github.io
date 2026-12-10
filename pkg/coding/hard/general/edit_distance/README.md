@@ -21,6 +21,10 @@ Constraints (assumed, typical for this question): all words have the same length
 
 Example: `hit -> hot -> dot -> dog -> cog` with `["hit","hot","dot","dog","cog"]` gives `4`. The answer counts **changes (edges)**, not words, unlike LeetCode 127.
 
+## 解題口訣
+
+> **口訣:** 用萬用字元模式 (如 h*t) 預先建鄰接索引取代兩兩比對, 再從 beginWord 執行無權圖 BFS 逐層擴散, 第一次碰到 endWord 的步數即最短編輯距離.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

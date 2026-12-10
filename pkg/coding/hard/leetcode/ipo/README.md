@@ -48,6 +48,10 @@ flowchart TD
     Finished --> Result["回傳 final maximized capital"]
 ```
 
+## 解題口訣
+
+> **口訣:** 專案按啟動資本升序排好, 每輪用指針解鎖所有買得起的專案進 Max-Heap, 再彈出最大利潤滾動放大資本.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

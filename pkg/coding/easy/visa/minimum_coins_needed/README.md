@@ -50,6 +50,10 @@ flowchart TD
   - Remaining 0 rupees.
   - Output: `0`.
 
+## 解題口訣
+
+> **口訣:** 因為 10 元紙鈔是 1 元硬幣的整倍數, 貪心盡量換成 10 元紙鈔即可最小化硬幣數, 答案直接是 targetAmount % 10.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

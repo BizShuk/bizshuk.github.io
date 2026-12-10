@@ -49,6 +49,10 @@ flowchart TD
     EndState --> Result["回傳最後重量 (1) 或 0"]
 ```
 
+## 解題口訣
+
+> **口訣:** 用 MaxHeap 維護當前所有石頭, 每輪彈出最重兩顆對撞; 若重量不等就把差額推回堆中, 直到剩 1 顆或空堆為止.
+
 ## Data Structures
 
 | Structure         | Stores                   | Why it fits                                            | Cost                                   |

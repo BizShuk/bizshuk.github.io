@@ -51,6 +51,10 @@ flowchart TD
   - Second highest frequency = 2.
   - Output: `"for"`.
 
+## 解題口訣
+
+> **口訣:** 用 Hash Map 統計各單字頻率後找出最高頻率 maxFreq, 再挑嚴格小於 maxFreq 的次高頻率且字典序最小單字; 不足兩類或全同頻回傳空字串.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

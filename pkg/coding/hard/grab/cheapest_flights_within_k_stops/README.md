@@ -51,6 +51,10 @@ flowchart LR
 
 - Output: `700` (path `0 -> 1 -> 2 -> 3` costs `400` but uses 2 stops `> maxStops`).
 
+## 解題口訣
+
+> **口訣:** 雙緩衝 Bellman-Ford 跑 K+1 輪, 每輪只讀上一輪 dist 寫入 nextDist, 嚴格限制每步只多飛一條邊.
+
 ## Sub-problems
 
 1. Double-Buffered Bellman-Ford `(K+1)`-Step Relaxation -> `cheapest_flights.go` (`FindCheapestPrice`), $O(K \cdot E)$ time, $O(V)$ space.

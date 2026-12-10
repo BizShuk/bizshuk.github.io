@@ -69,6 +69,10 @@ flowchart TD
 - `+10` meets `-5`: `|+10| = 10 > |-5| = 5`, so `-5` explodes, `+10` survives.
 - Result: `[10]`.
 
+## 解題口訣
+
+> **口訣:** 往右必入棧, 靜止遇右炸; 往左持續撞毀棧頂往右或靜止, 直到打贏入棧, 同歸於盡或遇左停手.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

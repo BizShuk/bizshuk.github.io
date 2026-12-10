@@ -27,6 +27,10 @@ Constraints: each list has `0..50` nodes, `-100 <= Node.val <= 100`, both lists 
 
 Example: `list1 = [1,2,4]`, `list2 = [1,3,4]` -> `[1,1,2,3,4,4]`.
 
+## 解題口訣
+
+> **口訣:** 建 sentinel 虛擬頭節點省去空串列特判, 雙指標比較串列前端接上較小節點並前移, 一邊走完直接掛上另一邊剩餘串列.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

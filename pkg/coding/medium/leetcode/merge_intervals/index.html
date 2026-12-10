@@ -174,6 +174,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -188,6 +214,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -459,7 +500,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p>An interval <code>[start, end]</code> covers every number from <code>start</code> to <code>end</code> inclusive. Given a collection of intervals, merge all overlapping intervals and return the result ordered by start.</p>
 <p>Constraints (assumed): <code>0 &lt;= len(intervals) &lt;= 10^5</code>, each interval has <code>start &lt;= end</code>, values fit in <code>int</code>, input may be unsorted.</p>
 <p>Example: <code>[[1,3],[2,6],[8,10],[15,18]]</code> → <code>[[1,6],[8,10],[15,18]]</code>, because <code>[1,3]</code> and <code>[2,6]</code> overlap into <code>[1,6]</code>.</p>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 先依起點排序讓重疊區間相鄰; 掃描時若新起點不超過前塊終點就用 <code>max</code> 撐大右界, 否則另開新塊.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -558,8 +603,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">interval.go</button><button type="button" class="code-tab" data-tab="file-1">merger.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">interval.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"cmp"</span>
-<span class="w">	</span><span class="s">"slices"</span>
+<span class="w">	</span><span class="s">&quot;cmp&quot;</span>
+<span class="w">	</span><span class="s">&quot;slices&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// Interval [Interval Overlap &amp; Merge] is the inclusive range [Start, End].</span>
@@ -609,10 +654,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">lastIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">	</span><span class="c1">// [Interval Overlap &amp; Merge]</span>
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">lastIndex</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">[</span><span class="nx">lastIndex</span><span class="p">].</span><span class="nx">Overlaps</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">[</span><span class="nx">lastIndex</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">[</span><span class="nx">lastIndex</span><span class="p">].</span><span class="nx">Extend</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">[</span><span class="nx">lastIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">[</span><span class="nx">lastIndex</span><span class="p">].</span><span class="nx">Extend</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span>
 <span class="w">		</span><span class="k">return</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">merger</span><span class="p">.</span><span class="nx">blocks</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span>
 <span class="p">}</span>
 
 <span class="c1">// Result [Greedy Interval Sweep] returns the merged blocks in ascending order.</span>
@@ -622,7 +667,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -630,18 +675,18 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Example_integration runs sort then sweep by hand: Interval owns the overlap</span>
 <span class="c1">// test and the extension, the Merger owns the output run, Merge is the adapter</span>
-<span class="c1">// to the judge's [][]int.</span>
+<span class="c1">// to the judge&#39;s [][]int.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">intervals</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">Interval</span><span class="p">{</span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">),</span><span class="w"> </span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">18</span><span class="p">)}</span>
 <span class="w">	</span><span class="nx">SortByStart</span><span class="p">(</span><span class="nx">intervals</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"sorted by start:"</span><span class="p">,</span><span class="w"> </span><span class="nx">intervals</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"[1,3] overlaps [2,6]:"</span><span class="p">,</span><span class="w"> </span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">).</span><span class="nx">Overlaps</span><span class="p">(</span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;sorted by start:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">intervals</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[1,3] overlaps [2,6]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">).</span><span class="nx">Overlaps</span><span class="p">(</span><span class="nx">NewInterval</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)))</span>
 
 <span class="w">	</span><span class="nx">merger</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewMerger</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nx">intervals</span><span class="p">))</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">interval</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">intervals</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">merger</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">interval</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Merger result:"</span><span class="p">,</span><span class="w"> </span><span class="nx">merger</span><span class="p">.</span><span class="nx">Result</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Merger result:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">merger</span><span class="p">.</span><span class="nx">Result</span><span class="p">())</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// sorted by start: [{1 3} {2 6} {8 10} {15 18}]</span>
 <span class="w">	</span><span class="c1">// [1,3] overlaps [2,6]: true</span>

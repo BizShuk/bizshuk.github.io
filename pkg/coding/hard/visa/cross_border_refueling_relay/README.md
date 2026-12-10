@@ -69,3 +69,7 @@ sequenceDiagram
     H-->>C: Pop max fuel (40) -> stops = 2, current fuel = 70 + 40 = 110 >= 100
     Note over C: Successfully reached target 100 with 2 stops!
 ```
+
+## 解題口訣
+
+> **口訣:** 一路開到底, 把經過的加油站油量全推進 Max-Heap; 沒油走不動時就從堆頂補最大桶油, 直到抵達終點或無油可補.

@@ -27,6 +27,12 @@ space_complexity: easy O(N x M) -> hard O(N)
 
 ---
 
+## 解題口訣
+
+> **口訣:** 湊組合數外層走硬幣, 內層金額由小到大正向累加; `dp[0] = 1` 起步, 確保同組硬幣不因順序重複計算.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

@@ -63,6 +63,10 @@ flowchart LR
   - Total = $3 \times (7 - 3 - 1) = 3 \times 3 = 9$.
   - Output: `9`.
 
+## 解題口訣
+
+> **口訣:** 鍵數 `<= 6` 直接單按 `'A'` 最優; 超過 6 次時枚舉最後一次全選複製的斷點 `j` (留 2 鍵 `Ctrl-A`/`Ctrl-C` 其餘全貼上), 取 `dp[j] * (i - j - 1)` 最大值.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

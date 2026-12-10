@@ -61,6 +61,10 @@ flowchart TD
   - 0 coins required for amount 0.
   - Output: `0`.
 
+## 解題口訣
+
+> **口訣:** 完全背包一維 DP: 設 `dp[0] = 0` 其餘初始化為 `amount + 1`, 由小到大枚舉目標金額並嘗試每種硬幣轉移 `dp[i] = min(dp[i], dp[i - coin] + 1)`, 若仍大於 `amount` 回傳 `-1`.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

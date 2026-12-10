@@ -26,6 +26,12 @@ space_complexity: easy O(V x V) -> hard O(V + E)
 
 ---
 
+## 解題口訣
+
+> **口訣:** 建圖先去重保留最小權邊, 用 Min-Heap 每次彈出當前最近節點做鬆弛, 並以 d > dist[u] 懶惰丟棄過期狀態.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

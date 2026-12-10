@@ -48,6 +48,10 @@ flowchart LR
 
 - Output: `"apbqcrst"`.
 
+## 解題口訣
+
+> **口訣:** 雙指標同步交錯取字元寫入預先配置容量的 strings.Builder, 其中一條走完後直接把較長字串的剩餘尾段接在後面.
+
 ## Sub-problems
 
 1. Alternating two-pointer string interleaver -> `alternating_merger.go` (`AlternatingMerger`), $O(N + M)$ time, $O(N + M)$ space.

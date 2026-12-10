@@ -52,6 +52,10 @@ flowchart LR
     Occ --> R2["Rover 2: (3,3,E) -> MMRMMRMRRM -> (5,1,E)"]
 ```
 
+## 解題口訣
+
+> **口訣:** 方向按順時針編號並用模運算 `(dir+1)%4` 與 `(dir+3)%4` 轉向, 移動前先於 Plateau 檢查邊界與佔用表再依碰撞策略處置.
+
 ## Sub-problems
 
 1. Grid boundary and occupancy tracking -> `plateau.go` (`Plateau`), $O(1)$ per check/move, $O(R)$ space.

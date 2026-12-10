@@ -22,6 +22,10 @@ Constraints: `1 <= len(nums) <= 5000`; `-10⁴ <= nums[i], target <= 10⁴`; all
 
 Example: `nums = [4,5,6,7,0,1,2]`, `target = 0` gives `4`.
 
+## 解題口訣
+
+> **口訣:** 先用 `mid` 比 `hi` 找出極小值斷點 `p`, 把陣列切成兩段遞增區間; 比對端點鎖定唯一可能包含 `target` 的那半段做二分搜尋.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

@@ -36,6 +36,10 @@ Profit = (5 - 1) + (8 - 3) = 9.
 
 The statement lists `[10, 1, 5, 8, 7, 12] -> 11` (buy at 1, sell at 12). Under the stated rules that is not optimal: buy at 1, sell at 8 (+7), buy at 7, sell at 12 (+5) gives `12`. No single rule reproduces all five examples (a cooldown rule gives 11 here but breaks examples 1 and 4), so the tests use the correct `12`.
 
+## 解題口訣
+
+> **口訣:** 無限次買賣不留戀回檔, 只要明天比今天貴就吃下正價差; 谷底買入, 峰頂賣出, 一趟線性掃描收齊所有上漲段.
+
 ## Data Structures
 
 | Structure                  | Stores                                          | Why it fits                                                     | Cost          |

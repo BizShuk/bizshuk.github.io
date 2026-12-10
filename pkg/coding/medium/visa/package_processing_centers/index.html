@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -521,7 +562,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     Note over R,C2: C2 empty, C0 closed, C1 empty -&gt; Saturation!
     Note over R: Reset open centers: C1-&gt;2, C2-&gt;1
     R-&gt;&gt;C2: accepted (rem: 0, count: 2)
-    Note over R: Final counts: C0: 1, C1: 2, C2: 2. Tie-break -&gt; Index 2</pre></div><section class="sig-studio" id="sig-studio">
+    Note over R: Final counts: C0: 1, C1: 2, C2: 2. Tie-break -&gt; Index 2</pre></div>
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 以循環指標 <code>currentPointer</code> 依序掃描未關閉節點並扣減剩餘容量; 若繞行一圈仍無人可收且尚有開啟節點, 則全體開啟節點重置容量後立刻重掃, 同分取最大索引.</p>
+</blockquote></section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -583,7 +628,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// CanAccept [Center Capacity State] evaluates whether this center is eligible to receive a package.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">center</span><span class="w"> </span><span class="o">*</span><span class="nx">ProcessingCenter</span><span class="p">)</span><span class="w"> </span><span class="nx">CanAccept</span><span class="p">()</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">!</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">center</span><span class="p">.</span><span class="nx">RemainingCapacity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="p">!</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">center</span><span class="p">.</span><span class="nx">RemainingCapacity</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span>
 <span class="p">}</span>
 
 <span class="c1">// AcceptPackage [Center Capacity State] decrements available capacity and records a successfully processed transaction.</span>
@@ -596,22 +641,22 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// ResetCapacity [Cluster Capacity Reset] restores available capacity to maximum if the node remains operational.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">center</span><span class="w"> </span><span class="o">*</span><span class="nx">ProcessingCenter</span><span class="p">)</span><span class="w"> </span><span class="nx">ResetCapacity</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">center</span><span class="p">.</span><span class="nx">RemainingCapacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">center</span><span class="p">.</span><span class="nx">MaxCapacity</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">center</span><span class="p">.</span><span class="nx">RemainingCapacity</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">center</span><span class="p">.</span><span class="nx">MaxCapacity</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
 <span class="c1">// CloseCenter [Center Closure] permanently deactivates this center.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">center</span><span class="w"> </span><span class="o">*</span><span class="nx">ProcessingCenter</span><span class="p">)</span><span class="w"> </span><span class="nx">CloseCenter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">	</span><span class="nx">center</span><span class="p">.</span><span class="nx">RemainingCapacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="nx">center</span><span class="p">.</span><span class="nx">RemainingCapacity</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">cycle_router.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"strconv"</span>
-<span class="w">	</span><span class="s">"strings"</span>
+<span class="w">	</span><span class="s">&quot;strconv&quot;</span>
+<span class="w">	</span><span class="s">&quot;strings&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// CycleRouter [Cyclic Package Router] coordinates round-robin package distribution, node failover, and cyclic resets.</span>
@@ -624,8 +669,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// NewCycleRouter [Center Pool Initialization] constructs a cyclic router managing the given initial capacities.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewCycleRouter</span><span class="p">(</span><span class="nx">centerCapacities</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleRouter</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">centersList</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="o">*</span><span class="nx">ProcessingCenter</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">centerCapacities</span><span class="p">))</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">centerCapacities</span><span class="p">);</span><span class="w"> </span><span class="nx">centerIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">centersList</span><span class="p">[</span><span class="nx">centerIndex</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">NewProcessingCenter</span><span class="p">(</span><span class="nx">centerIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">centerCapacities</span><span class="p">[</span><span class="nx">centerIndex</span><span class="p">])</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">centerCapacities</span><span class="p">);</span><span class="w"> </span><span class="nx">centerIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">centersList</span><span class="p">[</span><span class="nx">centerIndex</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">NewProcessingCenter</span><span class="p">(</span><span class="nx">centerIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">centerCapacities</span><span class="p">[</span><span class="nx">centerIndex</span><span class="p">])</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">CycleRouter</span><span class="p">{</span>
 <span class="w">		</span><span class="nx">centers</span><span class="p">:</span><span class="w">        </span><span class="nx">centersList</span><span class="p">,</span>
@@ -637,7 +682,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// HasOperationalCenters [Operational Availability Check] checks whether any center remains open in the cluster.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">router</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleRouter</span><span class="p">)</span><span class="w"> </span><span class="nx">HasOperationalCenters</span><span class="p">()</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">center</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">centers</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">center</span><span class="p">.</span><span class="nx">IsClosed</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
@@ -654,18 +699,18 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// RoutePackage [Round-Robin Package Routing] dispatches a single incoming package according to round-robin constraints.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">router</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleRouter</span><span class="p">)</span><span class="w"> </span><span class="nx">RoutePackage</span><span class="p">()</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="c1">// [Operational Availability Check]</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">router</span><span class="p">.</span><span class="nx">HasOperationalCenters</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">!</span><span class="nx">router</span><span class="p">.</span><span class="nx">HasOperationalCenters</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [Round-Robin Scan] First pass: scan one full round from currentPointer</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">attempts</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span>
 <span class="w">		</span><span class="nx">candidateCenter</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">centers</span><span class="p">[</span><span class="nx">targetIndex</span><span class="p">]</span>
 
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">candidateCenter</span><span class="p">.</span><span class="nx">CanAccept</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">candidateCenter</span><span class="p">.</span><span class="nx">AcceptPackage</span><span class="p">()</span>
-<span class="w">			</span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span>
+<span class="w">			</span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span>
 <span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
@@ -674,13 +719,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">router</span><span class="p">.</span><span class="nx">ResetAllOpenCenters</span><span class="p">()</span>
 
 <span class="w">	</span><span class="c1">// [Post-Reset Retry Scan] Second pass: dispatch immediately after capacity restoration</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="p">;</span><span class="w"> </span><span class="nx">attempts</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">attempts</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span>
 <span class="w">		</span><span class="nx">candidateCenter</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">centers</span><span class="p">[</span><span class="nx">targetIndex</span><span class="p">]</span>
 
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">candidateCenter</span><span class="p">.</span><span class="nx">CanAccept</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">candidateCenter</span><span class="p">.</span><span class="nx">AcceptPackage</span><span class="p">()</span>
-<span class="w">			</span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span>
+<span class="w">			</span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span>
 <span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
@@ -690,7 +735,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// CloseCenterByID [Center Closure] handles permanent shutdown of the designated center node.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">router</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleRouter</span><span class="p">)</span><span class="w"> </span><span class="nx">CloseCenterByID</span><span class="p">(</span><span class="nx">targetIndex</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">targetIndex</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">targetIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">router</span><span class="p">.</span><span class="nx">centers</span><span class="p">[</span><span class="nx">targetIndex</span><span class="p">].</span><span class="nx">CloseCenter</span><span class="p">()</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
@@ -698,12 +743,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// ProcessEvent [Event Log Dispatch] parses and executes an event log command.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">router</span><span class="w"> </span><span class="o">*</span><span class="nx">CycleRouter</span><span class="p">)</span><span class="w"> </span><span class="nx">ProcessEvent</span><span class="p">(</span><span class="nx">eventLog</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">trimmedLog</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">eventLog</span><span class="p">)</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">trimmedLog</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"PACKAGE"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">trimmedLog</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;PACKAGE&quot;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">RoutePackage</span><span class="p">()</span>
 <span class="w">	</span><span class="p">}</span>
 
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">HasPrefix</span><span class="p">(</span><span class="nx">trimmedLog</span><span class="p">,</span><span class="w"> </span><span class="s">"CLOSURE "</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">indexString</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimPrefix</span><span class="p">(</span><span class="nx">trimmedLog</span><span class="p">,</span><span class="w"> </span><span class="s">"CLOSURE "</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">HasPrefix</span><span class="p">(</span><span class="nx">trimmedLog</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;CLOSURE &quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">indexString</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimPrefix</span><span class="p">(</span><span class="nx">trimmedLog</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;CLOSURE &quot;</span><span class="p">)</span>
 <span class="w">		</span><span class="nx">closedIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">parseError</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strconv</span><span class="p">.</span><span class="nx">Atoi</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">indexString</span><span class="p">))</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">parseError</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">router</span><span class="p">.</span><span class="nx">CloseCenterByID</span><span class="p">(</span><span class="nx">closedIndex</span><span class="p">)</span>
@@ -723,12 +768,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">highestProcessedCount</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
 <span class="w">	</span><span class="nx">busiestIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
 
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="p">;</span><span class="w"> </span><span class="nx">centerIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">centerIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">totalCenters</span><span class="p">;</span><span class="w"> </span><span class="nx">centerIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">currentCount</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">centers</span><span class="p">[</span><span class="nx">centerIndex</span><span class="p">].</span><span class="nx">ProcessedCount</span>
 <span class="w">		</span><span class="c1">// &gt;= ensures largest index wins in case of ties</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">currentCount</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">highestProcessedCount</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">highestProcessedCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">currentCount</span>
-<span class="w">			</span><span class="nx">busiestIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">centerIndex</span>
+<span class="w">			</span><span class="nx">highestProcessedCount</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentCount</span>
+<span class="w">			</span><span class="nx">busiestIndex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">centerIndex</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
@@ -737,7 +782,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -747,18 +792,18 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">capacities</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">dailyLog</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span>
-<span class="w">		</span><span class="s">"PACKAGE"</span><span class="p">,</span>
-<span class="w">		</span><span class="s">"PACKAGE"</span><span class="p">,</span>
-<span class="w">		</span><span class="s">"PACKAGE"</span><span class="p">,</span>
-<span class="w">		</span><span class="s">"PACKAGE"</span><span class="p">,</span>
-<span class="w">		</span><span class="s">"CLOSURE 0"</span><span class="p">,</span>
-<span class="w">		</span><span class="s">"PACKAGE"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">&quot;PACKAGE&quot;</span><span class="p">,</span>
+<span class="w">		</span><span class="s">&quot;PACKAGE&quot;</span><span class="p">,</span>
+<span class="w">		</span><span class="s">&quot;PACKAGE&quot;</span><span class="p">,</span>
+<span class="w">		</span><span class="s">&quot;PACKAGE&quot;</span><span class="p">,</span>
+<span class="w">		</span><span class="s">&quot;CLOSURE 0&quot;</span><span class="p">,</span>
+<span class="w">		</span><span class="s">&quot;PACKAGE&quot;</span><span class="p">,</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">router</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewCycleRouter</span><span class="p">(</span><span class="nx">capacities</span><span class="p">)</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">eventIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">eventLog</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dailyLog</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">dispatched</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">ProcessEvent</span><span class="p">(</span><span class="nx">eventLog</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Event %d (%s) -&gt; Handled: %t, CurrentPointer: %d\n"</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Event %d (%s) -&gt; Handled: %t, CurrentPointer: %d\n&quot;</span><span class="p">,</span>
 <span class="w">			</span><span class="nx">eventIndex</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">eventLog</span><span class="p">,</span><span class="w"> </span><span class="nx">dispatched</span><span class="p">,</span><span class="w"> </span><span class="nx">router</span><span class="p">.</span><span class="nx">currentPointer</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 

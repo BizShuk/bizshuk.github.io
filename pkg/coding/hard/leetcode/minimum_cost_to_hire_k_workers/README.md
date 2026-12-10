@@ -52,6 +52,10 @@ flowchart TD
     LoopWorkers --> Done["走訪結束，回傳 minTotalCost"]
 ```
 
+## 解題口訣
+
+> **口訣:** 工人依 wage/quality 比率升序走訪, 以當前工人為團隊最高費率基準, 同時用大小為 K 的 Max-Heap 淘汰最高 quality 以壓低總和.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

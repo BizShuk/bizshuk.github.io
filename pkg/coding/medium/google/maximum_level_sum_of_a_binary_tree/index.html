@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -478,7 +519,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     N1 --&gt; N3[&quot;Level 2: 0&quot;]
     N2 --&gt; N4[&quot;Level 3: 7&quot;]
     N2 --&gt; N5[&quot;Level 3: -8&quot;]</pre></div>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> BFS 鎖定每層大小批次累加總和, 最大值初始化為負無窮且只用嚴格大於更新, 平手自然保留最淺層.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -575,9 +620,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">bfs_level_finder.go</button><button type="button" class="code-tab" data-tab="file-1">dfs_level_finder.go</button><button type="button" class="code-tab" data-tab="file-2">level_sum_finder.go</button><button type="button" class="code-tab" data-tab="file-3">maximum_level_sum_of_a_binary_tree.go</button><button type="button" class="code-tab" data-tab="file-4">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">bfs_level_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"math"</span>
+<span class="w">	</span><span class="s">&quot;math&quot;</span>
 
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// BFSLevelFinder [Level Sum Maximization] computes the maximum level sum using breadth-first level-order traversal.</span>
@@ -600,27 +645,27 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">currentLevel</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span>
 
 <span class="w">	</span><span class="c1">// [Level-Order Batch Accumulation]</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">levelSize</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">)</span>
 <span class="w">		</span><span class="nx">levelSum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
 
-<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">idx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">idx</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">levelSize</span><span class="p">;</span><span class="w"> </span><span class="nx">idx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">idx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">idx</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">levelSize</span><span class="p">;</span><span class="w"> </span><span class="nx">idx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">currentNode</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
 <span class="w">			</span><span class="nx">levelSum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Val</span>
 
 <span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="p">)</span>
+<span class="w">				</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="p">)</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="p">)</span>
+<span class="w">				</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="p">)</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">		</span><span class="p">}</span>
 
-<span class="w">		</span><span class="c1">// [Maximum Level Tie-Breaking] Strict '&gt;' preserves the smallest level on ties.</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">levelSum</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">maxSum</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">maxSum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">levelSum</span>
-<span class="w">			</span><span class="nx">bestLevel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">currentLevel</span>
+<span class="w">		</span><span class="c1">// [Maximum Level Tie-Breaking] Strict &#39;&gt;&#39; preserves the smallest level on ties.</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">levelSum</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">maxSum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">maxSum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">levelSum</span>
+<span class="w">			</span><span class="nx">bestLevel</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentLevel</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">currentLevel</span><span class="o">++</span>
 <span class="w">	</span><span class="p">}</span>
@@ -631,9 +676,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">dfs_level_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"math"</span>
+<span class="w">	</span><span class="s">&quot;math&quot;</span>
 
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// DFSLevelFinder [Level Sum Maximization] computes the maximum level sum by accumulating per-depth totals via DFS.</span>
@@ -652,12 +697,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">levelSums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">accumulate</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">node</span><span class="w"> </span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">],</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">accumulate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">node</span><span class="w"> </span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">],</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">accumulate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">node</span><span class="w"> </span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">],</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">node</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">return</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">levelSums</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">levelSums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">levelSums</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">levelSums</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">levelSums</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">levelSums</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">levelSums</span><span class="p">[</span><span class="nx">depth</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nx">Val</span>
 <span class="w">		</span><span class="nx">accumulate</span><span class="p">(</span><span class="nx">node</span><span class="p">.</span><span class="nx">Left</span><span class="p">,</span><span class="w"> </span><span class="nx">depth</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
@@ -671,9 +716,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">maxSum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">MinInt</span>
 <span class="w">	</span><span class="nx">bestLevel</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">levelIdx</span><span class="p">,</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">levelSums</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">maxSum</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">maxSum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sum</span>
-<span class="w">			</span><span class="nx">bestLevel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">levelIdx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">maxSum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">maxSum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">sum</span>
+<span class="w">			</span><span class="nx">bestLevel</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">levelIdx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">bestLevel</span>
@@ -682,7 +727,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">level_sum_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// LevelSumFinder [Level Sum Maximization] defines a strategy for finding the 1-indexed level with the maximum node sum.</span>
@@ -693,7 +738,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">maximum_level_sum_of_a_binary_tree.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 <span class="p">)</span>
 
 <span class="c1">// LevelSumAnalyzer [Level Sum Maximization] delegates level-sum maximization to an injected LevelSumFinder strategy.</span>
@@ -715,9 +760,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"fmt"</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
 
-<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="w">	</span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 <span class="p">)</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -732,10 +777,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="p">})</span>
 
 <span class="w">	</span><span class="nx">bfsFinder</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewBFSLevelFinder</span><span class="p">()</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"BFSLevelFinder result: %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">bfsFinder</span><span class="p">.</span><span class="nx">MaxLevelSum</span><span class="p">(</span><span class="nx">root</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;BFSLevelFinder result: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">bfsFinder</span><span class="p">.</span><span class="nx">MaxLevelSum</span><span class="p">(</span><span class="nx">root</span><span class="p">))</span>
 
 <span class="w">	</span><span class="nx">dfsFinder</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewDFSLevelFinder</span><span class="p">()</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"DFSLevelFinder result: %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">dfsFinder</span><span class="p">.</span><span class="nx">MaxLevelSum</span><span class="p">(</span><span class="nx">root</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;DFSLevelFinder result: %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">dfsFinder</span><span class="p">.</span><span class="nx">MaxLevelSum</span><span class="p">(</span><span class="nx">root</span><span class="p">))</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// BFSLevelFinder result: 2</span>

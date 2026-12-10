@@ -42,6 +42,12 @@ func MinimizeMaximumLatencyDiscreteBinarySearch(nodeCount int, networkEdges [][]
 
 ---
 
+## 解題口訣
+
+> **口訣:** 邊依延遲升序排序後用 DSU 逐一合併 (Kruskal), 當連通分量降到 k 個時, 當前加入的那條邊權就是最小化後的最大延遲.
+
+---
+
 ## Architecture & Mathematical Equivalence
 
 The problem can be modeled from two symmetric viewpoints that yield identical optimal bounds:

@@ -49,6 +49,10 @@ flowchart LR
 
 - Output: `"1011"`.
 
+## 解題口訣
+
+> **口訣:** 建立數值反查索引表後從 `1` 到 `N` 依序擴張 `[minIdx, maxIdx]`, 只要區間寬度 `maxIdx - minIdx + 1 == targetLen` 即代表 `1..targetLen` 剛好連續.
+
 ## Sub-problems
 
 1. Value-to-index mapping and running span check -> `span_tracker.go` (`SpanTracker`), $O(N)$ time, $O(N)$ space.

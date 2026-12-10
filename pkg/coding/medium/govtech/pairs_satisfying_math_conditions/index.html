@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -485,7 +526,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     N1 --&gt; N2[&quot;150 (rem 30): match 30 -&gt; +1, map={30:2,20:1}&quot;]
     N2 --&gt; N3[&quot;100 (rem 40): match 20 -&gt; +1, map={30:2,20:1,40:1}&quot;]
     N3 --&gt; N4[&quot;40 (rem 40): match 20 -&gt; +1 -&gt; total=3&quot;]</pre></div>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 餘數加總題把負餘數正規化後用雜湊表配對互補餘數; 絕對值不等式化簡為 <code>2*max(|a|,|b|) &lt;= limit</code>, 取絕對值排序後雙指標計數.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -574,7 +619,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">inequality_pair_counter.go</button><button type="button" class="code-tab" data-tab="file-1">modulo_pair_counter.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button><button type="button" class="code-tab" data-tab="file-3">example_inequality.go</button><button type="button" class="code-tab" data-tab="file-4">example_modulo.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">inequality_pair_counter.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"sort"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;sort&quot;</span>
 
 <span class="c1">// InequalityPairCounter [Magnitude Sorting &amp; Counting] counts pairs (i &lt; j) where |a - b| + |a + b| &lt;= limit.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">InequalityPairCounter</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
@@ -586,27 +631,27 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Count [Magnitude Sorting &amp; Counting] returns the number of pairs (i &lt; j) satisfying |a - b| + |a + b| &lt;= limit.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><span class="nx">InequalityPairCounter</span><span class="p">)</span><span class="w"> </span><span class="nx">Count</span><span class="p">(</span><span class="nx">numbers</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [Absolute Magnitude Extraction &amp; Sorting]</span>
 <span class="w">	</span><span class="nx">absVals</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">))</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">val</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">numbers</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">val</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nx">val</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">val</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">val</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="nx">val</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">absVals</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">val</span>
+<span class="w">		</span><span class="nx">absVals</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">val</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">sort</span><span class="p">.</span><span class="nx">Ints</span><span class="p">(</span><span class="nx">absVals</span><span class="p">)</span>
 
 <span class="w">	</span><span class="c1">// [Threshold Pair Counting]</span>
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">totalPairs</span><span class="w"> </span><span class="kt">int64</span>
 <span class="w">	</span><span class="nx">maxAllowedAbs</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rightIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">rightIdx</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">absVals</span><span class="p">);</span><span class="w"> </span><span class="nx">rightIdx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rightIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">rightIdx</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">absVals</span><span class="p">);</span><span class="w"> </span><span class="nx">rightIdx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">absVals</span><span class="p">[</span><span class="nx">rightIdx</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">maxAllowedAbs</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">totalPairs</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="kt">int64</span><span class="p">(</span><span class="nx">rightIdx</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">totalPairs</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">rightIdx</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">totalPairs</span>
@@ -624,14 +669,14 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Count [Modular Complement Counting] returns the number of pairs (i &lt; j) with (numbers[i] + numbers[j]) % divisor == 0.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><span class="nx">ModuloPairCounter</span><span class="p">)</span><span class="w"> </span><span class="nx">Count</span><span class="p">(</span><span class="nx">numbers</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">divisor</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">divisor</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">divisor</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">remainderCounts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int64</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">remainderCounts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int64</span><span class="p">)</span>
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">totalPairs</span><span class="w"> </span><span class="kt">int64</span>
 
 <span class="w">	</span><span class="c1">// [Normalized Remainder &amp; Complement Lookup]</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">numbers</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">rem</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">((</span><span class="nx">numbers</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">divisor</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">divisor</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">divisor</span>
 <span class="w">		</span><span class="nx">complement</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="nx">divisor</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">rem</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">divisor</span>
 <span class="w">		</span><span class="nx">totalPairs</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">remainderCounts</span><span class="p">[</span><span class="nx">complement</span><span class="p">]</span>
@@ -643,11 +688,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"flag"</span>
-<span class="w">	</span><span class="s">"fmt"</span>
-<span class="w">	</span><span class="s">"os"</span>
-<span class="w">	</span><span class="s">"strconv"</span>
-<span class="w">	</span><span class="s">"strings"</span>
+<span class="w">	</span><span class="s">&quot;flag&quot;</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
+<span class="w">	</span><span class="s">&quot;os&quot;</span>
+<span class="w">	</span><span class="s">&quot;strconv&quot;</span>
+<span class="w">	</span><span class="s">&quot;strings&quot;</span>
 <span class="p">)</span>
 
 <span class="kd">type</span><span class="w"> </span><span class="nx">exampleItem</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -657,23 +702,23 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">exampleName</span><span class="w"> </span><span class="kt">string</span>
-<span class="w">	</span><span class="nx">flag</span><span class="p">.</span><span class="nx">StringVar</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">exampleName</span><span class="p">,</span><span class="w"> </span><span class="s">"example"</span><span class="p">,</span><span class="w"> </span><span class="s">"all"</span><span class="p">,</span><span class="w"> </span><span class="s">"specific example to run (default: all)"</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">flag</span><span class="p">.</span><span class="nx">StringVar</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">exampleName</span><span class="p">,</span><span class="w"> </span><span class="s">"run"</span><span class="p">,</span><span class="w"> </span><span class="s">"all"</span><span class="p">,</span><span class="w"> </span><span class="s">"alias for -example"</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">flag</span><span class="p">.</span><span class="nx">StringVar</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">exampleName</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;example&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;specific example to run (default: all)&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">flag</span><span class="p">.</span><span class="nx">StringVar</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">exampleName</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;run&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;alias for -example&quot;</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">flag</span><span class="p">.</span><span class="nx">Parse</span><span class="p">()</span>
 
 <span class="w">	</span><span class="nx">examples</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">exampleItem</span><span class="p">{</span>
-<span class="w">		</span><span class="p">{</span><span class="s">"modulo"</span><span class="p">,</span><span class="w"> </span><span class="nx">Example_modulo</span><span class="p">},</span>
-<span class="w">		</span><span class="p">{</span><span class="s">"inequality"</span><span class="p">,</span><span class="w"> </span><span class="nx">Example_inequality</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="s">&quot;modulo&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">Example_modulo</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="s">&quot;inequality&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">Example_inequality</span><span class="p">},</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">runItem</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">item</span><span class="w"> </span><span class="nx">exampleItem</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">examples</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"--- %s ---\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">)</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">examples</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;--- %s ---\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="nx">item</span><span class="p">.</span><span class="nx">fn</span><span class="p">()</span>
 <span class="w">	</span><span class="p">}</span>
 
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">exampleName</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"all"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">exampleName</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">exampleName</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">exampleName</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">examples</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">runItem</span><span class="p">(</span><span class="nx">item</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
@@ -687,9 +732,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Fprintf</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"unknown example %q. Available: all"</span><span class="p">,</span><span class="w"> </span><span class="nx">exampleName</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Fprintf</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;unknown example %q. Available: all&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">exampleName</span><span class="p">)</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">examples</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Fprintf</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stderr</span><span class="p">,</span><span class="w"> </span><span class="s">", %s"</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Fprintf</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stderr</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;, %s&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Fprintln</span><span class="p">(</span><span class="nx">os</span><span class="p">.</span><span class="nx">Stderr</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">os</span><span class="p">.</span><span class="nx">Exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
@@ -697,26 +742,26 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">example_inequality.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="c1">// Example_inequality demonstrates InequalityPairCounter.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_inequality</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">counter</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewInequalityPairCounter</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">nums</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Inequality counter (limit 6): %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">Count</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Inequality counter (limit 6): %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">Count</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">))</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Inequality counter (limit 6): 3</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">example_modulo.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="c1">// Example_modulo demonstrates ModuloPairCounter.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_modulo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">counter</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewModuloPairCounter</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">nums</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">150</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Modulo counter (divisor 60): %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">Count</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Modulo counter (divisor 60): %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">Count</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">))</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Modulo counter (divisor 60): 3</span>
 <span class="p">}</span>

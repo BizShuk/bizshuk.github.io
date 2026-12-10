@@ -39,6 +39,12 @@ func FindLadders(beginWord, endWord string, wordList []string) [][]string
 
 ---
 
+## 解題口訣
+
+> **口訣:** 先用 BFS 逐層擴展並記錄前驅節點建出最短路徑 DAG, 再從 endWord 沿 DAG 反向 DFS 回溯枚舉所有最短序列.
+
+---
+
 ## 3. 架構設計：為什麼是 BFS + DFS？
 
 此題若單純使用 DFS 回溯，搜尋樹極為龐大（最壞情況 $O(N!)$），必然超時（TLE）；若單純使用 BFS 佇列儲存整條路徑，每一層佇列中會複製龐大的字串陣列，引發記憶體爆炸（MLE）。

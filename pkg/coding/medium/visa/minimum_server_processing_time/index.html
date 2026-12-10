@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -525,7 +566,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 <li>Each server handles its own native request in 1 unit of time in parallel. Output: <code>1</code>.</li>
 </ul>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 對時間上限 <code>T</code> 二分搜 <code>[1, 2M]</code>: 統計各伺服器原生請求數, 過載機的超出量 <code>cnt[i] - T</code> 總和若小於等於閒置機可吸收的跨機配額 <code>floor((T - cnt[i]) / 2)</code> 總和即為可行.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -666,10 +711,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="w">		</span><span class="c1">// [Capacity Feasibility Check]</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">CanCompleteWithinHorizon</span><span class="p">(</span><span class="nx">candidateHorizon</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">optimalHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">candidateHorizon</span>
-<span class="w">			</span><span class="nx">highHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">candidateHorizon</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="nx">optimalHorizon</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">candidateHorizon</span>
+<span class="w">			</span><span class="nx">highHorizon</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">candidateHorizon</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">lowHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">candidateHorizon</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="nx">lowHorizon</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">candidateHorizon</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
@@ -726,15 +771,15 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverID</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">serverID</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">serverCount</span><span class="p">;</span><span class="w"> </span><span class="nx">serverID</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">assignedCount</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">requestFrequencies</span><span class="p">[</span><span class="nx">serverID</span><span class="p">]</span>
 
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">assignedCount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">timeHorizon</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">assignedCount</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">timeHorizon</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="c1">// This server cannot complete all its native requests within timeHorizon.</span>
 <span class="w">			</span><span class="c1">// The remaining requests must be offloaded to other servers.</span>
-<span class="w">			</span><span class="nx">totalExcessRequests</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="kt">int64</span><span class="p">(</span><span class="nx">assignedCount</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">timeHorizon</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">totalExcessRequests</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">assignedCount</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">timeHorizon</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="c1">// This server finishes all native requests in assignedCount time units.</span>
 <span class="w">			</span><span class="c1">// Its remaining idle time can be utilized to process foreign requests (2 units each).</span>
 <span class="w">			</span><span class="nx">idleTimeRemaining</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">timeHorizon</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">assignedCount</span>
-<span class="w">			</span><span class="nx">totalSpareCapacity</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="kt">int64</span><span class="p">(</span><span class="nx">idleTimeRemaining</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">totalSpareCapacity</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">idleTimeRemaining</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
@@ -745,7 +790,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -756,8 +801,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">sampleRequests</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">evaluator</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewScheduleCapacityEvaluator</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nx">sampleRequests</span><span class="p">)</span>
 
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Can complete [1, 1] within horizon 1: %t\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">CanCompleteWithinHorizon</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Can complete [1, 1] within horizon 2: %t\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">CanCompleteWithinHorizon</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Can complete [1, 1] within horizon 1: %t\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">CanCompleteWithinHorizon</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Can complete [1, 1] within horizon 2: %t\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">evaluator</span><span class="p">.</span><span class="nx">CanCompleteWithinHorizon</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Can complete [1, 1] within horizon 1: false</span>

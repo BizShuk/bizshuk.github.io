@@ -55,6 +55,10 @@ flowchart TD
 - `text1 = "abc"`, `text2 = "def"`:
   - No characters in common, output = 0.
 
+## 解題口訣
+
+> **口訣:** 二維 DP 比對 `text1[i-1]` 與 `text2[j-1]`: 字元相同就取左上角 `dp[i-1][j-1] + 1`, 不同則取上方或左方較大值; 實作可用滾動陣列將空間壓至 `O(min(M, N))`.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

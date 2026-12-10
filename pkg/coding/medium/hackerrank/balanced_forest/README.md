@@ -28,6 +28,12 @@ space_complexity: easy O(N) -> hard O(N)
 
 ---
 
+## 解題口訣
+
+> **口訣:** 至多改一塊, 原樹必有兩塊已等於目標 `T`; 單次 DFS 維護祖先集合 `anc` 與已訪集合 `other`, 分別配對嵌套切與平行切求最小 `3T - S`.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

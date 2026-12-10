@@ -25,6 +25,38 @@ func Trap(heights []int) int
 
 Worked example `[5, 0, 4]`: at index 1, `maxLeft = 5`, `maxRight = 4`, so the level is `min(5, 4) = 4` and the water is `4 - 0 = 4`. Ends hold nothing. Total `4`.
 
+### Go 參考實作
+
+```go
+func Trap(heights []int) int {
+	leftPtr, rightPtr := 0, len(heights)-1
+	leftMax, rightMax, trappedWater := 0, 0, 0
+
+	for leftPtr < rightPtr {
+		if heights[leftPtr] < heights[rightPtr] {
+			if heights[leftPtr] >= leftMax {
+				leftMax = heights[leftPtr]
+			} else {
+				trappedWater += leftMax - heights[leftPtr]
+			}
+			leftPtr++
+		} else {
+			if heights[rightPtr] >= rightMax {
+				rightMax = heights[rightPtr]
+			} else {
+				trappedWater += rightMax - heights[rightPtr]
+			}
+			rightPtr--
+		}
+	}
+	return trappedWater
+}
+```
+
+## 解題口訣
+
+> **口訣:** 誰比較矮, 誰就先移動; 比最高牆矮就加水量, 比牆高就更新牆.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

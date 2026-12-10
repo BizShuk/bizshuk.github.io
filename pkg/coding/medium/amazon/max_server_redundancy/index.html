@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -497,7 +538,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>Flipping <code>[1..2]</code>: <code>'1111'</code> <span class="math-inline">$\to$</span> 4 operational servers (<span class="math-inline">$\Delta = +2$</span>).</li>
 <li>The distinct counts are <span class="math-inline">$\{1, 2, 3, 4\}$</span>, so Redundancy = 4.</li>
 </ul>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 統計初始 '1' 的數量 C0, 用雙重 Kadane 求出單次區間翻轉的最大淨增 MaxDelta 與最大淨損 MinDelta, 相異總數就是 Upper - Lower + 1.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -631,44 +676,44 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
-<span class="c1">// Push [Dual Kadane Delta Scan] feeds the operational status of the next server ('1' or '0').</span>
-<span class="c1">// A '0' flipped to '1' provides a delta of +1.</span>
-<span class="c1">// A '1' flipped to '0' provides a delta of -1.</span>
+<span class="c1">// Push [Dual Kadane Delta Scan] feeds the operational status of the next server (&#39;1&#39; or &#39;0&#39;).</span>
+<span class="c1">// A &#39;0&#39; flipped to &#39;1&#39; provides a delta of +1.</span>
+<span class="c1">// A &#39;1&#39; flipped to &#39;0&#39; provides a delta of -1.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">scanner</span><span class="w"> </span><span class="o">*</span><span class="nx">DeltaScanner</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">serverStatus</span><span class="w"> </span><span class="kt">byte</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">totalServerCount</span><span class="o">++</span>
 <span class="w">	</span><span class="c1">// [Flip Delta Mapping]</span>
 <span class="w">	</span><span class="nx">deltaValue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">serverStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'0'</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">deltaValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
-<span class="w">	</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">serverStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'1'</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">serverStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;0&#39;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">serverStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;1&#39;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">initialOnCount</span><span class="o">++</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">totalServerCount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">deltaValue</span>
-<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
 <span class="w">	</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="c1">// [Max Net Gain Kadane] Kadane step for maximum subarray sum</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="o">+</span><span class="nx">deltaValue</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="o">+</span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">deltaValue</span>
 <span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
 <span class="w">		</span><span class="p">}</span>
 
 <span class="w">		</span><span class="c1">// [Max Net Loss Kadane] Kadane step for minimum subarray sum</span>
-<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="o">+</span><span class="nx">deltaValue</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="o">+</span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">deltaValue</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">deltaValue</span>
 <span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">deltaValue</span>
+<span class="w">			</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">deltaValue</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [Global Extremes Tracking] Update global extremes (capped by 0, representing the empty/no-flip choice)</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMaxDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMaxDelta</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">globalMinDelta</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">currentMinDelta</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -693,7 +738,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// achievable through at most one interval flip.</span>
 <span class="c1">//</span>
 <span class="c1">// Formulation:</span>
-<span class="c1">// BaselineOnCount = initial '1's</span>
+<span class="c1">// BaselineOnCount = initial &#39;1&#39;s</span>
 <span class="c1">// UpperBound      = BaselineOnCount + MaxDelta (maximum net zero gain)</span>
 <span class="c1">// LowerBound      = BaselineOnCount + MinDelta (maximum net one loss)</span>
 <span class="c1">// MaxRedundancy   = UpperBound - LowerBound + 1</span>
@@ -710,7 +755,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// ProcessString [Dual Kadane Delta Scan] consumes the server states string and feeds it to the scanner.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">tracker</span><span class="w"> </span><span class="o">*</span><span class="nx">RedundancyTracker</span><span class="p">)</span><span class="w"> </span><span class="nx">ProcessString</span><span class="p">(</span><span class="nx">serverStates</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">);</span><span class="w"> </span><span class="nx">serverIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">);</span><span class="w"> </span><span class="nx">serverIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">tracker</span><span class="p">.</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">[</span><span class="nx">serverIndex</span><span class="p">])</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
@@ -746,14 +791,14 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">maxOperational</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">counts</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="o">-</span><span class="nx">minOperational</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">minOperational</span><span class="p">;</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">maxOperational</span><span class="p">;</span><span class="w"> </span><span class="nx">count</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">counts</span><span class="p">,</span><span class="w"> </span><span class="nx">count</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">counts</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">counts</span><span class="p">,</span><span class="w"> </span><span class="nx">count</span><span class="p">)</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">counts</span>
 <span class="p">}</span>
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -762,28 +807,28 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// Example_integration demonstrates the step-by-step scanning of server states,</span>
 <span class="c1">// delta tracking, and redundancy tracking using DeltaScanner and RedundancyTracker.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">serverStates</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="s">"1001"</span>
+<span class="w">	</span><span class="nx">serverStates</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="s">&quot;1001&quot;</span>
 
 <span class="w">	</span><span class="c1">// Step 1: Push through DeltaScanner to see raw net deltas</span>
 <span class="w">	</span><span class="nx">scanner</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewDeltaScanner</span><span class="p">()</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">);</span><span class="w"> </span><span class="nx">serverIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">serverIndex</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">);</span><span class="w"> </span><span class="nx">serverIndex</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">[</span><span class="nx">serverIndex</span><span class="p">])</span>
 <span class="w">	</span><span class="p">}</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Initial ON count:"</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">InitialOnCount</span><span class="p">())</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Min delta:"</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MinDelta</span><span class="p">())</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Max delta:"</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MaxDelta</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Initial ON count:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">InitialOnCount</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Min delta:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MinDelta</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Max delta:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">MaxDelta</span><span class="p">())</span>
 
 <span class="w">	</span><span class="c1">// Step 2: RedundancyTracker computes UpperBound, LowerBound, and DistinctCount</span>
 <span class="w">	</span><span class="nx">tracker</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewRedundancyTracker</span><span class="p">()</span>
 <span class="w">	</span><span class="nx">tracker</span><span class="p">.</span><span class="nx">ProcessString</span><span class="p">(</span><span class="nx">serverStates</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Baseline ON count:"</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">BaselineOnCount</span><span class="p">())</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"LowerBound (Min ON):"</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">LowerBound</span><span class="p">())</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"UpperBound (Max ON):"</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">())</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"DistinctCount (Upper - Lower + 1):"</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">MaxRedundancy</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Baseline ON count:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">BaselineOnCount</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;LowerBound (Min ON):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">LowerBound</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;UpperBound (Max ON):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">UpperBound</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;DistinctCount (Upper - Lower + 1):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">MaxRedundancy</span><span class="p">())</span>
 
 <span class="w">	</span><span class="nx">minOperational</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">OperationalRange</span><span class="p">()</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"Operational range: [%d, %d]\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">minOperational</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"Achievable counts:"</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">AchievableCounts</span><span class="p">())</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Operational range: [%d, %d]\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">minOperational</span><span class="p">,</span><span class="w"> </span><span class="nx">maxOperational</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Achievable counts:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tracker</span><span class="p">.</span><span class="nx">AchievableCounts</span><span class="p">())</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// Initial ON count: 2</span>
 <span class="w">	</span><span class="c1">// Min delta: -1</span>

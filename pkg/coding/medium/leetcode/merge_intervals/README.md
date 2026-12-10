@@ -22,6 +22,10 @@ Constraints (assumed): `0 <= len(intervals) <= 10^5`, each interval has `start <
 
 Example: `[[1,3],[2,6],[8,10],[15,18]]` → `[[1,6],[8,10],[15,18]]`, because `[1,3]` and `[2,6]` overlap into `[1,6]`.
 
+## 解題口訣
+
+> **口訣:** 先依起點排序讓重疊區間相鄰; 掃描時若新起點不超過前塊終點就用 `max` 撐大右界, 否則另開新塊.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

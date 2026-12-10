@@ -57,6 +57,10 @@ flowchart LR
     D2 --> D3["06-25: 24 days >= 21 -> Dose 2 accepted -> Fully Vaccinated"]
 ```
 
+## 解題口訣
+
+> **口訣:** 先洗資料再套規則: 過濾未來或出生前無效日期並按日去重排序, 再依序檢查劑數, 最小間隔天數, 排除加強針與年齡豁免.
+
 ## Sub-problems
 
 1. Defensive record parsing, date bounds, deduplication, and chronological sorting -> `record_validator.go` (`RecordValidator`), $O(R \log R)$ time, $O(R)$ space.

@@ -25,6 +25,10 @@ func CountSubstrings(inputStr string) int
 
 Worked example `"aaa"`: `"a"` x3, `"aa"` x2, `"aaa"` x1, total `6`. `"abc"` gives `3` (only the single letters).
 
+## 解題口訣
+
+> **口訣:** 枚舉 `2n - 1` 個奇數點與偶數縫中心, 雙指標往兩側外擴比對; 左右相等就累加並繼續, 一遇不同即換下個中心.
+
 ## Data Structures
 
 | Structure                             | Stores                                                                    | Why it fits                                                                                                   | Cost                                      |

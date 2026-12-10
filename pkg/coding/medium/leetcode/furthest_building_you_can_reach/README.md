@@ -54,6 +54,10 @@ flowchart TD
     CheckBricks -->|No| Halt["磚塊透支！無法抵達下一棟，終止並回傳目前建築索引"]
 ```
 
+## 解題口訣
+
+> **口訣:** 遇到爬升先當用梯子丟進 MinHeap; 梯子不夠時彈出最小落差改扣磚塊, 磚塊透支即止步.
+
 ## Data Structures
 
 | Structure           | Stores                           | Why it fits                                                                    | Cost                                                 |

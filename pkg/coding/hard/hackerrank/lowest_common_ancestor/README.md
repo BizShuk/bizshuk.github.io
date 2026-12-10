@@ -26,6 +26,12 @@ space_complexity: easy O(N) -> hard O(N log N)
 
 ---
 
+## 解題口訣
+
+> **口訣:** 預處理倍增表 up[u][i] 存第 2^i 代祖先, 查詢先依深度差二進位跳齊, 再由大冪次往下同時逼近到 LCA 正下方.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

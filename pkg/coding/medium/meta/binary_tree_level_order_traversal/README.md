@@ -48,6 +48,10 @@ graph TD
     N20 --> N7
 ```
 
+## 解題口訣
+
+> **口訣:** 每輪迴圈先鎖定當前 queue 長度 `levelSize`, 固定彈出該層節點並依序把左右子節點入列. 一輪剛好收完一整層, 直到 queue 清空.
+
 ## Data Structures
 
 | Structure        | Stores                                  | Why it fits                                                  | Cost                             |

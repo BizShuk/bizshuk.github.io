@@ -51,6 +51,26 @@ flowchart LR
 
 - Matches: `[1,2]`, `[3]`, `[3,-2,2]` -> Output: `3`.
 
+### Go 參考實作
+
+```go
+func SubarraySum(nums []int, targetSum int) int {
+	prefixCount := map[int]int{0: 1} // 前綴和 0 預設出現 1 次
+	runningSum, totalMatches := 0, 0
+
+	for _, val := range nums {
+		runningSum += val
+		totalMatches += prefixCount[runningSum-targetSum] // 先查左邊有幾個可砍掉的前綴
+		prefixCount[runningSum]++                         // 再把當前前綴和存入表
+	}
+	return totalMatches
+}
+```
+
+## 解題口訣
+
+> **口訣:** 先查表看差值, 再把當前前綴入表; 左邊砍掉前綴, 剩下剛好等於 K.
+
 ## Sub-problems
 
 1. Prefix Sum Frequency Counter -> `subarray_sum.go` (`SubarraySum`), $O(N)$ time, $O(N)$ space.

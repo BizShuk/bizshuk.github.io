@@ -174,6 +174,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -188,6 +214,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -459,7 +500,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p>Given an integer array <code>nums</code> and an integer <code>k</code>, return <code>true</code> if <code>nums</code> has a contiguous subarray of <strong>at least two elements</strong> whose sum is a multiple of <code>k</code> (<code>0</code> counts as a multiple of every <code>k</code>).</p>
 <p>Constraints (assumed, typical for this question): <code>len(nums)</code> up to <code>10⁵</code>, <code>nums[i]</code> may be <code>0</code> or negative, <code>k</code> may be <code>0</code> or negative. <code>nil</code> input returns <code>false</code>.</p>
 <p>Example: <code>nums = [23, 2, 4, 7], k = 6</code> gives <code>true</code> because <code>[2, 4]</code> sums to <code>6</code>.</p>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 前綴和同餘 <code>mod k</code> 代表中間段差為 <code>k</code> 的倍數; 雜湊表只記最早索引 (預埋 <code>0 -&gt; -1</code>), 同餘重逢且距離 <code>&gt;= 2</code> 即成立.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -557,13 +602,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// EarliestIndex [Earliest Index Lookup] remembers the first position at which each key appeared.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">EarliestIndex</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">first</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">first</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span>
 <span class="p">}</span>
 
 <span class="c1">// NewEarliestIndex [Earliest Index Lookup] returns an index seeded with key 0 at position -1, the</span>
 <span class="c1">// empty prefix before the array starts.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewEarliestIndex</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">EarliestIndex</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">EarliestIndex</span><span class="p">{</span><span class="nx">first</span><span class="p">:</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">}}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">EarliestIndex</span><span class="p">{</span><span class="nx">first</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="kt">int</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">}}</span>
 <span class="p">}</span>
 
 <span class="c1">// SeenAtLeast [Minimum Gap Subarray Check] reports whether key appeared at least minGap positions before currIndex.</span>
@@ -571,8 +616,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="c1">// longest candidate span.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">earliest</span><span class="w"> </span><span class="o">*</span><span class="nx">EarliestIndex</span><span class="p">)</span><span class="w"> </span><span class="nx">SeenAtLeast</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">currIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">minGap</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">prevIndex</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">earliest</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">ok</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">earliest</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">currIndex</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">ok</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">earliest</span><span class="p">.</span><span class="nx">first</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currIndex</span>
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">currIndex</span><span class="o">-</span><span class="nx">prevIndex</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">minGap</span>
@@ -581,15 +626,15 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">modulus.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="c1">// Modulus [Modulus Key Normalization] maps a running prefix sum to the key that makes equal keys mean</span>
-<span class="c1">// "the difference is a multiple of divisor".</span>
+<span class="c1">// &quot;the difference is a multiple of divisor&quot;.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">Modulus</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">divisor</span><span class="w"> </span><span class="kt">int</span>
 <span class="p">}</span>
 
 <span class="c1">// NewModulus [Modulus Key Normalization] normalises divisor: a negative divisor behaves like |divisor|.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewModulus</span><span class="p">(</span><span class="nx">divisor</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">Modulus</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">divisor</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">divisor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nx">divisor</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">divisor</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">divisor</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="nx">divisor</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">Modulus</span><span class="p">{</span><span class="nx">divisor</span><span class="p">:</span><span class="w"> </span><span class="nx">divisor</span><span class="p">}</span>
 <span class="p">}</span>
@@ -601,7 +646,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">sum</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">remainder</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">modulus</span><span class="p">.</span><span class="nx">divisor</span>
-<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">remainder</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">remainder</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">remainder</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">modulus</span><span class="p">.</span><span class="nx">divisor</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">remainder</span>
@@ -609,7 +654,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="s">"fmt"</span>
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
@@ -626,7 +671,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">index</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">nums</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">value</span>
 <span class="w">		</span><span class="nx">key</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">mod</span><span class="p">.</span><span class="nx">Key</span><span class="p">(</span><span class="nx">sum</span><span class="p">)</span>
-<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"i=%d sum=%d key=%d hit=%v\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">index</span><span class="p">,</span><span class="w"> </span><span class="nx">sum</span><span class="p">,</span><span class="w"> </span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">seen</span><span class="p">.</span><span class="nx">SeenAtLeast</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">index</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
+<span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;i=%d sum=%d key=%d hit=%v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">index</span><span class="p">,</span><span class="w"> </span><span class="nx">sum</span><span class="p">,</span><span class="w"> </span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">seen</span><span class="p">.</span><span class="nx">SeenAtLeast</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">index</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// i=0 sum=23 key=5 hit=false</span>

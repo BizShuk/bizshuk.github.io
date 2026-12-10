@@ -61,6 +61,10 @@ flowchart TD
   - $15 = 1 + 2 + 3 + 4 + 5$ ($k=5$)
   - Output: `4`.
 
+## 解題口訣
+
+> **口訣:** 列舉連續正整數序列長度 `k` (滿足 `k*(k-1)/2 < targetSum`, 即 `k` 不超過 `sqrt(2N)`), 只要剩餘差值 `targetSum - k*(k-1)/2` 能被 `k` 整除就對應一組正整數起點 `a`.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

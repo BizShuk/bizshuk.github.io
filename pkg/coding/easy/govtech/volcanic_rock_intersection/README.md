@@ -50,6 +50,10 @@ flowchart LR
 - `7` appears once in both -> `min(1, 1) = 1` copy.
 - Sorted descending -> `[7, 5, 5]`.
 
+## 解題口訣
+
+> **口訣:** 先用 Hash Map 統計第一組陣列出現次數, 再掃描第二組陣列於次數大於 0 時收入結果並遞減計數, 最後將交集由大到小排序.
+
 ## Sub-problems
 
 1. Multiset frequency intersection and descending sort -> `multiset_intersector.go` (`MultisetIntersector`), $O(N + M + K \log K)$ time, $O(N)$ space.

@@ -55,3 +55,7 @@ flowchart TD
 - Pair `(10, 1000)`: common prefix is `"10"`, length = 2.
 - Pair `(100, 1000)`: common prefix is `"100"`, length = 3.
 - Longest common prefix length across all pairs = 3.
+
+## 解題口訣
+
+> **口訣:** 先把 `arr1` 每個數字從高位到低位拆成十進位字元建入 Digit Trie, 再拿 `arr2` 逐字走訪 Trie 比對最大深度, 即為最長共同前綴長度.

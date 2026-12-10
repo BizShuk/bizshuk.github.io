@@ -51,6 +51,10 @@ flowchart TD
     end
 ```
 
+## 解題口訣
+
+> **口訣:** 判斷順序由嚴到寬: 先判 15 (3 與 5 公倍數) 再判 3 與 5, 否則轉數字字串; 全程寫入記憶體 buffer 最後單次 Flush 省下 I/O 呼叫.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

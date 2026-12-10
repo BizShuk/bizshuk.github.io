@@ -52,6 +52,10 @@ flowchart LR
 
 - Output: `10`, `-1`, `30`.
 
+## 解題口訣
+
+> **口訣:** HashMap 負責 O(1) 定位節點, 雙哨兵雙向鏈結串列維持最近使用順序: 命中移到 head 後, 滿載先刪 tail 前最舊節點.
+
 ## Sub-problems
 
 1. O(1) Key Lookup + Sentinel Doubly-Linked List -> `lru_cache.go` (`LRUCache`), $O(1)$ per operation, $O(C)$ space.

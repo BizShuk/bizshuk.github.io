@@ -47,6 +47,10 @@ flowchart LR
 
 - Output: `7`.
 
+## 解題口訣
+
+> **口訣:** 從終點倒推回起點, 每格所需最低血量等於 min(右, 下) 扣掉本格補損後與 1 取 max, 確保全程活著.
+
 ## Sub-problems
 
 1. Reverse 1D Rolling DP -> `dungeon_game.go` (`CalculateMinimumHP`), $O(R \cdot C)$ time, $O(C)$ space.

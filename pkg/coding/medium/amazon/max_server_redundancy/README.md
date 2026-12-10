@@ -62,6 +62,10 @@ flowchart TD
 - Flipping `[1..2]`: `'1111'` $\to$ 4 operational servers ($\Delta = +2$).
 - The distinct counts are $\{1, 2, 3, 4\}$, so Redundancy = 4.
 
+## 解題口訣
+
+> **口訣:** 統計初始 '1' 的數量 C0, 用雙重 Kadane 求出單次區間翻轉的最大淨增 MaxDelta 與最大淨損 MinDelta, 相異總數就是 Upper - Lower + 1.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

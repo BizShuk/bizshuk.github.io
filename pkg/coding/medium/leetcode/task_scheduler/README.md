@@ -49,6 +49,10 @@ sequenceDiagram
     CPU->>Heap: Pop max frequency (A: 2)
 ```
 
+## 解題口訣
+
+> **口訣:** 每個週期先把冷卻到期的任務從 FIFO 佇列放回 MaxHeap, 再貪婪挑剩餘次數最多者執行; Heap 為空就 IDLE, 未歸零則推入冷卻等解鎖.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

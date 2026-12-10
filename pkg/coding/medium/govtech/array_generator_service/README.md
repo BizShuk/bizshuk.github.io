@@ -50,6 +50,10 @@ flowchart LR
 
 - Output: `2` (`startVal = 1` and `startVal = 10`).
 
+## 解題口訣
+
+> **口訣:** 等差數列和化簡為 `m(2k + m - 1) = 2S`, 枚舉長度 `m < sqrt(2S)` 整除 `2S` 且 `(2S/m - m + 1)` 為正偶數即得一組正整數起點.
+
 ## Sub-problems
 
 1. Arithmetic progression divisor factorization -> `sequence_factorizer.go` (`SequenceFactorizer`), $O(\sqrt{S})$ time, $O(1)$ space.

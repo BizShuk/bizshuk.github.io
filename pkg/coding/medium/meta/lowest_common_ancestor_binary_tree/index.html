@@ -175,6 +175,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -189,6 +215,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -489,7 +530,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     style N3 fill:#aaffaa,stroke:#008800
     style N5 fill:#aaddff,stroke:#0066cc
     style N1 fill:#aaddff,stroke:#0066cc</pre></div>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 後序走訪遇 <code>nil</code>, <code>p</code>, <code>q</code> 直接回傳自己; 左右子樹皆回傳非空代表分居兩側, 當前節點即為 LCA. 若只有單邊非空則往上透傳.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -597,7 +642,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">lca_finder.go</button><button type="button" class="code-tab" data-tab="file-1">parent_map_finder.go</button><button type="button" class="code-tab" data-tab="file-2">post_order_finder.go</button><button type="button" class="code-tab" data-tab="file-3">tree_codec.go</button><button type="button" class="code-tab" data-tab="file-4">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">lca_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 
 <span class="c1">// LCAFinder [LCA Resolution] defines the strategy contract for finding Lowest Common Ancestor.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">LCAFinder</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span>
@@ -606,7 +651,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">parent_map_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 
 <span class="c1">// ParentMapFinder [LCA Resolution] finds LCA by maintaining parent pointers and tracing ancestors.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">ParentMapFinder</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
@@ -622,12 +667,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span>
 <span class="w">	</span><span class="p">}</span>
 
-<span class="w">	</span><span class="nx">parentMap</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">]]</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">])</span>
-<span class="w">	</span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">root</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">nil</span>
+<span class="w">	</span><span class="nx">parentMap</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">]]</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">])</span>
+<span class="w">	</span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">root</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">nil</span>
 
 <span class="w">	</span><span class="c1">// [Parent Map Construction] BFS traversal to construct parent pointers until both nodeP and nodeQ are indexed</span>
 <span class="w">	</span><span class="nx">queue</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">]{</span><span class="nx">root</span><span class="p">}</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">queue</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">hasP</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">nodeP</span><span class="p">]</span>
 <span class="w">		</span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">hasQ</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">nodeQ</span><span class="p">]</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">hasP</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">hasQ</span><span class="w"> </span><span class="p">{</span>
@@ -635,24 +680,24 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="p">}</span>
 
 <span class="w">		</span><span class="nx">currentNode</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="w">		</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+<span class="w">		</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">queue</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
 
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">currentNode</span>
-<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentNode</span>
+<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Left</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">currentNode</span>
-<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">currentNode</span>
+<span class="w">			</span><span class="nx">queue</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">queue</span><span class="p">,</span><span class="w"> </span><span class="nx">currentNode</span><span class="p">.</span><span class="nx">Right</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [Ancestor Path Tracing] Trace ancestors of nodeP into visited set</span>
-<span class="w">	</span><span class="nx">visitedAncestors</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">]]</span><span class="kt">bool</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">visitedAncestors</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">]]</span><span class="kt">bool</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">currentAncestor</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">nodeP</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">currentAncestor</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">visitedAncestors</span><span class="p">[</span><span class="nx">currentAncestor</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">		</span><span class="nx">currentAncestor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentAncestor</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">visitedAncestors</span><span class="p">[</span><span class="nx">currentAncestor</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">		</span><span class="nx">currentAncestor</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentAncestor</span><span class="p">]</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="c1">// [Ancestor Intersection Lookup] Walk up from nodeQ; first visited ancestor is the LCA</span>
@@ -661,7 +706,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">visitedAncestors</span><span class="p">[</span><span class="nx">currentQAncestor</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">currentQAncestor</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">currentQAncestor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentQAncestor</span><span class="p">]</span>
+<span class="w">		</span><span class="nx">currentQAncestor</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">parentMap</span><span class="p">[</span><span class="nx">currentQAncestor</span><span class="p">]</span>
 <span class="w">	</span><span class="p">}</span>
 
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span>
@@ -669,7 +714,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">post_order_finder.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 
 <span class="c1">// PostOrderFinder [LCA Resolution] finds LCA using divide-and-conquer DFS post-order traversal.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">PostOrderFinder</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}</span>
@@ -702,7 +747,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </pre></div>
 </div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">tree_codec.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">"coding/data_structure/binary_tree"</span>
+<span class="kn">import</span><span class="w"> </span><span class="nx">ds</span><span class="w"> </span><span class="s">&quot;coding/data_structure/binary_tree&quot;</span>
 
 <span class="c1">// TreeFromSlice [Tree Serialization] builds a binary tree from level-order slice where nil represents absent nodes.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">TreeFromSlice</span><span class="p">(</span><span class="nx">values</span><span class="w"> </span><span class="p">[]</span><span class="o">*</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">ds</span><span class="p">.</span><span class="nx">TreeNode</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
@@ -737,7 +782,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"fmt"</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
 <span class="p">)</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -763,8 +808,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="nx">lcaPostOrder</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">postOrderFinder</span><span class="p">.</span><span class="nx">FindLCA</span><span class="p">(</span><span class="nx">root</span><span class="p">,</span><span class="w"> </span><span class="nx">node5</span><span class="p">,</span><span class="w"> </span><span class="nx">node1</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">lcaParentMap</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parentMapFinder</span><span class="p">.</span><span class="nx">FindLCA</span><span class="p">(</span><span class="nx">root</span><span class="p">,</span><span class="w"> </span><span class="nx">node5</span><span class="p">,</span><span class="w"> </span><span class="nx">node1</span><span class="p">)</span>
 
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"PostOrderFinder LCA(5, 1): %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">lcaPostOrder</span><span class="p">.</span><span class="nx">Val</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"ParentMapFinder LCA(5, 1): %d\n"</span><span class="p">,</span><span class="w"> </span><span class="nx">lcaParentMap</span><span class="p">.</span><span class="nx">Val</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;PostOrderFinder LCA(5, 1): %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">lcaPostOrder</span><span class="p">.</span><span class="nx">Val</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;ParentMapFinder LCA(5, 1): %d\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">lcaParentMap</span><span class="p">.</span><span class="nx">Val</span><span class="p">)</span>
 
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// PostOrderFinder LCA(5, 1): 3</span>

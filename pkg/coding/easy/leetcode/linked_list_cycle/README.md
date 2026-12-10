@@ -29,6 +29,10 @@ Challenge 1: `O(n)` time. Challenge 2: `O(1)` extra space.
 
 Example: `3 -> 2 -> 0 -> -4`, and `-4.Next` points back to the node `2` (tail joins index `1`). Walking never reaches `nil`, so the answer is `true`.
 
+## 解題口訣
+
+> **口訣:** 快慢雙指標同時從 head 出發, 慢走 1 步快走 2 步; 若快指標撞到 nil 則無環, 若兩指標以位址相等重逢則必有環.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

@@ -58,6 +58,10 @@ graph TD
     style N1 fill:#aaddff,stroke:#0066cc
 ```
 
+## 解題口訣
+
+> **口訣:** 後序走訪遇 `nil`, `p`, `q` 直接回傳自己; 左右子樹皆回傳非空代表分居兩側, 當前節點即為 LCA. 若只有單邊非空則往上透傳.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

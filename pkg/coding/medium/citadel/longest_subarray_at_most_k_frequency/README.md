@@ -49,6 +49,10 @@ flowchart LR
 
 - Output: `6`.
 
+## 解題口訣
+
+> **口訣:** 右指標擴張並累計頻率, 一旦當前元素超過上限就持續右移左指標收縮窗口直到合規, 全程維持合法窗口長度最大值.
+
 ## Sub-problems
 
 1. Sliding Window Frequency Cap -> `max_subarray_length.go` (`MaxSubarrayLength`), $O(N)$ time, $O(N)$ space.

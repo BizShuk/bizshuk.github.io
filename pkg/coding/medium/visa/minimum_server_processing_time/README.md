@@ -81,6 +81,10 @@ flowchart TD
 - `serverCount = 3, requests = [1, 2, 3]`:
   - Each server handles its own native request in 1 unit of time in parallel. Output: `1`.
 
+## 解題口訣
+
+> **口訣:** 對時間上限 `T` 二分搜 `[1, 2M]`: 統計各伺服器原生請求數, 過載機的超出量 `cnt[i] - T` 總和若小於等於閒置機可吸收的跨機配額 `floor((T - cnt[i]) / 2)` 總和即為可行.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

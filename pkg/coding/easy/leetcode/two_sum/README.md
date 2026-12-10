@@ -24,6 +24,10 @@ Example: `nums = [2, 7, 11, 15], target = 9` gives `[0, 1]` because `2 + 7 = 9`.
 
 "Appears first" is read as `the pair that completes earliest while scanning left to right`: smallest second index `j`, and for that `j` the smallest first index `i`. For `[1, 2, 3, 4], target = 5` the answer is `[1, 2]` (completes at index 2), not `[0, 3]`.
 
+## 解題口訣
+
+> **口訣:** 由左向右單次掃描, 先查 Hash Map 是否已存在 target - nums[j], 命中即回傳 [i, j]; 未命中再把當前值首次出現索引存入表中.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

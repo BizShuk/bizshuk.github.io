@@ -174,6 +174,32 @@
       background: #faf8f3;
       color: #3a4650;
     }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: var(--warn-bg);
+      border: 1px solid #f2dfa3;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
     .mermaid-wrap {
       margin: 1rem 0;
       padding: 0.75rem;
@@ -188,6 +214,21 @@
       margin: 0;
       padding: 0;
       text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
     .source-section {
       margin-top: 2.25rem;
@@ -459,7 +500,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p>Given <code>beginWord</code>, <code>endWord</code>, and a dictionary <code>wordList</code>, return the minimum number of single-letter changes that turn <code>beginWord</code> into <code>endWord</code>. Every intermediate word must be in <code>wordList</code>. Return <code>-1</code> when no transformation exists.</p>
 <p>Constraints (assumed, typical for this question): all words have the same length <code>L</code>, lower-case <code>a-z</code>, <code>N = len(wordList)</code> up to <code>5000</code>, <code>L</code> up to <code>10</code>.</p>
 <p>Example: <code>hit -&gt; hot -&gt; dot -&gt; dog -&gt; cog</code> with <code>["hit","hot","dot","dog","cog"]</code> gives <code>4</code>. The answer counts <strong>changes (edges)</strong>, not words, unlike LeetCode 127.</p>
-<section class="sig-studio" id="sig-studio">
+<section class="mnemonic-section"><h2>解題口訣</h2>
+<blockquote>
+<p><strong>口訣:</strong> 用萬用字元模式 (如 h*t) 預先建鄰接索引取代兩兩比對, 再從 beginWord 執行無權圖 BFS 逐層擴散, 第一次碰到 endWord 的步數即最短編輯距離.</p>
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -557,7 +602,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">bfs.go</button><button type="button" class="code-tab" data-tab="file-1">word_graph.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">bfs.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-<span class="c1">// Graph is any unweighted graph that can list a node's neighbours.</span>
+<span class="c1">// Graph is any unweighted graph that can list a node&#39;s neighbours.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">Graph</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Neighbors</span><span class="p">(</span><span class="nx">node</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span>
 <span class="p">}</span>
@@ -574,10 +619,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// Distance [BFS Shortest Path] returns the fewest edges from sourceNode to destNode, or -1 if unreachable.</span>
 <span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">shortestPath</span><span class="w"> </span><span class="o">*</span><span class="nx">ShortestPath</span><span class="p">)</span><span class="w"> </span><span class="nx">Distance</span><span class="p">(</span><span class="nx">sourceNode</span><span class="p">,</span><span class="w"> </span><span class="nx">destNode</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{</span><span class="nx">sourceNode</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">{</span><span class="nx">sourceNode</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
 <span class="w">	</span><span class="nx">frontier</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="nx">sourceNode</span><span class="p">}</span>
 <span class="w">	</span><span class="c1">// [Level-Order Frontier Expansion]</span>
-<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">frontier</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">depth</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">depth</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">frontier</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">depth</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="kd">var</span><span class="w"> </span><span class="nx">nextFrontier</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span>
 <span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">node</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">frontier</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">node</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">destNode</span><span class="w"> </span><span class="p">{</span>
@@ -585,13 +630,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">			</span><span class="p">}</span>
 <span class="w">			</span><span class="c1">// [Wildcard Word Graph]</span>
 <span class="w">			</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">shortestPath</span><span class="p">.</span><span class="nx">graph</span><span class="p">.</span><span class="nx">Neighbors</span><span class="p">(</span><span class="nx">node</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">neighbor</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
-<span class="w">					</span><span class="nx">visited</span><span class="p">[</span><span class="nx">neighbor</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="w">					</span><span class="nx">nextFrontier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">nextFrontier</span><span class="p">,</span><span class="w"> </span><span class="nx">neighbor</span><span class="p">)</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">visited</span><span class="p">[</span><span class="nx">neighbor</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">visited</span><span class="p">[</span><span class="nx">neighbor</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">					</span><span class="nx">nextFrontier</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">nextFrontier</span><span class="p">,</span><span class="w"> </span><span class="nx">neighbor</span><span class="p">)</span>
 <span class="w">				</span><span class="p">}</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">frontier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">nextFrontier</span>
+<span class="w">		</span><span class="nx">frontier</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">nextFrontier</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
 <span class="p">}</span>
@@ -600,20 +645,20 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="c1">// WordGraph [Wildcard Word Graph] links words that differ by exactly one letter, via wildcard patterns.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">WordGraph</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">buckets</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">][]</span><span class="kt">string</span>
+<span class="w">	</span><span class="nx">buckets</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">][]</span><span class="kt">string</span>
 <span class="p">}</span>
 
 <span class="c1">// NewWordGraph [Wildcard Word Graph] indexes every distinct word under each of its wildcard patterns.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">NewWordGraph</span><span class="p">(</span><span class="nx">words</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">WordGraph</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">wordGraph</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">WordGraph</span><span class="p">{</span><span class="nx">buckets</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">][]</span><span class="kt">string</span><span class="p">)}</span>
-<span class="w">	</span><span class="nx">seen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">words</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">wordGraph</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">WordGraph</span><span class="p">{</span><span class="nx">buckets</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">][]</span><span class="kt">string</span><span class="p">)}</span>
+<span class="w">	</span><span class="nx">seen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">words</span><span class="p">))</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">word</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">words</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">seen</span><span class="p">[</span><span class="nx">word</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">continue</span>
 <span class="w">		</span><span class="p">}</span>
-<span class="w">		</span><span class="nx">seen</span><span class="p">[</span><span class="nx">word</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">		</span><span class="nx">seen</span><span class="p">[</span><span class="nx">word</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">pattern</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">patterns</span><span class="p">(</span><span class="nx">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">			</span><span class="nx">wordGraph</span><span class="p">.</span><span class="nx">buckets</span><span class="p">[</span><span class="nx">pattern</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">wordGraph</span><span class="p">.</span><span class="nx">buckets</span><span class="p">[</span><span class="nx">pattern</span><span class="p">],</span><span class="w"> </span><span class="nx">word</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">wordGraph</span><span class="p">.</span><span class="nx">buckets</span><span class="p">[</span><span class="nx">pattern</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">wordGraph</span><span class="p">.</span><span class="nx">buckets</span><span class="p">[</span><span class="nx">pattern</span><span class="p">],</span><span class="w"> </span><span class="nx">word</span><span class="p">)</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">wordGraph</span>
@@ -625,18 +670,18 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">pattern</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">patterns</span><span class="p">(</span><span class="nx">word</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">neighborCandidate</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">wordGraph</span><span class="p">.</span><span class="nx">buckets</span><span class="p">[</span><span class="nx">pattern</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">neighborCandidate</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">word</span><span class="w"> </span><span class="p">{</span>
-<span class="w">				</span><span class="nx">neighbors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">neighbors</span><span class="p">,</span><span class="w"> </span><span class="nx">neighborCandidate</span><span class="p">)</span>
+<span class="w">				</span><span class="nx">neighbors</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">neighbors</span><span class="p">,</span><span class="w"> </span><span class="nx">neighborCandidate</span><span class="p">)</span>
 <span class="w">			</span><span class="p">}</span>
 <span class="w">		</span><span class="p">}</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">neighbors</span>
 <span class="p">}</span>
 
-<span class="c1">// patterns [Wildcard Word Graph] turns "hot" into "*ot", "h*t", "ho*".</span>
+<span class="c1">// patterns [Wildcard Word Graph] turns &quot;hot&quot; into &quot;*ot&quot;, &quot;h*t&quot;, &quot;ho*&quot;.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">patterns</span><span class="p">(</span><span class="nx">word</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">out</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">word</span><span class="p">))</span>
 <span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">index</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">word</span><span class="w"> </span><span class="p">{</span>
-<span class="w">		</span><span class="nx">out</span><span class="p">[</span><span class="nx">index</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">word</span><span class="p">[:</span><span class="nx">index</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"*"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">word</span><span class="p">[</span><span class="nx">index</span><span class="o">+</span><span class="mi">1</span><span class="p">:]</span>
+<span class="w">		</span><span class="nx">out</span><span class="p">[</span><span class="nx">index</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">word</span><span class="p">[:</span><span class="nx">index</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;*&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">word</span><span class="p">[</span><span class="nx">index</span><span class="o">+</span><span class="mi">1</span><span class="p">:]</span>
 <span class="w">	</span><span class="p">}</span>
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">out</span>
 <span class="p">}</span>
@@ -644,25 +689,25 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-<span class="w">	</span><span class="s">"fmt"</span>
-<span class="w">	</span><span class="s">"slices"</span>
+<span class="w">	</span><span class="s">&quot;fmt&quot;</span>
+<span class="w">	</span><span class="s">&quot;slices&quot;</span>
 <span class="p">)</span>
 
 <span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
 <span class="p">}</span>
 
-<span class="c1">// Example_integration wires the two components: WordGraph answers "which words</span>
-<span class="c1">// are one letter away", and ShortestPath BFSes over that answer.</span>
+<span class="c1">// Example_integration wires the two components: WordGraph answers &quot;which words</span>
+<span class="c1">// are one letter away&quot;, and ShortestPath BFSes over that answer.</span>
 <span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">	</span><span class="nx">words</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"hit"</span><span class="p">,</span><span class="w"> </span><span class="s">"hot"</span><span class="p">,</span><span class="w"> </span><span class="s">"dot"</span><span class="p">,</span><span class="w"> </span><span class="s">"dog"</span><span class="p">,</span><span class="w"> </span><span class="s">"cog"</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">words</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">&quot;hit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;hot&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;dot&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;dog&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;cog&quot;</span><span class="p">}</span>
 
 <span class="w">	</span><span class="nx">graph</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewWordGraph</span><span class="p">(</span><span class="nx">words</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">neighbors</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">graph</span><span class="p">.</span><span class="nx">Neighbors</span><span class="p">(</span><span class="s">"hot"</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">neighbors</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">graph</span><span class="p">.</span><span class="nx">Neighbors</span><span class="p">(</span><span class="s">&quot;hot&quot;</span><span class="p">)</span>
 <span class="w">	</span><span class="nx">slices</span><span class="p">.</span><span class="nx">Sort</span><span class="p">(</span><span class="nx">neighbors</span><span class="p">)</span>
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"neighbours of hot:"</span><span class="p">,</span><span class="w"> </span><span class="nx">neighbors</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;neighbours of hot:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">neighbors</span><span class="p">)</span>
 
-<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">"ShortestPath hit-&gt;cog:"</span><span class="p">,</span><span class="w"> </span><span class="nx">NewShortestPath</span><span class="p">(</span><span class="nx">graph</span><span class="p">).</span><span class="nx">Distance</span><span class="p">(</span><span class="s">"hit"</span><span class="p">,</span><span class="w"> </span><span class="s">"cog"</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;ShortestPath hit-&gt;cog:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NewShortestPath</span><span class="p">(</span><span class="nx">graph</span><span class="p">).</span><span class="nx">Distance</span><span class="p">(</span><span class="s">&quot;hit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;cog&quot;</span><span class="p">))</span>
 <span class="w">	</span><span class="c1">// Output:</span>
 <span class="w">	</span><span class="c1">// neighbours of hot: [dot hit]</span>
 <span class="w">	</span><span class="c1">// ShortestPath hit-&gt;cog: 4</span>

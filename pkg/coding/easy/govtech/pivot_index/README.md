@@ -52,6 +52,10 @@ flowchart LR
 - At `idx = 3`, `leftSum = 1 + 7 + 3 = 11` and `rightSum = 28 - 11 - 6 = 11`.
 - Output: `3`.
 
+## 解題口訣
+
+> **口訣:** 先算總和 totalSum, 再由左向右掃描維護 leftSum; 若 leftSum == totalSum - leftSum - val 就回傳當前索引, 否則把 val 加進 leftSum.
+
 ## Sub-problems
 
 1. Equilibrium prefix-suffix scan -> `equilibrium_scanner.go` (`EquilibriumScanner`), $O(N)$ time, $O(1)$ space.

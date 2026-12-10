@@ -49,6 +49,10 @@ flowchart LR
 
 - Output: `[2, 1, 1, 0]`.
 
+## 解題口訣
+
+> **口訣:** 帶原索引做 Merge Sort, 每次取左半元素時, 已放入的右半數量就是它右邊比它小的個數.
+
 ## Sub-problems
 
 1. Merge Sort Inversion Counter -> `count_smaller.go` (`CountSmaller`), $O(N \log N)$ time, $O(N)$ space.

@@ -48,6 +48,10 @@ flowchart LR
 
 - Output: `"2314"`.
 
+## 解題口訣
+
+> **口訣:** 先把 `k` 減一轉零基, 每一位用剩餘數除以 `(pos-1)!` 商當選字索引, 餘數留給下一位繼續切塊.
+
 ## Sub-problems
 
 1. Factorial Number System Digit Selector -> `permutation_sequence.go` (`GetPermutation`), $O(N^2)$ time, $O(N)$ space.

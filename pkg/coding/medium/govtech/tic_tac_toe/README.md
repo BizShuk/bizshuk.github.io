@@ -54,6 +54,10 @@ flowchart LR
     M4 --> M5["P1 (2,2): diag=3 == boardSize -> Player1Won"]
 ```
 
+## 解題口訣
+
+> **口訣:** 玩家一記 `+1`, 玩家二記 `-1`, 落子後更新對應列, 行與對角線累加器, 任一累加器絕對值達 `boardSize` 即勝出.
+
 ## Sub-problems
 
 1. $O(1)$ counter tracker for rows, columns, and diagonals -> `line_counters.go` (`LineCounters`), $O(1)$ time, $O(N)$ space.

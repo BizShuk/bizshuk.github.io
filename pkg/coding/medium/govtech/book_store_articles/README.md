@@ -51,6 +51,10 @@ flowchart LR
 
 - Selecting articles `0` (2 pages, val 1) and `1` (8 pages, val 4) uses `10` pages and yields `5`.
 
+## 解題口訣
+
+> **口訣:** 每篇必讀兩次等價於將預算減半 `pageLimit / 2`, 再套用 0-1 背包一維 DP 倒序更新容量即可最大化知識價值.
+
 ## Sub-problems
 
 1. 0-1 Knapsack capacity reduction & 1D rolling DP -> `article_knapsack.go` (`ArticleKnapsackPlanner`), $O(N \cdot P)$ time, $O(P)$ space.

@@ -49,6 +49,10 @@ flowchart LR
 
 - Output: `"lee(t(c)o)de"`.
 
+## 解題口訣
+
+> **口訣:** 左到右掃描用 stack 記未配對 `'('` 索引, 遇 `')'` 時 stack 空就標記刪除; 掃完後把 stack 殘留的 `'('` 也標記刪除, 最後重建字串.
+
 ## Sub-problems
 
 1. Stack Unmatched Parenthesis Marker -> `min_remove.go` (`MinRemoveToMakeValid`), $O(N)$ time, $O(N)$ space.

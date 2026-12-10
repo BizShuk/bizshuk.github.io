@@ -45,6 +45,10 @@ stateDiagram-v2
     S2 --> S3: crossOrder only
 ```
 
+## 解題口訣
+
+> **口訣:** 每位只存 keep 與 swap 兩狀態; 同側遞增就沿用前狀態, 交叉遞增就反轉前狀態, 兩者皆成立取 min.
+
 ## Data Structures
 
 | 資料結構 | 儲存內容 | 適用原因 | 操作成本 |

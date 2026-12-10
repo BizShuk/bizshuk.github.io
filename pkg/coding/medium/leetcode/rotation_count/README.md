@@ -24,6 +24,10 @@ Example: `arr = [4, 5, 1, 2, 3]` gives `2`, because `[1, 2, 3, 4, 5]` rotated ri
 
 Challenges: `O(log n)` time and `O(1)` space.
 
+## 解題口訣
+
+> **口訣:** 旋轉次數就是極小值的索引; 二分搜尋拿 `mid` 跟右端 `hi` 比, 比右端大代表斷點在右半 (`lo = mid + 1`), 否則往左收斂 (`hi = mid`).
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |

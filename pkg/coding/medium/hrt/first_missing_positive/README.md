@@ -48,6 +48,10 @@ flowchart LR
 
 - Output: `2`.
 
+## 解題口訣
+
+> **口訣:** 範圍 `[1, N]` 的數就該坐在 `v - 1` 號位; 原地迴圈交換歸位不重複換, 再從頭掃第一個不合座位的就是答案.
+
 ## Sub-problems
 
 1. In-Place Cyclic Index Placement -> `first_missing_positive.go` (`FirstMissingPositive`), $O(N)$ time, $O(1)$ space.

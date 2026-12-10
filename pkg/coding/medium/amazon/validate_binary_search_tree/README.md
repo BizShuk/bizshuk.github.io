@@ -50,6 +50,10 @@ graph TD
     style N4 fill:#ff9999,stroke:#cc0000
 ```
 
+## 解題口訣
+
+> **口訣:** 每個節點不只比對直接左右子節點, 必須沿樹往下傳遞祖先限定的嚴格開區間 (low, high) 邊界 (或驗證中序走訪嚴格遞增).
+
 ## Data Structures
 
 | Structure           | Stores                                    | Why it fits                                                      | Cost                            |

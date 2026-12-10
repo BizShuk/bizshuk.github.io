@@ -36,6 +36,12 @@ space_complexity: easy O(N) -> hard O(N x 2^N)
 
 ---
 
+## 解題口訣
+
+> **口訣:** 用二進位 mask 壓縮已訪集合, TSP 以 dp[mask][u] 枚舉下一城最後補回起點邊, 任務指派靠 OnesCount(mask) 對應工人壓成一維.
+
+---
+
 ## 3. 函式簽名與參數規格 (Function Signature & Parameters)
 
 ```go

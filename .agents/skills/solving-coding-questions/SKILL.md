@@ -37,7 +37,8 @@ space_complexity: easy O(1) -> hard O(N)
 | Section                | Content                                                                                                                                                                                                                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `# <Title>`            | one-line business analogy (platform / level / number already in frontmatter)                                                                                                                                                                                                                  |
-| `## Problem`           | problem description clearly spelling out **Conditions**, **Flow**, and **What It Looks For**, followed by `### Signature` (domain-meaningful parameter names), `### Constraints`, and `### Worked Example` (step-by-step flow trace + Mermaid diagram for visual inputs or state transitions) |
+| `## Problem`           | problem description clearly spelling out **Conditions**, **Flow**, and **What It Looks For**, followed by `### Signature` (domain-meaningful parameter names), `### Constraints`, `### Worked Example` (step-by-step flow trace + Mermaid diagram for visual inputs or state transitions), and a **Problem SVG** (`![Problem Diagram](problem.svg)` or inline `<svg>`) at the end of `## Problem` right before `## 解題口訣` |
+| `## 解題口訣`          | 1-2 句濃縮核心不變量與操作步驟的記憶口訣, 以 blockquote (`> **...**`) 呈現使其在 Markdown 與生成的 HTML 中醒目高亮; 位於 `## Problem` 之下、`Function & Parameters` 與 `## Data Structures` 之上                                                                                   |
 | `## Data Structures`   | table: structure, what it stores, why it fits the sub-problems, cost of the operation it serves                                                                                                                                                                                               |
 | `## Solving Direction` | 3-6 lines of high-level abstraction: the invariant to keep, the greedy/DP/graph idea tying sub-problems and data structures together, why naive TLEs                                                                                                                                          |
 | `## Sub-problems`      | numbered list: each small sub-problem, the component (file + type) that solves it, and its complexity                                                                                                                                                                                         |
@@ -56,9 +57,10 @@ Write the `## Problem` body so a reader can immediately grasp the mechanics with
 - **What It Looks For**: the exact target to compute, optimize, or return, including output format, ordering, tie-breaking, and error returns.
 - **`### Worked Example`**: walk through a concrete input step-by-step along the **Flow** (input → intermediate steps/states → final output), not just input and answer.
 
-### Diagram Standards (Mermaid)
+### Diagram Standards (SVG & Mermaid)
 
-All visual representations (data structures, problem topologies, state transitions, component wiring) must be rendered using fenced `mermaid` code blocks. **Never use ASCII art, plain-text drawings, or external images.**
+- **Problem Visual (`## Problem`, right before `## 解題口訣`)**: Every question must include a clean **SVG** illustrating the problem mechanics, inputs, and target output (saved as `problem.svg` in the question directory and linked via `![Problem Diagram](problem.svg)` so it renders on both GitHub and `index.html`, or embedded as an inline `<svg>`).
+- **Flow & Architecture Diagrams (Mermaid)**: Structural walkthroughs (`### Worked Example` in `## Problem`, or `## Solving Direction`) and component wiring (`## Composition`) must be rendered using fenced `mermaid` code blocks. **Never use ASCII art or plain-text drawings.**
 
 - **When to generate a Mermaid diagram**:
     1. **Structural / State Walkthrough** (`### Worked Example` in `## Problem`, or `## Solving Direction`): trees, graphs, linked lists, tries, interval timelines, network flows, or DP state machines (`graph TD`, `flowchart LR`, `stateDiagram-v2`).
@@ -72,7 +74,8 @@ All visual representations (data structures, problem topologies, state transitio
 ```tree
 <level>/<tag>/<question>/
 ├── README.md              # the breakdown above (the question file)
-├── index.html             # generated static page (Problem, Function & Parameters, Data Structures, ...)
+├── problem.svg            # visual SVG illustrating the problem (linked at end of ## Problem)
+├── index.html             # generated static page (Problem, 解題口訣, Function & Parameters, ...)
 ├── <component_a>.go       # one type / one responsibility, e.g. dlist.go
 ├── <component_b>.go       # e.g. trie.go, heap.go, union_find.go
 └── main.go                # merged integration example + runnable CLI entry point (go run .)
@@ -150,7 +153,7 @@ go run ./<level>/<tag>/<question>/...
 python3 pkg/coding/scripts/generate_question_index.py
 ```
 
-`generate_question_index.py` regenerates `<level>/<tag>/<question>/index.html` (with the interactive Go/Python/JS/Java `Function & Parameters` editor), `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/pkg/data_structure/index.html`, and `pkg/coding/pkg/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If the repo has a README module list, add one row for the question.
+`generate_question_index.py` regenerates `<level>/<tag>/<question>/index.html` (rendering `## 解題口訣` as a highlighted callout right below `## Problem` and above the interactive Go/Python/JS/Java `Function & Parameters` editor), `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/pkg/data_structure/index.html`, and `pkg/coding/pkg/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If the repo has a README module list, add one row for the question.
 
 ## Example: LeetCode 146 LRU Cache (medium)
 
@@ -204,7 +207,9 @@ flowchart LR
 | ASCII art or text drawings instead of Mermaid                            | Always use Mermaid (`flowchart`, `graph`, `stateDiagram-v2`) inside fenced code blocks                                                                                           |
 | Missing Mermaid diagram in visual problem or composition                 | Include a Mermaid diagram in `### Worked Example` (under `## Problem`) for structure/tree/graph/flow and in `## Composition` for component wiring                                |
 | Vague `## Problem` description (missing rules, flow, or goal)            | Explicitly state **Conditions**, **Flow**, and **What It Looks For**, and trace the flow step-by-step in `### Worked Example`                                                    |
-| Wrong section order after `### Worked Example`                           | Follow the exact order: `## Problem` (ending with `### Worked Example`) → `## Data Structures` → `## Solving Direction` → `## Sub-problems` → `## Composition` → `## Edge Cases` → `## Related Problems` |
+| Wrong section order after `### Worked Example`                           | Follow the exact order: `## Problem` (ending with `### Worked Example`) → `## 解題口訣` → `## Data Structures` → `## Solving Direction` → `## Sub-problems` → `## Composition` → `## Edge Cases` → `## Related Problems` |
+| Missing problem SVG before `## 解題口訣`                                  | Include `problem.svg` (`![Problem Diagram](problem.svg)`) or inline `<svg>` at the end of `## Problem` right before `## 解題口訣`                                                                                |
+| Missing or unhighlighted `## 解題口訣`                                   | Always place `## 解題口訣` right below `## Problem` using a blockquote (`> **...**`) so it is highlighted in both `README.md` and the generated `index.html`                                                      |
 | Stale or missing `index.html` after adding/editing a question            | Run `python3 pkg/coding/scripts/generate_question_index.py` to regenerate question, level, root, data structure, and algo `index.html` pages                                                              |
 | Nonsense single-letter parameter or variable names (`n`, `c`, `x`, etc.) | Use domain-meaningful names (e.g. `cityCount`, `nodeValues`, `targetAmount`, `sourceNode`)                                                                                       |
 | Missing `[<Subproblem>]` annotations on solution code                    | Annotate both component/function declarations (`// Symbol [<Subproblem>] ...`) and key inline/orchestration blocks (`// [<Subproblem>]`)                                         |

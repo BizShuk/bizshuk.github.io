@@ -49,6 +49,12 @@ func ScheduleTasksWithCycles(taskCount int, dependencies [][]int, taskDurations 
 
 ---
 
+## 解題口訣
+
+> **口訣:** 先用 Tarjan DFS 依時間戳與 low 值將有環依賴縮點成無環 Component DAG, 再在 DAG 上用 Kahn BFS 依入度為 0 分層平行排程並遞推關鍵路徑總耗時.
+
+---
+
 ## 3. 架構設計：為什麼是 DFS + BFS？
 
 ### 職責分工

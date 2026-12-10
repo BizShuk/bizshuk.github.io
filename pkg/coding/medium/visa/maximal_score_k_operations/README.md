@@ -57,3 +57,7 @@ flowchart TD
 - Operation 4: Pop `10`, `score = 40`, reinsert $\lceil 10/3 \rceil = 4$. Heap: `[10, 4, 4, 4, 4]`
 - Operation 5: Pop `10`, `score = 50`, reinsert $\lceil 10/3 \rceil = 4$. Heap: `[4, 4, 4, 4, 4]`
 - Final Score: `50`.
+
+## 解題口訣
+
+> **口訣:** 先將陣列建成 Max-Heap, 連續 `k` 次彈出當前最大值 `x` 累加至 `int64` 總分, 再把 `ceil(x / 3)` (即 `(x + 2) / 3`) 推回 Heap.

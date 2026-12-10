@@ -52,6 +52,10 @@ flowchart LR
 
 - Queue starts with `[0]`, unlocks `1` and `2`, which together unlock `3` -> `[0, 1, 2, 3]`.
 
+## 解題口訣
+
+> **口訣:** 建鄰接表與入度陣列 `inDegree`, 將所有入度為 0 的節點入列進行 Kahn BFS 拓撲排序; 出列計數若等於 `numCourses` 回傳序列, 否則代表有環回傳 `nil`.
+
 ## Sub-problems
 
 1. Kahn BFS Topological Sort -> `course_schedule_ii.go` (`FindOrder`), $O(V + E)$ time, $O(V + E)$ space.

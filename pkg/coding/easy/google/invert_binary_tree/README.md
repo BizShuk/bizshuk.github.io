@@ -48,6 +48,10 @@ graph TD
     end
 ```
 
+## 解題口訣
+
+> **口訣:** 每個節點先交換左右子樹指標, 再遞迴 (或 BFS 佇列) 翻轉左右子樹; 空節點直接回傳.
+
 ## Data Structures
 
 | Structure | Stores | Why it fits | Cost |
