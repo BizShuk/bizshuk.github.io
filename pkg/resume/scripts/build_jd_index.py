@@ -105,6 +105,25 @@ COMPANY_CATEGORY = {
     "ogp": "政府 / 學術與技術顧問",
     "ntt": "政府 / 學術與技術顧問",
     "thoughtworks": "政府 / 學術與技術顧問",
+    "airtasker": "電商 / 旅遊與超級應用",
+    "block": "金融科技與跨境支付",
+    "bright_data": "AI / 資料平台與企業 SaaS",
+    "canva": "AI / 資料平台與企業 SaaS",
+    "commonwealth_bank": "商業與投資銀行 / 券商",
+    "eatclub": "電商 / 旅遊與超級應用",
+    "elastic": "AI / 資料平台與企業 SaaS",
+    "immutable": "Web3 與加密貨幣",
+    "macquarie": "商業與投資銀行 / 券商",
+    "megaport": "AI / 資料平台與企業 SaaS",
+    "mitti": "AI / 資料平台與企業 SaaS",
+    "mongodb": "AI / 資料平台與企業 SaaS",
+    "oracle": "科技巨頭 / 雲端與平台",
+    "rea_group": "電商 / 旅遊與超級應用",
+    "ripple": "Web3 與加密貨幣",
+    "tyro": "金融科技與跨境支付",
+    "westpac": "商業與投資銀行 / 券商",
+    "xero": "金融科技與跨境支付",
+    "zip": "金融科技與跨境支付",
 }
 
 COMPANY_INFO = {
@@ -183,6 +202,25 @@ COMPANY_INFO = {
     "workato": "【商業邏輯】Workato 是企業級自動化與 iPaaS (整合平台即服務) 領導廠商，採 SaaS 訂閱制並依工作流執行量 (Tasks) 與連接器計費，協助企業無需大量客製程式碼即可串接 Salesforce、SAP、Slack 與內部資料庫。【目前主力】目前研發重心在於高吞吐分散式工作流編排引擎、低程式碼企業整合連接器生態，以及轉型為具備企業權限治理與安全邊界的 Enterprise AI Agents / Orchestration 平台。【市場定位】在 Gartner iPaaS 魔力象限居領導者地位，服務全球逾萬家企業客戶；核心工程主力大量分佈於矽谷與新加坡研發中心。",
     "youtrip": "【商業邏輯】YouTrip 是新加坡領先的多幣別旅遊電子錢包與企業卡金融科技平台，對個人用戶主打免外匯手續費吸引高頻使用，主要透過批發外匯換匯點差與 Mastercard 商戶交換手續費 (Interchange) 以及 B2B 企業卡方案 YouBiz 獲利。【目前主力】技術主力集中在高可用多幣別錢包帳務與即時換匯引擎、與卡組織對接的發卡處理系統、KYC/反洗錢風控以及高併發旅遊消費峰值承載。【市場定位】在新加坡旅遊錢包市場市佔領先並拓展至泰國與東南亞，核心產品與工程團隊駐紮於新加坡。",
     "zscaler": "【商業邏輯】Zscaler 是全球雲原生零信任網路安全 (SSE / Zero Trust Exchange) 領導者，採企業級 SaaS 年約訂閱制，依用戶席次與流量模組收費，取代傳統企業機房 VPN 與硬體防火牆，將所有上網與內網存取導流至雲端邊緣節點檢查。【目前主力】目前主力包括 ZIA (上網安全)、ZPA (零信任私有存取)、ZDX (數位體驗監控) 與雲端資料外洩防護 (DLP / AI 安全)，對全球分散式資料平面延遲與可用性要求極高。【市場定位】服務超過四成 Fortune 500 企業與各國政府；新加坡為亞太銷售、資安架構支援與區域雲端節點營運重鎮。",
+    "airtasker": "【商業邏輯】Airtasker 是澳洲零工媒合市集, 向發案者與接案者收取服務費與保險費, 靠供需網路效應與重複訂單獲利.【目前主力】核心是任務發佈與出價, 付款託管, 評價與信任安全, 以及資料平台與搜尋推薦.【市場定位】主要市場是澳洲與紐西蘭, 總部在雪梨.",
+    "block": "【商業邏輯】Block 是 Jack Dorsey 創辦的金融科技集團, 旗下 Square 向商家收取刷卡處理費與軟體訂閱, Cash App 以轉帳, 卡片與先買後付變現.【目前主力】主力包括 Square 商家收單與 POS, Cash App, Afterpay (先買後付), TIDAL 與 Bitcoin 相關產品, 發卡與金融平台是共用基礎設施.【市場定位】市場橫跨美國, 澳洲, 英國與日本; 墨爾本是 Afterpay 所在地, 也是澳洲金融平台工程據點.",
+    "bright_data": "【商業邏輯】Bright Data 提供公開網路資料蒐集的代理網路與資料產品, 依流量與產品訂閱收費.【目前主力】主力包括住宅與資料中心代理, Web Unlocker 反封鎖服務, 爬蟲 API 與現成資料集.【市場定位】總部在以色列, 客戶遍及全球, 工程團隊分散遠端.",
+    "canva": "【商業邏輯】Canva 是線上視覺設計與協作平台, 以免費增值 (Freemium) 加 Pro 與團隊訂閱變現, 並向企業銷售品牌與協作功能.【目前主力】主力是編輯器與範本生態, 協作, 品牌套件, 影片與文件, 以及 AI 設計功能與 Affinity 產品線.【市場定位】全球數億月活用戶, 總部在雪梨, 在雪梨與墨爾本有大型工程團隊.",
+    "commonwealth_bank": "【商業邏輯】澳洲聯邦銀行 (CommBank) 是澳洲最大零售銀行之一, 以存放款利差, 手續費與資產管理收入為主.【目前主力】科技主力包括數位銀行 App 與 API, 支付 (Payments) 平台, 雲遷移與 AI 應用, 工程以小隊 (Squad) 與章節 (Chapter) 組織.【市場定位】主要服務澳洲與紐西蘭的個人, 企業與機構客戶, 雪梨與墨爾本為主要科技據點.",
+    "eatclub": "【商業邏輯】EatClub 是餐廳即時折扣訂位平台, 向餐廳收取成交佣金與服務費, 向用戶提供折扣優惠.【目前主力】主力是用戶 App, 餐廳端工具, 優惠與支付, 以及用 Java 與 AWS serverless 建置的後端.【市場定位】主要市場是澳洲, 辦公室在墨爾本與雪梨.",
+    "elastic": "【商業邏輯】Elastic 是 Elasticsearch 的開發公司, 靠 Elastic Cloud 託管服務與企業訂閱授權變現.【目前主力】主力是搜尋, 可觀測 (Observability) 與安全 (Security) 三大解決方案, 以及向量搜尋與 GenAI 應用.【市場定位】全球分散式遠端公司, 客戶涵蓋大型企業與公部門.",
+    "immutable": "【商業邏輯】Immutable 是區塊鏈遊戲基礎設施公司, 靠 Immutable X / zkEVM 的交易費, 市集費用與資產發行服務變現.【目前主力】主力是 Immutable zkEVM, Passport 錢包與身分, 遊戲資產發行與市集 SDK.【市場定位】總部在雪梨, 市場面向全球 Web3 遊戲開發者.",
+    "macquarie": "【商業邏輯】麥格理集團是澳洲跨國投資銀行與資產管理集團, 收入來自資產管理, 銀行與金融服務 (BFS), 大宗商品與全球市場, 以及投資銀行業務.【目前主力】科技主力包括銀行與金融服務的數位平台, 支付與 API, 財富管理平台, 大宗商品與全球市場交易科技, 並大量使用 Java, Go 與 Google Cloud / AWS.【市場定位】總部在雪梨, 業務遍及亞太, 歐美, 雪梨與墨爾本是主要科技據點.",
+    "megaport": "【商業邏輯】Megaport 提供隨選軟體定義網路 (SDN) 互連服務, 依連線埠與頻寬按月訂閱計費.【目前主力】主力是 Port, VXC 虛擬跨連線, Megaport Cloud Router 與 MCR / MVE 網路邊緣, 並連接雲端與資料中心.【市場定位】總部在布里斯本, 在全球數百個資料中心有節點, 澳洲遠端與辦公室並行.",
+    "mitti": "【商業邏輯】SafetyCulture (Mitti) 是澳洲工作場所安全與品質檢查 SaaS 的公司, 以按席次訂閱收費.【目前主力】主力是 iAuditor 檢查表, 行動 App, 感測器與 AI 驅動的工作流程.【市場定位】總部在雪梨, 客戶遍及全球現場作業行業.",
+    "mongodb": "【商業邏輯】MongoDB 是文件資料庫公司, 靠 Atlas 雲端託管與企業授權訂閱變現.【目前主力】主力是 Atlas, 向量搜尋, Queryable Encryption 與開發者資料平台.【市場定位】全球公司, 在雪梨設有工程據點.",
+    "oracle": "【商業邏輯】Oracle 是企業資料庫與雲端軟體公司, 收入來自授權與支援, 雲端基礎設施 (OCI) 與 SaaS 應用.【目前主力】主力是 OCI 雲端, 資料庫與 AI 基礎設施, 企業應用 (Fusion, NetSuite).【市場定位】全球企業客戶, 雪梨與墨爾本設有雲端工程團隊.",
+    "rea_group": "【商業邏輯】REA Group 經營澳洲 realestate.com.au 房產入口網站, 向房仲收取刊登費與廣告費, 並延伸到房貸與金融服務.【目前主力】主力是房產搜尋與刊登平台, 房貸與金融服務, 資料與 AI 產品.【市場定位】主要市場是澳洲, 並有亞洲與印度的投資, 總部在墨爾本.",
+    "ripple": "【商業邏輯】Ripple 是跨境支付與數位資產基礎設施公司, 靠 RippleNet 支付產品, XRP Ledger 生態與託管服務變現.【目前主力】主力是跨境支付, 穩定幣 RLUSD, 數位資產託管與 XRP Ledger.【市場定位】全球辦公室, 雪梨有工程據點.",
+    "tyro": "【商業邏輯】Tyro 是澳洲本地銀行等級的支付收單機構, 以商家刷卡手續費, 終端機服務與銀行服務 (商業帳戶, 貸款) 收費.【目前主力】主力是 EFTPOS 終端, 線上支付, 整合 POS 與銀行產品.【市場定位】市場是澳洲中小型商家, 總部在雪梨.",
+    "westpac": "【商業邏輯】Westpac 是澳洲四大銀行之一, 收入來自存放款利差, 手續費與財富管理.【目前主力】科技主力包括核心銀行現代化, 雲平台, 支付與商家收單, 可觀測性與資料平台.【市場定位】主要市場是澳洲與紐西蘭, 雪梨為主要科技據點.",
+    "xero": "【商業邏輯】Xero 是雲端會計 SaaS 公司, 依訂閱方案收費, 並從支付與金融服務分潤.【目前主力】主力是會計與記帳平台, 支付 (Xero Payments), 薪資與生態 API, 以及 AI 助理 JAX.【市場定位】主要市場是澳洲, 紐西蘭與英國, 在墨爾本與雪梨有大型工程團隊.",
+    "zip": "【商業邏輯】Zip 是澳洲先買後付 (BNPL) 與消費金融公司, 靠商家手續費與消費者費用變現.【目前主力】主力是 Zip Pay, Zip Money, 發卡與支付, 以及信用風控與收款平台.【市場定位】主要市場是澳洲與美國, 總部在雪梨.",
 }
 
 # 官方招募頁 (Official careers page) per company folder.
@@ -276,6 +314,25 @@ COMPANY_CAREERS = {
     "qcp_capital": "https://www.qcpgroup.com/careers/",
     "de_shaw": "https://www.deshaw.com/careers",
     "headlands": "https://www.headlandstech.com/careers/",
+    "airtasker": "https://www.airtasker.com/careers/",
+    "block": "https://block.xyz/careers",
+    "bright_data": "https://brightdata.com/careers",
+    "canva": "https://www.canva.com/careers/",
+    "commonwealth_bank": "https://www.commbank.com.au/about-us/careers.html",
+    "eatclub": "https://eatclub.com.au/careers",
+    "elastic": "https://www.elastic.co/careers",
+    "immutable": "https://www.immutable.com/careers",
+    "macquarie": "https://www.macquarie.com/au/en/careers.html",
+    "megaport": "https://www.megaport.com/company/careers/",
+    "mitti": "https://safetyculture.com/careers/",
+    "mongodb": "https://www.mongodb.com/company/careers",
+    "oracle": "https://careers.oracle.com/",
+    "rea_group": "https://www.rea-group.com/careers/",
+    "ripple": "https://ripple.com/careers/",
+    "tyro": "https://www.tyro.com/careers/",
+    "westpac": "https://www.westpac.com.au/about-westpac/careers/",
+    "xero": "https://www.xero.com/about/careers/",
+    "zip": "https://zip.co/careers",
 }
 
 
@@ -372,22 +429,40 @@ def track_of(d: dict) -> str:
     return "ic"
 
 
-def loc_of(txt: str) -> str:
-    m = re.search(r"\|\s*地點[^|]*\|\s*([^|\n]+)", txt)
-    loc = m.group(1).strip() if m else ""
+# 國家判斷 (2026-12-10 擴充): 優先序為 新加坡 > 台灣 > 澳洲 > 日本 > 美國 > 遠端 > 其他.
+# 多地點職缺只取第一個命中的國家, 與既有的新加坡優先行為一致.
+COUNTRY_KEYWORDS = [
+    ("新加坡", ["新加坡", "singapore"]),
+    ("台灣", ["台北", "taipei", "台灣", "taiwan", "新竹", "hsinchu", "新北", "竹北"]),
+    ("澳洲", ["澳洲", "australia", "sydney", "melbourne", "brisbane", "perth", "canberra", "adelaide",
+              "north ryde", "gold coast", "雪梨", "墨爾本", "布里斯本", "坎培拉"]),
+    ("日本", ["日本", "japan", "東京", "tokyo", "大阪", "osaka", "yokohama", "橫濱", "fukuoka", "福岡", "kyoto", "京都"]),
+    ("美國", ["美國", "united states", "usa", "u.s.", "menlo park", "san francisco", "new york", "seattle",
+              "mountain view", "sunnyvale", "cupertino", "palo alto", "redmond", "bellevue", "austin", "boston",
+              "chicago", "los angeles", "san jose", "san mateo", "santa clara", "irving, tx", "nashville"]),
+]
+US_STATE_RE = re.compile(r",\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b")
+US_REMOTE_RE = re.compile(r"\bremote\b[^|]{0,12}\b(us|usa|u\.s\.|united states)\b", re.I)
+
+
+def country_of(loc: str) -> str:
+    """把地點字串對應到國家標籤 (新加坡 / 台灣 / 澳洲 / 日本 / 美國 / 遠端 / 其他)."""
     # 括號內的搬遷說明 (例: 台北, 台灣 (需從新加坡搬遷)) 不是職缺地點, 判斷前先移除.
     loc = re.sub(r"\([^()]*\)|（[^（）]*）", " ", loc)
-    if "新加坡" in loc or "singapore" in loc.lower():
-        return "新加坡"
-    if "台北" in loc or "taipei" in loc.lower() or "台灣" in loc or "新竹" in loc:
-        return "台灣"
-    if "remote" in loc.lower() or "遠端" in loc:
-        return "遠端"
-    if "東京" in loc or "tokyo" in loc.lower():
-        return "東京"
-    if "美國" in loc or "menlo park" in loc.lower():
+    low = loc.lower()
+    for name, kws in COUNTRY_KEYWORDS:
+        if any(k in low or k in loc for k in kws):
+            return name
+    if US_STATE_RE.search(loc) or US_REMOTE_RE.search(loc):
         return "美國"
+    if "remote" in low or "遠端" in loc:
+        return "遠端"
     return "其他"
+
+
+def loc_of(txt: str) -> str:
+    m = re.search(r"\|\s*地點[^|]*\|\s*([^|\n]+)", txt)
+    return country_of(m.group(1).strip() if m else "")
 
 
 def applied_via(d: dict, txt: str) -> str:
@@ -854,6 +929,9 @@ page = f"""<!DOCTYPE html>
         <button type="button" data-loc="all" class="on">全部地點</button>
         <button type="button" data-loc="新加坡">新加坡</button>
         <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="澳洲">澳洲</button>
+        <button type="button" data-loc="美國">美國</button>
+        <button type="button" data-loc="日本">日本</button>
         <button type="button" data-loc="other">其他</button>
       </div>
       <div class="level-filter">
@@ -1014,7 +1092,7 @@ page = f"""<!DOCTYPE html>
       function render() {{
         var kw = q.value.trim().toLowerCase();
         var rows = DATA.filter(function (j) {{
-          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc === "other" && ["新加坡", "台灣", "澳洲", "美國", "日本"].indexOf(j.loc) >= 0) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
           if (activeTrack !== "all" && j.tk !== activeTrack) return false;
@@ -1284,6 +1362,9 @@ for d_name in all_dirs:
         <button type="button" data-loc="all" class="on">全部地點</button>
         <button type="button" data-loc="新加坡">新加坡</button>
         <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="澳洲">澳洲</button>
+        <button type="button" data-loc="美國">美國</button>
+        <button type="button" data-loc="日本">日本</button>
         <button type="button" data-loc="other">其他</button>
       </div>
       <div class="level-filter">
@@ -1355,7 +1436,7 @@ for d_name in all_dirs:
       function render() {{
         var kw = q.value.trim().toLowerCase();
         var rows = DATA.filter(function (j) {{
-          if (activeLoc === "other" && (j.loc === "新加坡" || j.loc === "台灣")) return false;
+          if (activeLoc === "other" && ["新加坡", "台灣", "澳洲", "美國", "日本"].indexOf(j.loc) >= 0) return false;
           if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
           if (activeLevel !== "all" && j.lv !== activeLevel) return false;
           if (activeTrack !== "all" && j.tk !== activeTrack) return false;

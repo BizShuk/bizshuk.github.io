@@ -1,0 +1,170 @@
+---
+company: "Amazon"
+title: "Security Engineering Lead, AWS Security"
+department: "Systems, Quality, & Security Engineering / team-aws-security"
+role_type: lead
+role_facing: internal
+domain: null
+job_post_id: "10477124"
+url: "https://www.amazon.jobs/en/jobs/10477124/security-engineering-lead-aws-security"
+source: direct
+posted: 2026-07-17
+expiry: null
+fetched: 2026-12-10
+created: 2026-12-10
+min_years: 7
+education: bachelor
+score: 30
+status: not_applied
+status_updated: 2026-12-10
+---
+# Amazon - Security Engineering Lead, AWS Security
+
+[← 回到 Amazon 職缺評分表](index.html)
+
+> ## 評估摘要 (Evaluation Summary)
+>
+> `評估日期`: 2026-12-10, 對照 [Resume.md](../../Resume.md)
+>
+> `匹配度 (Profile Matching Score)`: `30 / 100`
+>
+> `結論`: 工程管理職缺, 履歷是帶 3-6 人的 tech lead, 沒有直屬下屬與績效考核經驗. 結構性缺口大, 見缺口分析, 不建議投. 原文要求澳洲公民, 永久居民或安全審查, 使用者不具澳洲工作權, 直接不符.
+>
+> `符合的部分`:
+>
+> - `支付與金融交易`: ByteDance 錢包資料層: 對帳, 交易一致性, 跨資料中心交易資料備援, 約 5 億用戶, `20k` DB TPS.
+> - `分散式系統與高流量`: ByteDance 錢包資料層: 全球約 `5M QPS`, 單資料中心約 `2M QPS`, `99.99%` 可用性 SLO, 2x 負載測試.
+> - `AWS`: AWS Solutions Architect Associate (2018), Change Healthcare 的 AWS 專案 (S3, Lambda, SQS, SNS, RDS) 與自寫 Lambda 框架.
+> - `訊息佇列與事件驅動`: Kafka / RocketMQ / RabbitMQ, 遷移時 MQ 推到 `100k QPS`, 自寫 EventBus 框架.
+> - `技術領導與標準`: 帶 3-6 人技術領導, code review 標準, RFC, 面試約 100 人.
+>
+> `不符合的部分`:
+>
+> - `資安專業 (偵測, 事件應變, 滲透, IAM)`: 履歷沒有資安本業, 只有 JWT, KMS, Fortify 修復等應用層安全處理.
+> - `LLM 應用 (RAG, 評測, 微調)`: 個人專案用過 MCP 與 Google GenAI ADK, 沒有 RAG, 向量搜尋或 Agent 評測的生產經驗.
+> - `澳洲公民 / 安全審查`: 原文明示要求, 使用者不具澳洲工作權.
+>
+> `風險與紅旗`:
+>
+> - 澳洲工作權: 使用者是新加坡 PR, 不具澳洲工作權, 在澳洲工作需要雇主擔保簽證 (見 [job-sources/australia.md](../../job-sources/australia.md)).
+> - 原文簽證 / 工作權相關敘述 (原文): `Applicants must be Australian citizens and hold or be eligible to obtain an Australian Government Security Clearance with the ability to successfully complete an Organisational Suitability Assessment. For more informatio...`
+> - 刊登日 2026-07-17 已超過 60 天, 但官方頁面抓取當日 (2026-12-10) 仍列出; 投遞前要確認仍開放.
+>
+> `投遞前必問`:
+>
+> - 簽證擔保意願與時程 (使用者是新加坡 PR, 無澳洲工作權).
+> - 薪帶原文未公開, 投遞前要問範圍 (不主動提供期望或現職薪資).
+
+## 基本資訊 (Basics)
+
+| 項目 | 內容 |
+| --- | --- |
+| 公司 (Company) | Amazon |
+| 職稱 (Title) | Security Engineering Lead, AWS Security |
+| 部門 (Department) | Systems, Quality, & Security Engineering / team-aws-security |
+| 角色類型 (Role Type) | `lead` · `internal` · `null` |
+| 分軌 (Track) | `management` |
+| 職級 (Level) | Staff |
+| 地點 (Location) | Melbourne, Australia |
+| 職缺編號 (Job Post ID) | `10477124` |
+| 原始連結 (Original Link) | [官方職缺頁](https://www.amazon.jobs/en/jobs/10477124/security-engineering-lead-aws-security) |
+| 薪酬 (Package) | 未公開 |
+| 最低年資 (Min Experience) | 7+ 年 (原文) |
+| 學歷要求 (Min Qualification) | 原文提及學位 (見任職要求) |
+| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-10) |
+| 發佈日期 (Posted) | 2026-07-17 |
+| 抓取日期 (Fetched) | 2026-12-10 |
+| 建立日期 (Created) | 2026-12-10 |
+
+## 團隊背景 (Team Context)
+
+Applicants must be Australian citizens and hold or be eligible to obtain an Australian Government Security Clearance with the ability to successfully complete an Organisational Suitability Assessment. For more information regarding security clearances please visit (https://www.agsva.gov.au/). Amazon Web Services (AWS) is the leading cloud service provider, providing virtualised infrastructure, storage, networking, messaging, and many other services to customers all over the world. AWS runs a globally distributed environment, operating at massive levels of scale. Businesses, from start-ups to enterprises to large government customers, run thei...
+
+## 崗位職責 (Responsibilities)
+
+- Offering recommendations and fine-tuning findings to enhance threat mitigations, ensuring robust security measures are in place.
+- Setting a high standard and generating high-quality testing plans and reports, striving for excellence in security testing procedures.
+- Conducting offensive security testing and engaging in ongoing vulnerability research to proactively identify potential risks.
+- Systematically identifying vulnerabilities and meticulously tracking them to facilitate timely remediation efforts.
+- Staying ahead of emerging threats by continuously testing systems and applications for vulnerabilities that may arise.
+- Developing and maintaining automated solutions for emulating threats, enhancing efficiency and accuracy in threat detection.
+- Providing security training and conducting outreach sessions with internal development teams to raise awareness and foster a security-conscious culture.
+- Developing comprehensive security guidance documentation, including policies, procedures, and best practices, to serve as a reference for the organization.
+- Designing and building security tools tailored to the organization's needs, enhancing the overall security posture.
+- Delivering meaningful security metrics to stakeholders and continuously improving the metrics for better insight into the security landscape.
+
+`A day in the life`:
+
+- Engineers in this role must show exemplary judgment in making technical trade-offs between short versus long term security and business goals. They must also demonstrate resilience and navigate difficult situations with composure and tact. Conflicts should be addressed by listening, finding the best way forward and persuading one’s colleagues. Successful engineers in this role will regularly analyze their own performance with a critical eye. A broad understanding of the AWS business and its interconnections is required. This position will also provide training, advice, and mentorship to other engineers throughout AWS.
+
+`About the team`:
+
+
+`Why Amazon Security`:
+
+- At Amazon, security is central to maintaining customer trust and delivering delightful customer experiences. Our organization is responsible for creating and maintaining a high bar for security across all of Amazon’s products and services. We offer talented security professionals the chance to accelerate their careers with opportunities to build experience in a wide variety of areas including cloud, devices, retail, entertainment, healthcare, operations, and physical stores.
+- The team is comprised of security professionals with a cross section of national security and private sector experience, providing a range of perspectives required for creative problem solving. We value diversity of thought, creativity, and a strong Bias for Action and Earn Trust. We believe that there are no "perfect" security solutions and we develop and iterate using a continuous improvement process.
+
+## 任職要求 (Requirements)
+
+`硬性要求 (Must-have)` — 原文要求區:
+
+- AWS values diverse experiences. Even if you do not meet all of the preferred qualifications and skills listed in the job description, we encourage candidates to apply. If your career is just starting, hasn’t followed a traditional path, or includes alternative experiences, don’t let it stop you from applying.
+
+`Why AWS?`:
+
+- Amazon Web Services (AWS) is the world’s most comprehensive and broadly adopted cloud platform. We pioneered cloud computing and never stopped innovating — that’s why customers from the most successful startups to Global 500 companies trust our robust suite of products and services to power their businesses.
+
+`Inclusive Team Culture`:
+
+- AWS values curiosity and connection. Our employee-led and company-sponsored affinity groups promote inclusion and empower our people to take pride in what makes us unique. Our inclusion events foster stronger, more collaborative teams. Our continual innovation is fueled by the bold ideas, fresh perspectives, and passionate voices our teams bring to everything we do.
+
+`Mentorship & Career Growth`:
+
+- We’re continuously raising our performance bar as we strive to become Earth’s Best Employer. That’s why you’ll find endless knowledge-sharing, mentorship and other career-advancing resources here to help you develop into a better-rounded professional.
+
+`Work/Life Balance`:
+
+- We value work-life harmony. Achieving success at work should never come at the expense of sacrifices at home, which is why we strive for flexibility as part of our working culture. When we feel supported in the workplace and at home, there’s nothing we can’t achieve.
+- Minimum 7+ years of experience in delivering cyber security solution to large enterprises or to Government customers.
+- Efficient time management skills are required along with the ability to deliver results in the face of uncertainty.
+- Proven ability to provide technical and strategic oversight for a high-performing team of security professionals.
+- Demonstrated experience creating effective security strategies that balance prevention and detection, drive risk reduction and mitigation.
+
+`加分要求 (Preferred)` — 原文加分區:
+
+- Masters’ degree or PhD in Cybersecurity or related domain.
+- Worked on large-scale cloud programs to deliver security outcomes.
+
+`Acknowledgement of country`:
+
+- In the spirit of reconciliation Amazon acknowledges the Traditional Custodians of country throughout Australia and their connections to land, sea and community. We pay our respect to their elders past and present and extend that respect to all Aboriginal and Torres Strait Islander peoples today.
+
+`IDE statement`:
+
+- Amazon is an equal opportunity employer and does not discriminate on the basis of protected veteran status, disability, or other legally protected status.
+- Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.
+
+`其他條件 (Other)`:
+
+- 地點 / 出勤: Melbourne, Australia.
+- 2026-12-10 由 官方職缺頁 / 公開職缺 API 取回全文; 澳洲掃描批次 (job-sources/australia.md). 分數由履歷對照原文的規則式評分產生, 逐項證據來自 [Resume.md](../../Resume.md), `未逐條人工校對的部分以原文為準`.
+
+## 缺口分析 (Gap Analysis)
+
+`缺什麼`:
+
+| 缺口 | 類型 | 補法 | 可補期 |
+| --- | --- | --- | --- |
+| 資安專業 (偵測, 事件應變, 滲透, IAM) | 領域 | 補資安基礎與一個偵測專案 | 6-12 個月 |
+| LLM 應用 (RAG, 評測, 微調) | 技能 | 做一個含 RAG 與評測的專案 | 2-4 個月 |
+
+`缺了會怎樣`: 工程管理職缺, 履歷是帶 3-6 人的 tech lead, 沒有直屬下屬與績效考核經驗. 履歷篩選時這些缺口容易被認為是領域不符, 即使通用後端與可靠度經驗相近.
+
+`怎麼補`: 爭取績效考核責任後轉 EM; 最高槓桿動作是先確認簽證與是否值得轉向, 再決定投入.
+
+`值不值得轉向`: 不值得轉向, 分數低且軌道不同.
+
+## 我的對位敘事 (Positioning Angle)
+
+主軸走 `支付與金融交易 + 分散式系統與高流量 + AWS`. 不可主張: RAG, 向量搜尋, Agent 評測或模型訓練經驗. 澳洲工作權要先確認, 否則不必進入評分後的投遞流程.

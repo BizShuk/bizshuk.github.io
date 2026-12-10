@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Block - JD Library</title>
+  <style>
+    :root { --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }
+    * { box-sizing: border-box; }
+    body { margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }
+    main { max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }
+    h1 { margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }
+    .meta { margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+    .co-intro { margin:0 0 1rem;padding:0.55rem 0.85rem;border:1px solid var(--line);border-radius:8px;background:#faf8f3;font-size:0.88rem;color:var(--ink); }
+    .co-intro summary { cursor:pointer;font-weight:600;color:var(--muted);user-select:none; }
+    .co-intro p { margin:0.45rem 0 0;line-height:1.55; }
+    .careers-link { font-size:0.9rem;font-weight:600;padding:0.15rem 0.6rem;border:1px solid var(--link);border-radius:999px;white-space:nowrap; }
+    .careers-link:hover { background:var(--link);color:#fff;text-decoration:none; }
+    .filters { display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0 0 1rem; }
+    .level-filter,.loc-filter,.st-filter,.track-filter { display:flex;flex-wrap:wrap;gap:0.45rem; }
+    .level-filter button,.loc-filter button,.st-filter button,.track-filter button { padding:0.35rem 0.8rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:0.85rem; }
+    .level-filter button.on,.loc-filter button.on,.st-filter button.on,.track-filter button.on { background:var(--ink);color:#fff;border-color:var(--ink); }
+    .search { flex:1;min-width:180px;padding:0.38rem 0.7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:0.85rem;outline:none; }
+    .search:focus { border-color:var(--link); }
+    .table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:8px; }
+    table { width:100%;border-collapse:collapse;font-size:0.92rem; }
+    th,td { padding:0.65rem 0.75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top; }
+    tbody tr:last-child td { border-bottom:none; }
+    th { background:var(--header);font-weight:650;white-space:nowrap;position:sticky;top:0;cursor:pointer;user-select:none;z-index:2; }
+    th:hover { background:#ebe7de; }
+    th .arrow { display:inline-block;margin-left:0.3rem;color:var(--muted);font-weight:400; }
+    th[aria-sort="descending"] .arrow,th[aria-sort="ascending"] .arrow { color:var(--accent); }
+    tbody tr:hover { background:#faf8f3; }
+    tbody tr.s-75 { background:#fef6dc; }
+    tbody tr.s-60 { background:#eaf4ec; }
+    tbody tr.s-low td { opacity:0.7; }
+    tbody tr.arch { opacity:0.55; }
+    td.score { font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap; }
+    th.score { text-align:right; }
+    td.st-cell { white-space:nowrap;position:relative; }
+    .st { cursor:pointer;display:inline-block;user-select:none; }
+    .st-menu { position:absolute;left:0.5rem;top:2.1rem;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 20px rgba(31,41,51,0.14);padding:0.25rem;display:flex;flex-direction:column;min-width:140px; }
+    .st-menu button { border:none;background:none;text-align:left;padding:0.3rem 0.5rem;font:inherit;font-size:0.8rem;color:var(--ink);cursor:pointer;border-radius:4px;white-space:nowrap; }
+    .st-menu button:hover { background:var(--header); }
+    a { color:var(--link);text-decoration:none; }
+    a:hover { color:var(--link-hover);text-decoration:underline; }
+    .title-cell { min-width:15rem; }
+    td.req { min-width:14rem;font-size:0.85rem; }
+    td.req ul,td.gap ul { margin:0;padding-left:1.05rem; }
+    td.req li,td.gap li { margin:0.1rem 0; }
+    td.desc { min-width:13rem;font-size:0.85rem; }
+    td.gap { min-width:12rem;font-size:0.85rem;color:var(--muted); }
+    .tag { display:inline-block;margin-left:0.4rem;font-size:0.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 0.45rem;line-height:1.5;white-space:nowrap; }
+    .tag:hover { color:var(--link);border-color:var(--link);text-decoration:none; }
+    footer { margin-top:1rem;color:var(--muted);font-size:0.85rem; }
+    @media (max-width:720px) { body { padding:1rem 0.6rem 2rem; } main { padding:1.15rem 0.7rem 1rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin:0 0 0.4rem;">
+      <h1 style="margin:0;">Block 職缺評分表</h1>
+      <a href="../index.html" style="font-size:0.9rem;">← 回到 JD Library</a>
+      <a class="careers-link" href="https://block.xyz/careers" target="_blank" rel="noopener noreferrer">官方招募頁 ↗</a>
+    </div>
+    <div class="meta">
+      <span id="summary">共 2 個職缺</span>
+    </div>
+    <details class="co-intro">
+      <summary>公司簡介：主要商業邏輯、目前主力與市場</summary>
+      <p>【商業邏輯】Block 是 Jack Dorsey 創辦的金融科技集團, 旗下 Square 向商家收取刷卡處理費與軟體訂閱, Cash App 以轉帳, 卡片與先買後付變現.【目前主力】主力包括 Square 商家收單與 POS, Cash App, Afterpay (先買後付), TIDAL 與 Bitcoin 相關產品, 發卡與金融平台是共用基礎設施.【市場定位】市場橫跨美國, 澳洲, 英國與日本; 墨爾本是 Afterpay 所在地, 也是澳洲金融平台工程據點.</p>
+    </details>
+    <div class="filters" style="margin-bottom:0.75rem;">
+      <div class="loc-filter view-tabs">
+        <button type="button" data-view="jobs" class="on">職缺列表</button>
+        <button type="button" data-view="companies">公司列表 (108)</button>
+      </div>
+    </div>
+    <div class="filters" id="job-filters">
+      <div class="loc-filter">
+        <button type="button" data-loc="all" class="on">全部地點</button>
+        <button type="button" data-loc="新加坡">新加坡</button>
+        <button type="button" data-loc="台灣">台灣</button>
+        <button type="button" data-loc="澳洲">澳洲</button>
+        <button type="button" data-loc="美國">美國</button>
+        <button type="button" data-loc="日本">日本</button>
+        <button type="button" data-loc="other">其他</button>
+      </div>
+      <div class="level-filter">
+        <button type="button" data-level="all" class="on">全部職級</button>
+        <button type="button" data-level="principal">Principal / Director / VP</button>
+        <button type="button" data-level="staff">Staff / Lead / Manager</button>
+        <button type="button" data-level="senior">Senior</button>
+        <button type="button" data-level="junior">Junior</button>
+      </div>
+      <div class="track-filter">
+        <button type="button" data-track="all" class="on">全部路線</button>
+        <button type="button" data-track="ic">純 IC</button>
+        <button type="button" data-track="lead">Team Lead (帶人不考核)</button>
+        <button type="button" data-track="manager">People Manager (帶人要考核)</button>
+      </div>
+      <div class="st-filter">
+        <button type="button" data-st="all" class="on">全部狀態</button>
+        <button type="button" data-st="applied">已投遞</button>
+        <button type="button" data-st="closed">已關閉</button>
+        <button type="button" data-st="interviewing">面試中</button>
+        <button type="button" data-st="result">面試結果</button>
+      </div>
+      <input class="search" id="q" placeholder="搜尋職稱 / 狀態..." />
+    </div>
+    <div class="table-wrap" id="jobs-wrap">
+      <table id="jobs">
+        <thead>
+          <tr>
+            <th data-col="st" data-type="text" aria-sort="none">狀態 <span class="arrow">↕</span></th>
+            <th data-col="t" data-type="text" aria-sort="none">職稱 <span class="arrow">↕</span></th>
+            <th class="score" data-col="s" data-type="number" aria-sort="descending">分數 <span class="arrow">↓</span></th>
+            <th data-col="rq" data-type="text" aria-sort="none">基本需求 <span class="arrow">↕</span></th>
+            <th data-col="ds" data-type="text" aria-sort="none">簡介 <span class="arrow">↕</span></th>
+            <th data-col="gp" data-type="text" aria-sort="none">缺口 <span class="arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="co-grid" id="co-grid" style="display:none;"></div>
+    <footer>點欄位名稱可重新排序，點狀態圖示可切換投遞狀態。</footer>
+  </main>
+  <script>
+    (function () {
+      var DATA = [{"c": "Block", "t": "Software Engineer, Financial Platform - Issuing (10414 Engineering - Fintech Platform)", "s": 66, "st": "⬜", "via": "", "a": false, "lv": "junior", "tk": "ic", "loc": "澳洲", "h": "block/software_engineer_financial_platform_issuing.10414_engineering_fintech_pl.md", "dir": "block", "cat": "金融科技與跨境支付", "pg": "block/index.html", "u": "http://block.xyz/careers/jobs/5369947008?gh_jid=5369947008", "rq": ["3+ years of software development or equivalent experience", "Experience building and maintaining production software systems, and delivering well-scope", "Drive to find flaws in a system with many moving parts and take whatever steps are necessa", "A growth mindset and an appetite for solving open-ended and ambiguous problems"], "ds": "Block Financial Platform - Issuing 後端 (Kotlin / Java 類, 卡片發行平台), 技術面與支付資料層相鄰, 但卡片發行是領域缺口. 職級偏 Mid, 低於履歷資歷 (12+ 年), 屬往...", "gp": ["資安專業 (偵測, 事件應變, 滲透, IAM)", "系統底層 / C++ / 嵌入式 / 多媒體", "發卡 / 卡組織 (card issuing)"], "x": []}, {"c": "Block", "t": "Staff Software Engineer, Financial Platform - Issuing (10414 Engineering - Fintech Platform)", "s": 62, "st": "⬜", "via": "", "a": false, "lv": "staff", "tk": "ic", "loc": "澳洲", "h": "block/staff_software_engineer_financial_platform_issui.10414_engineering_fintech_pl.md", "dir": "block", "cat": "金融科技與跨境支付", "pg": "block/index.html", "u": "http://block.xyz/careers/jobs/5414628008?gh_jid=5414628008", "rq": ["A minimum of 12 years of related experience with a Bachelor’s degree; or 8 years and a Mas", "Deep, current expertise with at least one major card network, ideally Visa, including dire", "Personally built, certified, or operated a live direct network connection — not only integ", "Experience working directly with card networks to land concrete outcomes, such as rulings,"], "ds": "Block Financial Platform - Issuing Staff (Kotlin / Java 類), 領域缺口同 Senior 版 (卡片發行), 再加 Staff 的跨團隊技術方向範圍. 有結構性缺口, 見缺口分析...", "gp": ["資安專業 (偵測, 事件應變, 滲透, IAM)", "系統底層 / C++ / 嵌入式 / 多媒體", "發卡 / 卡組織 (card issuing)"], "x": []}];
+      var STATUSES = {"not_applied": "⬜", "shortlisted": "⭐", "applied": "📤", "screening": "🔎", "interviewing": "🗣️", "offer": "🎉", "rejected": "❌", "withdrawn": "↩️", "closed": "🔒"};
+      var STATUS_LABELS = {"not_applied": "未投遞", "shortlisted": "候選", "applied": "已投遞", "screening": "履歷篩選", "interviewing": "面試中", "offer": "錄取", "rejected": "婉拒", "withdrawn": "撤回", "closed": "已關閉"};
+      var ICON_TO_KEY = {};
+      Object.keys(STATUSES).forEach(function (k) { ICON_TO_KEY[STATUSES[k]] = k; });
+      var SAVED = JSON.parse(localStorage.getItem("jd_status_overrides") || "{}");
+      DATA.forEach(function (j) {
+        var sv = SAVED[j.h];
+        if (typeof sv === "string" && STATUSES[sv]) { j.st = STATUSES[sv]; j.via = sv === "applied" ? (j.via || "公司網站") : ""; }
+        else if (sv && typeof sv === "object" && STATUSES[sv.st]) { j.st = STATUSES[sv.st]; j.via = sv.via || ""; }
+      });
+      var tbody = document.getElementById("tbody");
+      var q = document.getElementById("q");
+      var summary = document.getElementById("summary");
+      var headers = document.querySelectorAll("#jobs thead th");
+      var activeLoc = "all", activeLevel = "all", activeTrack = "all", activeSt = "all", sortCol = "s", sortDesc = true, openMenu = null;
+      // GitHub Pages (Jekyll) publishes x.md as x.html.
+      function docUrl(p) { return p.replace(/\.md$/, ".html"); }
+      function esc(x) { var d = document.createElement("div"); d.textContent = x; return d.innerHTML; }
+      function relPath(p) {
+        if ("../" === "../../") return p.indexOf("archived/block/") === 0 ? p.slice(15) : "../../" + p;
+        return p.indexOf("block/") === 0 ? p.slice(6) : "../" + p;
+      }
+      function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+      function render() {
+        var kw = q.value.trim().toLowerCase();
+        var rows = DATA.filter(function (j) {
+          if (activeLoc === "other" && ["新加坡", "台灣", "澳洲", "美國", "日本"].indexOf(j.loc) >= 0) return false;
+          if (activeLoc !== "all" && activeLoc !== "other" && j.loc !== activeLoc) return false;
+          if (activeLevel !== "all" && j.lv !== activeLevel) return false;
+          if (activeTrack !== "all" && j.tk !== activeTrack) return false;
+          if (activeSt !== "all") {
+            var sk = ICON_TO_KEY[j.st] || "";
+            if (activeSt === "applied" && sk !== "applied") return false;
+            if (activeSt === "closed" && sk !== "closed") return false;
+            if (activeSt === "interviewing" && sk !== "screening" && sk !== "interviewing") return false;
+            if (activeSt === "result" && sk !== "offer" && sk !== "rejected" && sk !== "withdrawn") return false;
+          }
+          if (kw && (j.t + " " + j.loc + " " + j.st).toLowerCase().indexOf(kw) < 0) return false;
+          return true;
+        });
+        rows.sort(function (a, b) {
+          if (a.a !== b.a) return a.a - b.a;
+          var va = a[sortCol], vb = b[sortCol];
+          if (typeof va === "number" && typeof vb === "number") return sortDesc ? vb - va : va - vb;
+          var cmp = String(va).localeCompare(String(vb));
+          return sortDesc ? -cmp : cmp;
+        });
+        tbody.innerHTML = rows.map(function (j) {
+          var sk = ICON_TO_KEY[j.st] || "unknown";
+          var ex = j.x.map(function (f) { return '<a class="tag" href="' + esc(docUrl(relPath(f[0]))) + '">' + esc(f[1]) + '</a>'; }).join("");
+          var hasU = (j.u && j.u !== "null");
+          var md = '<a class="tag" href="' + esc(docUrl(relPath(j.h))) + '">MD</a>';
+          var u = md;
+          var archTag = j.a ? '<span class="tag">archived</span>' : "";
+          var scCls = j.s >= 75 ? " s-75" : (j.s >= 60 ? " s-60" : (j.s >= 0 && j.s <= 30 ? " s-low" : ""));
+          var reqHtml = j.rq.length ? "<ul>" + j.rq.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : "-";
+          var gapHtml = j.gp.length ? "<ul>" + j.gp.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "-";
+          var viaTag = (sk === "applied") ? '<span class="tag" style="margin-left:0.25rem;">' + esc(j.via || "公司網站") + '</span>' : "";
+          return '<tr class="' + (j.a ? "arch" : "") + scCls + '">' +
+            '<td class="st-cell"><span class="st" data-h="' + esc(j.h) + '" title="' + esc((STATUS_LABELS[sk] || sk) + (j.via ? " · " + j.via : "")) + '">' + j.st + '</span>' + viaTag + '</td>' +
+            '<td class="title-cell"><a href="' + esc(hasU ? j.u : docUrl(relPath(j.h))) + '"' + (hasU ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(j.t) + '</a> <span class="tag">' + esc(j.loc) + '</span>' + archTag + (j.tk === "manager" ? '<span class="tag">People Manager</span>' : j.tk === "lead" ? '<span class="tag">Team Lead</span>' : "") + u + ex + '</td>' +
+            '<td class="score">' + (j.s >= 0 ? j.s : "-") + '</td>' +
+            '<td class="req">' + reqHtml + '</td>' +
+            '<td class="desc">' + esc(j.ds || "-") + '</td>' +
+            '<td class="gap">' + gapHtml + '</td>' +
+            '</tr>';
+        }).join("");
+        summary.textContent = "顯示 " + rows.length + " / " + DATA.length + " 個職缺";
+      }
+      document.querySelectorAll(".loc-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLoc = btn.getAttribute("data-loc");
+          document.querySelectorAll(".loc-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".track-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTrack = btn.getAttribute("data-track");
+          document.querySelectorAll(".track-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".level-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeLevel = btn.getAttribute("data-level");
+          document.querySelectorAll(".level-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      document.querySelectorAll(".st-filter button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSt = btn.getAttribute("data-st");
+          document.querySelectorAll(".st-filter button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          render();
+        });
+      });
+      q.addEventListener("input", render);
+      headers.forEach(function (th) {
+        th.addEventListener("click", function () {
+          sortCol = th.getAttribute("data-col");
+          sortDesc = th.getAttribute("aria-sort") !== "descending";
+          headers.forEach(function (o) { o.setAttribute("aria-sort", "none"); o.querySelector(".arrow").textContent = "↕"; });
+          th.setAttribute("aria-sort", sortDesc ? "descending" : "ascending");
+          th.querySelector(".arrow").textContent = sortDesc ? "↓" : "↑";
+          render();
+        });
+      });
+      tbody.addEventListener("click", function (ev) {
+        var st = ev.target.closest(".st");
+        if (!st) return;
+        ev.stopPropagation();
+        var h = st.getAttribute("data-h");
+        if (openMenu && openMenu.parentNode === st.parentNode) { closeMenu(); return; }
+        closeMenu();
+        var m = document.createElement("div");
+        m.className = "st-menu";
+        var opts = [
+          ["not_applied", "⬜ 未投遞", ""],
+          ["shortlisted", "⭐ 候選", ""],
+          ["applied", "📤 已投遞 · 公司網站", "公司網站"],
+          ["applied", "📤 已投遞 · 內推", "內推"],
+          ["applied", "📤 已投遞 · HH", "HH"],
+          ["applied", "📤 已投遞 · LinkedIn", "LinkedIn"],
+          ["screening", "🔎 履歷篩選", ""],
+          ["interviewing", "🗣️ 面試中", ""],
+          ["offer", "🎉 錄取", ""],
+          ["rejected", "❌ 婉拒", ""],
+          ["withdrawn", "↩️ 撤回", ""],
+          ["closed", "🔒 已關閉", ""]
+        ];
+        opts.forEach(function (o) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = o[1];
+          b.onclick = function (e) {
+            e.stopPropagation();
+            var job = DATA.find(function (j) { return j.h === h; });
+            if (job) { job.st = STATUSES[o[0]]; job.via = o[2]; SAVED[h] = {st: o[0], via: o[2]}; localStorage.setItem("jd_status_overrides", JSON.stringify(SAVED)); }
+            closeMenu();
+            render();
+          };
+          m.appendChild(b);
+        });
+        st.parentNode.appendChild(m);
+        openMenu = m;
+      });
+      document.addEventListener("click", closeMenu);
+      render();
+    })();
+  </script>
+</body>
+</html>

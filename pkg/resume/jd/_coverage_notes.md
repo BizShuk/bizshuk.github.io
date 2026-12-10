@@ -543,3 +543,29 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `posted`: 取 Workday 的 `startDate`; 官方列表只顯示 `Posted 30+ Days Ago` 等相對時間.
 
 `檔數`: 含封存共 `760` 檔.
+
+## 2026-12-10 澳洲工程職缺掃描 (Shuk pt113u, 延續 pt112u 跨國公司與 job-sources)
+
+`選取方式`: 使用者要求 job-sources 掃描看到的澳洲工程職缺全部建檔, 不論分數 (只過濾非工程與客戶面向銷售 / 售前 / 支援 / 實習 / 畢業生職系). 本批的 `地點` 一律寫實際城市 (Sydney / Melbourne / Canberra 等, Australia); 簽證擔保只在原文有寫時才記, 其餘一律列入 `投遞前必問`.
+
+`來源與方法`: 官方 API 或官方職缺頁, 全文取回後建檔, 不憑記憶補內容. Greenhouse 與 Ashby 公開 JSON (Stripe, Block, Databricks, Elastic, MongoDB, Ripple, Snowflake, Airwallex, Airtasker, Immutable, Mitti, OpenAI, Anthropic, Zip, Binance); Amazon `amazon.jobs` 搜尋 JSON (`normalized_country_code=AUS`); Google Careers `ds:1` 內嵌資料; TikTok `api.lifeattiktok.com` 公開職缺 API (澳洲全為 Sydney); Oracle HCM `recruitingCEJobRequisitions` (JPMorganChase, Westpac, Oracle); Macquarie 官方職缺站 HTML; Canva SmartRecruiters; Tyro Teamtailor; REA Group 官方頁; Xero 官方職缺; Built In `country=AUS` 搜尋 (只收強匹配的 7 檔, 見下).
+
+`結果`: 新建 `224` 檔 (澳洲), 庫內共 `984` 檔. 依公司: Macquarie `61`, Westpac `34`, Amazon `24`, Xero `16`, TikTok `15`, Airwallex `10`, Google `10`, Binance `7` (只收原文含 Australia 的多地點職缺), OpenAI `4`, Canva `4`, Commonwealth Bank `4`, Zip `3`, Snowflake `3`, Oracle `3`, REA Group `3`, Stripe `2`, Block `2`, Databricks `2`, Elastic `2`, Ripple `2`, Anthropic `2`, Immutable `2`, Tyro `2`, MongoDB `1`, Mitti (SafetyCulture) `1`, Airtasker `1`, JPMorganChase `1`, Megaport `1`, Bright Data `1`, EatClub `1`. 全部 `status: not_applied`.
+
+`分數分布`: `80 以上` 10 檔, `65-79` 28 檔, `50-64` 54 檔, `50 以下` 132 檔 (多為資安, 前端, 經理 / 總監, 低程式碼 / 企業套裝, 客戶面向或 AI / 資料軌道). `65` 以上共 `38` 檔, 內嵌缺口分析者為 `65` 以下 `186` 檔.
+
+`分數怎麼來`: 規則式評分 (證據與缺口 regex 加權, 與履歷 Resume.md 對照) 起算; 所有 `60` 分以上的職缺, 以及 Macquarie 全部後端 / SRE / 平台職缺與 Westpac, Xero, Stripe, Zip, Airwallex, TikTok, Block, JPMorganChase, Built In 入選職缺, 都再由人工讀原文覆核後以人工分數為準 (檔內 `其他條件` 註明). 不宣稱的經驗 (GCP, 直屬主管, RAG, 卡片發行, 清算, 帳本設計, 核心銀行, Temporal / DBOS, 前端 / TypeScript 生產) 一律列為缺口; Python 只算腳本與簡單測試; Kubernetes 與 Terraform 只算部署.
+
+`跳過`: (1) 庫內已有同網址或同職缺編號者不重建; (2) Macquarie 發佈日 `2026-06-10` 之前的 5 檔 (Principal Engineer 2025-06, Staff Engineer 2025-11, Lead Engineer 2025-10, Senior Engineer / Tech Lead Cloud and Analytics 2026-03, Engineer 2026-03) 視為過期不收; (3) Built In 其餘約 `183` 張工程卡片 (多為前端, 資料科學, 國防或政府公民限定, 非 Senior 以上, 或與官方來源重複) 未建檔, 只收 CommBank 4 檔 Staff (含 Payments Technology), EatClub Backend (Payments), Megaport Senior Backend, Bright Data Backend Go 共 7 檔; (4) 客戶面向售前 / 解決方案架構 / 支援 / 技術服務, 實習與畢業生職系, 以及硬體 / 土木 / 電機職缺不建檔.
+
+`未涵蓋的來源`: CBA 官方 Workday, ANZ, NAB, Linktree, LinkedIn 無法以公開 API 取回全文 (被擋或需登入), 只能經 Built In 看到少數 CBA 職缺; IBM Application Developer 詳情頁取回為空, 未建檔. 後續掃描要補這幾個來源.
+
+`封存`: 本批全部為取回當下仍開放的職缺, 沒有需要封存的新檔 (`archive_stale.py --dry-run` 列出的 12 檔舊檔與本批無關, 使用者先前尚未決定, 本次未執行).
+
+`posted`: TikTok 官方 API 不提供發佈日, 欄位為 `null`; Built In 的 `N Days Ago` 以 2026-12-10 回推.
+
+`澳洲工作權`: 使用者是新加坡 PR, 沒有澳洲工作權; 本批每檔都在 `投遞前必問` 寫明簽證擔保意願與時程, 原文有寫明簽證或公民限定者另列於紅旗 (Amazon / Google 部分職缺要求澳洲公民或政府安全許可, Westpac Senior Engineer - Mainframe and AI 要求澳洲 PR 或完整工作權, 這 13 檔分數上限 `30`).
+
+`地點篩選`: index 的國家篩選新增 `澳洲 / 美國 / 日本` (`build_jd_index.py` 的 `country_of`, 優先序 新加坡 > 台灣 > 澳洲 > 日本 > 美國); 多地點職缺依優先序歸類, 因此 Binance 7 檔 (地點同時列新加坡) 歸 `新加坡`.
+
+`檔數`: 含封存共 `984` 檔.

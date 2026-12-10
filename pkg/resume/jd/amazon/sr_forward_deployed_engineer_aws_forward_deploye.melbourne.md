@@ -1,0 +1,191 @@
+---
+company: "Amazon"
+title: "Sr Forward Deployed Engineer, AWS Forward Deployed Engineering"
+department: "Software Development / team-sde-primary"
+role_type: ic
+role_facing: customer_facing
+domain: consulting_delivery
+job_post_id: "10585971"
+url: "https://www.amazon.jobs/en/jobs/10585971/sr-forward-deployed-engineer-aws-forward-deployed-engineering"
+source: direct
+posted: 2026-10-23
+expiry: null
+fetched: 2026-12-10
+created: 2026-12-10
+min_years: 5
+education: bachelor_cs
+score: 42
+status: not_applied
+status_updated: 2026-12-10
+---
+# Amazon - Sr Forward Deployed Engineer, AWS Forward Deployed Engineering
+
+[← 回到 Amazon 職缺評分表](index.html)
+
+> ## 評估摘要 (Evaluation Summary)
+>
+> `評估日期`: 2026-12-10, 對照 [Resume.md](../../Resume.md)
+>
+> `匹配度 (Profile Matching Score)`: `42 / 100`
+>
+> `結論`: 客戶面向 / 顧問型職缺, 履歷沒有對外客戶, 售前或高階簡報經驗, 最接近的是約 3 年跨部門內部協作. 結構性缺口大, 見缺口分析, 不建議投.
+>
+> `符合的部分`:
+>
+> - `支付與金融交易`: ByteDance 錢包資料層: 對帳, 交易一致性, 跨資料中心交易資料備援, 約 5 億用戶, `20k` DB TPS.
+> - `可靠度與事故處理`: 約 3.5 年 on-call, 99.99% SLO, Redis 單分片事故與連鎖故障, DB 鎖競爭事故追查.
+> - `AWS`: AWS Solutions Architect Associate (2018), Change Healthcare 的 AWS 專案 (S3, Lambda, SQS, SNS, RDS) 與自寫 Lambda 框架.
+> - `技術領導與標準`: 帶 3-6 人技術領導, code review 標準, RFC, 面試約 100 人.
+> - `可觀測性`: DataDog / Prometheus / Grafana / EFK / Jaeger 實戰, 端到端監控 service, DB, binlog, MQ.
+>
+> `不符合的部分`:
+>
+> - `資安專業 (偵測, 事件應變, 滲透, IAM)`: 履歷沒有資安本業, 只有 JWT, KMS, Fortify 修復等應用層安全處理.
+> - `LLM 應用 (RAG, 評測, 微調)`: 個人專案用過 MCP 與 Google GenAI ADK, 沒有 RAG, 向量搜尋或 Agent 評測的生產經驗.
+> - `Python 作為主力`: 履歷 Python 只到腳本與簡單功能測試, 不可主張 Python 生產開發.
+> - `前端 / TypeScript 全端`: 履歷前端是 JavaScript / React (Change Healthcare 時期), 近年沒有 TypeScript 或現代前端生產經驗.
+>
+> `風險與紅旗`:
+>
+> - 澳洲工作權: 使用者是新加坡 PR, 不具澳洲工作權, 在澳洲工作需要雇主擔保簽證 (見 [job-sources/australia.md](../../job-sources/australia.md)).
+> - 原文簽證 / 工作權相關敘述 (原文): `AWS values curiosity and connection. Our employee-led and company-sponsored affinity groups promote inclusion and empower our people to take pride in what makes us unique. Our inclusion events foster stronger, more colla...`
+>
+> `投遞前必問`:
+>
+> - 簽證擔保意願與時程 (使用者是新加坡 PR, 無澳洲工作權).
+> - 薪帶原文未公開, 投遞前要問範圍 (不主動提供期望或現職薪資).
+
+## 基本資訊 (Basics)
+
+| 項目 | 內容 |
+| --- | --- |
+| 公司 (Company) | Amazon |
+| 職稱 (Title) | Sr Forward Deployed Engineer, AWS Forward Deployed Engineering |
+| 部門 (Department) | Software Development / team-sde-primary |
+| 角色類型 (Role Type) | `ic` · `customer_facing` · `consulting_delivery` |
+| 分軌 (Track) | `customer-facing` |
+| 職級 (Level) | Senior |
+| 地點 (Location) | Melbourne, Australia |
+| 職缺編號 (Job Post ID) | `10585971` |
+| 原始連結 (Original Link) | [官方職缺頁](https://www.amazon.jobs/en/jobs/10585971/sr-forward-deployed-engineer-aws-forward-deployed-engineering) |
+| 薪酬 (Package) | 未公開 |
+| 最低年資 (Min Experience) | 5+ 年 (原文) |
+| 學歷要求 (Min Qualification) | 原文提及學位 (見任職要求) |
+| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-10) |
+| 發佈日期 (Posted) | 2026-10-23 |
+| 抓取日期 (Fetched) | 2026-12-10 |
+| 建立日期 (Created) | 2026-12-10 |
+
+## 團隊背景 (Team Context)
+
+A Forward Deployed Engineer (FDE) embeds directly inside a strategic enterprise customer to design, build, deploy, and run AI-powered production systems alongside the customer's engineering team. FDEs write production-grade software and own outcomes end-to-end, from prototype through enterprise-scale deployment combining the technical rigor of an AWS SDE with the urgency and ownership required to deliver measurable customer business outcomes. They create reusable architectures, patterns, and engineering mechanisms that scale the entire FDE practice.
+
+## 崗位職責 (Responsibilities)
+
+
+`Lead technical delivery across customer engagements`:
+
+- Own the technical strategy and execution for complex, multi-workstream customer AI programs. Make architecture decisions that span multiple services and organizational boundaries. Align technical approach with the customer's long-term technology strategy. Requires 30–50% travel.
+
+`Architect and build production AI systems at scale`:
+
+- Design the foundational architectures — multi-agent orchestration, enterprise retrieval systems, decision intelligence platforms — for the most complex customer engagements. Drive clarity where neither the business problem nor technology approach is fully defined. Build production systems that handle enterprise-scale traffic and reliability requirements.
+
+`Own production excellence across workstreams`:
+
+- Define operational standards, evaluation frameworks, and production readiness criteria for AI systems across your engagement scope. Establish mechanisms (testing strategies, observability standards, incident response playbooks) that ensure AI systems remain healthy. Drive operational improvements that raise the bar for the team.
+
+`Scale the team's effectiveness`:
+
+- Define engineering patterns, contribute to the interview and hiring process, and mentor junior FDEs into independent contributors. Coach others on system design, customer engagement, and production operations. Drive engineering excellence standards within your scope.
+
+`Accelerate customer transformation`:
+
+- Identify systemic opportunities to expand AI adoption across the customer organization. Create accelerators and reusable platforms that reduce time-to-value from months to weeks. Feed learnings back into AWS services and the FDE practice.
+
+`About the team`:
+
+
+`ABOUT AWS`:
+
+
+## 任職要求 (Requirements)
+
+`硬性要求 (Must-have)` — 原文要求區:
+
+- Amazon values diverse experiences. Even if you do not meet all of the preferred qualifications and skills listed in the job description, we encourage candidates to apply. If your career is just starting, hasn’t followed a traditional path, or includes alternative experiences, don’t let it stop you from applying.
+
+`Why AWS`:
+
+- Amazon Web Services (AWS) is the world’s most comprehensive and broadly adopted cloud platform. We pioneered cloud computing and never stopped innovating — that’s why customers from the most successful startups to Global 500 companies trust our robust suite of products and services to power their businesses.
+
+`Work/Life Balance`:
+
+- We value work-life harmony. Achieving success at work should never come at the expense of sacrifices at home, which is why we strive for flexibility as part of our working culture. When we feel supported in the workplace and at home, there’s nothing we can’t achieve in the cloud.
+
+`Inclusive Team Culture`:
+
+- AWS values curiosity and connection. Our employee-led and company-sponsored affinity groups promote inclusion and empower our people to take pride in what makes us unique. Our inclusion events foster stronger, more collaborative teams. Our continual innovation is fueled by the bold ideas, fresh perspectives, and passionate voices our teams bring to everything we do.
+
+`Mentorship and Career Growth`:
+
+- We’re continuously raising our performance bar as we strive to become Earth’s Best Employer. That’s why you’ll find endless knowledge-sharing, mentorship and other career-advancing resources here to help you develop into a better-rounded professional.
+
+`10047`:
+
+- 5+ years of non-internship professional software development experience
+- 5+ years of programming with at least one software programming language experience
+- 5+ years of leading design or architecture (design patterns, reliability and scaling) of new and existing systems experience
+- Experience as a mentor, tech lead or leading an engineering team
+- Experience communicating technical concepts to both technical and non-technical audiences, including senior stakeholders
+- Experience leading agentic and spec-driven development at production scale (developing AI agents a plus)
+- Experience with AI tools: eval frameworks, agent tooling, RAG pipelines, and prompt engineering
+
+`加分要求 (Preferred)` — 原文加分區:
+
+- Bachelor's degree in computer science or equivalent
+- Experience working with AWS Services
+- Experience building or deploying AI/ML applications at enterprise production scale
+- Background as a founder, engineering lead, or startup builder with high ownership and urgency
+- Experience architecting and delivering complex, multi-component systems in customer production environments
+- Experience with React, TypeScript, Python, and/or Go
+- Experience leading customer-facing technical projects or managing external stakeholder relationships
+- 3+ years of experience working in an Agile, startup, or rapidly scaling environment
+
+`Acknowledgement of country`:
+
+- In the spirit of reconciliation Amazon acknowledges the Traditional Custodians of country throughout Australia and their connections to land, sea and community. We pay our respect to their elders past and present and extend that respect to all Aboriginal and Torres Strait Islander peoples today.
+
+`IDE statement`:
+
+- Amazon is an equal opportunity employer and does not discriminate on the basis of protected veteran status, disability, or other legally protected status.
+- Our inclusive culture empowers Amazonians to deliver the best results for our customers. If you have a disability and need a workplace accommodation or adjustment during the application and hiring process, including support for the interview or onboarding process, please visit https://amazon.jobs/content/en/how-we-hire/accommodations for more information. If the country/region you’re applying in isn’t listed, please contact your Recruiting Partner.
+
+`null`:
+
+
+`其他條件 (Other)`:
+
+- 地點 / 出勤: Melbourne, Australia.
+- 2026-12-10 由 官方職缺頁 / 公開職缺 API 取回全文; 澳洲掃描批次 (job-sources/australia.md). 分數由履歷對照原文的規則式評分產生, 逐項證據來自 [Resume.md](../../Resume.md), `未逐條人工校對的部分以原文為準`.
+
+## 缺口分析 (Gap Analysis)
+
+`缺什麼`:
+
+| 缺口 | 類型 | 補法 | 可補期 |
+| --- | --- | --- | --- |
+| 資安專業 (偵測, 事件應變, 滲透, IAM) | 領域 | 補資安基礎與一個偵測專案 | 6-12 個月 |
+| LLM 應用 (RAG, 評測, 微調) | 技能 | 做一個含 RAG 與評測的專案 | 2-4 個月 |
+| Python 作為主力 | 技能 | 寫一個 Python 生產服務專案 | 3-6 個月 |
+| 前端 / TypeScript 全端 | 技能 | 補 TypeScript 與 React 專案 | 2-3 個月 |
+
+`缺了會怎樣`: 客戶面向 / 顧問型職缺, 履歷沒有對外客戶, 售前或高階簡報經驗, 最接近的是約 3 年跨部門內部協作. 履歷篩選時這些缺口容易被認為是領域不符, 即使通用後端與可靠度經驗相近.
+
+`怎麼補`: 需客戶面向職位經驗; 最高槓桿動作是先確認簽證與是否值得轉向, 再決定投入.
+
+`值不值得轉向`: 不值得轉向, 分數低且軌道不同.
+
+## 我的對位敘事 (Positioning Angle)
+
+主軸走 `支付與金融交易 + 可靠度與事故處理 + AWS`. 不可主張: Python 生產開發 (只說用在腳本與簡單功能測試); RAG, 向量搜尋, Agent 評測或模型訓練經驗. 澳洲工作權要先確認, 否則不必進入評分後的投遞流程.

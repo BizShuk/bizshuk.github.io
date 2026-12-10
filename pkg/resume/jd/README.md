@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-09 · `最近一次狀態盤點`: 2026-12-08 · 共 `760` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-10 · `最近一次狀態盤點`: 2026-12-08 · 共 `984` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -733,6 +733,61 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 以下為`獨立檔案`的舊式缺口分析, 尚未收回本文:
 
 - [archived/societe_generale/gap_analysis_and_study_map.md](archived/societe_generale/gap_analysis_and_study_map.md) - Societe Generale FIC Automated Trading (C++ 與低延遲交易領域)
+- 澳洲掃描 (2026-12-10, [job-sources/australia.md](../job-sources/australia.md)) 新增的 `50-64` 分檔 (`54` 檔), 另有 `<50` 分檔共 `132` 檔同樣內嵌缺口分析, 逐檔見 index.html 的 `+缺口分析` 標記:
+- [elastic/site_reliability_engineer_platform_infrastructur.platform_sre.md](elastic/site_reliability_engineer_platform_infrastructur.platform_sre.md) - Elastic Site Reliability Engineer, Platform Infrastructure (Australia; India) 的結構性缺口 (見檔內缺口分析), 分數 `64`
+- [binance/platform_engineer_ci_cd_and_developer_productivi.infra_service.md](binance/platform_engineer_ci_cd_and_developer_productivi.infra_service.md) - Binance Platform Engineer (CI/CD & Developer Productivity) - Fully Remote (Australia; Hong Kong; Malaysia; New Zealand; Singapore; Taiwan) 的結構性缺口 (見檔內缺口分析), 分數 `64`
+- [xero/senior_engineer_developer_productivity.melbourne.md](xero/senior_engineer_developer_productivity.melbourne.md) - Xero Senior Engineer - Developer Productivity (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `64`
+- [canva/staff_production_engineer.information_technology.md](canva/staff_production_engineer.information_technology.md) - Canva Staff Production Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `64`
+- [block/staff_software_engineer_financial_platform_issui.10414_engineering_fintech_pl.md](block/staff_software_engineer_financial_platform_issui.10414_engineering_fintech_pl.md) - Block Staff Software Engineer, Financial Platform - Issuing (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [elastic/senior_site_reliability_engineer_hosted_infra.platform_cross_team.md](elastic/senior_site_reliability_engineer_hosted_infra.platform_cross_team.md) - Elastic Senior Site Reliability Engineer (Hosted Infra) (Australia) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [amazon/system_development_engineer_icon.sydney.md](amazon/system_development_engineer_icon.sydney.md) - Amazon System Development Engineer, ICON (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [westpac/chief_engineer_corporate_transaction_banking_and.sydney.md](westpac/chief_engineer_corporate_transaction_banking_and.sydney.md) - Westpac Chief Engineer, Corporate Transaction Banking and Liquidity Management (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [westpac/chief_engineer_business_lending.sydney.md](westpac/chief_engineer_business_lending.sydney.md) - Westpac Chief Engineer, Business Lending (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [westpac/observability_engineer_elastic_stack.kogarah.md](westpac/observability_engineer_elastic_stack.kogarah.md) - Westpac Observability Engineer (Elastic Stack) (Kogarah) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [bright_data/senior_backend_go_and_javascript_developer_unloc.australia.md](bright_data/senior_backend_go_and_javascript_developer_unloc.australia.md) - Bright Data Senior Backend Go & JavaScript Developer (Unlocker Team) (Australia) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [commonwealth_bank/staff_software_engineer.melbourne_12768605.md](commonwealth_bank/staff_software_engineer.melbourne_12768605.md) - Commonwealth Bank Staff Software Engineer (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [macquarie/lead_java_engineer.bfs_tech_lead_engineer.md](macquarie/lead_java_engineer.bfs_tech_lead_engineer.md) - Macquarie Group Lead Java Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `62`
+- [amazon/systems_development_engineer_leo_ground_infrastr.sydney.md](amazon/systems_development_engineer_leo_ground_infrastr.sydney.md) - Amazon Systems Development Engineer, Leo Ground Infrastructure Operations (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `60`
+- [amazon/systems_development_engineer_aws_resilience.sydney.md](amazon/systems_development_engineer_aws_resilience.sydney.md) - Amazon Systems Development Engineer, AWS Resilience (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `60`
+- [canva/principal_production_engineer.information_technology.md](canva/principal_production_engineer.information_technology.md) - Canva Principal Production Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `60`
+- [stripe/staff_engineer_compute_foundation.8125_core_compute.md](stripe/staff_engineer_compute_foundation.8125_core_compute.md) - Stripe Staff Engineer, Compute Foundation (Sydney / Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `58`
+- [westpac/senior_engineer.sydney.md](westpac/senior_engineer.sydney.md) - Westpac Senior Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `58`
+- [xero/senior_engineer_ai_platform.melbourne.md](xero/senior_engineer_ai_platform.melbourne.md) - Xero Senior Engineer - AI Platform (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `56`
+- [airtasker/data_platform_engineer.sydney.md](airtasker/data_platform_engineer.sydney.md) - Airtasker Data Platform Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `56`
+- [amazon/security_engineer_aws_security_incident_response.sydney_10493781.md](amazon/security_engineer_aws_security_incident_response.sydney_10493781.md) - Amazon Security Engineer, AWS Security Incident Response (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `56`
+- [amazon/software_development_engineer_ii_ads_ai_core_inf.melbourne.md](amazon/software_development_engineer_ii_ads_ai_core_inf.melbourne.md) - Amazon Software Development Engineer II, Ads AI Core Infra (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `56`
+- [canva/staff_software_engineer_export.information_technology.md](canva/staff_software_engineer_export.information_technology.md) - Canva Staff Software Engineer - Export (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `56`
+- [binance/devops_engineer_frontend_fully_remote.australia.md](binance/devops_engineer_frontend_fully_remote.australia.md) - Binance DevOps Engineer, Frontend (Fully Remote) (Australia; Hong Kong; Malaysia; New Zealand; Singapore; Taiwan) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [xero/search_engineer.melbourne.md](xero/search_engineer.melbourne.md) - Xero Search Engineer (Melbourne / Sydney / Canberra / Brisbane) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [xero/principal_product_engineer.sydney.md](xero/principal_product_engineer.sydney.md) - Xero Principal Product Engineer (Sydney / Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [tiktok/aiops_development_engineer.sydney.md](tiktok/aiops_development_engineer.sydney.md) - TikTok AIOps Development Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [tiktok/site_reliability_engineer_security_engineering.sydney.md](tiktok/site_reliability_engineer_security_engineering.sydney.md) - TikTok Site Reliability Engineer, Security Engineering (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [westpac/lead_ai_engineer_intelligence_and_protection.data.md](westpac/lead_ai_engineer_intelligence_and_protection.data.md) - Westpac Lead AI Engineer - Intelligence & Protection (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [commonwealth_bank/staff_software_engineer.melbourne.md](commonwealth_bank/staff_software_engineer.melbourne.md) - Commonwealth Bank Staff Software Engineer (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [macquarie/software_engineer_investments_technology.technology_engineering.md](macquarie/software_engineer_investments_technology.technology_engineering.md) - Macquarie Group Software Engineer | Investments Technology (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [macquarie/cloud_infrastructure_engineer.bfs_cloud_engineer.md](macquarie/cloud_infrastructure_engineer.bfs_cloud_engineer.md) - Macquarie Group Cloud Infrastructure Engineer (Melbourne / Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [macquarie/devops_engineer.bfs_apigee_engineer.md](macquarie/devops_engineer.bfs_apigee_engineer.md) - Macquarie Group DevOps Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `54`
+- [google/software_engineering_manager_google_home_sre.sydney.md](google/software_engineering_manager_google_home_sre.sydney.md) - Google Software Engineering Manager, Google Home, SRE (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [google/senior_security_engineer_incident_response.sydney.md](google/senior_security_engineer_incident_response.sydney.md) - Google Senior Security Engineer, Incident Response (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [westpac/chief_engineer.sydney.md](westpac/chief_engineer.sydney.md) - Westpac Chief Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [westpac/senior_security_engineer_iam_and_ai.information_and_cyber_securi.md](westpac/senior_security_engineer_iam_and_ai.information_and_cyber_securi.md) - Westpac Senior Security Engineer - IAM & AI (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [westpac/principal_ai_engineer.data.md](westpac/principal_ai_engineer.data.md) - Westpac Principal AI Engineer (Australia) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [macquarie/php_engineer.bfs_software_engineer.md](macquarie/php_engineer.bfs_software_engineer.md) - Macquarie Group PHP Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [macquarie/senior_frontend_engineer.sydney.md](macquarie/senior_frontend_engineer.sydney.md) - Macquarie Group Senior Frontend Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [macquarie/database_platform_engineer.bfs_software_engineer.md](macquarie/database_platform_engineer.bfs_software_engineer.md) - Macquarie Group Database Platform Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `52`
+- [mongodb/software_engineer_3.atlas_search.md](mongodb/software_engineer_3.atlas_search.md) - MongoDB Software Engineer 3 (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [airwallex/staff_corporate_security_engineer.melbourne.md](airwallex/staff_corporate_security_engineer.melbourne.md) - Airwallex Staff Corporate Security Engineer (Melbourne / Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [airwallex/staff_product_security_engineer.melbourne.md](airwallex/staff_product_security_engineer.melbourne.md) - Airwallex Staff Product Security Engineer (Melbourne / Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [immutable/senior_product_security_engineer.platform_security_and_it.md](immutable/senior_product_security_engineer.platform_security_and_it.md) - Immutable Senior Product Security Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [amazon/security_engineer_ii_aws_security_corporate_resp.melbourne.md](amazon/security_engineer_ii_aws_security_corporate_resp.melbourne.md) - Amazon Security Engineer II, AWS Security Corporate Response (Melbourne) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [westpac/data_application_engineer.sydney.md](westpac/data_application_engineer.sydney.md) - Westpac Data Application Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [westpac/agentic_ai_engineer_cyber_security.information_and_cyber_securi.md](westpac/agentic_ai_engineer_cyber_security.information_and_cyber_securi.md) - Westpac Agentic AI Engineer – Cyber Security (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [westpac/cloud_devops_engineer_gcp.kogarah.md](westpac/cloud_devops_engineer_gcp.kogarah.md) - Westpac Cloud DevOps Engineer - GCP (Kogarah) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [oracle/principal_systems_software_engineer.product_and_research.md](oracle/principal_systems_software_engineer.product_and_research.md) - Oracle Principal Systems Software Engineer (North Ryde) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [macquarie/senior_python_developer.technology_engineering.md](macquarie/senior_python_developer.technology_engineering.md) - Macquarie Group Senior Python Developer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [macquarie/full_stack_engineer_c_net_equity_finance.sydney.md](macquarie/full_stack_engineer_c_net_equity_finance.sydney.md) - Macquarie Group Full Stack Engineer (C#/.NET) – Equity Finance (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [macquarie/platform_data_engineer_global_markets.technology_engineering.md](macquarie/platform_data_engineer_global_markets.technology_engineering.md) - Macquarie Group Platform Data Engineer - Global Markets (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
+- [macquarie/ui_engineer.sydney.md](macquarie/ui_engineer.sydney.md) - Macquarie Group UI Engineer (Sydney) 的結構性缺口 (見檔內缺口分析), 分數 `50`
 
 ## 資料欄位 (Schema)
 
