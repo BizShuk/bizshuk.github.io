@@ -569,3 +569,11 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 `地點篩選`: index 的國家篩選新增 `澳洲 / 美國 / 日本` (`build_jd_index.py` 的 `country_of`, 優先序 新加坡 > 台灣 > 澳洲 > 日本 > 美國); 多地點職缺依優先序歸類, 因此 Binance 7 檔 (地點同時列新加坡) 歸 `新加坡`.
 
 `檔數`: 含封存共 `984` 檔.
+
+## 2026-12-10 單檔新增: Google Software Engineering Manager, Cloud AI/ML Infrastructure (台北)
+
+`來源`: LinkedIn `https://www.linkedin.com/jobs/view/4499350044/` 與官方 Google Careers `131418415741969094` (location=Taiwan), 兩處職責與任職要求一致, 原文全文建檔於 `google/software_engineering_manager.cloud_aiml_infrastructure.md`. 與同團隊 IC 職 `senior_software_engineer.cloud_aiml_infrastructure.md` (`58`) 為姊妹職缺.
+
+`評分`: `62`. 最低要求 `8` 年開發與 `3` 年技術領導達標; `2` 年 people management or team leadership 只達 team leadership 側 (帶 3-6 人, 從沒做過績效考核), 職責要定期做績效與發展談話; Preferred 的 LLM / ML 基礎設施與 GPU / TPU 弱 (只有 TSMC 手寫 GPU inference 排程); 沒有 GCP. `role_type: manager`, index 的路線為 `manager` (People Manager), 地點 `台灣`.
+
+`檔數`: 含封存共 `985` 檔.

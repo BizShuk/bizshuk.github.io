@@ -9,7 +9,7 @@
 
 `常用入口`: [Amazon Career Dashboard (Applicant)](https://account.amazon.jobs/en-US/applicant) · [Apple Career Dashboard](https://jobs.apple.com/app/en-sg/profile/roles) · [Meta Careers (Job Search)](https://www.metacareers.com/jobsearch/) · [Google Careers (Application Dashboard)](https://www.google.com/about/careers/applications/dashboard) · [Visa Careers (Workday Applicant Home)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/userHome) · [JPMorgan Career Dashboard](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/my-profile)
 
-`最近一次蒐集`: 2026-12-10 · `最近一次狀態盤點`: 2026-12-08 · 共 `984` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
+`最近一次蒐集`: 2026-12-10 · `最近一次狀態盤點`: 2026-12-08 · 共 `985` 檔 · 覆蓋範圍與未涵蓋公司見 [_coverage_notes.md](_coverage_notes.md)
 
 ## JD 清單 (Index)
 
@@ -733,6 +733,7 @@ Meta 的 `Business Support Engineer` 兩檔 (AdTech 與 Meta Business Agents) �
 以下為`獨立檔案`的舊式缺口分析, 尚未收回本文:
 
 - [archived/societe_generale/gap_analysis_and_study_map.md](archived/societe_generale/gap_analysis_and_study_map.md) - Societe Generale FIC Automated Trading (C++ 與低延遲交易領域)
+- [google/software_engineering_manager.cloud_aiml_infrastructure.md](google/software_engineering_manager.cloud_aiml_infrastructure.md) - Google Cloud 台北 Software Engineering Manager, Cloud AI/ML Infrastructure 的 People Manager 績效考核與 AI/ML 基礎設施 / GPU 缺口 (經理職軌), 分數 `62`
 - 澳洲掃描 (2026-12-10, [job-sources/australia.md](../job-sources/australia.md)) 新增的 `50-64` 分檔 (`54` 檔), 另有 `<50` 分檔共 `132` 檔同樣內嵌缺口分析, 逐檔見 index.html 的 `+缺口分析` 標記:
 - [elastic/site_reliability_engineer_platform_infrastructur.platform_sre.md](elastic/site_reliability_engineer_platform_infrastructur.platform_sre.md) - Elastic Site Reliability Engineer, Platform Infrastructure (Australia; India) 的結構性缺口 (見檔內缺口分析), 分數 `64`
 - [binance/platform_engineer_ci_cd_and_developer_productivi.infra_service.md](binance/platform_engineer_ci_cd_and_developer_productivi.infra_service.md) - Binance Platform Engineer (CI/CD & Developer Productivity) - Fully Remote (Australia; Hong Kong; Malaysia; New Zealand; Singapore; Taiwan) 的結構性缺口 (見檔內缺口分析), 分數 `64`
