@@ -9,8 +9,8 @@ job_post_id: "MCF-2026-1350369"
 url: "https://www.mycareersfuture.gov.sg/job/banking-finance/senior-software-engineer-distributed-systems-standard-chartered-bank-134dbba5b4bba68b2dfd00a2d080d461"
 source: mycareersfuture
 posted: 2026-11-24
-expiry: 2026-12-08
-fetched: 2026-11-27
+expiry: 2026-12-11
+fetched: 2026-12-11
 created: 2026-11-27
 min_years: 6
 education: bachelor
@@ -56,6 +56,7 @@ status_updated: 2026-11-27
 > - 團隊實際堆疊是 Java 還是 Go, 持久執行是否已用 Temporal.
 > - 低延遲指的是客戶交易路徑還是內部編排.
 > - MCF 為 Re-open, 原始刊登日 2026-08-05. 問這次開缺和 8 月那次是不是同一個位子.
+> - 2026-12-11 官方職缺站重新刊登同一職缺 (requisition `59515`, 刊登 2026-12-09, 截止 2026-12-11), 內文與 MCF 版本一致. 官方截止日就是今天, 若要投需儘快決定.
 
 ## 基本資訊 (Basics)
 
@@ -65,14 +66,14 @@ status_updated: 2026-11-27
 | 職稱 (Title) | Senior Software Engineer Distributed Systems (Singapore / China) |
 | 部門 (Department) | 未載明團隊名 |
 | 角色類型 (Role Type) | `ic` · `internal` · `payments` |
-| 地點 (Location) | 新加坡或中國. MCF 地點 `Islandwide`. Permanent, Full Time. 職級 `Manager`. 職缺數 1. 狀態 Re-open |
-| 職缺編號 (Job Post ID) | `MCF-2026-1350369` |
-| 原始連結 (Original Link) | https://www.mycareersfuture.gov.sg/job/banking-finance/senior-software-engineer-distributed-systems-standard-chartered-bank-134dbba5b4bba68b2dfd00a2d080d461 |
+| 地點 (Location) | 新加坡或中國 (官方頁: Singapore, SGP \| Guangzhou, CHN; Hybrid Working; Permanent; Global Grade Band 6). MCF 地點 `Islandwide`. Permanent, Full Time. 職級 `Manager`. 職缺數 1. 狀態 Re-open |
+| 職缺編號 (Job Post ID) | `MCF-2026-1350369`; 官方 requisition `59515` |
+| 原始連結 (Original Link) | [Standard Chartered Careers `59515`](https://jobs.standardchartered.com/job/Senior-Software-Engineer-Distributed-Systems-%28Singapore-China%29/59515-en_GB/) · [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/banking-finance/senior-software-engineer-distributed-systems-standard-chartered-bank-134dbba5b4bba68b2dfd00a2d080d461) |
 | 薪酬 (Package) | `SGD 8250-16500 / 月` |
 | 最低年資 (Min Experience) | `6 年` |
 | 學歷要求 (Min Qualification) | 學士或碩士, Computer Science, Engineering 或相關, 或同等實務經驗 |
 | 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
-| 抓取日期 (Fetched) | 2026-11-27 |
+| 抓取日期 (Fetched) | 2026-12-11 (官方頁 `59515`); 首次抓取 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
 ## 團隊背景 (Team Context)
@@ -144,6 +145,7 @@ People, Governance, Stakeholders:
 - 部分角色有 recruitment assessment, 被邀請代表進入下一階段.
 - 福利原文含 Fair Pay Charter, 退休金提撥, 醫療與壽險, 部分地點有彈性福利, 年假與公假合計至少 30 天, 產假 20 週, sabbatical 最多 12 個月, 志工假 3 天, 在家與辦公室的彈性工作, Unmind 與員工協助方案.
 - MCF `originalPostingDate` 2026-08-05, `newPostingDate` 2026-11-24, 狀態 Re-open.
+- 2026-12-11 由官方 Standard Chartered 職缺頁取得 requisition `59515` 全文 (Posting Start Date 2026-12-09, Posting End Date 2026-12-11). 與本檔原本依 MCF 整理的職責與要求一致, 依不重複建檔原則就地補上官方編號與連結, `created`, `status` 與分數 `76` 不變.
 - 行為準則與法規遵守是職責的一部分, 不是單獨的技術技能.
 
 ## 角色評估 (Role Assessment)
