@@ -23,6 +23,7 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-11 | `84` | Senior Staff Engineer, Payment | OKX | `Application` | [檔案](okx/senior_staff_engineer.payment.md) |
 | 📤 | 2026-12-11 | `86` | Architecture Software Engineer - Multi Data Center | TikTok | `Application` | [檔案](tiktok/architecture_software_engineer.multi_data_center.md) |
 | 📤 | 2026-12-11 | `85` | Senior Software Engineer, Backend (FundsCore Recon) | Grab | `Application` | [檔案](grab/senior_software_engineer.fundscore_recon.md) |
 | 📤 | 2026-12-04 | `84` | Senior Software Engineer | Apple | `Application` | [檔案](apple/senior_software_engineer.singapore.md) |

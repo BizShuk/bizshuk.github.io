@@ -15,8 +15,8 @@ created: 2026-12-07
 min_years: 8
 education: null
 score: 84
-status: not_applied
-status_updated: 2026-12-07
+status: applied
+status_updated: 2026-12-11
 ---
 # OKX - Senior Staff Engineer, Payment
 
@@ -68,7 +68,7 @@ status_updated: 2026-12-07
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | 8 年 |
 | 學歷要求 (Min Qualification) | 未明示 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-07) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-11) |
 | 發佈日期 (Posted) | 2026-10-07 |
 | 抓取日期 (Fetched) | 2026-12-07 |
 | 建立日期 (Created) | 2026-12-07 |
