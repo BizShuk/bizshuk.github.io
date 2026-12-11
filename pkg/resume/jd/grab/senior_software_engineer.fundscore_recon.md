@@ -15,8 +15,8 @@ created: 2026-12-04
 min_years: 4
 education: bachelor_cs
 score: 85
-status: not_applied
-status_updated: 2026-12-04
+status: applied
+status_updated: 2026-12-11
 ---
 # Grab - Senior Software Engineer, Backend (FundsCore Recon Platform)
 
@@ -73,7 +73,7 @@ status_updated: 2026-12-04
 | 最低年資 (Min Experience) | `4` 年 |
 | 學歷要求 (Min Qualification) | CS, Engineering 或相關學士 |
 | 匯報對象 (Reports To) | Engineering Manager II |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-04) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-11) |
 | 抓取日期 (Fetched) | 2026-12-04 |
 | 建立日期 (Created) | 2026-12-04 |
 
