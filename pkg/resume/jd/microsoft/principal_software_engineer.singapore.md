@@ -9,8 +9,8 @@ job_post_id: "MCF-2026-2063675"
 url: "https://www.mycareersfuture.gov.sg/job/information-technology/principal-software-engineer-microsoft-operations-0980f37183dafc42542a9996a0ccd781"
 source: mycareersfuture
 posted: 2026-11-18
-expiry: 2026-12-02
-fetched: 2026-11-27
+expiry: null
+fetched: 2026-12-11
 created: 2026-11-27
 min_years: 6
 education: bachelor_cs
@@ -48,6 +48,7 @@ status_updated: 2026-11-27
 >
 > `投遞前必問`:
 >
+> - 2026-12-11 官方職缺站仍在刊登同一職缺 (job number `200064772`, 刊登 2026-11-11, 未寫截止日), MCF 版本的 2026-12-02 截止已過. 官方頁寫 `0 days / week in-office – remote`, 出差 `25-50%`, 投遞請走官方頁.
 > - Principal 與 Senior 是同一 hiring manager 還是兩條管道.
 > - `CxO` 是微軟內部高階還是客戶 CxO. 原文寫 customer value, 較像客戶, 需要確認.
 > - 動手比例. 原文說 hands-on customer projects, 但三條職責都是領導與夥伴, 沒有技術清單.
@@ -61,14 +62,14 @@ status_updated: 2026-11-27
 | 職稱 (Title) | Principal Software Engineer |
 | 部門 (Department) | Strategic Workload Acceleration Team (SWAT), MCAPS-Core |
 | 角色類型 (Role Type) | `staff_ic` · `customer_facing` · `consulting_delivery` |
-| 地點 (Location) | 新加坡 UOB Plaza, 80 Raffles Place, Singapore 048624. Permanent, Full Time |
-| 職缺編號 (Job Post ID) | `MCF-2026-2063675` |
-| 原始連結 (Original Link) | [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/information-technology/principal-software-engineer-microsoft-operations-0980f37183dafc42542a9996a0ccd781) |
+| 地點 (Location) | 新加坡 UOB Plaza, 80 Raffles Place, Singapore 048624. Permanent, Full Time. 官方頁: `0 days / week in-office – remote`, 出差 `25-50%` |
+| 職缺編號 (Job Post ID) | `MCF-2026-2063675`; 官方 job number `200064772` |
+| 原始連結 (Original Link) | [Microsoft Careers `200064772`](https://apply.careers.microsoft.com/careers/job/1970393557050883) · [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/information-technology/principal-software-engineer-microsoft-operations-0980f37183dafc42542a9996a0ccd781) |
 | 薪酬 (Package) | `SGD 13000-21000 / 月` |
 | 最低年資 (Min Experience) | MCF `6 年`. 原文 Required 為 6 年以上; Preferred 為碩士加 8 年以上, 或學士加 12 年以上 |
 | 學歷要求 (Min Qualification) | CS 或相關學士, 或同等經驗. Preferred 含碩士路徑 |
 | 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
-| 抓取日期 (Fetched) | 2026-11-27 |
+| 抓取日期 (Fetched) | 2026-12-11 (官方頁 `200064772`); 首次抓取 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
 ## 團隊背景 (Team Context)
@@ -102,6 +103,7 @@ Senior 那份的組織名是 CE&S, 這份是 MCAPS-Core. 職責不是逐字相�
 - Equal opportunity employer, 可申請宗教或身心障礙調整.
 - MCF 為 Permanent 與 Full Time, 職級欄位是 `Professional` 不是 Manager, 職缺數 1.
 - 這份沒有寫 Cloud Background Check. 不把 Senior 那份的審查條款複製過來.
+- 2026-12-11 由 Microsoft 官方職缺站取得 job number `200064772` 全文 (刊登 2026-11-11, Profession `Software Engineering`, 遠端, 出差 `25-50%`). 內文 (MCAPS-Core SWAT, 與 CxO 合作, 資格段學士加 `6 年`, Preferred 碩士加 `8 年`或學士加 `12 年`) 與 MCF 版本一致, 依不重複建檔原則就地補上官方編號與連結, `created`, `status` 與分數 `55` 不變.
 
 ## 缺口分析 (Gap Analysis)
 

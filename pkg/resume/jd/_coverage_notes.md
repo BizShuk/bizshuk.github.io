@@ -152,17 +152,22 @@ PayPal 的對外職缺唯一來源是 Workday (`wd1.myworkdaysite.com/en-US/recr
 PayPal 的國際總部雖設於新加坡, 但工程招募目前集中在美國 (San Jose, Austin) 與日本 (Tokyo).
 建議做法是訂閱該 Workday 頁面的新加坡地點通知, 而非持續人工檢查.
 
-### Microsoft - `技術性阻擋, 需人工開啟瀏覽器`
+### Microsoft - `2026-12-11 以雲端瀏覽器全量掃描新加坡, 已補齊`
 
 Microsoft 的職缺站已從 `jobs.careers.microsoft.com` 遷移到 `apply.careers.microsoft.com`
-(改用 Eightfold 平台). 該站為純前端 SPA, 且其後端 API 對未授權來源回傳
-`Not authorized for PCSX`; 舊的 `gcsservices.careers.microsoft.com` API 亦已失效
-(TLS 憑證不符 + 404). 因此無法以無頭方式取得新加坡職缺清單與職缺全文.
+(Eightfold 平台). 該站為純前端 SPA, 無頭抓取 (curl, WebFetch) 只拿到外殼; 後端 API 對未授權來源回傳
+`Not authorized for PCSX`, 舊的 `gcsservices.careers.microsoft.com` API 已失效.
 
-`已知可用的入口`: <https://apply.careers.microsoft.com/careers?lc=Singapore>
+`可行管道 (2026-12-11 驗證)`: 以瀏覽器開啟 <https://apply.careers.microsoft.com/careers>, 在地點欄輸入 `Singapore`
+(只帶網址參數 `lc=Singapore` 不會篩選). 單一職缺頁為 `apply.careers.microsoft.com/careers/job/<pid>`, 頁面直接顯示
+job number, 刊登日, 遠端 / 出差, Profession 與完整 Qualifications, 不必登入. 官方頁沒有截止日, 寫的是至少開放 5 天, 補滿為止.
 
-需要人工在瀏覽器開啟並篩選 `Singapore` + `Software Engineering` + `Experienced professionals`,
-或啟用瀏覽器自動化後重跑. 本次工作階段中 Claude 的 Chrome 擴充未連線.
+`2026-12-11 掃描結果`: 地點 `Singapore` 共 `77` 筆, 其中 `13` 筆實際在 Johor Bahru (不收). 新加坡 `64` 筆裡收 `7` 筆技術職:
+
+- 新建 `5` 檔: [Service Engineer (CO+I EHS)](microsoft/service_engineer.co_i_ehs_platform.md) `72`, [Senior Cybersecurity Threat Hunter](microsoft/senior_cybersecurity_threat_hunter.dart.md) `30`, [Cybersecurity Infrastructure Engineer](microsoft/cybersecurity_infrastructure_engineer.dart.md) `22`, [Cybersecurity Incident Response Lead](microsoft/cybersecurity_incident_response_lead.dart.md) `15`, [Researcher (MSRA)](microsoft/researcher.msra_singapore.md) `12`.
+- 既有 `2` 檔就地合併官方編號: Senior Software Engineer (`200064771`), Principal Software Engineer (`200064772`). 兩檔原本來自 MCF, MCF 版已過期, 官方頁仍開.
+
+`未收的 57 筆`: 工程職系 (Software / Hardware / Research / Security Engineering) 下另有 `11` 筆資料中心設施類 (機電, 租賃電力 / 機械 / 土木 / 電信, 調試, 實體安全, 海纜投資, 以及實為關鍵設施電力冷卻主管的 Service Engineering Manager); 其餘 `46` 筆為銷售與技術銷售, 客戶成功 (CSA, ATS), 顧問, 專案 / 技術專案管理, 資料中心現場技術員, 技術支援升級, 以及營運, 人資, 財務等非技術職.
 
 ### Meta - `技術性阻擋, 已人工補入 9 檔`
 
@@ -454,7 +459,7 @@ uuid 即職缺網址結尾的 32 碼十六進位字串.
 | Snowflake | Ashby (`snowflake`) | 新加坡只有 Technical Architect (服務交付) 與售前; 既有 Senior AI/ML Architect 不在列 | `0` |
 | OpenAI | Ashby (`openai`) | 新加坡為 Applied AI (客戶面向), 支援與製造硬體職缺, 無核心工程 | `0` |
 | Anthropic | Greenhouse (`anthropic`) | 新加坡 / 台灣 10 筆全為業務, 財務, 招募 | `0` |
-| Microsoft | Eightfold API `apply.careers.microsoft.com/api/pcsx/search` | 第一頁可讀, 之後持續 429 (約 20 分鐘), 未完成; MCF 上新加坡只有銷售, 設施與支援 | `0` |
+| Microsoft | Eightfold API `apply.careers.microsoft.com/api/pcsx/search` | 第一頁可讀, 之後持續 429 (約 20 分鐘), 未完成; MCF 上新加坡只有銷售, 設施與支援. 2026-12-11 改用瀏覽器補齊, 見上方 Microsoft 一節 | `0` |
 | Mastercard, PayPal, Dell, Tencent | Workday CXS API | 當日四家都回 Cloudflare 驗證 429; MCF 上 PayPal 只有業務, Dell 只有產品管理, Mastercard 與 Tencent 無結果 | `0` |
 | TSMC | careers.tsmc.com | 整站 403 (Cloudflare), 需瀏覽器 | `0` |
 

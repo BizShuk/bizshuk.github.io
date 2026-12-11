@@ -9,8 +9,8 @@ job_post_id: "MCF-2026-2063692"
 url: "https://www.mycareersfuture.gov.sg/job/information-technology/senior-software-engineer-microsoft-operations-624fd285ba989213f287f09ddb89f467"
 source: mycareersfuture
 posted: 2026-11-18
-expiry: 2026-12-02
-fetched: 2026-11-27
+expiry: null
+fetched: 2026-12-11
 created: 2026-11-27
 min_years: 4
 education: bachelor_cs
@@ -48,6 +48,7 @@ status_updated: 2026-11-27
 >
 > `投遞前必問`:
 >
+> - 2026-12-11 官方職缺站仍在刊登同一職缺 (job number `200064771`, 刊登 2026-11-11, 未寫截止日), MCF 版本的 2026-12-02 截止已過. 官方頁寫 `0 days / week in-office – remote`, 出差 `25-50%`, 投遞請走官方頁.
 > - 客戶現場與出差比例. JD 寫 worldwide strategic customer projects.
 > - 這格與同團隊 [Principal](principal_software_engineer.singapore.md) 是否同一招聘經理. 兩份不是逐字相同, 不要只投低的那檔來壓錨點, 也不要假設投 Senior 會比較容易.
 > - `Microsoft Cloud Background Check` 的範圍, 以及新加坡 PR 是否足夠.
@@ -61,14 +62,14 @@ status_updated: 2026-11-27
 | 職稱 (Title) | Senior Software Engineer |
 | 部門 (Department) | Strategic Workload Acceleration Team (SWAT), Customer Experience Architecture, Customer Experience and Success (CE&S) |
 | 角色類型 (Role Type) | `ic` · `customer_facing` · `consulting_delivery` |
-| 地點 (Location) | 新加坡 UOB Plaza, 80 Raffles Place, Singapore 048624. Permanent, Full Time |
-| 職缺編號 (Job Post ID) | `MCF-2026-2063692` |
-| 原始連結 (Original Link) | [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/information-technology/senior-software-engineer-microsoft-operations-624fd285ba989213f287f09ddb89f467) |
+| 地點 (Location) | 新加坡 UOB Plaza, 80 Raffles Place, Singapore 048624. Permanent, Full Time. 官方頁: `0 days / week in-office – remote`, 出差 `25-50%` |
+| 職缺編號 (Job Post ID) | `MCF-2026-2063692`; 官方 job number `200064771` |
+| 原始連結 (Original Link) | [Microsoft Careers `200064771`](https://apply.careers.microsoft.com/careers/job/1970393557050881) · [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/information-technology/senior-software-engineer-microsoft-operations-624fd285ba989213f287f09ddb89f467) |
 | 薪酬 (Package) | `SGD 9000-17000 / 月` |
 | 最低年資 (Min Experience) | MCF `4 年`. 原文為 CS 相關學士加 4 年以上所列語言的工程經驗, 或同等經驗 |
 | 學歷要求 (Min Qualification) | CS 或相關技術學士, 或同等經驗 |
 | 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
-| 抓取日期 (Fetched) | 2026-11-27 |
+| 抓取日期 (Fetched) | 2026-12-11 (官方頁 `200064771`); 首次抓取 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
 ## 團隊背景 (Team Context)
@@ -126,6 +127,7 @@ Senior 要為對齊 AI 與平台韌性的策略項目做架構與專案監督, �
 - Equal opportunity employer. 可依流程申請宗教或身心障礙調整.
 - MCF 雇用類型 Permanent 與 Full Time, 職級 `Professional`, 職缺數 1.
 - 薪帶上限 `SGD 17000` 低於同團隊 Principal 的上限 `SGD 21000`.
+- 2026-12-11 由 Microsoft 官方職缺站取得 job number `200064771` 全文 (刊登 2026-11-11, Profession `Software Engineering`, 遠端, 出差 `25-50%`). 內文 (Copilot Studio, Graph, Azure OpenAI, RAG, MCP 與代理, 資格段 CS 學士加 `4 年`) 與 MCF 版本一致, 依不重複建檔原則就地補上官方編號與連結, `created`, `status` 與分數 `60` 不變.
 
 ## 缺口分析 (Gap Analysis)
 
