@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Skincare, Makeup & Medical Aesthetics — Shuk Liu 的保養品庫存、Routine 框架、成分百科與醫美療程紀錄。" />
+  <title>Skincare &amp; Aesthetics — Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+      --info: #1a5f8a;
+      --info-bg: #eef4f8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.68;
+    }
+
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.9rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0.9rem 0.65rem 2.5rem; }
+      main { padding: 1.25rem 1.05rem 1.75rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.4rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.24rem 0.68rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--header);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge-active { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-standby { background: var(--info-bg); color: var(--info); border-color: #cde0ec; }
+    .badge-wishlist { background: var(--accent-bg); color: var(--accent); border-color: #f3d2bf; }
+    .badge-plan { background: var(--warn-bg); color: var(--warn); border-color: #eed6ad; }
+    .badge-ref { background: var(--header); color: var(--muted); border-color: var(--line); }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .topbar h1 {
+      margin: 0 0 0.35rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .section-kicker {
+      margin: 0 0 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.45rem;
+    }
+
+    .featured-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.85rem 0.95rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .featured-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .featured-title { font-weight: 700; font-size: 0.92rem; }
+    .featured-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.45; }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      padding: 0.95rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 0.45rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--link); }
+
+    .count-note { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-row button {
+      padding: 0.28rem 0.68rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-row button:hover { background: var(--header); }
+    .filter-row button.on {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .cat-section { margin-bottom: 1.65rem; }
+    .cat-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .doc-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 0.95rem 1rem;
+      background: var(--card);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .doc-card:hover {
+      border-color: var(--link);
+      box-shadow: 0 6px 18px rgba(26, 95, 138, 0.08);
+    }
+
+    .doc-card-head {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+    }
+
+    .doc-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+      background: #faf8f3;
+    }
+
+    .doc-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .doc-link { color: var(--ink); text-decoration: none; }
+    .doc-link:hover { color: var(--link); text-decoration: none; }
+    .doc-link::after { content: ""; position: absolute; inset: 0; }
+
+    .doc-summary {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .doc-foot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-top: 0.25rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .raw-link {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .raw-link:hover { color: var(--link); }
+
+    .empty-state {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div>
+        <h1>Skincare, Makeup &amp; Medical Aesthetics</h1>
+        <p class="subtitle">個人膚況檔案, 保養 Routine, 產品成分對照, 實戰觀念與醫美諮詢紀錄索引</p>
+      </div>
+      <nav class="nav-links">
+        <a class="pill-link" href="../../index.html">Portfolio</a>
+        <a class="pill-link" href="README.html">Overview (README)</a>
+        <a class="pill-link" href="routine.html">Routine</a>
+        <a class="pill-link" href="skin-questionnaire.html">問卷</a>
+      </nav>
+    </header>
+
+    <section aria-label="Featured Pages">
+      <p class="section-kicker">Core Guides &amp; Plans</p>
+      <div class="featured-grid">
+        <a class="featured-card" href="README.html">
+          <span class="featured-title">保養總覽 (README)</span>
+          <span class="featured-desc">膚況檔案, 現行 Routine, 全產品比較表與成分衝突規則</span>
+        </a>
+        <a class="featured-card" href="routine.html">
+          <span class="featured-title">保養流程框架</span>
+          <span class="featured-desc">每日 AM/PM 標準步驟與一週酸類／修護輪替排程</span>
+        </a>
+        <a class="featured-card" href="skin-questionnaire.html">
+          <span class="featured-title">膚況問卷</span>
+          <span class="featured-desc">19 題個人膚質, 痘痘, 泛紅, 凹疤與環境評估題庫</span>
+        </a>
+        <a class="featured-card" href="plans/cheongdam-aesthetic-clinic.html">
+          <span class="featured-title">Cheongdam 治療計劃</span>
+          <span class="featured-desc">Stage 1 控痘修復 (Sylfirm X + Rejuran) 與 Stage 2 凹疤剝離</span>
+        </a>
+        <a class="featured-card" href="plans/truglow-medical-aesthetics.html">
+          <span class="featured-title">TruGlow 治療計劃</span>
+          <span class="featured-desc">Sculptra + Subcision + eCO2 方案與四地市場價格驗證</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Filter and Search">
+      <div class="toolbar-row">
+        <input class="search-input" id="search" type="search" placeholder="搜尋產品名, 成分, 療程, 觀念..." />
+        <span class="count-note" id="count-note"></span>
+      </div>
+      <div class="filter-row" id="cat-filters" role="group" aria-label="Category Filter">
+        <button type="button" data-cat="all" class="on">全部 (82)</button><button type="button" data-cat="core">Core (3)</button><button type="button" data-cat="cleanser">Cleanser (5)</button><button type="button" data-cat="toner">Toner (2)</button><button type="button" data-cat="serum">Serum (9)</button><button type="button" data-cat="face-oil">Face Oil (1)</button><button type="button" data-cat="moisturizer">Moisturizer (12)</button><button type="button" data-cat="sunscreen">Sunscreen (4)</button><button type="button" data-cat="exfoliant">Exfoliant (9)</button><button type="button" data-cat="mask">Mask (3)</button><button type="button" data-cat="treatment">Treatment (3)</button><button type="button" data-cat="makeup">Makeup (11)</button><button type="button" data-cat="body">Body (3)</button><button type="button" data-cat="ingredients">Ingredients (6)</button><button type="button" data-cat="concepts">Concepts (6)</button><button type="button" data-cat="medical-aesthetics">Medical Aesthetics (2)</button><button type="button" data-cat="plans">Plans (3)</button>
+      </div>
+      <div class="filter-row" id="status-filters" role="group" aria-label="Status Filter">
+        <button type="button" data-status="all" class="on">全部狀態</button><button type="button" data-status="使用中">使用中 (15)</button><button type="button" data-status="備用">備用 (4)</button><button type="button" data-status="想買">想買 (29)</button><button type="button" data-status="考慮中">考慮中 (2)</button><button type="button" data-status="參考">參考 (16)</button><button type="button" data-status="知識 / 框架">知識 / 框架 (16)</button>
+      </div>
+    </section>
+
+    <section id="directory"></section>
+
+    <footer>
+      <span>共 82 份文件 · 16 個分類 (Markdown + HTML 雙份保留)</span>
+      <span>Updated 2026-12-12</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const docs = [{"rel_md": "routine.md", "rel_html": "routine.html", "cat": "core", "title": "保養流程 (Routine Framework)", "status": "", "summary": "每日步驟與一週輪替的通用框架, 只寫步驟類型, 不指定產品. 具體產品填在 README 的 現行 Routine; 機制見 代謝週期 與 UV, 維生素 D 與防曬.", "thumb": ""}, {"rel_md": "README.md", "rel_html": "README.html", "cat": "core", "title": "保養總覽 (Skincare Overview)", "status": "", "summary": "shuk 的膚況, routine, 所有產品 (保養品, 彩妝) 與醫美療程的摘要比較. 細節以各產品檔與成分檔為準, 本檔只放摘要與連結.", "thumb": ""}, {"rel_md": "skin-questionnaire.md", "rel_html": "skin-questionnaire.html", "cat": "core", "title": "膚況問卷 (Skin Questionnaire)", "status": "", "summary": "用來填 README.md 的 膚況檔案. 何時問, 怎麼問, 寫回與同步規則見 SKILL.md 的 個人資訊檢查.", "thumb": ""}, {"rel_md": "cleanser/cerave_acne-clay-to-foam-cleanser.md", "rel_html": "cleanser/cerave_acne-clay-to-foam-cleanser.html", "cat": "cleanser", "title": "CeraVe Acne Clay to Foam Cleanser", "status": "想買", "summary": "Ceramide NP, AP, EOP (神經醯胺 1, 3, 6-II)", "thumb": ""}, {"rel_md": "cleanser/cerave_foaming-cleanser.md", "rel_html": "cleanser/cerave_foaming-cleanser.html", "cat": "cleanser", "title": "CeraVe Foaming Facial Cleanser", "status": "使用中", "summary": "Ceramide NP, AP, EOP (神經醯胺 1, 3, 6-II) + Cholesterol + Phytosphingosine", "thumb": ""}, {"rel_md": "cleanser/cerave_hydrating-cream-to-foam-cleanser.md", "rel_html": "cleanser/cerave_hydrating-cream-to-foam-cleanser.html", "cat": "cleanser", "title": "CeraVe Hydrating Cream-to-Foam Cleanser", "status": "想買", "summary": "Ceramide NP, AP, EOP (神經醯胺 1, 3, 6-II)", "thumb": ""}, {"rel_md": "cleanser/cerave_hydrating-facial-cleanser.md", "rel_html": "cleanser/cerave_hydrating-facial-cleanser.html", "cat": "cleanser", "title": "CeraVe Hydrating Facial Cleanser", "status": "想買", "summary": "Ceramide NP, AP, EOP (神經醯胺 1, 3, 6-II)", "thumb": ""}, {"rel_md": "cleanser/cerave_renewing-sa-cleanser.md", "rel_html": "cleanser/cerave_renewing-sa-cleanser.html", "cat": "cleanser", "title": "CeraVe Renewing SA Cleanser", "status": "使用中", "summary": "Salicylic Acid (水楊酸, BHA) + Gluconolactone (葡萄糖酸內酯, PHA)", "thumb": ""}, {"rel_md": "toner/jiyu_renewal-rejuvenation-toner-pads.md", "rel_html": "toner/jiyu_renewal-rejuvenation-toner-pads.html", "cat": "toner", "title": "JIYU Skin Cell Renewal & Rejuvenation Toner Pads", "status": "參考", "summary": "Niacinamide (菸鹼醯胺)", "thumb": ""}, {"rel_md": "toner/vidaderma_the-brightener-pads.md", "rel_html": "toner/vidaderma_the-brightener-pads.html", "cat": "toner", "title": "VIDADERMA The Brightener Illuminating Even Skin Tone Pads", "status": "參考", "summary": "Kojic Acid (麴酸)", "thumb": ""}, {"rel_md": "serum/drunk-elephant_c-firma-fresh-day-serum.md", "rel_html": "serum/drunk-elephant_c-firma-fresh-day-serum.html", "cat": "serum", "title": "Drunk Elephant C-Firma Fresh Day Serum", "status": "參考", "summary": "Ascorbic Acid (純維他命 C)", "thumb": ""}, {"rel_md": "serum/good-molecules_vitamin-c-booster-powder.md", "rel_html": "serum/good-molecules_vitamin-c-booster-powder.html", "cat": "serum", "title": "Good Molecules Vitamin C Booster Powder", "status": "參考", "summary": "Ascorbic Acid (純維他命 C)", "thumb": ""}, {"rel_md": "serum/paulas-choice_10-niacinamide-booster.md", "rel_html": "serum/paulas-choice_10-niacinamide-booster.html", "cat": "serum", "title": "Paula's Choice 10% Niacinamide Booster", "status": "想買", "summary": "Niacinamide (菸鹼醯胺)", "thumb": ""}, {"rel_md": "serum/rohto_melano-cc-essence.md", "rel_html": "serum/rohto_melano-cc-essence.html", "cat": "serum", "title": "Rohto Melano CC Essence", "status": "想買", "summary": "Ascorbic Acid (純維他命 C)", "thumb": ""}, {"rel_md": "serum/the-ordinary_multi-peptide-copper-peptides-1.md", "rel_html": "serum/the-ordinary_multi-peptide-copper-peptides-1.html", "cat": "serum", "title": "The Ordinary Multi-Peptide + Copper Peptides 1% Serum", "status": "想買", "summary": "Copper Tripeptide-1 (藍銅胜肽), 多重胜肽", "thumb": ""}, {"rel_md": "serum/the-ordinary_multi-peptide-ha-serum.md", "rel_html": "serum/the-ordinary_multi-peptide-ha-serum.html", "cat": "serum", "title": "The Ordinary Multi-Peptide + HA Serum", "status": "參考", "summary": "Matrixyl 3000, Matrixyl Synth'6, Argirelox (胜肽複合物)", "thumb": ""}, {"rel_md": "serum/the-ordinary_niacinamide-10-zinc-1.md", "rel_html": "serum/the-ordinary_niacinamide-10-zinc-1.html", "cat": "serum", "title": "The Ordinary Niacinamide 10% + Zinc 1%", "status": "想買", "summary": "Niacinamide, Zinc PCA", "thumb": ""}, {"rel_md": "serum/the-whoo_bichup-ultimate-recovery-youth-serum.md", "rel_html": "serum/the-whoo_bichup-ultimate-recovery-youth-serum.html", "cat": "serum", "title": "THE WHOO Bichup Ultimate Recovery Youth Serum (后 秘贴焕能紧韧修护精华液)", "status": "使用中", "summary": "Panthenol (泛醇 / 維生素 B5)", "thumb": "assets/products/the-whoo-bichup-serum-front.jpg"}, {"rel_md": "serum/whsa_blue-copper-peptide-sublime-serum.md", "rel_html": "serum/whsa_blue-copper-peptide-sublime-serum.html", "cat": "serum", "title": "WHSA Blue Copper Peptide Anti-Wrinkle & Stretch Marks Sublime Serum (WHSA 蓝铜胜肽抗皱抚纹次抛美容液)", "status": "使用中", "summary": "Tripeptide-1 Copper / 三肽-1铜 (藍銅胜肽)", "thumb": "assets/products/whsa-blue-copper-peptide-serum-front.jpg"}, {"rel_md": "face-oil/the-ordinary_100-plant-derived-squalane.md", "rel_html": "face-oil/the-ordinary_100-plant-derived-squalane.html", "cat": "face-oil", "title": "The Ordinary 100% Plant-Derived Squalane", "status": "想買", "summary": "Squalane (角鯊烷)", "thumb": ""}, {"rel_md": "moisturizer/cerave_am-facial-moisturizing-lotion-spf30.md", "rel_html": "moisturizer/cerave_am-facial-moisturizing-lotion-spf30.html", "cat": "moisturizer", "title": "CeraVe AM Facial Moisturizing Lotion SPF 30", "status": "想買", "summary": "Niacinamide (菸鹼醯胺)", "thumb": ""}, {"rel_md": "moisturizer/cerave_pm-facial-moisturizing-lotion.md", "rel_html": "moisturizer/cerave_pm-facial-moisturizing-lotion.html", "cat": "moisturizer", "title": "CeraVe PM Facial Moisturizing Lotion", "status": "想買", "summary": "Niacinamide (菸鹼醯胺)", "thumb": ""}, {"rel_md": "moisturizer/curel_intensive-moisture-facial-cream.md", "rel_html": "moisturizer/curel_intensive-moisture-facial-cream.html", "cat": "moisturizer", "title": "Curél Intensive Moisture Care Facial Cream", "status": "想買", "summary": "類神經醯胺 (Ceramide 機能成分)", "thumb": ""}, {"rel_md": "moisturizer/dr-althea_345-relief-cream-mist.md", "rel_html": "moisturizer/dr-althea_345-relief-cream-mist.html", "cat": "moisturizer", "title": "Dr.Althea 345 Relief Cream Mist (345 舒緩修護雙層精華噴霧)", "status": "備用", "summary": "Oryza Sativa (Rice) Bran Water, Oryza Sativa (Rice) Extract, Hydrolyzed Rice Protein, Rice Amino Acids", "thumb": ""}, {"rel_md": "moisturizer/drunk-elephant_protini-polypeptide-cream.md", "rel_html": "moisturizer/drunk-elephant_protini-polypeptide-cream.html", "cat": "moisturizer", "title": "Drunk Elephant Protini Polypeptide Cream", "status": "參考", "summary": "9 種 signal peptides (訊號胜肽)", "thumb": ""}, {"rel_md": "moisturizer/elf_holy-hydration-face-cream.md", "rel_html": "moisturizer/elf_holy-hydration-face-cream.html", "cat": "moisturizer", "title": "e.l.f. Holy Hydration! Face Cream", "status": "參考", "summary": "Hyaluronic Acid (玻尿酸), Peptides (胜肽)", "thumb": ""}, {"rel_md": "moisturizer/everfresh_original-petroleum-jelly-vitamin-e.md", "rel_html": "moisturizer/everfresh_original-petroleum-jelly-vitamin-e.html", "cat": "moisturizer", "title": "EverFresh Original Petroleum Jelly (Enriched With Vitamin E)", "status": "使用中", "summary": "Petrolatum (凡士林 / 礦脂)", "thumb": "assets/products/everfresh-petroleum-jelly-front.jpg"}, {"rel_md": "moisturizer/la-mer_creme-de-la-mer.md", "rel_html": "moisturizer/la-mer_creme-de-la-mer.html", "cat": "moisturizer", "title": "La Mer Crème de la Mer", "status": "參考", "summary": "Paraffinum Liquidum (礦物油)", "thumb": ""}, {"rel_md": "moisturizer/la-roche-posay_cicaplast-baume-b5-plus.md", "rel_html": "moisturizer/la-roche-posay_cicaplast-baume-b5-plus.html", "cat": "moisturizer", "title": "La Roche-Posay Cicaplast Baume B5+", "status": "想買", "summary": "Panthenol (維他命 B5)", "thumb": ""}, {"rel_md": "moisturizer/nivea_creme.md", "rel_html": "moisturizer/nivea_creme.html", "cat": "moisturizer", "title": "NIVEA Creme (藍罐)", "status": "參考", "summary": "Paraffinum Liquidum (礦物油), Cera Microcristallina (微晶蠟)", "thumb": ""}, {"rel_md": "moisturizer/tatcha_the-water-cream.md", "rel_html": "moisturizer/tatcha_the-water-cream.html", "cat": "moisturizer", "title": "Tatcha The Water Cream", "status": "參考", "summary": "發酵綠茶, 米, 藻類複合物", "thumb": ""}, {"rel_md": "moisturizer/zhenxiu_urea-vitamin-e-ointment.md", "rel_html": "moisturizer/zhenxiu_urea-vitamin-e-ointment.html", "cat": "moisturizer", "title": "Zhenxiu Urea Vitamin E Ointment (臻羞 尿素维E乳霜)", "status": "使用中", "summary": "Urea (尿素)", "thumb": "assets/products/zhenxiu-urea-vitamin-e-cream-front.jpg"}, {"rel_md": "sunscreen/anessa_perfect-uv-sunscreen-skincare-milk.md", "rel_html": "sunscreen/anessa_perfect-uv-sunscreen-skincare-milk.html", "cat": "sunscreen", "title": "Anessa Perfect UV Sunscreen Skincare Milk SPF50+ PA++++", "status": "想買", "summary": "UV filters", "thumb": ""}, {"rel_md": "sunscreen/biore_uv-aqua-rich-watery-essence.md", "rel_html": "sunscreen/biore_uv-aqua-rich-watery-essence.html", "cat": "sunscreen", "title": "Biore UV Aqua Rich Watery Essence SPF50+ PA++++", "status": "想買", "summary": "UV filters", "thumb": ""}, {"rel_md": "sunscreen/dr-hancy_sun-treatment-uv-spf35.md", "rel_html": "sunscreen/dr-hancy_sun-treatment-uv-spf35.html", "cat": "sunscreen", "title": "Dr.HANCY Sun Treatment UV SPF35 (韩熙防晒霜 SPF35)", "status": "使用中", "summary": "Hyaluronic Acid (透明质酸 / 玻尿酸)", "thumb": "assets/products/dr-hancy-sunscreen-spf35-front.jpg"}, {"rel_md": "sunscreen/la-roche-posay_anthelios-uvmune-400-invisible-fluid.md", "rel_html": "sunscreen/la-roche-posay_anthelios-uvmune-400-invisible-fluid.html", "cat": "sunscreen", "title": "La Roche-Posay Anthelios UVMune 400 Invisible Fluid SPF50+", "status": "想買", "summary": "Mexoryl 400 (UV filter)", "thumb": ""}, {"rel_md": "exfoliant/generic_10-percent-retinol-serum-solution.md", "rel_html": "exfoliant/generic_10-percent-retinol-serum-solution.html", "cat": "exfoliant", "title": "10% Retinol Serum Solution (10% 视黄醇精华原液 — 分裝瓶)", "status": "使用中", "summary": "Retinol (视黄醇 / A 醇)", "thumb": "assets/products/retinol-10-serum-front.jpg"}, {"rel_md": "exfoliant/cerave_resurfacing-retinol-serum.md", "rel_html": "exfoliant/cerave_resurfacing-retinol-serum.html", "cat": "exfoliant", "title": "CeraVe Resurfacing Retinol Serum", "status": "想買", "summary": "Encapsulated Retinol (緩釋 A 醇)", "thumb": ""}, {"rel_md": "exfoliant/cerave_skin-renewing-nightly-exfoliating-treatment.md", "rel_html": "exfoliant/cerave_skin-renewing-nightly-exfoliating-treatment.html", "cat": "exfoliant", "title": "CeraVe Skin Renewing Nightly Exfoliating Treatment (夜間溫和煥膚精華)", "status": "備用", "summary": "Glycolic Acid (甘醇酸) + Lactic Acid (乳酸)", "thumb": ""}, {"rel_md": "exfoliant/dr-wu_mandelic-acid-serum.md", "rel_html": "exfoliant/dr-wu_mandelic-acid-serum.html", "cat": "exfoliant", "title": "DR.WU Intensive Renewal Serum with Mandelic Acid 18%", "status": "想買", "summary": "Mandelic Acid (杏仁酸, AHA)", "thumb": ""}, {"rel_md": "exfoliant/neostrata_glycolic-renewal-smoothing-lotion.md", "rel_html": "exfoliant/neostrata_glycolic-renewal-smoothing-lotion.html", "cat": "exfoliant", "title": "NEOSTRATA Resurface Glycolic Renewal Smoothing Lotion (10% AHA 果酸煥膚乳液)", "status": "使用中", "summary": "Glycolic Acid (甘醇酸)", "thumb": ""}, {"rel_md": "exfoliant/paulas-choice_2-bha-liquid-exfoliant.md", "rel_html": "exfoliant/paulas-choice_2-bha-liquid-exfoliant.html", "cat": "exfoliant", "title": "Paula's Choice Skin Perfecting 2% BHA Liquid Exfoliant", "status": "想買", "summary": "Salicylic Acid", "thumb": ""}, {"rel_md": "exfoliant/sunday-riley_good-genes-lactic-acid-treatment.md", "rel_html": "exfoliant/sunday-riley_good-genes-lactic-acid-treatment.html", "cat": "exfoliant", "title": "Sunday Riley Good Genes All-In-One Lactic Acid Treatment", "status": "參考", "summary": "Lactic Acid (乳酸, AHA)", "thumb": ""}, {"rel_md": "exfoliant/yiyan_salicylic-acid-pore-refining-cream.md", "rel_html": "exfoliant/yiyan_salicylic-acid-pore-refining-cream.html", "cat": "exfoliant", "title": "Yiyan Salicylic Acid Pore Refining Cream (翼颜 水杨酸细致毛孔霜)", "status": "使用中", "summary": "Salicylic Acid (水杨酸 / BHA)", "thumb": "assets/products/yiyan-salicylic-acid-cream-front.jpg"}, {"rel_md": "exfoliant/zhenxiu_vitamin-a-cream.md", "rel_html": "exfoliant/zhenxiu_vitamin-a-cream.html", "cat": "exfoliant", "title": "Zhenxiu Vitamin A Cream (臻羞膏(维A) / 臻羞维A乳霜)", "status": "使用中", "summary": "Retinol (视黄醇) + Retinyl Palmitate (视黄醇棕榈酸酯)", "thumb": "assets/products/zhenxiu-vitamin-a-cream-front.jpg"}, {"rel_md": "mask/aobeiyan_377-vc-whitening-anti-wrinkle-mask.md", "rel_html": "mask/aobeiyan_377-vc-whitening-anti-wrinkle-mask.html", "cat": "mask", "title": "Aobeiyan 377 VC Whitening Spot Removing and Wrinkle Resisting Facial Mask (澳贝妍 377 VC 美白祛斑抗皱面膜)", "status": "使用中", "summary": "Phenylethyl Resorcinol / 苯乙基间苯二酚 (377)", "thumb": "assets/products/aobeiyan-377-vc-mask-front.jpg"}, {"rel_md": "mask/laneige_cica-sleeping-mask.md", "rel_html": "mask/laneige_cica-sleeping-mask.html", "cat": "mask", "title": "LANEIGE Cica Sleeping Mask", "status": "想買", "summary": "Centella Asiatica (積雪草)", "thumb": ""}, {"rel_md": "mask/naruko_tea-tree-night-gelly.md", "rel_html": "mask/naruko_tea-tree-night-gelly.html", "cat": "mask", "title": "NARUKO Tea Tree Shine Control & Blemish Clear Night Gelly", "status": "想買", "summary": "Tea Tree (茶樹), 水楊酸衍生物", "thumb": ""}, {"rel_md": "treatment/galderma_adapalene-gel-0-1.md", "rel_html": "treatment/galderma_adapalene-gel-0-1.html", "cat": "treatment", "title": "Galderma Adapalene 0.1% Gel (Differin® 0.1% Gel)", "status": "使用中", "summary": "Adapalene (第三代 Retinoid)", "thumb": "assets/products/differin-adapalene-0-1-gel-tube-front.jpg"}, {"rel_md": "treatment/icm-pharma_acne-clear-pimple-treatment-cream.md", "rel_html": "treatment/icm-pharma_acne-clear-pimple-treatment-cream.html", "cat": "treatment", "title": "ICM Pharma ACNE CLEAR Pimple Treatment Cream", "status": "備用", "summary": "Sulphur Precipitated BP (沉澱硫)", "thumb": ""}, {"rel_md": "treatment/yiyan_azelaic-acid-15-cleansing-gel.md", "rel_html": "treatment/yiyan_azelaic-acid-15-cleansing-gel.html", "cat": "treatment", "title": "Yiyan Azelaic Acid 15% Cleansing Gel (翼颜 壬二酸15%净颜凝露)", "status": "使用中", "summary": "Azelaic Acid (壬二酸 / 杜鵑花酸)", "thumb": "assets/products/yiyan-azelaic-acid-15-gel-front.jpg"}, {"rel_md": "makeup/andbe_uv-milk.md", "rel_html": "makeup/andbe_uv-milk.html", "cat": "makeup", "title": "&be UV Milk (アンドビー UVミルク)", "status": "參考", "summary": "Zinc Oxide (酸化亜鉛 / 氧化鋅) / Titanium Dioxide (酸化チタン / 二氧化鈦)", "thumb": ""}, {"rel_md": "makeup/benefit_the-porefessional.md", "rel_html": "makeup/benefit_the-porefessional.html", "cat": "makeup", "title": "Benefit The POREfessional Face Primer", "status": "想買", "summary": "Silicones (微矽靈)", "thumb": ""}, {"rel_md": "makeup/cle-de-peau-beaute_correcting-cream-veil.md", "rel_html": "makeup/cle-de-peau-beaute_correcting-cream-veil.html", "cat": "makeup", "title": "Clé de Peau Beauté Correcting Cream Veil", "status": "想買", "summary": "防曬劑 (UV filters)", "thumb": ""}, {"rel_md": "makeup/dear-dahlia_pore-primer.md", "rel_html": "makeup/dear-dahlia_pore-primer.html", "cat": "makeup", "title": "Dear Dahlia 毛孔修飾妝前乳", "status": "想買", "summary": "待補", "thumb": ""}, {"rel_md": "makeup/guboncho_premium-gold-ee-cream.md", "rel_html": "makeup/guboncho_premium-gold-ee-cream.html", "cat": "makeup", "title": "Guboncho Premium Gold EE Cream (九本草 EE霜)", "status": "備用", "summary": "Ethylhexyl Methoxycinnamate (甲氧基肉桂酸乙基己酯) / Titanium Dioxide (CI 77891, 二氧化鈦)", "thumb": ""}, {"rel_md": "makeup/joocyee_color-correcting-primer.md", "rel_html": "makeup/joocyee_color-correcting-primer.html", "cat": "makeup", "title": "JOOCYEE Color-correcting Primer", "status": "想買", "summary": "待補", "thumb": ""}, {"rel_md": "makeup/mac_pore-minimizing-primer.md", "rel_html": "makeup/mac_pore-minimizing-primer.html", "cat": "makeup", "title": "M.A.C 輕氧毛孔隱形底霜", "status": "想買", "summary": "待補", "thumb": ""}, {"rel_md": "makeup/shiseido_pore-blurring-primer.md", "rel_html": "makeup/shiseido_pore-blurring-primer.html", "cat": "makeup", "title": "SHISEIDO 柔焦毛孔隱形妝前乳", "status": "想買", "summary": "待補", "thumb": ""}, {"rel_md": "makeup/smashbox_photo-finish-primer.md", "rel_html": "makeup/smashbox_photo-finish-primer.html", "cat": "makeup", "title": "Smashbox The Original Photo Finish Smooth & Blur Primer", "status": "想買", "summary": "矽靈類 (silicones)", "thumb": ""}, {"rel_md": "makeup/suqqu_smooth-cover-primer.md", "rel_html": "makeup/suqqu_smooth-cover-primer.html", "cat": "makeup", "title": "SUQQU Smooth Cover Primer", "status": "想買", "summary": "Ethylhexyl Methoxycinnamate", "thumb": ""}, {"rel_md": "makeup/vdl_color-correcting-primer.md", "rel_html": "makeup/vdl_color-correcting-primer.html", "cat": "makeup", "title": "VDL Color Correcting Primer", "status": "想買", "summary": "Ultramarines, Tin Oxide, Fluorphlogopite", "thumb": ""}, {"rel_md": "body/amlactin_daily-nourish-12-lactic-acid-lotion.md", "rel_html": "body/amlactin_daily-nourish-12-lactic-acid-lotion.html", "cat": "body", "title": "AmLactin Daily Nourish 12% Lactic Acid Lotion", "status": "參考", "summary": "Lactic Acid (乳酸, AHA)", "thumb": ""}, {"rel_md": "body/cerave_sa-lotion-rough-bumpy-skin.md", "rel_html": "body/cerave_sa-lotion-rough-bumpy-skin.html", "cat": "body", "title": "CeraVe SA Lotion for Rough & Bumpy Skin", "status": "參考", "summary": "美國版", "thumb": ""}, {"rel_md": "body/johnsons_ph5-5-nourishing-body-wash-almond-oil.md", "rel_html": "body/johnsons_ph5-5-nourishing-body-wash-almond-oil.html", "cat": "body", "title": "Johnson's pH 5.5 Nourishing Body Wash with Almond Oil", "status": "使用中", "summary": "Prunus Amygdalus Dulcis (Sweet Almond) Oil (甜杏仁油)", "thumb": ""}, {"rel_md": "ingredients/ascorbic-acid.md", "rel_html": "ingredients/ascorbic-acid.html", "cat": "ingredients", "title": "Ascorbic Acid (純維他命 C)", "status": "", "summary": "活性維他命 C, 抗氧化與亮白成分; 低 pH, 遇氧化劑易失效.", "thumb": ""}, {"rel_md": "ingredients/ceramides.md", "rel_html": "ingredients/ceramides.html", "cat": "ingredients", "title": "Ceramides (神經醯胺)", "status": "", "summary": "角質層中的脂質, 負責鎖水與維持皮膚屏障; 成分表以型號標示.", "thumb": ""}, {"rel_md": "ingredients/cholesterol.md", "rel_html": "ingredients/cholesterol.html", "cat": "ingredients", "title": "Cholesterol (膽固醇)", "status": "", "summary": "角質層細胞間脂質三大家族之一 (與 Ceramides, Free Fatty Acids 並列), 負責鎖水與維持屏障.", "thumb": ""}, {"rel_md": "ingredients/niacinamide.md", "rel_html": "ingredients/niacinamide.html", "cat": "ingredients", "title": "Niacinamide (菸鹼醯胺)", "status": "", "summary": "維他命 B3 的水溶性衍生物, 穩定度極高 (不怕光), 多功能的修護與控油成分. 同義名 Nicotinamide, INCI 統一標示 Niacinamide; 台灣譯 菸鹼醯胺 或 煙醯胺, 中國大陸譯 烟酰胺.", "thumb": ""}, {"rel_md": "ingredients/retinoids.md", "rel_html": "ingredients/retinoids.html", "cat": "ingredients", "title": "Retinoids (維他命 A 衍生物家族)", "status": "", "summary": "維他命 A 的衍生物家族; Retinol (A 醇, 中國大陸與醫療文獻譯作 視黃醇) 是目前抗老與改善膚質最受科學實證的非處方保養成分.", "thumb": ""}, {"rel_md": "ingredients/salicylic-acid.md", "rel_html": "ingredients/salicylic-acid.html", "cat": "ingredients", "title": "Salicylic Acid (水楊酸, BHA)", "status": "", "summary": "脂溶性的 BHA (β-羥基酸), 能進入毛孔溶解油脂並代謝角質.", "thumb": ""}, {"rel_md": "concepts/uv-vitamin-d-photoprotection.md", "rel_html": "concepts/uv-vitamin-d-photoprotection.html", "cat": "concepts", "title": "UV, 維生素 D 與防曬 (UV, Vitamin D, Photoprotection)", "status": "", "summary": "UVB 讓表皮的 7-DHC 合成維生素 D3, 但同時造成曬傷, DNA 損傷與黑色素增生; 防曬是在保護皮膚與取得維生素 D 之間做風險控管.", "thumb": ""}, {"rel_md": "concepts/atrophic-scar-treatment.md", "rel_html": "concepts/atrophic-scar-treatment.html", "cat": "concepts", "title": "凹疤處理 (Atrophic Scar Treatment)", "status": "", "summary": "滾動型痘疤 (Rolling Scars) 是結構性問題: 真皮下方硬化的纖維束 (fibrous bands) 把表皮往下拉; 要先剪斷拉力, 再填補空間, 最後修飾表面, 無法一次變平.", "thumb": ""}, {"rel_md": "concepts/setting-products-buying.md", "rel_html": "concepts/setting-products-buying.html", "cat": "concepts", "title": "定妝噴霧與散粉選購 (Setting Spray and Powder Buying)", "status": "", "summary": "平價與專櫃的定妝噴霧, 散粉都能控油持妝; 價差在噴頭水霧, 成膜膚感, 粉體研磨, 光學折射與包材, 要靠臉部實測加 1-2 小時時間考驗判斷.", "thumb": ""}, {"rel_md": "concepts/powder-application.md", "rel_html": "concepts/powder-application.html", "cat": "concepts", "title": "散粉上妝工具 (Powder Puff vs Brush)", "status": "", "summary": "粉撲是壓實 (pressing, baking), 控油持妝與毛孔修飾強; 散粉刷是輕掃 (sweeping, buffing), 薄透保留光澤; 最佳做法是出油區粉撲加乾區刷子的分區混搭.", "thumb": ""}, {"rel_md": "concepts/skin-turnover.md", "rel_html": "concepts/skin-turnover.html", "cat": "concepts", "title": "皮膚代謝週期 (Skin Turnover)", "status": "", "summary": "表皮從基底層新生到角質層脫落的完整更新週期, 年輕肌膚約 28 天, 40 歲左右放慢到 35-45 天以上.", "thumb": ""}, {"rel_md": "concepts/medical-aesthetics-glossary.md", "rel_html": "concepts/medical-aesthetics-glossary.html", "cat": "concepts", "title": "醫美操作與皮膚解剖專有名詞中英對照 (Medical Aesthetics Glossary)", "status": "", "summary": "整理痘疤治療、醫美針劑、光電儀器與皮膚解剖相關之中英文專有名詞對照，供閱讀諮詢紀錄與療程評估時速查。", "thumb": ""}, {"rel_md": "medical-aesthetics/co2-fractional-laser.md", "rel_html": "medical-aesthetics/co2-fractional-laser.html", "cat": "medical-aesthetics", "title": "CO2 Fractional Laser (飛梭二氧化碳雷射)", "status": "參考", "summary": "凹疤 (含 Rolling Scars), 肌理", "thumb": ""}, {"rel_md": "medical-aesthetics/subcision.md", "rel_html": "medical-aesthetics/subcision.html", "cat": "medical-aesthetics", "title": "Subcision (皮下剝離)", "status": "參考", "summary": "Rolling Scars (滾動疤)", "thumb": ""}, {"rel_md": "plans/cheongdam-aesthetic-clinic.md", "rel_html": "plans/cheongdam-aesthetic-clinic.html", "cat": "plans", "title": "Cheongdam Aesthetic Clinic — Acne & Scar Treatment Plan (分階段治療計劃)", "status": "考慮中", "summary": "先控油抗痘、穩定膚質（Stage 1），再進行深層疤痕剝離與表皮重建（Stage 2），藉此降低活躍期發炎導致的二次感染或發炎後色素沉澱 (PIH) 風險", "thumb": "assets/cheongdam-plan/stage-1.jpg"}, {"rel_md": "plans/truglow-medical-aesthetics.md", "rel_html": "plans/truglow-medical-aesthetics.html", "cat": "plans", "title": "TruGlow Medical Aesthetics — Acne & Scar Treatment Plan (痘疤治療計劃)", "status": "考慮中", "summary": "優先針對佔多數的滾動型凹疤 (Rolling Scars) 與膠原蛋白流失進行深層剝離與膠原再生（Sculptra + Subcision），兩週後搭配 eCO2 飛梭雷射修飾表層紋理；整體預期改善約 60–70%，待整體膚質平順後再...", "thumb": ""}, {"rel_md": "plans/truglow-medical-aesthetics-verification.md", "rel_html": "plans/truglow-medical-aesthetics-verification.html", "cat": "plans", "title": "TruGlow Medical Aesthetics — 臨床功效與市場價格驗證 (Verification & Audit)", "status": "", "summary": "本文件針對 TruGlow 完整治療計劃 的診療說法、劑量次數與四地市場行情進行交叉驗證（驗證日期：2026-12-03）。", "thumb": ""}];
+      const catMeta = {"core": {"label": "Core (總覽與流程)", "order": 0}, "cleanser": {"label": "Cleanser (清潔)", "order": 1}, "toner": {"label": "Toner (化妝水 / 棉片)", "order": 2}, "serum": {"label": "Serum (精華)", "order": 3}, "face-oil": {"label": "Face Oil (臉部油)", "order": 4}, "moisturizer": {"label": "Moisturizer (保濕 / 修護)", "order": 5}, "sunscreen": {"label": "Sunscreen (防曬)", "order": 6}, "exfoliant": {"label": "Exfoliant (酸類 / A 醇)", "order": 7}, "mask": {"label": "Mask (面膜)", "order": 8}, "treatment": {"label": "Treatment (處方 / 抗痘)", "order": 9}, "makeup": {"label": "Makeup (妝前 / 底妝)", "order": 10}, "body": {"label": "Body (身體保養)", "order": 11}, "ingredients": {"label": "Ingredients (成分百科)", "order": 12}, "concepts": {"label": "Concepts (皮膚與實戰觀念)", "order": 13}, "medical-aesthetics": {"label": "Medical Aesthetics (醫美療程)", "order": 14}, "plans": {"label": "Plans (診所治療計劃)", "order": 15}};
+      const directory = document.getElementById("directory");
+      const countNote = document.getElementById("count-note");
+      const searchInput = document.getElementById("search");
+      const catFilters = document.getElementById("cat-filters");
+      const statusFilters = document.getElementById("status-filters");
+
+      const params = new URLSearchParams(window.location.search);
+      let activeCat = params.get("cat") || "all";
+      if (!catFilters.querySelector('[data-cat="' + activeCat + '"]')) activeCat = "all";
+      let activeStatus = "all";
+      let query = "";
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function statusClass(st) {
+        if (st === "使用中") return "badge-active";
+        if (st === "備用" || st === "進行中" || st === "已做") return "badge-standby";
+        if (st === "想買") return "badge-wishlist";
+        if (st === "考慮中") return "badge-plan";
+        return "badge-ref";
+      }
+
+      function syncButtons() {
+        catFilters.querySelectorAll("button").forEach((btn) => {
+          btn.classList.toggle("on", btn.dataset.cat === activeCat);
+        });
+        statusFilters.querySelectorAll("button").forEach((btn) => {
+          btn.classList.toggle("on", btn.dataset.status === activeStatus);
+        });
+      }
+
+      function render() {
+        syncButtons();
+        const filtered = docs.filter((d) => {
+          if (activeCat !== "all" && d.cat !== activeCat) return false;
+          const st = d.status || "知識 / 框架";
+          if (activeStatus !== "all" && st !== activeStatus) return false;
+          if (query) {
+            const hay = (d.title + " " + d.summary + " " + d.cat + " " + d.rel_md + " " + st).toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        countNote.textContent = "顯示 " + filtered.length + " / " + docs.length + " 筆";
+
+        if (!filtered.length) {
+          directory.innerHTML = '<div class="empty-state">找不到符合條件的文件，請清除搜尋或切換篩選條件。</div>';
+          return;
+        }
+
+        const groups = new Map();
+        filtered.forEach((d) => {
+          if (!groups.has(d.cat)) groups.set(d.cat, []);
+          groups.get(d.cat).push(d);
+        });
+
+        let htmlOut = "";
+        groups.forEach((items, cat) => {
+          const label = (catMeta[cat] && catMeta[cat].label) || cat;
+          htmlOut += '<div class="cat-section">';
+          htmlOut += '<h2 class="cat-heading"><span>' + esc(label) + '</span><span class="badge">' + items.length + '</span></h2>';
+          htmlOut += '<div class="doc-grid">';
+          items.forEach((d) => {
+            const st = d.status;
+            const badgeHtml = st
+              ? '<span class="badge ' + statusClass(st) + '">' + esc(st) + '</span>'
+              : '<span class="badge badge-ref">' + esc(d.cat) + '</span>';
+            const thumbHtml = d.thumb
+              ? '<img class="doc-thumb" src="' + esc(d.thumb) + '" alt="" loading="lazy" />'
+              : "";
+            const sumHtml = d.summary ? '<p class="doc-summary">' + esc(d.summary) + '</p>' : "";
+            htmlOut +=
+              '<article class="doc-card">' +
+                '<div>' +
+                  '<div class="doc-card-head">' +
+                    thumbHtml +
+                    '<div><h3><a class="doc-link" href="' + esc(d.rel_html) + '">' + esc(d.title) + '</a></h3></div>' +
+                  '</div>' +
+                  sumHtml +
+                '</div>' +
+                '<div class="doc-foot">' +
+                  badgeHtml +
+                  '<a class="raw-link" href="' + esc(d.rel_md) + '">.md</a>' +
+                '</div>' +
+              '</article>';
+          });
+          htmlOut += "</div></div>";
+        });
+
+        directory.innerHTML = htmlOut;
+      }
+
+      catFilters.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-cat]");
+        if (!btn) return;
+        activeCat = btn.dataset.cat;
+        const url = new URL(window.location);
+        if (activeCat === "all") url.searchParams.delete("cat");
+        else url.searchParams.set("cat", activeCat);
+        history.replaceState(null, "", url);
+        render();
+      });
+
+      statusFilters.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-status]");
+        if (!btn) return;
+        activeStatus = btn.dataset.status;
+        render();
+      });
+
+      searchInput.addEventListener("input", () => {
+        query = searchInput.value.trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
