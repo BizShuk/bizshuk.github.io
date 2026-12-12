@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Notes — 個人閱讀筆記, 技術摘要, 外部工具 / Skill / Memory 評估與電影片單索引." />
+  <title>Notes — Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes/index.html - Notes Directory & Inline Markdown Reader */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    body.modal-open { overflow: hidden; }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 1.85rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 1rem 0.75rem 2.5rem; }
+      main { padding: 1.35rem 1.1rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.95rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding-top: 0.2rem;
+    }
+
+    /* Featured tools */
+    .featured-section {
+      margin-bottom: 1.4rem;
+    }
+
+    .section-kicker {
+      margin: 0 0 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 900px) {
+      .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .featured-grid { grid-template-columns: 1fr; }
+    }
+
+    .featured-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      text-align: left;
+      padding: 0.85rem 0.95rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .featured-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      transform: translateY(-1px);
+    }
+
+    .featured-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .featured-name {
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+
+    .featured-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding: 0.95rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1 1 280px;
+      min-width: 220px;
+    }
+
+    .search-input {
+      flex: 1;
+      max-width: 440px;
+      padding: 0.45rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--link);
+      box-shadow: 0 0 0 2px rgba(26, 95, 138, 0.14);
+    }
+
+    .count-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .pill-btn {
+      padding: 0.3rem 0.68rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pill-btn:hover { background: var(--header); }
+
+    .pill-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .pill-count {
+      opacity: 0.7;
+      font-size: 0.74rem;
+      margin-left: 0.2rem;
+    }
+
+    .reset-btn {
+      padding: 0.32rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.8rem;
+    }
+
+    .reset-btn:hover {
+      color: var(--ink);
+      background: var(--header);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: var(--header);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .badge.accent {
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    /* Category groups */
+    .cat-group {
+      margin-bottom: 1.75rem;
+    }
+
+    .cat-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-header {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cat-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: "JetBrains Mono", "Montserrat", monospace;
+      color: var(--ink);
+    }
+
+    .cat-desc {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .cat-num {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 720px) {
+      .note-grid { grid-template-columns: 1fr; }
+    }
+
+    .note-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.9rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .note-card:hover {
+      border-color: #cbd2d9;
+      box-shadow: 0 4px 12px rgba(31, 41, 51, 0.05);
+    }
+
+    .note-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .note-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .note-title button {
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .note-title button:hover {
+      color: var(--link);
+      text-decoration: underline;
+    }
+
+    .note-badges {
+      display: flex;
+      gap: 0.3rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .note-summary {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-foot {
+      margin-top: auto;
+      padding-top: 0.3rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .note-action {
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      font-weight: 600;
+      color: var(--link);
+      cursor: pointer;
+    }
+
+    .note-action:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+
+    .note-path {
+      margin-left: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: #82909b;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      display: none;
+      padding: 2.25rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    /* Markdown Reader Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 41, 51, 0.48);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(31, 41, 51, 0.22);
+      overflow: hidden;
+      margin: auto 0;
+    }
+
+    .modal-bar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      z-index: 2;
+    }
+
+    .modal-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .modal-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-path {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    .modal-btn {
+      padding: 0.32rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .modal-btn:hover {
+      background: #e9e6dc;
+      text-decoration: none;
+    }
+
+    .modal-close {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .modal-close:hover { background: #334e68; }
+
+    .modal-body {
+      padding: 1.5rem 1.75rem 2rem;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0.65rem; }
+      .modal-body { padding: 1.15rem 1rem 1.5rem; }
+    }
+
+    /* Rendered Markdown styles */
+    .md-content h1, .md-content h2, .md-content h3, .md-content h4 {
+      margin: 1.35em 0 0.5em;
+      line-height: 1.35;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+    }
+    .md-content h1 { font-size: 1.45rem; margin-top: 0; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+    .md-content h2 { font-size: 1.18rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--header); }
+    .md-content h3 { font-size: 1.03rem; }
+    .md-content h4 { font-size: 0.95rem; font-family: "Montserrat", "Noto Sans TC", sans-serif; }
+    .md-content p { margin: 0.65em 0; }
+    .md-content ul, .md-content ol { margin: 0.55em 0; padding-left: 1.4rem; }
+    .md-content li { margin: 0.25em 0; }
+    .md-content blockquote {
+      margin: 0.85em 0;
+      padding: 0.5rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: #485661;
+      border-radius: 0 6px 6px 0;
+    }
+    .md-content code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 0.12em 0.36em;
+      border-radius: 4px;
+    }
+    .md-content pre {
+      margin: 0.9em 0;
+      padding: 0.85rem 1rem;
+      background: #1f2933;
+      color: #f4f6f8;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    .md-content pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9em 0;
+      font-size: 0.86rem;
+      display: block;
+      overflow-x: auto;
+    }
+    .md-content th, .md-content td {
+      padding: 0.48rem 0.65rem;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-content th {
+      background: var(--header);
+      font-weight: 700;
+    }
+    .md-content hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 1.3em 0;
+    }
+    .md-error {
+      padding: 1rem;
+      background: var(--accent-bg);
+      border: 1px solid #f0c9b5;
+      border-radius: 8px;
+      color: #7c3510;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Notes</h1>
+        <p class="subtitle">個人閱讀筆記, 技術摘要, 外部工具與 Skill 評估, 以及電影片單分類歸檔</p>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../index.html">Portfolio</a>
+        <a href="../resume/index.html">Resume</a>
+        <a href="../articles/index.html">Articles</a>
+        <a href="../coding/index.html">Coding</a>
+      </nav>
+    </div>
+
+    <section class="featured-section" aria-label="Featured tools">
+      <p class="section-kicker">Featured Tools</p>
+      <div class="featured-grid" id="featured-grid"></div>
+    </section>
+
+    <div class="toolbar" role="search">
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <input id="search-input" class="search-input" type="search" placeholder="搜尋標題, 摘要, 分類或檔名..." aria-label="搜尋筆記" />
+          <span id="count-label" class="count-label"></span>
+        </div>
+        <button type="button" id="reset-btn" class="reset-btn" hidden>清除篩選</button>
+      </div>
+      <div class="filter-pills" id="cat-pills" aria-label="Category filter"></div>
+    </div>
+
+    <div id="notes-container"></div>
+    <div id="empty-state" class="empty-state">找不到符合條件的筆記, 試試其他關鍵字或清除篩選.</div>
+
+    <footer>
+      <span id="footer-stats"></span>
+      <div class="footer-links">
+        <a href="README.md">README.md</a>
+        <a href="tech/README.md">tech/README.md</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="reader-backdrop" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="modal">
+      <div class="modal-bar">
+        <div class="modal-meta">
+          <span class="modal-title" id="reader-title"></span>
+          <span class="modal-path" id="reader-path"></span>
+        </div>
+        <div class="modal-controls">
+          <a class="modal-btn" id="reader-source" href="#" target="_blank" rel="noopener noreferrer" hidden>來源</a>
+          <a class="modal-btn" id="reader-raw" href="#" target="_blank" rel="noopener noreferrer">原始 .md</a>
+          <button type="button" class="modal-btn modal-close" id="reader-close" aria-label="關閉閱讀器">關閉</button>
+        </div>
+      </div>
+      <div class="modal-body md-content" id="reader-body"></div>
+    </div>
+  </div>
+
+  <script id="notes-data" type="application/json">[{"path": "tech/skill/agent-desktop-macos.md", "top": "tech", "cat": "skill", "subcat": "", "title": "agent-desktop-macos", "summary": "agent-desktop CLI 在 macOS 上的桌面自動化（Desktop Automation）技能，透過原生 Accessibility Tree 觀察與操作桌面應用程式，涵蓋 macOS TCC 權限引導、專屬 Surfaces、Native Address...", "url": "https://github.com/vercel-labs/agent-desktop", "isReadme": false, "category": "skill"}, {"path": "tech/skill/agent-skills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "agent-skills", "summary": "addyosmani/agent-skills (124.3k stars, MIT) 由 Addy Osmani 維護, 把軟體開發生命週期 (SDLC) 拆解成 26 個結構化 Skills (25 個 SDLC 技能 + using-agent-skills meta...", "url": "https://github.com/addyosmani/agent-skills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/anthropics-skills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "anthropics-skills", "summary": "anthropics/skills 是 Anthropic 官方維護的 Agent Skills 示範與標準參考倉庫 (206k stars), 同時定義了跨平台 Agent Skills 開放規範 (agentskills.io). 最大優勢是官方一級品質標竿——包含 C...", "url": "https://github.com/anthropics/skills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/astryx.md", "top": "tech", "cat": "skill", "subcat": "", "title": "astryx", "summary": "meta/astryx (36k stars, MIT, Beta) 是 Meta 專為「人類與 AI Coding Agent 共同開發」設計的開源 UI 元件系統, 底層以 React 19+ 與 StyleX 建構, 但對消費者完全隱藏樣式實作細節——使用者只需匯入預...", "url": "https://github.com/meta/astryx", "isReadme": false, "category": "skill"}, {"path": "tech/skill/awesome-design-md.md", "top": "tech", "cat": "skill", "subcat": "", "title": "awesome-design-md", "summary": "VoltAgent/awesome-design-md (MIT) 是一個精選的 DESIGN.md 設計文件集合, 團隊從各大熱門品牌公開網站提取其可見的 CSS Design Tokens (色票、字體、間距、圓角等) 並整理成結構化的 DESIGN.md 檔案. 使用...", "url": "https://github.com/VoltAgent/awesome-design-md", "isReadme": false, "category": "skill"}, {"path": "tech/skill/caveman.md", "top": "tech", "cat": "skill", "subcat": "", "title": "caveman", "summary": "JuliusBrussee/caveman (126k stars, Apache-2.0) 從早期「叫 AI 用穴居人極簡語氣省輸出 Token」的迷因 Skill, 演進到 v5 的「Skill + 本機 Proxy (Node.js 22.13+)」雙層架構: 除了不...", "url": "https://github.com/JuliusBrussee/caveman", "isReadme": false, "category": "skill"}, {"path": "tech/skill/claude-seo.md", "top": "tech", "cat": "skill", "subcat": "", "title": "claude-seo", "summary": "AgriciDaniel/claude-seo 是主打「10 到 15 分鐘跑完完整網站 SEO 稽核」的免費 MIT Claude Code 外掛 (35.5k stars), 內建 29 個 sub-skills, 20 個 sub-agents 與 11 個選配即時...", "url": "https://github.com/AgriciDaniel/claude-seo", "isReadme": false, "category": "skill"}, {"path": "tech/skill/ECC.md", "top": "tech", "cat": "skill", "subcat": "", "title": "ECC (Everything Claude Code)", "summary": "affaan-m/ECC (ecc-universal v2.2.3) 是針對 Claude Code, Codex, OpenCode, Cursor, Gemini, Hermes 等多款 coding agent 設計的模組化 harness 系統, 收錄 328 個...", "url": "https://github.com/affaan-m/ECC", "isReadme": false, "category": "skill"}, {"path": "tech/skill/elephant-goldfish-model.md", "top": "tech", "cat": "skill", "subcat": "", "title": "Elephant-Goldfish Model (EGM)", "summary": "google/elephant-goldfish-model (EGM) 不是 AI 模型, 而是一套專攻寫程式前的規格設計, 多階段盲審與文件漂移檢查的開源 plugin. 最大優勢是用「大象 (保留完整脈絡起草) + 金魚 (零對話記憶的全新 subagent 審查)」...", "url": "https://github.com/google/elephant-goldfish-model", "isReadme": false, "category": "skill"}, {"path": "tech/skill/firecrawl-skills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "firecrawl-skills", "summary": "firecrawl/skills 是 Firecrawl 官方為 Claude Code, Cursor 與 OpenAI Codex 維護的 Agent Skills 集中發行目錄 (由各來源 repo 透過 CI 自動同步). 最大優勢是開箱整合官方 CLI 與 MCP...", "url": "https://github.com/firecrawl/skills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/gstack.md", "top": "tech", "cat": "skill", "subcat": "", "title": "gstack", "summary": "garrytan/gstack (144k stars) 把 AI 開發流程視為一場完整的工程 Sprint (think -> plan -> build -> review -> test -> ship -> reflect), 不只提供 /office-hours,...", "url": "https://github.com/garrytan/gstack", "isReadme": false, "category": "skill"}, {"path": "tech/skill/instagram-agent-skill.md", "top": "tech", "cat": "skill", "subcat": "", "title": "instagram-agent-skill", "summary": "instagram-agent-skill 提供 13 個斜線指令 (/ig-reel, /ig-viral, /ig-caption, /ig-human 等) 協助一人營運 Instagram 帳號, 並明確採「只生成不自動發文」的人工把關設計以避開 IG 封號風險....", "url": "https://github.com/Jakeschincariol/instagram-agent-skill", "isReadme": false, "category": "skill"}, {"path": "tech/skill/last30days-skill.md", "top": "tech", "cat": "skill", "subcat": "", "title": "last30days-skill", "summary": "/last30days <topic> 由 host model 擬查詢計畫, 交給本機 Python 引擎平行抓取與排序, 再由 host model 合成 brief. 適合會議前了解人物或公司, 工具比較與追蹤社群反應.", "url": "https://github.com/mvanhorn/last30days-skill", "isReadme": false, "category": "skill"}, {"path": "tech/skill/marketingskills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "marketingskills", "summary": "coreyhaines31/marketingskills 是目前社群最完整且維護極度活躍的「全端行銷」Agent Skills 套件庫 (65.9k stars, 1,869 commits), 涵蓋超過 50 個互相交叉參照的技能 (cro, copywriting,...", "url": "https://github.com/coreyhaines31/marketingskills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/mattpocock-skills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "mattpocock/skills", "summary": "mattpocock/skills 將資深工程師的日常實務拆成 Engineering (19 個) 與 Productivity (7 個) 共 26 個可獨立取用的 skills, 明確反對「接管整個流程」的重型框架 (GSD, BMAD, Spec-Kit). 最大優...", "url": "https://github.com/mattpocock/skills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/modern-web-guidance.md", "top": "tech", "cat": "skill", "subcat": "", "title": "modern-web-guidance", "summary": "GoogleChrome/modern-web-guidance (30.3k stars, Apache-2.0, v1.0.4) 針對「LLM 訓練資料常滯後、容易寫出過時 polyfill 或冗長第三方套件」的痛點, 彙整了涵蓋 CSS & Layout (147 項...", "url": "https://github.com/GoogleChrome/modern-web-guidance", "isReadme": false, "category": "skill"}, {"path": "tech/skill/obsidian-skills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "obsidian-skills", "summary": "obsidianmd/obsidian-skills 是 Obsidian 官方 (obsidianmd) 釋出的標準 Agent Skills 套件庫 (58.3k stars, MIT), 專注於讓 AI Coding Agents 遵循 Obsidian 與開放格式規...", "url": "https://github.com/obsidianmd/obsidian-skills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/stitch-skills.md", "top": "tech", "cat": "skill", "subcat": "", "title": "stitch-skills", "summary": "google-labs-code/stitch-skills (18k stars, Apache-2.0) 是 Google Labs 為旗下 AI UI 設計工具 Google Stitch 所維護的官方 Agent Skills 庫, 遵循 Agent Skills...", "url": "https://github.com/google-labs-code/stitch-skills", "isReadme": false, "category": "skill"}, {"path": "tech/skill/superpowers.md", "top": "tech", "cat": "skill", "subcat": "", "title": "superpowers", "summary": "一套串起來的流程 skill (釐清需求 -> 設計文件 -> 計畫 -> 實作 -> review -> 收尾), 由開場注入的指令要求 agent 每次動作前先檢查 skill.", "url": "https://github.com/obra/superpowers", "isReadme": false, "category": "skill"}, {"path": "tech/skill/web-design-guidelines.md", "top": "tech", "cat": "skill", "subcat": "", "title": "web-design-guidelines", "summary": "兩個 Markdown 檔 (SKILL.md 51 行 + references/command.md 191 行) 組成的 review skill, 沒有任何 script, 由模型逐條對照規則審查使用者指定的檔案.", "url": "https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines", "isReadme": false, "category": "skill"}, {"path": "tech/skill/animation/line-art-animation.md", "top": "tech", "cat": "skill", "subcat": "animation", "title": "line-art-animation", "summary": "一個 Claude skill, 搭配一個零依賴的 TypeScript library, 用來產生 ink-on-paper (墨線手繪) 風格的動畫 SVG 元件. 人物會走路, 騎車, 對滑鼠互動做出反應; 場景有日夜循環. 所有圖形都是即時以 SVG 繪製, 任何尺...", "url": "https://github.com/JDhruv14/line-art-animation", "isReadme": false, "category": "skill"}, {"path": "tech/skill/animation/pixelfx.md", "top": "tech", "cat": "skill", "subcat": "animation", "title": "pixelfx", "summary": "一個零依賴的 JavaScript library, 收錄 244 個 pixel art 特效 (火, 爆炸, 魔法, 天氣, UI, 拾取物, 小生物等 21 類), 每個特效都是一小段 code, 不用圖檔. 可以即時播放, 換色, 鏡像, 換 seed, 或匯出 s...", "url": "https://github.com/patch-gg/pixelfx", "isReadme": false, "category": "skill"}, {"path": "tech/skill/animation/scroll-craft.md", "top": "tech", "cat": "skill", "subcat": "animation", "title": "scroll-craft", "summary": "nateherkai/scroll-craft (nateherk-design plugin) 是一套把「互動設計規範, 不可修改的捲動引擎 (scrollcraft.js/.css) 與無頭瀏覽器視覺驗收」綁在一起的網頁開發 skill. 最大優勢是用 8 種互斥頁面文...", "url": "https://github.com/nateherkai/scroll-craft", "isReadme": false, "category": "skill"}, {"path": "tech/skill/animation/svg-scene-atlas.md", "top": "tech", "cat": "skill", "subcat": "animation", "title": "svg-scene-atlas", "summary": "svg-scene-atlas 是結合 101 組現成 SVG 動畫場景與 svg-scene-maker (v1.2) Claude Skill 的開源作品庫. 最大優勢在於將 \"單一 HTML 零依賴交付\", \"Web Audio 即時合成配樂\" 與 \"ShowStop...", "url": "https://github.com/erwin50331/svg-scene-atlas", "isReadme": false, "category": "skill"}, {"path": "tech/skill/diagram/archify.md", "top": "tech", "cat": "skill", "subcat": "diagram", "title": "archify", "summary": "tt-a1i/archify 是目前社群規模最大的架構視覺化 Agent Skill (108.3k stars, 200K+ installs), 支援 10 種系統圖表, 四種風格的「單頁互動解說 (One-page Explainer)」, 多語言程式碼庫靜態架構診斷...", "url": "https://github.com/tt-a1i/archify", "isReadme": false, "category": "skill"}, {"path": "tech/skill/diagram/architecture-diagram.md", "top": "tech", "cat": "skill", "subcat": "diagram", "title": "architecture-diagram", "summary": "由 SKILL.md (177 行) 與 resources/template.html (434 行) 構成的純文件 skill, 沒有任何 script 或 MCP 相依, 引導模型手寫內嵌 SVG 產出深色系單檔 HTML 架構圖.", "url": "https://github.com/Cocoon-AI/architecture-diagram-generator/blob/main/architecture-diagram/SKILL.md", "isReadme": false, "category": "skill"}, {"path": "tech/skill/diagram/diagram-design.md", "top": "tech", "cat": "skill", "subcat": "diagram", "title": "diagram-design", "summary": "以 SKILL.md 為 router, 搭配 73 份 references/, 251 個 assets/ 檔與 11 支 Python script 的繪圖 skill; 圖仍由模型手寫 SVG 座標, 沒有自動排版引擎.", "url": "https://github.com/cathrynlavery/diagram-design", "isReadme": false, "category": "skill"}, {"path": "tech/skill/diagram/excalidraw.md", "top": "tech", "cat": "skill", "subcat": "diagram", "title": "excalidraw", "summary": "ooiyeefei/ccc (ccc-skills) 內的純文件架構圖技能 (8 個 Markdown 檔, 共 1,631 行, 無任何可執行腳本), 引導 Agent 分析 codebase 後直接輸出 .excalidraw JSON, 並可選透過 Playwrigh...", "url": "https://github.com/ooiyeefei/ccc/tree/main/skills/excalidraw", "isReadme": false, "category": "skill"}, {"path": "tech/skill/google-workspace/gmail.md", "top": "tech", "cat": "skill", "subcat": "google-workspace", "title": "gmail", "summary": "透過 gmail Go CLI（gmailgo version cl/1017793813）直接操作 Gmail REST API，支援搜尋、閱讀郵件與討論串、下載附件、草稿、標籤、Emoji 反應與度假自動回覆查詢。", "url": "", "isReadme": false, "category": "skill"}, {"path": "tech/skill/google-workspace/gmail-workflows.md", "top": "tech", "cat": "skill", "subcat": "google-workspace", "title": "gmail-workflows", "summary": "基於 n8n workflow templates 與 Google Apps Script 的 Gmail 自動化工作流設計指南，涵蓋附件管理、郵件自動分類、封存與 Google Drive 整合。", "url": "", "isReadme": false, "category": "skill"}, {"path": "tech/skill/google-workspace/gws.md", "top": "tech", "cat": "skill", "subcat": "google-workspace", "title": "gws (Google Workspace CLI)", "summary": "一個涵蓋所有 Google Workspace API（Drive、Gmail、Calendar、Sheets、Docs、Chat、Tasks 等）的統一 CLI，兼顧人類操作與 AI Agent 呼叫。核心採用 Rust 實作、支援動態讀取 Google Discover...", "url": "https://github.com/googleworkspace/cli", "isReadme": false, "category": "skill"}, {"path": "tech/skill/security/Claude-BugHunter.md", "top": "tech", "cat": "skill", "subcat": "security", "title": "Claude-BugHunter", "summary": "elementalsouls/Claude-BugHunter (37.7k stars) 是一套聚焦於「外部攻擊面 (External Attack Surface)」的自動化漏洞獵捕與報告套件, 整合了 85 個依主題自動載入的 skills, 16 個斜線指令 (/h...", "url": "https://github.com/elementalsouls/Claude-BugHunter", "isReadme": false, "category": "skill"}, {"path": "tech/skill/security/security-audit-skill.md", "top": "tech", "cat": "skill", "subcat": "security", "title": "security-audit-skill", "summary": "cloudflare/security-audit-skill (85.7k stars) 是 Cloudflare 從內部大規模漏洞挖掘系統提煉出的單一專案安全稽核 Skill (「假裝成 skill 的完整安全審查 harness」), 不需要專用資安模型, 直接驅動現...", "url": "https://github.com/cloudflare/security-audit-skill", "isReadme": false, "category": "skill"}, {"path": "tech/anti-slop/README.md", "top": "tech", "cat": "anti-slop", "subcat": "", "title": "anti-slop", "summary": "反 AI slop 的 skill 與工具. 子目錄依產出類型分 (coding/, design/, writing/); 本檔另依輸入來源 (input)分類, 決定一份內容該交給哪個工具.", "url": "", "isReadme": true, "category": "anti-slop"}, {"path": "tech/anti-slop/coding/anti-slop.md", "top": "tech", "cat": "anti-slop", "subcat": "coding", "title": "anti-slop (dmmulroy/anti-slop)", "summary": "這是本 category 中唯一處理程式碼 slop的條目: 18 條 generic rule + 5 條選用的 Effect rule, 以 Oxlint jsPlugins 載入, 每條規則都有獨立測試檔.", "url": "https://github.com/dmmulroy/anti-slop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/design/hallmark.md", "top": "tech", "cat": "anti-slop", "subcat": "design", "title": "Hallmark (nutlope/hallmark)", "summary": "Hallmark 是專做新頁面的反 AI slop skill: 154 行 SKILL.md + 24 份 references + 50 個主題, 21 種頁型, 4 種 genre + 10 支零依賴 Node script, 安裝後約 7.1 MB.", "url": "https://github.com/nutlope/hallmark", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/design/impeccable.md", "top": "tech", "cat": "anti-slop", "subcat": "design", "title": "Impeccable (pbakaus/impeccable)", "summary": "支援工具: Claude Code, Cursor, Codex CLI, GitHub Copilot, Gemini CLI, Google Antigravity, Grok Build, OpenCode, Pi, Hermes Agent, Devin, Repl...", "url": "https://github.com/pbakaus/impeccable", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/design/taste-skill.md", "top": "tech", "cat": "anti-slop", "subcat": "design", "title": "taste-skill (Leonxlnx/taste-skill)", "summary": "taste-skill 是專做公司官網 / landing page 的重量級 frontend skill: 381 行 SKILL.md, 22 份 references, 12 支 Node script, 39 MB 素材 (照片, icon, shader eff...", "url": "https://github.com/Leonxlnx/taste-skill", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/design/unslop.md", "top": "tech", "cat": "anti-slop", "subcat": "design", "title": "unslop", "summary": "一個 Claude Code / Codex / Google Antigravity 通用的 skill, 把 vibecoded UI (AI 隨手生成, 一看就是 AI 做的介面) 改成有自己個性的設計. 它先找出 slop (紫藍漸層, glow, emoji la...", "url": "https://github.com/heydamir/unslop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/anti-ai-slop-writing.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "Anti-AI-Slop Writing (jalaalrd/anti-ai-slop-writing)", "summary": "與其他 writing skill 不同, 它的定位是生成時約束而非改寫既有草稿: description 寫 \"Activates on any writing task\", 並要求 \"Apply all rules silently\" (SKILL.md:122).", "url": "https://github.com/jalaalrd/anti-ai-slop-writing", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/anti-slop.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "anti-slop (elithrar/dotfiles 內的 skill)", "summary": "這是整批 writing skill 中最克制的一個: SKILL.md 只有 14 行, 細節放在 104 行 references/tells.md, 且明說 \"Do not treat its vocabulary as banned words.\"", "url": "https://github.com/elithrar/dotfiles/tree/main/.agents/skills/anti-slop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/skill-deslop.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "deslop (stephenturner/skill-deslop)", "summary": "deslop 是 writing 類中唯一以科學寫作為主場景的 skill: description 列出 manuscripts, abstracts, cover letters, grant narratives, discussion sections, peer...", "url": "https://github.com/stephenturner/skill-deslop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/humanizer.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "Humanizer (blader/humanizer)", "summary": "humanizer 是這批 writing 類反 slop skill 的事實標準: 76K stars 遠高於其他同類, soundshuman 與 slopkit 的 benchmark 都拿它當主要比較對象.", "url": "https://github.com/blader/humanizer", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/humanizer-skill.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "humanizer-skill (Aboudjem/humanizer-skill)", "summary": "與 blader/humanizer 同名但不同作者; 定位是\"先診斷再改寫\"的工具組: detect / rewrite / edit 三模式, casual / professional / technical / warm / blunt 五種 voice, 另有 -...", "url": "https://github.com/Aboudjem/humanizer-skill", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/no-ai-slop.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "No AI Slop (petergyang/no-ai-slop)", "summary": "no-ai-slop 是最精簡的\"編輯者\"型 skill: 97 行 SKILL.md + 43 行 eval.md 自查清單, 沒有任何 runtime script.", "url": "https://github.com/petergyang/no-ai-slop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/slopkit.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "Slopkit (ehmo/slopkit)", "summary": "slopkit 是這批 writing skill 中唯一處理agent 自己的回覆的套件: slopgent 讓 \"Fixed the auth bug, everything should work now\" 這類回報改成\"改了哪一行, 沒跑哪些測試, 下一步指令\".", "url": "https://github.com/ehmo/slopkit", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/soundshuman.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "soundshuman (aashaexo/soundshuman)", "summary": "soundshuman 是\"skill + linter\"的合併包: 396 行 SKILL.md (41 patterns, 改寫用), 242 行 rules/slop-rules.json (3 層詞彙, 38 個 phrase, 20 個 regex), 439 行...", "url": "https://github.com/aashaexo/soundshuman", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/stop-slop.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "Stop Slop (hardikpandya/stop-slop)", "summary": "stop-slop 是結構類 slop 規則的源頭之一: 68 行 SKILL.md + phrases.md (128 行), structures.md (134 行), examples.md (59 行); skill-deslop 與 soundshuman 都明...", "url": "https://github.com/hardikpandya/stop-slop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/text-anti-slop-writing-assistant.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "Text Anti-Slop Writing Assistant（MCP Market / emraher）", "summary": "MCP Market 上架的 agent skill, 作者 emraher, 標示 MIT, 定位為技術文件與專業寫作 (README, 技術部落格, guide, docstring) 的品質協調者: 移除 AI filler, 套用 Strunk The...", "url": "https://mcpmarket.com/tools/skills/text-anti-slop-writing-assistant", "isReadme": false, "category": "anti-slop"}, {"path": "tech/anti-slop/writing/unslop.md", "top": "tech", "cat": "anti-slop", "subcat": "writing", "title": "unslop (mshumer/unslop)", "summary": "unslop 是這批中唯一以實驗產生規則的工具: 給一個 domain (例如 \"blog writing\" 或 \"startup SaaS landing pages\"), 它跑 claude -p 生成 50 份樣本 (visual 模式加 Playwright 截圖)...", "url": "https://github.com/mshumer/unslop", "isReadme": false, "category": "anti-slop"}, {"path": "tech/tool/agent-browser.md", "top": "tech", "cat": "tool", "subcat": "", "title": "agent-browser", "summary": "vercel-labs/agent-browser (56.1k stars, Apache-2.0, https://agent-browser.dev/) 是專為 AI Agent 打造的瀏覽器自動化引擎, 核心採用 原生 Rust CLI + 背景 CDP Daemo...", "url": "https://github.com/vercel-labs/agent-browser", "isReadme": false, "category": "tool"}, {"path": "tech/tool/chrome-devtools-mcp.md", "top": "tech", "cat": "tool", "subcat": "", "title": "chrome-devtools-mcp", "summary": "ChromeDevTools/chrome-devtools-mcp (63.4k stars, Apache-2.0, 99.8% TypeScript) 是 Chrome DevTools 團隊官方維護的瀏覽器除錯橋接器, 同時提供 MCP Server、chrome-...", "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp", "isReadme": false, "category": "tool"}, {"path": "tech/tool/CLI-Anything.md", "top": "tech", "cat": "tool", "subcat": "", "title": "CLI-Anything", "summary": "HKUDS/CLI-Anything (72.9k stars, Apache-2.0, https://clianything.cc/) 解決「AI Agent 難以穩定操作傳統 GUI 軟體」的痛點, 透過自動生成 agent-harness/ 套件呼叫軟體真實後端,...", "url": "https://github.com/HKUDS/CLI-Anything", "isReadme": false, "category": "tool"}, {"path": "tech/tool/colab-llm-playground.md", "top": "tech", "cat": "tool", "subcat": "", "title": "colab-llm-playground", "summary": "一套圍繞 google-colab-cli 建立的 Colab GPU 實戰腳本庫與 Antigravity 監控外掛, 涵蓋 LLM 推論 (Qwen3-8B), Unsloth QLoRA 微調, SDXL 生圖, Qwen3-TTS 語音合成, Whisper 逐字稿...", "url": "https://github.com/zeroLR/colab-llm-playground", "isReadme": false, "category": "tool"}, {"path": "tech/tool/llmfit.md", "top": "tech", "cat": "tool", "subcat": "", "title": "llmfit", "summary": "一個 terminal 工具, 回答「我這台機器能順跑哪些 open-source LLM」. 偵測 CPU, RAM, GPU / VRAM 與加速 backend (CUDA / Metal / ROCm / SYCL / Ascend), 再把內建 catalog 中...", "url": "https://github.com/AlexsJones/llmfit", "isReadme": false, "category": "tool"}, {"path": "tech/tool/markitdown.md", "top": "tech", "cat": "tool", "subcat": "", "title": "MarkItDown", "summary": "Microsoft (AutoGen 團隊) 維護的輕量 Python CLI + library, 把各種檔案與 URL 轉成 Markdown, 供 LLM 與文字分析 pipeline 使用. 定位接近 textract, 差別在於保留文件結構 (heading, l...", "url": "https://github.com/microsoft/markitdown", "isReadme": false, "category": "tool"}, {"path": "tech/tool/mobile-agent-testers.md", "top": "tech", "cat": "tool", "subcat": "", "title": "mobile-agent-testers", "summary": "一套開源的 GitHub repository template, CI workflow 與 Claude Code plugin, 建置並安裝手機 App 後, 平行派發扮演不同真實使用者 persona 的 AI agent 在模擬器上自由探索, 輸出經公開金鑰加密的...", "url": "https://github.com/pierridotite/mobile-agent-testers", "isReadme": false, "category": "tool"}, {"path": "tech/tool/plannotator.md", "top": "tech", "cat": "tool", "subcat": "", "title": "plannotator", "summary": "backnotprop/plannotator (17.2k stars, Dual Apache-2.0/MIT, https://plannotator.ai/) 解決「終端機裡閱讀長篇 AI 計畫與 Diff 很痛苦」的問題: 它掛載在 Agent 的 ExitPla...", "url": "https://github.com/backnotprop/plannotator", "isReadme": false, "category": "tool"}, {"path": "tech/memory/GBrain Self-Wiring Memory Layer Tutorial (MarkTechPost).md", "top": "tech", "cat": "memory", "subcat": "", "title": "A Step-by-Step Coding Tutorial to Implement GBrain: The Self-Wiring Memory Layer (MarkTechPost)", "summary": "MarkTechPost 於 2026-05-22 發布的實作教學 (作者 Asif Razzaq, 依 searchweb 摘要確認), 示範如何以本地 PGLite 與 Markdown 筆記庫建立 Y Combinator CEO Garry Tan 開源...", "url": "https://www.marktechpost.com/2026/05/22/a-step-by-step-coding-tutorial-to-implement-gbrain-the-self-wiring-memory-layer-built-by-y-combinators-garry-tan-for-ai-agents/", "isReadme": false, "category": "memory"}, {"path": "tech/memory/codegraph.md", "top": "tech", "cat": "memory", "subcat": "", "title": "CodeGraph", "summary": "預先建好的程式碼 knowledge graph, 透過 MCP 交給 coding agent. 它記的不是對話或決策, 而是 codebase 結構: 每個 symbol, call edge, import, 繼承關係. Agent 問 \"X 怎麼運作\" 時一次 co...", "url": "https://github.com/colbymchenry/codegraph", "isReadme": false, "category": "memory"}, {"path": "tech/memory/gbrain.md", "top": "tech", "cat": "memory", "subcat": "", "title": "GBrain", "summary": "GBrain 定位為個人與公司知識庫 (brain-first), 建議目前對本機採用維持觀望. 與專注捕捉單機 coding 過程的 session memory 工具 (Claude-Mem, AgentMemory, MemPalace, memsearch) 及解析...", "url": "https://github.com/garrytan/gbrain", "isReadme": false, "category": "memory"}, {"path": "tech/memory/session/agentmemory.md", "top": "tech", "cat": "memory", "subcat": "session", "title": "AgentMemory", "summary": "AgentMemory 是一套常駐本機的跨 agent 記憶 server (iii-engine + REST/MCP/Viewer), 用 hooks 自動捕捉 session 工具活動, 在 token budget 內以 hybrid search (BM25 +...", "url": "https://github.com/rohitg00/agentmemory", "isReadme": false, "category": "memory"}, {"path": "tech/memory/session/claude-mem.md", "top": "tech", "cat": "memory", "subcat": "session", "title": "Claude-Mem", "summary": "Claude-Mem 是透過 hooks 自動攔截 tool 呼叫, 交給獨立背景 observer LLM 壓縮成結構化 observation 與 session summary, 再於下次 SessionStart 注入精簡 index 的自動記憶系統. 最大優勢是對...", "url": "https://github.com/thedotmack/claude-mem", "isReadme": false, "category": "memory"}, {"path": "tech/memory/session/mempalace.md", "top": "tech", "cat": "memory", "subcat": "session", "title": "MemPalace", "summary": "MemPalace 是 local-first 的 AI 記憶引擎, 主張逐字儲存 (verbatim storage) 而非交給 LLM 摘要改寫, 搭配 wing/room/drawer 空間索引與 SQLite 時態知識圖譜 (KnowledgeGraph). 最大優...", "url": "https://github.com/MemPalace/mempalace", "isReadme": false, "category": "memory"}, {"path": "tech/memory/session/memsearch.md", "top": "tech", "cat": "memory", "subcat": "session", "title": "memsearch", "summary": "memsearch 是 Zilliz 開發的跨平台 AI Coding Agent Session 記憶系統與 Markdown 語意檢索引擎. 最大優勢在於把每日 .memsearch/memory/YYYY-MM-DD.md 作為單一真實來源 (可讀, 可 Git 版控...", "url": "https://github.com/zilliztech/memsearch", "isReadme": false, "category": "memory"}, {"path": "tech/service/tick-stock-panel.md", "top": "tech", "cat": "service", "subcat": "", "title": "tick-stock-panel", "summary": "tick-stock-panel (TSP) 是一個專注於中國 A 股「自建策略 + 監控 + 回測」的自架型量化研究工作台, 明確不做「AI 薦股」或「漲停預測」. 最大優勢是資料與運算完全本地化 (Docker / Desktop, DuckDB + Parquet +...", "url": "https://github.com/shy3130/tick-stock-panel", "isReadme": false, "category": "service"}, {"path": "tech/service/generative-media/ai-pose-gallery-zh.md", "top": "tech", "cat": "service", "subcat": "generative-media", "title": "ai-pose-gallery-zh", "summary": "ai-pose-gallery-zh 將日文三大 AI 繪圖參考站整合成單一靜態 Web Studio, ComfyUI 原生插件與 9 個 Agent Skills, 合計索引 6,162 筆資料與 12,022 張本地圖片 (1.16 GB repo). 最大優勢是離線...", "url": "https://github.com/anhao/ai-pose-gallery-zh", "isReadme": false, "category": "service"}, {"path": "tech/service/generative-media/open-generative-ai.md", "top": "tech", "cat": "service", "subcat": "generative-media", "title": "open-generative-ai", "summary": "一個可 self-host 的 AI 圖片 / 影片生成 studio (Next.js web + Electron desktop), 本質是 MuAPI 這個 model gateway 的前端. 把數百個模型 (Flux, Nano Banana, Midjourn...", "url": "https://github.com/Anil-matcha/Open-Generative-AI", "isReadme": false, "category": "service"}, {"path": "tech/service/generative-media/voicestudio.md", "top": "tech", "cat": "service", "subcat": "generative-media", "title": "voicestudio", "summary": "開源, 完全本機執行的 ElevenLabs 替代品: voice cloning (語音複製), voice design (用文字描述生成聲音), video dubbing (影片配音翻譯), dictation (聽寫), transcription (逐字稿) 與...", "url": "https://github.com/debpalash/VoiceStudio", "isReadme": false, "category": "service"}, {"path": "tech/service/workspace/appflowy.md", "top": "tech", "cat": "service", "subcat": "workspace", "title": "appflowy", "summary": "開源的 Notion 替代品, 定位是 \"AI collaborative workspace\": 文件, wiki, database (table / kanban / calendar), 團隊協作與 AI 助手放在同一個 workspace, 主打 資料自己掌控 (...", "url": "https://github.com/AppFlowy-IO/AppFlowy", "isReadme": false, "category": "service"}, {"path": "tech/service/workspace/openproject.md", "top": "tech", "cat": "service", "subcat": "workspace", "title": "openproject", "summary": "開源的專案管理平台, 定位是 Jira / MS Project / Asana 的 self-host 替代品: work package (OpenProject 對 task / bug / feature 的統稱), agile board, Gantt, road...", "url": "https://github.com/opf/openproject", "isReadme": false, "category": "service"}, {"path": "tech/video/autoclip.md", "top": "tech", "cat": "video", "subcat": "", "title": "autoclip", "summary": "autoclip 是開源的 OpusClip 替代品: 輸入 YouTube / Bilibili 連結或本機長片, LLM 讀逐字稿挑出完整段落, 再由本機 FFmpeg 裁直式, 燒字幕並輸出各平台成片.", "url": "https://github.com/zhouxiaoka/autoclip", "isReadme": false, "category": "video"}, {"path": "tech/video/ffmpeg-skill.md", "top": "tech", "cat": "video", "subcat": "", "title": "ffmpeg-skill", "summary": "ffmpeg-skill 是一套「只靠本機 FFmpeg + Python 標準庫」運作的 Agent 影片剪輯引擎 (零雲端上傳, 零 API Key). 最大優勢是解決 Agent 直接拼裝 ffmpeg 指令時常盲猜參數的問題——透過 probe -> edit ->...", "url": "https://github.com/kajisho5/ffmpeg-skill", "isReadme": false, "category": "video"}, {"path": "tech/video/hyperframes.md", "top": "tech", "cat": "video", "subcat": "", "title": "hyperframes", "summary": "heygen-com/hyperframes (98.9k stars, Apache-2.0, https://hyperframes.studio) 是 HeyGen 推出的開源 AI 影片編輯架構, 主打「Write HTML, render MP4」: 讓 Codi...", "url": "https://github.com/heygen-com/hyperframes", "isReadme": false, "category": "video"}, {"path": "tech/video/lemo-opuscar.md", "top": "tech", "cat": "video", "subcat": "", "title": "lemo-opuscar", "summary": "lemo-opuscar (Lemo-Opuscar 2.0.0) 是為 Claude Code 打造的「程式碼製片」技能庫, 內建 99 種電影/動畫風格 (涵蓋紀錄片, 水墨, 版畫, 建築藍圖, 80 年代賽璐珞動畫, Pixel RPG 等 15 個分類), 完全不...", "url": "https://github.com/lemomo-ai/lemo-opuscar", "isReadme": false, "category": "video"}, {"path": "tech/video/openshot-qt.md", "top": "tech", "cat": "video", "subcat": "", "title": "openshot-qt", "summary": "openshot-qt 是 OpenShot Video Editor 的桌面端與自動化主專案, 透過 Python Qt 前端驅動底層 C++ libopenshot 與 FFmpeg 剪輯引擎. 最大優勢在於完全開源免費 (GPLv3), 並在 develop 分支 (...", "url": "https://github.com/OpenShot/openshot-qt", "isReadme": false, "category": "video"}, {"path": "tech/video/video-use.md", "top": "tech", "cat": "video", "subcat": "", "title": "video-use", "summary": "video-use 是一套專為 Coding Agent (如 Claude Code, Codex) 設計的影片自動剪輯技能, 不靠抽大量影片幀進視覺模型, 而是透過 \"逐字逐字音訊轉錄 (takespacked.md) + 切點按需生成的視覺/波形複合圖 (timeli...", "url": "https://github.com/browser-use/video-use", "isReadme": false, "category": "video"}, {"path": "tech/web/water/3D-Ocean.md", "top": "tech", "cat": "web", "subcat": "water", "title": "3D-Ocean (Seth-arc/3D-Ocean)", "summary": "以 Three.js 官方範例的 Water (平面鏡反射 + 捲動 normal map 的水面材質) 與 Sky (Preetham 大氣散射天空盒) 組出一片開放海面, 外加:", "url": "https://github.com/Seth-arc/3D-Ocean", "isReadme": false, "category": "web"}, {"path": "tech/web/water/Threejs-WebGPU-IFFT-Ocean.md", "top": "tech", "cat": "web", "subcat": "water", "title": "Threejs-WebGPU-IFFT-Ocean (Spiri0/Threejs-WebGPU-IFFT-Ocean)", "summary": "Stack: three.js WebGPURenderer + TSL wgslFn (把手寫 WGSL 包成 node), 無 build step (import map 直接指向 nodemodules/three/build/three.webgpu.js)", "url": "https://github.com/Spiri0/Threejs-WebGPU-IFFT-Ocean", "isReadme": false, "category": "web"}, {"path": "tech/web/water/waves.md", "top": "tech", "cat": "web", "subcat": "water", "title": "waves (dli/waves)", "summary": "瀏覽器內即時的 FFT ocean(以頻域頻譜加上逆 FFT 產生海面高度場的方法, Tessendorf 風格) 海浪模擬.", "url": "https://github.com/dli/waves", "isReadme": false, "category": "web"}, {"path": "tech/web/water/webgl-water.md", "top": "tech", "cat": "web", "subcat": "water", "title": "webgl-water (evanw/webgl-water)", "summary": "Caustics 技術說明: https://medium.com/@evanwallace/rendering-realtime-caustics-in-webgl-2a99a29a0b2c", "url": "https://github.com/evanw/webgl-water", "isReadme": false, "category": "web"}, {"path": "tech/web/water/comparison.md", "top": "tech", "cat": "web", "subcat": "water", "title": "網頁水面實作比較 (Web Water Implementations Comparison)", "summary": "比較 waves.md, webgl-water.md, 3D-Ocean.md,", "url": "", "isReadme": false, "category": "web"}, {"path": "tech/usage/ccusage.md", "top": "tech", "cat": "usage", "subcat": "", "title": "ccusage", "summary": "讀取本機 coding agent CLI 的 session 紀錄 (Claude Code JSONL 等), 彙整成 daily / weekly / monthly / session 的 Token 用量與 USD 成本報表. 純 CLI, 不需登入, 定價來自...", "url": "https://github.com/ccusage/ccusage", "isReadme": false, "category": "usage"}, {"path": "tech/usage/claude-spend.md", "top": "tech", "cat": "usage", "subcat": "", "title": "claude-spend", "summary": "讀 ~/.claude/ 下的 Claude Code session 檔, 在 localhost 開一個 Web dashboard, 回答「我的 Token 都花在哪些 prompt 上」. 零設定, 只支援 Claude Code.", "url": "https://github.com/writetoaniketparihar-collab/claude-spend", "isReadme": false, "category": "usage"}, {"path": "tech/usage/tokscale.md", "top": "tech", "cat": "usage", "subcat": "", "title": "tokscale", "summary": "跨 60+ 個 AI coding agent 的 Token 用量與成本追蹤器. 預設開 TUI (Terminal UI, 終端互動介面), 附 GitHub 式 contribution graph, 並可選擇把用量上傳到公開 leaderboard. 定價來自 Li...", "url": "https://github.com/junhoyeo/tokscale", "isReadme": false, "category": "usage"}, {"path": "tech/app/openwhispr.md", "top": "tech", "cat": "app", "subcat": "", "title": "openwhispr", "summary": "開源免費的語音轉文字 (voice-to-text) 桌面 app, 定位是 WisprFlow 與 Granola 的替代品: 按 hotkey 說話, 文字直接貼到游標位置; 另有 AI agent, 會議逐字稿與筆記. 主打 privacy-first: 可完全離線用...", "url": "https://github.com/OpenWhispr/openwhispr", "isReadme": false, "category": "app"}, {"path": "tech/app/orca.md", "top": "tech", "cat": "app", "subcat": "", "title": "Orca", "summary": "Orca 是 Electron 桌面 app, 把 Claude Code, Codex, Grok, Antigravity 等既有 agent CLI 放進同一個工作區, 加上 git worktree 隔離, diff review, 內建瀏覽器, 手機遙控與 orc...", "url": "https://github.com/stablyai/orca", "isReadme": false, "category": "app"}, {"path": "tech/claude-code/Chrome DevTools MCP：讓 Claude Code 直接控制已登入的 Chrome 瀏覽器（作者：Jerry Wang @jerry_wang_1109）.md", "top": "tech", "cat": "claude-code", "subcat": "", "title": "Chrome DevTools MCP：讓 Claude Code 直接控制已登入的 Chrome 瀏覽器（作者：Jerry Wang @jerrywang1109）", "summary": "由於 Threads 平台設有動態載入與登入防爬限制，無法直接抓取原始網頁 DOM；以下結合公開 Threads 開發者筆記彙整（ai-vibe-coding-notes-form-threads）與 Chrome 官方技術文件還原該篇貼文核心內容。Jerry W...", "url": "https://www.threads.com/@jerry_wang_1109/post/DVyDTZoE0pv?xmt=AQF0146FB2fuTha9Kij8Jkf_tXcejk2zNHWzt4YDl7tDNAkhKLJThX7veyaXo4yJQ84DqKs5&slof=1", "isReadme": false, "category": "claude-code"}, {"path": "tech/claude-code/Claude Code Hooks Workflow（The AI Maker — Wyndo）.md", "top": "tech", "cat": "claude-code", "subcat": "", "title": "Claude Code Hooks Workflow（The AI Maker — Wyndo）", "summary": "該篇 Substack 文章目前設有付費牆（Paywall），系統無法直接抓取完整內文。以下依據 Anthropic 官方技術文件整理 Claude Code Hooks Workflow 的核心架構：透過在 .claude/settings.json（或全域 ~...", "url": "https://aimaker.substack.com/p/claude-code-hooks-workflow", "isReadme": false, "category": "claude-code"}, {"path": "tech/llm/How to Evaluate LLM Summarization：A practical and effective guide for evaluating AI summaries（作者：Isaac Tham，發佈於 Towards Data Science、TDS Archive）.md", "top": "tech", "cat": "llm", "subcat": "", "title": "How to Evaluate LLM Summarization: A practical and effective guide for evaluating AI summaries（作者：Isaac Tham，發佈於 Towards Data Science / TDS Archive）", "summary": "本文針對生成式摘要（Abstractive Summarization）難以客觀量化的痛點，提出一套結合開源評估框架 DeepEval、非 LLM 統計指標與 LLM-as-a-Judge（GEval）的可落地量化評估框架。作者以一篇約 2,500 字的科技政策長...", "url": "https://medium.com/data-science/how-to-evaluate-llm-summarization-18a040c3905d", "isReadme": false, "category": "llm"}, {"path": "tech/llm/microgpt.py — 以純淨無依賴 Python 實現最原子化的 GPT 訓練與推論演算法（作者：Andrej Karpathy）.md", "top": "tech", "cat": "llm", "subcat": "", "title": "microgpt.py — 以純淨無依賴 Python 實現最原子化的 GPT 訓練與推論演算法（作者：Andrej Karpathy）", "summary": "這是 Andrej Karpathy 撰寫的極簡教學專案 microgpt.py，僅用約 200 行純 Python 標準函式庫（os、math、random），完全不依賴 PyTorch、NumPy 等任何外部套件，便從零實作出一套完整的 GPT 語言模型訓練與...", "url": "https://gist.github.com/karpathy/8627fe009c40f57531cb18360106ce95", "isReadme": false, "category": "llm"}, {"path": "tech/model/ocria-nano-1.md", "top": "tech", "cat": "model", "subcat": "", "title": "OCRia-nano-1 (LiteParse)", "summary": "LlamaIndex 推出的超輕量本機 CPU 文件解析管線, 透過 LiteParse 的 Rust 核心與 ONNX Runtime 執行 7 個串聯模型 (det.onnx, router.onnx, reclatin/cjk/rtl/world.onnx, tabl...", "url": "https://huggingface.co/llamaindex/OCRia-nano-1", "isReadme": false, "category": "model"}, {"path": "movies/金融與職人電影片單.md", "top": "movies", "cat": "", "subcat": "", "title": "金融與職人電影片單", "summary": "10 部金融市場, 交易心理與職人精神題材的電影與紀錄片待看片單 (大而不倒, 魔鬼交易員, 美麗心靈, 監守自盜, 利益風暴, 壽司之神等).", "url": "", "isReadme": false, "category": "movies"}]</script>
+  <script id="cat-meta" type="application/json">{"skill": {"label": "skill", "desc": "外部 Agent Skills 評估與安裝指引 (animation, diagram, google-workspace, security)"}, "anti-slop": {"label": "anti-slop", "desc": "反 AI slop 的 writing, design 與 coding skill 及工具"}, "tool": {"label": "tool", "desc": "命令列與開發輔助工具 (瀏覽器控制, 文件轉換, 硬體推論評估)"}, "memory": {"label": "memory", "desc": "跨 Session 記憶, 知識圖譜與脈絡檢索工具"}, "service": {"label": "service", "desc": "可自架 (Self-hosted) 或雲端協作與生成式服務"}, "video": {"label": "video", "desc": "影片理解, 剪輯與自動化後製工具及 Agent Skills"}, "web": {"label": "web", "desc": "WebGL / WebGPU 即時水面與海洋渲染實作及比較"}, "usage": {"label": "usage", "desc": "Token 用量與花費追蹤工具"}, "app": {"label": "app", "desc": "桌面與終端整合應用參考"}, "claude-code": {"label": "claude-code", "desc": "Claude Code 工作流與瀏覽器除錯整合筆記"}, "llm": {"label": "llm", "desc": "LLM 評估方法論與極簡實作筆記"}, "model": {"label": "model", "desc": "外部模型實測與能力評估"}, "movies": {"label": "movies", "desc": "電影與紀錄片待看清單"}}</script>
+  <script id="featured-data" type="application/json">[{"path": "tech/skill/agent-desktop-macos.md", "name": "agent-desktop-macos", "cat": "skill", "desc": "macOS Accessibility Tree 桌面自動化"}, {"path": "tech/tool/markitdown.md", "name": "MarkItDown", "cat": "tool", "desc": "Microsoft 文件 / 音訊 / YouTube 轉 Markdown"}, {"path": "tech/memory/session/claude-mem.md", "name": "Claude-Mem", "cat": "memory", "desc": "跨 Session 自動記憶 (SQLite FTS5 + Chroma)"}, {"path": "tech/app/openwhispr.md", "name": "OpenWhispr", "cat": "app", "desc": "Privacy-First 語音轉文字與會議筆記"}]</script>
+  <script>
+    /* pkg/notes/index.html - filter, search, and lightweight Markdown reader */
+    (function () {
+      const notes = JSON.parse(document.getElementById("notes-data").textContent);
+      const catMeta = JSON.parse(document.getElementById("cat-meta").textContent);
+      const featured = JSON.parse(document.getElementById("featured-data").textContent);
+      const noteByPath = new Map(notes.map((n) => [n.path, n]));
+
+      const featuredGrid = document.getElementById("featured-grid");
+      const catPills = document.getElementById("cat-pills");
+      const searchInput = document.getElementById("search-input");
+      const countLabel = document.getElementById("count-label");
+      const resetBtn = document.getElementById("reset-btn");
+      const container = document.getElementById("notes-container");
+      const emptyState = document.getElementById("empty-state");
+      const footerStats = document.getElementById("footer-stats");
+
+      const backdrop = document.getElementById("reader-backdrop");
+      const readerTitle = document.getElementById("reader-title");
+      const readerPath = document.getElementById("reader-path");
+      const readerBody = document.getElementById("reader-body");
+      const readerRaw = document.getElementById("reader-raw");
+      const readerSource = document.getElementById("reader-source");
+      const readerClose = document.getElementById("reader-close");
+
+      let activeCat = "all";
+      let query = "";
+
+      function encodePath(p) {
+        return p.split("/").map(encodeURIComponent).join("/");
+      }
+
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(u) {
+        const s = String(u || "").trim();
+        if (/^https?:\/\//i.test(s)) return s;
+        return "";
+      }
+
+      // Featured tools
+      featured.forEach((f) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "featured-card";
+        btn.innerHTML =
+          '<div class="featured-top">' +
+          '<span class="featured-name">' + escHtml(f.name) + '</span>' +
+          '<span class="badge accent">' + escHtml(f.cat) + '</span>' +
+          '</div>' +
+          '<span class="featured-desc">' + escHtml(f.desc) + '</span>';
+        btn.addEventListener("click", () => {
+          const target = noteByPath.get(f.path);
+          if (target) openReader(target);
+        });
+        featuredGrid.appendChild(btn);
+      });
+
+      // Category counts & pills
+      const catCounts = new Map();
+      notes.forEach((n) => {
+        catCounts.set(n.category, (catCounts.get(n.category) || 0) + 1);
+      });
+
+      function buildPills() {
+        catPills.innerHTML = "";
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "pill-btn" + (activeCat === "all" ? " active" : "");
+        allBtn.innerHTML = '全部<span class="pill-count">' + notes.length + '</span>';
+        allBtn.addEventListener("click", () => {
+          activeCat = "all";
+          render();
+        });
+        catPills.appendChild(allBtn);
+
+        Object.keys(catMeta).forEach((ck) => {
+          const count = catCounts.get(ck) || 0;
+          if (!count) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill-btn" + (activeCat === ck ? " active" : "");
+          btn.innerHTML = escHtml(catMeta[ck].label) + '<span class="pill-count">' + count + '</span>';
+          btn.addEventListener("click", () => {
+            activeCat = ck;
+            render();
+          });
+          catPills.appendChild(btn);
+        });
+      }
+
+      function matches(n) {
+        if (activeCat !== "all" && n.category !== activeCat) return false;
+        if (!query) return true;
+        const hay = (n.title + " " + n.summary + " " + n.path + " " + n.category + " " + n.subcat).toLowerCase();
+        return hay.includes(query);
+      }
+
+      function render() {
+        buildPills();
+        const filtered = notes.filter(matches);
+        countLabel.textContent = filtered.length + " / " + notes.length + " 篇";
+        resetBtn.hidden = activeCat === "all" && !query;
+
+        container.innerHTML = "";
+        if (!filtered.length) {
+          emptyState.style.display = "block";
+          return;
+        }
+        emptyState.style.display = "none";
+
+        const groups = new Map();
+        filtered.forEach((n) => {
+          if (!groups.has(n.category)) groups.set(n.category, []);
+          groups.get(n.category).push(n);
+        });
+
+        Object.keys(catMeta).forEach((ck) => {
+          const list = groups.get(ck);
+          if (!list || !list.length) return;
+          const sec = document.createElement("section");
+          sec.className = "cat-group";
+
+          const header = document.createElement("div");
+          header.className = "cat-header";
+          header.innerHTML =
+            '<h2 class="cat-title">' + escHtml(catMeta[ck].label) + '</h2>' +
+            '<p class="cat-desc">' + escHtml(catMeta[ck].desc) + '</p>' +
+            '<span class="cat-num">' + list.length + ' 篇</span>';
+          sec.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "note-grid";
+
+          list.forEach((n) => {
+            const card = document.createElement("article");
+            card.className = "note-card";
+
+            const badges = [];
+            if (n.isReadme) badges.push('<span class="badge ok">index</span>');
+            if (n.subcat) badges.push('<span class="badge">' + escHtml(n.subcat) + '</span>');
+
+            const srcUrl = safeUrl(n.url);
+            const rawHref = encodePath(n.path);
+            const shortFile = n.path.split("/").pop();
+
+            card.innerHTML =
+              '<div class="note-head">' +
+              '<h3 class="note-title"><button type="button" data-open>' + escHtml(n.title) + '</button></h3>' +
+              '<div class="note-badges">' + badges.join("") + '</div>' +
+              '</div>' +
+              '<p class="note-summary">' + escHtml(n.summary) + '</p>' +
+              '<div class="note-foot">' +
+              '<button type="button" class="note-action" data-open>閱讀筆記</button>' +
+              '<a href="' + rawHref + '" target="_blank" rel="noopener noreferrer">原始 .md</a>' +
+              (srcUrl ? '<a href="' + escHtml(srcUrl) + '" target="_blank" rel="noopener noreferrer">來源</a>' : '') +
+              '<span class="note-path" title="' + escHtml(n.path) + '">' + escHtml(shortFile) + '</span>' +
+              '</div>';
+
+            card.querySelectorAll("[data-open]").forEach((el) => {
+              el.addEventListener("click", () => openReader(n));
+            });
+            grid.appendChild(card);
+          });
+
+          sec.appendChild(grid);
+          container.appendChild(sec);
+        });
+      }
+
+      // Lightweight, XSS-safe Markdown renderer
+      function renderInline(raw, basePath) {
+        let s = escHtml(raw);
+        // Inline code placeholders
+        const codes = [];
+        s = s.replace(/`([^`]+)`/g, (_, c) => {
+          codes.push("<code>" + c + "</code>");
+          return "@@CODE" + (codes.length - 1) + "@@";
+        });
+        // Autolinks <https://...>
+        s = s.replace(/&lt;(https?:\/\/[^&\s]+)&gt;/g, (_, u) => {
+          return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+        });
+        // Links [text](url)
+        s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+          const cleanHref = href.replace(/&amp;/g, "&").trim();
+          if (/^https?:\/\//i.test(cleanHref)) {
+            return '<a href="' + escHtml(cleanHref) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+          }
+          if (cleanHref.endsWith(".md") || cleanHref.includes(".md#")) {
+            const relPart = cleanHref.split("#")[0];
+            const resolved = resolveRelPath(basePath, relPart);
+            if (noteByPath.has(resolved)) {
+              return '<a href="#' + escHtml(encodePath(resolved)) + '" data-note-path="' + escHtml(resolved) + '">' + label + '</a>';
+            }
+            return '<a href="' + escHtml(encodePath(resolved)) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+          }
+          return label;
+        });
+        // Bold / italic / strike
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+        s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+        // Restore code
+        s = s.replace(/@@CODE(\d+)@@/g, (_, idx) => codes[Number(idx)]);
+        return s;
+      }
+
+      function resolveRelPath(fromFile, rel) {
+        const dir = fromFile.split("/").slice(0, -1);
+        rel.split("/").forEach((seg) => {
+          if (!seg || seg === ".") return;
+          if (seg === "..") dir.pop();
+          else dir.push(seg);
+        });
+        return dir.join("/");
+      }
+
+      function renderMarkdown(md, basePath) {
+        const lines = md.replace(/\r\n/g, "\n").split("\n");
+        let i = 0;
+        // Skip YAML frontmatter if present
+        if (lines[0] && lines[0].trim() === "---") {
+          let j = 1;
+          while (j < lines.length && lines[j].trim() !== "---") j++;
+          if (j < lines.length) i = j + 1;
+        }
+        const out = [];
+        let listType = null;
+        let inQuote = false;
+        let para = [];
+
+        function flushPara() {
+          if (para.length) {
+            out.push("<p>" + para.map((l) => renderInline(l, basePath)).join("<br>") + "</p>");
+            para = [];
+          }
+        }
+        function closeList() {
+          if (listType) {
+            out.push("</" + listType + ">");
+            listType = null;
+          }
+        }
+        function closeQuote() {
+          if (inQuote) {
+            out.push("</blockquote>");
+            inQuote = false;
+          }
+        }
+
+        while (i < lines.length) {
+          const line = lines[i];
+          const trim = line.trim();
+
+          // Fenced code block
+          if (trim.startsWith("```")) {
+            flushPara();
+            closeList();
+            closeQuote();
+            const lang = trim.slice(3).trim();
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !lines[i].trim().startsWith("```")) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            out.push('<pre><code class="lang-' + escHtml(lang) + '">' + escHtml(codeLines.join("\n")) + "</code></pre>");
+            i++;
+            continue;
+          }
+
+          // Empty line
+          if (!trim) {
+            flushPara();
+            closeList();
+            closeQuote();
+            i++;
+            continue;
+          }
+
+          // Horizontal rule
+          if (/^(?:---|\*\*\*|___)$/.test(trim)) {
+            flushPara();
+            closeList();
+            closeQuote();
+            out.push("<hr>");
+            i++;
+            continue;
+          }
+
+          // Heading
+          const hm = line.match(/^(#{1,6})\s+(.*)$/);
+          if (hm) {
+            flushPara();
+            closeList();
+            closeQuote();
+            const level = hm[1].length;
+            out.push("<h" + level + ">" + renderInline(hm[2].trim(), basePath) + "</h" + level + ">");
+            i++;
+            continue;
+          }
+
+          // Table
+          if (trim.startsWith("|") && i + 1 < lines.length && /^\|?\s*:?-{3,}/.test(lines[i + 1].trim())) {
+            flushPara();
+            closeList();
+            closeQuote();
+            const splitRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+            const headers = splitRow(line);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].trim().startsWith("|")) {
+              rows.push(splitRow(lines[i]));
+              i++;
+            }
+            let tbl = "<table><thead><tr>" + headers.map((h) => "<th>" + renderInline(h, basePath) + "</th>").join("") + "</tr></thead><tbody>";
+            rows.forEach((r) => {
+              tbl += "<tr>" + r.map((c) => "<td>" + renderInline(c, basePath) + "</td>").join("") + "</tr>";
+            });
+            tbl += "</tbody></table>";
+            out.push(tbl);
+            continue;
+          }
+
+          // Blockquote
+          if (trim.startsWith(">")) {
+            flushPara();
+            closeList();
+            if (!inQuote) {
+              out.push("<blockquote>");
+              inQuote = true;
+            }
+            const qText = trim.replace(/^>\s?/, "");
+            out.push("<p>" + renderInline(qText, basePath) + "</p>");
+            i++;
+            continue;
+          }
+
+          // Unordered list
+          const ulm = line.match(/^\s*[-*+]\s+(.*)$/);
+          if (ulm) {
+            flushPara();
+            closeQuote();
+            if (listType !== "ul") {
+              closeList();
+              out.push("<ul>");
+              listType = "ul";
+            }
+            out.push("<li>" + renderInline(ulm[1], basePath) + "</li>");
+            i++;
+            continue;
+          }
+
+          // Ordered list
+          const olm = line.match(/^\s*\d+\.\s+(.*)$/);
+          if (olm) {
+            flushPara();
+            closeQuote();
+            if (listType !== "ol") {
+              closeList();
+              out.push("<ol>");
+              listType = "ol";
+            }
+            out.push("<li>" + renderInline(olm[1], basePath) + "</li>");
+            i++;
+            continue;
+          }
+
+          closeList();
+          closeQuote();
+          para.push(trim);
+          i++;
+        }
+
+        flushPara();
+        closeList();
+        closeQuote();
+        return out.join("\n");
+      }
+
+      async function openReader(note) {
+        readerTitle.textContent = note.title;
+        readerPath.textContent = note.path;
+        readerRaw.href = encodePath(note.path);
+        const srcUrl = safeUrl(note.url);
+        if (srcUrl) {
+          readerSource.href = srcUrl;
+          readerSource.hidden = false;
+        } else {
+          readerSource.hidden = true;
+        }
+        readerBody.innerHTML = "<p>載入中...</p>";
+        backdrop.classList.add("open");
+        document.body.classList.add("modal-open");
+        backdrop.scrollTop = 0;
+
+        try {
+          const res = await fetch(encodePath(note.path));
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const md = await res.text();
+          readerBody.innerHTML = renderMarkdown(md, note.path);
+          readerBody.querySelectorAll("a[data-note-path]").forEach((a) => {
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              const next = noteByPath.get(a.getAttribute("data-note-path"));
+              if (next) openReader(next);
+            });
+          });
+        } catch (err) {
+          readerBody.innerHTML =
+            '<div class="md-error">無法以 inline 方式讀取這份 Markdown (' + escHtml(err.message) + '). 請使用本地 HTTP server (例如 <code>python3 -m http.server</code>) 或直接點擊右上角「原始 .md」開啟.</div>';
+        }
+      }
+
+      function closeReader() {
+        backdrop.classList.remove("open");
+        document.body.classList.remove("modal-open");
+      }
+
+      readerClose.addEventListener("click", closeReader);
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeReader();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && backdrop.classList.contains("open")) closeReader();
+      });
+
+      searchInput.addEventListener("input", () => {
+        query = searchInput.value.trim().toLowerCase();
+        render();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        activeCat = "all";
+        query = "";
+        searchInput.value = "";
+        render();
+        searchInput.focus();
+      });
+
+      footerStats.textContent = "共收錄 " + notes.length + " 篇筆記 · " + Object.keys(catMeta).length + " 個分類";
+      render();
+    })();
+  </script>
+</body>
+</html>
