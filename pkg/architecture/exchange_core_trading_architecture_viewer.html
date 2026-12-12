@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>交易所核心交易與帳務系統：自頂向下分層架構圖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      margin: 0;
+      overflow: hidden;
+    }
+    /* Custom subtle scrollbar for viewport pan */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .canvas-grab {
+      cursor: grab;
+    }
+    .canvas-grabbing {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-[#0b1120] select-none">
+
+  <!-- Minimal Top Toolbar -->
+  <header class="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#0f172a]/95 border-b border-slate-800 backdrop-blur-md z-20 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] shrink-0"></div>
+      <h1 class="text-sm sm:text-base font-semibold text-slate-100 truncate">
+        Exchange Core Trading &amp; Ledger Architecture
+      </h1>
+      <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">
+        6-Layer Top-Down Hierarchy
+      </span>
+    </div>
+
+    <!-- Controls: Zoom Out, Percentage, Zoom In, Reset, Download .SVG -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5">
+        <button
+          id="btn-zoom-out"
+          type="button"
+          title="Zoom Out (-)"
+          class="p-2 sm:px-2.5 sm:py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors focus:outline-none"
+          aria-label="Zoom Out"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <span id="zoom-label" class="px-2 text-xs font-mono font-medium text-slate-300 min-w-[3.25rem] text-center">
+          100%
+        </span>
+        <button
+          id="btn-zoom-in"
+          type="button"
+          title="Zoom In (+)"
+          class="p-2 sm:px-2.5 sm:py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors focus:outline-none"
+          aria-label="Zoom In"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        id="btn-reset"
+        type="button"
+        title="Reset Zoom & Fit"
+        class="px-3 py-2 sm:py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-lg transition-colors focus:outline-none"
+      >
+        Reset
+      </button>
+
+      <button
+        id="btn-download"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 active:bg-sky-500 rounded-lg shadow-sm shadow-sky-500/20 transition-all focus:outline-none"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+        <span>Download .SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Dark Canvas Viewport -->
+  <main id="viewport" class="relative flex-1 overflow-auto bg-[#0b1120] canvas-grab flex items-start justify-center p-4 sm:p-8">
+    <div id="zoom-container" class="origin-top transition-transform duration-150 ease-out w-full max-w-[1320px]">
+      <!-- Crisp 6-Layer Top-Down Vector SVG Diagram -->
+      <svg
+        id="architecture-svg"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1320 1160"
+        width="100%"
+        style="background:#0b1120; border-radius:12px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; display:block;"
+      >
+        <defs>
+          <!-- Downward Flow Arrows -->
+          <marker id="down-cyan" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 0 L 5 10 L 9 0 z" fill="#38bdf8" />
+          </marker>
+          <marker id="down-purple" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 0 L 5 10 L 9 0 z" fill="#a855f7" />
+          </marker>
+          <marker id="down-emerald" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 0 L 5 10 L 9 0 z" fill="#10b981" />
+          </marker>
+          <marker id="down-rose" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 0 L 5 10 L 9 0 z" fill="#f43f5e" />
+          </marker>
+          <marker id="down-amber" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 1 0 L 5 10 L 9 0 z" fill="#f59e0b" />
+          </marker>
+        </defs>
+
+        <!-- Solid Background Rect for Standalone SVG Export -->
+        <rect x="0" y="0" width="1320" height="1160" fill="#0b1120" />
+
+        <!-- ==================== TITLE & SUBTITLE ==================== -->
+        <text x="40" y="42" fill="#f8fafc" font-size="22" font-weight="700">交易所核心交易與帳務系統：自頂向下分層架構圖 (Top-Down Layered Hierarchy)</text>
+        <text x="40" y="66" fill="#94a3b8" font-size="13">從最上層「流量接入與版本鎖定」逐層下探至最底層「持久化儲存引擎與物理日誌基石 (RPO=0)」</text>
+
+        <!-- ==================== LAYER 1: EDGE & GATEWAY ==================== -->
+        <g transform="translate(40, 88)">
+          <rect x="0" y="0" width="1240" height="122" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+          <rect x="0" y="0" width="210" height="122" rx="9" fill="#0284c7" />
+          <text x="20" y="34" fill="#e0f2fe" font-size="12" font-weight="700">LAYER 1 · TOP</text>
+          <text x="20" y="58" fill="#ffffff" font-size="17" font-weight="700">邊緣接入與入口層</text>
+          <text x="20" y="80" fill="#bae6fd" font-size="12">Edge &amp; API Gateway</text>
+          <text x="20" y="104" fill="#e0f2fe" font-size="11">流量入口 / 身份鑑權 / 全局定序</text>
+
+          <!-- Card 1.1 -->
+          <rect x="230" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+          <text x="245" y="40" fill="#38bdf8" font-size="14" font-weight="700">全業務流量入口 (Entry Points)</text>
+          <text x="245" y="62" fill="#cbd5e1" font-size="12">• 交易 API (下單 / 撤單 / 改單)</text>
+          <text x="245" y="81" fill="#cbd5e1" font-size="12">• 資金劃轉 (Funding ↔ Unified Account)</text>
+          <text x="245" y="99" fill="#cbd5e1" font-size="12">• 鏈上充提掃塊網關 (Deposit / Withdraw)</text>
+
+          <!-- Card 1.2 -->
+          <rect x="570" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+          <text x="585" y="40" fill="#38bdf8" font-size="14" font-weight="700">全局冪等鍵生成 (Idempotency Key)</text>
+          <text x="585" y="62" fill="#cbd5e1" font-size="12">• 入口層綁定 client_order_id / tx_id</text>
+          <text x="585" y="81" fill="#cbd5e1" font-size="12">• 鏈上交易綁定 tx_hash + vout</text>
+          <text x="585" y="99" fill="#94a3b8" font-size="11">為全鏈路重試與防雙花提供唯一識別</text>
+
+          <!-- Card 1.3 -->
+          <rect x="910" y="16" width="310" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+          <text x="925" y="40" fill="#38bdf8" font-size="14" font-weight="700">請求級配置版本鎖定 (Version Pinning)</text>
+          <text x="925" y="62" fill="#cbd5e1" font-size="12">• Context Header 寫入 config_version</text>
+          <text x="925" y="81" fill="#cbd5e1" font-size="12">• 強制下游微服務讀取同一版費率與保證金</text>
+          <text x="925" y="99" fill="#94a3b8" font-size="11">根除跨服務配置撕裂 (Torn Read)</text>
+        </g>
+
+        <!-- Connector L1 -> L2 -->
+        <line x1="660" y1="210" x2="660" y2="242" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#down-purple)" />
+        <text x="674" y="231" fill="#94a3b8" font-size="11">攜帶全局冪等鍵與不可變配置版本號向下路由</text>
+
+        <!-- ==================== LAYER 2: DISTRIBUTED ORCHESTRATION ==================== -->
+        <g transform="translate(40, 246)">
+          <rect x="0" y="0" width="1240" height="122" rx="10" fill="#0f172a" stroke="#a855f7" stroke-width="2" />
+          <rect x="0" y="0" width="210" height="122" rx="9" fill="#7e22ce" />
+          <text x="20" y="34" fill="#f3e8ff" font-size="12" font-weight="700">LAYER 2 · ORCHESTRATION</text>
+          <text x="20" y="58" fill="#ffffff" font-size="17" font-weight="700">分散式事務協調層</text>
+          <text x="20" y="80" fill="#e9d5ff" font-size="12">Swan Framework / TCC</text>
+          <text x="20" y="104" fill="#f3e8ff" font-size="11">跨服務一致性 / 狀態機 / 補償</text>
+
+          <!-- Card 2.1 -->
+          <rect x="230" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.2" />
+          <text x="245" y="40" fill="#c084fc" font-size="14" font-weight="700">TCC 兩階段資源預留協調</text>
+          <text x="245" y="62" fill="#cbd5e1" font-size="12">• Try 階段：同步凍結多庫資源後快速回應</text>
+          <text x="245" y="81" fill="#cbd5e1" font-size="12">• Confirm / Cancel：非同步 Worker 推進終態</text>
+          <text x="245" y="99" fill="#94a3b8" font-size="11">取代跨庫長事務鎖，釋放高併發吞吐</text>
+
+          <!-- Card 2.2 -->
+          <rect x="570" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.2" />
+          <text x="585" y="40" fill="#c084fc" font-size="14" font-weight="700">網路亂序防禦狀態機</text>
+          <text x="585" y="62" fill="#cbd5e1" font-size="12">• 嚴格狀態約束：INIT → TRIED → FINAL</text>
+          <text x="585" y="81" fill="#cbd5e1" font-size="12">• 空回滾 (Empty Rollback) 攔截早到 Cancel</text>
+          <text x="585" y="99" fill="#cbd5e1" font-size="12">• 防懸掛 (Anti-Hanging) 拒絕遲到 Try</text>
+
+          <!-- Card 2.3 -->
+          <rect x="910" y="16" width="310" height="90" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.2" />
+          <text x="925" y="40" fill="#c084fc" font-size="14" font-weight="700">Outbox 本地訊息與事件驅動</text>
+          <text x="925" y="62" fill="#cbd5e1" font-size="12">• 業務寫入與事件紀錄同庫本地 ACID 提交</text>
+          <text x="925" y="81" fill="#cbd5e1" font-size="12">• 確保跨服務通知「至少投遞一次」</text>
+          <text x="925" y="99" fill="#94a3b8" font-size="11">杜絕提幣鏈上重複廣播 (Double Payout)</text>
+        </g>
+
+        <!-- Connector L2 -> L3 -->
+        <line x1="660" y1="368" x2="660" y2="400" stroke="#a855f7" stroke-width="2.5" marker-end="url(#down-emerald)" />
+        <text x="674" y="389" fill="#94a3b8" font-size="11">下發單分片原子操作指令與風控規則檢查</text>
+
+        <!-- ==================== LAYER 3: CORE DOMAIN & EXECUTION ==================== -->
+        <g transform="translate(40, 404)">
+          <rect x="0" y="0" width="1240" height="122" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+          <rect x="0" y="0" width="210" height="122" rx="9" fill="#047857" />
+          <text x="20" y="34" fill="#d1fae5" font-size="12" font-weight="700">LAYER 3 · CORE DOMAIN</text>
+          <text x="20" y="58" fill="#ffffff" font-size="17" font-weight="700">核心帳本與撮合執行層</text>
+          <text x="20" y="80" fill="#a7f3d0" font-size="12">Ledger, Risk &amp; Matching</text>
+          <text x="20" y="104" fill="#d1fae5" font-size="11">複式帳本 / 熱點分桶 / 記憶體撮合</text>
+
+          <!-- Card 3.1 -->
+          <rect x="230" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2" />
+          <text x="245" y="40" fill="#34d399" font-size="14" font-weight="700">複式記帳核心 (Double-Entry Core)</text>
+          <text x="245" y="62" fill="#cbd5e1" font-size="12">• 餘額嚴格拆分為 Available 與 Frozen</text>
+          <text x="245" y="81" fill="#cbd5e1" font-size="12">• 單行原子 CAS 更新 (WHERE avail &gt;= amt)</text>
+          <text x="245" y="99" fill="#94a3b8" font-size="11">保證單帳戶資金不超扣、全站借貸絕對平衡</text>
+
+          <!-- Card 3.2 -->
+          <rect x="570" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2" />
+          <text x="585" y="40" fill="#34d399" font-size="14" font-weight="700">熱點帳戶分桶與軋差 (Hot Sharding)</text>
+          <text x="585" y="62" fill="#cbd5e1" font-size="12">• 手續費/做市商帳戶拆為 N 個獨立子桶</text>
+          <text x="585" y="81" fill="#cbd5e1" font-size="12">• 記憶體聚合 + 非同步批次軋差 (Netting)</text>
+          <text x="585" y="99" fill="#94a3b8" font-size="11">消除超高頻寫入下的資料庫行鎖競爭瓶頸</text>
+
+          <!-- Card 3.3 -->
+          <rect x="910" y="16" width="310" height="90" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2" />
+          <text x="925" y="40" fill="#34d399" font-size="14" font-weight="700">記憶體撮合與事件溯源 (Matching)</text>
+          <text x="925" y="62" fill="#cbd5e1" font-size="12">• Pre-Trade 保證金階梯與 Tick Size 校驗</text>
+          <text x="925" y="81" fill="#cbd5e1" font-size="12">• 撮合完成輸出不可變成交流 (Event Stream)</text>
+          <text x="925" y="99" fill="#94a3b8" font-size="11">供下游清算交割、行情推送與災難重放</text>
+        </g>
+
+        <!-- Connector L3 -> L4 -->
+        <line x1="660" y1="526" x2="660" y2="558" stroke="#10b981" stroke-width="2.5" marker-end="url(#down-rose)" />
+        <text x="674" y="547" fill="#94a3b8" font-size="11">即時事件流與狀態快照受防護層全天候監控與接管保護</text>
+
+        <!-- ==================== LAYER 4: RESILIENCE & SAFETY NET ==================== -->
+        <g transform="translate(40, 562)">
+          <rect x="0" y="0" width="1240" height="122" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="2" />
+          <rect x="0" y="0" width="210" height="122" rx="9" fill="#be123c" />
+          <text x="20" y="34" fill="#ffe4e6" font-size="12" font-weight="700">LAYER 4 · SAFETY &amp; HEALING</text>
+          <text x="20" y="58" fill="#ffffff" font-size="17" font-weight="700">故障自愈與資金安全層</text>
+          <text x="20" y="80" fill="#fecdd3" font-size="12">Recovery &amp; Reconciliation</text>
+          <text x="20" y="104" fill="#ffe4e6" font-size="11">防腦裂接管 / 水位線對帳 / 熔斷</text>
+
+          <!-- Card 4.1 -->
+          <rect x="230" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.2" />
+          <text x="245" y="40" fill="#fda4af" font-size="14" font-weight="700">Crash Takeover 與防腦裂圍欄</text>
+          <text x="245" y="62" fill="#cbd5e1" font-size="12">• Lease 租約搶鎖秒級接管 OOM/斷電節點</text>
+          <text x="245" y="81" fill="#cbd5e1" font-size="12">• 單調遞增 Fencing Token (Epoch CAS)</text>
+          <text x="245" y="99" fill="#94a3b8" font-size="11">在儲存層阻擋 GC 假死殭屍節點覆蓋最新狀態</text>
+
+          <!-- Card 4.2 -->
+          <rect x="570" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.2" />
+          <text x="585" y="40" fill="#fda4af" font-size="14" font-weight="700">水位線準即時對帳 (Watermark Recon)</text>
+          <text x="585" y="62" fill="#cbd5e1" font-size="12">• 延遲 5~10s 滑動視窗過濾在途交易時間差</text>
+          <text x="585" y="81" fill="#cbd5e1" font-size="12">• 持續核對：記憶體 == MQ == DB == 鏈上儲備</text>
+          <text x="585" y="99" fill="#94a3b8" font-size="11">消除併發時間差導致的假警報 (False Positives)</text>
+
+          <!-- Card 4.3 -->
+          <rect x="910" y="16" width="310" height="90" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.2" />
+          <text x="925" y="40" fill="#fda4af" font-size="14" font-weight="700">自動化止血熔斷 (Circuit Breaker)</text>
+          <text x="925" y="62" fill="#cbd5e1" font-size="12">• 偵測真實資金 Diff 瞬間凍結提幣與劃轉</text>
+          <text x="925" y="81" fill="#cbd5e1" font-size="12">• 隔離受損帳戶並觸發人工沖正補償工作流</text>
+          <text x="925" y="99" fill="#94a3b8" font-size="11">將極端異常下的資損控制在絕對零容忍邊界</text>
+        </g>
+
+        <!-- Connector L4 -> L5 -->
+        <line x1="660" y1="684" x2="660" y2="716" stroke="#f43f5e" stroke-width="2.5" marker-end="url(#down-amber)" />
+        <text x="674" y="705" fill="#94a3b8" font-size="11">依賴控制平面執行無鎖配置下發、冷熱數據分層與線上擴容</text>
+
+        <!-- ==================== LAYER 5: DATA & CONFIG CONTROL PLANE ==================== -->
+        <g transform="translate(40, 720)">
+          <rect x="0" y="0" width="1240" height="122" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+          <rect x="0" y="0" width="210" height="122" rx="9" fill="#b45309" />
+          <text x="20" y="34" fill="#fef3c7" font-size="12" font-weight="700">LAYER 5 · CONTROL PLANE</text>
+          <text x="20" y="58" fill="#ffffff" font-size="17" font-weight="700">數據生命週期與配置面</text>
+          <text x="20" y="80" fill="#fde68a" font-size="12">Data Infra &amp; Config Plane</text>
+          <text x="20" y="104" fill="#fef3c7" font-size="11">零停機遷移 / 背壓歸檔 / 原子熱更</text>
+
+          <!-- Card 5.1 -->
+          <rect x="230" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+          <text x="245" y="40" fill="#fbbf24" font-size="14" font-weight="700">零停機水平分片遷移 (Live Migration)</text>
+          <text x="245" y="62" fill="#cbd5e1" font-size="12">• 雙寫 + 雙向 CDC 同步 + 逐行影子 Hash 校驗</text>
+          <text x="245" y="81" fill="#cbd5e1" font-size="12">• 1%→100% 灰度讀切流 + 1 分鐘無損回滾</text>
+          <text x="245" y="99" fill="#94a3b8" font-size="11">24/7 不中斷交易完成百億級帳務庫擴容</text>
+
+          <!-- Card 5.2 -->
+          <rect x="570" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+          <text x="585" y="40" fill="#fbbf24" font-size="14" font-weight="700">自適應背壓線上歸檔 (Online Archiver)</text>
+          <text x="585" y="62" fill="#cbd5e1" font-size="12">• 無鎖主鍵遊標掃描 (WHERE id &gt; last_id)</text>
+          <text x="585" y="81" fill="#cbd5e1" font-size="12">• 閉環監控 DB IOPS 與主從複製延遲動態限流</text>
+          <text x="585" y="99" fill="#94a3b8" font-size="11">冷數據先落冷庫驗總和、再物理清理熱庫瘦身</text>
+
+          <!-- Card 5.3 -->
+          <rect x="910" y="16" width="310" height="90" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+          <text x="925" y="40" fill="#fbbf24" font-size="14" font-weight="700">動態配置安全發布 (Safe Config)</text>
+          <text x="925" y="62" fill="#cbd5e1" font-size="12">• 不可變快照與無鎖原子指標替換</text>
+          <text x="925" y="81" fill="#cbd5e1" font-size="12">• 靜態依賴約束校驗 + 影子流量 Dry-Run</text>
+          <text x="925" y="99" fill="#94a3b8" font-size="11">按交易對控制爆炸半徑並支持秒級一鍵回滾</text>
+        </g>
+
+        <!-- Connector L5 -> L6 -->
+        <line x1="660" y1="842" x2="660" y2="874" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#down-cyan)" />
+        <text x="674" y="863" fill="#94a3b8" font-size="11">所有狀態變更最終落實為底層儲存引擎的物理原子操作</text>
+
+        <!-- ==================== LAYER 6: STORAGE & PHYSICAL FOUNDATION ==================== -->
+        <g transform="translate(40, 878)">
+          <rect x="0" y="0" width="1240" height="122" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+          <rect x="0" y="0" width="210" height="122" rx="9" fill="#334155" />
+          <text x="20" y="34" fill="#e2e8f0" font-size="12" font-weight="700">LAYER 6 · FOUNDATION</text>
+          <text x="20" y="58" fill="#ffffff" font-size="17" font-weight="700">持久化儲存與物理基石</text>
+          <text x="20" y="80" fill="#cbd5e1" font-size="12">Storage &amp; WAL Bedrock</text>
+          <text x="20" y="104" fill="#e2e8f0" font-size="11">WAL-First / RPO=0 / 物理分層</text>
+
+          <!-- Card 6.1 -->
+          <rect x="230" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+          <text x="245" y="40" fill="#e2e8f0" font-size="14" font-weight="700">WAL-First 與多副本同步複製</text>
+          <text x="245" y="62" fill="#cbd5e1" font-size="12">• 預寫日誌優先落盤 (sync_binlog / acks=all)</text>
+          <text x="245" y="81" fill="#cbd5e1" font-size="12">• 跨可用區多副本確認後才對上層回傳成功</text>
+          <text x="245" y="99" fill="#38bdf8" font-size="11" font-weight="600">物理級保障單機斷電或磁碟損壞時 RPO = 0</text>
+
+          <!-- Card 6.2 -->
+          <rect x="570" y="16" width="320" height="90" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+          <text x="585" y="40" fill="#e2e8f0" font-size="14" font-weight="700">儲存層原子約束與條件寫入</text>
+          <text x="585" y="62" fill="#cbd5e1" font-size="12">• 唯一索引 (Unique Index) 作為冪等最後防線</text>
+          <text x="585" y="81" fill="#cbd5e1" font-size="12">• 樂觀鎖 / Epoch 版本號 CAS 條件更新</text>
+          <text x="585" y="99" fill="#38bdf8" font-size="11" font-weight="600">即使上層所有應用節點失控仍守住數據不變量</text>
+
+          <!-- Card 6.3 -->
+          <rect x="910" y="16" width="310" height="90" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+          <text x="925" y="40" fill="#e2e8f0" font-size="14" font-weight="700">熱溫冷多級儲存介質分層</text>
+          <text x="925" y="62" fill="#cbd5e1" font-size="12">• 熱層：記憶體狀態機 + NVMe 分片交易庫</text>
+          <text x="925" y="81" fill="#cbd5e1" font-size="12">• 溫層：高吞吐持久化事件日誌流 (Event Log)</text>
+          <text x="925" y="99" fill="#cbd5e1" font-size="12">• 冷層：列式分析倉儲與不可變物件歸檔庫</text>
+        </g>
+
+        <!-- ==================== BOTTOM SUMMARY BAR ==================== -->
+        <rect x="40" y="1024" width="1240" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="60" y="1052" fill="#38bdf8" font-size="13" font-weight="700">核心設計哲學 (Architectural Invariant)：</text>
+        <text x="330" y="1052" fill="#f8fafc" font-size="13">上層追求極致低延遲與無鎖併發（Layer 1-3），中層假設任何節點隨時會崩潰並提供自愈與熔斷（Layer 4-5），底層死守物理持久性與原子約束（Layer 6）。</text>
+
+        <!-- ==================== FOOTER NOTE ==================== -->
+        <text x="40" y="1104" fill="#94a3b8" font-size="12">• 橫切關注點 (Cross-Cutting Concerns)：全鏈路微秒級延遲追蹤 (Telemetry) · 確定性模擬測試 (Deterministic Simulation) · 混沌工程故障注入 (Chaos Testing)</text>
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const viewport = document.getElementById('viewport');
+      const zoomContainer = document.getElementById('zoom-container');
+      const zoomLabel = document.getElementById('zoom-label');
+      const btnZoomIn = document.getElementById('btn-zoom-in');
+      const btnZoomOut = document.getElementById('btn-zoom-out');
+      const btnReset = document.getElementById('btn-reset');
+      const btnDownload = document.getElementById('btn-download');
+      const svgElement = document.getElementById('architecture-svg');
+
+      let scale = 1.0;
+      const MIN_SCALE = 0.4;
+      const MAX_SCALE = 2.2;
+      const STEP = 0.15;
+
+      function applyZoom(newScale) {
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(newScale.toFixed(2))));
+        zoomContainer.style.transform = `scale(${scale})`;
+        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      btnZoomIn.addEventListener('click', () => applyZoom(scale + STEP));
+      btnZoomOut.addEventListener('click', () => applyZoom(scale - STEP));
+      btnReset.addEventListener('click', () => {
+        applyZoom(1.0);
+        viewport.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      });
+
+      // Ctrl/Cmd + Mouse Wheel Zoom
+      viewport.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? STEP : -STEP;
+          applyZoom(scale + delta);
+        }
+      }, { passive: false });
+
+      // Drag to Pan inside Viewport
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let scrollLeftStart = 0;
+      let scrollTopStart = 0;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        viewport.classList.remove('canvas-grab');
+        viewport.classList.add('canvas-grabbing');
+        startX = e.pageX - viewport.offsetLeft;
+        startY = e.pageY - viewport.offsetTop;
+        scrollLeftStart = viewport.scrollLeft;
+        scrollTopStart = viewport.scrollTop;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        viewport.classList.remove('canvas-grabbing');
+        viewport.classList.add('canvas-grab');
+      });
+
+      viewport.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - viewport.offsetLeft;
+        const y = e.pageY - viewport.offsetTop;
+        const walkX = (x - startX) * 1.2;
+        const walkY = (y - startY) * 1.2;
+        viewport.scrollLeft = scrollLeftStart - walkX;
+        viewport.scrollTop = scrollTopStart - walkY;
+      });
+
+      // Download Raw SVG File
+      btnDownload.addEventListener('click', () => {
+        try {
+          const serializer = new XMLSerializer();
+          let source = serializer.serializeToString(svgElement);
+
+          // Ensure xmlns attribute is explicitly present
+          if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+            source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+          }
+
+          const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n';
+          const blob = new Blob([xmlHeader + source], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'exchange-core-trading-6-layer-architecture.svg';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+          console.error('Failed to export SVG:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
