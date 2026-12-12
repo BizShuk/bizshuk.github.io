@@ -151,10 +151,8 @@ Apple-platform apps (`MinimalBrowser`, `castlan`, `iphone_sync`, `md-viewer`,
       to catch dead links, broken image refs, and stale copy. The site has
       no CI and `data/params.json` is still the original GitHub Pages
       boilerplate — a clear sign that drift goes unnoticed.
-- [ ] Move the gallery image URLs out of `data/gallery.json` and onto local
-      files in `assets/images/gallery/`. The site currently depends on
-      `i.imgur.com` for the gallery tiles; if Imgur hot-link policy changes
-      (as it has before) the portfolio silently loses its cover art.
+- [x] Gallery tile images and the favicon now live in `assets/images/gallery/`
+      instead of hot-linking `i.imgur.com`.
 - [ ] Add a `link` for the seven decorative tiles in `data/gallery.json` or
       document explicitly that they are placeholders. Right now seven
       tiles look like navigation options but do nothing on click, which is

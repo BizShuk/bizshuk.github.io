@@ -4,9 +4,9 @@
 
 ## 預設呈現規範 (Conventions)
 
-寫入或維護此目錄下的文章時，遵循 [.agents/skills/articles/SKILL.md](../../.agents/skills/articles/SKILL.md)（僅限 `pkg/articles/` 使用）：
+寫入或維護此目錄下的文章時，遵循 [.agents/skills/pkg-articles/SKILL.md](../../.agents/skills/pkg-articles/SKILL.md)（僅限 `pkg/articles/` 使用）：
 
-- **預設格式**：以靜態 `.html` 頁面呈現（範本見 [.agents/skills/articles/references/article-template.html](../../.agents/skills/articles/references/article-template.html)），直接開啟即可閱讀，不依賴 build step 或後端。
+- **預設格式**：以靜態 `.html` 頁面呈現（範本見 [.agents/skills/pkg-articles/references/article-template.html](../../.agents/skills/pkg-articles/references/article-template.html)），直接開啟即可閱讀，不依賴 build step 或後端。
 - **預設語系**：標題（`title`）、摘要（`summary`）、內文（`content`）預設皆以**繁體中文**顯示（`<body class="lang-zh">`），並可附帶原文與雙語對照切換。
 - **必要結構**：
   1. `Title` — **文章類型標籤**、視角標籤、中文標題與原文標題、作者、發布日期

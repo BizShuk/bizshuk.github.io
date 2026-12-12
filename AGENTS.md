@@ -71,14 +71,13 @@ bizshuk.github.io/
 - Framework: 無 (no React, no jQuery, no Vue — 自 2026-06 重構移除)
 - Build tool: 無 (靜態檔案直接 deploy)
 - Font: Google Fonts — `Montserrat` 300/400/600(/700)
-- Image hosting: `i.imgur.com` (外部 hot-link)、`via.placeholder.com` (教育卡片 fallback)
+- Image hosting: 本地 `assets/images/` (gallery 圖在 `assets/images/gallery/`)、`via.placeholder.com` (教育卡片 fallback)
 - 部署: GitHub Pages (假設 `master` 分支 / `gh-pages` 流程;未偵測到 workflow 檔)
 
 關鍵相依：
 
 - 瀏覽器原生 `fetch` (gallery.js)
 - Google Fonts CDN
-- 第三方圖床 (imgur.com)
 
 ## 關鍵決策 (Key Decisions)
 
@@ -86,8 +85,8 @@ bizshuk.github.io/
   `data/gallery.json` 拉資料,以保持頁面輕量、避免 bundler 依賴。
 - Decision 2: 將頁面邏輯切到外部 `js/` 與樣式切到 `css/` 進行分離,讓
   `index.html` 只保留 semantic markup;`pkg/` 下的子頁面則自成一包,樣式與腳本隨頁面放在同一資料夾。
-- Decision 3: 圖片以外部 CDN (imgur) 為主,減少 repo 體積,但代價是依賴
-  第三方 hot-link 政策 (見 README 改善建議)。
+- Decision 3: 圖片放本地 `assets/images/` (gallery 圖在 `assets/images/gallery/`),
+  不依賴第三方 hot-link 政策,代價是 repo 體積略增。
 - Decision 4: 履歷頁採用純手寫 HTML 而非模板引擎,內容以 `pkg/resume/Resume.md`
   為主稿手動同步,換得零工具鏈成本。
 - Decision 5: 在兩個 HTML 頁面都使用 `<meta name="referrer" content="no-referrer">`,
@@ -152,8 +151,7 @@ bizshuk.github.io/
   處理圖片失效。
 - Logging: 無,僅瀏覽器 console。
 - Testing: 無 (見上方 測試 章節)。
-- Image policy: 優先使用外部 `i.imgur.com` URL;本地 `assets/images/`
-  僅用於教育卡片這類需要穩定控制的場景。
+- Image policy: 圖片一律放本地 `assets/images/`,不 hot-link 第三方圖床。
 - Referrer policy: 兩個 HTML 頁面都明確設定
   `<meta name="referrer" content="no-referrer">`。
 - Interview notes: 面談與 phone screen 的詳細紀錄及逐字稿存放在 Gmail label `Work`,

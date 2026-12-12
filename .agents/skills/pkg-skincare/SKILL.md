@@ -23,7 +23,7 @@ description: >
 ## 資料結構 (Data Layout)
 
 ```tree
-.agents/skills/skincare/
+.agents/skills/pkg-skincare/
 ├── SKILL.md                         # 本檔: 流程與規則
 └── assets/template/
     ├── product.html                 # 單一產品檔 HTML 模板 (保養品, 彩妝)
