@@ -24,11 +24,12 @@ description: >
 .agents/skills/skincare/
 ├── SKILL.md                         # 本檔: 流程與規則
 └── assets/template/
-    ├── product.md                   # 單一產品檔模板 (保養品, 彩妝)
-    └── procedure.md                 # 單一醫美療程檔模板
+    ├── product.html                 # 單一產品檔 HTML 模板 (保養品, 彩妝)
+    └── procedure.html               # 單一醫美療程檔 HTML 模板
 
 pkg/skincare/
-├── README.md                        # 膚況檔案, routine, 產品總覽, 類別比較, 成分對照, 衝突規則
+├── index.html                       # 分類索引與搜尋篩選首頁
+├── README.md / README.html          # 膚況檔案, routine, 產品總覽, 類別比較, 成分對照, 衝突規則
 ├── routine.md                       # 保養流程框架: 每日步驟, 一週輪替, 防踩雷規則 (不指定產品)
 ├── skin-questionnaire.md            # 膚況問卷: 選項題, 答案寫回 README 膚況檔案
 ├── assets/
@@ -150,8 +151,8 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 1. 從使用者給的資訊 (品名, 照片, 成分表, 購買連結) 整理產品. 缺少的欄位留 `待補`, 不自行猜測.
 2. 使用者只給品名時, 可用 `WebSearch` 查官方成分表與宣稱功能; 查到的內容在產品檔標註 `來源: <URL> (<查詢日期>)`. 查不到就留 `待補`.
 3. 先用 `ls pkg/skincare/<category>/` 確認沒有同產品檔; 已存在就更新, 不另建.
-4. 以 [assets/template/product.md](assets/template/product.md) 建立或更新產品檔.
-5. 更新 [pkg/skincare/README.md](../../../pkg/skincare/README.md): 產品總覽列, 類別比較表, 成分對照表; 若使用狀態為 `使用中`, 同步調整 routine.
+4. 以 [assets/template/product.html](assets/template/product.html) 建立或更新產品 HTML 檔 (若保留對應 `.md` 則同步更新).
+5. 更新 [pkg/skincare/README.md](../../../pkg/skincare/README.md) (與 `README.html`, `index.html`): 產品總覽列, 類別比較表, 成分對照表; 若使用狀態為 `使用中`, 同步調整 routine.
 
 ### B. 記錄使用心得 (Log Experience)
 
@@ -161,9 +162,9 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 ### B1. 記錄醫美療程 (Record Procedure)
 
-1. 以 [assets/template/procedure.md](assets/template/procedure.md) 建立或更新療程檔; 每做一次在 `療程紀錄` 追加一列 (日期, 診所, 醫師, 參數, 價格, 恢復狀況).
+1. 以 [assets/template/procedure.html](assets/template/procedure.html) 建立或更新療程 HTML 檔 (若保留對應 `.md` 則同步更新); 每做一次在 `療程紀錄` 追加一列 (日期, 診所, 醫師, 參數, 價格, 恢復狀況).
 2. 術前術後禁忌 (例如停用 Retinoids 或酸類的天數) 以醫師或診所指示為準, 寫在療程檔並註明出處; 使用者沒給就留 `待補`, 不自行填天數.
-3. 更新 README 的 `醫美紀錄` 表; 療程期間需要暫停的產品同步標在 `現行 Routine` 下方.
+3. 更新 README (`README.md` / `README.html`) 的 `醫美紀錄` 表與 `index.html`; 療程期間需要暫停的產品同步標在 `現行 Routine` 下方.
 
 ### B2. 記錄成分知識 (Record Ingredient)
 
