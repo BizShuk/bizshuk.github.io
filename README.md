@@ -1,169 +1,157 @@
-### bizshuk.github.io
+# bizshuk.github.io
 
-`https://bizshuk.github.io` is the personal portfolio site for Shuk Liu. The site
-runs as a static GitHub Pages deployment with one gallery landing page plus
-self-contained subpages under `pkg/`, a small JSON data layer, and external
-CSS/JS files. There is no backend, no build step, and no framework runtime —
-the production output is the working tree itself.
-
-- `index.html` is the main entry point. It renders a gallery of links driven by
-  [data/gallery.json](data/gallery.json), and from there the user can navigate
-  to [pkg/resume/index.html](pkg/resume/index.html),
-  [pkg/surf/index.html](pkg/surf/index.html) and the rest of the site.
-- `pkg/resume/index.html` is the résumé page — a sunny, single-column CV whose
-  content is kept in step with [pkg/resume/Resume.md](pkg/resume/Resume.md), with
-  the exported PDF offered as a download.
-- `pkg/surf/index.html` is an ocean-editorial magazine page built around the
-  owner's own Uluwatu drop-in photo — story, surf-spot footprints
-  (Bali / Lombok / Taiwan), and quiver.
-- `pkg/copyright/` gathers the App Store introduction, privacy policy, and
-  copyright & attribution pages for eight Apple-platform apps (`MinimalBrowser`,
-  `castlan`, `iphone_sync`, `md-viewer`, `push`, `tally`, `golive`, `learnvocab`), indexed at
-  [pkg/copyright/index.html](pkg/copyright/index.html) and synced from upstream
-  by [scripts/release-store.sh](scripts/release-store.sh).
+Shuk Liu 的個人作品集網站, 以靜態網頁形式對外呈現個人履歷, 技術累積, 生活紀錄與各 Apple 平台 app 的公開政策頁面, 作為單一公開入口供訪客瀏覽與查閱.
 
 ## 業務領域 (Business Domains)
 
 ### 個人作品集 (Personal Portfolio)
 
-The site is a single-page portfolio plus a long-form resume. It is the public
-face of the owner on GitHub and is consumed as a static artifact by GitHub
-Pages.
+`定位 (Tier):` 核心業務 (Core)
+
+提供網站主入口 `作品集入口`, 以視覺化方格導覽至站內各子頁面, 並於上方獨立列出個人外部社群連結.
 
 `領域流程 (Domain Flow):`
 
-1. Visitor opens `https://bizshuk.github.io/` (served as `index.html`).
-2. Browser executes the page's inline script, which `fetch`-es `data/gallery.json` on
-   `DOMContentLoaded`.
-3. Each gallery entry is materialised as either an `<a>` (when `link` is set)
-   or a `<div>` (decorative tile), with the `img_title` rendered as a hover
-   overlay and the `style.backgroundImage` applied to the tile itself.
-4. Tiles fade in with a staggered `fadeInUp` animation (delay =
-   `index * 0.05s`).
-5. The résumé tile links to `pkg/resume/index.html`, which renders the full
-   CV. The remaining tiles fan out to external profiles (GitHub, LinkedIn,
-   Instagram, Imgur, LeeCode).
+1. 訪客進入網站根路徑.
+2. 頁面依資料檔載入所有 `作品集卡片`, 區分可導覽的 `pkg/*` 子頁面與純視覺的 `裝飾卡片`.
+3. 訪客點擊 `作品集卡片` 前往站內子頁面, 或點擊上方 `外部連結列` 開啟外部社群頁面.
 
-`核心實體 (Key Entities):`
-
-- `GalleryItem` — `{ link, img_title, style.backgroundImage }`. Lives in
-  `data/gallery.json` and is consumed by the inline script in `index.html`.
-- `ResumeSection` — `hero`, `education`, `skills`, `work experience`,
-  `other experience`. Each section is a static block in
-  `pkg/resume/index.html`, styled by that page's own inline CSS.
-
-`相關處理器 (Related Handlers):`
-
-- `DOMContentLoaded` listener in `index.html` — bootstraps the gallery.
-- `IntersectionObserver` in the inline scripts of `pkg/resume/index.html` and
-  `pkg/surf/index.html` — reveals sections on scroll as progressive enhancement.
+`核心實體 (Key Entities):` `作品集入口`, `作品集卡片`, `裝飾卡片`, `外部連結列`
 
 ---
 
 ### 履歷展示 (Resume Showcase)
 
-A single long-form HTML page that presents the owner's career history,
-skills, and education. All content is hand-written into
-`pkg/resume/index.html`, mirroring `pkg/resume/Resume.md`; there is no
-template engine and no data binding.
+`定位 (Tier):` 核心業務 (Core)
+
+對外展示職涯經歷, 技能標籤, 學歷與可下載履歷 PDF, 並於內部維護 `職缺庫` 與 `就業結果資料集` 支援求職分析.
 
 `領域流程 (Domain Flow):`
 
-1. Visitor clicks a gallery tile or navigates directly to
-   `https://bizshuk.github.io/pkg/resume/`.
-2. The hero introduces the owner (portrait, one-paragraph summary, contact
-   chips) and carries the last-updated stamp; a floating icon in the top
-   right downloads `assets/Resume-ShukLiu.pdf`.
-3. Sections render from inline HTML and are visible without JavaScript; when
-   scripting is available they fade in on scroll and the footer year updates.
+1. 訪客由 `作品集入口` 或直接網址進入履歷頁.
+2. 頁面呈現個人簡介, 經歷, 技能與教育背景, 並提供履歷 PDF 下載.
+3. 擁有者於 `履歷主稿` 更新內容後, 同步維護展示頁與匯出 PDF.
 
-`核心實體 (Key Entities):`
+`核心實體 (Key Entities):` `履歷主稿`, `職缺庫`, `就業結果資料集`
 
-- `JobEntry` — one role: title, company and location, period, and bullet
-  list. Seven entries, from the current self-directed AI work back to
-  National Central University.
-- `SkillTag` — pill-style chip inside a skill row (Certificate, Language,
-  Test, Infra / Tooling, Concept, Methodology).
-- `EducationCard` — school card with degree and date range: NCU (MS),
-  NDHU (BS), Heping High School.
-- `OtherExperience` — non-employment entries (working holidays, self-study,
-  alternative civilian service).
+---
 
-`相關處理器 (Related Handlers):`
+### 衝浪與生活 (Surf & Lifestyle)
 
-- `year` span update in the page's inline script (footer copyright year).
-- `IntersectionObserver` reveal, armed only after the script runs so a
-  script failure never hides content.
+`定位 (Tier):` 非核心業務 (Non-core — 豐富個人品牌形象, 支撐作品集完整性)
+
+收錄個人衝浪紀實與浪點足跡 (`衝浪雜誌頁`), 以及保養, 彩妝, 醫美與成分紀錄 (`保養紀錄`).
+
+`領域流程 (Domain Flow):`
+
+1. 訪客由 `作品集入口` 或直接網址瀏覽生活主題子頁面.
+2. 擁有者持續增補衝浪行程與保養紀錄頁面.
+
+`核心實體 (Key Entities):` `衝浪雜誌頁`, `保養紀錄`
+
+---
+
+### 技術內容與筆記 (Engineering & Notes)
+
+`定位 (Tier):` 非核心業務 (Non-core — 沉澱技術知識並佐證工程能力)
+
+整合領域學習路線圖 (`職涯路線圖`), `演算法題庫`, `實驗沙盒`, 互動式 `系統架構圖`, `經典文章` 與 `個人筆記`.
+
+`領域流程 (Domain Flow):`
+
+1. 訪客由 `作品集入口` 或各子目錄索引進入主題頁面.
+2. 擁有者透過對應維護流程新增題解, 路線圖, 架構圖, 文章或外部筆記並更新各索引頁.
+
+`核心實體 (Key Entities):` `職涯路線圖`, `演算法題庫`, `實驗沙盒`, `系統架構圖`, `經典文章`, `個人筆記`
 
 ---
 
 ### App Store 政策頁 (App Store Policy Pages)
 
-A consolidated policy directory under `pkg/copyright/` that hosts the public
-app introduction, privacy policy, and copyright & attribution pages for eight
-Apple-platform apps (`MinimalBrowser`, `castlan`, `iphone_sync`, `md-viewer`,
-`push`, `tally`, `golive`, `learnvocab`).
+`定位 (Tier):` 非核心業務 (Non-core — 支撐自有 app 上架所需的公開合規網址)
+
+集中託管自有 Apple 平台 app 的介紹頁, 隱私權政策與版權歸屬頁 (`政策頁目錄`), 供 App Store 審核與使用者查閱.
 
 `領域流程 (Domain Flow):`
 
-1. Visitor opens `https://bizshuk.github.io/pkg/copyright/` (served as
-   `pkg/copyright/index.html`) or navigates directly to
-   `https://bizshuk.github.io/pkg/copyright/<app>/`.
-2. Upstream sources live in `../iphone/<project>/appstore/` and are synced into
-   `pkg/copyright/<route>/` by `scripts/release-store.sh` after passing the
-   external policy validator.
+1. 上游 app 專案產出商店政策內容.
+2. 透過 `商店同步腳本` 驗證並同步至本庫對應子目錄.
+3. 訪客或審核者透過公開網址查閱各 app 的隱私權與版權頁面.
+
+`核心實體 (Key Entities):` `政策頁目錄`, `商店同步腳本`
+
+---
+
+### 根網域入口 (Shuks Root Domain)
+
+`定位 (Tier):` 非核心業務 (Non-core — 承載 `shuks.dev` 根網域對外靜態頁與站台宣告檔)
+
+提供 `shuks.dev` 根網域的 `根網域頁面`, 包含首頁, 隱私權政策, 廣告授權檔與爬蟲規則檔.
+
+`領域流程 (Domain Flow):`
+
+1. 訪客或外部服務存取 `shuks.dev` 根網域資源.
+2. 頁面與宣告檔直接以靜態內容回應.
+
+`核心實體 (Key Entities):` `根網域頁面`
 
 ---
 
 ## 領域關聯 (Domain Relationships)
 
-- The Gallery domain is the only entry point and the only page that issues a
-  network request at runtime (`fetch('data/gallery.json')`).
-- The Resume domain is reachable only from the Gallery (via the résumé tile)
-  or by direct URL. It issues no network requests of its own.
-- Every page shares the Montserrat font and a fade-in idiom but is otherwise
-  independent — there is no shared layout component or shared header/footer
-  file, and each `pkg/` subpage carries its own styles.
-- `data/params.json` is a legacy GitHub Pages metadata file; it is not
-  consumed by any current handler and can be considered dead weight.
+- `個人作品集` 是全站主入口, 負責導覽至 `履歷展示`, `衝浪與生活`, `技術內容與筆記`, `App Store 政策頁` 與 `根網域入口` 等子頁面.
+- 各領域子頁面彼此獨立, 沒有跨頁面的共用版面或執行期狀態.
+- `履歷展示` 的 `職缺庫` 與 `技術內容與筆記` 的 `職涯路線圖` 在內容上互補, 分別對應求職評估與領域學習.
+
+## 上下游服務 (Upstream / Downstream)
+
+`上游 (Upstream):` 擁有者維護的靜態內容與資料, 上游 app 專案的 `appstore/` 產物
+`本體 (Core):` 作品集入口, 履歷展示, 生活紀錄, 技術內容與政策頁靜態站
+`下游 (Downstream):` 訪客瀏覽器, App Store 審核端, 外部搜尋引擎與廣告驗證爬蟲
+
+```mermaid
+flowchart LR
+    subgraph upstream [上游 Upstream]
+        A["擁有者與上游 appstore/ 產物"]
+    end
+    subgraph core [核心業務 Core]
+        B["靜態作品集與子頁面"]
+    end
+    subgraph downstream [下游 Downstream]
+        C["訪客與外部驗證端"]
+    end
+    A -->|"內容更新與同步"| B -->|"靜態網頁呈現"| C
+```
+
+## 狀態與流程 (Status / Flow)
+
+`作品集卡片` 依 `link` 欄位是否為空決定渲染行為, 狀態流轉如下:
+
+```mermaid
+flowchart TD
+    A["讀取 data/gallery.json"] --> B{"link 非空?"}
+    B -->|"是"| C["渲染為可點擊卡片 (新分頁開啟)"]
+    B -->|"否"| D["渲染為裝飾卡片 (僅顯示圖片)"]
+```
+
+## 業務約束 (Constraints)
+
+- 圖片資源集中存放於本地靜態目錄, 避免依賴第三方圖床熱連結 (`AGENTS.md`).
+- `作品集卡片` 的站內連結僅對應 `pkg/*` 子頁面; 外部社群連結統一置於 `外部連結列` (`data/gallery.json`, `index.html`).
+- 頁面預設設定 `no-referrer` 政策, 避免將來源網址洩漏給外部網站 (`index.html`).
+- 面談逐字稿與敏感求職紀錄不納入本 repo (`AGENTS.md`).
+
+## 風險偵測 (Risk Detection)
+
+| 風險類別 | 檢查重點 | 狀態 (有/無/不適用) |
+| --- | --- | --- |
+| 身分/合規 (KYC/AML) | 是否處理身分驗證, 金流或受監管交易 | 不適用 |
+| 隱私 (Privacy) | 是否將個資或敏感對話紀錄暴露於公開頁面 | 有 — repo 為公開靜態站, 須確保面談逐字稿與敏感資訊不進入版控 |
+| 資料完整性 | 連結失效, 圖片缺漏或 `履歷主稿` 與展示頁不同步 | 有 — 缺乏自動化連結檢查, 手動同步易產生漂移 |
+| 依賴風險 | 外部字型 CDN 或外部連結失效對瀏覽的影響 | 有 — 外部字型不可用時將退回系統字型, 核心內容仍可讀 |
 
 ## 使用方式 (Usage)
 
-- View the portfolio: open `index.html` in a browser, or visit
-  `https://bizshuk.github.io/`.
-- View the resume: click the résumé tile, or visit
-  `https://bizshuk.github.io/pkg/resume/` directly. The PDF is at
-  `https://bizshuk.github.io/pkg/resume/assets/Resume-ShukLiu.pdf`.
-- View the surf page: `https://bizshuk.github.io/pkg/surf/`.
-- View the App Store policy directory: `https://bizshuk.github.io/pkg/copyright/`.
-- Edit the gallery: append or remove entries in `data/gallery.json`. An
-  entry with an empty `link` renders as a decorative tile (no anchor, no
-  hover navigation); an entry with `link` becomes an anchor that opens in a
-  new tab with `rel="noopener noreferrer"`.
+專案的標準執行與操作腳本定義於 [package.json](package.json), 不於本節重複展開.
 
-## 改善建議 (Improvement Suggestions)
-
-- [ ] The shared head boilerplate (font import, favicon, referrer policy) is
-      duplicated across `index.html` and the `pkg/` subpages, and each page now
-      inlines its own CSS/JS. Consider a small generator or include so shared
-      layout changes are made in one place.
-- [ ] Add a build/lint step (e.g. an `html-validate` or `markdownlint` hook)
-      to catch dead links, broken image refs, and stale copy. The site has
-      no CI and `data/params.json` is still the original GitHub Pages
-      boilerplate — a clear sign that drift goes unnoticed.
-- [x] Gallery tile images and the favicon now live in `assets/images/gallery/`
-      instead of hot-linking `i.imgur.com`.
-- [ ] Add a `link` for the seven decorative tiles in `data/gallery.json` or
-      document explicitly that they are placeholders. Right now seven
-      tiles look like navigation options but do nothing on click, which is
-      confusing on the landing page.
-- [ ] The resume page duplicates `pkg/resume/Resume.md` by hand. Consider
-      generating the page from that Markdown (or a JSON derivative) so the
-      page, the PDF and the Markdown cannot drift apart.
-- [ ] Add `aria-label` / `alt` text and keyboard focus styles for the
-      gallery tiles, which are currently reachable but visually unmarked
-      when focused.
-- [ ] `data/params.json` is unused legacy content from the original
-      GitHub Pages generator. Either delete it or document its role in
-      `README.md` so the next maintainer does not assume it is a source of
-      truth.
+技術脈絡, 目錄結構與模組對應見 [AGENTS.md](AGENTS.md), 術語定義見 [docs/terminology.md](docs/terminology.md), 待辦事項見 [README.todo](README.todo).
