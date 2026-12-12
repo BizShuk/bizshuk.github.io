@@ -29,29 +29,26 @@ description: >
 
 pkg/skincare/
 ├── index.html                       # 分類索引與搜尋篩選首頁
-├── README.md / README.html          # 膚況檔案, routine, 產品總覽, 類別比較, 成分對照, 衝突規則
-├── routine.md                       # 保養流程框架: 每日步驟, 一週輪替, 防踩雷規則 (不指定產品)
-├── skin-questionnaire.md            # 膚況問卷: 選項題, 答案寫回 README 膚況檔案
-├── assets/
-│   ├── products/                    # 產品包裝與成分標籤照片
-│   └── cheongdam-plan/              # 醫美診所諮詢與報價照片
-├── ingredients/
-│   └── <ingredient>.md              # 成分知識: 定義, 作用, 濃度, 注意事項
+├── README.html                      # 膚況檔案, routine, 產品總覽, 類別比較, 成分對照, 衝突規則
+├── routine.html                     # 保養流程框架 (已移至 concepts/routine.html)
 ├── concepts/
-│   └── <concept>.md                 # 機制與技巧知識: 代謝週期, UV 與防曬, 凹疤處理, 彩妝選購與上妝
+│   ├── routine.html                 # 保養流程框架: 每日步驟, 一週輪替, 防踩雷規則 (不指定產品)
+│   ├── skin-questionnaire.html      # 膚況問卷: 選項題, 答案寫回 README 膚況檔案
+│   └── <concept>.html               # 機制與技巧知識: 代謝週期, UV 與防曬, 凹疤處理, 彩妝選購與上妝
 ├── plans/
-│   └── <plan>.md                    # 醫美診所治療計畫與交叉驗證
-├── <product_category>/
-│   └── <brand>_<product_name>.md
+│   └── <plan>.html                  # 醫美診所治療計畫與交叉驗證
+├── products/
+│   └── <product_category>/
+│       └── <brand>_<product_name>.html
 └── medical-aesthetics/
-    └── <procedure>.md               # 一種療程一檔, 每次施打記在檔內療程紀錄
+    └── <procedure>.html             # 一種療程一檔, 每次施打記在檔內療程紀錄
 ```
 
 資料根目錄位於 `/Users/shuk/projects/product/bizshuk.github.io/pkg/skincare/` (`pkg/skincare/`).
 
 - `<product_category>` 只能用下表的值, 有第一個產品時才建立資料夾.
-- 療程檔名用英文療程名, 例如 `subcision.md`, `co2-fractional-laser.md`, `pico-laser.md`; 同療程換診所仍共用一檔, 診所記在療程紀錄.
-- 檔名全小寫, 單字以 `-` 連接, 品牌與品名以 `_` 分隔, 例如 `cerave_hydrating-facial-cleanser.md`, `la-roche-posay_anthelios-uvmune-400.md`. 同品名不同規格 (容量, 色號) 共用一檔, 在檔內記錄規格.
+- 療程檔名用英文療程名, 例如 `subcision.html`, `co2-fractional-laser.html`, `pico-laser.html`; 同療程換診所仍共用一檔, 診所記在療程紀錄.
+- 檔名全小寫, 單字以 `-` 連接, 品牌與品名以 `_` 分隔, 例如 `cerave_hydrating-facial-cleanser.html`, `la-roche-posay_anthelios-uvmune-400.html`. 同品名不同規格 (容量, 色號) 共用一檔, 在檔內記錄規格.
 
 | category | 內容 |
 | :--- | :--- |
@@ -126,12 +123,12 @@ pkg/skincare/
 
 | 資訊 | 擁有者 |
 | :--- | :--- |
-| 產品成分, 功能, 用法, 使用心得 | `pkg/skincare/<category>/<brand>_<product_name>.md` |
-| 療程原理, 適應症, 恢復期, 術前術後禁忌, 每次療程紀錄 | `pkg/skincare/medical-aesthetics/<procedure>.md` |
-| 成分定義, 作用, 濃度, 注意事項 | `pkg/skincare/ingredients/<ingredient>.md` (檔名為 INCI 小寫 kebab-case, 同家族合併, 例如 `retinoids.md`) |
-| 機制與技巧知識 (皮膚生理, 光生物學, 療程邏輯, 彩妝選購與上妝手法) | `pkg/skincare/concepts/<concept>.md` |
-| 保養流程框架 (步驟類型, 一週輪替) | `pkg/skincare/routine.md` |
-| 膚況, 現行 routine 的具體產品, 跨產品比較, 成分對照, 衝突規則 | `pkg/skincare/README.md` |
+| 產品成分, 功能, 用法, 使用心得 | `pkg/skincare/products/<category>/<brand>_<product_name>.html` |
+| 療程原理, 適應症, 恢復期, 術前術後禁忌, 每次療程紀錄 | `pkg/skincare/medical-aesthetics/<procedure>.html` |
+| 成分定義, 作用, 濃度, 注意事項 | `pkg/skincare/ingredients/<ingredient>.html` (檔名為 INCI 小寫 kebab-case, 同家族合併, 例如 `retinoids.html`) |
+| 機制與技巧知識 (皮膚生理, 光生物學, 療程邏輯, 彩妝選購與上妝手法) | `pkg/skincare/concepts/<concept>.html` |
+| 保養流程框架 (步驟類型, 一週輪替) | `pkg/skincare/concepts/routine.html` |
+| 膚況, 現行 routine 的具體產品, 跨產品比較, 成分對照, 衝突規則 | `pkg/skincare/README.html` |
 
 README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同一輪更新 README 對應的列.
 
@@ -140,7 +137,7 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 每次叫用, 進入比較, 推薦或醫美建議前先執行:
 
 1. 讀 README 的 `膚況檔案`, 找出本次需要但仍是 `待補`, 或距來源日期超過 6 個月 (或使用者提到季節, 居住地, 用藥改變) 的欄位.
-2. 有缺就用 [pkg/skincare/skin-questionnaire.md](../../../pkg/skincare/skin-questionnaire.md) 做 grill-me 式追問: 只問缺的題目, 一輪最多 4 題, 用 `AskUserQuestion` 出選項 (沒有就列編號請使用者回覆), 逐輪問到沒有缺漏. `grill-me` 設了 `disable-model-invocation`, 不能由模型叫用, 所以照它的精神直接問.
+2. 有缺就用 [pkg/skincare/concepts/skin-questionnaire.html](../../../pkg/skincare/concepts/skin-questionnaire.html) 做 grill-me 式追問: 只問缺的題目, 一輪最多 4 題, 用 `AskUserQuestion` 出選項 (沒有就列編號請使用者回覆), 逐輪問到沒有缺漏. `grill-me` 設了 `disable-model-invocation`, 不能由模型叫用, 所以照它的精神直接問.
 3. 答案寫回 `膚況檔案`, 標 `來源: YYYY-MM-DD 膚況問卷`; 使用者答 `建議` 時, 給出的建議標 `推論`.
 4. 同一輪把 3-5 行摘要寫進 [p-shuk agent](/Users/shuk/projects/default/.agents/agents/p-shuk.md) 的 `膚況摘要`, 只寫結論並連回 README.
 
@@ -150,9 +147,9 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 1. 從使用者給的資訊 (品名, 照片, 成分表, 購買連結) 整理產品. 缺少的欄位留 `待補`, 不自行猜測.
 2. 使用者只給品名時, 可用 `WebSearch` 查官方成分表與宣稱功能; 查到的內容在產品檔標註 `來源: <URL> (<查詢日期>)`. 查不到就留 `待補`.
-3. 先用 `ls pkg/skincare/<category>/` 確認沒有同產品檔; 已存在就更新, 不另建.
-4. 以 [assets/template/product.html](assets/template/product.html) 建立或更新產品 HTML 檔 (若保留對應 `.md` 則同步更新).
-5. 更新 [pkg/skincare/README.md](../../../pkg/skincare/README.md) (與 `README.html`, `index.html`): 產品總覽列, 類別比較表, 成分對照表; 若使用狀態為 `使用中`, 同步調整 routine.
+3. 先用 `ls pkg/skincare/products/<category>/` 確認沒有同產品檔; 已存在就更新, 不另建.
+4. 以 [assets/template/product.html](assets/template/product.html) 建立或更新產品 HTML 檔.
+5. 更新 [pkg/skincare/README.html](../../../pkg/skincare/README.html) 與 [pkg/skincare/index.html](../../../pkg/skincare/index.html): 產品總覽列, 類別比較表, 成分對照表; 若使用狀態為 `使用中`, 同步調整 routine.
 
 ### B. 記錄使用心得 (Log Experience)
 
@@ -162,18 +159,18 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 ### B1. 記錄醫美療程 (Record Procedure)
 
-1. 以 [assets/template/procedure.html](assets/template/procedure.html) 建立或更新療程 HTML 檔 (若保留對應 `.md` 則同步更新); 每做一次在 `療程紀錄` 追加一列 (日期, 診所, 醫師, 參數, 價格, 恢復狀況).
+1. 以 [assets/template/procedure.html](assets/template/procedure.html) 建立或更新療程 HTML 檔; 每做一次在 `療程紀錄` 追加一列 (日期, 診所, 醫師, 參數, 價格, 恢復狀況).
 2. 術前術後禁忌 (例如停用 Retinoids 或酸類的天數) 以醫師或診所指示為準, 寫在療程檔並註明出處; 使用者沒給就留 `待補`, 不自行填天數.
-3. 更新 README (`README.md` / `README.html`) 的 `醫美紀錄` 表與 `index.html`; 療程期間需要暫停的產品同步標在 `現行 Routine` 下方.
+3. 更新 [pkg/skincare/README.html](../../../pkg/skincare/README.html) 的 `醫美紀錄` 表與 [pkg/skincare/index.html](../../../pkg/skincare/index.html); 療程期間需要暫停的產品同步標在 `現行 Routine` 下方.
 
 ### B2. 記錄成分知識 (Record Ingredient)
 
-- 使用者提供成分說明時, 寫入或合併到 `pkg/skincare/ingredients/<ingredient>.md`, 結構固定為 `一句話定義`, `核心作用`, `搭配`, `注意事項`, `來源`.
+- 使用者提供成分說明時, 寫入或合併到 `pkg/skincare/ingredients/<ingredient>.html`, 結構固定為 `一句話定義`, `核心作用`, `搭配`, `注意事項`, `來源`.
 - 成分之間的搭配結論同步到 README 的 `成分衝突規則`, 成分檔只連結過去.
 
 ### B3. 記錄概念知識 (Record Concept)
 
-- 不屬於單一成分或單一產品的知識 (皮膚生理, 光生物學, 療程邏輯, 彩妝選購, 上妝手法) 寫入 `pkg/skincare/concepts/<concept>.md`, 結構為 `一句話定義`, `機制`, `對保養的意義` 或 `實戰策略`, `來源`.
+- 不屬於單一成分或單一產品的知識 (皮膚生理, 光生物學, 療程邏輯, 彩妝選購, 上妝手法) 寫入 `pkg/skincare/concepts/<concept>.html`, 結構為 `一句話定義`, `機制`, `對保養的意義` 或 `實戰策略`, `來源`.
 - 概念推導出的操作規則 (評估週期, 防曬標準) 同步到 README 的 `保養原則`, 概念檔只連結過去.
 
 ### C. 比較與查詢 (Compare)
