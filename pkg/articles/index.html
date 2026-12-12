@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Critical Articles — 跨視角深度文章庫，預設以繁體中文 HTML 呈現標題、摘要、完整內容與原始參考來源。" />
+  <title>Critical Articles — Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/index.html - Critical Articles Directory */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 1.85rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 1rem 0.75rem 2.5rem; }
+      main { padding: 1.35rem 1.15rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+      padding: 0.9rem 1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 0.15rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill-btn {
+      padding: 0.32rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .pill-btn:hover { background: var(--header); }
+    .pill-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.42rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--link); }
+
+    .count-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .article-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .article-card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.3rem 1.4rem;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .article-card:hover {
+      border-color: var(--link);
+      box-shadow: 0 6px 18px rgba(26, 95, 138, 0.08);
+    }
+
+    .article-card.hidden { display: none; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .badge.primary {
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .badge.type-badge {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.25rem;
+      line-height: 1.35;
+    }
+
+    .card-link {
+      color: inherit;
+      text-decoration: none;
+    }
+    .card-link:hover {
+      color: var(--link);
+      text-decoration: none;
+    }
+    .card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .card-orig {
+      margin: -0.35rem 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .card-summary {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .card-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.42rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .btn:hover { background: var(--link); color: #ffffff; text-decoration: none; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--link);
+      border: 1px solid var(--line);
+    }
+    .btn-outline:hover { background: var(--header); color: var(--link-hover); }
+
+    .empty-state {
+      display: none;
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Critical Articles</h1>
+        <p class="subtitle">跨視角精選文章庫 — 預設以繁體中文 HTML 呈現標題、摘要、完整內容與原始參考來源</p>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../index.html">Portfolio</a>
+        <a href="../resume/index.html">Resume</a>
+        <a href="../career-roadmap/index.html">Career Roadmap</a>
+      </nav>
+    </div>
+
+    <div class="toolbar" role="search">
+      <div class="toolbar-row">
+        <div class="filter-group">
+          <span class="filter-label">文章類型</span>
+          <div class="filter-pills" id="type-pills">
+            <button type="button" class="pill-btn active" data-type-filter="all">全部類型</button>
+          </div>
+        </div>
+        <div class="search-wrap">
+          <input id="search-input" class="search-input" type="search" placeholder="搜尋標題、類型、作者或摘要..." aria-label="搜尋文章" />
+          <span id="count-label" class="count-label">2 篇</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">視角標籤</span>
+        <div class="filter-pills" id="filter-pills">
+          <button type="button" class="pill-btn active" data-perspective="all">全部視角</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="article-list" id="article-list" aria-label="Articles">
+      <article class="article-card"
+        data-type="實戰指南"
+        data-perspectives="AI Agent,工作流工程,系統思維,產品與個人槓桿"
+        data-search="實戰指南 playbook 如何成為 ai agents 的頂尖操盤手 how to get dangerously good with ai agents greg isenberg @gregisenberg claude code grok bot gemini codex agents.md brain memory skills evals taste agency worktree mcp">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge type-badge">實戰指南</span>
+            <span class="badge primary">AI Agent</span>
+            <span class="badge">工作流工程</span>
+            <span class="badge">系統思維</span>
+            <span class="badge">產品與個人槓桿</span>
+          </div>
+          <span class="card-meta">GREG ISENBERG (@gregisenberg) · 2026-12-03</span>
+        </div>
+
+        <h2 class="card-title">
+          <a class="card-link" href="how-to-get-dangerously-good-with-ai-agents.html">如何成為 AI Agents 的頂尖操盤手（Claude、Grok Bot、Gemini 等通用）</a>
+        </h2>
+        <p class="card-orig">How to get dangerously good with AI agents (Claude, Grok Bot, Gemini etc)</p>
+
+        <p class="card-summary">
+          拆解頂尖 AI 使用者在模型周圍建置的七層純文字基礎建設：結構化簡報（Brief）、持久化記憶（<code>brain/</code>）、單一職責技能書（Skills）、二元評測與自動迭代（Evals）、品味審稿（Taste &amp; Agency）、Git Worktree 多 Agent 平行協作，以及 MCP 與夜間覆盤排程。
+        </p>
+
+        <div class="card-actions">
+          <a class="btn" href="how-to-get-dangerously-good-with-ai-agents.html">閱讀全文（繁體中文）→</a>
+          <a class="btn btn-outline" href="https://x.com/gregisenberg/status/2128546860163879229" target="_blank" rel="noopener noreferrer">原始來源 (X)</a>
+        </div>
+      </article>
+
+      <article class="article-card"
+        data-type="深度長文"
+        data-perspectives="行為心理學,身分認同,控制論,系統思維"
+        data-search="深度長文 long-form essay 如何用 1 天徹底重塑你的人生 how to fix your entire life in 1 day dan koe @thedankoe 行為心理學 身分認同 控制論 目的論 反願景 電玩">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge type-badge">深度長文</span>
+            <span class="badge primary">行為心理學</span>
+            <span class="badge">身分認同</span>
+            <span class="badge">控制論</span>
+            <span class="badge">系統思維</span>
+          </div>
+          <span class="card-meta">DAN KOE (@thedankoe) · 2026-01-12</span>
+        </div>
+
+        <h2 class="card-title">
+          <a class="card-link" href="how-to-fix-your-entire-life-in-1-day.html">如何用 1 天徹底重塑你的人生</a>
+        </h2>
+        <p class="card-orig">How to fix your entire life in 1 day</p>
+
+        <p class="card-summary">
+          從身分認同（Identity）、阿德勒目的論、自我發展九階段與控制論回饋迴圈出發，拆解為何多數新年新希望會在兩週內失敗，並提供一套可在一天內完成的「心理考古 → 白天模式中斷 → 電玩六要素」重置協議。
+        </p>
+
+        <div class="card-actions">
+          <a class="btn" href="how-to-fix-your-entire-life-in-1-day.html">閱讀全文（繁體中文）→</a>
+          <a class="btn btn-outline" href="https://x.com/thedankoe/status/2010751592346030461" target="_blank" rel="noopener noreferrer">原始來源 (X)</a>
+        </div>
+      </article>
+    </section>
+
+    <div id="empty-state" class="empty-state">找不到符合篩選條件的文章。</div>
+
+    <footer>
+      <span>pkg/articles/ · 預設繁體中文 HTML 閱讀格式</span>
+      <span><a href="README.md">格式說明 (README)</a></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var listEl = document.getElementById('article-list');
+      var cards = Array.prototype.slice.call(listEl.querySelectorAll('.article-card'));
+      var typePillsWrap = document.getElementById('type-pills');
+      var pillsWrap = document.getElementById('filter-pills');
+      var searchInput = document.getElementById('search-input');
+      var countLabel = document.getElementById('count-label');
+      var emptyState = document.getElementById('empty-state');
+
+      // Build article type and perspective filter pills dynamically from cards
+      var seenTypes = {};
+      var seenPerspectives = {};
+      cards.forEach(function (card) {
+        var t = (card.getAttribute('data-type') || '').trim();
+        if (t && !seenTypes[t]) {
+          seenTypes[t] = true;
+          var tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'pill-btn';
+          tBtn.setAttribute('data-type-filter', t);
+          tBtn.textContent = t;
+          typePillsWrap.appendChild(tBtn);
+        }
+
+        var list = (card.getAttribute('data-perspectives') || '').split(',');
+        list.forEach(function (p) {
+          p = p.trim();
+          if (p && !seenPerspectives[p]) {
+            seenPerspectives[p] = true;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pill-btn';
+            btn.setAttribute('data-perspective', p);
+            btn.textContent = p;
+            pillsWrap.appendChild(btn);
+          }
+        });
+      });
+
+      var activeType = 'all';
+      var activePerspective = 'all';
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var cardType = (card.getAttribute('data-type') || '').trim();
+          var perspectives = (card.getAttribute('data-perspectives') || '').split(',').map(function (s) { return s.trim(); });
+          var hay = (card.getAttribute('data-search') || '') + ' ' + card.textContent;
+          var matchType = activeType === 'all' || cardType === activeType;
+          var matchPerspective = activePerspective === 'all' || perspectives.indexOf(activePerspective) !== -1;
+          var matchQuery = !q || hay.toLowerCase().indexOf(q) !== -1;
+
+          var show = matchType && matchPerspective && matchQuery;
+          card.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+
+        countLabel.textContent = visible + ' 篇';
+        emptyState.style.display = visible === 0 ? 'block' : 'none';
+      }
+
+      typePillsWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-type-filter]');
+        if (!btn) return;
+        activeType = btn.getAttribute('data-type-filter');
+        Array.prototype.forEach.call(typePillsWrap.querySelectorAll('.pill-btn'), function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        applyFilters();
+      });
+
+      pillsWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-perspective]');
+        if (!btn) return;
+        activePerspective = btn.getAttribute('data-perspective');
+        Array.prototype.forEach.call(pillsWrap.querySelectorAll('.pill-btn'), function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        applyFilters();
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

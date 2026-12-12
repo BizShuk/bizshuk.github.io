@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Greg Isenberg《How to get dangerously good with AI agents》繁體中文精譯與實戰系統藍圖：Brief、Memory、Skills、Evals、Taste &amp; Agency、多 Agent 平行協作與排程自動化。" />
+  <title>如何成為 AI Agents 的頂尖操盤手 — Greg Isenberg | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/how-to-get-dangerously-good-with-ai-agents.html - Critical Article Reader */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #182026;
+      --code-ink: #e8eef2;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Default Chinese mode without requiring JS */
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+    body.lang-both pre.prompt-box[data-lang="en"] {
+      border-left: 3px solid var(--accent);
+      color: #c7d2da;
+      margin-top: 0.65rem;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0.9rem 0.65rem 2.5rem; }
+      main { padding: 1.25rem 1.15rem 1.75rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .cover-figure {
+      margin: 1.35rem 0 1.65rem;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #182026;
+    }
+    .cover-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 400px;
+      object-fit: cover;
+    }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+    .summary-mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .summary-mini h3 { margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--ink); }
+    .summary-mini ul { margin: 0; padding-left: 1.1rem; }
+    .summary-mini li { margin: 0.25rem 0; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.35rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.85rem 0; }
+
+    /* Prompt / File-tree / Command Cards */
+    .prompt-card {
+      margin: 1.25rem 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2b3640;
+      background: var(--code-bg);
+      color: var(--code-ink);
+    }
+    .prompt-label {
+      padding: 0.4rem 0.9rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #9fb0be;
+      background: #12181d;
+      border-bottom: 1px solid #2b3640;
+    }
+    .prompt-box {
+      margin: 0;
+      padding: 0.95rem 1.05rem;
+      font-family: "JetBrains Mono", "Noto Sans TC", ui-monospace, monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    .article-figure {
+      margin: 1.4rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf8f3;
+    }
+    .article-figure img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    .article-figure figcaption {
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .signoff-block {
+      margin: 0.25rem 0 !important;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .references-box {
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.9rem; font-size: 1.18rem; }
+    .ref-group { margin-bottom: 1.15rem; }
+    .ref-group h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.35rem 0; }
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="lang-zh">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="index.html">← 文章列表 (Articles)</a>
+        <a href="../../index.html">Portfolio</a>
+        <a href="https://x.com/gregisenberg/status/2128546860163879229" target="_blank" rel="noopener noreferrer">原始來源 (X)</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="zh">繁體中文 (預設)</button>
+        <button type="button" class="lang-btn" data-set-lang="en">Original EN</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">類型：實戰指南 · Playbook</span>
+        <span class="tag accent">AI Agent · Agentic Workflows</span>
+        <span class="tag">工作流工程 · Context &amp; Evals</span>
+        <span class="tag">系統思維 · Systems</span>
+        <span class="tag">產品與個人槓桿 · Leverage</span>
+      </div>
+      <h1>
+        <span data-lang="zh">如何成為 AI Agents 的頂尖操盤手（Claude、Grok Bot、Gemini 等通用）</span>
+        <span data-lang="en">How to get dangerously good with AI agents (Claude, Grok Bot, Gemini etc)</span>
+      </h1>
+      <p class="orig-title">Original Title: How to get dangerously good with AI agents (Claude, Grok Bot, Gemini etc)</p>
+      <div class="meta-bar">
+        <span><strong>文章類型：</strong>實戰指南 (Playbook)</span>
+        <span><strong>作者：</strong>GREG ISENBERG (<a href="https://x.com/gregisenberg" target="_blank" rel="noopener noreferrer">@gregisenberg</a>)</span>
+        <span><strong>原文發布：</strong>2026-12-03</span>
+        <span><strong>預設語系：</strong>繁體中文 (支援切換英文原稿)</span>
+      </div>
+    </header>
+
+    <figure class="cover-figure">
+      <img src="https://pbs.twimg.com/media/HYodiixXkAAIgGf.jpg" alt="How to get dangerously good with AI agents cover" referrerpolicy="no-referrer" />
+    </figure>
+
+    <!-- Summary (Chinese by default) -->
+    <section id="summary" class="summary-box" aria-labelledby="summary-heading">
+      <div class="section-kicker">Summary · 核心摘要</div>
+      <h2 id="summary-heading">
+        <span data-lang="zh">摘要：同一套模型下，從「聊天視窗問答」躍升到「可自我演進 Agent 系統」的七步實戰藍圖</span>
+        <span data-lang="en">Summary: The 7-part operating setup that separates top AI agent operators from casual chat users</span>
+      </h2>
+      <div data-lang="zh">
+        <p class="summary-lead">
+          真正把 AI 用得比 99.9% 的人更好，靠的不是神秘提示詞或換新模型，而是在模型周圍搭建一套以<strong>純文字檔案</strong>為核心的基礎建設：結構化簡報、持久化記憶、單一職責技能書、可量化的 Evals 評測迴圈、品味與能動性清單，再延伸到多 Agent 平行協作與排程自動化。
+        </p>
+        <div class="summary-grid">
+          <div class="summary-mini">
+            <h3>七步架構速覽（1–5 單兵底座 / 6–7 規模化）</h3>
+            <ul>
+              <li><strong>1–3 基礎核心：</strong>五段式 Brief 簡報 + <code>brain/</code> 記憶資料夾（含 <code>AGENTS.md</code>）+ 單一職責 <code>SKILL.md</code>。</li>
+              <li><strong>4–5 品質護城河：</strong>二元 <code>PASS/FAIL</code> Evals 與自動改進迴圈 + <code>taste.md</code> 品味審稿與痛點清單。</li>
+              <li><strong>6–7 規模化運作：</strong>Git worktree 多 Agent 平行開發 + MCP 串接工具與「晨間簡報／夜間 dreaming 覆盤」。</li>
+            </ul>
+          </div>
+          <div class="summary-mini">
+            <h3>立即可帶走的操作原則</h3>
+            <ul>
+              <li><strong>檔案比工具長壽：</strong>記憶、skills 與 evals 全部存成純文字，隨時無痛遷移至下一個更強模型。</li>
+              <li><strong>改系統不手改產出：</strong>成果不如預期時回頭修 Brief 與 Skill，並用不同實驗室模型擔任裁判（judge）。</li>
+              <li><strong>最小起步動作：</strong>如果今天只做一件事，先建立 <code>brain/</code> 記憶資料夾並結束每輪對話時要求更新它。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div data-lang="en">
+        <p class="summary-lead">
+          Top operators use the exact same frontier models as everyone else; their edge comes from the plain-text infrastructure built around the model — structured briefs, persistent memory, single-purpose skills, binary evals, explicit taste rules, parallel worktrees, and scheduled routines.
+        </p>
+        <div class="summary-grid">
+          <div class="summary-mini">
+            <h3>The 7-Part Playbook</h3>
+            <ul>
+              <li><strong>1–3 Foundation:</strong> 5-part Brief template + <code>brain/</code> memory files + single-job <code>SKILL.md</code>.</li>
+              <li><strong>4–5 Quality Bar:</strong> Binary PASS/FAIL evals + autonomous skill-tuning loop + <code>taste.md</code> reviewer.</li>
+              <li><strong>6–7 Scale:</strong> Parallel agents in isolated git worktrees + MCP connectors + nightly dreaming proposals.</li>
+            </ul>
+          </div>
+          <div class="summary-mini">
+            <h3>Key Operating Principles</h3>
+            <ul>
+              <li><strong>Files outlast models:</strong> Keep memory, skills, and evals as plain text under git.</li>
+              <li><strong>Avoid context rot:</strong> Run one task per fresh session with concise <code>handoff.md</code> notes.</li>
+              <li><strong>First move today:</strong> Build the memory folder first — everything else compounds on top of it.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">文章目錄 · Contents</div>
+      <ol>
+        <li><a href="#sec-0">起手式 – 選擇 Agents 的運行環境（本機 vs 雲端）</a></li>
+        <li><a href="#sec-1">1. 像帶新人一樣下簡報（Brief）</a></li>
+        <li><a href="#sec-2">2. 幫它裝上記憶（brain/ 檔案系統與防上下文腐化）</a></li>
+        <li><a href="#sec-3">3. 撰寫你自己的技能書（Skills）</a></li>
+        <li><a href="#sec-4">4. 用評測系統（Evals）與自動迭代迴圈驗證它</a></li>
+        <li><a href="#sec-5">5. 打磨你的品味（Taste）與能動性（Agency）</a></li>
+        <li><a href="#sec-6">6. 同時運行多個代理人（Worktree 與 Manager 模式）</a></li>
+        <li><a href="#sec-7">7. 串接工具與排程（MCP、晨間簡報與夜間覆盤）</a></li>
+        <li><a href="#sec-shortcut">終極捷徑 – 一次建置整套系統的啟動 Prompt</a></li>
+        <li><a href="#references">References – 參考資料與原始出處</a></li>
+      </ol>
+    </nav>
+
+    <!-- Full Article Content (Chinese by default) -->
+    <article id="content" class="article-content">
+      <div class="section-kicker">Content · 完整內文</div>
+<p>
+  <span data-lang="zh">這是一份關於如何使用 AI Agents 並把牠們榨出最大價值的權威實戰指南。如果你正準備創業、想找到好工作，或想爭取加薪，這很可能是目前最值得學會的一項核心技能。</span>
+  <span data-lang="en">The defacto guide for using AI agents and getting more out of &#x27;em. Probably the most important skill to learn right now if you&#x27;re starting a company, wanting to get hired or want to get a raise.</span>
+</p>
+<p>
+  <span data-lang="zh">如果你耐心讀到這篇文章的最後，你使用 AI 的能力很可能會超越 99.9% 的人。</span>
+  <span data-lang="en">If you stick around to the end of this article, you&#x27;ll probably be able to use AI better than 99.9% of people.</span>
+</p>
+<p>
+  <span data-lang="zh">大多數人每天都在用 AI，卻只發揮出它不到一小部分的潛力。他們打開聊天視窗、輸入一個問題、拿回一個還過得去的答案，然後就結束了。</span>
+  <span data-lang="en">Most people use AI every day and still get a fraction of what it can do. They open a chat, type a question, get a decent answer and move on.</span>
+</p>
+<p>
+  <span data-lang="zh">真正拉開差距的人，用的其實是同一批模型，但他們在模型周圍建置了一套完整系統：一套清楚下達任務簡報（brief）的方式、一份 AI 能主動讀取的記憶（memory）、針對重複工作寫好的技能書（skills），以及一套驗證這一切究竟有沒有效果的測試機制（evals）。</span>
+  <span data-lang="en">The people getting a real edge are using the same models but  what they have is a setup around the model: a way of briefing it, a memory it can read, written instructions for the jobs they repeat, and a way to test whether any of it is working.</span>
+</p>
+<p>
+  <span data-lang="zh">我覺得奇怪的是，這整套做法在外面幾乎沒人講清楚——你老是聽到別人說應該建記憶系統、寫自己的 skills、跑 evals，卻從來沒有人實際示範給你看要怎麼做！！</span>
+  <span data-lang="en">What I find strange is how little this gets explained, like you hear that you should build a memory system, write your own skills and run evals, and then nobody shows you how!!</span>
+</p>
+<p>
+  <span data-lang="zh">所以我寫了這份「如果我從零開始，最想讀到的操作指南」。全篇共分為七個部分，每一部分都附上你可以直接複製使用的提示詞（prompts）與檔案結構。</span>
+  <span data-lang="en">So I wrote the guide I&#x27;d want if I were starting from zero. It has seven parts, and each one comes with prompts and files you can copy. </span>
+</p>
+<figure class="article-figure">
+  <img src="https://pbs.twimg.com/media/HYoZ9GxXkAAEcCw.jpg" alt="圖 1：AI Agent 系統全景圖——中央為模型，下方五大核心支柱與規模化擴展（原圖來自 Greg Isenberg）" loading="lazy" width="1344" height="544" referrerpolicy="no-referrer" />
+  <figcaption>
+    <span data-lang="zh">圖 1：AI Agent 系統全景圖——中央為模型，下方五大核心支柱與規模化擴展（原圖來自 Greg Isenberg）</span>
+    <span data-lang="en">Figure 1: The AI Agent Setup — Model at center, five core pillars, and scaling layers (by Greg Isenberg)</span>
+  </figcaption>
+</figure>
+<p>
+  <span data-lang="zh">每個人都是從正中間的同一個模型出發。下方那五個方塊，就是本指南的前五個部分；而最後兩個部分，則談如何同時規模化運行更多代理人。</span>
+  <span data-lang="en">Everyone starts with the same model in the middle. The five boxes under it are the first five parts of this guide, and the last two parts are about running more of it.</span>
+</p>
+<h2 id="sec-0">
+  <span data-lang="zh">首先，決定你的 Agents 要住在哪裡</span>
+  <span data-lang="en">First, pick where your agents live</span>
+</h2>
+<p>
+  <span data-lang="zh">Agent 工具大致分成兩種（本指南兩者皆適用）。</span>
+  <span data-lang="en">There are 2 kinds of agent tools (this guide works with either).</span>
+</p>
+<p>
+  <span data-lang="zh">第一種是直接跑在你自己電腦上、某個檔案夾裡的工具。Claude Code 與 Codex 都是這樣運作的，開源可自託管的工具如 Hermes Agent 和 OpenClaw 也是如此。你能親眼看到每一個檔案、把所有內容放進 git 管理，也能把不同模型指向同一個資料夾。本指南大多數範例都是以這類工具來示範。</span>
+  <span data-lang="en">The first kind runs on your own computer inside a folder of files. Claude Code and Codex work this way, and so do open source options you host yourself, like Hermes Agent and OpenClaw. You see every file, you can keep it all in git, and you can point different models at the same folder. Most of the examples in this guide are written for this kind.</span>
+</p>
+<p>
+  <span data-lang="zh">第二種是跑在雲端、即使你關上筆電仍持續運作的工具。Grok Bot 是目前最多人討論的一款（也是我個人最愛！！）。你可以為每個 bot 分配角色，它會保留自己的記憶，這些 bots 在雲端電腦上運作，你還可以把好幾個 bot 放進同一個群組對話裡，讓它們彼此交接工作。</span>
+  <span data-lang="en">The second kind runs in the cloud and stays on when your laptop is closed. Grok Bot is the one most people are talking about right now (and is my personal fav!!). You give each bot a role and it keeps its own memory, the bots work on a cloud computer, and you can put several of them in a group chat where they hand work to each other.</span>
+</p>
+<p>
+  <span data-lang="zh">如果你選擇 Grok Bot 這條路，本指南的架構也能無縫對應過去：我放進 AGENTS.md 的規則，對應到 bot 的描述（description）；記憶資料夾就是 bot 的 memory（值得一提的是，每個 bot 各自保有獨立記憶，而 skills 則是你所有 bots 共用的——這代表關於你和公司的事實資訊，必須提供給每一個需要的 bot，或放進它們都會讀取的共用檔案）；排程稱為 routine；而第六部分的平行協作架構則對應成一個群組對話，其中一隻 bot 負責派發工作，另一隻專門負責檢查結果。</span>
+  <span data-lang="en">If you go the Grok Bot route, the parts of this guide map over cleanly. The rules I put in AGENTS.md go in the bot&#x27;s description. The memory folder becomes the bot&#x27;s memory, and it&#x27;s worth knowing that each bot keeps its own memory while skills are shared across all of your bots. That means facts about you and the business have to be given to every bot that needs them, or kept in a shared file they all read. A schedule is called a routine. And the parallel setup in part six becomes a group chat, with one bot that routes the work and one whose only job is to check it.</span>
+</p>
+<p>
+  <span data-lang="zh">我不會花太多時間糾結這個選擇。挑一個你每天都會打開的工具就好；如果你沒有技術背景，雲端 bot 會是比較容易上手的起點。但無論你選哪一種，我都強烈建議把你的 memory、skills 和 evals 以純文字檔案形式保留一份備份，這樣未來出現更好的工具時，你隨時都能無痛搬遷。</span>
+  <span data-lang="en">I wouldn&#x27;t spend long on this decision. I&#x27;d pick the one you&#x27;ll open every day, and if you&#x27;re not technical, a cloud bot is the easier place to start. Whichever you choose, I&#x27;d still keep a copy of your memory, skills and evals as plain files, so you can move when something better comes along.</span>
+</p>
+<h2 id="sec-1">
+  <span data-lang="zh">1. 像帶新人一樣下簡報（Brief it like a new hire）</span>
+  <span data-lang="en">1. Brief it like a new hire</span>
+</h2>
+<p>
+  <span data-lang="zh">好的 Prompting 本質上就是寫出一份好的工作簡報（brief）。當某個人只打了一行字卻拿到平庸的答案時，他往往怪罪模型，但模型手頭上就只有那一行字可以參考啊。</span>
+  <span data-lang="en">Good prompting is mostly writing a good brief. When someone types one line and gets an average answer, they usually blame the model, but the model only had one line to work with.</span>
+</p>
+<p>
+  <span data-lang="zh">想想你在一名聰明新人報到的第一天，會怎麼交代一個專案：你會告訴他你要什麼、這件事為什麼重要、完成的樣子長什麼樣，以及該避開哪些地雷。AI Agent 也需要完全一樣的東西，而且每次用同一套結構寫下來會非常有幫助。</span>
+  <span data-lang="en">Think about how you&#x27;d hand a project to a smart person on their first day. You&#x27;d tell them what you want and why it matters, what finished looks like, and what to stay away from. An agent needs the same things, and it helps to write them down the same way every time.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">目標（Goal）：[我想要什麼，以及這件事為什麼重要]
+脈絡（Context）：[受眾是誰、目前已經有哪些東西、要先讀哪些檔案]
+完成標準（Done looks like）：[確切的產出物、格式與長度]
+避免事項（Avoid）：[過去看過的錯誤、我不想要的東西]
+自我檢查（Check your work）：[在交給我之前要先如何驗證]
+
+開始動手前，針對任何不清楚的地方，最多先問我五個問題。</pre>
+  <pre class="prompt-box" data-lang="en">Goal: [what I want, and why it matters]
+Context: [who this is for, what already exists, files to read first]
+Done looks like: [the exact output, the format, the length]
+Avoid: [mistakes I&#x27;ve seen before, things I don&#x27;t want]
+Check your work: [how to test it before you show me]
+
+Before you start, ask me up to five questions about anything unclear.</pre>
+</div>
+<p>
+  <span data-lang="zh">這份簡報最後那一行的威力，比前面所有欄位加起來都大。當 Agent 在動工前先向你提問，它會在修改成本還很低的時候，就把你思考裡的漏洞找出來。</span>
+  <span data-lang="en">The last line of that brief does more work than the rest of it. When the agent asks you questions before it starts, it finds the holes in your thinking while they&#x27;re still cheap to fix.</span>
+</p>
+<p>
+  <span data-lang="zh">以下這份範本，示範了套用在真實任務上寫起來會長什麼樣子：</span>
+  <span data-lang="en">Here&#x27;s what the template looks like filled in for a real task.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">目標：撰寫 11 月投資人更新信。兩位投資人本月正在評估過橋融資（bridge round），因此內容必須清晰且數據精準。
+脈絡：先讀 brain/projects/fundraise.md 以及 updates/ 裡最近三封更新信。數據在 metrics/november.csv。
+完成標準：一封 300 字以內的 email。先列數字，接著兩個亮點、一個問題、以及一項請求。
+避免事項：不要使用浮誇的成長形容詞；不要出現任何不在 CSV 裡的數字；不要用我上次退件的那種「令人振奮的一個月」開場。
+自我檢查：確認每個數字都與 CSV 完全相符。接著用一位抱持懷疑態度的投資人視角重讀一遍，告訴我他會針對哪裡提出質疑。
+
+開始動手前，針對任何不清楚的地方，最多先問我五個問題。</pre>
+  <pre class="prompt-box" data-lang="en">Goal: Write the November investor update. Two investors are deciding on the bridge round this month, so it needs to be clear and accurate.
+Context: Read brain/projects/fundraise.md and the last three updates in updates/. The numbers are in metrics/november.csv.
+Done looks like: One email under 300 words. Numbers first, then two wins, one problem and one ask.
+Avoid: Adjectives about growth. Any number that isn&#x27;t in the CSV. The &quot;exciting month&quot; opening I rejected last time.
+Check your work: Every number matches the CSV. Then read it once as a skeptical investor and tell me what they&#x27;d push back on.
+
+Before you start, ask me up to five questions about anything unclear.</pre>
+</div>
+<p>
+  <span data-lang="zh">凡是較大的任務，我也會要求先看計畫（plan），核准後再動工。而當你在意寫作或設計風格時，直接給它一個你超愛的範例和一個你完全受不了的範例——因為範例教會 AI 的速度，永遠比形容詞快得多。</span>
+  <span data-lang="en">For anything big, I&#x27;d also ask for a plan and approve it before any work begins. And when you care about style, show it one example you love and one you can&#x27;t stand, because examples teach faster than adjectives do.</span>
+</p>
+<p>
+  <span data-lang="zh">如果你不確定這份簡報夠不夠清楚，試著想像把它交給一個毫無背景知識的聰明實習生。如果他光靠這一頁紙就能把事情做好，那 Agent 也一定做得到。</span>
+  <span data-lang="en">If you&#x27;re not sure a brief is clear enough, imagine handing it to a smart intern who has no other context. If they could do the job from that page alone, an agent can too.</span>
+</p>
+<p>
+  <span data-lang="zh">當這套範本用順了之後，我還會多加幾個習慣：</span>
+  <span data-lang="en">There are a few things I&#x27;d add once the template feels natural.</span>
+</p>
+<p>
+  <span data-lang="zh">我會用語音口述簡報，而不是用打字的。多數人打字只寫得出短短一行，但開口講話往往能講上兩分鐘——而那兩分鐘裡，正藏著 Agent 原本最缺的脈絡資訊。口述出來的內容凌亂沒關係，你可以叫 Agent 把你講的話整理進簡報範本裡，再回傳給你看一次。</span>
+  <span data-lang="en">I&#x27;d dictate briefs instead of typing them. Most people write one line when they type and talk for two minutes when they speak, and those two minutes hold the context the agent was missing. The brief can come out messy, because you can ask the agent to sort what you said into the template and show it back to you.</span>
+</p>
+<p>
+  <span data-lang="zh">「避免事項（Avoid）」欄位裡最實用的內容，是你已經試過卻行不通的做法。這能省下 Agent 下週又把你早退件過的老點子端回來的時間。</span>
+  <span data-lang="en">The most useful thing to put under Avoid is whatever you already tried that didn&#x27;t work. It saves the agent from handing you the same idea you rejected last week.</span>
+</p>
+<p>
+  <span data-lang="zh">Agent 預設總是傾向順著你的話講，所以我會刻意要求它「提出異議」。在它端出計畫後，問它：「如果這個專案是你自己的，你會怎麼做不同選擇？我有漏掉什麼盲點嗎？」它的回答往往比原本的計畫更好。</span>
+  <span data-lang="en">Agents also agree with you by default, so I&#x27;d ask for disagreement on purpose. After it shows you the plan, ask what it would do differently if the project were its own, and what you&#x27;re missing. The answer is often better than the plan.</span>
+</p>
+<p>
+  <span data-lang="zh">當產出差了一點點時，人很容易順手自己手動改一改就交差了。但我建議回頭修改簡報本身，再重跑一次。這只會多花幾分鐘，但那份升級過後的簡報會在資料夾裡一直留著，下次要用直接就能派上用場。</span>
+  <span data-lang="en">When a result misses, it&#x27;s tempting to fix the output by hand and move on. I&#x27;d go back and fix the brief, then run it again. It takes a few more minutes, and the improved brief is still there the next time you need it.</span>
+</p>
+<p>
+  <span data-lang="zh">我也會把寫過的每一份簡報存進一個資料夾。那些你一再重複拿來用的簡報，正是在暗示你「接下來該寫成哪些 skills」，而這正是我們第三部分要講的主題。</span>
+  <span data-lang="en">I&#x27;d save every brief in a folder as well. The ones you keep reusing are telling you which skills to write, and we&#x27;ll get to those in part three.</span>
+</p>
+<h2 id="sec-2">
+  <span data-lang="zh">2. 幫它裝上記憶（Give it a memory）</span>
+  <span data-lang="en">2. Give it a memory</span>
+</h2>
+<p>
+  <span data-lang="zh">如果沒有記憶系統，每一次對話都得從零開始，你一天中會有驚人的時間都花在重複解釋自己。聽起來好像很複雜，但記憶系統其實就只是「一個放滿純文字檔的資料夾」，讓你的 Agent 在做任何事之前先讀取。</span>
+  <span data-lang="en">Without a memory, every session starts from zero and you spend a surprising part of your day explaining yourself again. A memory system sounds complicated, but it&#x27;s a folder of plain text files that your agent reads before it does anything.</span>
+</p>
+<p>
+  <span data-lang="zh">你可以先從這幾個核心檔案開始：</span>
+  <span data-lang="en">You can start with a handful of files.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">brain/
+  AGENTS.md：總規則（先讀這些檔案、絕不覆寫舊事實、永遠加上日期）
+  me.md：我是誰、我如何做決策、我在意什麼
+  voice.md：我怎麼寫東西（附上我超愛的範例與我痛恨的範例）
+  facts.md：關於我與公司且允許 Agent 對外引用的真實資訊
+  decisions.md：我做了什麼決定、何時決定、以及原因
+  people/：每位共事對象各一頁檔案
+  projects/：每個專案各一頁檔案（目標、現況、試過哪些方法）</pre>
+  <pre class="prompt-box" data-lang="en">brain/
+  AGENTS.md: the rules (read these files first, never overwrite, always add the date)
+  me.md: who I am, how I make decisions, what I care about
+  voice.md: how I write, with examples I love and examples I hate
+  facts.md: true things about me and the company that agents may say
+  decisions.md: what I decided, when, and why
+  people/: one page per person I work with
+  projects/: one page per project (the goal, the status, what we&#x27;ve tried)</pre>
+</div>
+<p>
+  <span data-lang="zh">這整包裡面最重要的是 AGENTS.md，因為它負責告訴 Agent 該怎麼使用其他所有檔案。多數 Agent 工具在每次開啟新對話時都會自動尋找這類檔案——Claude Code 稱之為 CLAUDE.md，其他許多工具則用 AGENTS.md，記得確認一下你的工具認哪個檔名。</span>
+  <span data-lang="en">The file that matters most is AGENTS.md, because it tells the agent how to use everything else. Most agent tools look for a file like this at the start of every session. Claude Code calls it CLAUDE.md and many others use AGENTS.md, so check which name yours expects.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">執行任何任務前，先讀取 me.md、voice.md 與 facts.md。
+若任務提及某個人或某個專案，也一併讀取對應頁面。
+絕不刪除本資料夾中的任何內容；新增事實時請附上今日日期。
+若發現兩個檔案說法互相衝突，告訴我並詢問哪一個才是對的。
+若你不確定某件事是否屬實，直接問我，不要用猜的。</pre>
+  <pre class="prompt-box" data-lang="en">Before any task, read me.md, voice.md and facts.md.
+If the task names a person or a project, read their page too.
+Never delete anything in this folder. Add new facts with today&#x27;s date.
+If two files disagree, tell me and ask which one is right.
+If you&#x27;re unsure whether something is true, ask me instead of guessing.</pre>
+</div>
+<p>
+  <span data-lang="zh">我會把這個資料夾放進 git，讓每次修改都有歷史紀錄；如果你喜歡用筆記軟體閱讀，也可以直接用 Obsidian 打開它。</span>
+  <span data-lang="en">I&#x27;d keep the folder in git so every change has a history, and you can open it in Obsidian if you like reading it as notes.</span>
+</p>
+<p>
+  <span data-lang="zh">填滿這個資料夾最快的方式一樣是用「說」的。花二十分鐘大聲回答關於你自己與事業的問題，然後請 Agent 把你說的內容分類整理進對應檔案裡。</span>
+  <span data-lang="en">The quickest way to fill it is to talk. Spend twenty minutes answering questions out loud about yourself and your business, and have the agent sort what you said into the right files.</span>
+</p>
+<p>
+  <span data-lang="zh">如果你不知道該從哪裡開始，就讓 Agent 來主導這場訪談：</span>
+  <span data-lang="en">If you don&#x27;t know where to begin, let the agent run the conversation.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">請透過訪談我的方式，幫我填寫 me.md、voice.md 與 facts.md。
+一次只問一個問題，等我回答完再問下一題。
+先從公司做什麼業務、服務誰開始問起，接著問我如何做決策，再問我絕對不希望外界怎麼說我們。
+問滿 25 題後停止，並幫我寫入檔案。</pre>
+  <pre class="prompt-box" data-lang="en">Interview me so you can fill in me.md, voice.md and facts.md.
+Ask one question at a time and wait for my answer.
+Start with what the business does and who it&#x27;s for, then how I make decisions, then what I never want said about us.
+Stop after 25 questions and write the files.</pre>
+</div>
+<p>
+  <span data-lang="zh">你手邊其實也早就累積了多年能描述你自己的素材。我會直接讓 Agent 去讀我寄出的 email 備份，從裡面萃取出我的寫作口吻寫進 voice.md，直接引用真實寫過的句子當範例。通話逐字稿、舊提案簡報與過去發過的貼文也都能如法炮製。</span>
+  <span data-lang="en">You also have years of material sitting around that already describes you. I&#x27;d point the agent at my sent emails and ask it to write voice.md from them, quoting real sentences as the examples. Call transcripts, old proposals and past posts work the same way.</span>
+</p>
+<p>
+  <span data-lang="zh">建好之後，這個資料夾必須持續成長才不會過時，因此我在每個任務結束時都會補上同一句指令：</span>
+  <span data-lang="en">After that, the folder has to keep growing or it goes stale, so I&#x27;d end every task with the same request.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">在你結束之前，更新一下 brain。這次任務中，你學到了哪些關於我、這個專案或這個人、讓你希望下次能預先知道的資訊？把它加上今日日期寫進正確檔案。如果裡面有哪筆舊資料現在錯了，請修正它並告訴我改了什麼。</pre>
+  <pre class="prompt-box" data-lang="en">Before you finish, update the brain. What did you learn about me, this project or this person that you&#x27;d want to know next time? Add it to the right file with today&#x27;s date. If something in there is now wrong, fix it and say what changed.</pre>
+</div>
+<p>
+  <span data-lang="zh">當你發現自己不再重複解釋同樣的話，你就知道這套記憶系統開始發揮作用了。只要有哪一次你發現自己又在對 Agent 講同一件事第二遍，那就代表 brain 資料夾裡少了這條記錄。</span>
+  <span data-lang="en">You&#x27;ll know it&#x27;s working when you stop repeating yourself. If you ever have to tell an agent the same thing twice, that&#x27;s a sign something is missing from the folder.</span>
+</p>
+<p>
+  <span data-lang="zh">有兩個習慣能讓這個資料夾長期保持健康。第一個是把每個檔案控制在「大約一頁」的篇幅。Agent 每次任務都要重讀這些檔案，單一檔案越長，裡面某條規定被漏看的機率就越高。一旦某個檔案超過一頁，我就會把它拆成兩個。</span>
+  <span data-lang="en">Two habits keep the folder healthy over time. The first is keeping each file to about a page. The agent reads these files on every task, and the longer a file gets, the more likely it is that something in it gets missed. When one runs past a page, I&#x27;d split it in two.</span>
+</p>
+<p>
+  <span data-lang="zh">第二個習慣是每週做一次大掃除，因為事實資訊會過期，不同檔案之間也可能會開始出現矛盾。</span>
+  <span data-lang="en">The second is a weekly cleanup, because facts go out of date and files start to disagree with each other.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">請閱讀 brain/ 底下的每一個檔案。列出任何看起來已經過時的內容、兩個檔案說法矛盾的地方，以及被重複記錄兩次的資訊。
+在修改任何內容之前，先逐一問過我。</pre>
+  <pre class="prompt-box" data-lang="en">Read every file in brain/. List anything that looks out of date, anything two files disagree about, and anything that&#x27;s written down twice.
+Ask me about each one before you change it.</pre>
+</div>
+<p>
+  <span data-lang="zh">我也會額外加一個叫做 inbox.md 的檔案，專門用來接住白天臨時冒出來的念頭。想到什麼就對著它講進去，到了當天結束時，再由 Agent 把這些新記下的內容整理歸檔到正確檔案裡。</span>
+  <span data-lang="en">I&#x27;d also add a file called inbox.md for thoughts that come up during the day. You talk into it whenever something occurs to you, and at the end of the day the agent sorts the new lines into the right files.</span>
+</p>
+<p>
+  <span data-lang="zh">記憶在「單次對話（session）」內部也同樣重要。一個對話跑得越久，裡面堆積的舊指令、死胡同嘗試和工具輸出就越多，回答品質就會越來越差——這就是大家常說的「上下文腐化（context rot）」。解法其實很簡單：比你直覺想的更頻繁地開啟新對話。但這招能成立的前提，是新對話能立刻從上一次停下的地方無縫接手。</span>
+  <span data-lang="en">Memory matters inside a single session too. The longer a session runs, the more old instructions, dead ends and tool output pile up in it, and the answers get worse. People call this context rot. The fix is to start fresh sessions far more often than feels natural, and that only works if the new session can pick up where the last one stopped.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">我們接下來要在新的對話繼續這件事。請撰寫一份 handoff.md，內容包含：
+- 我們決定了什麼，以及原因
+- 已經完成哪些、還剩哪些
+- 哪些關鍵檔案很重要
+- 我們試過但行不通的做法
+篇幅請控制在一個頁面以內。</pre>
+  <pre class="prompt-box" data-lang="en">We&#x27;re going to continue this in a new session. Write handoff.md with:
+- what we decided, and why
+- what&#x27;s finished and what&#x27;s left
+- the files that matter
+- what we tried that didn&#x27;t work
+Keep it under one page.</pre>
+</div>
+<p>
+  <span data-lang="zh">我的做法是「一個任務開一個 session」，而且只要 Agent 開始重複鬼打牆，或是忘記你前面交代過的事，就立刻開新 session。如果任務進行到一半需要大量閱讀或查資料，我會請 Agent 派出一個 subagent 去讀完並帶回簡短報告——這樣它讀過的一大堆原始內容不會污染你的主對話，只會把濃縮摘要帶回來。</span>
+  <span data-lang="en">I&#x27;d use one session per task, and open a new one whenever the agent starts repeating itself or forgetting something you told it earlier. For research in the middle of a task, I&#x27;d ask the agent to send a subagent to do the reading and come back with a short report. Everything it read stays out of your main session, and only the summary comes back.</span>
+</p>
+<h2 id="sec-3">
+  <span data-lang="zh">3. 撰寫你自己的技能書（Write your own skills）</span>
+  <span data-lang="en">3. Write your own skills</span>
+</h2>
+<p>
+  <span data-lang="zh">所謂一個 skill，其實就是「針對單一工作寫成的一頁操作說明書」，用平實白話寫就夠了。只要你能向同事講清楚某件工作怎麼做，你就能寫出一個 skill。</span>
+  <span data-lang="en">A skill is a one page set of instructions for one job, written in plain English. If you can explain a task to a coworker, you can write one.</span>
+</p>
+<p>
+  <span data-lang="zh">不過我不建議對著空白頁面硬寫。更輕鬆的做法，是先陪著你的 Agent 實際把那件事做過一遍，一路修正它直到結果完全對味，然後再叫它把自己學到的步驟寫下來。</span>
+  <span data-lang="en">I wouldn&#x27;t start from a blank page, though. It&#x27;s much easier to do the job once with your agent, correct it until the result is right, and then ask it to write down what it learned.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">把我們剛剛一起做完的這件事，轉成一個 skill。內容請包含：
+- 何時該使用這個 skill
+- 依序執行的步驟
+- 在宣告完成前要跑的檢查項目
+- 今天過程中我糾正過你的每一個錯誤
+篇幅維持一頁以內，並存成 skills/[name]/SKILL.md。</pre>
+  <pre class="prompt-box" data-lang="en">Turn what we just did into a skill. Include:
+- when to use it
+- the steps, in order
+- the checks to run before calling it finished
+- every mistake I corrected you on today
+Keep it to one page and save it as skills/[name]/SKILL.md.</pre>
+</div>
+<p>
+  <span data-lang="zh">以「每週團隊週報」為例，它整理完吐回來的樣子大概會長這樣：</span>
+  <span data-lang="en">Here&#x27;s roughly what comes back, using a weekly team update as the example.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">---
+name: weekly-update
+description: 撰寫每週團隊週報。當我要求「每週週報」或「週五更新」時使用。
+---
+1. 讀取 projects/ 確認本週有任何變動的內容。
+2. 從 metrics/this-week.csv 拉取數據。絕不估算數字，因為這封信會被轉寄。
+3. 依此順序撰寫：數據、亮點、問題、我需要什麼協助。
+4. 字數控制在 250 字以內，並遵循 voice.md。
+
+完成前檢查：
+- 每個數字皆與 CSV 完全一致。
+- 沒有任何句子用「很興奮與大家分享」開頭。
+
+應避免的歷史錯誤：
+- 11 月 14 日：把口頭承諾列為已成交，只計算已簽約交易。
+- 11 月 21 日：抓到上週的 CSV，先確認檔案日期。</pre>
+  <pre class="prompt-box" data-lang="en">---
+name: weekly-update
+description: Write the weekly team update. Use when I ask for &quot;the weekly update&quot; or &quot;Friday&#x27;s update&quot;.
+---
+1. Read projects/ for anything that changed this week.
+2. Pull the numbers from metrics/this-week.csv. Never estimate a number, because people forward this email.
+3. Write it in this order: numbers, wins, problems, what I need.
+4. Keep it under 250 words and follow voice.md.
+
+Before you finish:
+- Every number matches the CSV.
+- No sentence starts with &quot;Excited to share&quot;.
+
+Mistakes to avoid:
+- Nov 14: listed a deal as closed when it was only verbal. Count signed deals only.
+- Nov 21: used last week&#x27;s CSV. Check the date on the file first.</pre>
+</div>
+<p>
+  <span data-lang="zh">這份檔案最開頭的 `description` 最需要用心寫。Agent 光靠那一行描述來判斷要不要載入這個 skill，所以我會直接把你平常開口叫它做這件事時的口語詞彙寫進去。</span>
+  <span data-lang="en">The description at the top deserves the most care. The agent decides whether to use a skill from that line alone, so I&#x27;d write it with the phrases you say out loud when you ask for the job.</span>
+</p>
+<p>
+  <span data-lang="zh">第一版一定會出錯，這完全正常。每次它做錯，你就糾正它，而那次糾正就會變成這個檔案裡的新增條款。跑過五、六次之後，它做這件事的方式就會跟你本人一模一樣。</span>
+  <span data-lang="en">The first version will get things wrong, and that&#x27;s fine. Each time it does, you correct it and the correction becomes a new line in the file. After five or six runs it does the job the way you would.</span>
+</p>
+<p>
+  <span data-lang="zh">第一個拿來寫成 skill 的最佳候選任務，是你「每個禮拜最討厭做的那件事」，因為你會立刻感受到巨大差別；接著再補上你每天都在做的任務，以及全公司只有你知道怎麼做的任務。</span>
+  <span data-lang="en">A good first skill is the weekly task you like least, since you&#x27;ll feel the difference right away. From there I&#x27;d add the task you do every day and the task only you know how to do.</span>
+</p>
+<p>
+  <span data-lang="zh">讓每個 skill 專注在「單一職責」很有幫助——如果一個 skill 又要寫週報又要開發票，通常兩件事都會做爛。同時，每個 skill 也最好明寫「什麼叫做完成」，這樣 Agent 才知道什麼時候該停手。</span>
+  <span data-lang="en">It helps to keep each skill to a single job, because a skill that writes the weekly update and also sends invoices tends to do both badly. It also helps if every skill says what finished looks like, so the agent knows when to stop.</span>
+</p>
+<p>
+  <span data-lang="zh">一個 skill 也可以是一整個資料夾，而且往往是那些附帶檔案讓它變得超強：塞進三個你超愛的成品範例，教會 Agent 的效果勝過再多寫一整段規則；你也能在裡面放進範本或一小段輔助腳本。</span>
+  <span data-lang="en">A skill can also be a folder, and the extra files are often what make it good. Three examples of output you loved will teach the agent more than another paragraph of rules, and a template or a short script can sit in there too.</span>
+</p>
+<p>
+  <span data-lang="zh">我也會把「為什麼」寫進步驟裡。「絕不估算數字」是一條 Agent 能遵守的死規則；但「絕不估算數字，因為大家會把這封信轉寄出去」能讓它在遇到你沒預料到的狀況時，依然做出正確判斷。</span>
+  <span data-lang="en">I&#x27;d write the reasons into the steps as well. &quot;Never estimate a number&quot; is a rule the agent can follow. &quot;Never estimate a number, because people forward this email&quot; lets it make a good call in a situation you didn&#x27;t think of.</span>
+</p>
+<p>
+  <span data-lang="zh">想知道一個 skill 到底算不算寫好了？開一個完全沒有先前對話記憶的全新 session，直接要求它執行這項工作。如果它光靠這個 skill 就能一次交出對的成果，那就準備好了；如果你發現自己在聊天視窗裡又忍不住補充了一堆背景說明，那些說明就該搬進這個檔案裡。</span>
+  <span data-lang="en">To find out whether a skill is finished, open a fresh session that has none of your earlier conversation and ask for the job. If it comes back right with only the skill to go on, it&#x27;s ready. If you find yourself adding context in the chat, that context belongs in the file.</span>
+</p>
+<p>
+  <span data-lang="zh">讀讀別人公開發布的 skills 也很有收穫。我不會照抄別人的內容（畢竟他們的工作跟你不一樣），但你能從他們的排版與結構學到非常多眉角。</span>
+  <span data-lang="en">It&#x27;s also worth reading skills that other people have published. I wouldn&#x27;t copy what they say, since their job is different from yours, but you can learn a lot from how they lay a skill out.</span>
+</p>
+<h2 id="sec-4">
+  <span data-lang="zh">4. 用評測系統（Evals）來驗證它</span>
+  <span data-lang="en">4. Test it with evals</span>
+</h2>
+<p>
+  <span data-lang="zh">這是整件事最關鍵的一環，同時也是最多人因為聽起來太技術而跳過的一步。</span>
+  <span data-lang="en">This is the part that matters most, and it&#x27;s also the part people skip because the word sounds technical.</span>
+</p>
+<p>
+  <span data-lang="zh">一個 eval（評測），本質上就是為你的 Agent 設計的考試。你給它一個「你早就知道極品答案長什麼樣子」的任務，然後針對它交回來的成果打分數。接著你只改動系統設定裡的其中一個變數、重跑一次測試，並且只有在分數確定上升時才保留那個改動。</span>
+  <span data-lang="en">An eval is a test for your agent. You give it a job where you already know what a great answer looks like, and you score what comes back. Then you change one thing about your setup, run the test again, and keep the change only if the score went up.</span>
+</p>
+<p>
+  <span data-lang="zh">我們大多數人都跳過了這步，只靠「感覺」評估 Agent 好不好用——跑一個 prompt，看答案好像還不錯就結束了。這種做法平常還行，直到某天你改了某個設定，卻完全分不出到底是變好了還是變爛了。</span>
+  <span data-lang="en">Most of us skip this and judge our agents by feel. We run a prompt, the answer seems fine, and we move on. That works until you change something and can&#x27;t tell whether you made things better or worse.</span>
+</p>
+<p>
+  <span data-lang="zh">你只需要一個下午就能建出第一個 eval，而且我建議先鎖定單一個 skill 來建。</span>
+  <span data-lang="en">You can build your first eval in an afternoon, and I&#x27;d build it around a single skill.</span>
+</p>
+<p>
+  <span data-lang="zh">但在寫下任何一行測試之前，先回頭閱讀你的 Agent 過去都在幹嘛。打開它最近三十次執行該任務的完整紀錄，檢視整段過程，包括它中途採取的每一步驟。每一筆都標註通過（pass）或失敗（fail），外加一行說明哪裡出錯。</span>
+  <span data-lang="en">Before you write a single test, read what your agent has been doing. Open the last thirty times it ran that job and look at the whole session, including the steps it took along the way. For each one, write pass or fail and a line about what went wrong.</span>
+</p>
+<p>
+  <span data-lang="zh">這是最不光鮮亮麗的一步，但最頂尖的 eval 高手都會告訴你這才是最重要的一步。看過三十份紀錄後，你會發現反覆出現的永遠就是那四、五種失敗模式——而那些重複失敗，正是你的測試必須抓出來的目標。</span>
+  <span data-lang="en">This is the least glamorous step, and the people who are best at evals will tell you it&#x27;s the most important one. After thirty sessions you&#x27;ll see the same four or five failures repeating, and those failures tell you what your test has to catch.</span>
+</p>
+<p>
+  <span data-lang="zh">接著從你過去親自做完的真實工作裡收集大約二十個案例，例如你回過的 email、修好的 bug，或表現很好的貼文。每個案例都把原始輸入（input）以及當時真正出色的成品一起存下來。</span>
+  <span data-lang="en">Start by collecting about twenty real cases from work you&#x27;ve already done, like emails you answered, bugs you fixed or posts that performed well. For each one, save the input and what a great result looked like.</span>
+</p>
+<p>
+  <span data-lang="zh">每個案例都可以是一個小資料夾：</span>
+  <span data-lang="en">Each case can be a small folder.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">evals/weekly-update/cases/2026-10-17/
+  input.md：當時的任務要求，加上所需檔案
+  great.md：我最後實際寄出的完美版本
+  notes.md：為什麼這個版本表現很好</pre>
+  <pre class="prompt-box" data-lang="en">evals/weekly-update/cases/2026-10-17/
+  input.md: what I asked for, plus the files it needed
+  great.md: the version I ended up sending
+  notes.md: why this one was good</pre>
+</div>
+<p>
+  <span data-lang="zh">我會確保其中至少三分之一是高難度案例，包括幾個 Agent 過去曾經做錯的情境。如果二十題全部都是送分題，那每次都滿分，你什麼也學不到。</span>
+  <span data-lang="en">I&#x27;d make sure at least a third of the cases are hard ones, including a few where the agent got it wrong in the past. If every case is easy, everything passes and you learn nothing.</span>
+</p>
+<p>
+  <span data-lang="zh">下一步你需要一種幫結果打分數的方法。有些檢查很簡單、寫支腳本就能判斷，例如字數長度、必備數字有沒有出現，或程式碼是否通過單元測試；至於其餘主觀品質判斷，你可以找「第二個模型」來當裁判（judge）。</span>
+  <span data-lang="en">Next you need a way to grade the results. Some checks are simple enough for a script, such as length, required facts or whether the code passes its tests. For everything else you can use a second model as the judge.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">你現在負責批改 [工作類型]。
+以下提供任務輸入（input）、待評輸出（output），以及一份極佳範例的對照。
+
+針對下列問題，一律回答 PASS 或 FAIL，並附上一句理由：
+1. 每一個事實與數字是否都正確？
+2. 是否符合 voice.md 的風格？
+3. 是否避開了 [我最常看到的失敗毛病]？
+4. 我願意不經修改直接把這份寄出去嗎？
+
+請嚴格評分。只要不確定，一律判 FAIL。</pre>
+  <pre class="prompt-box" data-lang="en">You are grading [type of work].
+Here is the input, the output, and an example of a great answer.
+
+Answer each question with PASS or FAIL and one sentence of reasoning:
+1. Is every fact and number correct?
+2. Does it follow voice.md?
+3. Does it avoid [the failure I see most often]?
+4. Would I send this without editing it?
+
+Be strict. If you&#x27;re unsure, it&#x27;s a FAIL.</pre>
+</div>
+<p>
+  <span data-lang="zh">我會堅持使用「通過 / 失敗（PASS / FAIL）」二分法，直接跳過 1 到 5 分的評分量表。拿到一個 3/5 分根本沒告訴你該修哪裡，而且兩個裁判對「什麼叫 3 分」幾乎永遠達不成共識。大概三到六個「是或否」的檢查題就很夠用了，而且每一題都應該直接對應到你前面翻紀錄時看過的真實失敗。單次測試的總分，就是通過檢查題的百分比。</span>
+  <span data-lang="en">I&#x27;d use pass or fail and skip the 1 to 5 scale. A three out of five doesn&#x27;t tell you what to fix, and two judges rarely agree on what a three means. Somewhere between three and six yes-or-no questions works well, and each one should come from a failure you saw when you read the sessions. The score for a run is the percentage of checks that passed.</span>
+</p>
+<p>
+  <span data-lang="zh">我還會選用跟「執行工作者」不同的另一個模型來當裁判，因為模型往往會對自己的輸出手下留情。</span>
+  <span data-lang="en">I&#x27;d use a different model for the judge than the one that did the work, because models tend to go easy on their own output.</span>
+</p>
+<p>
+  <span data-lang="zh">在你放心把決定權交給裁判模型之前，先拿它跟你自己的標準對齊一次：親手批改十份結果，把你的分數跟裁判的分數逐題比對；只要兩邊意見不合，就去改寫評分標準（rubric），直到你們大多數判定一致為止。</span>
+  <span data-lang="en">Before you trust the judge, check it against yourself. Grade ten results by hand and compare your scores with the judge&#x27;s. Where the two of you disagree, rewrite the rubric until you mostly match.</span>
+</p>
+<p>
+  <span data-lang="zh">針對寫作或設計類工作，還有第二種很好用的評分方式：把舊版本產出與新版本產出同時交給裁判，但不要告訴它哪個是哪個，直接問它「哪一份比較好、為什麼」。在兩者之間做比較挑選，無論對模型或對人類來說，都比單獨給一份作品打分數容易得多。</span>
+  <span data-lang="en">There&#x27;s a second way to grade that works well for writing and design. You hand the judge the old output and the new output without saying which is which, and you ask which one is better and why. Picking between two things is easier than scoring one, for models and for people.</span>
+</p>
+<p>
+  <span data-lang="zh">案例庫與裁判都就位後，只要一個 prompt 就能把整套評測跑起來：</span>
+  <span data-lang="en">With the cases and the grader in place, one prompt can run the whole thing.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">對 evals/[name]/cases 底下的每一個案例執行 [name] skill。
+使用另一個模型搭配 evals/[name]/grader.md 為每份結果評分。
+將分數總表寫入 evals/[name]/results/[today].md。
+列出表現最差的三個案例，並說明各自失敗的原因。
+最後針對該 skill 提出一項修改建議，目標是能同時修掉最多失敗案例。</pre>
+  <pre class="prompt-box" data-lang="en">Run the [name] skill on every case in evals/[name]/cases.
+Grade each result with evals/[name]/grader.md, using a different model.
+Write a table of scores to evals/[name]/results/[today].md.
+List the three worst cases and explain why each one failed.
+Then suggest one change to the skill that would fix the most failures.</pre>
+</div>
+<p>
+  <span data-lang="zh">從這裡開始，日常迭代節奏就變得很單純：你在 skill 裡改一個小地方、重跑一次評測，分數上升就保留改動。往後在真實工作裡只要 Agent 又踩了什麼雷，你就把那個案例加進 cases 裡，確保下次一定抓得到。等這套流程跑順後，你甚至可以排程讓它每天半夜自動執行。</span>
+  <span data-lang="en">From there the routine is simple. You change one thing in the skill, run it again, and keep the change if the score goes up. When the agent gets something wrong in real work, you add that example to the cases so it gets caught next time. Once it&#x27;s running smoothly, you can schedule it to run every night.</span>
+</p>
+<p>
+  <span data-lang="zh">有幾個細節能讓這些評測數字更值得信賴。首先，Agent 每次跑出來的答案不會完全相同，所以我會把每個案例重複跑三次，觀察分數的離散度（spread）——如果一個 skill 有時過、有時不過，只看平均分會掩蓋這個不穩定的問題。</span>
+  <span data-lang="en">A few details make the numbers easier to trust. Agents don&#x27;t give the same answer twice, so I&#x27;d run each case three times and look at the spread. A skill that passes on one run and fails on the next has a problem that an average would hide.</span>
+</p>
+<p>
+  <span data-lang="zh">其次，我會在每個分數旁邊順手記下「花費成本」與「執行時間」。如果某個改動只讓分數微幅上升，卻讓帳單直接翻倍，那它很可能不值得保留。</span>
+  <span data-lang="en">I&#x27;d write down the cost and the time next to every score. A change that lifts the score a little and doubles the bill may not be worth keeping.</span>
+</p>
+<p>
+  <span data-lang="zh">再來，我會刻意保留五個測試案例，在日常調整期間絕對不去偷看或拿來調參。每隔幾週才拿這五題跑一次，確認你的 skill 是真的把「這份工作」變強了，而不只是死背迎合了那二十個訓練範例。</span>
+  <span data-lang="en">And I&#x27;d set aside five cases that you never look at while you&#x27;re tuning. Every few weeks you run them to check that the skill got better at the job, and didn&#x27;t only get better at your twenty examples.</span>
+</p>
+<p>
+  <span data-lang="zh">同一套評測也很適合用來幫你決定「該刪掉什麼」。系統用久了很容易堆出一堆多餘步驟，像是第二輪檢查，或幾個月前某人加進去的落落長規則檔。你只要開著該步驟跑一次 eval、關掉再跑一次，很快就能看出它到底有沒有存在的價值。</span>
+  <span data-lang="en">The same test is also good at telling you what to delete. Setups collect extra steps over time, like a second review pass or a long rules file someone added months ago. If you run the eval with a step turned on and then turned off, you find out quickly whether it&#x27;s earning its place.</span>
+</p>
+<p>
+  <span data-lang="zh">而且每當市面上有新模型推出時，你只要重跑一次這套測試，就能自己親眼驗證它對你的實際工作到底有沒有變強。</span>
+  <span data-lang="en">And when a new model comes out, you can rerun the test and see for yourself whether it&#x27;s better for your work.</span>
+</p>
+<p>
+  <span data-lang="zh">一旦你完全信任這套測試，就可以把整個「自我改進迴圈」直接交給 Agent 去跑。這一步會徹底改變你的工作體驗，因為你的 skill 會趁你不在座位上時自己不斷變強。這個模式是在 Andrej Karpathy 用它讓 Agent 自動改進模型訓練程式碼後開始爆紅的，而它套用在 skill 檔案上一樣好用到不行。</span>
+  <span data-lang="en">Once you trust the test, you can hand the whole loop to the agent. This is the step that changes how the work feels, because the skill keeps getting better without you in the chair. The pattern got popular after Andrej Karpathy used it to let an agent improve a model&#x27;s training code, and it works just as well on a skill file.</span>
+</p>
+<p>
+  <span data-lang="zh">這套設計刻意把邊界鎖得很窄：Agent 只能修改一個檔案（就是那個 skill 本身）；它只有一個優化指標（就是 eval 通過率）；每次只做一個小改動、重跑評測，數字上升就保留，沒升就還原撤銷。</span>
+  <span data-lang="en">The setup is narrow on purpose. The agent may edit one file, which is the skill. It has one number to improve, which is the pass rate. It makes one change at a time, runs the eval, keeps the change if the number went up and undoes it if it didn&#x27;t.  </span>
+</p>
+<figure class="article-figure">
+  <img src="https://pbs.twimg.com/media/HYoaZwGWQAAlVZS.jpg" alt="圖 2：Eval 驅動的 Skill 自動迭代閉環（原圖來自 Greg Isenberg）" loading="lazy" width="1344" height="410" referrerpolicy="no-referrer" />
+  <figcaption>
+    <span data-lang="zh">圖 2：Eval 驅動的 Skill 自動迭代閉環（原圖來自 Greg Isenberg）</span>
+    <span data-lang="en">Figure 2: Eval-driven autonomous skill improvement loop (by Greg Isenberg)</span>
+  </figcaption>
+</figure>
+<p>
+  <span data-lang="zh">Agent 會在沒有你介入的情況下自己不斷繞這個迴圈，而且唯一允許它更動的只有那個 skill 檔案：</span>
+  <span data-lang="en">The agent goes around this loop without you, and the only thing it&#x27;s allowed to change is the skill.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">你的任務是改進 skills/weekly-update/SKILL.md。
+這是唯一允許你編輯的檔案，絕對不可修改 cases 或 grader。
+
+重複執行以下迴圈最多 20 次：
+1. 執行 eval 並記錄通過率。
+2. 閱讀失敗案例，挑出最常見的那一個失敗原因。
+3. 對該 skill 做一個應能修復該問題的小幅修改。
+4. 重跑 eval；若通過率上升則 commit 變更，若未上升則還原。
+5. 在 evals/weekly-update/log.md 新增一行，記錄你試了什麼以及結果。
+
+若通過率達到 95% 則提前停止；最後拿保留的那五個盲測案例跑一次並回報結果。</pre>
+  <pre class="prompt-box" data-lang="en">Your job is to improve skills/weekly-update/SKILL.md.
+That is the only file you may edit. Never touch the cases or the grader.
+
+Repeat this up to 20 times:
+1. Run the eval and record the pass rate.
+2. Read the failures and pick the most common one.
+3. Make one small change to the skill that should fix it.
+4. Run the eval again. If the pass rate went up, commit the change. If it didn&#x27;t, undo it.
+5. Add a line to evals/weekly-update/log.md saying what you tried and what happened.
+
+Stop early if the pass rate reaches 95 percent. Then run the five held-back cases once and report the result.</pre>
+</div>
+<p>
+  <span data-lang="zh">我會在下班前把這支迴圈啟動，隔天早上再來看 log 報告。這段 prompt 裡有兩條規則負責確保系統不會作弊：第一，如果讓 Agent 有權編輯 cases 或 grader，它可能會去「把考試題目變簡單」而不是「把 skill 變強」，所以測試集必須鎖死；第二，最後那五個從未曝光過的盲測案例，會告訴你 skill 是真的進步了，還是只是學會了應付範例。</span>
+  <span data-lang="en">I&#x27;d start it before I leave for the day and read the log the next morning. Two rules in that prompt keep it honest. If the agent can edit the cases or the grader, it may make the test easier when it should be making the skill better, so those stay locked. And the held-back cases at the end tell you whether the skill really improved or only learned your examples.</span>
+</p>
+<h2 id="sec-5">
+  <span data-lang="zh">5. 打磨你的品味（Taste）與能動性（Agency）</span>
+  <span data-lang="en">5. Work on your taste and your agency</span>
+</h2>
+<p>
+  <span data-lang="zh">當每個人都能用上完全一樣的頂級模型時，大量產出看起來就會開始千篇一律。真正還能把人與人拉開差距的，只剩下兩件事：你能不能分辨得出「傑出作品」與「平庸作品」的差別，以及你決定去解決哪些問題。</span>
+  <span data-lang="en">When everyone has access to the same models, a lot of the output starts to look alike. What still separates people is whether they can tell great work from average work, and which problems they decide to go after.</span>
+</p>
+<p>
+  <span data-lang="zh">「品味（Taste）」是比較容易先下手培養的一項，因為你可以把它寫成文字檔案。</span>
+  <span data-lang="en">Taste is the easier one to work on, because you can write it down.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">taste.md
+  我熱愛的作品：五個範例，每個附上一行原因說明
+  我痛恨的作品：五個範例，每個附上一行原因說明
+  永遠要有：[我希望每件成品都具備的元素]
+  絕不出現：[我每次看到都會砍掉的東西]
+  品質底線：我願意掛上自己名字並寄給我敬重的人</pre>
+  <pre class="prompt-box" data-lang="en">taste.md
+  Work I love: five examples, with one line each on why
+  Work I hate: five examples, with one line each on why
+  Always: [things I want in everything]
+  Never: [things I cut every time]
+  The bar: I&#x27;d put my name on this and send it to someone I respect</pre>
+</div>
+<p>
+  <span data-lang="zh">這份檔案是靠「不斷退件」養出來的。每次你駁回一個產出時，寫下一句「為什麼不要」，然後加進檔案裡。一個月後，這份檔案就裝滿了几十條你真實的審美判斷，而你的 Agents 每次開工前都會先把它全部讀完。</span>
+  <span data-lang="en">The file gets good through rejection. Every time you turn something down, write one sentence about why and add it to the file. After a month it holds a few dozen of your real opinions, and your agents read all of them before they start.</span>
+</p>
+<p>
+  <span data-lang="zh">從零描述自己的品味很難，所以我會直接用「比較法」來幫我挖出來：叫 Agent 針對同一件事生出五個不同版本，挑出你唯一願意寄出的那一版，然後用一句話說出另外四版為什麼輸了——把那些句子通通存進 `taste.md`。</span>
+  <span data-lang="en">Describing your taste from scratch is hard, so I&#x27;d let comparisons do the work. Ask the agent for five versions of the same thing, pick the one you&#x27;d send, and say in a sentence why the others lost. Those sentences go into the file.</span>
+</p>
+<p>
+  <span data-lang="zh">我也會另外建一個資料夾，專門收藏別人做出來、讓你心想「真希望這是我做的」的好作品。一張截圖加上一行寫著它好在哪裡的短評就夠了，開工前讓 Agent 把整個資料夾掃一遍。</span>
+  <span data-lang="en">I&#x27;d also keep a folder of things other people made that you wish you&#x27;d made. A screenshot and one line about what&#x27;s good in it is enough, and the agent can read the whole folder before it starts.</span>
+</p>
+<p>
+  <span data-lang="zh">等這份檔案累積了一點歷史紀錄後，你可以反過來問 Agent 它看出了什麼規律：</span>
+  <span data-lang="en">Once the file has some history, you can ask the agent what it sees.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">請讀取 taste.md 與我最近核准或駁回的 20 件作品。
+告訴我我的審美規則看起來有哪些——包含我自己都沒寫下來、但行為上有體現的隱性規則。
+每一條都附上具體證據。</pre>
+  <pre class="prompt-box" data-lang="en">Read taste.md and the last 20 things I approved or rejected.
+Tell me what my rules seem to be, including any I haven&#x27;t written down.
+Show me the evidence for each one.</pre>
+</div>
+<p>
+  <span data-lang="zh">你通常會從裡面挖出一兩條連你自己都沒意識到的隱藏原則。</span>
+  <span data-lang="en">You&#x27;ll usually find a rule or two you didn&#x27;t know you had.</span>
+</p>
+<p>
+  <span data-lang="zh">我也會把這份檔案交給一隻「審稿 Agent（reviewer agent）」，這樣就不是只有你一個人在孤軍奮戰守住品質標準：</span>
+  <span data-lang="en">I&#x27;d also hand that file to a reviewer agent, so you aren&#x27;t the only one holding the standard.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">你是我的主編。先讀取 taste.md。
+拿這份標準來審查眼前的作品，並給我明確裁決：發布（ship）、修正（fix）、或打掉重來（start over）。
+對於每一個沒達標的地方，引用原句並點出它違反了哪條規則。
+不要幫我重寫任何東西，只要告訴我錯在哪裡。</pre>
+  <pre class="prompt-box" data-lang="en">You are my editor. Read taste.md first.
+Review this work against it and give me a verdict: ship, fix, or start over.
+For each thing that misses the bar, quote the line and name the rule it breaks.
+Do not rewrite anything. Just tell me what&#x27;s wrong.</pre>
+</div>
+<p>
+  <span data-lang="zh">相較之下，「能動性（Agency）」比較難直接放進一個檔案裡，但它可以透過習慣刻意練習。我會養成的第一個習慣，是隨時維護一份「工作上所有讓我覺得煩躁的事」清單——每當遇到哪個流程很慢、得手動處理或經常壞掉，就記上一行；然後每個禮拜挑出最浪費你時間的那一項，利用一個下午叫 Agent 幫你寫出解決方案。</span>
+  <span data-lang="en">Agency is harder to put in a file, but you can practice it. The habit I&#x27;d start with is keeping a running list of everything that annoys you at work. Whenever something is slow, manual or broken, you add a line. Then once a week you pick the one that cost you the most time and have an agent build a fix that afternoon.</span>
+</p>
+<p>
+  <span data-lang="zh">這份清單比聽起來重要得多。很多人手握頂級工具卻不知道該拿來做什麼；而只要手邊記了四十個真實痛點的人，永遠不會有這種煩惱。</span>
+  <span data-lang="en">That list matters more than it sounds. Plenty of people have great tools and run out of things to point them at, and someone with forty real annoyances written down doesn&#x27;t have that problem.</span>
+</p>
+<p>
+  <span data-lang="zh">另一個能動性習慣是「拒絕接受第一個『做不到』」。當 Agent 告訴你某件事辦不到時，在真正接受這個答案前，先逼它再提出另外三種繞路達成的辦法。</span>
+  <span data-lang="en">The other habit is refusing the first no. When an agent tells you something can&#x27;t be done, ask it for three other ways to get there before you accept the answer.</span>
+</p>
+<p>
+  <span data-lang="zh">這裡還有最後一個小技巧能幫上大忙：事先決定好「哪些事情 Agent 可以不用問你直接做」。我會在 AGENTS.md 裡列一張短清單，明定它可以自行拍板的決策（例如任何很容易復原的操作），以及永遠必須先請示你的決策（例如任何花錢或對外寄給客戶的動作）。沒有這張清單的 Agent 往往事事都要問你，而那種確認來回拖慢你的速度，遠比模型本身還嚴重。</span>
+  <span data-lang="en">One more thing helps here, which is deciding in advance what an agent may do without asking. I&#x27;d keep a short list in AGENTS.md of the decisions it can make alone, like anything that&#x27;s easy to undo, and the ones that always come to you, like anything that spends money or gets sent to a customer. An agent with no list tends to ask about everything, and that slows you down more than the model ever will.</span>
+</p>
+<h2 id="sec-6">
+  <span data-lang="zh">6. 同時運行多個代理人（Run more than one agent）</span>
+  <span data-lang="en">6. Run more than one agent</span>
+</h2>
+<p>
+  <span data-lang="zh">走到這一步，你的系統已經懂你的業務、用你的方式幹活，而且能用數據證明自己正在持續變強。接下來最自然的下一步，就是一次同時跑多個 Agents。</span>
+  <span data-lang="en">By this point your setup knows your business, does the work the way you would, and can show you when it&#x27;s improving. The natural next step is to run more than one agent at a time.</span>
+</p>
+<p>
+  <span data-lang="zh">第一次嘗試時，建議為三個彼此互不依賴的任務各寫一份簡報。每個 Agent 都要有自己獨立的工作空間——寫程式就開獨立的 `git worktree`，其他任務就分給獨立資料夾。接著派一個跑在不同實驗室模型上的審稿 Agent，根據你的 `taste.md` 與 `evals` 把關檢查每一份產出，確認過才送到你眼前。而你真正需要做的，只有閱讀最後彙整的摘要，決定要核准、退回重做，還是直接取消。</span>
+  <span data-lang="en">For a first try, I&#x27;d write three briefs for three tasks that don&#x27;t depend on each other. Each agent gets its own space to work in, which means a separate git worktree if it&#x27;s code and a separate folder for anything else. A reviewer running on a different lab&#x27;s model checks each result against your taste file and your evals before you see it. Your part is reading the summary and deciding what to approve, send back or cancel.</span>
+</p>
+<figure class="article-figure">
+  <img src="https://pbs.twimg.com/media/HYoae3RW8AA_oh1.jpg" alt="圖 3：多 Agent 平行工作架構——Manager 派發任務、獨立 Worktree 執行、異質模型審查後回傳單一摘要" loading="lazy" width="1344" height="508" referrerpolicy="no-referrer" />
+  <figcaption>
+    <span data-lang="zh">圖 3：多 Agent 平行工作架構——Manager 派發任務、獨立 Worktree 執行、異質模型審查後回傳單一摘要</span>
+    <span data-lang="en">Figure 3: Multi-agent parallel workflow — Manager dispatch, isolated worktrees, cross-model review</span>
+  </figcaption>
+</figure>
+<p>
+  <span data-lang="zh">管理者（Manager）負責分派工作，不同模型負責驗收檢查，最後送到你手上的只有一份精簡摘要。</span>
+  <span data-lang="en">The manager hands out the work, a different model checks it, and the only thing that reaches you is one summary.</span>
+</p>
+<p>
+  <span data-lang="zh">如果你以前沒用過 git worktree，簡單說它就是把同一個專案切出各自獨立的分支複本，好讓三個 Agents 可以同時改程式碼而不會互相蓋掉對方的檔案：</span>
+  <span data-lang="en">If you haven&#x27;t used worktrees before, each one is a separate copy of the project on its own branch, so three agents can edit at once without touching each other&#x27;s files.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">git worktree add ../myapp-pricing-page -b pricing-page
+git worktree add ../myapp-onboarding -b onboarding
+git worktree add ../myapp-bug-412 -b bug-412</pre>
+  <pre class="prompt-box" data-lang="en">git worktree add ../myapp-pricing-page -b pricing-page
+git worktree add ../myapp-onboarding -b onboarding
+git worktree add ../myapp-bug-412 -b bug-412</pre>
+</div>
+<p>
+  <span data-lang="zh">最適合丟去平行處理的，是那些「完成線非常明確、背後又有 eval 可以自動驗證」的任務；至於那些模稜兩可、極度需要直覺判斷的任務，我會留在自己坐著盯的單一對話裡親自處理。</span>
+  <span data-lang="en">The tasks that work best in parallel are the ones with a clear finish line and an eval behind them. I&#x27;d keep the fuzzy, judgment-heavy task for the session you&#x27;re sitting in.</span>
+</p>
+<p>
+  <span data-lang="zh">你甚至可以指派其中一個 Agent 專門負責管理其他 Agents：</span>
+  <span data-lang="en">You can give one agent the job of managing the others.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">請讀取 brain/AGENTS.md 與 briefs/today/ 底下的三份簡報。
+為每份簡報啟動一個 Agent，各自放在獨立的 worktree 中執行。
+當任一 Agent 完成時，執行對應的 eval 與品味審查（taste review）。
+最後只傳給我一份總摘要：哪些已可交付、哪些失敗、哪些需要我拍板。
+在全部三個任務都完成或卡關之前，不要問我任何問題。</pre>
+  <pre class="prompt-box" data-lang="en">Read brain/AGENTS.md and the three briefs in briefs/today/.
+Start one agent per brief, each in its own worktree.
+When an agent finishes, run the matching eval and the taste review.
+Send me one summary: what shipped, what failed, and what needs my decision.
+Do not ask me anything until all three are finished or stuck.</pre>
+</div>
+<p>
+  <span data-lang="zh">一開始先同時開兩三個 Agent 就好。一旦它們跑起來，真正變成瓶頸的是「你自己審查成品的時間」——每次多加一隻，你才會摸清楚自己的消化極限在哪裡。</span>
+  <span data-lang="en">I&#x27;d start with two or three agents. Once they&#x27;re running, the thing that runs short is your own time to review what they made, and you only find your limit by adding one at a time.</span>
+</p>
+<p>
+  <span data-lang="zh">「批次審查（Reviewing in batches）」也非常有幫助。如果每有一隻 Agent 跑完你就停下來看一眼，你整天都別想專心思考；所以我會讓每個 Agent 把進度寫進 log 檔，我自己一天只固定看兩次。</span>
+  <span data-lang="en">Reviewing in batches helps a lot. If you check on agents every time one finishes, you never get to think, so I&#x27;d have each one write its progress to a log file and look at everything twice a day.</span>
+</p>
+<p>
+  <span data-lang="zh">另外，維護一個「待辦簡報庫（backlog folder）」也很實用。Agents 往往會在各種奇怪的時間點做完手上的事，有了簡報庫，管理者 Agent 就能直接派下一個任務過去，完全不用等你。每天下班前、當工作細節還熱騰騰在腦海裡時，用語音順手把簡報講進待辦庫，是效果最好的時機。</span>
+  <span data-lang="en">It also helps to keep a backlog folder of briefs you&#x27;ve already written. Agents finish at odd times, and with a backlog the manager can hand out the next job without waiting for you. A good moment to fill it is the end of the day, by voice, while the work is still in your head.</span>
+</p>
+<p>
+  <span data-lang="zh">你也不必每個任務都砸最強的模型。我會把最強的模型留給「規劃（planning）」與「審查（review）」，中間大量的執行苦工則交給更快、更便宜的模型處理。</span>
+  <span data-lang="en">You don&#x27;t need your best model on every task either. I&#x27;d use the strongest one for planning and review, and a faster, cheaper one for the bulk of the work in between.</span>
+</p>
+<p>
+  <span data-lang="zh">遲早有一天，你會在還沒吃午餐前就把方案額度（usage limit）燒光，然後開始思考要不要加錢升級。這時候該問自己的問題是：「我的 Agents 是在等額度冷卻，還是在等我回覆？」如果它們是在等你的指令，多買一個訂閱帳號也救不了任何事，寫出更清楚的簡報才會。</span>
+  <span data-lang="en">Sooner or later you&#x27;ll hit your usage limit before lunch, and you&#x27;ll wonder whether to pay for more. The question I&#x27;d ask is whether your agents are waiting on the limit or waiting on you. If they&#x27;re waiting on you, another subscription won&#x27;t change anything, and better briefs will.</span>
+</p>
+<p>
+  <span data-lang="zh">如果它們真的是卡在額度上限，我會優先加購「第二家模型實驗室」的方案——這樣你的審稿 Agent 就能使用跟執行 Agent 不同的模型。之後再針對工作量最大那一側加買更多席次（seats）。頂級方案每個月動輒兩百美元左右，疊加個十幾個帳號會是一筆真實開銷，只有在你手上真的有這麼多寫得清清楚楚、隨時等著派發出去的工作時，這筆錢才花得值得。</span>
+  <span data-lang="en">If they really are waiting on the limit, I&#x27;d add a plan from a second lab first, so your reviewer is a different model from your builder. After that I&#x27;d add more seats of whichever one does most of the work. The top plans run a couple hundred dollars a month each, so stacking a dozen of them is a real bill, and it only pays off when you have that much clearly written work ready to hand out.</span>
+</p>
+<p>
+  <span data-lang="zh">但不管你最後付了哪幾家的錢，都務必把 memory、skills 和 evals 全部以純文字檔形式留在你自己的資料夾裡。最強的模型每幾個月就會換人當，而純文字檔能讓你隨時把整個家當無痛指向最新最強的那一個模型。</span>
+  <span data-lang="en">Whatever you end up paying for, I&#x27;d keep the memory, the skills and the evals in plain files in your own folder. The best model keeps changing, and plain files let you point whichever one is best at everything you&#x27;ve built.</span>
+</p>
+<h2 id="sec-7">
+  <span data-lang="zh">7. 串接你的真實工具，並掛上自動化排程</span>
+  <span data-lang="en">7. Connect your tools and put it on a schedule</span>
+</h2>
+<p>
+  <span data-lang="zh">到目前為止，Agent 都還只會在你開口叫它的時候才動一下，而且只看得到自己資料夾裡的東西。最後一步，就是讓它連上你平常真正工作的地方（email、行事曆等），並且學會自己定時啟動。</span>
+  <span data-lang="en">Up to here, the agent only works when you ask it to, and it only knows what&#x27;s in its folder. The last step is letting it reach the places where your work lives and start on its own.</span>
+</p>
+<p>
+  <span data-lang="zh">連接外部工具時建議「一次接一個」，先從 Email 與行事曆的「唯讀（read-only）權限」開始。大多數 Agent 工具都內建外掛或連接器清單，而且多半遵循名為 MCP（Model Context Protocol）的共通標準，所以你幾乎不需要自己寫程式串接。每接上一個工具，先派一個小測試任務驗證結果正確，再接下一個。</span>
+  <span data-lang="en">I&#x27;d connect tools one at a time, starting with read-only access to email and calendar. Most agent tools have a list of plugins or connectors for this, and many of them use a standard called MCP, so you rarely have to build anything. After each connection, give the agent a small test task and check the result before you add the next one.</span>
+</p>
+<p>
+  <span data-lang="zh">接著挑出第一件「應該不需要你動手就會自動發生」的日常工作——「每日晨間簡報（morning briefing）」是一個極佳的起手式：</span>
+  <span data-lang="en">Then pick one job that should happen without you. A morning briefing is a good first one.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">每個平日早上 7:30，讀取我的收件匣與行事曆。
+傳給我一份晨間簡報，內容包含：
+- 三封最需要我回覆的信件，並各自附上一份草稿
+- 今天的會議清單，每場附上一行會前準備重點
+- 昨天留下來尚未結案的待辦事項
+僅限草稿，絕對不要直接寄出任何東西。</pre>
+  <pre class="prompt-box" data-lang="en">Every weekday at 7:30, read my inbox and my calendar.
+Send me a briefing with:
+- the three emails that need a reply from me, with a draft for each
+- today&#x27;s meetings, with one line of prep for each
+- anything from yesterday that&#x27;s still open
+Draft only. Do not send anything.</pre>
+</div>
+<p>
+  <span data-lang="zh">這裡最有效的套路，是「先親手做過一次 → 存成 skill → 把 skill 排進自動化排程」。Grok Bot 把這類排程稱為 routines，它甚至可以在瀏覽器裡看你親自操作一遍任務後直接幫你草擬出 skill——如果你不擅長手寫指令，這會是很棒的捷徑。</span>
+  <span data-lang="en">The pattern that works is to do a task by hand once, save it as a skill, and then put the skill on a schedule. Grok Bot calls these routines. It can also watch you do a task in the browser once and draft the skill from what it saw, which is a nice shortcut if writing instructions isn&#x27;t your thing.</span>
+</p>
+<p>
+  <span data-lang="zh">我會設定的第二個排程任務是「夜間覆盤（nightly review）」，而且正是這個排程讓整套系統能隨著時間自己越變越好。每天結束時，讓一個 Agent 讀取當天所有的對話紀錄，找出你糾正過的地方、你被迫交代兩遍的事，以及你親手重複做過本該寫成 skill 的工作，然後對你的 memory 與 skills 提出精確修改建議：</span>
+  <span data-lang="en">The second routine I&#x27;d set up is a nightly review, and it&#x27;s the one that makes the whole setup improve over time. At the end of each day, an agent reads that day&#x27;s sessions and looks for things you corrected, things you asked for twice, and jobs you did by hand that could be a skill. Then it proposes changes to your memory and your skills.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">每晚 11:00，讀取今天的所有對話紀錄。
+列出我做出的每一次糾正、任何我必須重複要求兩遍的事，以及任何我手動做超過一次的工作。
+針對每一項，提出修改某個記憶檔或某個 skill 的具體改動提案。
+將提案寫入 brain/proposed/[date].md。不要直接更動正式檔案，我隔天早上再審核。</pre>
+  <pre class="prompt-box" data-lang="en">Every night at 11, read today&#x27;s sessions.
+List every correction I made, anything I had to ask for twice, and any job I did more than once.
+For each one, propose an exact change to a memory file or a skill.
+Put the proposals in brain/proposed/[date].md. Do not change the real files. I&#x27;ll approve them in the morning.</pre>
+</div>
+<p>
+  <span data-lang="zh">有些人把這個機制叫做「做夢（dreaming）」。隔天早上花個幾分鐘看過提案就能決定採納或駁回，這意味著你再也不用靠自己死記「要去更新檔案」。</span>
+  <span data-lang="en">Some people call this dreaming. Reading the proposals takes a few minutes in the morning, and it means you no longer have to remember to update everything yourself.</span>
+</p>
+<figure class="article-figure">
+  <img src="https://pbs.twimg.com/media/HYoakNUWkAAKyCO.jpg" alt="圖 4：夜間覆盤（Dreaming）自動化學習迴圈（原圖來自 Greg Isenberg）" loading="lazy" width="1344" height="490" referrerpolicy="no-referrer" />
+  <figcaption>
+    <span data-lang="zh">圖 4：夜間覆盤（Dreaming）自動化學習迴圈（原圖來自 Greg Isenberg）</span>
+    <span data-lang="en">Figure 4: Nightly review (&#x27;dreaming&#x27;) self-improving loop (by Greg Isenberg)</span>
+  </figcaption>
+</figure>
+<p>
+  <span data-lang="zh">這個迴圈每天自動跑一次，而你在整個流程裡要做的，只是早起花幾分鐘按下同意或拒絕。</span>
+  <span data-lang="en">The loop runs once a day, and your part in it is a few minutes of approving or rejecting what it proposes.</span>
+</p>
+<p>
+  <span data-lang="zh">一旦 Agents 開始能自己行動，有兩條安全鐵則就變得格外重要：第一，密碼與信用卡號一律放進工具的加密保險庫或密碼管理器，絕對不要直接貼進對話視窗；第二，凡是「無法撤銷」的動作——例如寄信、付款或刪除資料——都必須在規則檔裡加上一條「先問過我（ask me first）」。</span>
+  <span data-lang="en">Two rules matter more once agents can act on their own. Passwords and card numbers go in the tool&#x27;s vault or your password manager, and never in the chat. And anything that can&#x27;t be undone, like sending, paying or deleting, gets an &quot;ask me first&quot; rule in the agent&#x27;s instructions.</span>
+</p>
+<p>
+  <span data-lang="zh">每一項新排程的前兩週，我都會讓它停留在「只產草稿（draft mode）」階段：Agent 負責把所有東西備妥，最後由你親手按下送出。直到你連續十次對它的草稿都完全滿意、一字不改，再放手讓那一項完全自動運行。</span>
+  <span data-lang="en">I&#x27;d keep every new routine in draft mode for the first couple of weeks, where the agent prepares the work and you press send. Once you&#x27;ve agreed with its drafts ten times in a row, you can let that one run without you.</span>
+</p>
+<h2 id="sec-shortcut">
+  <span data-lang="zh">終極捷徑：直接叫你的 Agent 幫你把整套系統建起來</span>
+  <span data-lang="en">The shortcut: have your agent set this up</span>
+</h2>
+<p>
+  <span data-lang="zh">你可以照著上面的步驟全部親手搭建一遍（自己搭過一次確實會理解得更透徹）。但最快啟動的方法，是直接讓 Agent 陪你一起把這整套骨架建起來——只要把下面這段貼進你選好的任何工具裡：</span>
+  <span data-lang="en">You can build everything above by hand, and you&#x27;ll understand it better if you do. But the fastest way to start is to let the agent do the setup with you. Paste this into whichever tool you picked.</span>
+</p>
+<div class="prompt-card">
+  <div class="prompt-label">PROMPT / TEMPLATE</div>
+  <pre class="prompt-box" data-lang="zh">我想為我的 Agents 搭建一套完整的工作系統。請一步一步帶我完成，在進入下一步之前先等我回覆。
+
+1. 建立一個名為 brain/ 的資料夾，內含 AGENTS.md、me.md、voice.md、facts.md、decisions.md、taste.md 與 inbox.md，外加 people/、projects/、skills/、evals/ 與 briefs/ 子資料夾。
+2. 撰寫 AGENTS.md，寫入以下規則：任何任務開始前先讀 me.md、voice.md 與 facts.md；絕不刪除任何內容；每筆新事實都要標注日期；任何不可逆動作前必須先問過我。
+3. 透過訪談幫我填寫 me.md、voice.md 與 facts.md。一次只問一題，最多 25 題。
+4. 問我每個禮拜最討厭做哪一件事。陪我一起實際做完一次，然後存成 skills/ 底下的一個 skill。
+5. 請我提供該任務過去做過的 10 個案例。在 evals/ 底下建置評測集，每個案例獨立資料夾，並建立一份由 PASS / FAIL 問題組成的評分器。
+6. 執行一次 eval 並告訴我目前的通過率。
+7. 請我列出 5 件我極度喜愛的作品與 5 件我無法忍受的作品，並據此幫我寫出 taste.md。
+8. 如果這個工具支援排程，幫我設定一個「僅產草稿」的晨間簡報，以及一個把修改建議寫入 brain/proposed/ 的夜間覆盤排程。
+
+每完成一步，告訴我你建了什麼、檔案放在哪裡。如果當前這個工具做不到某一步，直接告訴我做不到，並教我如何手動完成。</pre>
+  <pre class="prompt-box" data-lang="en">I want to set up a working system for my agents. Do it with me one step at a time, and wait for my answer before you move on.
+
+1. Create a folder called brain/ with AGENTS.md, me.md, voice.md, facts.md, decisions.md, taste.md and inbox.md, plus the folders people/, projects/, skills/, evals/ and briefs/.
+2. Write AGENTS.md with these rules: read me.md, voice.md and facts.md before any task. Never delete anything. Date every new fact. Ask me before doing anything that can&#x27;t be undone.
+3. Interview me to fill in me.md, voice.md and facts.md. Ask one question at a time, 25 at most.
+4. Ask me which weekly task I like least. Do it with me once, then save it as a skill in skills/.
+5. Ask me for ten past examples of that task. Build an eval for it in evals/, with a folder per case and a grader made of pass or fail questions.
+6. Run the eval once and show me the pass rate.
+7. Ask me for five things I love and five I can&#x27;t stand, and write taste.md from my answers.
+8. If this tool can schedule work, set up a morning briefing that only drafts, and a nightly review that writes its proposals to brain/proposed/.
+
+After each step, tell me what you made and where it is. If you can&#x27;t do a step in this tool, say so and tell me how to do it by hand.</pre>
+</div>
+<p>
+  <span data-lang="zh">貼上這段啟動指令之前，順便把這整篇指南一併餵給它也很有幫助——這樣 Agent 就會明白每一步背後的設計理由，當你問「為什麼要這樣做」時它也能解釋給你聽。</span>
+  <span data-lang="en">It helps to paste this whole guide in ahead of that prompt, so the agent has the reasoning behind each step and can explain it when you ask why.</span>
+</p>
+<h2 id="sec-closing">
+  <span data-lang="zh">臨別前的最後幾句話</span>
+  <span data-lang="en">Before you go</span>
+</h2>
+<p>
+  <span data-lang="zh">如果你是一口氣把上面全部讀完，現在大概覺得資訊量超載（我完全懂）。但落實到日常裡，其實不過就是幾個純文字檔案加上幾個小習慣罷了——你根本不需要按照順序做，也不必一天內全部搞定。</span>
+  <span data-lang="en">If you read all of that in one sitting, it probably feels like a lot (I feel you). In practice it&#x27;s a handful of text files and a few habits, and you don&#x27;t have to set them up in order or all at once.</span>
+</p>
+<p>
+  <span data-lang="zh">讓我最有感觸的是：這份指南的每一個部分，其實都在做同一件事——把原本只存在你腦海裡的東西（你想要什麼、你知道什麼、一件事怎麼做、什麼叫好作品），寫成讓 Agent 讀得懂的文字。</span>
+  <span data-lang="en">What strikes me is that every part of this guide is the same move. You take something that used to live only in your head, like what you want, what you know, how you do a job or what good looks like, and you write it down where an agent can read it.</span>
+</p>
+<p>
+  <span data-lang="zh">而且這件事會越做越輕鬆。寫第一個 skill 會花點時間，但寫到第十個時速度快到飛起，因為那時候你的記憶資料夾與品味檔案，早已替你解釋掉大部分背景了。</span>
+  <span data-lang="en">It also gets easier as you go. The first skill takes a while and the tenth goes quickly, because by then the memory folder and the taste file are doing a lot of the explaining for you.</span>
+</p>
+<p>
+  <span data-lang="zh">更重要的是，這些純文字檔案的壽命會比任何單一工具都長。幾個月後一定會出現更強的模型，甚至更順手的新介面，而你寫下來的這整套資產，到時候一樣原封不動直接派上用場。</span>
+  <span data-lang="en">And the files outlast the tools. There will be a better model in a few months and probably a better app to run it in, and everything you wrote down will work there too.</span>
+</p>
+<p>
+  <span data-lang="zh">文章開頭我說過，大多數人每天都在用 AI，卻只發揮出它不到一小部分的實力。我想這個落差之所以存在，很大原因在於「從一個聊天視窗走向一套穩定運作的系統」這條路，一直以來都沒有人系統化拆開來教，只能靠大家自己摸索。真正搶得先機的人，用的模型其實跟所有人完全一樣——而現在，你已經看清楚他們在模型周圍到底蓋了什麼。</span>
+  <span data-lang="en">I started by saying that most people use AI every day and still get a fraction of what it can do. I think that gap exists mostly because the path from a chat window to a working setup has been left for people to figure out on their own. The people with an edge are using the same models as everyone else, and now you know what they built around them.</span>
+</p>
+<p>
+  <span data-lang="zh">如果讀完這份指南你只打算做一件事，今天就去把那個「記憶資料夾（memory folder）」建起來吧——只要它存在了，後面每一件事都會順水推舟變得容易得多。</span>
+  <span data-lang="en">If you only do one thing from this guide, make the memory folder today, because everything else gets easier once it exists.</span>
+</p>
+<p>
+  <span data-lang="zh">我為你加油。</span>
+  <span data-lang="en">I&#x27;m rooting for you.</span>
+</p>
+<p class="signoff-block">
+  <span data-lang="zh">Greg Isenberg</span>
+  <span data-lang="en">Greg Isenberg</span>
+</p>
+<p class="signoff-block">
+  <span data-lang="zh">Podcast 主持人 @startupideaspod</span>
+  <span data-lang="en">Host @startupideaspod </span>
+</p>
+<p class="signoff-block">
+  <span data-lang="zh">作者 gregisenberg.com</span>
+  <span data-lang="en">Writer gregisenberg.com</span>
+</p>
+<p class="signoff-block">
+  <span data-lang="zh">與我們合作：LateCheckout.Agency（打造 AI 原生產品與組織工作流／軟體）、Ideabrowser.com（免費發掘創業點子）、BoringMarketing.com（前線部署式行銷團隊）</span>
+  <span data-lang="en">Work with us: LateCheckout.Agency (building AI native products and organizations/workflows/software), Ideabrowser.com (literally free to get startup ideas here), BoringMarketing.com (forward deployed marketing)</span>
+</p>
+    </article>
+
+    <!-- References (including original source) -->
+    <section id="references" class="references-box" aria-labelledby="ref-heading">
+      <div class="section-kicker">References · 參考資料與出處</div>
+      <h2 id="ref-heading">參考資料與原始來源（References）</h2>
+
+      <div class="ref-group">
+        <h3>原始來源（Original Source）</h3>
+        <ul class="ref-list">
+          <li>
+            <span class="ref-badge">PRIMARY</span>
+            GREG ISENBERG (<code>@gregisenberg</code>), <em>How to get dangerously good with AI agents (Claude, Grok Bot, Gemini etc)</em>, X Article, 發布於 2026-12-03：
+            <a href="https://x.com/gregisenberg/status/2128546860163879229" target="_blank" rel="noopener noreferrer">https://x.com/gregisenberg/status/2128546860163879229</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ref-group">
+        <h3>作者於文末提及之平台與專案（Author's Ventures &amp; Channels）</h3>
+        <ul class="ref-list">
+          <li><strong>gregisenberg.com</strong> — Greg Isenberg 個人寫作網站</li>
+          <li><strong>@startupideaspod</strong> — The Startup Ideas Podcast</li>
+          <li><strong>LateCheckout.Agency</strong> — AI 原生產品、組織工作流與軟體建置機構</li>
+          <li><strong>Ideabrowser.com</strong> / <strong>BoringMarketing.com</strong> — 創業點子探索與前線部署式行銷機構</li>
+        </ul>
+      </div>
+
+      <div class="ref-group">
+        <h3>文內提及之工具、協定與方法論（Tools, Protocols &amp; Patterns）</h3>
+        <ul class="ref-list">
+          <li><strong>本機與自託管 Agent 工具</strong> — Claude Code（<code>CLAUDE.md</code>）、Codex（<code>AGENTS.md</code>）、Hermes Agent、OpenClaw</li>
+          <li><strong>雲端常駐 Agent</strong> — Grok Bot（獨立 bot 記憶、共用 skills、routines 排程與群組協作）</li>
+          <li><strong>核心工程與整合實務</strong> — Model Context Protocol (MCP)、<code>git worktree</code> 平行隔離、Obsidian 純文字知識庫</li>
+          <li><strong>Andrej Karpathy</strong> — 文內第 4 部分提及之「單一目標指標 + 自動編輯並驗證保留」Agent 自我改進迴圈模式</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>整理收錄於 <code>pkg/articles/</code> · 預設繁體中文顯示</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
