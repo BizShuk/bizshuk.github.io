@@ -51,33 +51,6 @@ flowchart LR
 
 - Output: `4`.
 
-### Go 參考實作
-
-```go
-func MinEatingSpeed(bananaPiles []int, guardHours int) int {
-	lowSpeed, highSpeed := 1, 0
-	for _, pile := range bananaPiles {
-		if pile > highSpeed {
-			highSpeed = pile
-		}
-	}
-
-	for lowSpeed < highSpeed {
-		candidateSpeed := lowSpeed + (highSpeed-lowSpeed)/2
-		totalHours := 0
-		for _, pile := range bananaPiles {
-			totalHours += (pile + candidateSpeed - 1) / candidateSpeed // 無條件進位
-		}
-		if totalHours <= guardHours {
-			highSpeed = candidateSpeed // 速度夠快，保留並往左找更小值
-		} else {
-			lowSpeed = candidateSpeed + 1 // 太慢了，必須加速
-		}
-	}
-	return lowSpeed
-}
-```
-
 ## 解題口訣
 
 > **口訣:** 二分猜速度, 不算原陣列算答案; 夠快就往左縮保底, 太慢就往右加一.

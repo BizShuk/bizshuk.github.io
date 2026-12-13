@@ -55,40 +55,6 @@ flowchart LR
 
 ![Problem Diagram](problem.svg)
 
-### Go 參考實作
-
-```go
-func LargestRectangleArea(heights []int) int {
-	barCount := len(heights)
-	stack := make([]int, 0, barCount+1)
-	maxArea := 0
-
-	for barIdx := 0; barIdx <= barCount; barIdx++ {
-		currentHeight := 0
-		if barIdx < barCount {
-			currentHeight = heights[barIdx]
-		}
-
-		for len(stack) > 0 && currentHeight < heights[stack[len(stack)-1]] {
-			poppedIdx := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-			barHeight := heights[poppedIdx]
-
-			leftWallIdx := -1
-			if len(stack) > 0 {
-				leftWallIdx = stack[len(stack)-1]
-			}
-			rectWidth := barIdx - leftWallIdx - 1
-			if area := barHeight * rectWidth; area > maxArea {
-				maxArea = area
-			}
-		}
-		stack = append(stack, barIdx)
-	}
-	return maxArea
-}
-```
-
 ## 解題口訣
 
 > **口訣:** 遇到更矮就結算，彈出高度當矩形高；右界是當前，左界是新棧頂，尾端補零全清空。

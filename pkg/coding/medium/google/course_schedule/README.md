@@ -51,41 +51,6 @@ flowchart LR
 
 - Order peeled: `0 -> 1, 2 -> 3` (`completedCount = 4 == courseCount`) -> Output: `true`.
 
-### Go 參考實作
-
-```go
-func CanFinish(courseCount int, prerequisites [][]int) bool {
-	adj := make([][]int, courseCount)
-	inDegree := make([]int, courseCount)
-	for _, pair := range prerequisites {
-		course, pre := pair[0], pair[1]
-		adj[pre] = append(adj[pre], course) // pre -> course
-		inDegree[course]++
-	}
-
-	queue := make([]int, 0, courseCount)
-	for i := 0; i < courseCount; i++ {
-		if inDegree[i] == 0 {
-			queue = append(queue, i) // 入度為 0 代表沒有先修限制
-		}
-	}
-
-	completedCount := 0
-	for len(queue) > 0 {
-		current := queue[0]
-		queue = queue[1:]
-		completedCount++
-		for _, nextCourse := range adj[current] {
-			inDegree[nextCourse]--
-			if inDegree[nextCourse] == 0 {
-				queue = append(queue, nextCourse)
-			}
-		}
-	}
-	return completedCount == courseCount
-}
-```
-
 ## 解題口訣
 
 > **口訣:** 先修指向後修, 入度為零進佇列; 每修完一門扣鄰居, 全數修完就無環.
