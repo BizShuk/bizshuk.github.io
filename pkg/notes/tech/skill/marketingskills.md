@@ -2,7 +2,7 @@
 
 | 欄位 | 值 |
 | --- | --- |
-| Source | https://github.com/coreyhaines31/marketingskills |
+| Source | <https://github.com/coreyhaines31/marketingskills> |
 | Type | `skill` |
 | Author / License | Corey Haines (`coreyhaines31`) / `MIT` |
 | Stats | 65,900 stars (`65.9k`), 9,800 forks (`9.8k`), 411 watching, 17 open issues, 7 open PRs, 1,869 commits, `v2.14.59` (2026-12-12 via GitHub web) |
@@ -52,20 +52,25 @@
 ## 細節 (Details)
 
 - **建議安裝 (Claude Code)**:
+
   ```sh
   # 全套或指定技能
   npx skills add coreyhaines31/marketingskills -a claude-code
   npx skills add coreyhaines31/marketingskills --skill cro copywriting -a claude-code
   ```
+
 - **或透過 Claude Code Plugin**:
+
   ```sh
   /plugin marketplace add coreyhaines31/marketingskills
   /plugin install marketing-skills
   ```
+
 - **本機現況**: 尚未安裝於本機 (`未 clone 原始碼逐行檢視`).
 
 ## 相關參考 (References)
 
-- [claude-seo](claude-seo.md) — 專精於全站技術 SEO / GEO / AEO 稽核與多格式報告的深度技能包
+- [claude-seo](seo/claude-seo.md) — 專精於全站技術 SEO / GEO / AEO 稽核與多格式報告的深度技能包
+- [seo-skills](seo/seo-skills.md) — 跨 10 宿主, 零依賴 Python stdlib 運算, 18 語系市場門戶與 CI 門禁的 SEO / GEO 工作台
 - [instagram-agent-skill](instagram-agent-skill.md) — 專注於 Instagram 帳號營運與短影音腳本的技能包
 - [GitHub Repository: coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)

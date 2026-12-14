@@ -15,6 +15,7 @@
 
 | 目錄 | 說明 |
 | :--- | :--- |
+| `agent/` | AI Agent 真實應用案例庫與實踐模式參考 (`agentusecases`) |
 | `app/` | 桌面與終端整合應用參考 (`openwhispr`, `orca`) |
 | `anti-slop/` | 反 AI slop 的 skill 與工具, 依產出類型分子目錄; `anti-slop/README.md` 依輸入來源 (`AI output` / `Human output`) 對照每個工具 |
 | `anti-slop/coding/` | 擋下低證據程式碼寫法的 lint 規則 (`anti-slop` by dmmulroy) |
@@ -24,15 +25,17 @@
 | `llm/` | LLM 評估方法論與極簡實作筆記 (`How to Evaluate LLM Summarization`, `microgpt.py`) |
 | `memory/` | 跨 Session 記憶, 知識圖譜與脈絡檢索工具 (`codegraph`, `gbrain`, `GBrain Self-Wiring Memory Layer Tutorial (MarkTechPost)`) |
 | `memory/session/` | 自動捕捉 agent session 的經驗記憶 (`claude-mem`, `agentmemory`, `mempalace`, `memsearch`) |
-| `model/` | 外部模型實測與能力評估 (`ocria-nano-1`) |
-| `service/` | 可自架 (Self-hosted) 或雲端協作與生成式服務 |
+| `model/` | 外部模型實測與能力評估 (`Kronos`, `ocria-nano-1`) |
+| `service/` | 可自架 (Self-hosted) 或雲端協作與生成式服務 (`tick-stock-panel`) |
 | `service/generative-media/` | 圖片, 影片與語音生成服務 (`open-generative-ai`, `voicestudio`) |
+| `service/gsc/` | 自架多帳號 Google Search Console 中控台與 SEO MCP 服務 (`gsc-hub`, `OpenGSC`, `SEOConsole`) |
 | `service/workspace/` | 筆記, 知識庫與專案管理平台 (`appflowy`, `openproject`) |
 | `skill/` | 外部 Agent Skills 評估與安裝指引 (`agent-desktop-macos`, `last30days-skill`, `superpowers`, `web-design-guidelines`) |
 | `skill/animation/` | 附 skill 的動畫與特效 library (`pixelfx`, `line-art-animation`, `svg-scene-atlas`) |
 | `skill/diagram/` | 架構圖與視覺繪圖 skill (`architecture-diagram`, `diagram-design`, `excalidraw`, `archify`) |
 | `skill/google-workspace/` | Gmail 與 Google Workspace 操作 skill (`gmail`, `gmail-workflows`, `gws`) |
 | `skill/security/` | 程式碼安全稽核與外部漏洞賞金 skill (`security-audit-skill`, `Claude-BugHunter`) |
+| `skill/seo/` | 搜尋引擎最佳化 (SEO) 與生成式引擎最佳化 (GEO) skill (`claude-seo`, `seo-skills`) |
 | `tool/` | 命令列與開發輔助工具 (`colab-llm-playground`, `llmfit`, `markitdown`, `mobile-agent-testers`) |
 | `usage/` | Token 用量與花費追蹤工具 (`ccusage`, `claude-spend`, `tokscale`) |
 | `video/` | 影片理解, 剪輯與自動化後製工具及 Agent Skills (`autoclip`, `openshot-qt`, `video-use`) |

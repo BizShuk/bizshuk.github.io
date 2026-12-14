@@ -33,4 +33,4 @@ pkg/surf/
 
 1. 新增照片放進 `assets/images/personal/surf/`，在 `pkg/surf/index.html` 以 `../../assets/images/personal/surf/<filename>` 引用。
 2. 更新衝浪足跡、板櫃或浪點筆記時直接編輯 `pkg/surf/index.html`，維持既有 ocean editorial 版面與捲動顯影 (`IntersectionObserver`) 結構。
-3. 修改完成後在瀏覽器開啟 `pkg/surf/index.html`（或透過 `pnpm dev`）確認圖片載入與捲動顯影正常。
+3. 修改完成後在瀏覽器開啟 `pkg/surf/index.html` 或推送至 GitHub Pages 確認圖片載入與捲動顯影正常。

@@ -80,7 +80,7 @@ Function agents:
 1. 讀事實來源: `AGENTS.md`, `README.md`, `docs/terminology.md`, `README.todo`.
 2. 確認需求落在 `~/projects/product/bizshuk.github.io` 內; 範圍外的部分寫成 handoff 給對應 project agent.
 3. 準備環境: `pnpm run run:setup`.
-4. 本機執行: `pnpm run dev`.
+4. 靜態預覽與託管: 透過 GitHub Pages 直接提供服務, 無本機 dev server.
 5. 實作 (需要時找 `f-developer`, 先與 `f-testing` 定驗收), 遵守 `品味`.
 6. 驗證: 依 `AGENTS.md` 記載的方式執行並附輸出.
 7. 需要上線時: 依 `inf-spec` 檢查 `deployment.yml`; liva 上的正式部署交使用者執行.

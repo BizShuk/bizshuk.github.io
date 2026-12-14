@@ -2,7 +2,7 @@
 
 | 欄位 | 值 |
 | --- | --- |
-| Source | https://github.com/AgriciDaniel/claude-seo |
+| Source | <https://github.com/AgriciDaniel/claude-seo> |
 | Type | `skill` |
 | Author / License | Daniel Agrici (`AgriciDaniel`) / `MIT` |
 | Stats | 35,500 stars (`35.5k`), 4,600 forks (`4.6k`), 176 watching (2026-12-12 via GitHub web) |
@@ -50,12 +50,15 @@
 ## 細節 (Details)
 
 - **安裝指令 (Claude Code)**:
+
   ```sh
   claude /install github:AgriciDaniel/claude-seo
   ```
+
 - **本機現況**: 尚未安裝於本機 (`未 clone 原始碼逐行檢視`).
 
 ## 相關參考 (References)
 
-- [marketingskills](marketingskills.md) — 涵蓋 CRO, 文案, 廣告與基礎 SEO 的全端行銷技能包 (較偏成長與轉換)
+- [marketingskills](../marketingskills.md) — 涵蓋 CRO, 文案, 廣告與基礎 SEO 的全端行銷技能包 (較偏成長與轉換)
+- [seo-skills](seo-skills.md) — 跨 10 宿主, 零依賴 Python stdlib 運算, 18 語系市場門戶與 CI 門禁的長期營運 SEO / GEO 工作台
 - [GitHub Repository: AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo)

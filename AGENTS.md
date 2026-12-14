@@ -78,8 +78,8 @@ bizshuk.github.io/
 
 專案標準操作腳本定義於 `package.json`:
 
-- Dev: `pnpm run dev` (於 port `8329` 啟動本機靜態 HTTP server)
 - Build: `pnpm run build:pdf` (重新產出履歷 PDF; 其餘靜態頁面無建置步驟)
+- Deploy: 透過 GitHub Pages 直接託管靜態頁面 (無本機 dev server)
 - Test: 未偵測到自動化測試設定 (Not detected)
 - Setup: `pnpm run run:setup` (執行 `scripts/run.sh` 建立本機設定目錄)
 
