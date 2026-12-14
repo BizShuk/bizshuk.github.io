@@ -21,10 +21,11 @@
 `領域流程 (Domain Flow):`
 
 1. 更新純文字主稿 [Resume.md](Resume.md).
-2. 同步至線上履歷頁 [index.html](index.html) 與 `templates/` 內的 HTML 模板.
-3. 執行 [scripts/build-pdf.sh](scripts/build-pdf.sh) 生成並驗證 `assets/` 雙版本 PDF, 由 [index.html](index.html) 提供下載.
+2. 由 AI 依 [Resume.md](Resume.md) 重新產出排版精簡, 嚴格單頁規模的通用版 [Resume.general.md](Resume.general.md) (省略高中學歷與 `Other Experience`).
+3. 同步至線上履歷頁 [index.html](index.html) 與 `templates/` 內的 HTML 模板 (`resume-tech.html` 對齊 `Resume.general.md`, `resume-full.html` 對齊 `Resume.md`).
+4. 執行 [scripts/build-pdf.sh](scripts/build-pdf.sh) 生成並驗證 `assets/` 雙版本 PDF, 由 [index.html](index.html) 提供下載.
 
-`核心實體 (Key Entities):` `Resume.md` (內容主稿), `index.html` (線上展示頁),
+`核心實體 (Key Entities):` `Resume.md` (內容主稿 / 完整細節), `Resume.general.md` (AI 產出的 1 頁通用版), `index.html` (線上展示頁),
 `templates/` (PDF 版型模板), `Resume-ShukLiu.pdf` (科技業 1 頁版), `Resume-ShukLiu-full.pdf` (完整經歷版)
 
 ---

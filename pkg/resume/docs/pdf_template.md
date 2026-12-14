@@ -14,7 +14,7 @@
 
 ## 硬性規範 (Non-Negotiables)
 
-1. **事實單一來源**: 所有經歷, 日期, 聯絡資訊與技術堆疊必須來自 [Resume.md](../Resume.md), 不得在模板內編造未見於主稿的內容. 聯絡列固定使用 `biz.shuk@gmail.com`, `https://www.linkedin.com/in/bizshuk/` 與 `WhatsApp (+65 8012 9716)`, 並標註與 `Resume.md` 一致的 `Last updated`.
+1. **事實單一來源與通用單頁衍生**: 所有經歷, 日期, 聯絡資訊與技術堆疊必須來自 [Resume.md](../Resume.md), 不得在模板內編造未見於主稿的內容. 每當 `Resume.md` 更新時, AI 必須重新生成精簡排版、單頁規模的 [Resume.general.md](../Resume.general.md) 作為通用單頁基準 (`templates/resume-tech.html` 直接對齊其內容). 聯絡列固定使用 `biz.shuk@gmail.com`, `https://www.linkedin.com/in/bizshuk/` 與 `WhatsApp (+65 8012 9716)`, 並標註與 `Resume.md` 一致的 `Last updated`.
 2. **禁止高中學歷 (No High School in PDF)**: 所有 PDF 版本只列高等教育學歷 (`M.S.` 與 `B.S.`), **不得**包含高中學歷 (`Taipei Municipal Heping High School` 或 `High School`), 即使 `Resume.md` 與 `index.html` 保留該項.
 3. **版面與頁數紀律**:
    - 統一使用 `A4` 紙張 (`@page { size: A4; }`), 系統無襯線字體, 雙色層級 (`#111827` 主色 + `#1d6fa5` 連結), 不得使用點陣截圖取代可選取文字.
@@ -34,5 +34,6 @@
 ```
 
 腳本會以 headless Chrome 列印各份 PDF, 並自動驗證:
+
 - `Resume-ShukLiu.pdf` 為 `1` 頁, `Resume-ShukLiu-full.pdf` 為 `2` 頁, `Resume-ShukLiu-Squarepoint.pdf` 為 `1` 頁, `Resume-ShukLiu-Airwallex.pdf` 為 `1` 頁, `Resume-ShukLiu-Google.pdf` 為 `1` 頁.
 - 各份 PDF 抽出文字後皆不含 `High School` 與 `Heping`.
