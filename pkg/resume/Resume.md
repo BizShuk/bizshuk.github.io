@@ -1,8 +1,8 @@
 # Liu, Teng-Yuan (Shuk Liu)
 
-<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-07.
+<biz.shuk@gmail.com> · [LinkedIn](https://www.linkedin.com/in/bizshuk/) · [WhatsApp](https://api.whatsapp.com/send?phone=6580129716) Last updated: 2026-12-14.
 
-> Singapore Permanent Resident (PR), currently based in Singapore. 12+ years of experience, focused on
+> Singapore Permanent Resident (PR), currently based in Singapore; notice period: 2 weeks (negotiable). 12+ years of experience, focused on
 > system architecture (organisation design included) and AI orchestration; interviewed ~100 engineers.
 > Familiar with the majority of the tech stack, the SDLC and its methodologies.
 > Fully AI-native in daily work
