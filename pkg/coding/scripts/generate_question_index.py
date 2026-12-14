@@ -1179,6 +1179,20 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       font-size: 0.83rem;
       outline: none;
     }}
+    .filter-input {{
+      padding: 0.38rem 0.68rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.83rem;
+      outline: none;
+      min-width: 220px;
+    }}
+    .filter-input:focus {{
+      border-color: var(--link);
+    }}
     .reset-btn {{
       padding: 0.36rem 0.75rem;
       border: 1px solid var(--line);
@@ -1292,6 +1306,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
     <div class="filters">
       {level_nav_html}
+      <input type="search" class="filter-input" id="search-filter" placeholder="Filter by title, LC#, company, DS/algo..." aria-label="Filter questions by keyword" />
       <select class="filter-select" id="company-filter" aria-label="Filter by company">
         <option value="all">All companies</option>
       </select>
@@ -1333,6 +1348,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
     const state = {{
       level: 'all',
+      query: '',
       company: 'all',
       ds: 'all',
       algo: 'all',
@@ -1340,6 +1356,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
     }};
 
     const levelFilter = document.getElementById('level-filter');
+    const searchInput = document.getElementById('search-filter');
     const companySel = document.getElementById('company-filter');
     const dsSel = document.getElementById('ds-filter');
     const algoSel = document.getElementById('algo-filter');
@@ -1389,8 +1406,20 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
     }}
 
     function render() {{
+      const tokens = state.query ? state.query.split(/\s+/).filter(Boolean) : [];
       const filtered = QUESTIONS.filter((q) => {{
         if (state.level !== 'all' && q.level !== state.level) return false;
+        if (tokens.length) {{
+          const haystack = [
+            q.title,
+            q.number,
+            q.key,
+            ...q.companies,
+            ...q.ds,
+            ...q.algo,
+          ].join(' ').toLowerCase();
+          if (!tokens.every((t) => haystack.includes(t))) return false;
+        }}
         if (state.company !== 'all' && !q.companies.includes(state.company)) return false;
         if (state.ds !== 'all' && !q.ds.includes(state.ds)) return false;
         if (state.algo !== 'all' && !q.algo.includes(state.algo)) return false;
@@ -1453,6 +1482,18 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       render();
     }});
 
+    searchInput.addEventListener('input', () => {{
+      state.query = searchInput.value.trim().toLowerCase();
+      render();
+    }});
+    searchInput.addEventListener('keydown', (e) => {{
+      if (e.key === 'Escape' && searchInput.value) {{
+        searchInput.value = '';
+        state.query = '';
+        render();
+      }}
+    }});
+
     companySel.addEventListener('change', () => {{ state.company = companySel.value; render(); }});
     dsSel.addEventListener('change', () => {{ state.ds = dsSel.value; render(); }});
     algoSel.addEventListener('change', () => {{ state.algo = algoSel.value; render(); }});
@@ -1460,6 +1501,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
     resetBtn.addEventListener('click', () => {{
       state.level = 'all';
+      state.query = '';
       state.company = 'all';
       state.ds = 'all';
       state.algo = 'all';
@@ -1467,6 +1509,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       if (levelFilter) {{
         levelFilter.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.level === 'all'));
       }}
+      searchInput.value = '';
       companySel.value = 'all';
       dsSel.value = 'all';
       algoSel.value = 'all';
