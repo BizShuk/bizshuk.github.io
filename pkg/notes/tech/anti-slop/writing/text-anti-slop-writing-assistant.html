@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Text Anti-Slop Writing Assistant（MCP Market / emraher） — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>anti-slop</span>
+        <span class="sep">/</span>
+        <span>writing</span>
+        <span class="sep">/</span>
+        <span>text-anti-slop-writing-assistant</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://mcpmarket.com/tools/skills/text-anti-slop-writing-assistant" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>Text Anti-Slop Writing Assistant（MCP Market / emraher）</h1>
+<h2>Brief and link</h2>
+<ul>
+<li><strong>完整連結</strong>: <a href="https://mcpmarket.com/tools/skills/text-anti-slop-writing-assistant" target="_blank" rel="noopener noreferrer">https://mcpmarket.com/tools/skills/text-anti-slop-writing-assistant</a></li>
+<li><strong>內容簡介</strong>: MCP Market 上架的 agent skill, 作者 <code>emraher</code>, 標示 MIT, 定位為技術文件與專業寫作 (README, 技術部落格, guide, docstring) 的品質協調者: 移除 AI filler, 套用 Strunk <code>The Elements of Style</code> 原則, 再加入人類語氣. 頁面列出的來源 repo <code>emraher/eerskills</code> 在 2026-12-03 以 <code>gh api</code> 與 <code>git clone</code> 查詢皆回 404 (已刪除或轉私有), 因此本筆記只依 MCP Market 頁面文字整理, 無法驗證 <code>SKILL.md</code> 與 script 內容.</li>
+<li><strong>判斷</strong>: <code>不採用</code> (無法取得原始碼, 不能審查也不能安裝); 同類需求改看 <a href="no-ai-slop.html">no-ai-slop</a> 或 <a href="anti-slop.html">anti-slop (elithrar)</a>.</li>
+</ul>
+<h2>Keypoints</h2>
+<ul>
+<li><strong>頁面 metadata</strong> (2026-12-03 via <code>web-fetch</code>):
+<ul>
+<li>分類: Developer Tools, Learning &amp; Documentation, Content Management</li>
+<li>License: MIT; GitHub stars 欄位顯示 0; 下載數與最後更新日未顯示</li>
+<li>安裝指令: <code>npx skillfish add emraher/eerskills anti-slop</code> (來源 repo 404, 指令推定無法執行, <code>推論</code>)</li>
+</ul>
+</li>
+<li><strong>三層品質機制</strong> (頁面 About 段落):
+<ul>
+<li>Pattern Removal: 移除 AI 常用詞與片語, 例如 &quot;delve&quot;, &quot;leverage&quot;, &quot;landscape&quot;, &quot;in today's fast-paced landscape&quot;, 以及過多的 meta-commentary</li>
+<li>Strunk's Principles: 主動語態, 具體語言</li>
+<li>Human Voice: 以 personality injection 變化句子節奏, 加入專業觀點</li>
+</ul>
+</li>
+<li><strong>量化評分</strong>: 頁面稱附有 slop-detection scripts 做量化評分; script 內容 <code>未知</code>.</li>
+<li><strong>適用範圍</strong>: FAQ 說明針對技術與專業寫作最佳化, 不適用創意寫作.</li>
+<li><strong>作者脈絡</strong>: <code>emraher</code> 的公開 repo 以 R 套件與學術工作流為主 (例如 <code>claude-code-my-workflow</code>: LaTeX/Beamer + R 的學術 Claude Code 範本); <code>emraher/claude-skills</code> 公開 repo 只有 <code>writing-tidyverse-r</code> skill, 未見 anti-slop (2026-12-03 via GitHub API).</li>
+<li><strong>與同類差異</strong>: 以 Strunk 規則為核心是本條目獨有的主張; 其他 writing skill 多以 Wikipedia <code>Signs of AI writing</code> (<a href="humanizer.html">humanizer</a>) 或 Orwell 六規則 (<a href="slopkit.html">slopkit</a> 的 <code>slopbeth</code>) 為基礎.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://mcpmarket.com/tools/skills/text-anti-slop-writing-assistant" target="_blank" rel="noopener noreferrer">MCP Market: Text Anti-Slop Writing Assistant</a></li>
+<li><a href="https://github.com/emraher/eerskills" target="_blank" rel="noopener noreferrer">emraher/eerskills</a> — 頁面列出的來源 repo, 2026-12-03 回 404</li>
+<li><a href="https://github.com/emraher" target="_blank" rel="noopener noreferrer">emraher GitHub profile</a></li>
+<li>同目錄筆記: <a href="humanizer.html">humanizer</a>, <a href="no-ai-slop.html">no-ai-slop</a>, <a href="slopkit.html">slopkit</a>, <a href="soundshuman.html">soundshuman</a>, <a href="humanizer-skill.html">humanizer-skill (Aboudjem)</a>, <a href="stop-slop.html">stop-slop</a>, <a href="skill-deslop.html">skill-deslop</a>, <a href="anti-ai-slop-writing.html">anti-ai-slop-writing</a>, <a href="anti-slop.html">anti-slop (elithrar)</a>, <a href="unslop.html">unslop (mshumer)</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/anti-slop/writing/text-anti-slop-writing-assistant.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

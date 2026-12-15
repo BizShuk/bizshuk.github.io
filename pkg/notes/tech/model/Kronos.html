@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Kronos — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>model</span>
+        <span class="sep">/</span>
+        <span>Kronos</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/shiyu-coder/Kronos" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>Kronos</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/shiyu-coder/Kronos" target="_blank" rel="noopener noreferrer">https://github.com/shiyu-coder/Kronos</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Yu Shi 等 (<code>shiyu-coder</code>, AAAI 2026 / arXiv:2508.02739) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>49,073 stars, 8,204 forks, 303 open issues, no releases, last push <code>2026-04-13</code> (2026-12-14 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-14</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>專為金融市場 K 線 (OHLCV) 序列預訓練的開源 Decoder-only 基礎模型家族, 結合層級離散 Tokenizer 與自回歸 Transformer</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>shiyu-coder/Kronos</code> 是首個針對金融 K 線 (OHLCV + <code>amount</code>) 訓練的開源基礎模型家族 (<code>49k</code> stars, <code>MIT</code>, AAAI 2026), 涵蓋 <code>4.1M</code> (<code>mini</code>), <code>24.7M</code> (<code>small</code>), <code>102.3M</code> (<code>base</code>) 開源權重與閉源 <code>499.2M</code> (<code>large</code>). 最大優勢是把連續高噪聲的金融時序先用 <code>BSQuantizer</code> 壓縮成 <code>s1</code> / <code>s2</code> 雙層離散 Token, 再以原生支援 <code>predict_batch</code>, <code>CUDA</code>/<code>MPS</code>/<code>CPU</code> 與 CSV 微調 (<code>finetune_csv/</code>) 的極簡 Python API 推論; 最大限制是 <code>small</code>/<code>base</code> 上下文窗僅 <code>512</code> 根 K 線, 專案自 <code>2026-04-13</code> 後未再推進且 <code>499.2M</code> 大模型未開源, 回測範例亦僅為未做因子中性化與滑價建模的教學腳本. 適合<code>量化研究原型實驗, K 線形態機率路徑抽樣與時序特徵探索</code> (<code>建議觀望 / 僅作研究實驗</code>; 不可直接當成實盤 Alpha 訊號源).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>有別於把金融價格硬塞進通用時間序列模型 (TSFM), Kronos 以兩階段框架處理超過 45 個全球交易所的 K 線資料:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元件</th>
+<th>實作位置</th>
+<th>核心機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KronosTokenizer</code> (<code>BSQuantizer</code>)</td>
+<td><code>model/kronos.py:13-114</code></td>
+<td>以 Encoder/Decoder Transformer 結合 Binary Spherical Quantization, 將 <code>(open, high, low, close, volume, amount)</code> 量化為粗/細雙層離散 Token (<code>s1_bits</code> + <code>s2_bits</code>)</td>
+</tr>
+<tr>
+<td><code>Kronos</code> 自回歸主幹</td>
+<td><code>model/kronos.py:180-276</code></td>
+<td>Decoder-only Transformer 加上 <code>TemporalEmbedding</code> (<code>minute/hour/weekday/day/month</code>), 透過 <code>DependencyAwareLayer</code> 條件解碼 <code>s1</code> 與 <code>s2</code></td>
+</tr>
+<tr>
+<td><code>KronosPredictor</code></td>
+<td><code>model/kronos.py:482-662</code></td>
+<td>封裝 Z-score 正規化 (<code>clip=5</code>), 核採樣 (<code>T</code>, <code>top_k</code>, <code>top_p</code>, <code>sample_count</code>), 單序列 <code>predict</code> 與批次 <code>predict_batch</code></td>
+</tr>
+<tr>
+<td>微調與展示層</td>
+<td><code>finetune/</code>, <code>finetune_csv/</code>, <code>webui/app.py</code></td>
+<td>提供 Qlib A 股回測流程, 免 Qlib 的純 CSV 兩階段微調 (<code>config_ali09988_candle-5min.yaml</code>) 與 Flask + Plotly WebUI</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型架構與推論介面</td>
+<td>雙層 Token + <code>sample_count</code> 路徑平均原生支援機率預測, <code>CUDA</code>/<code>MPS</code>/<code>CPU</code> 自動切換</td>
+<td><code>small</code>/<code>base</code> <code>max_context</code> 僅 <code>512</code>; <code>predict_batch</code> 強制所有序列等長</td>
+<td>架構清晰輕量, 本機 Apple Silicon 也能跑研究原型</td>
+</tr>
+<tr>
+<td>模型家族開放與維護度</td>
+<td><code>mini</code> (4.1M), <code>small</code> (24.7M), <code>base</code> (102.3M) 全開源於 HF 且 MIT 授權</td>
+<td>最強的 <code>Kronos-large</code> (<code>499.2M</code>) 不開源; 倉庫自 <code>2026-04-13</code> 後無更新且累積 <code>303</code> open issues</td>
+<td>開源版本尺寸夠實驗, 但後續社群維護已明顯放緩</td>
+</tr>
+<tr>
+<td>微調流程與研究嚴謹度</td>
+<td>附帶純 CSV 兩階段微調範例 (<code>finetune_csv/</code>) 與固定種子回歸測試 (<code>tests/test_kronos_regression.py</code>)</td>
+<td>Qlib 回測未含交易成本與風險中性化; <code>finetune/</code> 註釋由 AI 生成且官方提醒可能不準</td>
+<td>切勿直接把 Demo 回測曲線誤認為實盤可賺錢策略</td>
+</tr>
+<tr>
+<td>依賴體積與部署成本</td>
+<td>核心 <code>requirements.txt</code> 僅 9 項常見套件 (<code>torch&gt;=2.0.0</code>, <code>pandas</code>, <code>huggingface_hub</code>, <code>safetensors</code>)</td>
+<td>執行 <code>webui/app.py</code> 需額外安裝 <code>flask</code>, <code>flask-cors</code>, <code>plotly</code>, 並非完全零額外設定</td>
+<td>核心推論依賴乾淨, 易嵌入現有 PyTorch 研究管線</td>
+</tr>
+</tbody>
+</table></div>
+<h3>模型架構與推論介面</h3>
+<ul>
+<li>證據: <code>model/kronos.py:484-507</code> 自動偵測 <code>cuda:0</code> / <code>mps</code> / <code>cpu</code>, 並在 <code>predict</code> (<code>model/kronos.py:544-547</code>) 進行序列內 Z-score 正規化與 <code>[-5, 5]</code> 截斷; <code>auto_regressive_inference</code> (<code>model/kronos.py:389-469</code>) 重複展開 <code>sample_count</code> 條路徑採樣後取均值; <code>predict_batch</code> (<code>model/kronos.py:643-646</code>) 檢查所有序列歷史長度與 <code>pred_len</code> 必須一致; <code>README.md:79-82</code> 明列 <code>Kronos-mini</code> 上下文 <code>2048</code> (<code>4.1M</code>), 而 <code>small</code>/<code>base</code>/<code>large</code> 皆為 <code>512</code>.</li>
+<li>優勢: 介面與模型代碼全集中在 <code>model/kronos.py</code> (<code>662</code> 行), 沒有過度抽象, 且 <code>volume</code>/<code>amount</code> 缺失時會自動補零或推算, 容易快速驗證假設.</li>
+<li>劣勢: <code>512</code> 根 K 線對高頻 1 分線或 5 分線僅覆蓋數天歷史; 此外只吃價量與時間戳, 無法直接融入新聞, 資金流或總經因子 (<code>推論</code>).</li>
+<li>結論: 適合作為單純價量序列的基準模型, 不適合長週期多因子交易.</li>
+</ul>
+<h3>模型家族開放與維護度</h3>
+<ul>
+<li>證據: <code>README.md:77-82</code> 表格顯示 <code>Kronos-large</code> (<code>499.2M</code>) 標記為 <code>❌</code> 未開源; GitHub API (<code>2026-12-14</code>) 顯示雖累計 <code>49,073</code> stars 與 <code>8,204</code> forks, 但 <code>pushed_at</code> 停在 <code>2026-04-13</code>, 無任何 GitHub Releases, 且累計 <code>303</code> 筆 <code>open_issues</code>.</li>
+<li>優勢: <code>mini</code> 到 <code>base</code> (<code>4.1M</code>-<code>102.3M</code>) 權重可從 Hugging Face <code>NeoQuasar/*</code> 直接下載 (<code>MIT</code>), 商用或學術研究無授權障礙.</li>
+<li>劣勢: 過去 8 個月無新 commit 推送, 屬於論文發表後進入靜止維護期的典型學術開源專案.</li>
+<li>結論: <code>核心代碼穩定可用, 但別期待官方持續修 Bug 或更新權重</code>.</li>
+</ul>
+<h3>微調流程與研究嚴謹度</h3>
+<ul>
+<li>證據: <code>tests/test_kronos_regression.py:17-34</code> 鎖定 Hugging Face 特定 revision SHA 與 <code>SEED=123</code> 驗證預測數值與 MSE (<code>未實測</code>執行 pytest); <code>finetune_csv/README.md:1-29</code> 提供以港股阿里 5 分線 (<code>HK_ali_09988_kline_5min_all.csv</code>) 為例的純 CSV 訓練管線; <code>README.md:221, 304-308</code> 明確宣告回測為簡化教學且 <code>finetune/</code> 內部分註釋由 <code>Gemini 2.5 Pro</code> 生成, 可能與程式實際邏輯有落差.</li>
+<li>優勢: 提供不依賴 Qlib 的 <code>finetune_csv/</code> 兩階段訓練腳本, 且願意在文件誠實揭露回測局限與 AI 生成註釋風險.</li>
+<li>劣勢: 以歷史固定視窗做 MSE 回歸與簡化 top-K 回測, 缺乏前視偏差 (look-ahead bias) 防護與手續費/滑價/衝擊成本建模.</li>
+<li>結論: <code>當研究工具箱很實用, 但上線前必須重寫回測與風控層</code>.</li>
+</ul>
+<h3>依賴體積與部署成本</h3>
+<ul>
+<li>證據: <code>requirements.txt:1-10</code> 僅列出 <code>numpy</code>, <code>pandas</code>, <code>torch&gt;=2.0.0</code>, <code>einops==0.8.1</code>, <code>huggingface_hub==0.33.1</code>, <code>matplotlib==3.9.3</code>, <code>pandas==2.2.2</code>, <code>tqdm==4.67.1</code>, <code>safetensors==0.6.2</code>; <code>webui/app.py:5-8</code> 另外引入 <code>plotly</code>, <code>flask</code>, <code>flask-cors</code>.</li>
+<li>優勢: 無 C++ 自訂 CUDA kernel 編譯需求, 標準 PyTorch 環境即可執行, 且 <code>requirements.txt</code> 體積可控.</li>
+<li>劣勢: <code>requirements.txt</code> 同時鎖死 <code>pandas==2.2.2</code> 且未包含 <code>webui/app.py</code> 所需的 Flask/Plotly 套件 (<code>webui</code> 需自行補裝).</li>
+<li>結論: 嵌入既有 Python 量化環境阻力低.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p><strong>安裝與載入</strong>:</p>
+<pre><code class="language-sh">pip install -r requirements.txt
+</code></pre>
+</li>
+<li>
+<p><strong>最小推論範例</strong>: 使用 <code>KronosTokenizer.from_pretrained(&quot;NeoQuasar/Kronos-Tokenizer-base&quot;)</code> 與 <code>Kronos.from_pretrained(&quot;NeoQuasar/Kronos-small&quot;)</code>, 經 <code>KronosPredictor(model, tokenizer, max_context=512)</code> 呼叫 <code>.predict(...)</code> 或 <code>.predict_batch(...)</code>.</p>
+</li>
+<li>
+<p><strong>與同庫既有筆記差異</strong>: 相較 <a href="ocria-nano-1.html">ocria-nano-1</a> (專門解析文件圖片與表格的 ONNX OCR 管線), <code>Kronos</code> 專注於金融 OHLCV 時間序列預測; 相較同屬量化領域的 <a href="../service/tick-stock-panel.html">tick-stock-panel</a> (A 股策略回測與自架研究看板), <code>Kronos</code> 僅提供底層價格預測模型而非完整交易工作台.</p>
+</li>
+<li>
+<p><strong>本機現況</strong>: 尚未在本機環境安裝或執行模型推論 (<code>未實測</code> Hugging Face 權重下載與 <code>pytest</code>).</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="ocria-nano-1.html">ocria-nano-1</a> — 同在 <code>model/</code> 下的專用領域輕量模型實測評估</li>
+<li><a href="../service/tick-stock-panel.html">tick-stock-panel</a> — 同屬量化研究領域的 A 股自架回測與數據工作台</li>
+<li><a href="https://github.com/shiyu-coder/Kronos" target="_blank" rel="noopener noreferrer">GitHub Repository: shiyu-coder/Kronos</a></li>
+<li><a href="https://arxiv.org/abs/2508.02739" target="_blank" rel="noopener noreferrer">Paper: arXiv:2508.02739</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/model/Kronos.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

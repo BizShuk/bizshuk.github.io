@@ -18,8 +18,8 @@ context: fork
 
 把外部實體 (link / article / post / project / skill / list) 研究或摘要後寫入 `/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/`.
 
-- 技術相關 (`tech`): `/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/tech/<category>/[<sub-category>/]<entity>.md`
-- 非技術 (`non-tech`): `/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/<category>/[<sub-category>/]<entity>.md`
+- 技術相關 (`tech`): `/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/tech/<category>/[<sub-category>/]<entity>.html`
+- 非技術 (`non-tech`): `/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/<category>/[<sub-category>/]<entity>.html`
 
 核心原則: 依實體類型選擇「深度評估 (Evaluation Brief)」或「閱讀摘要 (Reading Brief)」; 每個判斷都要有`證據`才下結論, 結論放最前面.
 本 skill 在 subagent 中執行, 看不到主對話; 所需資訊只來自上方目標實體與自行取證.
@@ -32,19 +32,20 @@ context: fork
     - 記下正式名稱與唯一來源 URL 或本機路徑.
 2. 決定 category, sub-category 與檔名:
     - 先 `ls /Users/shuk/projects/product/bizshuk.github.io/pkg/notes/tech/` 或 `ls /Users/shuk/projects/product/bizshuk.github.io/pkg/notes/` 沿用既有 category (技術類既有 `anti-slop`, `app`, `claude-code`, `llm`, `memory`, `service`, `skill`, `tool`, `usage`, `video`, `web`; 非技術類既有 `movies`).
-    - 既有 category 都不合適才新建 kebab-case 目錄, 並在對應索引 (`pkg/notes/tech/README.md` 或 `pkg/notes/README.md`) 新增一列.
-    - 對照 `pkg/notes/tech/README.md` 的 sub-category 列 (`anti-slop/coding/`, `anti-slop/design/`, `anti-slop/writing/`, `memory/session/`, `service/generative-media/`, `service/workspace/`, `skill/animation/`, `skill/google-workspace/`, `web/water/`): 屬於某 sub-category 領域就放進該子目錄; 只有一份筆記的領域留在 category 根層.
-    - 放進 `anti-slop/` 的筆記, 同步在 `pkg/notes/tech/anti-slop/README.md` 的工具對照表補一列, 標出 `AI output` / `Human output` 是否適用與依據.
-    - 放進 `anti-slop/` 的筆記, 同步在 `pkg/notes/tech/anti-slop/README.md` 的工具對照表補一列, 標出 `AI output` / `Human output` 是否適用與依據.
-    - 同 category 內有 2 份以上筆記共享更窄的領域 -> 新建 kebab-case sub-category, 把它們一起搬入, 修正搬移檔與其他筆記指向它們的相對連結, 並在對應 `README.md` 補上 `<category>/<sub-category>/` 一列.
-    - 檔名: 專案 / 工具 / skill 用 `<repo-name>.md` (保留原始大小寫); 文章 / 貼文 / 清單可用 `<標題（作者或來源）>.md` 或 `<entity>.md`. 先執行 `find /Users/shuk/projects/product/bizshuk.github.io/pkg/notes -iname '*<entity>*'` 查重; 同名或同來源筆記已存在時直接更新該檔, 不另建.
+    - 既有 category 都不合適才新建 kebab-case 目錄, 並在對應索引 (`pkg/notes/tech/README.html` 或 `pkg/notes/README.html`) 與 `pkg/notes/index.html` 的 `cat-meta` 新增一筆.
+    - 對照 `pkg/notes/tech/README.html` 的 sub-category 列 (`anti-slop/coding/`, `anti-slop/design/`, `anti-slop/writing/`, `memory/session/`, `service/generative-media/`, `service/workspace/`, `skill/animation/`, `skill/google-workspace/`, `web/water/`): 屬於某 sub-category 領域就放進該子目錄; 只有一份筆記的領域留在 category 根層.
+    - 放進 `anti-slop/` 的筆記, 同步在 `pkg/notes/tech/anti-slop/README.html` 的工具對照表補一列, 標出 `AI output` / `Human output` 是否適用與依據.
+    - 同 category 內有 2 份以上筆記共享更窄的領域 -> 新建 kebab-case sub-category, 把它們一起搬入, 修正搬移檔與其他筆記指向它們的相對連結 (`.html`), 並在對應 `README.html` 補上 `<category>/<sub-category>/` 一列.
+    - 檔名: 專案 / 工具 / skill 用 `<repo-name>.html` (保留原始大小寫); 文章 / 貼文 / 清單可用 `<標題（作者或來源）>.html` 或 `<entity>.html`. 先執行 `find /Users/shuk/projects/product/bizshuk.github.io/pkg/notes -iname '*<entity>*'` 查重; 同名或同來源筆記已存在時直接更新該檔, 不另建.
 3. 蒐集基本 metadata 與原始內容 (見下方取證方式).
-4. 撰寫筆記:
+4. 撰寫 HTML 筆記:
     - **評估型 (`Evaluation Brief`)**: 從視角表挑 3-5 個`對使用者決策最有影響`的視角 -> 每個視角深挖證據 (原始碼 `path:line`, 文件段落, API 數值, 實測輸出) -> 先寫完各視角與明細再回頭寫結論先行的 `摘要`.
     - **閱讀型 (`Reading Brief`)**: 整理 `Brief and link` (完整連結與內容簡介), `Keypoints` (結構化重點條列) 與 `References` (完整連結清單); 若為純片單/書單等清單型內容, 可精簡為標題 + 說明 + 項目清單.
-5. 若同 category 或 sub-category 已有同類筆記, 在相關參考互相連結, 並在摘要點出與它們的差異.
-6. 若使用者明確要求同步 Apple Notes (iCloud), 再呼叫 `apple-notes` skill (`notes` CLI) 寫入對應資料夾; 預設只落檔至 `pkg/notes/`.
-7. 回報給主對話: 筆記的絕對路徑, 摘要段落原文, 選用的模式與視角, 以及標為 `推論` / `未知` 的項目.
+    - 產出格式一律為**獨立單檔 `.html`** (沿用 `pkg/notes/` 既有暖紙色系與結構, 見下方 HTML 頁面規範): 含 `<meta name="referrer" content="no-referrer" />`, topbar 麵包屑與返回 `index.html` 連結, 語意化 HTML (`h1`/`h2`/`h3`, `table`, `pre code`, `ul`/`ol`, `blockquote`), 以及對應相對路徑的 favicon (`assets/images/profile/shuk-profile.jpg`).
+5. 若同 category 或 sub-category 已有同類筆記, 在相關參考互相以相對 `.html` 連結指向彼此, 並在摘要點出與它們的差異.
+6. 同步更新 `pkg/notes/index.html` 的 `<script id="notes-data" type="application/json">` (新增或更新該筆條目的 `path`, `title`, `summary`, `url`, `category`, `subcat`), 確保總覽頁卡片與連結即時同步.
+7. 若使用者明確要求同步 Apple Notes (iCloud), 再呼叫 `apple-notes` skill (`notes` CLI) 寫入對應資料夾; 預設只落檔至 `pkg/notes/`.
+8. 回報給主對話: 筆記的絕對路徑 (`.html`), 摘要段落原文, 選用的模式與視角, 以及標為 `推論` / `未知` 的項目.
 
 ## 取證方式 (Evidence Sources)
 
@@ -71,15 +72,21 @@ context: fork
 | Desktop app | 隱私 (本機 vs 雲端), 平台支援, 整合 (API / MCP), 資源用量, 授權與費用 |
 | Usage / cost tracking | 資料來源正確性, 支援的 Agent, 呈現方式, 隱私 |
 
-## 筆記模板 (Note Templates)
+## 筆記模板與 HTML 規範 (Note Templates & HTML Spec)
 
-### 模板 A: 評估型 (Evaluation Brief)
+產出的 `.html` 檔案採 `pkg/notes/` 統一暖紙排版規範:
 
-```markdown
+- `<html lang="zh-Hant">`, `<meta charset="UTF-8" />`, `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`, `<meta name="referrer" content="no-referrer" />`.
+- CSS tokens 與 `pkg/notes/index.html` 一致 (`--bg: #f7f6f2`, `--card: #ffffff`, `--ink: #1f2933`, `--muted: #5c6b76`, `--line: #e6e2d8`, `--header: #f3f1eb`, `--link: #1a5f8a`, `--accent: #c45c26`, `--code-bg: #f3f1eb`), 字體載入 `Montserrat`, `Noto Sans TC`, `Noto Serif TC`, `JetBrains Mono`.
+- `.topbar` 包含麵包屑 (`Notes / <top> / <cat> / [<subcat> /] <entity>`) 與導覽按鈕 (`返回 Notes 總覽` 連到 `<rel>/index.html`, 若有來源 URL 附 `來源 ↗`).
+- `<article class="note-content">` 內依下述兩種模板結構撰寫語意化 HTML (`<h1>`, `<h2>`, `<h3>`, `<table>`, `<ul>`, `<pre><code>` 等), `<` / `>` 等佔位符必須轉義為 `&lt;` / `&gt;`.
+
+### 模板 A: 評估型 (Evaluation Brief) 內容結構
+
+```text
 # <Entity Name>
 
 | 欄位 | 值 |
-| --- | --- |
 | Source | <URL 或本機路徑> |
 | Type | `project` / `link` / `skill` |
 | Author / License | <作者> / <License, 無則寫 未知> |
@@ -88,65 +95,49 @@ context: fork
 | Brief | <一句話定位: 它為誰解決什麼問題> |
 
 ## 摘要 (Summary)
-
 <3-5 行結論先行: 它是什麼, 最大優勢, 最大限制, 適用 / 不適用情境, 建議 `採用` / `觀望` / `不採用` 並附一句理由>
 
 ## 它是什麼 (What is it)
-
 <解決的問題, 核心機制或架構, 使用方式; 架構用表格或步驟清單>
 
 ## 視角評估 (Perspectives)
-
 | 視角 | 優勢 (Advantage) | 劣勢 (Disadvantage) | 結論 |
-| --- | --- | --- | --- |
-| <視角 1> | ... | ... | ... |
-
-### <視角 1>
-
+### <視角 1..N> (共 3-5 節)
 - 證據: <`path:line`, 文件 URL, 數值與取得方式>
-- 優勢: ...
-- 劣勢: ...
-- 結論: ...
-
-<每個選用的視角各一節, 共 3-5 節>
+- 優勢 / 劣勢 / 結論
 
 ## 細節 (Details)
-
 <安裝指令, 設定, 規模數字, 本機現況 (是否已安裝, 版本), 注意事項>
 
 ## 相關參考 (References)
-
-- <同 category 的相關筆記, 相對連結>
+- <同 category 的相關筆記, 相對 .html 連結>
 - <官方文件, demo, 技術文章, issue>
 ```
 
-### 模板 B: 閱讀型 (Reading Brief)
+### 模板 B: 閱讀型 (Reading Brief) 內容結構
 
 適用於文章, 部落格, 社群貼文, 單檔程式碼範例或影片摘要:
 
-```markdown
+```text
 # <Title（作者 / 來源）>
 
 ## Brief and link
-
-- **完整連結**: <URL>
-- **內容簡介**: <2-4 行說清楚文章背景, 核心主張與適用讀者; 若遇 paywall/防爬改用公開官方文件還原, 需在此註明>
+- 完整連結: <URL>
+- 內容簡介: <2-4 行說清楚文章背景, 核心主張與適用讀者; 若遇 paywall/防爬改用公開官方文件還原, 需在此註明>
 
 ## Keypoints
-
-- **<重點主題 1>**: <具體重點與機制說明>
-- **<重點主題 2>**:
+- <重點主題 1>: <具體重點與機制說明>
+- <重點主題 2>:
   - <子項目 1>
   - <子項目 2>
 
 ## References
-
-- [<標題與來源說明>](<完整 URL>)
+- <標題與來源說明> (<完整 URL>)
 ```
 
 ## 撰寫規則 (Writing Rules)
 
-- 繁體中文 + English terminology, 一律半形標點; 強調用反引號.
+- 繁體中文 + English terminology, 一律半形標點; 強調用 `<code>` (inline code).
 - 評估型的摘要只放結論, 證據放視角小節; 視角表的每個格子都要能在對應小節找到依據.
 - 優勢與劣勢都要寫; 某視角找不到劣勢時, 寫出查過哪些來源.
 - 數字從原始碼常數或 API 算出時註明「未實測」.
@@ -156,8 +147,9 @@ context: fork
 | 錯誤 | 修正 |
 | --- | --- |
 | 技術類筆記直接放在 `pkg/notes/` 根層 | 技術類一律放進 `pkg/notes/tech/<category>/` |
+| 寫成 `.md` 而非 `.html` | 一律產出單檔 `.html` 並同步更新 `pkg/notes/index.html` |
 | 照抄 README 的行銷敘述當優勢 | 回到原始碼或實測找證據, 否則標 `推論` |
 | Stats 沒寫日期 | 補上取得日期與方法 |
 | 視角太泛 (例如「品質」) | 換成可驗證的具體視角 (例如「檢索命中率」「每幀 draw call」) |
 | 在 repo 內 clone 或執行下載的程式 | clone 到 `/tmp/` 或 scratchpad 的獨立空目錄, 只讀 |
-| 新建 category 卻沒更新索引 | 在 `pkg/notes/tech/README.md` 或 `pkg/notes/README.md` 補一列 |
+| 新建 category 卻沒更新索引 | 在 `pkg/notes/tech/README.html` (或 `pkg/notes/README.html`) 與 `pkg/notes/index.html` 補一筆 |

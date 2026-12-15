@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>autoclip — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>autoclip</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/zhouxiaoka/autoclip" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>autoclip</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/zhouxiaoka/autoclip</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>zhouxiaoka (個人維護) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>22928 stars, 3085 forks, last commit 2026-12-07 (<code>main</code>), latest release <code>v1.7.0</code> (2026-12-07) (2026-12-07 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>把播客, 訪談, 課程與直播錄影等長片自動剪成多支短影音的本機工具, 一併產出字幕, 封面, 發布文案與 ZIP 發布包, 提供桌面 App, CLI 與 MCP server</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>autoclip</code> 是開源的 OpusClip 替代品: 輸入 YouTube / Bilibili 連結或本機長片, LLM 讀逐字稿挑出完整段落, 再由本機 FFmpeg 裁直式, 燒字幕並輸出各平台成片.
+最大優勢是從長片到發布包一次做完, 而且有 <code>零 API key</code> 的 MCP 流程, 讓 Claude Code 自己選段, <code>autoclip</code> 只負責轉錄與渲染; 專案自測 1h43m 有字幕影片 7.5 分鐘出 10 支, 文字模型約 ¥0.09 (本筆記未實測).
+最大限制有三個: 零 key 流程的直式裁切固定在畫面正中央, 沒有人臉追蹤; 一般流程預設在片尾加 1.8 秒 AutoClip 品牌動畫; 後端沒有登入機制, Docker 部署會把 API key 暴露給同網段.
+適合有大量對白的長片批次拆短片; 不適合精修單支影片, 也不適合直接架成對外服務.
+建議 <code>採用</code>, 範圍限本機 CLI / MCP, 鎖定版本並使用獨立資料目錄, 因為這條路徑不需要安裝未簽章的 App, 也不開網路埠. 與同類相比, <a href="video-use.html"><code>video-use</code></a> 是用對話把素材剪成一支精修片, <a href="openshot-qt.html"><code>openshot-qt</code></a> 是手動時間軸剪輯器, 本專案是一支長片拆成多支短片的量產管線.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>它解決&quot;長片裡哪幾段值得單獨發, 以及每段都要重做直式, 字幕, 封面與文案&quot; 的重複工作.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>主要檔案</th>
+<th>機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 匯入</td>
+<td><code>backend/services/quick_output_runner.py</code></td>
+<td>本機檔案, 或 HTTPS 的 YouTube / Bilibili 連結 (<code>yt-dlp</code>)</td>
+</tr>
+<tr>
+<td>2. 轉錄</td>
+<td><code>backend/utils/speech_recognizer.py</code></td>
+<td>有字幕就直接用; 否則走本機 Whisper / SenseVoice 或雲端 ASR</td>
+</tr>
+<tr>
+<td>3. 選段</td>
+<td><code>backend/pipeline/clip_finder.py</code>, <code>quality.py</code></td>
+<td>逐字稿整段送 LLM, 回傳起訖行號, 標題, 理由與分數, 再對齊字幕邊界並去重</td>
+</tr>
+<tr>
+<td>4. 取景</td>
+<td><code>backend/services/studio/framing.py</code></td>
+<td>依鏡頭切換分段, 用 YuNet 找臉, 單人鏡頭裁切, 多人或投影片改為完整畫面加模糊背景</td>
+</tr>
+<tr>
+<td>5. 包裝與渲染</td>
+<td><code>backend/services/studio/render.py</code>, <code>packaging_html.py</code></td>
+<td>FFmpeg 燒字幕, HTML 模板疊層, 封面與文案</td>
+</tr>
+<tr>
+<td>6. 交付</td>
+<td><code>publish_kit.py</code>, <code>nle_export.py</code></td>
+<td>ZIP 發布包, 或匯出 Premiere, DaVinci Resolve, Final Cut Pro, 剪映, CapCut 專案</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用入口有三種: 桌面 App (Tauri, Apple Silicon macOS 與 Windows x64), CLI / MCP (<code>uvx autoclip-mcp</code>), Docker Web (FastAPI + Redis + Celery).</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>選段方式與成本</td>
+<td>整份逐字稿一次判斷, 約一小時一個視窗; 專案自測每支長片文字模型費用 ¥0.02-0.20</td>
+<td>選段主要依賴對白; 本機小模型的視窗縮到 20 分鐘以下; 初始標題固定用中文</td>
+<td>對白型長片便宜且快, 低對白素材要另配視覺模型</td>
+</tr>
+<tr>
+<td>Agent 整合</td>
+<td>20 個 MCP tools, 附 skill 與 <code>--json</code> CLI; 零 key 流程可用 Claude Code 自己選段</td>
+<td>零 key 流程只有中央裁切; 缺 Whisper 時仍回 <code>ok: true</code> 但沒有逐字稿</td>
+<td>整合度高, 零 key 流程要自己檢查輸出</td>
+</tr>
+<tr>
+<td>隱私與安全邊界</td>
+<td>剪輯與渲染在本機; <code>uvx</code> 安裝的版本沒有內建遙測 key</td>
+<td>桌面版遙測預設開啟; Docker 無登入且公開 API key, Redis 與 Flower</td>
+<td>本機 CLI / MCP 可用, Docker 只能放隔離網路</td>
+</tr>
+<tr>
+<td>成片可用性</td>
+<td>直式取景, 硬體編碼, 可匯出到剪輯軟體再修</td>
+<td>片尾品牌動畫預設開啟; 仍有字幕不同步回報; 沒有繁體中文輸出設定</td>
+<td>當初剪產生器使用, 發布前逐支檢查</td>
+</tr>
+<tr>
+<td>發行與維護</td>
+<td>更新極快, 測試多, 有 CI 建置與 SHA-256</td>
+<td>安裝檔未經 Apple 公證; 單人維護; 版本變動頻繁</td>
+<td>鎖版本使用, 優先走 PyPI</td>
+</tr>
+</tbody>
+</table></div>
+<h3>選段方式與成本</h3>
+<ul>
+<li>證據: <code>backend/pipeline/clip_finder.py:1-18, 41-44, 72-77, 239-251, 269-290</code>, <code>docs/COST_PER_VIDEO.md:3-12, 18-22</code>.</li>
+<li>優勢: 舊流程把逐字稿切成 5000 字小塊再跑四步, 新流程改為整段一次判斷, 雲端模型視窗為 60 分鐘或 70,000 字元, 重疊 4 分鐘. Prompt 明確要求每段是完整問答, 不停在半句話, 也不帶進下一題. 專案自測 (2026-10-01, Apple Silicon, <code>qwen-plus</code>): 1h43m 英文影片有作者字幕, 7.5 分鐘出 10 支, ¥0.09; 2h52m 中文影片無字幕, 29.5 分鐘出 10 支, ¥0.20, 其中本機 Whisper 佔 23 分鐘.</li>
+<li>劣勢: 上述費用只含文字模型, 雲端 ASR, 視覺模型與 AI 生圖另計, 且素材與設定各不相同, 文件自己註明不能當成統一測速. 使用本機模型時視窗縮為 20 分鐘 / 12,000 字元, Ollama context 低於 16,384 時再縮小, 因此跨段比較能力較弱 (推論). 選段 prompt 要求標題一律用中文寫.</li>
+<li>結論: 瓶頸在轉錄, 不在選段; 先備好字幕檔 (<code>--srt</code>) 效益最大.</li>
+</ul>
+<h3>Agent 整合</h3>
+<ul>
+<li>證據: <code>backend/mcp_server.py:80-145, 222-284, 585-622, 685-688, 757-760</code>, <code>backend/services/zero_key_pipeline.py:145-169, 299-325, 413-452</code>, <code>backend/services/studio/framing.py:488-495</code>, <code>backend/services/studio/jobs.py:1842-1848</code>, <code>backend/utils/speech_recognizer.py:1571-1574</code>, <code>skills/autoclip/SKILL.md</code>.</li>
+<li>優勢: MCP server 共 20 個 tools (18 個固定, 加上預設開啟的 <code>cancel_job</code> 與 <code>list_styles</code>; 其中 7 個標為 deprecated). <code>start_quick_output</code> 立即回傳 <code>project_id</code>, 之後依 <code>poll_after_sec</code> 輪詢. 零 key 流程分兩步: <code>prepare_media</code> 下載並轉錄, Agent 讀字幕決定 <code>start</code> / <code>end</code> / <code>title</code>, 再由 <code>render_from_plan</code> 渲染, 兩步都不呼叫 LLM. Bilibili 投稿工具預設 <code>visibility=&quot;private&quot;</code>.</li>
+<li>劣勢:
+<ul>
+<li><code>render_from_plan</code> 建立直式草稿時只設 <code>layout=&quot;crop&quot;</code>, 沒有呼叫人臉取景, 裁切位置停在預設的 <code>crop_x=0.5</code>. 說話者坐在畫面左右側時會被切掉 (推論, 未實測). 一般流程 <code>start_quick_output</code> 才有說話者追蹤.</li>
+<li>轉錄失敗時例外只寫 debug log, <code>prepare_media</code> 仍回傳 <code>ok: true</code>, 但 <code>srt_path</code> 為空, <code>cue_count</code> 為 0. <code>faster-whisper</code> 不在套件相依清單內, 用 <code>uvx</code> 執行且影片沒有字幕時容易遇到.</li>
+<li>零 key 流程的轉錄使用 <code>method=&quot;auto&quot;</code>; 如果同一資料目錄已設定雲端 ASR, 音訊會上傳, 結果仍標成 <code>whisper_local</code>.</li>
+<li><code>transcript_preview</code> 只回傳前 120 句, Agent 要自己讀 <code>srt_path</code> 才看得到全文.</li>
+<li>Tool 說明與 skill 全為簡體中文, 未指定平台時預設 <code>douyin</code>.</li>
+</ul>
+</li>
+<li>結論: 用 Claude Code 選段可行, 呼叫後要檢查 <code>transcription_engine</code> 與 <code>cue_count</code>, 並把素材限制在主體置中的畫面.</li>
+</ul>
+<h3>隱私與安全邊界</h3>
+<ul>
+<li>證據: <code>docs/PRIVACY.en.md:8, 18-20, 27-53</code>, <code>backend/services/studio/qa/telemetry.py:32-37, 50-65</code>, <code>src-tauri/src/backend_manager.rs:126-132</code>, <code>backend/core/local_origin_guard.py:1-14</code>, <code>backend/app_factory.py:87-89</code>, <code>backend/api/v1/settings.py:420-439, 634-685</code>, <code>docker-compose.yml:7-8, 27-29, 142-143</code>, <code>Dockerfile:115</code>, <code>docs/DOCKER.en.md:42</code>.</li>
+<li>優勢: 影片留在本機, 雲端模型只收到字幕文字, 開啟視覺分析時才送抽樣畫面. 搭配 Ollama / LM Studio 與本機 ASR 可以離線分析. PostHog key 在建置桌面版時才編入, Python 套件只讀環境變數, 因此 <code>uvx</code> 版本在沒有設定該變數時不送遙測. 桌面模式只接受 <code>127.0.0.1</code> / <code>localhost</code> 的 Host, 並檢查寫入請求的來源.</li>
+<li>劣勢:
+<ul>
+<li>桌面版的 PostHog 使用統計與 Sentry 當機回報預設開啟, 資料存放在美國, 可在 Settings -&gt; App 關閉. 隱私政策自己標明是待法務審閱的草稿.</li>
+<li>App 內送出的回饋文字會公開成 GitHub Issue 或 Discussion.</li>
+<li>原始碼註解直接寫明後端沒有登入機制. <code>GET</code> 設定端點會回傳 <code>settings.json</code> 內的明文 API key. Docker 版監聽 <code>0.0.0.0:8000</code>, 並對外發布 3000, 8000, 6379 (Redis 無密碼) 與 5555 (Flower), 同網段任何人都能連 (依設定檔判讀, 未實測).</li>
+</ul>
+</li>
+<li>結論: 本機 CLI / MCP 的資料外流面最小. Docker 版要先把 ports 綁到 <code>127.0.0.1</code>, 或放在有驗證的 reverse proxy 後面.</li>
+</ul>
+<h3>成片可用性</h3>
+<ul>
+<li>證據: <code>backend/services/output_branding.py:1-6, 27, 34-52</code>, <code>backend/services/studio/jobs.py:67-69, 2437</code>, <code>backend/services/studio/models.py:308</code>, <code>backend/services/studio/framing.py:1-24</code>, <code>backend/services/video_encoder.py:1-7, 101-102</code>, <code>backend/services/studio/nle_export.py:1-9</code>, <code>backend/services/platform_strategy.py:38, 109-144</code>, <code>docs/research/2026-10-what-drives-views/article-en.md</code>, issues <a href="https://github.com/zhouxiaoka/autoclip/issues/911" target="_blank" rel="noopener noreferrer">#911</a>, <a href="https://github.com/zhouxiaoka/autoclip/issues/923" target="_blank" rel="noopener noreferrer">#923</a>, <a href="https://github.com/zhouxiaoka/autoclip/issues/937" target="_blank" rel="noopener noreferrer">#937</a>, <a href="https://github.com/zhouxiaoka/autoclip/issues/946" target="_blank" rel="noopener noreferrer">#946</a>.</li>
+<li>優勢: 取景以鏡頭為單位, 說話者切換時平滑移動, 多人或投影片改為完整畫面. macOS 使用 VideoToolbox 硬體編碼, 失敗時退回 <code>libx264</code>. 可匯出 5 種剪輯軟體專案, 自動結果還能手動修.</li>
+<li>劣勢:
+<ul>
+<li>一般流程預設附加 1.8 秒 AutoClip 片尾, 已有使用者抱怨是浮水印 (#911, #923). 可在匯入畫面關閉; CLI / MCP 沒有對應參數, 要在資料目錄放 <code>output-branding.json</code>, 內容為 <code>{&quot;enabled&quot;: false}</code>. 零 key 流程預設不加片尾.</li>
+<li><code>v1.7.0</code> 仍有字幕早於說話者的回報 (#946).</li>
+<li>平台語言只有 <code>zh</code> 與 <code>en</code> 兩種, 原始碼搜尋不到簡繁轉換, 繁體中文輸出要自備 <code>.srt</code> 或事後轉換 (推論).</li>
+<li>專案自己分析 158 支短片的結論是: 片段內容與起點比模板和特效更能預測觀看數, 因此大量模板的實際效益有限 (推論, 樣本由專案團隊自選).</li>
+</ul>
+</li>
+<li>結論: 適合快速產生候選片段, 每支發布前要人工看過字幕同步與裁切.</li>
+</ul>
+<h3>發行與維護</h3>
+<ul>
+<li>證據: GitHub API (2026-12-07: releases <code>v1.6.3</code> 至 <code>v1.7.0</code> 共 8 版, 2026-11-28 至 2026-12-07; 2026-11-07 起約 535 commits; 10 個 open issues, 221 個 closed issues), <code>CODE_SIGNING.md</code>, <a href="https://github.com/zhouxiaoka/autoclip/issues/119" target="_blank" rel="noopener noreferrer">#119</a>, <code>README.md:308, 520</code>, <code>pyproject.toml</code>, PyPI JSON API.</li>
+<li>優勢: 十天內發布 8 版, 問題處理快. Repo 內約 581 個測試檔 (依檔名計算, 未執行). 安裝檔由 GitHub Actions 建置並附 SHA-256. PyPI 上的 <code>autoclip-mcp</code> 與 release 同為 <code>1.7.0</code>, 相依套件全部鎖定版本.</li>
+<li>劣勢: macOS 版沒有 Apple 公證, 首次開啟要移除 quarantine 屬性或手動放行. README 說明由一人維護, 不提供即時支援; commit 以作者 (1496) 與 <code>cursoragent</code> (290) 為主. 更新頻率高, 行為也容易跟著變. Whisper, OpenCV 與 Playwright 等元件在需要時才安裝到資料目錄, 首次執行需要網路.</li>
+<li>結論: 固定版本號, 升級前用同一支影片比對輸出.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p>本機現況 (2026-12-07): Apple M4 / 16 GB, 已有 <code>uv</code>, <code>ffmpeg 9.1</code>, <code>yt-dlp</code>, Google Chrome 與 Python 3.11.14; 未安裝 AutoClip, <code>faster-whisper</code> 未安裝, Ollama 已安裝但服務沒有啟動.</p>
+</li>
+<li>
+<p>系統需求: <code>pyproject.toml</code> 要求 Python <code>&gt;=3.11</code>, README 寫 3.10+, 以前者為準.</p>
+</li>
+<li>
+<p>下載大小: macOS <code>.dmg</code> 約 207 MB, Windows 安裝檔約 215 MB, PyPI wheel 約 27.6 MB (不含相依套件與模型).</p>
+</li>
+<li>
+<p>建議的試用方式 (未執行):</p>
+<pre><code class="language-bash"># MCP: 鎖定版本, 加入本機 Whisper, 使用獨立資料目錄
+claude mcp add autoclip -e AUTOCLIP_DATA_DIR=&quot;$HOME/autoclip-demo&quot; -- \
+  uvx --python 3.11 --with faster-whisper autoclip-mcp==1.7.0
+
+# 一般流程關閉片尾品牌動畫
+mkdir -p &quot;$HOME/autoclip-demo&quot;
+echo '{&quot;enabled&quot;: false}' &gt; &quot;$HOME/autoclip-demo/output-branding.json&quot;
+
+# CLI: 已有字幕時最快, 需要先設定模型
+AUTOCLIP_DATA_DIR=&quot;$HOME/autoclip-demo&quot; \
+  uvx --python 3.11 --from autoclip-mcp==1.7.0 \
+  autoclip produce talk.mp4 --srt talk.srt --platform youtube_shorts --json
+</code></pre>
+</li>
+<li>
+<p>支援平台 ID: <code>tiktok</code>, <code>youtube_shorts</code>, <code>instagram_reels</code>, <code>youtube_long</code> (至少 180 秒), <code>douyin</code>, <code>xiaohongshu</code>, <code>bilibili</code>.</p>
+</li>
+<li>
+<p>CLI / MCP 未指定模板時使用 <code>classic</code>, 桌面版預設 <code>editorial</code>, 同一支影片從兩個入口產出的外觀會不同.</p>
+</li>
+<li>
+<p>處理他人影片前要自行確認授權; 工具只負責下載與剪輯.</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同類筆記: <a href="video-use.html"><code>video-use.md</code></a> (對話式剪輯 skill, 把素材剪成一支成片) · <a href="openshot-qt.html"><code>openshot-qt.md</code></a> (桌面時間軸剪輯器與 JSON-RPC CLI)</li>
+<li>官方: <a href="https://autoclip.tv/en/" target="_blank" rel="noopener noreferrer">autoclip.tv</a> · <a href="https://docs.autoclip.tv" target="_blank" rel="noopener noreferrer">docs.autoclip.tv</a> · <a href="https://github.com/zhouxiaoka/autoclip/blob/main/docs/MCP.en.md" target="_blank" rel="noopener noreferrer">MCP 指南</a> · <a href="https://github.com/zhouxiaoka/autoclip/blob/main/docs/PRIVACY.en.md" target="_blank" rel="noopener noreferrer">隱私政策</a></li>
+<li>成本與時間紀錄: <a href="https://github.com/zhouxiaoka/autoclip/blob/main/docs/COST_PER_VIDEO.md" target="_blank" rel="noopener noreferrer">COST_PER_VIDEO.md</a></li>
+<li>研究筆記: <a href="https://github.com/zhouxiaoka/autoclip/blob/main/docs/research/2026-10-what-drives-views/article-en.md" target="_blank" rel="noopener noreferrer">Pick the moment, not the effect</a></li>
+<li>已知問題: <a href="https://github.com/zhouxiaoka/autoclip/issues/96" target="_blank" rel="noopener noreferrer">#96</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/autoclip.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

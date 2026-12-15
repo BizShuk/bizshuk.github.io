@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>llmfit — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>llmfit</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/AlexsJones/llmfit" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>llmfit</h1>
+<p>來源: <a href="https://github.com/AlexsJones/llmfit" target="_blank" rel="noopener noreferrer">AlexsJones/llmfit</a> (MIT, ~39k stars, Rust, 最新 release <code>v1.1.20</code> 2026-11-03) · <a href="https://llmfit.axjns.dev" target="_blank" rel="noopener noreferrer">website</a> · <a href="https://github.com/AlexsJones/llmfit/blob/main/API.md" target="_blank" rel="noopener noreferrer">API.md</a></p>
+<p>一個 terminal 工具, 回答「我這台機器能順跑哪些 open-source LLM」. 偵測 CPU, RAM, GPU / VRAM 與加速 backend (CUDA / Metal / ROCm / SYCL / Ascend), 再把內建 catalog 中數百個模型逐一以 quality, speed, fit, context 四個維度打分, 並自動挑出放得下的最高品質 quantization. 預設開 TUI (Terminal UI, 終端互動介面), 也有 CLI, Web dashboard, REST API 與 MCP server.</p>
+<p>這個 repo <code>不是 Claude skill</code>: 根目錄沒有 <code>SKILL.md</code>, 是一個 Rust workspace. 內附的 <a href="https://github.com/AlexsJones/llmfit/tree/main/skills/llmfit-advisor" target="_blank" rel="noopener noreferrer"><code>skills/llmfit-advisor</code></a> 是給 OpenClaw agent 用的 skill. 列在這裡作為外部參考, 用於本機模型選型, 或經由 MCP / <code>--json</code> 讓 agent 查詢「這台機器能跑什麼」.</p>
+<h2>功能</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hardware detection</td>
+<td><code>nvidia-smi</code> (多 GPU 合計 VRAM), <code>rocm-smi</code>, Intel Arc sysfs, Apple Silicon unified memory, <code>npu-smi</code></td>
+</tr>
+<tr>
+<td>Dynamic quantization</td>
+<td>從 Q8_0 往下走到 Q2_K, 挑放得下的最高品質; 全 context 放不下再試半 context. 支援 GGUF / AWQ / GPTQ / EXL2 / MLX</td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td>Quality / Speed / Fit / Context 各 0-100, 依 use case (General, Coding, Reasoning, Chat, Multimodal, Embedding) 加權成總分</td>
+</tr>
+<tr>
+<td>Speed estimation</td>
+<td>以記憶體頻寬估 tok/s: <code>(bandwidth_GB_s / model_size_GB) × 0.55</code>; 約 80 張已知 GPU 查表, 未知則用 per-backend 常數</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>以 active parameters 估 VRAM 與速度 (例: Mixtral 8x7B 由 23.9 GB 降到 ~6.6 GB)</td>
+</tr>
+<tr>
+<td>Hardware simulation</td>
+<td><code>--memory</code> / <code>--ram</code> / <code>--cpu-cores</code> / <code>--profile &lt;name|file.json&gt;</code> 模擬別台或未發售的硬體</td>
+</tr>
+<tr>
+<td>Plan</td>
+<td><code>llmfit plan &lt;model&gt; --context 8192 --target-tps 25</code> 反推跑某模型需要的硬體</td>
+</tr>
+<tr>
+<td>Runtime providers</td>
+<td>偵測 Ollama, llama.cpp, MLX, Docker Model Runner, LM Studio 已裝的模型, TUI 按 <code>d</code> 直接下載</td>
+</tr>
+<tr>
+<td>Benchmark</td>
+<td><code>llmfit bench</code> 量實際 tok/s 與 TTFT, 實測值取代估計值; <code>--share</code> 從 TUI 直接把結果送 PR 回 community 資料庫</td>
+</tr>
+<tr>
+<td>Cluster mode (preview)</td>
+<td>讀 Ray Dashboard 產生 <code>cluster.toml</code>, 判斷模型能否跨多節點切分給 vLLM; 只讀不排程</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><code>llmfit storage --keep 3</code> 估算保留 N 個模型需要的 SSD 容量</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Agent 介面</h2>
+<ul>
+<li>CLI: 任何子命令加 <code>--json</code>, 例如 <code>llmfit recommend --json --use-case coding --limit 3</code>, <code>llmfit --json system</code>, <code>llmfit info &quot;&lt;model&gt;&quot;</code>.</li>
+<li>REST: <code>llmfit serve</code> (預設 <code>127.0.0.1:8787</code>), 端點 <code>/health</code>, <code>/api/v1/system</code>, <code>/api/v1/models</code>, 並附 Web dashboard; 可改用 <code>--unix-socket &lt;path&gt;</code>.</li>
+<li>MCP (stdio): <code>llmfit serve --mcp</code>, 提供 6 個 tool: <code>get_system_specs</code>, <code>recommend_models</code>, <code>search_models</code>, <code>plan_hardware</code>, <code>get_runtimes</code>, <code>get_installed_models</code>.</li>
+</ul>
+<p>Claude Code 接法 (<code>.mcp.json</code>, 推論, 未實測):</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;llmfit&quot;: { &quot;command&quot;: &quot;llmfit&quot;, &quot;args&quot;: [&quot;serve&quot;, &quot;--mcp&quot;] }
+  }
+}
+</code></pre>
+<h2>安裝</h2>
+<ul>
+<li>macOS / Linux: <code>brew install AlexsJones/llmfit/llmfit</code>, 或 <code>curl -fsSL https://llmfit.axjns.dev/install.sh | sh</code> (加 <code>-s -- --local</code> 裝到 <code>~/.local/bin</code>).</li>
+<li>Python: <code>uv tool install -U llmfit</code> 或 <code>uvx llmfit</code>.</li>
+<li>Windows: <code>winget install --exact --id AlexsJones.llmfit</code> / <code>scoop install llmfit</code>.</li>
+<li>Container: <code>docker run -d -p 8787:8787 ghcr.io/alexsjones/llmfit serve</code>.</li>
+<li>從原始碼: <code>cargo build --release</code>; 要內嵌 dashboard 需先在 <code>llmfit-web/</code> 跑 <code>npm ci &amp;&amp; npm run build</code>.</li>
+</ul>
+<h2>適用情境</h2>
+<ul>
+<li>在 Apple Silicon 開發機上挑 MLX / GGUF 模型給 pm2 常駐的本機 LLM server 前, 先確認 fit 與預估 tok/s, 避免把記憶體吃爆.</li>
+<li>採購或升級硬體前, 用 <code>--profile</code> / <code>plan</code> 模擬「換成 64GB / 某張 GPU 能跑到哪個模型」.</li>
+<li>讓 agent 透過 MCP 自己查本機能力, 再決定要叫本機模型還是雲端 API.</li>
+</ul>
+<h2>注意</h2>
+<ul>
+<li>速度與 fit 是<code>估計值</code>, 依頻寬模型推算; 要可靠數字請跑 <code>llmfit bench</code> 實測, 或看 <code>llmfit info</code> 的 <code>estimate_basis</code> 確認假設.</li>
+<li>模型 catalog 在編譯時內嵌 (<code>llmfit-core/data/hf_models.json</code>), 新模型要等新 release, 或依 <a href="https://github.com/AlexsJones/llmfit/blob/main/docs/custom-models.md" target="_blank" rel="noopener noreferrer">custom models</a> 自行加入.</li>
+<li><code>serve --host 0.0.0.0</code> 會把硬體資訊與 API 暴露到 LAN, 文件未提到任何驗證機制 (推論); 對外請放在 reverse proxy 後或只綁 loopback.</li>
+<li>只有在使用下載, provider 查詢或 leaderboard 等功能時才會連外; 本身無 telemetry.</li>
+<li>Cluster mode 仍是 preview, 只對 mock Ray Dashboard 測試過.</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/llmfit.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

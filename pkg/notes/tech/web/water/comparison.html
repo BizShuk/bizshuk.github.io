@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>網頁水面實作比較 (Web Water Implementations Comparison) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>web</span>
+        <span class="sep">/</span>
+        <span>water</span>
+        <span class="sep">/</span>
+        <span>comparison</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>網頁水面實作比較 (Web Water Implementations Comparison)</h1>
+<p>比較 <a href="waves.html">waves.md</a>, <a href="webgl-water.html">webgl-water.md</a>, <a href="3D-Ocean.html">3D-Ocean.md</a>,
+<a href="Threejs-WebGPU-IFFT-Ocean.html">Threejs-WebGPU-IFFT-Ocean.md</a> 四種做法, 並納入其他沿 <code>waves</code> 路線發展的 repo,
+判斷哪一種在 <code>高效能 + 大量物件</code> 下擴充能力最好.</p>
+<ul>
+<li>判斷依據: 2026-11-20 shallow clone 五個 repo 後讀原始碼與 GitHub API; <code>未實測 FPS</code>, 成本皆由原始碼常數推導</li>
+<li>「物件」指漂浮或與水互動的場景物體 (船, 浮標, 碎片), 不是水面網格本身</li>
+</ul>
+<h2>結論 (Verdict)</h2>
+<ul>
+<li><code>架構路線勝出: 頻譜 + FFT (waves 系)</code>. 水面成本 <code>O(R² log R)</code> 與物件數 N, 海域面積都無關; displacement map 是週期函數, 天然可鋪磚 (tiling); 物件只需「取樣高度」這個單向耦合, 可整批放到 GPU</li>
+<li><code>程式碼本身勝出: Threejs-WebGPU-IFFT-Ocean, 但需先修三處</code>. <code>dli/waves</code> 是 WebGL1 + 全域變數 + 無 scene graph, 要加任何物件都得自寫 renderer; <a href="https://github.com/Spiri0/Threejs-WebGPU-IFFT-Ocean" target="_blank" rel="noopener noreferrer">Spiri0/Threejs-WebGPU-IFFT-Ocean</a> 是唯一同時具備 compute IFFT, 多 cascade, LOD 與 three.js scene graph 的 repo. 但它自己的水面已用掉 <code>748 draw call</code> 與約 <code>95 MiB</code> GPU memory, 且有 chunk 記憶體洩漏; 不先修, 加物件的預算會被水面吃掉</li>
+<li><code>webgl-water</code> 的價值在<code>局部雙向互動</code> (物體推水), 但每個 pixel 的成本隨 N 線性成長, 只能當「相機附近的局部 wake 層」疊加</li>
+<li><code>3D-Ocean</code> 只有 three.js scene graph 這一點可取; 水面是平的, 沒有可擴充的物理核心</li>
+</ul>
+<h2>四種做法的本質 (Approaches)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向</th>
+<th>waves (dli)</th>
+<th>webgl-water (evanw)</th>
+<th>3D-Ocean (Seth-arc)</th>
+<th>Threejs-WebGPU-IFFT-Ocean (Spiri0)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>水面模型</td>
+<td>頻譜 + GPU FFT (Tessendorf)</td>
+<td>波動方程 heightfield</td>
+<td>無模擬, normal map 捲動</td>
+<td>JONSWAP + TMA 頻譜, 3 cascade IFFT</td>
+</tr>
+<tr>
+<td>有無真實浪高</td>
+<td>有 (含 choppy 水平位移)</td>
+<td>有 (小振幅)</td>
+<td><code>無</code>, 幾何永遠是平面</td>
+<td>有, 250 m 長浪到 1 cm 細節 + Jacobian 泡沫</td>
+</tr>
+<tr>
+<td>物件耦合</td>
+<td><code>無物件</code></td>
+<td>雙向, 但寫死 1 顆球</td>
+<td>無 (宣稱的 ripple 是死碼)</td>
+<td><code>無</code> (issue #7 詢問浮力, 無回應)</td>
+</tr>
+<tr>
+<td>場景範圍</td>
+<td>單一 2000m 網格, 無 tiling / LOD</td>
+<td>固定 2x2 泳池</td>
+<td>10km 平面, far=500 裁切</td>
+<td>1,000 km quadtree LOD, 實際可見約 4 km (霧)</td>
+</tr>
+<tr>
+<td>框架</td>
+<td>原生 WebGL1</td>
+<td>自家 <code>lightgl.js</code></td>
+<td>three.js r158 (WebGL)</td>
+<td>three.js 0.179 WebGPU + TSL, 無 WebGL fallback</td>
+</tr>
+<tr>
+<td>每幀 draw call</td>
+<td>22</td>
+<td>9</td>
+<td>約 3</td>
+<td>234 compute dispatch + 約 748 draw (相機 5 m, 視錐裁切前)</td>
+</tr>
+<tr>
+<td>GPU memory</td>
+<td>約 32 MiB</td>
+<td>約 7 MiB</td>
+<td>約 40 MiB (多為無用 shadow map)</td>
+<td>約 95 MiB cascade + 57 MiB chunk geometry</td>
+</tr>
+<tr>
+<td>主要成本</td>
+<td>FFT 18 pass (約 5.5M fragment)</td>
+<td>螢幕解析度 x 解析 ray tracing</td>
+<td>fill rate + mirror 重繪</td>
+<td>IFFT dispatch 數 + chunk draw call</td>
+</tr>
+</tbody>
+</table></div>
+<h2>物件數 N 增加時的擴充性 (Scaling with N Objects)</h2>
+<h3>webgl-water: <code>O(pixels x N)</code>, 最差</h3>
+<p>原始碼中球是<code>單一 uniform</code> (<code>sphereCenter</code>, <code>sphereRadius</code>), 散佈在 5 個 shader. 擴到 N 個物件時:</p>
+<ul>
+<li>水面 fragment shader 的反射與折射各 1 條射線, 每條都要對每個物件求交 -&gt; 每 pixel <code>2N</code> 次求交; ambient occlusion 也是逐物件相乘</li>
+<li><code>moveSphere</code> 每個物件 1 個 fullscreen pass (65,536 fragment), 或改成 shader 內迴圈 N 次</li>
+<li>caustic pass 的球影同樣逐物件計算</li>
+<li>解析 ray tracing 只對 sphere / box 有封閉解, 任意 mesh 無法加入</li>
+</ul>
+<p>結論: 成本與螢幕像素和 N 相乘, N 到數十就會掉幀 (<code>推論</code>, 依 shader 結構推得). 但「加舊體積, 扣新體積」的排水手法本身可改成 <code>instanced splat</code> (每物件畫一個小 quad 到 heightfield), 成本變成 <code>O(N x 物件足跡)</code>, 這部分值得保留.</p>
+<h3>3D-Ocean: 渲染成本 <code>2x</code>, 物理成本 <code>0</code> (因為沒有物理)</h3>
+<ul>
+<li>three.js scene graph 加物件最容易, <code>InstancedMesh</code> 可把 N 個同型物件壓成 1 個 draw call</li>
+<li>但 <code>Water</code> 的 mirror reflection 會把整個場景再畫一次, 每個物件的頂點成本都 <code>x2</code></li>
+<li>水面沒有高度, 物件無從「浮」起來; 要有浮力就得換掉整個水面方案</li>
+</ul>
+<h3>waves 系 (FFT): 水面 <code>O(1)</code>, 物件 <code>O(N)</code> 且可全 GPU</h3>
+<ul>
+<li>水面成本只看 FFT 解析度 R, 與 N 和海域大小無關</li>
+<li>物件浮力 = 在物件位置取樣 displacement map, 屬單向耦合 (水推物件, 物件不推水), 不需要每物件額外 render pass</li>
+<li>原始 <code>dli/waves</code> 把 displacement map 設成 <code>CLAMP_TO_EDGE</code>, 只畫單一網格; FFT 輸出本身是週期函數, 改成 <code>REPEAT</code> 即可無限鋪磚</li>
+</ul>
+<h3>Threejs-WebGPU-IFFT-Ocean: 水面 <code>O(1)</code> 但基線偏高, 物件 <code>O(N)</code> 待補</h3>
+<p>它解掉 <code>dli/waves</code> 的範圍問題 (quadtree LOD), 物件也能直接放進 three.js scene. 但擴充前有三個基線成本:</p>
+<ul>
+<li><code>水面本身就是「大量物件」</code>: 每個 chunk 是獨立 <code>Mesh</code>, 相機 5 m 時 748 個 draw call; 再加 N 個物件時, draw call 預算多半已被水面用掉. 所有 chunk 的本地網格都是同一張 36x36, <code>推論</code>: 改成單一 <code>InstancedMesh</code> 可收成 1 個 draw call, worker 也能移除</li>
+<li><code>記憶體會一直長</code>: <code>src/</code> 沒有任何 <code>dispose()</code>, 退役 chunk 的 <code>BufferGeometry</code> 留在 GPU 上. 長時間飛行加上 N 個物件會更快耗盡記憶體</li>
+<li><code>compute 管線偏碎</code>: 3 層 x 78 = 234 個 dispatch/frame; <code>推論</code>: 用 workgroup shared memory 每方向 1 個 dispatch, 可降到每層約 4 個</li>
+</ul>
+<p>浮力的接點已經有了: displacement 是 storage texture, 加一個 compute pass 對 N 個取樣點讀值即可, 不需要 CPU readback. 但它的 vertex shader 依距離用 <code>LOD_SCALE = 3.7</code> 衰減位移 (5 m 層 18.5 m 外就沒了), 浮力取樣要讀<code>未衰減</code>的原值, 否則遠方物件會與畫面上的浪對不上</p>
+<h2>新一代 waves 系 repo (Modern Successors)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Repo</th>
+<th>Stars / 最後 push</th>
+<th>框架</th>
+<th>擴充相關能力</th>
+<th>缺口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/jbouny/fft-ocean" target="_blank" rel="noopener noreferrer">jbouny/fft-ocean</a></td>
+<td>354 / 2015-11-12</td>
+<td>three.js (舊版, WebGL)</td>
+<td><code>dli/waves</code> 的 three.js 移植</td>
+<td>無 buoyancy, 已停更</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Popov72/OceanDemo" target="_blank" rel="noopener noreferrer">Popov72/OceanDemo</a></td>
+<td>152 / 2024-07-23</td>
+<td>Babylon.js 5.28 WebGPU</td>
+<td>3 個 cascade (<code>lengthScale</code> 250 / 17 / 5m), WGSL compute FFT, <code>Buoyancy.addMesh()</code> 浮力 API</td>
+<td>浮力在 CPU</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Spiri0/Threejs-WebGPU-IFFT-Ocean" target="_blank" rel="noopener noreferrer">Spiri0/Threejs-WebGPU-IFFT-Ocean</a> (詳見 <a href="Threejs-WebGPU-IFFT-Ocean.html">筆記</a>)</td>
+<td>143 / 2025-12-12</td>
+<td>three.js 0.179 WebGPU (TSL)</td>
+<td>512 IFFT, 3 cascade, CDLOD quadtree + morphing, 7 個 Web Worker 建網格, Jacobian 泡沫; <code>推論</code> 是 Unity <code>gasgiant/FFT-Ocean</code> 的移植</td>
+<td><code>無 buoyancy</code>, 無 <code>dispose()</code>, 748 個獨立 chunk <code>Mesh</code>, 只能鍵盤操作</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Popov72/OceanDemo</code> 的浮力路徑 (讀 <code>wavesGenerator.ts</code> 與 <code>buoyancy.ts</code> 確認):</p>
+<ol>
+<li>每次 <code>update()</code> 都對 cascade 0 的 displacement 做非同步 <code>readPixels</code>, 結果存成 <code>Uint16Array</code> (half float)</li>
+<li>CPU 端每個物件取 3 個 frame 點, 每點做 4 次 displacement 反推迭代求水面高度, 再算傾角</li>
+<li>成本: CPU <code>O(N x 3 x 4)</code>, 每幀固定一次 GPU-&gt;CPU 讀回; 只讀最大 cascade, 5m / 17m 的短浪不影響浮力; 讀回非同步, 浮力資料延遲 1 幀以上 (<code>推論</code>)</li>
+</ol>
+<p>N 到數百仍可行 (<code>推論</code>), 但 readback 是管線同步點, 而且物件在 CPU 端逐一更新矩陣, N 再大就卡在 JS.</p>
+<h2>最佳擴充架構 (Recommended Architecture)</h2>
+<p>以 <code>Spiri0/Threejs-WebGPU-IFFT-Ocean</code> 為底, 依層疊加:</p>
+<ol>
+<li><code>水面核心</code>: 保留其 3-cascade IFFT + quadtree LOD (已具備), 加物件前先修三處: chunk 改單一 <code>InstancedMesh</code> 並移除 worker, 退役 chunk 呼叫 <code>dispose()</code>, IFFT 改 shared-memory 每方向 1 dispatch</li>
+<li><code>GPU buoyancy</code>: 用 compute shader 對 N 個物件的取樣點讀<code>未經 LOD 衰減</code>的 displacement (同 OceanDemo 的 4 次反推迭代), 結果直接寫進 <code>InstancedMesh</code> 的 instance matrix storage buffer; 全程不讀回 CPU, 成本 <code>O(N)</code> 且 N 可到上萬 (<code>推論</code>)</li>
+<li><code>需要 CPU 知道位置的少數物件</code> (玩家船, 碰撞判定): 才走 OceanDemo 式非同步 readback, 只讀取樣點而非整張 texture</li>
+<li><code>局部雙向互動</code>: 在相機附近放一塊 <code>webgl-water</code> 式 heightfield, 物件以 instanced splat 推水, 結果疊加到 FFT displacement 上 (類似 Unity Crest 的 dynamic waves 做法); 修正 <code>webgl-water</code> 的兩個缺陷: step 數依 <code>dt</code> 固定步長, 擾動正負成對以守恆水量</li>
+<li><code>反射</code>: 不用 3D-Ocean 的 mirror 重繪 (每物件成本 x2), 改用 Sky 產生的 PMREM 環境貼圖 + screen-space reflection</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>取自</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>頻譜模型, 相位與振幅分離</td>
+<td><code>dli/waves</code></td>
+</tr>
+<tr>
+<td>多 cascade, compute FFT, 浮力演算法</td>
+<td><code>Popov72/OceanDemo</code></td>
+</tr>
+<tr>
+<td>three.js WebGPU, JONSWAP 頻譜, CDLOD morphing, Jacobian 泡沫</td>
+<td><code>Spiri0/Threejs-WebGPU-IFFT-Ocean</code></td>
+</tr>
+<tr>
+<td>物體排水, caustics 面積比</td>
+<td><code>evanw/webgl-water</code></td>
+</tr>
+<tr>
+<td>Sky 大氣散射 (改接 PMREM)</td>
+<td><code>Seth-arc/3D-Ocean</code> / three.js 範例</td>
+</tr>
+</tbody>
+</table></div>
+<h2>效能面總結 (Performance Conclusion)</h2>
+<p>各面向數字取自四份筆記與本文前述分析, 全部由原始碼常數推導, <code>未實測 FPS</code>. <code>Spiri0</code> 欄的 draw call 與幾何量以相機高 5 m, 視錐裁切前計.</p>
+<h3>🔹 模擬運算 (Simulation Compute)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>waves</th>
+<th>webgl-water</th>
+<th>3D-Ocean</th>
+<th>Spiri0 IFFT-Ocean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模擬格點</td>
+<td>512²</td>
+<td>256²</td>
+<td><code>無模擬</code></td>
+<td>3 x 512² = 786,432</td>
+</tr>
+<tr>
+<td>每幀 pass / dispatch</td>
+<td>21 offscreen pass (initial spectrum 只在參數變動時)</td>
+<td>4 fullscreen + 1 caustic (1024²)</td>
+<td>0 (只更新 <code>time</code> uniform)</td>
+<td>234 compute dispatch</td>
+</tr>
+<tr>
+<td>每幀 shader invocation</td>
+<td>約 5.5M fragment</td>
+<td>約 0.26M fragment + caustic</td>
+<td>0</td>
+<td>約 6,100 萬</td>
+</tr>
+<tr>
+<td>解析度加倍的代價</td>
+<td>1024: 20 pass, texture 記憶體 x4</td>
+<td>波速以格/step 計, 必須同步調 step 數</td>
+<td>不適用</td>
+<td>1024: 每層 78 -&gt; 86 dispatch, threads x4</td>
+</tr>
+</tbody>
+</table></div>
+<h3>🔹 GPU 記憶體 (GPU Memory)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>waves</th>
+<th>webgl-water</th>
+<th>3D-Ocean</th>
+<th>Spiri0 IFFT-Ocean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模擬 / 貼圖</td>
+<td>32 MiB (8 張 RGBA float 512²)</td>
+<td>約 7 MiB</td>
+<td>約 40 MiB, 其中 32 MiB 是無用 shadow map</td>
+<td>約 95 MiB (3 cascade)</td>
+</tr>
+<tr>
+<td>幾何</td>
+<td>約 2 MB</td>
+<td>約 1 MB</td>
+<td>可忽略 (4 vertices)</td>
+<td>約 57 MiB (748 chunk)</td>
+</tr>
+<tr>
+<td>長時間穩定性</td>
+<td>固定配置</td>
+<td>固定配置</td>
+<td>固定配置</td>
+<td><code>持續成長</code> (無 <code>dispose()</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>🔹 繪製與 CPU (Draw Calls and CPU)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>waves</th>
+<th>webgl-water</th>
+<th>3D-Ocean</th>
+<th>Spiri0 IFFT-Ocean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每幀 draw call</td>
+<td>22</td>
+<td>9 (拖曳時每次 mousemove +1)</td>
+<td>約 3</td>
+<td>約 748 + 234 dispatch</td>
+</tr>
+<tr>
+<td>水面幾何</td>
+<td>65,536 vertices, 130K triangles</td>
+<td>40,401 vertices, 80K triangles, 每幀畫 3 次</td>
+<td>4 vertices, 2 triangles</td>
+<td>102 萬 vertices, 194 萬 triangles</td>
+</tr>
+<tr>
+<td>CPU 端</td>
+<td>uniform 更新 + 1 次 CSS matrix</td>
+<td>球的物理積分</td>
+<td>每幀 new 數個 <code>Vector3</code>, 少量 GC</td>
+<td>quadtree 重算 + 7 worker 以結構化複製回傳</td>
+</tr>
+</tbody>
+</table></div>
+<h3>🔹 像素填充 (Fill Rate per Pixel)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>waves</th>
+<th>webgl-water</th>
+<th>3D-Ocean</th>
+<th>Spiri0 IFFT-Ocean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>水面 fragment 成本</td>
+<td>normal map + Fresnel + tone mapping, 輕</td>
+<td>6 次高度 fetch + 2 條解析射線, <code>最重</code></td>
+<td>normal map 4 次 + mirror 1 次 + 大氣散射 sky</td>
+<td>6 次 <code>textureSample</code> + 1 次 cubemap</td>
+</tr>
+<tr>
+<td>額外全畫面成本</td>
+<td>無</td>
+<td>無</td>
+<td>mirror 512² 重畫場景, MSAA</td>
+<td>MSAA, 748 mesh 走透明排序</td>
+</tr>
+<tr>
+<td>高 DPR 螢幕</td>
+<td>筆記未記錄</td>
+<td>fragment 數 x DPR²</td>
+<td>自適應降級會在 DPR 1 與 2 間震盪</td>
+<td>fragment 數 x DPR²</td>
+</tr>
+</tbody>
+</table></div>
+<h3>🔹 擴充性 (Scalability)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>waves</th>
+<th>webgl-water</th>
+<th>3D-Ocean</th>
+<th>Spiri0 IFFT-Ocean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N 個物件</td>
+<td>無物件; 加入後 <code>O(N)</code>, 可全 GPU</td>
+<td><code>O(pixels x N)</code>, 數十個即吃緊 (<code>推論</code>)</td>
+<td>渲染 x2 (mirror), 沒有浮力可算</td>
+<td>水面不隨 N 增加; 物件 <code>O(N)</code> 待實作, draw call 預算已被水面佔用</td>
+</tr>
+<tr>
+<td>海域面積</td>
+<td>單一 2000 m, <code>Uint16</code> index 上限</td>
+<td>固定泳池</td>
+<td>無關 (水面是平的)</td>
+<td>1,000 km LOD, 實際可見約 4 km</td>
+</tr>
+<tr>
+<td>幀率獨立</td>
+<td>筆記未記錄</td>
+<td><code>綁 FPS</code> (每幀固定 2 step)</td>
+<td>移動依 <code>deltaTime</code></td>
+<td>固定 60 Hz step, 120 Hz 螢幕會有位移階梯感 (<code>推論</code>)</td>
+</tr>
+<tr>
+<td>平台</td>
+<td>WebGL1 + float linear, 多數手機不支援</td>
+<td>WebGL1, 有 half float 降級; 手機水面停不下來</td>
+<td>three.js WebGL, 無 touch</td>
+<td>只支援 WebGPU, 只能用鍵盤</td>
+</tr>
+</tbody>
+</table></div>
+<h3>🔹 綜合排名 (Overall Ranking)</h3>
+<p><code>1</code> 最好, <code>4</code> 最差; 排名以「高效能 + 大量物件」為目標.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向</th>
+<th>waves</th>
+<th>webgl-water</th>
+<th>3D-Ocean</th>
+<th>Spiri0 IFFT-Ocean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模擬效率 (每單位浪況的成本)</td>
+<td>2</td>
+<td>3</td>
+<td>4 (沒有浪)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>現況 GPU / draw call 負擔</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>物件數擴充</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>海域擴充</td>
+<td>3</td>
+<td>4</td>
+<td>2 (平面)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>長時間穩定性</td>
+<td>1</td>
+<td>3 (水位上升)</td>
+<td>2</td>
+<td>4 (記憶體洩漏)</td>
+</tr>
+<tr>
+<td>作為擴充起點</td>
+<td>3 (WebGL1, 無 scene graph)</td>
+<td>4</td>
+<td>2 (只有 scene graph)</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>結論: 現在最省資源的是 <code>webgl-water</code> 與 <code>waves</code>, 但兩者的上限都被寫死 (泳池, 單一網格, <code>Uint16</code> index). 物件與海域都放大時, 只有 <code>Spiri0 IFFT-Ocean</code> 的成本不隨兩者成長; 它目前效能最差的兩項 (748 draw call 與記憶體洩漏) 都屬實作問題, 用 <code>InstancedMesh</code> 與 <code>dispose()</code> 可以解掉 (<code>推論</code>), 演算法本身不需要換.</p>
+<h2>未驗證事項 (Unverified)</h2>
+<ul>
+<li>五個 repo 都沒有在本機跑過; FPS, N 的實際上限都是由原始碼結構推得</li>
+<li><code>Spiri0/Threejs-WebGPU-IFFT-Ocean</code> 的 748 chunk 是視錐裁切前的數字, 實際 draw call 與記憶體洩漏速度未量測; iOS 支援只看了論壇描述</li>
+<li>「GPU buoyancy 寫 instance matrix」在 three.js TSL 的可行寫法未實作驗證</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/web/water/comparison.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

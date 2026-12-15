@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>last30days-skill — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>last30days-skill</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/mvanhorn/last30days-skill" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>last30days-skill</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/mvanhorn/last30days-skill" target="_blank" rel="noopener noreferrer">https://github.com/mvanhorn/last30days-skill</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code> (附 Python 研究引擎, Claude Code plugin 與 Go MCP server)</td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Matt Van Horn (<code>mvanhorn</code>) / MIT</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>81,788 stars, 7,556 forks, last push 2026-12-07, latest release <code>v4.9.0</code> (2026-12-02), 建立於 2026-01-23 (2026-12-07 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07, 閱讀版本為 <code>main</code> commit <code>7b4eb89</code> (<code>v4.9.0</code> 之後的未發佈變更也在內)</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>給 agent 使用者的近 30 天社群研究工具: 平行搜尋 Reddit, X, YouTube, HN, Polymarket, GitHub 等來源, 排序後由 host model 寫成附引用的 brief</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li>它是什麼: <code>/last30days &lt;topic&gt;</code> 由 host model 擬查詢計畫, 交給本機 Python 引擎平行抓取與排序, 再由 host model 合成 brief. 適合會議前了解人物或公司, 工具比較與追蹤社群反應.</li>
+<li>最大優勢: 一次涵蓋多個彼此封閉的平台, Reddit, HN, Polymarket, GitHub 免 key 可用; 來源失敗與<code>no-results</code> 分開標示, 時間窗外的內容會被降權.</li>
+<li>最大限制: 範圍很大 (約 12.7 萬行 Python, 一般研究要先讀約 146 KB 指令), 而且環境中只要有 Gemini / OpenAI / xAI / OpenRouter key, 就會自動把主題與候選內容送去該 provider 重排. 本機 shell 已有 <code>GEMINI_API_KEY</code> 與 <code>GOOGLE_API_KEY</code>, 會命中這個行為.</li>
+<li>宣傳落差: README 主打依 upvotes 與 likes 評分, 實際最終分數以相關性為主 (<code>0.60</code>), engagement 權重只有 <code>0.15</code>.</li>
+<li>建議 <code>觀望</code>: 能力少見且維護活躍, 但輸出品質未實測; 先以免 key 來源, <code>LAST30DAYS_REASONING_PROVIDER=local</code> 與不授權 cookie 的設定試跑 2-3 個主題, 確認 brief 優於一般 web search 再長期安裝.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<p>解決的問題: 一般 web search 偏向編輯內容, 模型訓練資料又落後, 社群最近一個月的討論散落在各平台. 本 skill 用一個指令把它們抓回來並合成.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>執行者</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 前置</td>
+<td>host model</td>
+<td>找 Python 3.12+, 首次執行走 setup wizard (<code>SKILL.md:89</code>, <code>SKILL.md:132-144</code>)</td>
+</tr>
+<tr>
+<td>2. 解析與計畫</td>
+<td>host model</td>
+<td>用 web search 找 X handle, subreddit, GitHub user, 寫出 JSON plan 以 <code>--plan -</code> 傳入 (<code>SKILL.md:185-187</code>)</td>
+</tr>
+<tr>
+<td>3. 抓取</td>
+<td>Python 引擎</td>
+<td>各來源平行查詢, 正規化並過濾日期</td>
+</tr>
+<tr>
+<td>4. 排序</td>
+<td>Python 引擎</td>
+<td>weighted RRF (Reciprocal Rank Fusion, 合併多份排名的方法) 融合, 再以 LLM 或本機公式重排 (<code>scripts/lib/fusion.py:949-1000</code>, <code>scripts/lib/rerank.py:289</code>)</td>
+</tr>
+<tr>
+<td>5. 合成</td>
+<td>host model</td>
+<td>依 11 條 <code>LAW</code> 輸出引用, 引言與統計 footer (<code>SKILL.md:161-202</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表與下文的 <code>SKILL.md</code>, <code>scripts/</code>, <code>references/</code> 都相對於 <code>skills/last30days/</code>; 其他路徑相對於 repo root.</p>
+<p>其他模式: <code>A vs B</code> 比較, <code>--competitors</code>, trending discovery, hiring signals, HTML 匯出, 本機 library 搜尋 (<code>SKILL.md:97-116</code>).</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>來源覆蓋與取得成本</td>
+<td>4 個核心來源免 key, <code>yt-dlp</code> 再加 YouTube 與 podcasts</td>
+<td>X 要憑證; Threads, LinkedIn 等依賴 ScrapeCreators; 中文來源少且預設關閉</td>
+<td>英文科技與公司主題最划算</td>
+</tr>
+<tr>
+<td>排序與證據品質</td>
+<td>相關性優先, 窗外降權, 失敗狀態明確</td>
+<td>engagement 只佔 0.15; CI 評估不衡量 brief 好壞</td>
+<td>排序設計合理, 與宣傳語不同</td>
+</tr>
+<tr>
+<td>安全邊界與資料外流</td>
+<td>cookie 預設關閉, 無 telemetry, 揭露詳細</td>
+<td>既有 LLM key 自動啟用外送; setup 安裝外部 CLI; <code>v4.9.0</code> 曾被 scanner 標 <code>CRITICAL</code></td>
+<td>安裝前先鎖設定</td>
+</tr>
+<tr>
+<td>Token 與執行成本</td>
+<td>reference 依情境載入</td>
+<td>一般研究約 146 KB 指令, 執行以分鐘計</td>
+<td>適合深入研究, 不適合快速查詢</td>
+</tr>
+<tr>
+<td>維護活躍度與可攜性</td>
+<td>密集發版, 多 host 支援, 引擎零 Python 套件相依</td>
+<td>變動快, 只支援最新版, 部分文件過時</td>
+<td>維護強, 升級要看 changelog</td>
+</tr>
+</tbody>
+</table></div>
+<h3>來源覆蓋與取得成本</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>README.md:41</code> 與 <code>CONFIGURATION.md:187-197</code>: Reddit, HN, Polymarket, GitHub 免 key; YouTube 與 podcasts 需要 <code>yt-dlp</code>.</li>
+<li><code>CONFIGURATION.md:208</code>: X 需要 bearer token, 瀏覽器 cookie, <code>XAI_API_KEY</code>, <code>XQUIK_API_KEY</code> 或已登入的 <code>grok</code> CLI 其中之一.</li>
+<li><code>CONFIGURATION.md:209-213</code>: TikTok 與 Instagram 優先用 <code>SCRAPECREATORS_API_KEY</code>, 沒有 key 時有 <code>yt-dlp</code> 的精簡路徑; Threads, Pinterest, LinkedIn 搜尋要 key 加 opt-in. 額度為 10,000 次免費呼叫, 之後按量計費 (<code>README.md:293</code>).</li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/issues/1823" target="_blank" rel="noopener noreferrer">issue #1823</a> (2026-12-03, open): 官方 X API backend 把整個主題當 exact phrase, 回報者實測多字主題得到 0 篇, 只用前兩個關鍵字得到 15 篇.</li>
+</ul>
+</li>
+<li>優勢: 不付費就有討論 (Reddit, HN), 預測市場 (Polymarket) 與開發活動 (GitHub) 三種訊號; 公司主題另外自動讀專利與職缺頁 (<code>SECURITY.md:49-50</code>).</li>
+<li>劣勢: 中文來源只有 V2EX, 掘金 (都預設關閉) 與需要本機登入服務的小紅書 (<code>CONFIGURATION.md:190-191</code>, <code>CONFIGURATION.md:216</code>); 來源表未列 PTT 與 Dcard, 微博, 知乎, Bilibili 仍是 open request (<a href="https://github.com/mvanhorn/last30days-skill/issues/1841" target="_blank" rel="noopener noreferrer">#1841</a>). Runbook 也要求非英文主題說明英文來源可能有缺口 (<code>references/research-runbook.md:129-135</code>).</li>
+<li>結論: 英文科技, 產品, 公司與公眾人物主題最適合; 台灣在地主題覆蓋不足 (<code>推論</code>, 依來源清單判斷).</li>
+</ul>
+<h3>排序與證據品質</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>scripts/lib/rerank.py:1373-1396</code>: 最終分數 = <code>0.60</code> rerank 相關性 + <code>0.20</code> RRF + <code>0.10</code> freshness + <code>0.05</code> source quality + <code>0.15</code> engagement, 另有 Digg 佐證加分 (上限 8).</li>
+<li><code>scripts/lib/rerank.py:409-494</code>: LLM 重排 prompt 含標題, 摘要, 日期, 作者, 不含 upvotes 或 likes.</li>
+<li><code>scripts/lib/rerank.py:1301</code>, <code>scripts/lib/rerank.py:1310</code>: 本機評分判定未提到主體的候選扣 20 分, 全部日期都在窗外的候選乘 <code>0.35</code>.</li>
+<li><code>SKILL.md:181-183</code>: 沒有合格證據時要直說; <code>rate-limited</code>, <code>auth-failed</code>, <code>timeout</code> 等狀態不可寫成<code>nothing on X</code> 這類結論.</li>
+<li><code>tests/eval/baseline.json</code> 與 <code>docs/reference/eval.md</code>: CI 以錄製資料檢查 citation grounding, recency, coverage, determinism (門檻皆 1.0) 與 cluster coherence (0.8), 過程不呼叫 LLM.</li>
+</ul>
+</li>
+<li>優勢: 高流量但離題的內容不易排到前面; 引用 URL 必須逐字取自證據, 禁止重組 (<code>SKILL.md:193</code>).</li>
+<li>劣勢: CI 指標驗證引擎排序結果, 不驗證 host model 寫出的 brief. <code>Precision@5</code> / <code>nDCG@5</code> 是選用的本機工具, 官方也說明不能取代較大的標註 benchmark (<code>docs/search-quality-eval.md</code>). 與一般 web search 或其他 deep research 工具的公開對照數據: <code>未知</code>.</li>
+<li>結論: 排序邏輯比宣傳語保守, 對研究是好事; 最終 brief 品質要自行試跑判斷.</li>
+</ul>
+<h3>安全邊界與資料外流</h3>
+<ul>
+<li>證據:
+<ul>
+<li>LLM 外送: <code>scripts/lib/providers.py:518-560</code> 在 <code>auto</code> 下依 Gemini, OpenAI, xAI, OpenRouter 順序選用第一個有 key 的 provider; <code>SECURITY.md:57</code> 說明會送出主題, 標題, 摘要與留言, 即使 host 已傳 <code>--plan</code>. 設 <code>LAST30DAYS_REASONING_PROVIDER=local</code> 可強制本機評分 (<code>providers.py:520-527</code>, <code>CONFIGURATION.md:562</code>).</li>
+<li>Cookie: <code>FROM_BROWSER</code> 未設定時不讀瀏覽器 cookie (<code>scripts/lib/env.py:1543-1573</code>). 同意後讀 X 的 <code>auth_token</code> / <code>ct0</code>; Reddit 的 <code>reddit_session</code> 另需 <code>REDDIT_BROWSER_CONSENT</code> (<code>env.py:1369-1374</code>).</li>
+<li>安裝: 首次 setup 在缺少時以 Homebrew 裝 <code>yt-dlp</code>, 並以 <code>npx -y @mvanhorn/printing-press-library@0.1.27</code> 安裝 Digg, arXiv, Techmeme, News RSS, Yahoo Finance CLI (<code>SECURITY.md:79</code>, <code>scripts/lib/health.py:165</code>).</li>
+<li>Hook: Claude Code plugin 會掛 <code>Stop</code> hook, 每回合結束都執行, 偵測到完整 brief 才存檔 (<code>.claude-plugin/hooks.json</code>, <code>SECURITY.md:84</code>).</li>
+<li>Scanner: <a href="https://github.com/mvanhorn/last30days-skill/issues/1813" target="_blank" rel="noopener noreferrer">issue #1813</a> 回報 <code>v4.9.0</code> 在 skills.sh 被 Gen 與 Snyk 標 <code>CRITICAL</code>. 回報者認為 malware 項目像 false positive; 但清理指令可能對既有的 <code>REDDIT_THREADS_DIR</code> 執行 <code>rm -rf</code> 是實際缺陷. <a href="https://github.com/mvanhorn/last30days-skill/pull/1814" target="_blank" rel="noopener noreferrer">PR #1814</a> 於 2026-12-02 22:17 UTC 合併, 晚於 <code>v4.9.0</code> 發佈 (15:27 UTC), 所以只在 <code>main</code>.</li>
+</ul>
+</li>
+<li>優勢: <code>SECURITY.md</code> 逐項列出網路目的地, 憑證順序與本機檔案, 聲明沒有 telemetry 與 update check; 抓回的內容以 <code>&lt;untrusted_content&gt;</code> 包住再送 LLM (<code>scripts/lib/rerank.py:401-407</code>); HTML 發佈到 <code>ht-ml.app</code> 需明確 flag (<code>SECURITY.md:53</code>).</li>
+<li>劣勢: 為其他用途設定的 LLM key 會被直接拿來用, 產生費用與資料外送; 主題文字會送往每個啟用的來源, 像人名或公司名時還會送 Wikidata (<code>SECURITY.md:45-46</code>). <code>SECURITY.md:71</code> 的 cookie 清單漏列 <code>reddit_session</code>, 與原始碼不一致. 使用 X cookie 自動搜尋的帳號風險: <code>推論</code>, 未查證 X 的實際處置.</li>
+<li>結論: 揭露程度高, 預設值大致保守; 需要主動處理的是 LLM key 自動啟用. 不要拿機密專案名或私人對象當主題. 本次只抽查上述路徑, 不是完整 security audit.</li>
+</ul>
+<h3>Token 與執行成本</h3>
+<ul>
+<li>證據: <code>wc -c</code> 計得 <code>SKILL.md</code> 31,675 + <code>references/runtime.md</code> 11,558 + <code>references/research-runbook.md</code> 75,281 + <code>references/synthesis.md</code> 27,172 = 145,686 bytes, 都是一般主題研究必讀且要求讀完整份 (<code>SKILL.md:91</code>, <code>SKILL.md:99-106</code>). 以 4 bytes/token 粗估約 36k tokens (未實測), 不含搜尋結果. 首次 setup 再加 <code>references/setup-wizard.md</code> 45,521 bytes.</li>
+<li>證據: 一般研究的 foreground timeout 設為 300,000 ms (<code>references/research-runbook.md:609</code>); 文件提到在不適合的查詢上會耗費 5 分鐘以上 (<code>research-runbook.md:98</code>).</li>
+<li>優勢: 18 份 reference 依模式載入, 不會一次全讀; 追問沿用既有結果, 不重新研究 (<code>SKILL.md:124</code>).</li>
+<li>劣勢: 固定指令成本高, 簡單問題不划算; 流程規則繁多, 較小的模型能否完整遵守屬 <code>推論</code>, 未實測.</li>
+<li>結論: 保留給值得花數分鐘的主題, 單一事實查詢用一般 web search.</li>
+</ul>
+<h3>維護活躍度與可攜性</h3>
+<ul>
+<li>證據: 2026-11-16 至 2026-12-02 發佈 10 版 (<code>v4.3.0</code> 到 <code>v4.9.0</code>); open issues 15, closed issues 321, open PR 41, merged PR 986; 貢獻前三名 <code>mvanhorn</code> 575, <code>tmchow</code> 350, <code>iliaal</code> 150 commits (2026-12-07 via GitHub API). <code>pyproject.toml</code> 的 <code>dependencies = []</code>, <code>requires-python &gt;= 3.12</code>, 測試覆蓋率門檻 81%.</li>
+<li>優勢: 貢獻不只集中在作者一人, issue 消化快; 支援 Claude Code, Codex, Cursor, Gemini CLI, Grok, OpenClaw, claude.ai 與 Claude Desktop (<code>README.md:147-155</code>).</li>
+<li>劣勢: 只有最新 release 有安全修正 (<code>SECURITY.md:34</code>), 等於必須跟著快速升級. <code>docs/how-search-works.md</code> 仍描述 Reddit 走 OpenAI Responses API, 與目前的免 key 預設路徑不符. 上游平台改版會直接影響抓取 (<code>推論</code>).</li>
+<li>結論: 停更風險低; 主要成本是版本變動快, 行為以 <code>SKILL.md</code> 與 <code>CONFIGURATION.md</code> 為準.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p>安裝 (擇一, 兩種並存會出現兩個 <code>/last30days</code>, 見 <code>README.md:175</code>):</p>
+<pre><code class="language-bash"># Claude Code plugin: 自動更新, 會掛 Stop hook
+/plugin marketplace add mvanhorn/last30days-skill
+/plugin install last30days
+
+# Agent Skills: 不會自動掛 hook
+npx skills add mvanhorn/last30days-skill -g
+</code></pre>
+</li>
+<li>
+<p>試跑前建議寫入 <code>~/.config/last30days/.env</code> 的設定:</p>
+<pre><code class="language-bash">LAST30DAYS_REASONING_PROVIDER=local   # 不把候選內容送到 Gemini 等 provider
+FROM_BROWSER=off                      # 不讀瀏覽器 cookie
+</code></pre>
+</li>
+<li>
+<p>使用: <code>/last30days &lt;topic&gt;</code>, <code>/last30days A vs B</code>; 來源異常時要求執行 <code>doctor</code>.</p>
+</li>
+<li>
+<p>觸發: <code>description</code> 只有 <code>Research the last 30 days; doctor diagnoses broken sources.</code> (<code>SKILL.md:4</code>), 沒有觸發片語清單, 以 <code>/last30days</code> 明確呼叫較可靠 (<code>推論</code>).</p>
+</li>
+<li>
+<p>報告預設存到 <code>~/Documents/Last30Days</code> (<code>SECURITY.md:94</code>). 本 repo 的 <code>pkg/</code> 指向 <code>~/Documents</code>, 所以會出現 <code>pkg/Last30Days/</code>; 用 <code>LAST30DAYS_MEMORY_DIR</code> 改位置, 設為空值則不存報告.</p>
+</li>
+<li>
+<p>規模: skill 目錄 19 MB, 主要是 5 個示範圖片與音訊檔; Python 126,863 行, 最大檔 <code>scripts/lib/pipeline.py</code> 10,186 行 (2026-12-07, shallow clone 以 <code>du</code> / <code>wc</code> 計).</p>
+</li>
+<li>
+<p>本機現況 (2026-12-07):</p>
+<ul>
+<li><code>~/.claude/skills/last30days</code> 是失效 symlink (建立於 6 月 27 日), 目標 <code>~/.agents/skills/last30days</code> 不存在, 所以該路徑的 skill 無法使用. 是否另以 plugin 安裝: <code>未知</code> (未檢查).</li>
+<li><code>~/.config/last30days</code> 與 <code>~/Documents/Last30Days</code> 都不存在.</li>
+<li>預設 <code>python3</code> 為 3.11.14, 低於需求; Homebrew 的 <code>python3.14</code> 可用, skill 會優先找它 (<code>references/runtime.md</code>). plugin 的 <code>Stop</code> hook 直接呼叫 <code>python3</code>, 在 3.11 下能否存檔未實測.</li>
+<li><code>yt-dlp</code>, <code>node</code>, <code>npx</code>, <code>gh</code>, <code>ffmpeg</code>, <code>pdftotext</code> 與 <code>grok</code> CLI 已安裝; shell 環境有 <code>GEMINI_API_KEY</code> 與 <code>GOOGLE_API_KEY</code> (只檢查變數名稱).</li>
+</ul>
+</li>
+<li>
+<p>評估方式: 只讀原始碼, 文件與 GitHub API, 沒有執行引擎.</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同 category: <a href="agent-desktop-macos.html">agent-desktop-macos</a> (操作桌面 App), <a href="web-design-guidelines.html">web-design-guidelines</a> (純文字規則, 不含 script). 本 skill 是其中唯一的對外研究工具, 附大型引擎與多個外部服務.</li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/blob/main/skills/last30days/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md</a></li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/blob/main/CONFIGURATION.md" target="_blank" rel="noopener noreferrer">CONFIGURATION.md</a></li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a></li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/issues/1813" target="_blank" rel="noopener noreferrer">Issue #1813: skills.sh audit flags</a></li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/issues/1823" target="_blank" rel="noopener noreferrer">Issue #1823: X API backend returns 0 posts for multi-word topics</a></li>
+<li><a href="https://github.com/mvanhorn/last30days-skill/releases/tag/v4.9.0" target="_blank" rel="noopener noreferrer">v4.9.0 release notes</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/last30days-skill.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>plannotator — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>plannotator</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/backnotprop/plannotator" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>plannotator</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/backnotprop/plannotator</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>tool</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td><code>backnotprop</code> / Dual <code>Apache-2.0</code> or <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>17,200 stars (<code>17.2k</code>), 1,400 forks (<code>1.4k</code>), 44 watching, 16,870 commits (2026-12-12 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>為 AI Coding Agent 提供本機瀏覽器互動審查介面, 用於視覺化批註實作計畫 (<code>ExitPlanMode</code>), Git Diff/PR 與網頁預覽</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>backnotprop/plannotator</code> (<code>17.2k</code> stars, Dual Apache-2.0/MIT, <code>https://plannotator.ai/</code>) 解決「終端機裡閱讀長篇 AI 計畫與 Diff 很痛苦」的問題: 它掛載在 Agent 的 <code>ExitPlanMode</code> Hook 或 Slash Command 上, 在本機瀏覽器打開乾淨的互動 UI, 讓開發者像在 Google Docs / GitHub PR 一樣逐段劃線批註計畫 (<code>/plannotator-review</code>)、審查程式碼變更 (支援 Git, GitButler, <code>jj</code>, <code>p4</code>, GitHub/GitLab 與 Guided Review 章節導覽) 或標註 HTML/線上網頁 (<code>/plannotator-annotate</code>), 並把結構化修改意見回傳給 Agent. 亦支援 <code>Plannotator Inbox</code> 非同步多 Agent 審查與 <code>Herdr Annotate</code> / <code>plannotator-tui</code>, 整合覆蓋 Claude Code, Codex, Gemini CLI, OpenCode, Cursor/VS Code, Obsidian, Bear, Notion. 安全方面具 SHA256 + SLSA provenance + CycloneDX SBOM + Grype 掃描, 唯獨<strong>遠端 SSH 模式預設綁定 <code>0.0.0.0:19432</code> 且無登入驗證</strong>, 使用時務必保持在 SSH Tunnel 內.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>專注於 <strong>Human-in-the-loop 審查體驗</strong> 的本機協作層, 四大核心模式:</p>
+<ul>
+<li><strong>Plan Review (<code>ExitPlanMode</code> Hook)</strong>: 攔截 Agent 送出的執行計畫, 讓使用者在瀏覽器中標註核准或退回修改.</li>
+<li><strong>Code / PR Review (<code>/plannotator-review</code>)</strong>: 支援 Git, GitButler, Jujutsu (<code>jj</code>), Perforce (<code>p4</code>) 及 GitHub/GitLab PR, 並提供 Guided Review 章節式導覽.</li>
+<li><strong>Web / HTML Annotation (<code>/plannotator-annotate</code>)</strong>: 直接對本機 HTML 或即時網址進行視覺化標註回饋.</li>
+<li><strong>Plannotator Inbox &amp; TUI</strong>: 支援多 Agent 非同步審查佇列 (<code>plannotator inbox mcp</code>) 與終端機介面 (<code>plannotator-tui</code>).</li>
+</ul>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>審查體驗與生態整合</td>
+<td>支援 10+ 種 Agent 與多種 VCS (<code>jj</code>, <code>p4</code>, GitButler), 並可匯出至 Obsidian/Notion</td>
+<td>需要在終端機與瀏覽器之間切換焦點 (<code>推論</code>)</td>
+<td>大型重構或寫長規格時大幅減輕眼壓</td>
+</tr>
+<tr>
+<td>供應鏈安全與資料隱私</td>
+<td>提供 SHA256, SLSA provenance, CycloneDX SBOM 與 Grype 門檻; 可用 <code>PLANNOTATOR_SHARE=disabled</code> 禁分享</td>
+<td>遠端 SSH 模式綁定 <code>0.0.0.0:19432</code> 且<strong>無登入驗證</strong>; 預設分享會加密上傳保留 7 天</td>
+<td>本機使用極安心; 遠端使用必須靠 SSH Tunnel 保護</td>
+</tr>
+<tr>
+<td>成熟度與更新節奏</td>
+<td><code>16,870</code> commits 與雙重寬鬆授權 (<code>Apache-2.0</code> / <code>MIT</code>)</td>
+<td><code>未 clone 原始碼逐行檢視</code> Hook 腳本與本機 Server 細節</td>
+<td>工程品質與透明度高</td>
+</tr>
+</tbody>
+</table></div>
+<h3>審查體驗與生態整合</h3>
+<ul>
+<li>證據: GitHub README (2026-12-12) 列出整合對象涵蓋 Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode, Kiro, Droid, Amp, Pi, DeepSeek Harness, T3, ZCode, VS Code, Obsidian, Bear, Notion, 以及 Git/GitButler/<code>jj</code>/<code>p4</code> 與 GitHub/GitLab.</li>
+<li>優勢: 不論團隊用哪套 VCS 或哪家 AI CLI, 都能用一致的視覺介面做 Plan 與 Diff Review.</li>
+<li>劣勢: 純粹極簡派開發者可能偏好直接在終端機快速按下 Enter 放行 (<code>推論</code>).</li>
+<li>結論: 特別適合複雜任務的 Plan Mode 與多檔案 Diff 審核.</li>
+</ul>
+<h3>供應鏈安全與資料隱私</h3>
+<ul>
+<li>證據: README 明確記載 release 附帶 SHA256, SLSA provenance, CycloneDX SBOM 與 Grype 掃描; 分享功能透過連結或 7 天加密上傳 (可用 <code>PLANNOTATOR_SHARE=disabled</code> 關閉); 遠端 SSH 模式綁定 <code>0.0.0.0:19432</code> 且無登入機制.</li>
+<li>優勢: 供應鏈安全規範比一般獨立開發者工具嚴謹許多, 且提供顯式停用雲端分享的環境變數.</li>
+<li>劣勢: 若使用者在雲端主機誤開遠端模式且防火牆開放 <code>19432</code> port, 將導致審查內容裸奔 (<code>推論</code>).</li>
+<li>結論: 企業或隱私敏感專案務必設定 <code>PLANNOTATOR_SHARE=disabled</code> 並嚴禁直接對外曝露 <code>19432</code> port.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>官方網站</strong>: https://plannotator.ai/</li>
+<li><strong>隱私建議設定</strong>:<pre><code class="language-sh">export PLANNOTATOR_SHARE=disabled
+</code></pre>
+</li>
+<li><strong>安全提醒</strong>: 遠端開發請透過 <code>ssh -L 19432:localhost:19432 ...</code> 轉發, 切勿將 <code>19432</code> port 暴露於公開網路.</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="https://github.com/backnotprop/plannotator" target="_blank" rel="noopener noreferrer">GitHub Repository: backnotprop/plannotator</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/plannotator.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

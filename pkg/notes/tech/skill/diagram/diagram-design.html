@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>diagram-design — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>diagram</span>
+        <span class="sep">/</span>
+        <span>diagram-design</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>diagram-design</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener noreferrer">https://github.com/cathrynlavery/diagram-design</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code> (同時以 Claude Code / Codex / Factory / Qoder plugin 發佈)</td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Cathryn Lavery (LittleMight) / MIT</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>80,243 stars, 5,569 forks, 24 open issues, 23 open PRs, 253 merged PRs, last commit <code>bba73a8</code> (2026-12-06), plugin <code>2.6.194</code>, 無 GitHub release 與 tag (2026-12-08 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-08</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>給要<code>發佈</code>圖表的人: 讓 Agent 依一套 editorial 設計規範手寫單檔 HTML + inline SVG, 涵蓋 54 種圖, 並附幾何檢查 script</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li>它是什麼: 以 <code>SKILL.md</code> 為 router, 搭配 73 份 <code>references/</code>, 251 個 <code>assets/</code> 檔與 11 支 Python script 的繪圖 skill; 圖仍由模型手寫 SVG 座標, 沒有自動排版引擎.</li>
+<li>最大優勢: 有可執行的檢查迴圈. <code>self_check.py</code> 與 <code>verify_geometry.py</code> 會指出哪個方塊或箭頭出錯, 並給出要移動幾 px, 再接 PNG 目視步驟; 同目錄另外兩個 skill 都沒有這一層.</li>
+<li>最大限制: 檢查通過不等於畫面正確. 已知漏判仍開著 (#572, #580), 官方 architecture 範例本身就有標籤壓在箭頭線上; 另外 Antigravity 只載入 <code>SKILL.md</code> 本文前 24,000 bytes, 範本起手, 修正迴圈, PNG 目視與匯入匯出步驟都讀不到 (#589).</li>
+<li>適用: 部落格, 簡報, 提案用的定稿圖, 需要套品牌色, 或把既有 Mermaid / draw.io / Excalidraw / PlantUML 重畫成可發佈版本. 不適用: 跟著 repo 頻繁改版的文件圖 (作者自己建議用 Mermaid), 需要拖拉編輯的白板圖, 超過 9 個節點又不想拆圖的情境.</li>
+<li>與同類差異: 比 <a href="architecture-diagram.html">architecture-diagram.md</a> 涵蓋更多圖種 (54 種), 並有品牌設定與機械檢查, 代價是每次載入的 context 大很多; 比 <a href="excalidraw.html">excalidraw.md</a> 多了驗證能力, 但輸出無法在白板上續編.</li>
+<li>建議 <code>採用</code> (限 Claude Code): MIT, 檢查 script 只用 Python 標準庫, 本機已有 Playwright 套件; 交付前仍要看過 PNG. Antigravity 端 <code>觀望</code>, 等 #589 解決.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<p>解決的問題: 模型懂內容但缺少版面品味, 產出千篇一律的圓角方塊圖. 作者把取捨寫成規則: 強調色只給 1-2 個元素, 1px 細線, 無陰影, 座標落在 4px grid, 能刪就刪 (<code>README.md:253-257</code>, <code>SKILL.md:35-46</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元件</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skills/diagram-design/SKILL.md</code></td>
+<td>403 行的 router: 風格設定關卡, 選圖表, anti-patterns, 6 條連線規則, 複雜度預算, 交付前檢查</td>
+</tr>
+<tr>
+<td><code>references/type-*.md</code></td>
+<td>每種圖一份版面文法, 選定後才載入</td>
+</tr>
+<tr>
+<td><code>references/style-guide.md</code>, <code>profiles.md</code>, <code>onboarding.md</code></td>
+<td>色彩與字型 token, 具名品牌 profile, 從網站 / skill / 資料夾擷取品牌</td>
+</tr>
+<tr>
+<td><code>assets/</code></td>
+<td>light / dark / full / motion / terminal 範本與各圖種範例</td>
+</tr>
+<tr>
+<td><code>scripts/self_check.py</code>, <code>verify_geometry.py</code></td>
+<td>檢查單檔安全性, 無障礙標記, 文字寬度, viewBox, 方塊重疊, 箭頭穿越</td>
+</tr>
+<tr>
+<td><code>scripts/*_extract.py</code> (4 支)</td>
+<td>解析 draw.io, Mermaid, Excalidraw, PlantUML, 只取內容後重畫</td>
+</tr>
+<tr>
+<td><code>scripts/export_{svg,png,pdf}.py</code></td>
+<td>匯出; PNG 與 PDF 需要 Playwright</td>
+</tr>
+<tr>
+<td><code>scripts/mcp_server.py</code></td>
+<td>選用的 stdio MCP server, 提供 <code>check</code> / <code>render</code> / <code>export</code>; 安裝 skill 不會自動啟動 (<code>README.md:631</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用流程 (<code>SKILL.md:17-31</code>, <code>:148-152</code>, <code>:325-333</code>):</p>
+<ol>
+<li>首次使用時若風格仍是預設值, 先停下來問要不要套品牌.</li>
+<li>選圖種並載入對應 reference, 先說明計畫 (圖種, 尺寸, 會刪什麼) 再畫.</li>
+<li>複製範本, 改寫 SVG.</li>
+<li>跑兩支檢查 script, 依訊息修到沒有 finding.</li>
+<li>輸出暫存 PNG 目視, 最多重畫兩次, 最後過交付檢查表.</li>
+</ol>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版面正確性的驗證能力</td>
+<td>兩支檢查 script 給出具體修正量, 另有 PNG 目視步驟</td>
+<td>標籤撞節點, 標籤壓線, 文字超出 viewBox 會漏判</td>
+<td>同目錄最強, 仍需人看 PNG</td>
+</tr>
+<tr>
+<td>觸發與 context 成本</td>
+<td>description 列出全部圖種, 細節按需載入</td>
+<td>畫一張架構圖約讀 87-106 KB; 與 <code>mermaid</code> skill 觸發詞重疊</td>
+<td>適合定稿圖, 隨手圖太重</td>
+</tr>
+<tr>
+<td>跨 Agent 可攜性</td>
+<td>多個 host 有原生 manifest 或安裝說明</td>
+<td>Antigravity 截斷 <code>SKILL.md</code>, 缺建圖流程, PNG 目視與匯入匯出</td>
+<td>Claude Code 可用, <code>agy</code> 先等</td>
+</tr>
+<tr>
+<td>安全邊界與對外連線</td>
+<td>檢查與匯入只用標準庫, 無遙測, 匯入內容視為不可信資料</td>
+<td>輸出預設連 Google Fonts; 問題回報會碰 GitHub, 隱私文件未提</td>
+<td>風險低, 敏感圖改用 system fonts</td>
+</tr>
+<tr>
+<td>繁體中文支援</td>
+<td>有專節規定字型, 寬度與最小字級</td>
+<td>中文標籤較佔空間, 已知漏判較容易發生在長標籤</td>
+<td>可用, 中文圖更要目視</td>
+</tr>
+</tbody>
+</table></div>
+<h3>版面正確性的驗證能力</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>verify_geometry.py:1-66</code> 說明檢查範圍: 標籤底板被後畫的節點蓋住, 斜線, 箭頭貼邊, 端點太靠近角落, 箭頭共線, 方塊部分重疊, 箭頭穿過不相關方塊. 每個 finding 附名稱與 px 數.</li>
+<li><code>SKILL.md:331-332</code> 把檢查與 PNG 目視列為建圖步驟, 並要求至少指出一個缺陷或逐項說明為何不適用; 沒有 Playwright 時必須註明未經目視.</li>
+<li>Issue <a href="https://github.com/cathrynlavery/diagram-design/issues/572" target="_blank" rel="noopener noreferrer">#572</a> (open): 沒有方塊墊底的標籤撞進相鄰節點, 兩支檢查都回報通過.</li>
+<li>Issue <a href="https://github.com/cathrynlavery/diagram-design/issues/580" target="_blank" rel="noopener noreferrer">#580</a> (open): 文字超出 viewBox 會通過; 沒有箭頭 marker 的連線不檢查 (對應 <code>verify_geometry.py:444</code>); 字寬用單一常數 <code>0.60</code> (<code>self_check.py:70</code>), 也會誤報正常標籤.</li>
+<li>官方範例實例: <code>assets/example-architecture.html:93</code> 的虛線箭頭在 <code>y=288</code>, <code>:99</code> 的 <code>RESP</code> 標籤底板範圍是 <code>y=278-290</code>, 直接蓋住箭頭, 違反 <code>SKILL.md:231</code> 的 6-10px 間距規則. 官方截圖 <code>docs/screenshots/architecture.png</code> 看得到線段與箭頭被切掉, 同圖的 <code>Pages · cache</code> 也與浮水印 <code>01</code> 重疊.</li>
+<li><code>docs/adr/0005-label-geometry-is-verified.md</code> 明說檢查器不評估標籤與線的間距, 該規則只留在檢查表.</li>
+</ul>
+</li>
+<li>優勢: 錯誤訊息可直接照做, Agent 不看圖也能修掉一部分問題; repo 有 61 支 <code>test-*.py</code> 與 44 支 <code>verify-*.py</code> 維護這些規則.</li>
+<li>劣勢: 檢查以形狀尺寸推測什麼是節點或標籤, 超出假設就漏掉.</li>
+<li>結論: 把 script 當第一道過濾, PNG 目視才是放行依據.</li>
+</ul>
+<h3>觸發與 context 成本</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>SKILL.md:3</code> 的 description 為 1,006 字元 (以 Python 計算), 列出全部圖種; <code>docs/adr/0004-skill-md-byte-cap-and-trigger-rich-description.md</code> 記錄這是刻意選擇, 因為刪掉圖種名稱就失去觸發線索.</li>
+<li><code>SKILL.md</code> 36,119 bytes. 畫架構圖時, 加上 <code>type-architecture.md</code> (10,485), <code>style-guide.md</code> (20,856), <code>primitives-core.md</code> (13,125), <code>layout-budget.md</code> (6,028) 共 86,613 bytes; 再讀 <code>output-spec.md</code> (19,340) 為 105,953 bytes. 由檔案大小加總, 未實測 token 數.</li>
+<li>圖種 reference 大小差異大: <code>type-flowchart.md</code> 1,367 bytes, <code>type-line.md</code> 43,216 bytes.</li>
+</ul>
+</li>
+<li>優勢: 全部 <code>references/</code> 約 868 KB, 但只載入選定的部分; <code>SKILL.md:54-61</code> 也寫明什麼情況不該畫圖.</li>
+<li>劣勢: description 沒有中文觸發詞; 與本機 <code>default:mermaid</code> 都涵蓋 flowchart, sequence, ER, gantt, 只說「畫一張流程圖」時會選到哪個 <code>未知</code>, 未實測.</li>
+<li>結論: 要定稿圖時指名 <code>diagram-design</code>, 文件內嵌圖指名 <code>mermaid</code>.</li>
+</ul>
+<h3>跨 Agent 可攜性</h3>
+<ul>
+<li>證據:
+<ul>
+<li>repo 內有 <code>.claude-plugin/</code>, <code>.codex-plugin/</code>, <code>.factory-plugin/</code>, <code>.qoder-plugin/</code>; <code>README.md:49-232</code> 另列 Copilot, Cursor, Pi, Kiro, OpenCode 等安裝方式.</li>
+<li>Issue <a href="https://github.com/cathrynlavery/diagram-design/issues/589" target="_blank" rel="noopener noreferrer">#589</a> (open, 2026-12-06): Antigravity CLI <code>1.5.25</code> 只載入本文前 24,000 bytes. 對 <code>bba73a8</code> 自行計算, 本文為 35,030 bytes, 截斷點在 <code>SKILL.md:299</code>, 因此 §10 建圖步驟, §11 匯入, §12 輸出規格與 §13 全部讀不到; §9 檢查表裡的兩支檢查指令 (<code>SKILL.md:294-295</code>) 在截斷點之前, 仍會載入. 本機 <code>agy</code> 正好是 <code>1.5.25</code>.</li>
+<li>Claude Desktop 上傳限 200 個檔案, 需先用 <code>scripts/build-claude-skill-zip.py</code> 產生精簡 ZIP (<code>README.md:76-82</code>).</li>
+</ul>
+</li>
+<li>優勢: 各 host 共用同一份 skill, 沒有分叉版本.</li>
+<li>劣勢: <code>SKILL.md</code> 上限訂在 40,000 bytes (ADR 0004), 高於 Antigravity 的限制; 提案者已有縮到約 23.1 KB 的分支, 維護者尚未回覆是否接受.</li>
+<li>結論: Claude Code 可直接用; <code>agy</code> 上仍看得到檢查指令, 但少了範本起手, 反覆修正與 PNG 目視的流程, 等 #589 解決.</li>
+</ul>
+<h3>安全邊界與對外連線</h3>
+<ul>
+<li>證據:
+<ul>
+<li>逐檔掃描 11 支 script 的 import: 只有 <code>export_png.py</code> 與 <code>export_pdf.py</code> 需要第三方套件 (Playwright); 只有 <code>report_issue.py</code> 會執行外部程式 (<code>gh</code>).</li>
+<li><code>assets/template.html:7</code> 載入 Google Fonts; <code>PRIVACY.md:22</code> 說明開啟檔案的人會把 IP 與瀏覽器資訊送給 Google. <code>style-guide.md:104-118</code> 提供 <code>system</code> 字型模式, 不發任何請求.</li>
+<li><code>report_issue.py:406</code> 在產生草稿時就用標題關鍵字查詢 GitHub issue, 早於使用者同意送出. 真正建立 issue 需要 <code>--submit</code>; 「先問使用者」只寫在 <code>SKILL.md:400</code>, script 本身不把關, 且設定 <code>DIAGRAM_DESIGN_AUTO_REPORT=1</code> 會略過詢問.</li>
+<li><code>PRIVACY.md</code> 全文未提到這條 GitHub 路徑 (生效日 2026-10-01, 功能在 2026-12-01 的 #569 加入).</li>
+<li><code>onboarding.md</code> 在連線品牌網站前要求使用者再次確認, 並把抓回的內容當作不可信資料; <code>SKILL.md:343</code> 對匯入檔案有同樣規定.</li>
+<li>Issue <a href="https://github.com/cathrynlavery/diagram-design/issues/582" target="_blank" rel="noopener noreferrer">#582</a> 回報的 99 筆相依套件 advisory 位於 <code>.github/ci/</code> 的 lockfile, 不在安裝的 skill 內.</li>
+</ul>
+</li>
+<li>優勢: 沒有 server, 帳號或遙測 (<code>PRIVACY.md:7</code>); 回報內容會遮蔽路徑, email, secret 與 IPv4, 圖檔只送檔名.</li>
+<li>劣勢: 以本機已登入的 <code>gh</code> 身分公開發 issue, 標題與描述仍可能帶出專案資訊 (<code>推論</code>).</li>
+<li>結論: 可信任使用; 不要設定 <code>DIAGRAM_DESIGN_AUTO_REPORT</code>, 內部架構圖指定 system fonts.</li>
+</ul>
+<h3>繁體中文支援</h3>
+<ul>
+<li>證據: <code>style-guide.md:147-167</code> 有 Traditional Chinese 專節: 字型接 <code>Noto Sans TC</code> / <code>PingFang TC</code>, 標題接 <code>Noto Serif TC</code>, 全形字與全形標點一律算 1em, 中文最小 12px, 箭頭標籤改用 12px sans 並把底板加高到 16px. <code>assets/template.html:7</code> 的字型連結已含兩套 Noto TC.</li>
+<li>優勢: 規則具體, 不必自己補字型; 簡體字型則不在預設連結內 (<code>style-guide.md:167</code>).</li>
+<li>劣勢: 中文箭頭標籤底板為 16px 高, 但 <code>verify_geometry.py:82-85</code> 只把 8-14px 高的矩形視為標籤底板, 因此中文箭頭標籤被節點蓋住時可能不會被抓到 (<code>推論</code>, 由規範與程式常數比對得出, 未實測).</li>
+<li>結論: 中文圖可用, 箭頭標籤盡量維持英文短詞, 中文標籤逐一目視.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p>安裝 (Claude Code plugin, 含 slash commands):</p>
+<pre><code class="language-text">/plugin marketplace add cathrynlavery/diagram-design
+/plugin install diagram-design@diagram-design
+</code></pre>
+</li>
+<li>
+<p>只裝 skill 本體: <code>npx skills add cathrynlavery/diagram-design</code>.</p>
+</li>
+<li>
+<p>複雜度預算 (<code>SKILL.md:243-255</code>): 每張圖最多 9 個節點, 12 條箭頭, 2 個強調色元素; 匯入時選 <code>faithful</code> 可到 24 個節點.</p>
+</li>
+<li>
+<p>品牌設定: 存在 <code>~/.diagram-design/profiles/</code>, 專案以 <code>.diagram-design</code> 檔指定. 直接改安裝目錄內的 <code>style-guide.md</code> 會在更新時被蓋掉 (<code>README.md:209</code>).</p>
+</li>
+<li>
+<p>更新節奏: 2026-11-08 至 2026-12-08 共 104 個 commit, 其中 52 個是自動版號. 沒有 tag 可固定版本, 安全修正只進 <code>main</code> 最新 commit (<code>SECURITY.md:3-7</code>); 要固定行為就自行記下 commit SHA.</p>
+</li>
+<li>
+<p>規模: <code>skills/</code> 6.5 MB, repo checkout 60 MB (含 <code>.git</code>).</p>
+</li>
+<li>
+<p>本機現況 (2026-12-08): <code>~/.claude</code>, <code>~/.agents</code>, <code>~/.codex</code>, <code>~/.gemini</code> 前 6 層查無此 skill, <code>~/.diagram-design</code> 不存在. Python <code>3.11.14</code>, Playwright <code>1.60.0</code> 與 Chromium 快取已存在; 兩者版本是否相符 <code>未知</code>, 未啟動測試.</p>
+</li>
+<li>
+<p>取證方式: <code>git clone --depth 1</code> 後只讀, 未執行 repo 內任何程式. 實際產圖品質, token 用量與觸發準確度皆未實測; stars 成長來源 <code>未知</code>, 未列入採用理由.</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同目錄筆記: <a href="architecture-diagram.html">architecture-diagram.md</a> (深色單檔 HTML 架構圖, 只有兩個檔案, 輸出自帶匯出按鈕), <a href="excalidraw.html">excalidraw.md</a> (可續編的 <code>.excalidraw</code> JSON)</li>
+<li>設計取向對照: 本 skill 把深色底加 cyan / purple 光暈與全面使用 JetBrains Mono 列為 AI slop (<code>SKILL.md:162-163</code>), 後者正是 <a href="architecture-diagram.html">architecture-diagram.md</a> 採用的字型</li>
+<li><a href="https://diagramdesign.dev" target="_blank" rel="noopener noreferrer">官方網站</a>, <a href="https://cathrynlavery.github.io/diagram-design/" target="_blank" rel="noopener noreferrer">範例 Gallery</a></li>
+<li><a href="https://github.com/cathrynlavery/diagram-design/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a>, <a href="https://github.com/cathrynlavery/diagram-design/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">PRIVACY.md</a></li>
+<li>待追蹤: <a href="https://github.com/cathrynlavery/diagram-design/issues/589" target="_blank" rel="noopener noreferrer">#589 Antigravity 截斷</a>, <a href="https://github.com/cathrynlavery/diagram-design/issues/580" target="_blank" rel="noopener noreferrer">#580 檢查漏判與誤判</a>, <a href="https://github.com/cathrynlavery/diagram-design/issues/572" target="_blank" rel="noopener noreferrer">#572 標籤撞節點</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/diagram/diagram-design.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>anti-slop — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>anti-slop</span>
+        <span class="sep">/</span>
+        <span>README</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>anti-slop</h1>
+<p>反 AI slop 的 skill 與工具. 子目錄依<code>產出類型</code>分 (<code>coding/</code>, <code>design/</code>, <code>writing/</code>); 本檔另依<code>輸入來源 (input)</code>分類, 決定一份內容該交給哪個工具.</p>
+<h2>輸入來源類型 (Input Types)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>輸入的狀態</th>
+<th>工具的任務</th>
+<th>選工具的判準</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AI output</code></td>
+<td>AI 產出, 本身就帶 slop (套話, 公式化結構, 模板視覺, 缺證據的程式碼)</td>
+<td>去除 slop, 優化語氣與設計; 允許較大幅度改寫, 也包含在生成當下就套規則</td>
+<td>pattern 覆蓋廣, 改寫力道足, 有機械驗證 (lint, 分數, 截圖檢查)</td>
+</tr>
+<tr>
+<td><code>Human output</code></td>
+<td>人寫且已優化過的成品, 語氣與取捨是作者刻意的</td>
+<td>守住原稿: AI 協助編修時不引入 slop, 不改平語氣, 不加入未經證實的內容</td>
+<td>有最小修改, 保留語氣, 禁止捏造, 或只報告不改寫的模式</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>適用</code>: 工具的設計目標涵蓋此 input.</li>
+<li><code>有條件</code>: 只有特定模式或搭配特定設定時可用, 條件寫在依據欄.</li>
+<li><code>不適用</code>: 工具不處理此 input, 或套用後會傷害原稿.</li>
+</ul>
+<h2>工具對照 (Tool Matrix)</h2>
+<h3>coding</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th><code>AI output</code></th>
+<th><code>Human output</code></th>
+<th>依據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="coding/anti-slop.html">anti-slop (dmmulroy)</a></td>
+<td>適用</td>
+<td>適用</td>
+<td>Oxlint 規則對所有程式碼一視同仁; 對 AI 是擋下缺型別證據的寫法, 對人寫的 codebase 是 CI gate, 防止 agent 的 commit 把 slop 帶進來</td>
+</tr>
+</tbody>
+</table></div>
+<h3>design</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th><code>AI output</code></th>
+<th><code>Human output</code></th>
+<th>依據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="design/hallmark.html">hallmark</a></td>
+<td>適用</td>
+<td>有條件</td>
+<td>主場景是從零建頁 (生成時 gate); description 明訂不對既有設計動手, 人做的頁面只建議用 <code>/hallmark audit</code> (只報告)</td>
+</tr>
+<tr>
+<td><a href="design/impeccable.html">impeccable</a></td>
+<td>適用</td>
+<td>有條件</td>
+<td>目標是 AI 生成介面; 人做的頁面用 Rust detector (<code>impeccable detect</code>, 確定性規則, 可接 CI) 與 <code>audit</code> / <code>critique</code> 守門, <code>bolder</code> / <code>distill</code> 等改寫指令會改動作者的設計</td>
+</tr>
+<tr>
+<td><a href="design/taste-skill.html">taste-skill</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>生成新官網並以 Stop hook 擋收尾; 筆記明列不適用既有 design system 的產品 UI</td>
+</tr>
+<tr>
+<td><a href="design/unslop.html">unslop (heydamir)</a></td>
+<td>適用</td>
+<td>有條件</td>
+<td>專改 <code>vibecoded UI</code>; 人做的畫面可只跑 audit 不改 (&quot;Audit this screen ... but don't edit yet&quot;), skill 規則也寫明不因&quot;想不一樣&quot;改動已經好的畫面</td>
+</tr>
+</tbody>
+</table></div>
+<h3>writing</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th><code>AI output</code></th>
+<th><code>Human output</code></th>
+<th>依據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="writing/no-ai-slop.html">no-ai-slop</a></td>
+<td>適用</td>
+<td>適用</td>
+<td>預設 minimum effective edit, 保留作者語氣, 禁止新增 claim / example / stat / opinion; <code>Detect</code> 模式只標 pattern 不改寫</td>
+</tr>
+<tr>
+<td><a href="writing/anti-slop.html">anti-slop (elithrar)</a></td>
+<td>有條件</td>
+<td>適用</td>
+<td>定位是輕手編輯者, 有 <code>What to keep</code> 與&quot;作者能辯護就保留&quot;判準, 最適合守人寫的稿; 重度 slop 的 AI 稿小幅修改可能改不乾淨 (<code>推論</code>)</td>
+</tr>
+<tr>
+<td><a href="writing/slopkit.html">slopkit</a> <code>slopbeth</code></td>
+<td>適用</td>
+<td>適用</td>
+<td>鎖定事實 + evidence boundary + <code>preservation_check.py</code> 比對改寫前後事實, 兩種 input 都守得住</td>
+</tr>
+<tr>
+<td><a href="writing/slopkit.html">slopkit</a> <code>slopgent</code></td>
+<td>適用</td>
+<td>不適用</td>
+<td>只管 agent 自己的回報與 &quot;done&quot; 宣告, 不處理人寫的文字</td>
+</tr>
+<tr>
+<td><a href="writing/humanizer-skill.html">humanizer-skill (Aboudjem)</a></td>
+<td>適用</td>
+<td>有條件</td>
+<td>人寫的稿只建議用 <code>detect</code> 或分數 gate (<code>--fail-above</code>); <code>rewrite</code> 會換成 5 種 voice 之一, <code>Soul Injection</code> 會加感官細節, 需搭 <code>compare --check-facts</code> 擋事實遺失</td>
+</tr>
+<tr>
+<td><a href="writing/soundshuman.html">soundshuman</a></td>
+<td>適用</td>
+<td>有條件</td>
+<td><code>sloplint score / scan</code> 只報告, 可當人寫文件 repo 的 pre-commit / CI gate; <code>humanize</code> skill 與 <code>sloplint fix</code> 會改寫</td>
+</tr>
+<tr>
+<td><a href="writing/humanizer.html">humanizer (blader)</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>目標就是讓 AI 寫的 prose 像作者本人; <code>v4.0.0</code> 改為&quot;在空泛處加入具體細節&quot;, 套在人寫的稿上有加入未經證實內容的風險</td>
+</tr>
+<tr>
+<td><a href="writing/stop-slop.html">stop-slop</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>規則絕對 (刪所有副詞, 每句要人類主詞, 禁 em dash), 無例外與事實保真條款, 會把有個性的文字改平</td>
+</tr>
+<tr>
+<td><a href="writing/skill-deslop.html">skill-deslop</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>承襲 stop-slop 的絕對規則且無禁止捏造條款; 人寫的論文只建議拿 <code>tropes.md</code> 當 checklist 自查</td>
+</tr>
+<tr>
+<td><a href="writing/anti-ai-slop-writing.html">anti-ai-slop-writing</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>生成時約束 (&quot;Activates on any writing task&quot;), 不改寫既有草稿</td>
+</tr>
+<tr>
+<td><a href="writing/text-anti-slop-writing-assistant.html">text-anti-slop-writing-assistant</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>Pattern Removal 處理 AI 用詞; <code>personality injection</code> 會加入觀點, 套在人寫的稿上有污染風險 (<code>推論</code>, 來源 repo 404, 僅依頁面描述)</td>
+</tr>
+<tr>
+<td><a href="writing/unslop.html">unslop (mshumer)</a></td>
+<td>適用</td>
+<td>不適用</td>
+<td>輸入是自己模型生成的樣本, 統計出&quot;下次避免什麼&quot;的 profile 供生成時使用; 不處理既有文字</td>
+</tr>
+</tbody>
+</table></div>
+<h2>選用建議 (Recommendation)</h2>
+<ul>
+<li><code>AI output</code> 的文字: 先用 <a href="writing/no-ai-slop.html">no-ai-slop</a>; 需要 CI gate 時加 <a href="writing/soundshuman.html">soundshuman</a> 的 <code>sloplint</code>.</li>
+<li><code>Human output</code> 的文字: 用 <a href="writing/anti-slop.html">anti-slop (elithrar)</a> 或 <a href="writing/no-ai-slop.html">no-ai-slop</a> 的 <code>Detect</code> 模式; 改寫型 skill (<code>humanizer</code>, <code>stop-slop</code>, <code>skill-deslop</code>) 不要套在人寫的稿上.</li>
+<li><code>Human output</code> 的設計與程式碼: 只用報告型或確定性檢查 (<code>impeccable detect</code>, <code>/hallmark audit</code>, Oxlint), 不用重建型指令.</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/anti-slop/README.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

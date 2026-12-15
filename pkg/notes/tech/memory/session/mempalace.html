@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>MemPalace — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>memory</span>
+        <span class="sep">/</span>
+        <span>session</span>
+        <span class="sep">/</span>
+        <span>mempalace</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/MemPalace/mempalace" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>MemPalace</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/MemPalace/mempalace</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td><code>milla-jovovich</code> / <code>MIT</code> (<code>pyproject.toml:7-9</code>)</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>60,854 stars, 7,687 forks, last commit <code>2026-12-06T20:08:05Z</code>, latest release <code>v3.12.0</code> (<code>2026-11-12</code>) (2026-12-07 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>以記憶宮殿階層與逐字儲存為核心的 local-first AI 記憶系統 (<code>Python</code> CLI + <code>MCP</code> server + <code>SQLite</code> temporal knowledge graph), 主打零 LLM 摘要與免 API key 的語意召回.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p>MemPalace 是 local-first 的 AI 記憶引擎, 主張<code>逐字儲存</code> (verbatim storage) 而非交給 LLM 摘要改寫, 搭配 <code>wing</code>/<code>room</code>/<code>drawer</code> 空間索引與 <code>SQLite</code> 時態知識圖譜 (<code>KnowledgeGraph</code>). 最大優勢是核心檢索路徑可零 API 呼叫完全離線執行 (<code>LongMemEval</code> raw R@5 <code>96.6%</code>), 且提供 3-tool 輕量 <code>MCP</code> (<code>mempalace-light-mcp</code>) 與代理 proxy (<code>mempalace-mcp</code>) 控制 token 與記憶體開銷. 最大限制是預設 embedding 仍為純英文的 <code>minilm</code>, 入庫管線沒有內容級 secret/PII 遮罩過濾, 且雜訊耐受度較弱 (<code>MemBench</code> noisy 類僅 <code>43.4%</code>).</p>
+<p>與同類專案對比: <a href="claude-mem.html">claude-mem</a> 用第二個 observer LLM 壓縮 tool call 並已在本機安裝; <a href="agentmemory.html">agentmemory</a> 走常駐 REST server, 具 secret 過濾與遺忘衰減曲線; <a href="memsearch.html">memsearch</a> 以每日 <code>.md</code> 作為單一真實來源並以 Milvus 建置可重建索引; <a href="../gbrain.html">gbrain</a> 則聚焦 Obsidian/公司文件與 <code>gbrain think</code> 合成問答. 建議<code>觀望</code>: 本機已安裝 <code>claude-mem</code> (<code>v17.2.4</code>) 且 <code>~/.claude/</code> 設定由 <code>cc-plugin</code> symlink 管理, 同時掛載 auto-save hooks 會引發重複捕捉與設定衝突; 僅在需要 &quot;零 observer 費用&quot; 或搶救 30 天過期前的歷史 JSONL transcript 時才單獨引入.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>MemPalace 不是單純的 Claude skill (<code>skills/</code> 的 3 個 skill 僅負責引導安裝與召回協議, 不包含 CLI 或 server 本體, 見 <code>README.md:59-63</code>), 而是一套 <code>Python</code> 3.10+ 的本機記憶系統, 核心架構如下:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元件</th>
+<th>機制與實作位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Palace 空間模型</td>
+<td>專案/人對應 <code>wing</code>, 主題對應 <code>room</code>, 原文切塊為 <code>drawer</code> (<code>CHUNK_SIZE=800</code> 字元, <code>convo_miner.py:181</code>, <code>config.py:416</code>), 另有 <code>closet</code> 索引指標在檢索時作距離加權而非硬過濾 (<code>searcher/query.py:435-441</code>)</td>
+</tr>
+<tr>
+<td>4 層記憶堆疊</td>
+<td><code>L0</code> Identity (<code>~/.mempalace/identity.txt</code>), <code>L1</code> Essential Story (<code>MAX_DRAWERS=15</code>, <code>MAX_CHARS=3200</code>), <code>L2</code> On-Demand (<code>wing</code>/<code>room</code> 過濾), <code>L3</code> Deep Search (<code>layers.py:8-13,432-433</code>)</td>
+</tr>
+<tr>
+<td>Storage 後端</td>
+<td>可插拔介面 (<code>backends/base.py</code>): 預設 <code>chroma</code>, 另有 <code>sqlite_exact</code>, <code>rust_exact</code> (原生 Rust 掃同一 SQLite 檔), <code>milvus</code>, <code>qdrant</code>, <code>pgvector</code> (<code>README.md:196-206</code>, <code>pyproject.toml:58-65</code>)</td>
+</tr>
+<tr>
+<td>Knowledge Graph</td>
+<td>本機 <code>SQLite</code> 儲存 entity-relationship triples, 支援 <code>valid_from</code>/<code>valid_to</code>, <code>as_of</code>, <code>invalidate</code>, <code>supersede</code>, <code>timeline</code> (<code>knowledge_graph.py:1-36</code>)</td>
+</tr>
+<tr>
+<td>MCP 介面</td>
+<td>完整版 <code>47</code> 個 tools (<code>mcp_server/schemas.py:8-1172</code>), 輕量版 <code>mempalace-light-mcp</code> 透過 PQL/Command DSL 收斂為 <code>3</code> 個 tools (<code>palace_query</code>, <code>palace_exec</code>, <code>palace_coordinate</code>, <code>mcp_light_server.py:5-8</code>), 另以 <code>mcp_proxy.py</code> 共用單一 hub</td>
+</tr>
+<tr>
+<td>Hooks 與寫入排程</td>
+<td>支援 Claude Code, Codex, Cursor, Antigravity (<code>hooks/antigravity/</code>) 與可選背景寫入 <code>daemon</code> (<code>daemon.py:1-6</code>); 每 <code>15</code> 則使用者訊息 (<code>SAVE_INTERVAL=15</code>) 與 <code>PreCompact</code>/<code>SessionEnd</code> 自動挖掘 JSONL (<code>hooks_cli.py:44</code>, <code>hooks/README.md:26-30</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>檢索品質與逐字保真</td>
+<td>原文不經 LLM 改寫, <code>LongMemEval</code> raw R@5 <code>96.6%</code> / held-out hybrid <code>98.4%</code>; runtime 採 vector + Okapi-BM25 (<code>0.6/0.4</code>) 與 closet rank boost</td>
+<td>預設 <code>embedding_model</code> 為純英文 <code>minilm</code>; <code>L1</code> 缺 <code>importance</code> 評分退化成依 <code>filed_at</code> 排序; 含干擾雜訊的 <code>MemBench</code> noisy 僅 <code>43.4%</code></td>
+<td>強於忠實溯源, 中文使用須改設 <code>embeddinggemma</code></td>
+</tr>
+<tr>
+<td>Token 與運算成本</td>
+<td>預設靜默背景挖掘與搜尋零 LLM token 費用; <code>L0+L1</code> wake-up 限縮約 <code>600-900</code> tokens (<code>未實測</code>); <code>mcp_light_server</code> 縮減 tool schema 至 <code>3</code> 個</td>
+<td>47 個完整 MCP tools (<code>schemas.py</code> <code>56,414</code> bytes) 佔用大量 context; 本機 ONNX embedding 與 <code>daemon</code> 需額外 CPU/RAM 與 <code>~300 MB</code> 磁碟</td>
+<td>省下持續 LLM observer 費用, 換取本機向量算力</td>
+</tr>
+<tr>
+<td>隱私與本機主權</td>
+<td>預設全本機 <code>ChromaDB</code>/<code>SQLite</code> + ONNX; 外部 LLM/embedding endpoint 具 <code>endpoint_is_local()</code> 檢查與 <code>require_external_consent</code> 閘道; <code>fence_stored_memory</code> 防 prompt injection</td>
+<td>對話/檔案挖掘與 <code>add_drawer</code> 沒有內建 <code>&lt;private&gt;</code> 標籤或 secret/API key 遮罩過濾; <code>redact_secrets</code> 僅保護 log 與 error 訊息內的連線金鑰</td>
+<td>網路外洩防護嚴謹, 但本機索引會原封不動收錄敏感字串</td>
+</tr>
+<tr>
+<td>整合與維運負擔</td>
+<td>支援跨 agent (<code>Claude Code</code>, <code>Codex</code>, <code>Cursor</code>, <code>Antigravity</code>) 與多格式匯入; <code>chroma_disk_guard</code> 與 <code>repair</code> 工具完善; <code>mcp_proxy</code> 減輕多開記憶體</td>
+<td><code>ChromaDB</code> 曾有 HNSW/SQLite 脫鉤與 <code>link_lists.bin</code> 膨脹風險; <code>python</code> 環境與 <code>claude-mem</code> hooks 衝突; 更新檢查與版本遷移規則多</td>
+<td>工程防呆齊全但結構龐大, 與既有 <code>claude-mem</code> 共存成本高</td>
+</tr>
+</tbody>
+</table></div>
+<h3>檢索品質與逐字保真</h3>
+<ul>
+<li>證據:
+<ul>
+<li>逐字切塊 <code>CHUNK_SIZE=800</code> 字元 (<code>mempalace/convo_miner.py:181</code>, <code>mempalace/config.py:416</code>), 保留原始對話與 tool output; 另有 <code>retention.py:19-25</code> 標記 <code>convo</code>/<code>sweep</code>/<code>diary</code>/<code>manual</code> 為 <code>PRESERVE</code>, 避免 re-mine 誤刪記憶.</li>
+<li>Benchmark 數據 (<code>benchmarks/BENCHMARKS.md:28-33,104,191-198,605-624,690-710</code>): <code>LongMemEval</code> 500 題 raw <code>ChromaDB</code> R@5 <code>96.6%</code> (<code>all-MiniLM-L6-v2</code>, <code>benchmarks/longmemeval_bench.py:100-116</code>), <code>hybrid_v4</code> 在 450 題 held-out 達 R@5 <code>98.4%</code> / R@10 <code>99.8%</code>; <code>LoCoMo</code> <code>hybrid_v5</code> R@10 <code>88.9%</code>; <code>ConvoMem</code> <code>92.9%</code>; <code>MemBench</code> 整體 <code>80.3%</code>, 但 <code>noisy</code> 類僅 <code>43.4%</code>.</li>
+<li>Runtime 搜尋 (<code>mempalace/searcher/query.py:435-480</code>, <code>mempalace/searcher/ranking.py:170-218</code>): 預設結合向量距離與 <code>closet</code> ordinal boost (<code>[0.40, 0.25, 0.15, 0.08, 0.04]</code>), 再用 <code>0.6 * vec_sim + 0.4 * bm25_norm</code> 重排; <code>candidate_strategy=&quot;union&quot;</code> 可額外併入 FTS5/BM25 候選 (<code>mempalace/searcher/query.py:339-345</code>).</li>
+<li>預設 embedding 與 <code>L1</code> 實作限制: <code>mempalace/config.py:1192</code> 預設 <code>embedding_model</code> 為 <code>&quot;minilm&quot;</code> (註明 English-only, <code>mempalace/embedding.py:11-15</code> 指出跨語言餘弦相似度 <code>minilm</code> 約 <code>0.35</code>, <code>embeddinggemma</code> 約 <code>0.88</code>, 未在本機實測); <code>mempalace/layers.py:392-398</code> 註解承認寫入管線未填 <code>importance</code> 欄位, 導致 <code>L1</code> 實際退化為依 <code>filed_at</code> 由新到舊排序.</li>
+</ul>
+</li>
+<li>優勢: 不依賴 LLM 摘要決策, 完整保留決策原因, 權衡脈絡與原始程式碼/指令輸出; <code>LongMemEval</code> R@5 即使不開 LLM rerank 仍達 <code>96.6%-98.4%</code>.</li>
+<li>劣勢: 若未在 <code>init</code> 指定 <code>embeddinggemma</code>, 中文記憶召回率將顯著受限 (<code>推論</code>, 依 <code>embedding.py:14-15</code> 跨語言指標); 且逐字儲存面對大量重複或無關雜訊時容易稀釋向量命中率 (<code>MemBench</code> <code>noisy</code> <code>43.4%</code>).</li>
+<li>結論: 適合重視 &quot;原話與技術細節可追溯&quot; 的場景, 但繁中環境務必切換為 <code>embeddinggemma</code> 或外接多語 <code>openai-compat</code> embedder.</li>
+</ul>
+<h3>Token 與運算成本</h3>
+<ul>
+<li>證據:
+<ul>
+<li>零 LLM 寫入成本: <code>hooks/README.md:216-218</code> 與 <code>mempalace/hooks_cli.py:44,161-166</code> 顯示預設以靜默模式 (<code>silent_save</code>) 在背景直接解析 JSONL 寫入, 不像早期版本要求主對話額外輸出摘要 (官方估省下約 <code>$1/session</code>, <code>未實測</code>).</li>
+<li>Wake-up 預算控制: <code>mempalace/layers.py:8-13,432-434</code> 設定 <code>L0</code> ~100 tokens + <code>L1</code> 最多 <code>15</code> 筆或 <code>3200</code> 字元 (<code>~800</code> tokens), 合計 <code>wake_up()</code> 約 <code>600-900</code> tokens (<code>未實測</code>), 並限制 hook 讀取超時預算 <code>_RECENT_READ_BUDGET = 0.3</code> 秒 (<code>layers.py:108</code>).</li>
+<li>MCP tool schema 體積: 完整 <code>mempalace/mcp_server/schemas.py</code> 達 <code>56,414</code> bytes (<code>47</code> 個 tool 定義); 對此專案提供 <code>mempalace-light-mcp</code> (<code>mempalace/mcp_light_server.py:5-8</code>), 以 PQL/Command DSL 將 <code>47</code> 個工具壓縮為 <code>3</code> 個入口.</li>
+<li>本機運算與磁碟開銷: <code>embeddinggemma</code> ONNX q8 模型約 <code>~300 MB</code> (<code>README.md:337</code>, <code>embedding.py:433</code>); 預設 ONNX 執行緒上限 <code>embedding_threads</code> 為邏輯 CPU 數的一半 (<code>config.py:1219</code>); Apple Silicon 因 CoreML 對 <code>embeddinggemma</code> 會產出 NaN/全零向量而強制跳過 CoreML 改走 CPU, 在 M4 Max 實測約 <code>16.0 docs/s</code> (<code>embedding.py:156-166</code>, 官方註解數據, 本機 <code>未實測</code>); <code>mcp_proxy.py:6-13</code> 記載若不使用共用 hub, 單一直接載入 <code>chromadb</code> 的 MCP 行程就佔 <code>~77 MB</code> RAM.</li>
+</ul>
+</li>
+<li>優勢: 完全省下類似 <code>claude-mem</code> observer agent 的持續 LLM API 費用, 且 <code>L0+L1</code> 注入長度與 <code>mcp-light-server</code> 對 context window 相當友善.</li>
+<li>劣勢: 若未啟用 <code>mempalace-light-mcp</code> 而直接掛載 47 個 tool schema, 每次對話會先消耗顯著 system prompt token (<code>推論</code>, 依 <code>schemas.py</code> <code>56,414</code> bytes 體積推算); 在 Apple Silicon 上大量 backfill 歷史 transcript 時全靠 CPU 跑 ONNX 仍會吃滿半數核心.</li>
+<li>結論: 長期 API 費用趨近於零, 建議搭配 <code>mempalace-light-mcp</code> 與 <code>mcp_proxy</code> (共用 hub) 以壓低 context 與 RAM 消耗.</li>
+</ul>
+<h3>隱私與本機主權</h3>
+<ul>
+<li>證據:
+<ul>
+<li>本機儲存與自願外連閘道: <code>mempalace/normalize.py:19</code> 與 <code>mempalace/knowledge_graph.py:11-15</code> 全數落地本機 <code>ChromaDB</code> / <code>SQLite</code>; <code>mempalace/llm_client.py:89-145</code> 實作 <code>endpoint_is_local()</code> (僅放行 loopback, RFC 1918, <code>.local</code>, Tailscale CGNAT <code>100.64.0.0/10</code>), 若在 <code>init</code> 指向外部 LLM API 會觸發 <code>require_external_consent</code> 互動確認 (<code>cli/cmd_init.py:74-109</code>), 外部 embedding URL 亦會印出警告 (<code>embedding.py:865-875</code>).</li>
+<li>版本檢查 opt-in: <code>mempalace/update_awareness.py:130-143</code> 預設停用對 PyPI 的版本檢查 (<code>enabled: false</code>), 需明確開啟才連線 <code>https://pypi.org/pypi/mempalace/json</code>.</li>
+<li>Prompt injection 防護: <code>mempalace/layers.py:309-327</code> 的 <code>fence_stored_memory()</code> 會以內容 SHA-256 前 16 碼產生隨機感但確定性的 <code>&lt;stored-memory-&lt;hash&gt;&gt;</code> 圍欄並加註不得執行記憶內指令.</li>
+<li>缺乏內容級機密遮罩: 檢索 <code>mempalace/</code> 全目錄的 <code>redact_secrets</code> (<code>llm_client.py:344</code>, <code>embedding.py:867-890</code>) 僅用於遮罩 error message 與 log 中的 API URL/key; <code>convo_miner.py</code>, <code>miner.py</code>, <code>normalize.py</code>, <code>tools_write.py</code> 對存入 <code>drawer</code> 的文字沒有內建 secret scanning 或類似 <code>claude-mem</code> 的 <code>&lt;private&gt;</code> 標籤排除 (<code>normalize.py:65-72</code> 的 <code>_NOISE_TAGS</code> 僅移除系統標籤).</li>
+</ul>
+</li>
+<li>優勢: 預設完全零對外連線, 無預設 telemetry (相較 <code>claude-mem</code> 需手動關 analytics), 且有完善的外部端點防誤觸與 stored-memory 防注入圍欄.</li>
+<li>劣勢: 所有對話中的環境變數值, 貼上的 token 或私密片段都會 &quot;逐字&quot; 進入本機向量庫與 FTS5; 若後續切換為雲端 <code>openai-compat</code> embedding 或啟用 shared hub, 缺乏入庫前的自動化脫敏層將成為曝險點.</li>
+<li>結論: 本機主權極高, 但需自行確保不將含未遮罩機密的 palace 目錄同步至雲端或開啟遠端 embedding.</li>
+</ul>
+<h3>整合與維運負擔</h3>
+<ul>
+<li>證據:
+<ul>
+<li>安裝隔離與跨工具支援: <code>pyproject.toml:28-46</code> 依賴 <code>chromadb&gt;=1.5.4</code>, <code>huggingface_hub</code>, <code>tokenizers</code>, <code>numpy</code>, 官方建議以 <code>uv tool install</code> 或 Docker (<code>ghcr.io/mempalace/mempalace</code>) 隔離安裝 (<code>README.md:75-115</code>); 已提供 Claude Code (<code>.claude-plugin/</code>), Codex (<code>.codex-plugin/</code>), Cursor (<code>hooks/cursor/</code>), Antigravity (<code>hooks/antigravity/install.sh</code> 或 <code>plugins/mempalace/</code>) 的 hook 與 plugin.</li>
+<li>既有環境與索引維運風險: <code>mempalace/backends/chroma_disk_guard.py:1-21</code> 揭露 <code>ChromaDB</code> HNSW writer 曾出現 <code>link_lists.bin</code> 失控膨脹或與 <code>chroma.sqlite3</code> 脫鉤的問題 (<code>skills/mempalace-recall/SKILL.md:106-116</code> 專章記錄需停機執行 <code>mempalace repair --mode from-sqlite</code>); 另 <code>CHANGELOG.md:13-35</code> 顯示大版本升級常要求執行 wing 遷移或一次性全量重讀指紋.</li>
+<li>本機環境現況檢查: 執行 <code>which mempalace</code> 回傳未安裝, <code>~/.mempalace</code>, <code>~/.config/mempalace</code>, <code>~/.gemini/config/plugins/mempalace</code> 均不存在; 但 <code>~/.claude/plugins/</code> 已有 <code>claude-mem</code> (<code>v16.0.0</code>), 且 <code>~/.claude/settings.json</code> 與 <code>~/.claude/CLAUDE.md</code> 為指向 <code>/Users/shuk/projects/ai/cc-plugin/plugins/default/</code> 的 symlink.</li>
+</ul>
+</li>
+<li>優勢: 支援本機多數主流 CLI/IDE (<code>Claude Code</code>, <code>Codex</code>, <code>Antigravity</code>), 且針對 ChromaDB 的鎖死/損毀/膨脹問題已有成熟的 <code>chroma_disk_guard</code>, <code>sqlite_salvage</code> 與 <code>repair</code> 防護機制.</li>
+<li>劣勢: 程式碼庫龐大且狀態機複雜 (<code>daemon</code> + <code>hub</code> + <code>chroma</code> + <code>sqlite</code> + 多 harness hooks), 跨版本升級注意事項多; 且因為無法與 <code>claude-mem</code> 同時掛載 hooks, 加上 <code>~/.claude/</code> 設定受 <code>cc-plugin</code> 控管, 導入會直接牽動現有工作流重構.</li>
+<li>結論: 獨立使用時維運機制完整, 但在已運行 <code>claude-mem</code> 與 <code>cc-plugin</code> 的本機環境中導入摩擦偏高.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<h3>安裝與常用指令 (若決定試用)</h3>
+<pre><code class="language-bash">uv tool install mempalace
+mempalace init ~/projects/myapp --embedding-model embeddinggemma --no-llm
+mempalace mine ~/.claude/projects/ --mode convos
+mempalace search &quot;why did we switch to GraphQL&quot;
+mempalace wake-up
+mempalace sweep ~/.claude/projects/   # 逐則訊息細粒度索引, 可重跑
+</code></pre>
+<ul>
+<li>輕量 MCP server entry point: <code>mempalace-light-mcp</code> (<code>pyproject.toml:56</code>), 可取代預設 <code>mempalace-mcp</code> (<code>47</code> tools) 以節省 context.</li>
+<li>Alternative backend (避開 ChromaDB HNSW 風險): <code>--backend sqlite_exact</code> 或編譯 <code>rust_exact</code> (<code>README.md:198-206</code>).</li>
+</ul>
+<h3>本機現況與注意事項</h3>
+<ul>
+<li>本機現況 (2026-12-07 實測): <code>mempalace</code> <code>未安裝</code> (<code>which mempalace</code> 無結果, 無設定與 palace 目錄); <code>~/.claude/CLAUDE.md</code> 與 <code>settings.json</code> 由 <code>cc-plugin</code> symlink 管理, 且已安裝 <code>claude-mem</code> <code>17.2.4</code>.</li>
+<li>Claude Code transcript 保存期限: 上游在 <code>README.md:20</code> 警告 Claude Code JSONL 預設 30 天後清理; 若要保留完整歷史又不切走 <code>claude-mem</code>, 可僅執行一次性離線 <code>mempalace mine --mode convos</code> 而<strong>不要</strong>掛載 MemPalace hooks (<code>claude-mem.md</code> 與 <code>hooks/README.md</code> 皆建議兩套 hooks 不並存).</li>
+<li>Apple Silicon 與安全提醒: Apple Silicon 預設走 CPU ONNX (CoreML 會產生無效向量, <code>embedding.py:156-166</code>); 更換 embedding model 後須跑 <code>mempalace repair rebuild-index</code>; 官方僅認 GitHub (<code>MemPalace/mempalace</code>), PyPI (<code>mempalace</code>) 與 <code>mempalaceofficial.com</code>, 需防範冒名網站 (<code>README.md:16-17</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="claude-mem.html">claude-mem</a></li>
+<li><a href="agentmemory.html">agentmemory</a></li>
+<li><a href="memsearch.html">memsearch</a></li>
+<li><a href="../gbrain.html">gbrain</a></li>
+<li>官方儲存庫: <a href="https://github.com/MemPalace/mempalace" target="_blank" rel="noopener noreferrer">MemPalace/mempalace</a></li>
+<li>Benchmark 細節與限制: <a href="https://github.com/MemPalace/mempalace/blob/develop/benchmarks/BENCHMARKS.md" target="_blank" rel="noopener noreferrer">benchmarks/BENCHMARKS.md</a></li>
+<li>PyPI 套件: <a href="https://pypi.org/project/mempalace/" target="_blank" rel="noopener noreferrer">mempalace</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/memory/session/mempalace.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

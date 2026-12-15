@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>astryx — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>astryx</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/meta/astryx" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>astryx</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/meta/astryx</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Meta Platforms, Inc. (<code>meta</code>) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>36,000 stars (<code>36k</code>), 2,800 forks (<code>2.8k</code>), Beta (2026-12-12 via Google Search / GitHub)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>Meta 推出的開源 Agent-Ready 設計系統 (React 19+ / StyleX), 透過統一 CLI 與可 <code>swizzle</code> 的元件讓人類與 AI 用同一套規範協作</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>meta/astryx</code> (<code>36k</code> stars, MIT, Beta) 是 Meta 專為「人類與 AI Coding Agent 共同開發」設計的開源 UI 元件系統, 底層以 React 19+ 與 StyleX 建構, 但對消費者完全隱藏樣式實作細節——使用者只需匯入預建 CSS 即可使用強型別元件, 無需額外設定 Babel 或 PostCSS 外掛, 也能直接用 Tailwind、CSS Modules 或純 CSS 的 <code>className</code> 覆寫樣式. 它同時提供 <code>@astryxdesign/cli</code> (<code>Node.js 22.13+</code>)、<code>7</code> 套現成 CSS 變數主題 (<code>neutral</code>, <code>butter</code>, <code>chocolate</code>, <code>matcha</code>, <code>stone</code>, <code>gothic</code>, <code>y2k</code>) 以及 <code>swizzle</code> 指令直接將元件完整原始碼彈出至專案內接管. 目前處於 <strong>Beta</strong> 階段, 圖表套件 (<code>@astryxdesign/vega</code>, <code>@astryxdesign/charts</code>) 僅於 <code>@canary</code> 標籤釋出, 尚未穩定.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>為人類與 AI 雙向優化的現代 React 設計系統:</p>
+<ul>
+<li><strong>零建置鎖定 (No styling lock-in)</strong>: 內部用 StyleX 編譯預建 CSS, 外部可用任意 CSS 方案透過 <code>className</code> 客製, 主題則是純 CSS Custom Properties 覆寫.</li>
+<li><strong>開放內部與 <code>swizzle</code></strong>: 開放底層組合積木, 需要深度魔改時可執行 <code>swizzle</code> 把元件原始碼匯出至本地專案自行擁有.</li>
+<li><strong>人機合一 CLI (<code>@astryxdesign/cli</code>)</strong>: API 命名規則、文件與 CLI 查詢介面 (<code>astryx component --list</code>, <code>astryx docs</code>) 同步設計, 讓開發者與 Agent 依循完全相同的參考來源寫出可預測的程式碼.</li>
+</ul>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 協作與可預測性</td>
+<td>統一的命名/Prop 規範 + CLI 即時查文件, 降低 Agent 幻覺</td>
+<td>目前仍為 Beta 階段, API 未來仍可能有變動風險 (<code>推論</code>)</td>
+<td>專為 Agent 時代設計的新世代元件庫</td>
+</tr>
+<tr>
+<td>樣式彈性與整合成本</td>
+<td>免 Babel/PostCSS 外掛, 支援 Tailwind 覆寫與 7 套即用主題</td>
+<td>強制依賴 React 19+ 與較新的 Node.js (<code>22.13.0+</code>)</td>
+<td>適合全新 React 19+ 專案, 舊版升級成本較高</td>
+</tr>
+<tr>
+<td>元件完整度與成熟度</td>
+<td>支援 <code>swizzle</code> 接管原始碼; MIT 授權極寬鬆</td>
+<td><code>@astryxdesign/vega</code> 與 <code>charts</code> 僅發佈 <code>@canary</code>, <code>@astryxdesign/lab</code> 未發佈至 npm</td>
+<td>核心 UI 元件可用, 圖表與實驗元件尚待穩定</td>
+</tr>
+</tbody>
+</table></div>
+<h3>AI 協作與可預測性</h3>
+<ul>
+<li>證據: GitHub README (2026-12-12) 強調「One system for humans and AI」原則, 並建議於 <code>package.json</code> 註冊 <code>&quot;astryx&quot;: &quot;node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs&quot;</code>, 避免 AI 助理直接呼叫全域路徑時出錯.</li>
+<li>優勢: 把「讓 AI 看懂文件與元件結構」直接內建在 CLI 與一致性規則裡, 減少模型亂猜 Prop 名稱的機率.</li>
+<li>劣勢: <code>未 clone 原始碼逐行檢視</code> 內建文件與元件覆蓋數量.</li>
+<li>結論: 若團隊正要啟動 React 19+ 新專案且大量依賴 Coding Agent, 非常值得列入候選.</li>
+</ul>
+<h3>樣式彈性與整合成本</h3>
+<ul>
+<li>證據: README 說明預建 CSS + Theme Provider 即可運作, 7 套主題 (<code>neutral</code>, <code>butter</code>, <code>chocolate</code>, <code>matcha</code>, <code>stone</code>, <code>gothic</code>, <code>y2k</code>) 皆透過 CSS 變數覆寫達成.</li>
+<li>優勢: 不需把整套專案綁死在 StyleX 編譯器上, 也能享有 StyleX 的編譯效能與原子化產出.</li>
+<li>劣勢: 對尚停留在 React 18 或舊版 Node.js 的既有專案無法直接無痛導入 (<code>推論</code>).</li>
+<li>結論: 技術債低且設計理念先進, 唯須留意 Beta 狀態與 React 19+ 前置條件.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>初始化與全域 CLI</strong>:<pre><code class="language-sh">npx @astryxdesign/cli init
+# 或全域安裝讓每個資料夾與 Agent 都能取用
+npm i -g @astryxdesign/cli
+</code></pre>
+</li>
+<li><strong>環境需求</strong>: React 19+、消費者專案 CLI 需 Node.js <code>22.13.0+</code> (本地開發 Repo 需 <code>.nvmrc</code> 指定版本與 <code>pnpm 11</code>).</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="../anti-slop/design/hallmark.html">hallmark</a> / <a href="../anti-slop/design/impeccable.html">impeccable</a> — 搭配確保 AI 生成前端不流於俗套的設計規範</li>
+<li><a href="https://github.com/meta/astryx" target="_blank" rel="noopener noreferrer">GitHub Repository: meta/astryx</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/astryx.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>gws (Google Workspace CLI) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>google-workspace</span>
+        <span class="sep">/</span>
+        <span>gws</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/googleworkspace/cli" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>gws (Google Workspace CLI)</h1>
+<p>來源: <a href="https://github.com/googleworkspace/cli" target="_blank" rel="noopener noreferrer">googleworkspace/cli</a> (Apache-2.0, Rust) · <a href="https://github.com/googleworkspace/cli/blob/main/docs/skills.md" target="_blank" rel="noopener noreferrer">Skills Index</a> · <a href="https://github.com/googleworkspace/cli/releases" target="_blank" rel="noopener noreferrer">Releases</a></p>
+<p>一個涵蓋所有 Google Workspace API（Drive、Gmail、Calendar、Sheets、Docs、Chat、Tasks 等）的統一 CLI，兼顧人類操作與 AI Agent 呼叫。核心採用 Rust 實作、支援動態讀取 Google Discovery Service 建構指令樹（不寫死靜態指令表），並內建 95 個 Agent Skills（<code>SKILL.md</code>）。</p>
+<blockquote>
+<p>注意：此專案明確聲明<strong>並非 Google 官方支援產品</strong>。</p>
+</blockquote>
+<h2>安裝</h2>
+<p>需先具備 Google Cloud Project（供 OAuth 使用）與 Google 帳號：</p>
+<pre><code class="language-sh"># npm（自動下載對應 OS / Arch 的預編譯 binary，需 Node.js 18+）
+npm install -g @googleworkspace/cli
+
+# Homebrew（macOS / Linux）
+brew install googleworkspace-cli
+
+# Cargo（從原始碼編譯）
+cargo install --git https://github.com/googleworkspace/cli --locked
+
+# Nix
+nix run github:googleworkspace/cli
+</code></pre>
+<p>亦可直接至 <a href="https://github.com/googleworkspace/cli/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下載對應平台的預編譯 binary 放入 <code>$PATH</code>。</p>
+<h3>安裝 Agent Skills</h3>
+<pre><code class="language-sh"># 一次安裝全部 skills
+npx skills add https://github.com/googleworkspace/cli
+
+# 只安裝特定 skill（目錄名為上游實際名稱）
+npx skills add https://github.com/googleworkspace/cli/tree/main/skills/gws-gmail
+npx skills add https://github.com/googleworkspace/cli/tree/main/skills/gws-drive
+</code></pre>
+<h2>驗證與 Credential 機制</h2>
+<p>憑證預設以 AES-256-GCM 加密儲存於 OS keyring（設定 <code>GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file</code> 時改存 <code>~/.config/gws/.encryption_key</code>）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">使用情境</th>
+<th style="text-align:left">設定方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">有 <code>gcloud</code> CLI（互動式桌面）</td>
+<td style="text-align:left"><code>gws auth setup</code>（建 Cloud project、開 API、登入）→ 後續 <code>gws auth login</code></td>
+</tr>
+<tr>
+<td style="text-align:left">無 <code>gcloud</code>（手動 OAuth）</td>
+<td style="text-align:left">於 GCP Console 建立 <strong>Desktop app</strong> OAuth client，存為 <code>~/.config/gws/client_secret.json</code>，將自己加入 Test users 後執行 <code>gws auth login</code></td>
+</tr>
+<tr>
+<td style="text-align:left">測試模式 Scope 上限警告</td>
+<td style="text-align:left">未驗證 App 上限約 25 個 scopes，勿全選 <code>recommended</code>（85+ scopes），改指定服務：<code>gws auth login -s drive,gmail,sheets</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Headless / CI</td>
+<td style="text-align:left">在有瀏覽器機器執行 <code>gws auth export --unmasked &gt; credentials.json</code>，遠端設 <code>GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Service Account</td>
+<td style="text-align:left">設定 <code>export GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE=/path/to/service-account.json</code></td>
+</tr>
+<tr>
+<td style="text-align:left">既有的 Access Token</td>
+<td style="text-align:left">設定 <code>export GOOGLE_WORKSPACE_CLI_TOKEN=$(gcloud auth print-access-token)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>憑證讀取優先序：<code>GOOGLE_WORKSPACE_CLI_TOKEN</code> &gt; <code>GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE</code> &gt; <code>gws auth login</code> 加密憑證 &gt; <code>~/.config/gws/credentials.json</code> 明文憑證。</p>
+<h2>核心架構與 CLI 用法</h2>
+<p><code>gws</code> 採兩階段解析（Two-phase parsing）：讀取 <code>argv[1]</code> 識別服務 → 抓取並快取（24h）該服務的 Discovery Document → 動態建立指令樹 → 再解析剩餘參數並執行。所有成功輸出、錯誤與下載中繼資料皆為結構化 JSON。</p>
+<pre><code class="language-sh"># 動態探索任何方法的請求 / 回應 schema
+gws schema drive.files.list
+gws schema gmail.users.messages.list
+
+# 呼叫資源方法（--params 放 query/path 參數，--json 放 request body）
+gws drive files list --params '{&quot;pageSize&quot;: 10}'
+gws sheets spreadsheets create --json '{&quot;properties&quot;: {&quot;title&quot;: &quot;Q1 Budget&quot;}}'
+
+# 預覽請求不實際執行（--dry-run）與自動分頁串流（--page-all）
+gws chat spaces messages create --params '{&quot;parent&quot;: &quot;spaces/xyz&quot;}' --json '{&quot;text&quot;: &quot;Deploy complete.&quot;}' --dry-run
+gws drive files list --params '{&quot;pageSize&quot;: 100}' --page-all | jq -r '.files[].name'
+</code></pre>
+<h3>Exit Codes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Code</th>
+<th style="text-align:left">意義</th>
+<th style="text-align:left">常見原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>0</code></td>
+<td style="text-align:left">Success</td>
+<td style="text-align:left">正常完成</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>1</code></td>
+<td style="text-align:left">API error</td>
+<td style="text-align:left">Google API 回傳 4xx / 5xx（含 <code>accessNotConfigured</code> 未啟用 API）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>2</code></td>
+<td style="text-align:left">Auth error</td>
+<td style="text-align:left">憑證缺少、過期或無效</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>3</code></td>
+<td style="text-align:left">Validation error</td>
+<td style="text-align:left">參數錯誤、未知服務或無效 flag</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>4</code></td>
+<td style="text-align:left">Discovery error</td>
+<td style="text-align:left">無法取得 API Discovery schema</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>5</code></td>
+<td style="text-align:left">Internal error</td>
+<td style="text-align:left">非預期內部錯誤</td>
+</tr>
+</tbody>
+</table></div>
+<h2>內建 Skills 清單（統一以 <code>gws-</code> 前綴索引）</h2>
+<p>上游 <code>skills/</code> 目錄共包含 95 個 skills，分為 Services（19）、Helpers（25）、Personas（10）與 Recipes（41）；其中 Personas 與 Recipes 上游目錄名為 <code>persona-*</code> / <code>recipe-*</code>，下表統一加上 <code>gws-</code> 前綴標示並附上上游目錄名。</p>
+<h3>1. Services（19 個核心 API Skills）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Skill (<code>gws-</code> 前綴)</th>
+<th style="text-align:left">說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>gws-shared</code></td>
+<td style="text-align:left">驗證模式、全域 flags 與輸出格式共用規範（其餘 <code>gws-*</code> 前置必讀）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-drive</code></td>
+<td style="text-align:left">Google Drive：管理檔案、資料夾與共用雲端硬碟</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-sheets</code></td>
+<td style="text-align:left">Google Sheets：讀寫試算表</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail</code></td>
+<td style="text-align:left">Gmail：寄信、讀信與信箱管理</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-calendar</code></td>
+<td style="text-align:left">Google Calendar：管理日曆與活動</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-admin-reports</code></td>
+<td style="text-align:left">Google Workspace Admin SDK：稽核紀錄與用量報表</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-docs</code></td>
+<td style="text-align:left">Google Docs：讀寫文件</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-slides</code></td>
+<td style="text-align:left">Google Slides：讀寫簡報</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-tasks</code></td>
+<td style="text-align:left">Google Tasks：管理任務清單與待辦事項</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-people</code></td>
+<td style="text-align:left">Google People：管理聯絡人與個人檔案</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-chat</code></td>
+<td style="text-align:left">Google Chat：管理聊天室與訊息</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-classroom</code></td>
+<td style="text-align:left">Google Classroom：管理課程、名冊與作業</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-forms</code></td>
+<td style="text-align:left">Google Forms：讀寫表單</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-keep</code></td>
+<td style="text-align:left">Google Keep：管理筆記</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-meet</code></td>
+<td style="text-align:left">Google Meet：管理會議</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-events</code></td>
+<td style="text-align:left">Google Workspace Events：訂閱 Workspace 事件</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-modelarmor</code></td>
+<td style="text-align:left">Google Model Armor：過濾使用者輸入與模型輸出的安全檢查</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-workflow</code></td>
+<td style="text-align:left">Google Workflow：跨服務生產力工作流</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-script</code></td>
+<td style="text-align:left">Google Apps Script：管理指令碼專案</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2. Helpers（25 個快捷指令 Skills）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Skill (<code>gws-</code> 前綴)</th>
+<th style="text-align:left">說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>gws-drive-upload</code></td>
+<td style="text-align:left">上傳檔案至 Drive 並自動帶入 metadata</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-sheets-append</code></td>
+<td style="text-align:left">新增一列資料至 Google Sheets</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-sheets-read</code></td>
+<td style="text-align:left">從 Google Sheets 讀取儲存格數值</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-send</code></td>
+<td style="text-align:left">寄送 Gmail 郵件</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-triage</code></td>
+<td style="text-align:left">顯示未讀收件匣摘要（寄件者、主旨、日期）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-reply</code></td>
+<td style="text-align:left">回覆郵件（自動處理 thread）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-reply-all</code></td>
+<td style="text-align:left">回覆全部（自動處理 thread）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-forward</code></td>
+<td style="text-align:left">轉寄郵件給新收件者</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-read</code></td>
+<td style="text-align:left">讀取郵件並抽取純文字/HTML 內文或 headers</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-gmail-watch</code></td>
+<td style="text-align:left">監聽新郵件並以 NDJSON 串流輸出</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-calendar-insert</code></td>
+<td style="text-align:left">建立新日曆活動</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-calendar-agenda</code></td>
+<td style="text-align:left">顯示跨日曆的近期活動</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-docs-write</code></td>
+<td style="text-align:left">附加文字至 Google Docs</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-chat-send</code></td>
+<td style="text-align:left">傳送訊息至 Google Chat 空間</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-events-subscribe</code></td>
+<td style="text-align:left">訂閱 Workspace 事件並串流為 NDJSON</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-events-renew</code></td>
+<td style="text-align:left">續期或重新啟用 Workspace Events 訂閱</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-modelarmor-sanitize-prompt</code></td>
+<td style="text-align:left">透過 Model Armor template 淨化使用者 prompt</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-modelarmor-sanitize-response</code></td>
+<td style="text-align:left">透過 Model Armor template 淨化模型回應</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-modelarmor-create-template</code></td>
+<td style="text-align:left">建立新的 Model Armor template</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-workflow-standup-report</code></td>
+<td style="text-align:left">彙整今日會議與未完成任務為站會摘要</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-workflow-meeting-prep</code></td>
+<td style="text-align:left">準備下一場會議：議程、參與者與關聯文件</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-workflow-email-to-task</code></td>
+<td style="text-align:left">將 Gmail 郵件轉換為 Google Tasks 待辦</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-workflow-weekly-digest</code></td>
+<td style="text-align:left">每週摘要：本週會議與未讀郵件統計</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-workflow-file-announce</code></td>
+<td style="text-align:left">在 Chat 空間公告一個 Drive 檔案</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-script-push</code></td>
+<td style="text-align:left">上傳本機檔案至 Apps Script 專案</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3. Personas（10 個角色型工作包，上游目錄為 <code>skills/persona-*</code>）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Skill (<code>gws-</code> 前綴)</th>
+<th style="text-align:left">上游目錄名</th>
+<th style="text-align:left">說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>gws-persona-exec-assistant</code></td>
+<td style="text-align:left"><code>persona-exec-assistant</code></td>
+<td style="text-align:left">管理主管行程、收件匣與通訊</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-project-manager</code></td>
+<td style="text-align:left"><code>persona-project-manager</code></td>
+<td style="text-align:left">專案協調：追蹤任務、排會議與共享文件</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-hr-coordinator</code></td>
+<td style="text-align:left"><code>persona-hr-coordinator</code></td>
+<td style="text-align:left">人資流程：新人報到、公告與員工通訊</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-sales-ops</code></td>
+<td style="text-align:left"><code>persona-sales-ops</code></td>
+<td style="text-align:left">銷售營運：追蹤商機、排通話與客戶聯繫</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-it-admin</code></td>
+<td style="text-align:left"><code>persona-it-admin</code></td>
+<td style="text-align:left">IT 管理：監控安全性與設定 Workspace</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-content-creator</code></td>
+<td style="text-align:left"><code>persona-content-creator</code></td>
+<td style="text-align:left">跨 Workspace 建立、整理與分發內容</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-customer-support</code></td>
+<td style="text-align:left"><code>persona-customer-support</code></td>
+<td style="text-align:left">客服支援：追蹤工單、回覆與升級處理</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-event-coordinator</code></td>
+<td style="text-align:left"><code>persona-event-coordinator</code></td>
+<td style="text-align:left">活動規劃與執行：排程、邀請與後勤</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-team-lead</code></td>
+<td style="text-align:left"><code>persona-team-lead</code></td>
+<td style="text-align:left">團隊帶領：主持 standup、協調任務與溝通</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-persona-researcher</code></td>
+<td style="text-align:left"><code>persona-researcher</code></td>
+<td style="text-align:left">研究整理：管理參考資料、筆記與協作</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4. Recipes（41 個多步驟任務腳本，上游目錄為 <code>skills/recipe-*</code>）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Skill (<code>gws-</code> 前綴)</th>
+<th style="text-align:left">上游目錄名</th>
+<th style="text-align:left">說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>gws-recipe-label-and-archive-emails</code></td>
+<td style="text-align:left"><code>recipe-label-and-archive-emails</code></td>
+<td style="text-align:left">為符合條件的 Gmail 加上標籤並封存</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-draft-email-from-doc</code></td>
+<td style="text-align:left"><code>recipe-draft-email-from-doc</code></td>
+<td style="text-align:left">讀取 Google Doc 內容作為 Gmail 郵件內文</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-organize-drive-folder</code></td>
+<td style="text-align:left"><code>recipe-organize-drive-folder</code></td>
+<td style="text-align:left">建立 Drive 資料夾結構並搬移檔案</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-share-folder-with-team</code></td>
+<td style="text-align:left"><code>recipe-share-folder-with-team</code></td>
+<td style="text-align:left">將 Drive 資料夾與內容分享給協作者清單</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-email-drive-link</code></td>
+<td style="text-align:left"><code>recipe-email-drive-link</code></td>
+<td style="text-align:left">分享 Drive 檔案並寄信通知收件人連結</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-doc-from-template</code></td>
+<td style="text-align:left"><code>recipe-create-doc-from-template</code></td>
+<td style="text-align:left">複製 Docs 範本、填入內容並分享</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-expense-tracker</code></td>
+<td style="text-align:left"><code>recipe-create-expense-tracker</code></td>
+<td style="text-align:left">建立含欄位標題與初始資料的費用追蹤試算表</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-copy-sheet-for-new-month</code></td>
+<td style="text-align:left"><code>recipe-copy-sheet-for-new-month</code></td>
+<td style="text-align:left">複製 Sheets 範本分頁供新月份追蹤使用</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-block-focus-time</code></td>
+<td style="text-align:left"><code>recipe-block-focus-time</code></td>
+<td style="text-align:left">在 Calendar 建立週期性專注時段</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-reschedule-meeting</code></td>
+<td style="text-align:left"><code>recipe-reschedule-meeting</code></td>
+<td style="text-align:left">調整 Calendar 會議時間並自動通知參與者</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-gmail-filter</code></td>
+<td style="text-align:left"><code>recipe-create-gmail-filter</code></td>
+<td style="text-align:left">建立 Gmail filter 自動加標籤、加星號或分類</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-schedule-recurring-event</code></td>
+<td style="text-align:left"><code>recipe-schedule-recurring-event</code></td>
+<td style="text-align:left">建立含參與者的週期性日曆活動</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-find-free-time</code></td>
+<td style="text-align:left"><code>recipe-find-free-time</code></td>
+<td style="text-align:left">查詢多位使用者的 free/busy 狀態以找會議空檔</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-bulk-download-folder</code></td>
+<td style="text-align:left"><code>recipe-bulk-download-folder</code></td>
+<td style="text-align:left">列出並批次下載 Drive 資料夾內所有檔案</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-find-large-files</code></td>
+<td style="text-align:left"><code>recipe-find-large-files</code></td>
+<td style="text-align:left">找出佔用配額的大型 Drive 檔案</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-shared-drive</code></td>
+<td style="text-align:left"><code>recipe-create-shared-drive</code></td>
+<td style="text-align:left">建立共用雲端硬碟並加入不同角色成員</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-log-deal-update</code></td>
+<td style="text-align:left"><code>recipe-log-deal-update</code></td>
+<td style="text-align:left">將銷售商機狀態更新附加至 Sheets 追蹤表</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-collect-form-responses</code></td>
+<td style="text-align:left"><code>recipe-collect-form-responses</code></td>
+<td style="text-align:left">取得並檢視 Google Form 回覆內容</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-post-mortem-setup</code></td>
+<td style="text-align:left"><code>recipe-post-mortem-setup</code></td>
+<td style="text-align:left">建立 Docs 復盤文件、排定 Calendar 檢討會並於 Chat 通知</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-task-list</code></td>
+<td style="text-align:left"><code>recipe-create-task-list</code></td>
+<td style="text-align:left">建立新的 Tasks 清單與初始待辦事項</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-review-overdue-tasks</code></td>
+<td style="text-align:left"><code>recipe-review-overdue-tasks</code></td>
+<td style="text-align:left">找出已逾期的 Google Tasks</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-watch-drive-changes</code></td>
+<td style="text-align:left"><code>recipe-watch-drive-changes</code></td>
+<td style="text-align:left">訂閱 Drive 檔案或資料夾變更通知</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-classroom-course</code></td>
+<td style="text-align:left"><code>recipe-create-classroom-course</code></td>
+<td style="text-align:left">建立 Classroom 課程並邀請學生</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-meet-space</code></td>
+<td style="text-align:left"><code>recipe-create-meet-space</code></td>
+<td style="text-align:left">建立 Google Meet 會議空間並分享加入連結</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-review-meet-participants</code></td>
+<td style="text-align:left"><code>recipe-review-meet-participants</code></td>
+<td style="text-align:left">檢視 Google Meet 與會者名單與參與時長</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-presentation</code></td>
+<td style="text-align:left"><code>recipe-create-presentation</code></td>
+<td style="text-align:left">建立新 Slides 簡報並新增初始投影片</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-save-email-attachments</code></td>
+<td style="text-align:left"><code>recipe-save-email-attachments</code></td>
+<td style="text-align:left">搜尋含附件的 Gmail 並存至 Drive 資料夾</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-send-team-announcement</code></td>
+<td style="text-align:left"><code>recipe-send-team-announcement</code></td>
+<td style="text-align:left">同時透過 Gmail 與 Chat 空間發送團隊公告</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-feedback-form</code></td>
+<td style="text-align:left"><code>recipe-create-feedback-form</code></td>
+<td style="text-align:left">建立意見回饋表單並以 Gmail 分享</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-sync-contacts-to-sheet</code></td>
+<td style="text-align:left"><code>recipe-sync-contacts-to-sheet</code></td>
+<td style="text-align:left">將 Google Contacts 匯出至 Sheets</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-share-event-materials</code></td>
+<td style="text-align:left"><code>recipe-share-event-materials</code></td>
+<td style="text-align:left">將 Drive 檔案分享給 Calendar 活動所有參與者</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-vacation-responder</code></td>
+<td style="text-align:left"><code>recipe-create-vacation-responder</code></td>
+<td style="text-align:left">啟用指定日期與訊息的 Gmail 休假自動回覆</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-create-events-from-sheet</code></td>
+<td style="text-align:left"><code>recipe-create-events-from-sheet</code></td>
+<td style="text-align:left">從 Sheets 讀取活動資料並逐列建立 Calendar 活動</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-plan-weekly-schedule</code></td>
+<td style="text-align:left"><code>recipe-plan-weekly-schedule</code></td>
+<td style="text-align:left">檢視本週 Calendar、找出空檔並補入活動</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-share-doc-and-notify</code></td>
+<td style="text-align:left"><code>recipe-share-doc-and-notify</code></td>
+<td style="text-align:left">分享 Docs 編輯權限並寄信通知協作者連結</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-backup-sheet-as-csv</code></td>
+<td style="text-align:left"><code>recipe-backup-sheet-as-csv</code></td>
+<td style="text-align:left">將 Sheets 匯出為本機 CSV 備份</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-save-email-to-doc</code></td>
+<td style="text-align:left"><code>recipe-save-email-to-doc</code></td>
+<td style="text-align:left">將 Gmail 郵件內文存成 Google Doc 歸檔</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-compare-sheet-tabs</code></td>
+<td style="text-align:left"><code>recipe-compare-sheet-tabs</code></td>
+<td style="text-align:left">比對同份試算表內兩個分頁的資料差異</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-batch-invite-to-event</code></td>
+<td style="text-align:left"><code>recipe-batch-invite-to-event</code></td>
+<td style="text-align:left">批次將與會者加入既有 Calendar 活動並寄出通知</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-forward-labeled-emails</code></td>
+<td style="text-align:left"><code>recipe-forward-labeled-emails</code></td>
+<td style="text-align:left">搜尋特定標籤的 Gmail 郵件並轉寄至目標信箱</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gws-recipe-generate-report-from-sheet</code></td>
+<td style="text-align:left"><code>recipe-generate-report-from-sheet</code></td>
+<td style="text-align:left">從 Sheets 讀取數據並產出格式化的 Docs 報告</td>
+</tr>
+</tbody>
+</table></div>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/google-workspace/gws.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

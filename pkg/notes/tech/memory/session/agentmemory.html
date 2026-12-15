@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>AgentMemory — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>memory</span>
+        <span class="sep">/</span>
+        <span>session</span>
+        <span class="sep">/</span>
+        <span>agentmemory</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/rohitg00/agentmemory" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>AgentMemory</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/rohitg00/agentmemory</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Rohit Ghumare (<code>rohitg00</code>) / <code>Apache-2.0</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>30,796 stars, 2,753 forks, last commit 2026-12-07, latest release <code>v0.9.35</code> (2026-12-06) (2026-12-07 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>建構於 <code>iii-engine</code> 上的跨 coding agent 共用本機記憶 server, 透過 hooks, MCP 與 REST 捕捉並檢索 session 記憶</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>AgentMemory</code> 是一套常駐本機的跨 agent 記憶 server (<code>iii-engine</code> + REST/MCP/Viewer), 用 hooks 自動捕捉 session 工具活動, 在 token budget 內以 hybrid search (BM25 + vector + graph) 與知識層級管理記憶. 最大優勢在於跨 harness 共用 (支援 Claude Code, Codex, Cursor, Pi, OpenClaw 等 20+ 工具), 內建多 agent 協調原語 (<code>memory_lease</code>, <code>memory_signal_send</code>), 嚴格的 secret scrubbing, 且預設關閉自動注入與 LLM 壓縮以防止 token 燃燒; 最大限制則是必須維運 <code>iii-engine</code> 常駐 daemon (3 個 port + Worker Compose 外部元件), 向量索引為 process 內線性掃描, 且多層 consolidation / graph 皆為 opt-in (需自付 LLM 費用).</p>
+<p>與同類工具比較: <a href="claude-mem.html">claude-mem</a> 主打 Claude Code 單機零維運的 LLM observer + progressive disclosure, 本機已安裝 <code>v17.2.4</code> 且與之 hook 重疊不可並存; <a href="mempalace.html">mempalace</a> 走 Python 逐字儲存與記憶宮殿結構, 適合離線原文追溯與歷史 transcript 回填; <a href="memsearch.html">memsearch</a> 以每日 <code>.md</code> 為單一真實來源並透過 Milvus 建立可重建索引, 支援 7 個平台共用; <a href="../gbrain.html">gbrain</a> 則是 PGLite/Postgres 驅動的 Markdown 個人與公司知識庫 (<code>brain-first</code>), 非即時 tool-call 捕捉. 建議 <code>觀望</code>: 本機已跑 <code>claude-mem</code>, 單機尚無多 agent 即時共用同一套 <code>iii-engine</code> server 與租約協調的急迫需求, 待未來需要跨多個 coding CLI 共享即時記憶時再評估替換.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>它不是單純的 Claude skill, 而是一套基於 <code>iii-engine</code> (<code>0.25.1</code>) 三原語 (Worker / Function / Trigger) 的本機常駐記憶系統 (<code>AGENTS.md:5-8</code>). 各 coding agent 透過 hooks, MCP (<code>@agentmemory/mcp</code>), 原生外掛 (Pi, OMP, OpenClaw, Hermes) 或 REST API 連往同一個本機 daemon, 共用同一份記憶儲存與即時 Viewer (<code>http://localhost:3113</code>). 專案另附帶 17 個 skills (<code>npx skills add rohitg00/agentmemory</code>), 用於引導 agent 何時主動讀寫記憶.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元件</th>
+<th>技術實作與職責</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime</td>
+<td><code>iii-engine</code> (<code>0.25.1</code>) + Worker Compose (<code>state</code> <code>0.22.22</code>, <code>http</code> <code>0.22.8</code>), 佔用 WebSocket <code>49134</code>, REST <code>3111</code>, Viewer <code>3113</code></td>
+</tr>
+<tr>
+<td>Capture Pipeline</td>
+<td><code>PostToolUse</code> 等 hooks 透過穩定 <code>eventId</code> 寫入 capture inbox (server 離線時進本機 spool), 經 <code>privacy</code> scrubbing 後索引</td>
+</tr>
+<tr>
+<td>Search Engine</td>
+<td>記憶體內 BM25 (<code>SearchIndex</code>, 可選 <code>jieba</code>/<code>tiny-segmenter</code> CJK 分詞) + 線性 cosine 向量索引 + 圖譜遍歷, 以 RRF 融合</td>
+</tr>
+<tr>
+<td>Memory Tiers</td>
+<td>Raw Observation -&gt; Compressed Observation -&gt; <code>Memory</code> (pattern/architecture 等) -&gt; <code>SemanticMemory</code> / <code>ProceduralMemory</code> / <code>Lesson</code></td>
+</tr>
+<tr>
+<td>Multi-Agent &amp; Ops</td>
+<td>支援 <code>AGENT_ID</code> 範圍隔離/共享, <code>memory_lease</code> 排他租約, <code>memory_signal_*</code> 訊息, 與內建 Live Viewer / Session Replay</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>檢索與記憶生命週期</td>
+<td>Keyless 預設有 CJK 支援的 BM25; 開啟 LLM 後具 4 層 consolidation, 衰減強化與自動矛盾/TTL 淘汰</td>
+<td>Vector index 為記憶體內線性掃描; 多層壓縮與圖譜預設關閉; 公開 benchmark 僅測 BM25 單元件</td>
+<td>機制完整但預設能力保守</td>
+</tr>
+<tr>
+<td>Token 成本與注入控制</td>
+<td><code>0.8.8</code>/<code>0.8.10</code> 後預設關閉背景 LLM 壓縮與 hook 自動注入; 支援 <code>TOKEN_BUDGET</code> 與 <code>compact</code> 裁剪</td>
+<td>開啟注入時 <code>SessionStart</code> 僅按時間載入 summary/lessons 而非語意檢索; 預設暴露 54 個 MCP tool schema 佔 context</td>
+<td>預設極省 token, 開啟後需調校</td>
+</tr>
+<tr>
+<td>隱私與秘密過濾</td>
+<td>Write proxy 自動過濾 14 類憑證與 <code>&lt;private&gt;</code> 標籤; 非 loopback 禁止明文 <code>http://</code> 傳送 secret; Viewer 防 DNS rebinding</td>
+<td><code>&lt;= 8000</code> 字元 JSON tool output 在 hook 端未先 scrub 即送 server; 開啟雲端 LLM/embedding 仍會外送內容</td>
+<td>邊界防護在同類工具中屬上乘</td>
+</tr>
+<tr>
+<td>跨 Agent 整合與維運負擔</td>
+<td>覆蓋 20+ CLI/IDE, 提供統一 <code>connect</code> CLI, Live Viewer 與多 agent 租約/訊號原語</td>
+<td>強制綁定 <code>iii-engine</code> 與 Worker Compose 下載, 佔用 3 個 port; 與 <code>claude-mem</code> hooks 衝突不可共掛</td>
+<td>跨工具整合強, 但單機維運過重</td>
+</tr>
+</tbody>
+</table></div>
+<h3>檢索與記憶生命週期</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/state/hybrid-search.ts:24-27,52-56,227-249,276-322</code>: 預設權重 <code>bm25Weight=0.4</code>, <code>vectorWeight=0.6</code>, <code>graphWeight=0.3</code>, RRF 常數 <code>RRF_K=60</code> 並對多流同時命中給予 <code>AGREEMENT_BONUS=0.05</code> 加成; graph 檢索受 <code>GRAPH_BUDGET_MS=500</code> 硬性上限保護 (可調 <code>100</code>-<code>10000</code> ms), 超時即 cancel 並退回 BM25 + vector.</li>
+<li><code>src/state/search-index.ts:5,33-34</code> 與 <code>src/state/cjk-segmenter.ts:46-89</code>: BM25 (<code>k1=1.2</code>, <code>b=0.75</code>) 透過 optional dependencies <code>@node-rs/jieba</code> 與 <code>tiny-segmenter</code> 支援中日文分詞.</li>
+<li><code>src/state/vector-index.ts:36-38,99-130</code>: <code>VectorIndex</code> 將向量全數存於 process 記憶體 <code>Map</code>, 以迴圈逐一計算 <code>cosineSimilarity</code>.</li>
+<li><code>src/providers/embedding/local.ts:8-44</code>: 設 <code>EMBEDDING_PROVIDER=local</code> 時透過 <code>@huggingface/transformers</code> 載入 <code>Xenova/all-MiniLM-L6-v2</code> (<code>dtype: &quot;q8&quot;</code>, 384 維).</li>
+<li><code>src/functions/consolidation-pipeline.ts:27-55,135-357</code>: <code>mem::consolidate-pipeline</code> 依序執行 <code>semantic</code> (需 <code>&gt;= 5</code> 份 summary), <code>reflect</code>, <code>procedural</code> (依 <code>patternFrequency</code> 抽工作流), 與 <code>decay</code> (預設超過 <code>30</code> 天未存取, 依 <code>strength * Math.pow(0.9, decayPeriods)</code> 衰減至下限 <code>0.1</code>, 讀取時由 <code>src/functions/access-tracker.ts:54-91</code> 重設 <code>lastAccessedAt</code>).</li>
+<li><code>src/functions/auto-forget.ts:47-188</code> 與 <code>src/functions/evict.ts:32-37</code>: <code>auto-forget</code> 刪除過期 <code>forgetAfter</code>, 用 Jaccard <code>&gt; 0.9</code> 標記矛盾舊記憶 <code>isLatest=false</code>, 清除超過 <code>180</code> 天且 <code>importance &lt;= 2</code> 的低分 observation; <code>evict</code> 預設清理超過 <code>30</code> 天 stale session, <code>90</code> 天 <code>importance &lt;= 3</code> observation, 單一專案上限 <code>10_000</code> 筆.</li>
+<li><code>docs/benchmarks/2026-10-28-retrieval-evaluation.md:3,7-27</code>: LongMemEval-S <code>84.7%</code> strict recall-all@5 與 <code>96.2%</code> any-hit@5 (2026-10-28 via repo benchmark doc) 僅單獨測 <code>SearchIndex</code> (BM25 元件), 未涵蓋 daemon/hooks/壓縮/向量/graph; Multi-session 僅 <code>71.1%</code> (<code>86/121</code>), 且在 <code>coding-agent-life-v1</code> (15 題) 上 BM25 (<code>93.3%</code>) 低於 grep baseline (<code>100%</code>).</li>
+</ul>
+</li>
+<li>優勢: Keyless 模式下開箱即有支援 CJK 分詞的 BM25; 完整開啟 LLM 後, 從原始 observation 合成 <code>Memory</code>, 跨 session 提煉 <code>SemanticMemory</code>/<code>ProceduralMemory</code> 到 Ebbinghaus 衰減與矛盾淘汰的 lifecycle 設計在原始碼層級相當嚴謹.</li>
+<li>劣勢: <code>VectorIndex</code> 沒有 ANN/HNSW, 大量記憶時線性掃描與全量載入記憶體會隨規模成長 (<code>未實測</code>實際延遲曲線); 預設狀態下 <code>CONSOLIDATION_ENABLED</code> 與 <code>GRAPH_EXTRACTION_ENABLED</code> 皆為關閉 (<code>src/config.ts:603-605,625-632</code>), 未接 LLM 前只剩合成摘要與 BM25.</li>
+<li>結論: 檢索與記憶演化邏輯紮實, 但不要誤把單純 BM25 component benchmark 當成完整系統的端到端成績, 且語意/圖譜能力高度依賴額外開關與算力.</li>
+</ul>
+<h3>Token 成本與注入控制</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/config.ts:634-655</code>: <code>AGENTMEMORY_AUTO_COMPRESS</code> (自 <code>0.8.8</code> 起) 與 <code>AGENTMEMORY_INJECT_CONTEXT</code> (自 <code>0.8.10</code> 起) 預設皆為 <code>false</code>. 未開 <code>AUTO_COMPRESS</code> 時走 <code>buildSyntheticCompression</code> (<code>src/functions/compress-synthetic.ts:85-100</code>) 零 LLM 成本建索引; 未開 <code>INJECT_CONTEXT</code> 時 <code>src/hooks/session-start.ts:89-98</code> 只送 telemetry 不印 stdout, <code>src/hooks/pre-tool-use.ts:44</code> 直接提早結束避免每次工具呼叫都灌入脈絡.</li>
+<li><code>src/config.ts:216-249,141-159</code>: 即使環境中有 API key, 若未明設 <code>AGENTMEMORY_LLM_PROVIDER</code>, <code>resolveLlmChoice</code> 仍回傳 <code>noop</code> 不會偷燒錢; 若選用高價模型 (如 <code>sonnet</code>/<code>opus</code>/<code>gpt-4o</code>) 會印出成本警告 (註記 <code>claude-sonnet-4</code> 約 <code>$5/35h</code> vs <code>deepseek-v4-pro</code> 約 <code>$0.46/35h</code>, <code>未實測</code>).</li>
+<li><code>src/functions/context.ts:27-29,71-296</code> 與 <code>src/triggers/api.ts:1239-1249</code>: 開啟注入後, <code>/agentmemory/session/start</code> 呼叫 <code>mem::context</code>, 載入 <code>pinnedSlots</code>, <code>ProjectProfile</code>, top 10 <code>Lessons</code> 與最近 10 個 <code>SessionSummary</code> (無 summary 則取 top 5 <code>importance &gt;= 5</code> observation), 依 recency 排序並塞入 <code>TOKEN_BUDGET</code> (預設 <code>2000</code> tokens, <code>src/config.ts:368</code>); 估算採字元數 <code>/ 3</code> (<code>未實測</code>中英混雜誤差). Note: <code>SessionStart</code> 並不跑 hybrid search.</li>
+<li><code>src/functions/recall-response.ts:3-27,50-160</code>: 主動查詢支援 <code>full</code> / <code>compact</code> / <code>narrative</code> 格式與 <code>token_budget</code>, 超額時以 <code>fitText</code> 二分裁切並附 <code>truncated</code> 與 <code>excluded_results</code> 供漸進展開.</li>
+<li><code>src/mcp/tools-registry.ts:1079-1120</code> 與 <code>.env.example:182</code>: 預設暴露全數 <code>54</code> 個 MCP tools, 僅設 <code>AGENTMEMORY_TOOLS=core</code> 時縮成 <code>9</code> 個 <code>ESSENTIAL_TOOLS</code> (註: <code>.env.example:182</code> 與程式註解仍舊寫為 <code>8 tools</code>, 與實際 <code>ESSENTIAL_TOOLS</code> 的 9 個不符).</li>
+</ul>
+</li>
+<li>優勢: 吸取早期版本燒光額度的教訓 (<code>src/config.ts:648-650</code>), 目前預設極度保守, zero-LLM 路徑下不會在背景或每次 tool turn 偷耗 token, 且有 <code>compact</code> + <code>token_budget</code> 嚴格控管 recall 輸出.</li>
+<li>劣勢: 預設關閉自動注入後變成 &quot;純被動被查&quot;, 需靠 17 個 skills 提醒 agent 主動呼叫 MCP; 若未設 <code>AGENTMEMORY_TOOLS=core</code>, 一口氣暴露 54 個 tool definitions 本身就會佔據可觀的 system prompt token (<code>未實測</code>具體 schema tokens).</li>
+<li>結論: Token 防呆機制是近期版本的一大亮點, 但開箱預設偏向 &quot;安全不花錢&quot;, 需要依賴 skills 或手動調參數才能發揮完整記憶召回效用.</li>
+</ul>
+<h3>隱私與秘密過濾</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/functions/privacy.ts:3-65,98-141</code>: <code>stripPrivateData</code> 支援巢狀 <code>&lt;private&gt;...&lt;/private&gt;</code> 遮罩 (<code>[REDACTED]</code>), PEM 私鑰區塊, URL 內嵌帳密 (<code>user:pass@</code>), 及 14 條主流 token/key 正則 (Bearer, <code>sk-proj-</code>, <code>sk-ant-</code>, <code>gh[pus]_</code>, <code>github_pat_</code>, <code>xoxb-</code>, <code>AKIA</code>, <code>AIza</code>, JWT <code>eyJ...</code>, <code>npm_</code>, <code>glpat-</code>, <code>dop_v1_</code> 等); <code>withWriteScrubbing</code> 以 Proxy 包裹 <code>sdk.registerFunction</code>, 強制對 <code>SCRUBBED_WRITE_FUNCTIONS</code> 清單內 21 個寫入函式做遞迴遮罩.</li>
+<li><code>src/hooks/_capture-filter.ts:3-8,45-56,110-141</code>: 預設排除 <code>memory_*</code>, <code>toolsearch</code>, <code>listmcpresources</code>, <code>fetchmcpresource</code>; 超過 <code>8000</code> 字元截斷時會以 <code>redactSecretKeys</code> 按 key 名 (<code>apikey</code>, <code>secret</code>, <code>token</code>, <code>password</code>, <code>auth</code>) 遮罩, 但<strong>未超過 <code>8000</code> 字元的物件在第 <code>137-138</code> 行直接原樣回傳</strong>, 未在 hook 端先 scrub.</li>
+<li><code>src/secret-store.ts:97-143</code> 與 <code>src/hooks/_endpoint.ts:39-59</code>: 用戶端拒絕透過非 loopback 的明文 <code>http://</code> 傳送 <code>AGENTMEMORY_SECRET</code> (<code>InsecureSecretTransportError</code>), 遠端連線強制 <code>https://</code>.</li>
+<li><code>src/triggers/api.ts:612-632</code> 與 <code>src/viewer/server.ts:49-142</code>: REST 掛載 <code>middleware::api-auth</code> (CORS Origin + <code>application/json</code> + HMAC <code>timingSafeCompare</code> Bearer 驗證); Viewer 預設只綁 <code>127.0.0.1</code>, 實作 Host header allowlist 擋 DNS rebinding 與 nonce CSP (<code>src/auth.ts:16-30</code>).</li>
+</ul>
+</li>
+<li>優勢: 相較只靠 <code>&lt;private&gt;</code> 標籤的 <code>claude-mem</code>, <code>AgentMemory</code> 在 server 寫入邊界與傳輸層的安全防護完整得多, 尤其遠端 HTTP 防洩漏與 Viewer DNS rebinding 防護皆有寫進核心路徑.</li>
+<li>劣勢: 原始 tool input/output 在 <code>&lt;= 8000</code> 字元時未於 hook 本地先脫敏就 POST 給 daemon (<code>src/hooks/_capture-filter.ts:135-139</code>), 若連遠端 server 須依賴 HTTPS 與 server 端 <code>withWriteScrubbing</code> 把關; 此外開啟雲端 LLM/embedding 後, 脫敏後的工作脈絡仍會送出本機 (<code>src/config.ts:280-282</code>).</li>
+<li>結論: 秘密防護與本機 API 邊界設計嚴謹, 在 key/token 意外入庫風險上顯著優於同類工具.</li>
+</ul>
+<h3>跨 Agent 整合與維運負擔</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/cli/connect/</code> (涵蓋 <code>claude-code</code>, <code>codex</code>, <code>cursor</code>, <code>copilot-cli</code>, <code>gemini-cli</code>, <code>opencode</code>, <code>dsh</code>, <code>hermes</code>, <code>openclaw</code>, <code>pi</code>, <code>omp</code>, <code>antigravity-cli</code> 等 20+ 目標) 與 <code>src/cli.ts:3894-3909</code>: 統一提供 <code>init</code>, <code>connect</code>, <code>status</code>, <code>console</code>, <code>doctor</code>, <code>demo</code>, <code>stop</code>, <code>remove</code>, <code>mcp</code>, <code>capture</code>, <code>compression</code>, <code>graph-index</code> 子指令.</li>
+<li><code>src/functions/leases.ts:12-200</code>, <code>src/functions/signals.ts:8-117</code>, <code>src/config.ts:550-573</code>: 內建多 agent 排他租約 (<code>memory_lease</code>, 預設 TTL 10 分鐘/上限 60 分鐘), thread 化 agent 間訊息 (<code>memory_signal_send</code>/<code>read</code>), <code>memory_action_*</code> 任務相依與 <code>AGENT_ID</code> + <code>AGENTMEMORY_AGENT_SCOPE=shared|isolated</code> 隔離機制.</li>
+<li><code>src/mcp/standalone.ts:29-78</code> 與 <code>packages/mcp/bin.mjs:1-11</code>: <code>@agentmemory/mcp</code> 僅為代理 shim, 連不上本機 server 時降級成只有 <code>7</code> 個 <code>IMPLEMENTED_TOOLS</code> 的本機檔 (<code>~/.agentmemory/standalone.json</code>).</li>
+<li><code>src/cli/engine-install.ts:17-36</code>, <code>src/cli/compose-project.ts:20-23</code>, <code>src/cli/compose-control.ts:18-52</code>, <code>src/config.ts:338-346</code>: 底層綁定 <code>iii-engine</code> (<code>0.25.1</code>) 與 Worker Compose (<code>state</code> <code>0.22.22</code>, <code>http</code> <code>0.22.8</code>), 預設佔用 <code>3111</code> (REST), <code>3113</code> (Viewer), <code>49134</code> (iii-engine WebSocket), 初次安裝需從外部下載 <code>iii</code> binary 與 worker 套件 (<code>api.workers.iii.dev</code>); 預設檔案型 KV (<code>state_store.db</code>, <code>save_interval_ms=2000</code>), 若選 Redis (<code>AGENTMEMORY_STATE_BACKEND=redis</code>) 需另管資料庫.</li>
+</ul>
+</li>
+<li>優勢: 跨 agent 整合廣度與協作原語是目前 session memory 工具中最完整的, 單機同時混用多種 coding CLI 時不需各養一套資料庫, Live Viewer + Session Replay 也便於人工除錯.</li>
+<li>劣勢: 為了解決多 client 共用而引入 <code>iii-engine</code> + Worker Compose 多行程架構, 比 <code>claude-mem</code> (Bun worker + SQLite) 或 <code>mempalace</code> (單一 Python CLI) 重得多; 且與本機已裝的 <code>claude-mem</code> 同樣掛載 <code>SessionStart</code>/<code>PostToolUse</code>/<code>Stop</code> hooks (<code>plugin/hooks.json:3-65</code>), 同時啟用會造成雙重捕捉.</li>
+<li>結論: 適合重度多 harness 協作與需要集中觀測的工作流; 對以單一主力 coding agent 為主的環境而言, 維運成本明顯高於收益.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>安裝與啟動</strong>: 需 Node.js <code>&gt;= 20.0.0</code> (<code>package.json:135-137</code>), 建議用 <code>npx -y @agentmemory/agentmemory@latest</code> 跑互動設定並啟動 daemon, 再用 <code>npx skills add rohitg00/agentmemory -y</code> 裝 17 個 skills 與 <code>agentmemory connect &lt;agent&gt;</code> 掛接其他工具.</li>
+<li><strong>資料與設定路徑</strong>: macOS 預設資料目錄為 <code>~/Library/Application Support/agentmemory</code> (可用 <code>--data-dir</code> 或 <code>AGENTMEMORY_DATA_DIR</code> 覆寫, <code>src/cli-data-dir.ts:57-58</code>), 設定在 <code>~/.agentmemory/.env</code>, API secret 在 <code>~/.agentmemory/secret</code>; 多開可用 <code>--instance 1</code> 切換至 port <code>3211</code>/<code>3213</code>.</li>
+<li><strong>關鍵環境變數</strong>:
+<ul>
+<li><code>AGENTMEMORY_TOOLS=core</code>: 將 MCP tools 從 54 個縮減為 9 個核心工具.</li>
+<li><code>EMBEDDING_PROVIDER=local</code>: 啟用本機 <code>Xenova/all-MiniLM-L6-v2</code> 向量搜尋 (首次需下載模型).</li>
+<li><code>AGENTMEMORY_LLM_PROVIDER</code>, <code>AGENTMEMORY_AUTO_COMPRESS=true</code>, <code>CONSOLIDATION_ENABLED=true</code>, <code>GRAPH_EXTRACTION_ENABLED=true</code>: 分別顯式開啟 LLM 壓縮, 4 層整合與知識圖譜.</li>
+<li><code>AGENTMEMORY_INJECT_CONTEXT=true</code>: 開啟 <code>SessionStart</code> / <code>PreToolUse</code> 自動注入 (預設關閉).</li>
+</ul>
+</li>
+<li><strong>本機現況</strong>: <code>未安裝</code> (<code>which agentmemory</code> 無輸出; 2026-12-07 實測).</li>
+<li><strong>版本與規格小差異</strong>: <code>AGENTS.md:113</code> 與 <code>src/mcp/tools-registry.ts:1079-1089</code> 確認 <code>core</code> 模式為 <code>9</code> 個 tools, 而 <code>.env.example:182</code> 與 <code>tools-registry.ts:1111</code> 註解仍標為 <code>8 tools</code>; 同理 <code>plugin/skills/</code> 扣掉 <code>_shared</code> 共 <code>17</code> 個對外 skill.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="claude-mem.html">claude-mem</a>: 本機已安裝的 Claude Code 自動 session 記憶 plugin (不可與 AgentMemory 共掛 hooks)</li>
+<li><a href="mempalace.html">mempalace</a>: 逐字儲存與記憶宮殿結構的純離線 Python MCP 記憶庫</li>
+<li><a href="memsearch.html">memsearch</a>: Zilliz 出品的 Markdown-first session 記憶與 Milvus 語意檢索引擎</li>
+<li><a href="../gbrain.html">gbrain</a>: PGLite/Postgres 驅動的個人與公司 Markdown 知識庫</li>
+<li><a href="https://github.com/rohitg00/agentmemory" target="_blank" rel="noopener noreferrer">rohitg00/agentmemory</a></li>
+<li><a href="https://github.com/rohitg00/agentmemory/blob/main/docs/benchmarks/2026-10-28-retrieval-evaluation.md" target="_blank" rel="noopener noreferrer">Retrieval evaluation, 2026-10-28</a></li>
+<li><a href="https://github.com/rohitg00/agentmemory/blob/main/INSTALL_FOR_AGENTS.md" target="_blank" rel="noopener noreferrer">INSTALL_FOR_AGENTS.md</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/memory/session/agentmemory.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

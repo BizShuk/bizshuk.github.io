@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>colab-llm-playground — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>colab-llm-playground</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/zeroLR/colab-llm-playground" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>colab-llm-playground</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/zeroLR/colab-llm-playground" target="_blank" rel="noopener noreferrer">https://github.com/zeroLR/colab-llm-playground</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td><code>zeroLR</code> / 未知 (repo 無 <code>LICENSE</code> 檔, GitHub API 回傳 <code>null</code>)</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>19 stars, 6 forks, last push 2026-12-07, latest release 無 (404 / 無 release tag) (<code>2026-12-07</code> via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>以官方 <code>google-colab-cli</code> 驅動遠端 Google Colab GPU 的腳本與工作流套件, 整合無 symlink Google Drive 模型快取, 多模態推論/Unsloth QLoRA 微調, 無頭 ADC 雲端指引, 以及 Antigravity 原生 Colab GPU Monitor MCP App 外掛</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li>它是什麼: 一套圍繞 <code>google-colab-cli</code> 建立的 Colab GPU 實戰腳本庫與 Antigravity 監控外掛, 涵蓋 LLM 推論 (<code>Qwen3-8B</code>), Unsloth QLoRA 微調, SDXL 生圖, <code>Qwen3-TTS</code> 語音合成, <code>Whisper</code> 逐字稿與 <code>colab-monitor</code> MCP App.</li>
+<li>最大優勢: 用 &quot;先下載至 <code>/tmp</code> 再 <code>copytree(..., symlinks=False)</code>&quot; 解決 Google Drive FUSE 不支援 symlink 的 Hugging Face 快取損壞問題 (作者在 T4 實測熱載入 <code>33.1 s</code>, 較無快取 <code>269.4 s</code> 提速 <code>8.1x</code>), 並以 <code>colab-monitor</code> 直接在 Antigravity 面板顯示計費速率與孤兒 VM 一鍵關機.</li>
+<li>最大限制: repo 未附 <code>LICENSE</code> 檔 (授權狀態不明); <code>colab-monitor</code> 的面板 UI 依賴 Antigravity 專有 metadata 且未內建 <code>COLAB_CLI_AUTH=adc</code> 開關 (需依文件手動修補); 閒置自動提醒/關機仍是報告中的待辦項目, 且多組腳本共享同一 Jupyter kernel 時有 <code>transformers</code> 版本衝突與殘留顯存未清風險.</li>
+<li>與同類筆記差異: <a href="llmfit.html">llmfit</a> 用於評估本機硬體能跑哪些開源模型與量化規格; 本專案則是把實際推論, 微調與多模態管線透過 CLI 搬上按時計費的遠端 Google Colab GPU, 並解決 Drive 持久化與算力計費監控.</li>
+<li>建議 <code>採用 (作為 Colab CLI / Drive 快取 / MCP App 實作參考, 本機尚未安裝 google-colab-cli)</code>: 若需要從終端機或 Antigravity 遠端調度免費/Pro 配額的 Colab T4/L4/A100 跑開源模型或小規模 QLoRA, 它的無 symlink 快取策略與 <code>colab-monitor</code> 設計可直接拿來沿用或改寫.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<p>解決的問題: 傳統在瀏覽器操作 Colab Notebook 難以整合本機編輯器與 AI Agent 工作流; 直接把 <code>HF_HOME</code> 掛在 Google Drive 會因 DriveFS (FUSE) 不支援 POSIX symlink 而讓 Hugging Face 快取失效; 開著 GPU 忘記關機則會持續消耗運算單位 (Compute Units, CU).</p>
+<p>核心元件與架構:</p>
+<ol>
+<li><strong>Google Drive 無 symlink 持久化快取 (<code>MyDrive/Colab-AI/</code>)</strong>: <code>load_model.py</code>, <code>load_image_model.py</code>, <code>tts_speak.py</code>, <code>stt_transcribe.py</code> 統一將權重先下載至 <code>/tmp</code> 暫存, 移除 <code>.cache</code> 後以 <code>shutil.copytree(..., symlinks=False)</code> 寫入實體檔案目錄並標記 <code>.colab_ai_ready</code>, 同時將 LoRA 權重, 資料集與輸出圖音檔集中於 <code>Colab-AI/</code>.</li>
+<li><strong>常駐 Jupyter Kernel 重用與微調管線</strong>: 透過 <code>colab exec</code> 讓 <code>MODEL</code>, <code>IMAGE_PIPE</code>, <code>TTS_MODEL</code>, <code>STT_PIPE</code> 常駐遠端 kernel 記憶體, 單次執行後即可用 <code>chat.py</code> / <code>generate_image.py</code> 低延遲複用; <code>build_ticket_dataset.py</code> + <code>train_lora.py</code> + <code>eval_lora.py</code> 提供繁中 6 欄位工單 JSON 的 Unsloth QLoRA 訓練與前後對照評測.</li>
+<li><strong>Antigravity 原生外掛 (<code>plugins/colab-monitor</code>)</strong>: Python FastMCP (<code>mcp&gt;=1.25.0</code>) + <code>google-colab-cli&gt;=0.8.1</code> 後端與 <code>@modelcontextprotocol/ext-apps</code> 前端 (<code>esbuild</code> 打包單檔 <code>dist/app.html</code>), 透過 MCP App 在 Antigravity <code>aux_pane</code> / <code>global</code> 面板提供餘額, 每小時燒點率, 孤兒 VM 偵測, 開啟 Colab 網頁, 複製 SSH 指令與兩段式確認關機.</li>
+<li><strong>無頭雲端環境整合 (<code>docs/antigravity-remote-cloud-colab-guide.md</code>)</strong>: 針對無瀏覽器/無 OS Keyring 的 Linux 容器, 定義以個人 Google 帳號簽發 4 個必要 OAuth scope 的 ADC 憑證 (<code>--auth=adc</code>), 透過 <code>COLAB_ADC_JSON_B64</code> 還原並搭配 <code>colab skill</code> 輸出 <code>colab-operator</code> skill.</li>
+</ol>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drive 無 symlink 快取策略</td>
+<td>徹底避開 DriveFS symlink 損壞; SDXL 自動略過重複權重瘦身至 ~7 GB; T4 實測提速 <code>8.1x</code></td>
+<td><code>drivemount</code> 屬一次性授權無法全自動無人值守; 語音腳本未實作 <code>LOCAL_FILES_ONLY</code> 且缺少檔案雜湊校驗</td>
+<td>互動式 Colab 開發極具實用價值, 排程任務須改走 HF 直載或 GCS</td>
+</tr>
+<tr>
+<td>常駐 Kernel 與微調/多模態腳本</td>
+<td>單次載入重複推論; <code>os.environ.pop</code> 防止旗標殘留; <code>train_lora.py</code> 自動適配 Qwen3 <code>&lt;think&gt;</code> 遮罩與 <code>trl</code> API 差異</td>
+<td>跨腳本共用 session 時 <code>unload</code> 不一致且 <code>qwen-tts</code> 綁定 <code>transformers==4.57.3</code>; <code>FLUX.1-schnell</code> 設為預設卻未實測</td>
+<td>各單一管線有實測數據支撐, 但務必按任務拆開獨立 session</td>
+</tr>
+<tr>
+<td>Antigravity 監控與防漏關機</td>
+<td>覆蓋孤兒 VM 偵測與兩段式全部關機; 攔截 <code>builtins.input</code> 避免 stdio 鎖死; 支援開啟網頁與 SSH 指令複製</td>
+<td>閒置自動提醒/關機尚未實作; 外掛依賴 <code>google-colab-cli</code> 未公開內部 API; 未內建 <code>COLAB_CLI_AUTH=adc</code> 切換</td>
+<td>能大幅降低手動操作忘記關機風險, 但無人值守仍缺自動止損</td>
+</tr>
+<tr>
+<td>跨環境可攜性與授權邊界</td>
+<td>完整提供無頭容器 ADC 憑證流程與 <code>trap ... EXIT</code> 自動清機範例</td>
+<td>Repo 無 <code>LICENSE</code> 檔 (<code>null</code>); UI 面板綁定 <code>com.google.antigravity/ui</code>; 預設提示詞與資料集偏繁中硬編碼</td>
+<td>個人或 Antigravity 團隊可直接參考, 商業或公開二次分發前須先確認授權</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Drive 無 symlink 快取策略</h3>
+<ul>
+<li>證據: <code>load_model.py:28-102</code>, <code>load_image_model.py:56-120</code>, <code>tts_speak.py:59-89</code>, <code>stt_transcribe.py:40-73</code>, <code>reports/2026-12-06_colab-cli-gpu-llm-setup-report.md:50-63</code>, <code>docs/antigravity-remote-cloud-colab-guide.md:166-171</code>.</li>
+<li>優勢: 四支載入腳本都先以 <code>snapshot_download(..., local_dir=...)</code> 拉進 <code>/tmp</code>, 刪除 <code>.cache</code> 後用 <code>shutil.copytree(..., symlinks=False)</code> 轉存實體檔案至 <code>MyDrive/Colab-AI/models/...</code> 並寫入 <code>.colab_ai_ready</code>, 解決 <code>HF_HOME</code> 設在 Drive 導致 <code>tokenizer.json</code> 軟連結失效報 <code>JSONDecodeError</code> 的問題; <code>load_image_model.py:57-77</code> 更透過 <code>IGNORE_PATTERNS</code> 排除單檔與 fp32 重複權重 (報告記錄 SDXL 從 ~27 GB 減至 ~7 GB); 報告實測 Qwen3-8B 在 T4 上從網路重載 <code>269.4 s</code> 降到 Drive 離線直讀 <code>33.1 s</code> (<code>8.1x</code>, <code>0 B</code> 網路流量).</li>
+<li>劣勢: <code>docs/antigravity-remote-cloud-colab-guide.md:168-170</code> 指出 <code>colab drivemount</code> 使用 <code>dfs_ephemeral</code> 臨時授權, 每次新開 VM 都需人工點擊瀏覽器授權連結, 因此夜間排程或無人值守腳本無法依賴 Drive 快取; 此外 <code>tts_speak.py:64-88</code> 與 <code>stt_transcribe.py:45-72</code> 沒有讀取 <code>LOCAL_FILES_ONLY</code> 環境變數, 且所有腳本僅檢查 <code>.colab_ai_ready</code> 與 <code>config.json</code> 存在與否, 未做檔大小或雜湊檢查.</li>
+<li>結論: 互動式實驗必採模式, 穩定度和速度明顯優於直接把 <code>HF_HOME</code> 指向 Drive; 若要做無人值守排程須改用 <code>HF_TOKEN</code> 直載或 GCS Bucket.</li>
+</ul>
+<h3>常駐 Kernel 與微調/多模態腳本</h3>
+<ul>
+<li>證據: <code>load_model.py:41-53</code>, <code>chat.py:12-62</code>, <code>train_lora.py:48-68, 103-141, 211-257, 285-336</code>, <code>eval_lora.py:53-55, 101-157, 335</code>, <code>load_image_model.py:34, 148-152</code>, <code>tts_speak.py:45-53, 91-95</code>, <code>stt_transcribe.py:34-107</code>, <code>reports/2026-12-06_colab-cli-gpu-llm-setup-report.md:36-44, 78-144</code>.</li>
+<li>優勢: 針對 Colab persistent kernel 的狀態特性, 所有單次覆寫參數皆用 <code>os.environ.pop(...)</code> 讀取 (<code>load_model.py:41-42</code>, <code>train_lora.py:48-57</code>), 避免下一次 <code>colab exec</code> 被舊環境變數污染; <code>chat.py:31-38</code> 支援 Qwen3 <code>enable_thinking</code> 並在遇到不支援的模型時優雅降級; <code>train_lora.py:103-141, 211-257</code> 以 <code>detect_response_delimiters</code> 自動偵測 <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code> 做 response-only loss masking, 並以 <code>inspect.signature</code> 相容不同版本的 <code>trl</code>; <code>eval_lora.py:335</code> 改用 <code>device_map={&quot;&quot;: 0}</code> 避開同 kernel 殘留顯存造成的 <code>accelerate</code> CPU offload 錯誤, 在報告中以 T4 實測 250 筆訓練 <code>287.6 s</code> (峰值 VRAM <code>12.05 / 14.6 GB</code>), 30 題未見評測集純 JSON 率由 <code>0.0%</code> 升至 <code>100.0%</code> (<code>schema_exact</code> <code>93.3%</code>).</li>
+<li>劣勢: 全域變數清理邏輯在不同腳本間並不一致 — <code>load_model.py:47-53</code> 只清除 <code>MODEL</code>, <code>train_lora.py:61</code> 漏清 <code>IMAGE_PIPE</code>, <code>stt_transcribe.py:34-101</code> 更完全沒先釋放 <code>MODEL</code> / <code>IMAGE_PIPE</code> / <code>TTS_MODEL</code>, 混跑容易在 14.6 GB T4 上發生 OOM (推論); <code>README.md:147</code> 與報告第 5.3 節指出 <code>qwen-tts</code> 強制 pin <code>transformers==4.57.3</code>, 會與同 session 的 LLM 環境打架; <code>load_image_model.py:34</code> 將預設模型設為 <code>black-forest-labs/FLUX.1-schnell</code>, 但報告明確註記 FLUX 尚未實測, 目前只有 SDXL 1.0 有實測成果; <code>eval_lora.py:53-55</code> 硬編碼工單 6 欄位規則, 遷移到其他任務須改寫評分器.</li>
+<li>結論: 單一任務管線工程品質高且踩坑解法務實, 實務使用時建議為 LLM/LoRA 與 TTS 分開不同 Colab session 並依需求調整 <code>eval_lora.py</code> schema.</li>
+</ul>
+<h3>Antigravity 監控與防漏關機</h3>
+<ul>
+<li>證據: <code>plugins/colab-monitor/plugin.json:1-12</code>, <code>plugins/colab-monitor/server/pyproject.toml:1-8</code>, <code>plugins/colab-monitor/server/server.py:23-42, 80-191, 193-436, 477-577</code>, <code>plugins/colab-monitor/ui/package.json:1-15</code>, <code>plugins/colab-monitor/ui/src/app.ts:85-99, 178-350</code>, <code>docs/antigravity-remote-cloud-colab-guide.md:90-96</code>, <code>reports/2026-12-06_colab-cli-gpu-llm-setup-report.md:147-162, 258</code>.</li>
+<li>優勢: 報告估算 T4 閒置 1 小時耗費 <code>1.32 CU</code> (約等於 12 次 LoRA 微調或 140 張 SDXL 圖), <code>colab-monitor</code> 直接把帳號餘額, <code>CU/hr</code>, 預估可用時數與包含本機未追蹤 <code>ORPHAN</code> 節點在內的所有活躍 VM 放進 Antigravity 面板; 提供單台/全部兩段式防誤按關機, 重啟 kernel 清 VRAM, 一鍵開啟 Colab 網頁與複製 SSH 指令; 後端 <code>_run_locked</code> (<code>server.py:477-494</code>) 暫時替換 <code>builtins.input</code>, 防止 <code>google-colab-cli</code> 在無 TTY 下因授權過期要求輸入而卡死 MCP stdio.</li>
+<li>劣勢: 目前仍是 &quot;人工點擊關機&quot; 的被動防呆, 報告第 11.1 節列出的 &quot;閒置 N 分鐘自動提醒或停機&quot; 尚未實作; <code>server.py:38-42</code> 的 <code>_fresh_state()</code> 僅回傳預設 <code>State()</code> (OAuth2), 若要在無頭雲端容器使用監控外掛, 必須按 <code>docs/antigravity-remote-cloud-colab-guide.md:92-96</code> 手動加寫 <code>COLAB_CLI_AUTH=adc</code> 邏輯; <code>server.py:85, 103-104</code> 直接存取 <code>colab_cli.client</code> 的 <code>TUN_ENDPOINT</code> 與私有方法 <code>_issue_request</code>, 與 <code>google-colab-cli&gt;=0.8.1</code> 強耦合; <code>plugins/colab-monitor/ui/package.json:10</code> 將 <code>@modelcontextprotocol/ext-apps</code> 設為 <code>&quot;latest&quot;</code> 且 repo 不收錄 <code>package-lock.json</code> 與 <code>uv.lock</code>, 重建時有上游版本漂移風險.</li>
+<li>結論: 針對 Colab 帳號與孤兒節點的視覺化控管非常完整, 若能補上內建 <code>COLAB_CLI_AUTH=adc</code> 切換與閒置自動告警/關機, 可靠度會再上一層.</li>
+</ul>
+<h3>跨環境可攜性與授權邊界</h3>
+<ul>
+<li>證據: <code>gh api repos/zeroLR/colab-llm-playground</code> (<code>license: null</code>), <code>docs/antigravity-remote-cloud-colab-guide.md:11-180</code>, <code>plugins/colab-monitor/server/server.py:25-30</code>, <code>chat.py:16</code>, <code>build_ticket_dataset.py:18</code>.</li>
+<li>優勢: <code>docs/antigravity-remote-cloud-colab-guide.md</code> 把本機 macOS (<code>--auth=oauth2</code> + Keychain) 與無頭 Linux 容器 (<code>--auth=adc</code> + <code>COLAB_ADC_JSON_B64</code> Base64 Secret) 的差異拆解得極清楚, 並明確警告必須用個人 Google 帳號 ADC (<code>authorized_user</code>) 而非 GCP Service Account, 搭配 <code>trap ... EXIT</code> 降低無人值守腳本漏關機率.</li>
+<li>劣勢: 整個 repository 沒有 <code>LICENSE</code> 檔案, GitHub API 回傳 <code>license: null</code>, 對外引用或再製授權狀態不明; <code>plugins/colab-monitor</code> 的 <code>PANE_META</code> 使用 Antigravity 專有 <code>com.google.antigravity/ui</code> 欄位, 其 UI 無法直接掛進未實作該擴充的 MCP client (僅純文字 MCP tools 可共用); repo 內也沒有自動化單元測試或 CI workflow (<code>run_tests.py</code> 是遠端模型推理的 3 題測試腳本).</li>
+<li>結論: 最適合個人或同樣使用 Antigravity + <code>google-colab-cli</code> 的環境直接取用設計模式與腳本, 納入團隊專案前需向原作者確認開源授權.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>相依與重建 (<code>colab</code> CLI 與 <code>colab-monitor</code> 外掛)</strong>:
+<ul>
+<li>Repo <code>.gitignore</code> 排除了 <code>plugins/colab-monitor/ui/dist/</code>, <code>.venv/</code>, <code>uv.lock</code> 與 <code>package-lock.json</code>, Clone 後須在本機建置外掛 (需 Python <code>&gt;=3.12</code>, <code>uv</code>, Node.js):<pre><code class="language-bash">uv tool install --upgrade google-colab-cli
+cp -R plugins/colab-monitor ~/.gemini/config/plugins/colab-monitor
+uv sync --directory ~/.gemini/config/plugins/colab-monitor/server
+npm --prefix ~/.gemini/config/plugins/colab-monitor/ui install
+npm --prefix ~/.gemini/config/plugins/colab-monitor/ui run build
+mkdir -p ~/.gemini/config/plugins/colab-monitor/skills/colab-operator
+colab skill &gt; ~/.gemini/config/plugins/colab-monitor/skills/colab-operator/SKILL.md
+</code></pre>
+</li>
+</ul>
+</li>
+<li><strong>規模與成本基準 (來源: <code>reports/2026-12-06_colab-cli-gpu-llm-setup-report.md</code>, T4 <code>1.32 CU/hr</code>)</strong>:
+<ul>
+<li><code>Qwen3-8B</code> (4-bit): Drive 熱載入 <code>33.1 s</code> (<code>~0.012 CU/次</code>), 推論 <code>~10 tok/s</code> (<code>5.67-6.97 GB VRAM</code>).</li>
+<li>Unsloth QLoRA (<code>250</code> 筆訓練 / <code>30</code> 筆評測, <code>r=16</code>, <code>epochs=3</code>): 純訓練 <code>287.6 s</code> (<code>~0.11 CU/次</code>, 峰值 VRAM <code>12.05 GB</code>), 產出 adapter <code>166.6 MB</code>.</li>
+<li><code>SDXL 1.0</code> (<code>fp16</code>, <code>1024x1024</code>, <code>30 steps</code>): <code>~25.6-27.1 s / 張</code> (<code>~0.0095 CU/張</code>, <code>~6.6 GB VRAM</code>).</li>
+<li><code>Qwen3-TTS-12Hz-0.6B-CustomVoice</code>: Drive 載入 <code>5.6 s</code>, 合成約 <code>0.43x</code> 即時速度; <code>whisper-large-v3-turbo</code>: 辨識約 <code>4.7x</code> 即時速度.</li>
+</ul>
+</li>
+<li><strong>本機現況 (<code>2026-12-07</code> 檢查)</strong>: 本機尚未安裝 <code>colab</code> CLI (<code>which colab</code> 無結果), <code>~/.gemini/config/plugins/</code> 內亦無 <code>colab-monitor</code>.</li>
+<li><strong>注意事項</strong>: 依 <code>reports/2026-12-06_colab-cli-gpu-llm-setup-report.md:143</code>, <code>colab upload</code> 單次上傳過大權重檔 (如 <code>166.6 MB</code> LoRA) 可能觸發 Proxy <code>SSLEOFError</code>, 無掛載 Drive 時須 <code>split -b 40m</code> 分塊上傳再合併.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="llmfit.html">llmfit</a> — 本機硬體規格偵測與開源 LLM 選型工具</li>
+<li><a href="https://github.com/zeroLR/colab-llm-playground" target="_blank" rel="noopener noreferrer">zeroLR/colab-llm-playground</a></li>
+<li><a href="https://github.com/zeroLR/colab-llm-playground/blob/main/reports/2026-12-06_colab-cli-gpu-llm-setup-report.md" target="_blank" rel="noopener noreferrer">實驗報告 (2026-12-06)</a></li>
+<li><a href="https://github.com/zeroLR/colab-llm-playground/blob/main/docs/antigravity-remote-cloud-colab-guide.md" target="_blank" rel="noopener noreferrer">Antigravity Remote Cloud Environment 配置指引</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/colab-llm-playground.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

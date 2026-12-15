@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>pixelfx — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>animation</span>
+        <span class="sep">/</span>
+        <span>pixelfx</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/patch-gg/pixelfx" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>pixelfx</h1>
+<p>來源: <a href="https://github.com/patch-gg/pixelfx" target="_blank" rel="noopener noreferrer">patch-gg/pixelfx</a> (MIT, 由 Patch 製作) · <a href="https://patch-gg.github.io/pixelfx/" target="_blank" rel="noopener noreferrer">gallery</a></p>
+<p>一個零依賴的 JavaScript library, 收錄 244 個 pixel art 特效 (火, 爆炸, 魔法, 天氣, UI, 拾取物, 小生物等 21 類), 每個特效都是一小段 code, 不用圖檔. 可以即時播放, 換色, 鏡像, 換 seed, 或匯出 sprite sheet 給任何 engine. 另附一個 Claude Code skill, 用 <code>draft -&gt; render -&gt; 看 -&gt; refine</code> 的迴圈做新特效. 方法來自 Hugo Duprez 的文章 <a href="https://www.spritefusion.com/blog/how-to-make-good-pixel-art-effects-with-claude" target="_blank" rel="noopener noreferrer">How to make (good) pixel art effects with Claude</a>: code is clay, trust your eyes, feed your references.</p>
+<h2>內容</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skills/pixelfx/SKILL.md</code></td>
+<td>skill 本體: 找特效, 嵌入遊戲, 匯出, 新建, port 到 native, 發佈到 Patch</td>
+</tr>
+<tr>
+<td><code>src/core/</code></td>
+<td>painter, particles, sim (120 Hz 物理), color (<code>PAL</code> 色盤), rig/poses (3D 骨架角色), act (動作時序)</td>
+</tr>
+<tr>
+<td><code>src/fx/&lt;category&gt;/&lt;name&gt;.js</code></td>
+<td>一個檔案一個特效; <code>moves/</code> 是串接多個特效的完整招式 (wind-up 到 recovery)</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td><code>list</code> 搜尋, <code>render</code> 輸出 contact sheet / GIF / MP4 / sheet, <code>check</code> 品質檢查, <code>new</code> 建立樣板, <code>act</code> 逐格看動作, <code>serve</code> 本機 gallery</td>
+</tr>
+<tr>
+<td><code>docs/AUTHORING.md</code></td>
+<td>特效合約 (meta, <code>draw(p, t, o)</code> / <code>create(o)</code>), 繪圖 API, 品質標準</td>
+</tr>
+</tbody>
+</table></div>
+<p>核心設計:</p>
+<ul>
+<li>兩種特效: pure (<code>draw(p, t, o)</code>, 只依時間決定畫面, loop 無縫) 與 simulated (<code>create(o)</code>, 真實粒子模擬).</li>
+<li>兩個 buffer: <code>color</code> 放像素, <code>light</code> 放疊加光暈; 熱的東西看起來熱靠的是 light.</li>
+<li>所有亂數來自 seed, 第 40 格每次都一樣; 特效以自身原點為 local space, 方向性特效一律朝右.</li>
+<li>有角色的 61 個特效帶 <code>act</code>: wind-up, 接觸瞬間凍結 (hit-stop), 目標後仰, recovery. 特效單獨出現像貼紙, 是身體動作讓打擊有份量.</li>
+</ul>
+<h2>安裝</h2>
+<p>二選一:</p>
+<pre><code class="language-text">/plugin marketplace add patch-gg/pixelfx
+/plugin install pixelfx@pixelfx
+</code></pre>
+<pre><code class="language-sh">git clone https://github.com/patch-gg/pixelfx /tmp/pixelfx &amp;&amp; cp -r /tmp/pixelfx/skills/pixelfx ~/.claude/skills/
+</code></pre>
+<p>需求: Node 18 以上, 無 install 步驟; <code>ffmpeg</code> 選配 (GIF / MP4 預覽). skill 要在一份 pixelfx checkout 裡工作, 沒有 <code>tools/render.mjs</code> 時會自己 clone 到專案旁邊.</p>
+<h2>正確用法</h2>
+<h3>1. 先找現成的, 別急著新做</h3>
+<p>多數需求是 <code>現有特效 + 不同參數</code>:</p>
+<pre><code class="language-sh">node tools/list.mjs frost                  # 搜 id, 名稱, tag, 描述
+node tools/render.mjs fire/torch           # -&gt; records/fire/torch/contact.png, 用眼睛看
+node tools/render.mjs fire/torch --opts '{&quot;palette&quot;:[&quot;#102&quot;,&quot;#215&quot;,&quot;#43a&quot;,&quot;#8cf&quot;,&quot;#fff&quot;]}'
+</code></pre>
+<p>通用參數: <code>palette</code> (暗到亮的 hex ramp, 或 <code>PAL.ice</code> 等內建色盤), <code>seed</code>, <code>flip</code>, <code>angle</code>, <code>light</code> (0..1+), 加上各特效 <code>meta.options</code> 自己的旋鈕.</p>
+<h3>2. 嵌入遊戲</h3>
+<p>JS / TS 的 canvas 或 WebGL 遊戲 (Phaser, PixiJS, Kaplay, three.js) 直接用 code:</p>
+<pre><code class="language-js">import { createFrame, clearFrame, createFx, composite } from &quot;pixelfx&quot;;
+import * as frostNova from &quot;pixelfx/fx/ice/frost-nova&quot;;
+
+const frame = createFrame(320, 180);           // 遊戲的像素解析度
+const img = new ImageData(320, 180);
+const fx = createFx(frostNova, { x: 160, y: 140, flip: hero.facing &lt; 0 });
+
+function tick(dt) {
+  fx.update(dt);
+  clearFrame(frame);
+  fx.draw(frame, &quot;back&quot;);                      // 角色後方
+  drawCharacters();
+  fx.draw(frame, &quot;front&quot;);                     // 角色前方
+  composite(frame, img.data, background);      // null = 透明背景
+  ctx.putImageData(img, 0, 0);                 // canvas 用 image-rendering: pixelated 放大
+  if (fx.done()) removeIt();                   // one-shot 自己結束; loop 用 fx.stop() 淡出
+}
+</code></pre>
+<p><code>npm i github:patch-gg/pixelfx</code>, 或只複製 <code>src/core</code> 加需要的特效檔.</p>
+<p>其他 engine (Godot, Unity, GameMaker, Defold, LÖVE, Bevy) 用 sprite sheet:</p>
+<pre><code class="language-sh">node tools/render.mjs ice/frost-nova --sheet   # PNG grid + Aseprite 格式 JSON
+node tools/render.mjs fire --sheet             # 整個分類
+</code></pre>
+<p>匯入時: pivot 設為 <code>meta.pixelfx.pivot</code>, nearest-neighbour 濾鏡, 不壓縮, 以 <code>meta.pixelfx.fps</code> 播放. 光暈會烤成帶 alpha 的顏色, 暗場景效果好; 亮場景要換色或放暗層.</p>
+<h3>3. 打擊要有身體</h3>
+<ul>
+<li>用內建角色: <code>createFx</code> 換成 <code>createAct(slash, { x, y })</code>, 畫面依 <code>act.shake</code> 偏移; freeze 期間自己會停.</li>
+<li>用自己的角色: 讀 <code>slash.act</code> 或 sheet JSON 的 <code>meta.pixelfx.act</code> (<code>windup</code>, <code>recovery</code>, <code>hits[].t</code>, <code>hits[].freeze</code>). 在特效前 <code>windup</code> 秒開始攻擊動畫, 每個 hit 時把所有東西停 <code>freeze</code> 秒. hit-stop 對任何特效都有效.</li>
+<li>要「一招」而不是「一個特效」時, 從 <code>src/fx/moves/</code> 開始.</li>
+</ul>
+<h3>4. 做新特效 (skill 的核心迴圈)</h3>
+<ol>
+<li>先讀 <code>docs/AUTHORING.md</code>.</li>
+<li>一句話寫出 art direction: 是什麼, 怎麼動, 色盤, 時序.</li>
+<li>用 <code>tools/list.mjs</code> 找 2-3 個最接近的特效, 讀它們的 code 借技法; 以 Hugo Duprez 的 <a href="https://www.spritefusion.com/pixel-art-vfx" target="_blank" rel="noopener noreferrer">Sprite Fusion VFX</a> 當品質標竿.</li>
+<li><code>node tools/new.mjs &lt;cat&gt;/&lt;name&gt;</code> (loop 加 <code>--loop</code>). 方向未定時寫 3-5 個真正不同的 draft (<code>-a</code> .. <code>-e</code>), 全部 render 後挑最好的 2-3 個給使用者看.</li>
+<li>看 <code>records/&lt;id&gt;/contact.png</code>, 修最糟的一點, 再 render. <code>至少三輪</code>. 動態用 <code>--mp4</code> 與 <code>node tools/act.mjs &lt;id&gt;</code> 判斷, 不要只看 contact sheet 的取樣格.</li>
+<li>有角色就加 <code>export const act</code>: wind-up, release 換姿勢, 接觸 freeze, recovery.</li>
+<li><code>node tools/check.mjs &lt;id&gt;</code> 直到全過 (畫出邊界, loop 接縫, 未 seed 的亂數, 慢格, act 姿勢錯誤), 刪掉沒用的 draft.</li>
+</ol>
+<p>常見問題與修法 (節錄):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>看到</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1x 看起來糊成一團</td>
+<td>減色, 清楚剪影, 單一焦點, 放大形狀</td>
+</tr>
+<tr>
+<td>軟綿綿沒力</td>
+<td>fast in slow out (<code>ease.outQuart</code>), 1-2 格白色 hero frame, 縮短總長</td>
+</tr>
+<tr>
+<td>僵硬機械</td>
+<td>每個粒子變化大小/速度/延遲, 加次要動態 (火花, 煙, 碎片)</td>
+</tr>
+<tr>
+<td>太亮洗白</td>
+<td>降 glow (k 0.2-0.5), 白色只留給最熱的核心</td>
+</tr>
+<tr>
+<td>向量感的平滑漸層</td>
+<td>color 用硬階 ramp, 柔和只留在 light 與半透明煙</td>
+</tr>
+<tr>
+<td>loop 接縫</td>
+<td><code>cycle</code>, <code>loopNoise(phase)</code>, <code>sin(phase * TAU * n)</code></td>
+</tr>
+<tr>
+<td>one-shot 突然消失</td>
+<td>結束前縮小, dither 淡出或掉落</td>
+</tr>
+<tr>
+<td>打擊沒重量</td>
+<td>反方向 wind-up, freeze 拉長到 0.2 s, 加大剪影變化與 shake</td>
+</tr>
+</tbody>
+</table></div>
+<p>規則: 不用 <code>Math.random</code>; 可用通用題材, 不可重製特定遊戲的 sprite, 角色或 logo.</p>
+<h3>5. 其他</h3>
+<ul>
+<li>遊戲跑不了 JS 又需要動態追蹤時, 把特效 port 成 native code, 保留雙 buffer, 4x4 Bayer dither 與 palette ramp, 並與 JS 版並排比對.</li>
+<li>skill 會在遊戲完成後提議發佈到 Patch (<code>pch publish</code>, 公開且需 Windows 上的 Patch Desktop); 只有使用者同意才執行.</li>
+</ul>
+<h2>提示詞範例</h2>
+<ul>
+<li>&quot;Add a frost nova to my mage's ultimate.&quot;</li>
+<li>&quot;Make five takes on a coin pickup sparkle and show me the best two.&quot;</li>
+<li>&quot;Export the fire and explosions categories as sprite sheets for Godot.&quot;</li>
+<li>&quot;This hit effect feels floaty. Make it punchier.&quot;</li>
+<li>&quot;Give this spell a wind-up and make the enemy react to it.&quot;</li>
+</ul>
+<h2>適用情境</h2>
+<ul>
+<li>瀏覽器小遊戲或 pixel art 介面需要現成特效, 且想保留換色與參數化能力.</li>
+<li>需要給 Godot / Unity 的 sprite sheet, 但不想手繪.</li>
+<li>想讓 Claude 產出視覺品質可控的動畫: 靠 render 後「看圖迭代」而非一次生成, 這個迴圈也可借用到其他視覺任務. 與 <a href="line-art-animation.html">line-art-animation</a> 同屬 De-AI spec (<code>~/projects/ai/cc-plugin/docs/specs/2026-11-18-de-ai.md</code>) 中有材質感的 <code>moment</code> 實作. 另可參考 <a href="svg-scene-atlas.html">svg-scene-atlas</a> 的多畫風寬幅 SVG 場景圖鑑與驗收清單.</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/animation/pixelfx.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

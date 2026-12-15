@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>open-generative-ai — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>service</span>
+        <span class="sep">/</span>
+        <span>generative-media</span>
+        <span class="sep">/</span>
+        <span>open-generative-ai</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/Anil-matcha/Open-Generative-AI" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>open-generative-ai</h1>
+<p>來源: <a href="https://github.com/Anil-matcha/Open-Generative-AI" target="_blank" rel="noopener noreferrer">Anil-matcha/Open-Generative-AI</a> (MIT, 約 35k stars) · <a href="https://muapi.ai/open-generative-ai" target="_blank" rel="noopener noreferrer">hosted 版</a></p>
+<p>一個可 self-host 的 AI 圖片 / 影片生成 studio (Next.js web + Electron desktop), 本質是 <a href="https://muapi.ai" target="_blank" rel="noopener noreferrer">MuAPI</a> 這個 model gateway 的前端. 把數百個模型 (Flux, Nano Banana, Midjourney, Kling, Sora, Veo, Seedance, Wan...) 包成 14 個 studio 分頁, 用同一套 UI 操作. 它<code>不是 Claude skill</code>: repo 裡沒有 <code>SKILL.md</code>; 給 agent 用的部分在另一個 repo <a href="https://github.com/SamurAIGPT/muapi-skills" target="_blank" rel="noopener noreferrer">muapi-skills</a>.</p>
+<h2>內容</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td>Next.js App Router; <code>/studio</code> 是主頁, <code>/api/*</code> 把請求 proxy 到 MuAPI</td>
+</tr>
+<tr>
+<td><code>packages/studio/</code></td>
+<td>共用 React component library, 每個 studio 一個 <code>*Studio.jsx</code>; <code>models.js</code> 是模型定義的單一來源, 各家另有 <code>&lt;vendor&gt;Models.js</code> / <code>&lt;vendor&gt;Parameters.js</code></td>
+</tr>
+<tr>
+<td><code>packages/studio/src/muapi.js</code></td>
+<td>API client: submit 後 poll 直到完成</td>
+</tr>
+<tr>
+<td><code>electron/</code></td>
+<td>desktop app; <code>lib/localInference*</code> 管 sd.cpp, <code>lib/wan2gp*</code> 管 Wan2GP 本機或 MCP 推論</td>
+</tr>
+<tr>
+<td><code>packages/Vibe-Workflow</code>, <code>Open-Poe-AI</code>, <code>Open-AI-Design-Agent</code></td>
+<td>git submodule, 分別提供 Workflow builder, Agent, Design Agent 三個 studio</td>
+</tr>
+</tbody>
+</table></div>
+<p>Studio 分頁: Image, Video, Audio, AI Clipping, Vibe Motion, Lip Sync, Recast (body swap), Cinema, Marketing, Workflow, Agent, Design Agent, Apps, AI Influencer, MCP &amp; CLI.</p>
+<h2>運作方式</h2>
+<p>雲端生成 (預設):</p>
+<ol>
+<li>使用者在 UI 填入 MuAPI access key, 存在瀏覽器 <code>localStorage</code>.</li>
+<li><code>POST /api/v1/{model-endpoint}</code> 送出 prompt 與參數, header 為 <code>x-api-key</code>.</li>
+<li><code>GET /api/v1/predictions/{request_id}/result</code> 輪詢到 <code>completed</code>.</li>
+<li>參考圖先 <code>POST /api/v1/upload_file</code> 取得 hosted URL; 多圖模型一次送 <code>images_list</code> (最多 14 張).</li>
+</ol>
+<p>本機推論 (只有 desktop app):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>說明</th>
+<th>適用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sd.cpp</code> (內建)</td>
+<td>stable-diffusion.cpp, Apple Silicon 走 Metal</td>
+<td>圖片: SD 1.5, SDXL, Z-Image; 8 GB Mac 只建議 SD 1.5</td>
+</tr>
+<tr>
+<td><code>Wan2GP</code> (自備)</td>
+<td>本機跑 <code>wgp.py</code>, 或連另一台 GPU 機器的 MCP server (<code>:7866/mcp</code>)</td>
+<td>影片 (Wan 2.1/2.2, Hunyuan, LTX-2) 與大型圖片模型; 需 CUDA/ROCm</td>
+</tr>
+</tbody>
+</table></div>
+<p>Wan2GP 的 MCP 模式讓 Mac 只跑 UI, 推論丟給 LAN 上的 GPU 機器.</p>
+<h2>值得借鏡的設計</h2>
+<ul>
+<li>模型目錄集中在一份資料檔, UI 依模型能力動態顯示 aspect ratio, 解析度, 時長控制; 有無參考圖自動切換 t2i/i2i 或 t2v/i2v 模型集.</li>
+<li>Cinema Studio 把相機, 鏡頭, 焦段, 光圈選項轉成 prompt modifier, 是「結構化選項 -&gt; prompt」的好例子.</li>
+<li>Pending job 存在本機, 重新整理後自動續 poll.</li>
+</ul>
+<h2>注意事項</h2>
+<ul>
+<li><code>No content filters</code> 是行銷說法: 過濾與否取決於 MuAPI 與底層模型供應商, 這個 repo 只是前端.</li>
+<li><code>Self-hosted, data stays local</code> 只對本機推論成立; 雲端生成的 prompt 與上傳圖都會送到 MuAPI. <code>推論</code>: 雲端生成依 MuAPI credit 計費, README 的 <code>Free</code> 指的是程式碼.</li>
+<li>README 大量篇幅在推廣 MuAPI White Label 付費方案.</li>
+<li>desktop 安裝檔未簽章 (macOS 需 <code>xattr -cr</code>, Windows 會跳 SmartScreen).</li>
+</ul>
+<h2>安裝與試跑</h2>
+<pre><code class="language-sh">git clone --recurse-submodules https://github.com/Anil-matcha/Open-Generative-AI.git
+cd Open-Generative-AI
+npm run setup          # 必要: init submodule + install + build workspace packages
+npm run dev            # web, http://localhost:3000
+npm run electron:dev   # desktop, 含本機推論
+docker compose up --build   # http://localhost:3001
+</code></pre>
+<p>需求: Node 18 以上, MuAPI access key (只用本機模型可略過).</p>
+<h2>適用情境</h2>
+<ul>
+<li>想要一個介面比較多家圖片 / 影片模型的輸出, 而不想逐家註冊.</li>
+<li>想參考多模型 generation UI 的結構: 模型目錄, 參數控制, 非同步 job 輪詢.</li>
+<li>想在 LAN 內用自己的 GPU 跑 Wan2GP, 由 Mac 操作.</li>
+<li>在 Claude Code 內直接生成媒體, 改看 <a href="https://github.com/SamurAIGPT/muapi-skills" target="_blank" rel="noopener noreferrer">muapi-skills</a> 或 MuAPI 的 MCP endpoint; 只要生圖的話, 現有的 <code>imagine</code> skill 走自家 proxy 即可.</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/service/generative-media/open-generative-ai.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

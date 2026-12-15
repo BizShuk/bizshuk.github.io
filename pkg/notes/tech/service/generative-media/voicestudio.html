@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>voicestudio — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>service</span>
+        <span class="sep">/</span>
+        <span>generative-media</span>
+        <span class="sep">/</span>
+        <span>voicestudio</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/debpalash/VoiceStudio" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>voicestudio</h1>
+<p>來源: <a href="https://github.com/debpalash/VoiceStudio" target="_blank" rel="noopener noreferrer">debpalash/VoiceStudio</a> (AGPL-3.0, ~113k stars, 最新 release v0.5.8 @ 2026-11-12) · <a href="https://voicestudio.sh" target="_blank" rel="noopener noreferrer">website</a> · <a href="https://github.com/debpalash/VoiceStudio/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer">docs</a></p>
+<p>開源, 完全本機執行的 ElevenLabs 替代品: voice cloning (語音複製), voice design (用文字描述生成聲音), video dubbing (影片配音翻譯), dictation (聽寫), transcription (逐字稿) 與 audiobook 製作, 號稱支援 646 種語言. 預設 TTS 引擎是 k2-fsa/OmniVoice, 模型由 app 內的 Model Manager 按需下載. 免費版不需帳號也不需雲端; 付費的 Pro (商用授權, 多裝置 GPU 派工) 與 Cloud (hosted API, 尚未開放) 為選配.</p>
+<p>這個 repo <code>本身是 app</code>, 但 <code>附帶兩個 Agent skill</code>: <code>skills/voicestudio/SKILL.md</code> (操作音訊) 與 <code>skills/voicestudio-maintainer/SKILL.md</code> (維護 repo). 列在這裡作為外部參考, 用於讓 Claude 透過本機 REST API 或 MCP server 產生語音, 轉錄音訊, 自動化配音與旁白.</p>
+<h2>功能</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice cloning</td>
+<td>給一段乾淨的 reference 錄音, 以該聲音唸出任意文字</td>
+</tr>
+<tr>
+<td>Voice design</td>
+<td>用文字描述 (性別, 年齡, 音高, 風格, 口音) 生成新聲音並存成 profile</td>
+</tr>
+<tr>
+<td>Video dubbing</td>
+<td>翻譯並配音影片, 語音對齊原片時間軸; 支援多講者, 保留背景音</td>
+</tr>
+<tr>
+<td>Dictation &amp; transcription</td>
+<td>浮動聽寫 widget, 本機轉錄, speaker diarization, vocal isolation</td>
+</tr>
+<tr>
+<td>Narrate &amp; batch</td>
+<td>故事 / audiobook, batch queue, watch folder, 可重用 recipe</td>
+</tr>
+<tr>
+<td>Integrations</td>
+<td>本機 OpenAI-compatible API, WebSocket 即時轉錄, MCP server, CLI</td>
+</tr>
+<tr>
+<td>AI watermark</td>
+<td>生成音訊加浮水印</td>
+</tr>
+</tbody>
+</table></div>
+<p>引擎 (依硬體與已安裝模型而定):</p>
+<ul>
+<li>TTS: OmniVoice (預設, 另有 GGUF / subprocess 版), CosyVoice 3, IndexTTS 2.5, VoxCPM2, MOSS-TTS, GPT-SoVITS, KittenTTS, MLX-Audio, sherpa-onnx 等 20 餘種.</li>
+<li>ASR: WhisperX (預設), Faster-Whisper, MLX Whisper, whisper.cpp, Parakeet TDT, Moonshine, FunASR, sherpa-onnx (即時聽寫), 或外接 OpenAI-compatible server.</li>
+</ul>
+<h2>技術</h2>
+<ul>
+<li>桌面: Electron (由 0.5.3 以前的 Tauri 版遷移) + <code>frontend/</code>; 後端: Python FastAPI (<code>backend/</code>, Alembic migration), 預設聽 <code>:3900</code>.</li>
+<li>加速: Apple Silicon 走 Metal (MPS), NVIDIA CUDA, AMD ROCm (opt-in), GGUF 引擎可走 Vulkan; 沒 GPU 也能用 CPU, 只是慢.</li>
+<li>平台: macOS 13.3+ (Apple Silicon; Intel 只能接遠端 backend), Windows x64, Linux x64, Docker (GHCR), Android 10+ / iOS 17+ (preview, 下載模型後離線).</li>
+</ul>
+<h2>Agent 介面</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>介面</th>
+<th>Endpoint</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Health / schema</td>
+<td><code>GET :3900/health</code>, <code>GET :3900/openapi.json</code></td>
+<td>先確認 backend 在線, 再以 OpenAPI 探索該版本的 native endpoint</td>
+</tr>
+<tr>
+<td>OpenAI-compatible TTS</td>
+<td><code>POST :3900/v1/audio/speech</code></td>
+<td><code>model=tts-1</code>, <code>voice=&lt;profile_id&gt;</code>; <code>alloy</code> 等名稱只是相容 alias</td>
+</tr>
+<tr>
+<td>OpenAI-compatible ASR</td>
+<td><code>POST :3900/v1/audio/transcriptions</code></td>
+<td><code>response_format</code> 可選 <code>json</code> / <code>text</code> / <code>verbose_json</code> / <code>srt</code> / <code>vtt</code></td>
+</tr>
+<tr>
+<td>Voices</td>
+<td><code>GET :3900/v1/audio/voices</code></td>
+<td>列出已存 profile 與引擎, 不要自己捏 profile ID</td>
+</tr>
+<tr>
+<td>WebSocket 即時轉錄</td>
+<td><code>ws://:3900/v1/audio/transcriptions/stream</code></td>
+<td>送 WebM/Opus 或 <code>?pcm=1&amp;sr=16000</code>, 回 partial / final</td>
+</tr>
+<tr>
+<td>MCP (Streamable HTTP)</td>
+<td><code>http://localhost:3900/mcp/</code></td>
+<td>backend 開著就有, 不需另起服務; 保留結尾斜線最相容</td>
+</tr>
+<tr>
+<td>MCP (stdio)</td>
+<td><code>python -m backend.mcp_shim</code></td>
+<td>只支援 stdio 的 client</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td><code>GET :3900/.well-known/voicestudio-speech</code></td>
+<td>回傳 <code>voicestudio.speech.v1</code> 能力文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>MCP tools: <code>generate_speech</code>, <code>clone_voice</code>, <code>describe_voice</code>, <code>design_voice</code>, <code>transcribe</code>, <code>list_voices</code>, <code>list_personalities</code>, <code>list_languages</code>, <code>check_health</code>.</p>
+<p>MCP 相關環境變數 (設在 backend 端):</p>
+<ul>
+<li><code>OMNIVOICE_MCP_OUTPUT_MODE</code>: <code>resources</code> (預設, 回 <code>wav_base64</code> 塞進 context) / <code>files</code> / <code>both</code>. 給 agent 用建議 <code>files</code>, 避免 base64 音訊吃掉 token.</li>
+<li><code>OMNIVOICE_MCP_BASE_PATH</code>: 檔案讀寫的 security boundary; 未設時 <code>audio_path</code> / <code>ref_audio_path</code> 參數一律拒絕.</li>
+<li><code>OMNIVOICE_MCP_TIMEOUT_S</code>: 固定 timeout; 未設時跟隨 backend 的生成 / 轉錄 timeout.</li>
+</ul>
+<p>Claude Code 接法 (<code>.mcp.json</code>, 桌面 app 的 Integrations 頁也能匯出):</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;voicestudio&quot;: { &quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;http://127.0.0.1:3900/mcp/&quot; }
+  }
+}
+</code></pre>
+<p>安裝它自帶的 skill: <code>npx skills add debpalash/VoiceStudio</code>.</p>
+<h2>安裝</h2>
+<ul>
+<li>
+<p>macOS: <code>brew tap debpalash/tap &amp;&amp; brew install --cask debpalash/tap/voicestudio</code>, 或從 <a href="https://github.com/debpalash/VoiceStudio/releases/latest" target="_blank" rel="noopener noreferrer">releases</a> 下載 DMG.</p>
+</li>
+<li>
+<p>Docker (CPU):</p>
+<pre><code class="language-sh">export OMNIVOICE_API_KEY=&quot;$(openssl rand -hex 32)&quot;
+docker run -d --name omnivoice -p 127.0.0.1:3900:3900 \
+  -e OMNIVOICE_API_KEY -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \
+  -v omnivoice-data:/app/omnivoice_data ghcr.io/debpalash/voicestudio:stable
+</code></pre>
+</li>
+<li>
+<p>從原始碼: <code>git clone</code> 後 <code>bun run dev</code> (會一併裝 Python 依賴並啟動 Electron).</p>
+</li>
+</ul>
+<h2>適用情境</h2>
+<ul>
+<li>讓 Claude 以固定聲音產生旁白, podcast 片段或 audiobook, 全程不送雲端.</li>
+<li>影片翻譯配音 (多講者, 對齊時間軸), 或批次把會議錄音轉成 <code>srt</code> 字幕.</li>
+<li>既有使用 OpenAI audio API 的 script 改指向 <code>:3900</code>, 換成本機模型.</li>
+<li>與 <a href="../../app/openwhispr.html">openwhispr</a> 比較: OpenWhispr 專注聽寫與會議筆記; VoiceStudio 重心在 TTS, cloning 與 dubbing, 聽寫只是附帶功能.</li>
+</ul>
+<h2>注意</h2>
+<ul>
+<li>首次 <code>generate_speech</code> 若尚未下載 OmniVoice 模型, 會在 backend 內下載約 2.3 GB, 容易 timeout; 先在 app 的 Model Catalogue 裝好模型.</li>
+<li>AGPL-3.0: 若把它改造後以網路服務提供給他人, 須公開修改後的原始碼. 模型權重與生成音訊各有授權, 以 Model Manager 顯示為準.</li>
+<li>只能 clone 取得本人授權的聲音; 官方明文禁止未授權模仿, 詐騙等用途.</li>
+<li>loopback 連線預設免認證; 對外開放時必須設 <code>OMNIVOICE_API_KEY</code> 並走 HTTPS/WSS.</li>
+<li>原生聽寫控制 port <code>3902</code> (Tauri 時代的 <code>/v1/dictation/*</code>) 已移除, 舊教學的該段不再適用.</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/service/generative-media/voicestudio.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

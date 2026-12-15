@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>openshot-qt — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>openshot-qt</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/OpenShot/openshot-qt" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>openshot-qt</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/OpenShot/openshot-qt</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>OpenShot Studios, LLC (Jonathan Thomas 等) / <code>GPL-3.0-or-later</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>6832 stars, 857 forks, last commit 2026-11-24 (<code>develop</code>), latest release <code>v4.1.1</code> (2026-11-02) (2026-11-24 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>跨平台開源非線性影片剪輯器 (NLE), 以 Python/Qt 介面結合 C++ <code>libopenshot</code> 引擎, 並內建 Agent-first CLI 與 ComfyUI 工作流整合</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>openshot-qt</code> 是 OpenShot Video Editor 的桌面端與自動化主專案, 透過 Python Qt 前端驅動底層 C++ <code>libopenshot</code> 與 FFmpeg 剪輯引擎. 最大優勢在於完全開源免費 (<code>GPLv3</code>), 並在 <code>develop</code> 分支 (<code>4.2.0-dev1</code>) 新增了以 JSON-RPC 運作的 Agent-first CLI (<code>--cli</code>) 與 25 份本機 ComfyUI AI 工作流模板, 讓外部 AI Agent 能直接建立與剪輯 <code>.osp</code> 專案; 最大限制是最新穩定釋出 <code>v4.1.1</code> 的 macOS 安裝包仍僅提供 <code>x86_64</code> (Apple Silicon 尚未有獨立預編譯包), 且開箱預設開啟 GA4 匿名指標與版號檢查連線. 適合需要 &quot;本機離線剪輯 + 可由 AI/腳本驅動時間軸&quot; 或尋找無浮水印開源 NLE 的情境; 不適合追求原生 M 系列極致即時 4K 調色效能的專業後期剪輯. 建議 <code>採用</code> (若需 Agent-first CLI 則建議 <code>觀望</code> 待 <code>4.2.0</code> 正式版或自行從 <code>develop</code> 建置; 相較於純靠對白文字稿與 FFmpeg 批次組裝的 <a href="video-use.html"><code>video-use</code></a>, 本專案更側重完整 NLE 時間軸, GUI 與可程式化多軌合成).</p>
+<h2>它是什麼 (What is it)</h2>
+<p><code>openshot-qt</code> 解決一般桌面剪輯器昂貴, 閉源或難以程式化控制的問題, 提供跨平台圖形介面與可腳本化的剪輯工作階段. 它本身負責 UI, 專案管理 (<code>.osp</code> UTF-8 JSON), 外掛工作流與自動化協定, 實際的影音解碼, 合成, 轉場與匯出交由 C++ 函式庫 <code>libopenshot</code> 與 <code>libopenshot-audio</code> 處理.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>元件與路徑</th>
+<th>職責</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>桌面啟動與 Qt 抽象層</td>
+<td><code>src/launch.py</code>, <code>src/qt_api.py</code></td>
+<td>統一相容 <code>PyQt5</code> / <code>PyQt6</code> / <code>PySide6</code>, 初始化使用者目錄 (<code>~/.openshot_qt</code>) 與主視窗</td>
+</tr>
+<tr>
+<td>專案與媒體服務</td>
+<td><code>src/classes/project_data.py</code>, <code>src/classes/proxy_service.py</code></td>
+<td>讀寫 UTF-8 JSON 格式 <code>.osp</code> 專案, 管理代理轉碼 (<code>optimized/</code>) 與波形快取</td>
+</tr>
+<tr>
+<td>Agent-first CLI 與協定</td>
+<td><code>src/cli.py</code>, <code>src/classes/agent/host.py</code>, <code>src/classes/agent/service.py</code></td>
+<td>透過 <code>QLocalServer</code> (Unix socket) 與 JSON-RPC 2.0 提供無頭 (<code>headless</code>) 或連入現有 GUI 的即時剪輯控制</td>
+</tr>
+<tr>
+<td>本機 AI 與 3D 擴充</td>
+<td><code>src/classes/comfy_client.py</code>, <code>src/comfyui/*.json</code>, <code>src/blender/</code></td>
+<td>對接本機或自架 ComfyUI WebSocket/HTTP API (25 份模板), 本機 ONNX (YOLO26 / EfficientSAM / Cutie) 與 Blender 5.0+ 3D 動畫</td>
+</tr>
+<tr>
+<td>影音核心引擎 (外部相依)</td>
+<td><code>OpenShot/libopenshot</code>, <code>OpenShot/libopenshot-audio</code>, FFmpeg 7.1</td>
+<td>實際時間軸幀合成, OpenCV 追蹤, Vulkan/硬體編解碼與最終渲染匯出</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用方式: 終端使用者可安裝預編譯版後直接開啟 GUI; 開發者或 Agent 可透過 <code>openshot-qt --cli session start</code> / <code>openshot-cli</code> 啟動無頭工作階段, 再依序呼叫 <code>file import</code>, <code>clip add</code>, <code>edit apply</code> 與 <code>export start</code>.</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平台支援與相依架構</td>
+<td>支援 Linux/macOS/Windows, 跨 Qt5/Qt6 三種 binding, 提供完整預編譯包</td>
+<td>從原始碼建置需編譯 C++ <code>libopenshot</code> 與多項系統依賴; <code>v4.1.1</code> macOS 釋出包僅 <code>x86_64</code></td>
+<td>優先使用官方預編譯包; Apple Silicon 暫依賴 Rosetta 2 或自行編譯</td>
+</tr>
+<tr>
+<td>隱私與雲端邊界</td>
+<td>剪輯運算, <code>.osp</code>, ComfyUI (預設 <code>127.0.0.1:8188</code>) 與 ONNX 模型全在本機運行</td>
+<td>預設 <code>send_metrics: true</code> 會傳送 GA4 事件, 啟動時查詢 <code>openshot.org</code> 版號並可觸發 Sentry</td>
+<td>素材不離機, 注重絕對離線應於設定關閉 <code>send_metrics</code></td>
+</tr>
+<tr>
+<td>整合與自動化能力</td>
+<td>內建 Agent-first CLI (JSON-RPC + 共享 Undo + 256 指令批次 + 聯絡表預覽), <code>.osp</code> 為純 JSON</td>
+<td>無原生 MCP Server; <code>--cli</code> 完整功能位於 <code>develop</code> (<code>4.2.0-dev1</code>), 尚未進入穩定版 <code>v4.1.1</code></td>
+<td>具備極佳程式化與 AI Agent 驅動潛力, 優於多數桌面 NLE</td>
+</tr>
+<tr>
+<td>效能, 資源與授權</td>
+<td><code>GPL-3.0-or-later</code> 無付費牆; 支援 Vulkan / VideoToolbox / NVENC / VA-API 等硬體匯出與代理媒體</td>
+<td><code>hw-decoder</code> 預設關閉且屬實驗性質; 預設記憶體快取上限 <code>768 MB</code>; AI/3D 依賴外部工具</td>
+<td>免費功能完整度高, 但重度剪輯效能與即時性仍遜於商用原生引擎</td>
+</tr>
+</tbody>
+</table></div>
+<h3>平台支援與相依架構</h3>
+<ul>
+<li>證據: <code>README.md:96-106</code>, <code>.github/workflows/ci.yml:50-121</code>, <code>.gitlab-ci.yml:19-255</code>, <code>installer/build-mac-dmg.sh:5-32</code>, GitHub Release <code>v4.1.1</code> assets (<code>OpenShot-v4.1.1-x86_64.dmg</code>: 308,547,400 bytes / ~294 MiB; <code>OpenShot-v4.1.1-x86_64.AppImage</code>: 258,921,664 bytes / ~247 MiB; <code>OpenShot-v4.1.1-x86_64.exe</code>: 248,497,059 bytes / ~237 MiB; <code>OpenShot-v4.1.1-x86.exe</code>: 243,824,048 bytes / ~233 MiB, 2026-11-24 via GitHub API).</li>
+<li>優勢: 官方對 Linux (<code>AppImage</code>), macOS (<code>DMG</code>, 含 codesign 與 notarization), Windows (<code>x64</code>/<code>x86</code> <code>.exe</code> 與 <code>MSIX</code> 打包腳本) 皆有完整 CI 建置管線; Python 層透過 <code>src/qt_api.py</code> 同時支援 <code>PyQt5</code>, <code>PyQt6</code>, <code>PySide6</code>, 並在 Ubuntu, Windows, macOS 上以矩陣 CI 驗證相容性 (<code>ci.yml:92-121</code>).</li>
+<li>劣勢: Python 程式碼無法獨立執行, 必須搭配對應版本的 C++ <code>libopenshot</code> (<code>MINIMUM_LIBOPENSHOT_VERSION = &quot;1.2.0&quot;</code>, <code>src/classes/info.py:34</code>), <code>libopenshot-audio</code>, FFmpeg 7.1, OpenCV 4.13 與 Protobuf (<code>ci.yml:53-70</code>); 雖然 <code>installer/build-mac-dmg.sh:29-31</code> 與 <code>.gitlab-ci.yml:98</code> 已出現 <code>arm64-support</code> 相關分支檢查, 但 <code>v4.1.1</code> 公開釋出資產中僅有 <code>x86_64</code> 版 <code>.dmg</code>, Apple Silicon Mac 原生支援尚未落地於正式發行版.</li>
+<li>結論: 三大桌面平台安裝門檻低, 惟 Mac ARM 使用者目前需接受 Rosetta 2 轉譯或等待後續釋出.</li>
+</ul>
+<h3>隱私與雲端邊界</h3>
+<ul>
+<li>證據: <code>src/settings/_default.settings:610-639</code>, <code>src/classes/metrics.py:81-225</code>, <code>src/classes/sentry.py:51-116</code>, <code>src/classes/version.py:34-70</code>, <code>src/classes/app.py:172-174</code>, <code>src/classes/comfy_client.py:61-108</code>, <code>src/tests/test_video_widget_transform.py:854-859</code>.</li>
+<li>優勢: 核心剪輯, 轉檔與專案檔儲存完全在本機運作; 檢查 <code>src/classes/</code> 與 <code>src/windows/</code> 未發現將使用者影音素材上傳至 <code>cloud</code> 或 OpenShot 伺服器的連線邏輯; AI 生成整合採用使用者自建的 ComfyUI (預設 URL 為 <code>http://127.0.0.1:8188</code>, <code>_default.settings:610-615</code>), 物件偵測/遮罩模型 (YOLO26, EfficientSAM, Cutie) 亦下載至本機 <code>~/.openshot_qt/yolo/</code> 離線推論; 若將 <code>send_metrics</code> 設為 <code>false</code>, <code>sentry.disable_tracing()</code> 與 <code>metrics.py:179</code> 會停止傳送錯誤與統計.</li>
+<li>劣勢: <code>_default.settings:634-639</code> 預設 <code>&quot;send_metrics&quot;: true</code>, 會透過 <code>GA4_ENDPOINT</code> (<code>https://www.google-analytics.com/mp/collect</code>) 傳送畫面瀏覽, UI 事件與系統/Qt/Python 版本參數 (<code>metrics.py:101-115</code>) 並附帶 <code>unique_install_id</code> (<code>metrics.py:213</code>); 程式亦會向 <code>https://www.openshot.org/version/json/</code> 取得版本與動態錯誤採樣率 (<code>version.py:42-66</code>), 並於打包 <code>sentry_sdk</code> 時初始化硬編碼之 Sentry DSN (<code>sentry.py:109</code>).</li>
+<li>結論: 媒體資料主權完全保留於本機, 但開箱預設有遙測與版本檢查外連行為, 需手動關閉 <code>send_metrics</code> 才算徹底靜默.</li>
+</ul>
+<h3>整合與自動化能力</h3>
+<ul>
+<li>證據: <code>src/launch.py:56-61</code>, <code>src/cli.py:1-188</code>, <code>src/classes/agent/protocol.py:33-155</code>, <code>src/classes/agent/host.py:38-174</code>, <code>src/classes/agent/service.py:252-550</code>, <code>src/classes/project_data.py:76-106</code>, <code>src/comfyui/*.json</code>.</li>
+<li>優勢: <code>develop</code> 分支導入設計相當完整的 <code>Agent-first CLI</code>, 無論單獨啟動無頭 session (<code>--cli session start --project ...</code>, Linux 無顯示器自動切換 <code>QT_QPA_PLATFORM=offscreen</code>) 或連線到已開啟的 GUI 視窗 (<code>session list</code> -&gt; <code>session show</code>), 皆透過 <code>QLocalServer</code> + JSON-RPC 2.0 + <code>secrets.token_hex(32)</code> 驗證進行互動 (<code>host.py:44-94</code>), 且 CLI 與 GUI 共享 Undo/Redo 歷史 (<code>cli.py:56-57</code>); 提供 <code>timeline overview</code>, <code>timeline view --mode waveforms</code>, <code>file strip</code> (產生時間軸聯絡圖給多模態模型檢視), <code>edit bulk --dry-run</code> 與支援 <code>$ref</code> 鏈結的批次操作 (<code>edit apply</code>, 單批上限 256 展開指令, <code>cli.py:180-186</code>); <code>.osp</code> 為純 UTF-8 JSON 可直接由程式讀寫; 另附 25 份 ComfyUI JSON 模板 (含 SAM2 遮罩追蹤, Whisper SRT 字幕, RIFE 2x 補幀, Wan/SVD 影生影等).</li>
+<li>劣勢: 專案內沒有原生 MCP Server 實作, 須由 AI Agent 透過 shell 呼叫 <code>--cli</code> 指令集或自行包一層 MCP wrapper; 此 Agent CLI 架構主要於 <code>4.2.0-dev1</code> 開發中 (<code>cli.py</code> 與 <code>agent/*.py</code> 版權年份皆標注 <code>2026</code>), 在最新穩定版 <code>v4.1.1</code> 中的可用程度未經安裝實測 (推論穩定版尚未包含完整 <code>--cli</code> 命令樹, 需使用 Daily Build 或 <code>develop</code> 分支).</li>
+<li>結論: 在開源桌面影片剪輯器中少見地直接為 AI Coding/Media Agent 設計一等公民介面, 非常適合作為自動化剪輯管線後端.</li>
+</ul>
+<h3>效能, 資源與授權</h3>
+<ul>
+<li>證據: <code>COPYING:1-20</code>, <code>README.md:34, 148-159</code>, <code>src/settings/_default.settings:495-608, 687-820</code>, <code>src/classes/export_settings.py:34-101</code>, <code>src/classes/proxy_service.py:55-90</code>, <code>src/classes/info.py:176</code>.</li>
+<li>優勢: 採用 <code>GPL-3.0-or-later</code> 授權, 無功能付費牆, 解析度限制或匯出浮水印; 預覽快取支援 <code>CacheMemory</code> (預設 <code>768 MB</code>, 最多 <code>900</code> frames, 預讀 <code>24-48</code> frames, 數值取自 <code>_default.settings:498-556</code>, 未實測) 與 <code>CacheDisk</code> 縮放快取; 內建 <code>ProxyService</code> 產生輕量化優化代理檔 (<code>optimized/</code>); GPU 管線支援 <code>gpu-mode: auto</code> (Vulkan) 並於 <code>preferred_export_codec</code> 依序優先選用 <code>h264_vulkan</code>, <code>h264_videotoolbox</code>, <code>h264_nvenc</code>, <code>h264_qsv</code>, <code>h264_amf</code>, <code>h264_vaapi</code> (<code>export_settings.py:96-99</code>), 失敗時退回 <code>libx264</code>.</li>
+<li>劣勢: 預設硬體解碼 <code>hw-decoder</code> 為 <code>&quot;0&quot;</code> (<code>No acceleration</code>, <code>_default.settings:710-717</code>) 且上限預設 <code>1950x1100</code> (<code>_default.settings:796-807</code>, 未實測), <code>README.md:34</code> 亦註明硬體編解碼仍屬實驗性 (Experimental); 3D 動畫字幕需要額外安裝 Blender <code>5.0+</code> (<code>info.py:176</code>), 25 種 ComfyUI AI 特效亦須自備外部 ComfyUI 實例與 GPU 算力; 相比 C++ 原生專業 NLE (如 DaVinci Resolve / Kdenlive), Python/Qt 架構在高軌數與重度特效預覽時的記憶體與幀率表現可能受限 (推論, 本機未安裝實測).</li>
+<li>結論: 授權自由且功能廣度佳, 日常剪輯與自動化輸出夠用, 但進階硬體加速與重度剪輯體感需自行調校與實測.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>本機現況</strong>: 本機 (<code>/Applications/</code> 與 <code>$PATH</code>) 目前未安裝 <code>openshot-qt</code>.</li>
+<li><strong>預編譯安裝</strong>: 從 <a href="https://www.openshot.org/download/" target="_blank" rel="noopener noreferrer">OpenShot Download</a> 或 <a href="https://github.com/OpenShot/openshot-qt/releases/tag/v4.1.1" target="_blank" rel="noopener noreferrer">GitHub Releases (<code>v4.1.1</code>)</a> 下載 <code>.dmg</code> (macOS x86_64, ~294 MiB), <code>.AppImage</code> (Linux x86_64, ~247 MiB) 或 <code>.exe</code> (Windows x64/x86, ~233-237 MiB). 若要體驗 <code>4.2.0-dev1</code> 的 <code>--cli</code> 與 ComfyUI 工作流, 需從官方網站下載 <strong>Daily Builds</strong>.</li>
+<li><strong>從原始碼啟動</strong> (需先行建置並透過 <code>PYTHONPATH</code> 掛載 <code>libopenshot</code> Python bindings):<pre><code class="language-sh">PYTHONPATH=/path/to/libopenshot/build/bindings/python python3 src/launch.py
+# 或僅啟動 Agent-first CLI (查詢 help 不需要 Qt 與 libopenshot)
+python3 src/launch.py --cli help
+</code></pre>
+</li>
+<li><strong>關鍵設定與目錄</strong> (<code>~/.openshot_qt/</code>):
+<ul>
+<li><code>openshot.settings</code>: 建議將 <code>send_metrics</code> 設為 <code>false</code> 以停用 GA4 與 Sentry.</li>
+<li><code>sessions/</code>: Agent CLI 探索檔案 (<code>&lt;session_id&gt;.json</code>, 權限 <code>0o600</code>), 記錄 Unix socket endpoint 與臨時 token.</li>
+<li><code>optimized/</code> / <code>yolo/</code> / <code>comfyui-output/</code>: 分別存放代理剪輯檔, 下載的 ONNX 分割模型與 ComfyUI 生成輸出.</li>
+</ul>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同類影片編輯筆記: <a href="video-use.html"><code>video-use.md</code></a> (純 Coding Agent 對話與 FFmpeg/Scribe 剪輯管線, 與本專案 GUI + JSON-RPC CLI 定位互補) · <a href="autoclip.html"><code>autoclip.md</code></a> (長片自動拆成多支短影音的 CLI / MCP 管線)</li>
+<li>其他桌面應用筆記: <a href="../app/openwhispr.html"><code>openwhispr.md</code></a> (語音轉文字與會議筆記桌面應用)</li>
+<li>核心影音引擎: <a href="https://github.com/OpenShot/libopenshot" target="_blank" rel="noopener noreferrer">OpenShot/libopenshot</a> 與 <a href="https://github.com/OpenShot/libopenshot-audio" target="_blank" rel="noopener noreferrer">OpenShot/libopenshot-audio</a></li>
+<li>官方文件與開發指南: <a href="https://www.openshot.org/user-guide/" target="_blank" rel="noopener noreferrer">OpenShot User Guide</a> · <a href="https://github.com/OpenShot/openshot-qt/wiki/Become-a-Developer" target="_blank" rel="noopener noreferrer">Become a Developer</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/openshot-qt.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

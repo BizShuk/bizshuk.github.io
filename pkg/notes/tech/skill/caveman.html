@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>caveman — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>caveman</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/JuliusBrussee/caveman" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>caveman</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/JuliusBrussee/caveman</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Julius Brussee (<code>JuliusBrussee</code>) / <code>Apache-2.0</code> (<code>Caveman 3.0.0</code> 起由 MIT 重新授權為 Apache-2.0)</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>126,000 stars (<code>126k</code>), 7,400 forks (<code>7.4k</code>), <code>v5.1.0</code> (2026-12-12 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>透過精簡「穴居人語氣」輸出與本機 Proxy (<code>trim-2</code> / <code>Blocks</code> / <code>Auto</code>) 雙軌削減 Coding Agent Token 與費用的 Skill + 代理工具</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>JuliusBrussee/caveman</code> (<code>126k</code> stars, Apache-2.0) 從早期「叫 AI 用穴居人極簡語氣省輸出 Token」的迷因 Skill, 演進到 v5 的「<strong>Skill + 本機 Proxy (<code>Node.js 22.13+</code>)</strong>」雙層架構: 除了不損及程式碼品質的精簡回覆外, 更透過本機代理壓縮舊的工具輸出 (<code>trim-2</code>, 自測省 <code>42.9%</code> 會話成本與 <code>57.2%</code> cache writes), 重複利用執行腳本 (<code>Blocks</code>) 與自動依難度路由模型 (<code>Auto</code>). 最大優勢是<strong>實證導向且可逆</strong> (原始輸出全保留本機可隨時取回, 且依 Adobe/JetBrains 研究絕不壓縮使用者輸入 prompt); 最大限制是若付費方案採「按請求計次」(如 GitHub Copilot) 則省輸出無感, 且 <code>/caveman</code> 規則本身會佔用約 <code>1,160</code> input tokens. 適合<code>按 Token / 用量計費的 Claude Code / Codex / Gemini CLI 重度使用者</code> (<code>建議採用</code>; 可先裝純 Skill 版試用, 進階再掛本機 Proxy).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>分為「純 Skill 規則層」與「本機 Proxy 省費引擎」兩部分, 共 6 大可獨立開關的模組:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模組 / 模式</th>
+<th>運作方式</th>
+<th>實測 / 官方宣稱效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/caveman</code> &amp; <code>/ultracave</code> (Skill)</td>
+<td>強制自然語言回覆去掉客套與冗詞, 程式碼與工具呼叫保持完整</td>
+<td>8 個模型實測成本降 <code>1.4x–2.4x</code>, Elasticsearch MCP 場景少 <code>63.6%</code> 回覆 token</td>
+</tr>
+<tr>
+<td><code>trim-2</code> (Local Proxy)</td>
+<td>依問題保留必要行數, 摺疊舊的工具輸出並保留本機原檔供隨時取回</td>
+<td>32 任務實測 (<code>Sonnet 5.5</code>, 32/32 通過): 會話便宜 <code>42.9%</code>, 少 <code>16.3%</code> input tokens</td>
+</tr>
+<tr>
+<td><code>Blocks</code> (Code Mode)</td>
+<td>讓 Agent 保留並重跑自己寫過的腳本, 減少重複生成</td>
+<td>單次測試從 <code>397 -&gt; 76</code> tokens</td>
+</tr>
+<tr>
+<td><code>Auto</code> (Model Router)</td>
+<td>依任務難度自動切換大小模型與 reasoning effort (需免費帳號)</td>
+<td>85 任務暫測成本為 Opus xhigh 的 <code>0.46x</code> (官方註明品質差距尚未完全驗證)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token 節省實效與品質守恆</td>
+<td>不碰使用者 prompt, 不壓縮程式碼; 原文全留本機可還原</td>
+<td>規則自身消耗 ~<code>1,160</code> input tokens; 按次計費工具省不到錢</td>
+<td>長工作流搭配 Proxy 省費極有感</td>
+</tr>
+<tr>
+<td>安全與隱私邊界</td>
+<td>本機 Proxy 跑在自己的機器, 用自己的 Key / Pro/Max 登入</td>
+<td><code>Auto</code> 模式需註冊免費帳號; <code>未 clone 原始碼逐行檢視</code> Proxy 網路實作</td>
+<td>純 Skill 零外連; Proxy 除 Auto 外皆本機</td>
+</tr>
+<tr>
+<td>跨 Agent 相容性</td>
+<td>支援 Claude Code, Codex, Gemini CLI, OpenCode 等 30+ Agent</td>
+<td>Proxy 需 <code>Node.js 22.13+</code> 版本較新</td>
+<td>純 Skill 零門檻, Proxy 門檻中等</td>
+</tr>
+<tr>
+<td>實證透明度</td>
+<td>官方坦承「Be concise」已能解決大部分冗贅, 並標註 <code>Auto</code> 品質未定</td>
+<td>部分 3.1.0 基準尚未於 5.x 重跑; 個別場景可能降低可讀性</td>
+<td>在效能吹捧風氣中難得誠實</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Token 節省實效與品質守恆</h3>
+<ul>
+<li>證據: GitHub README (2026-12-12) 引用 Adobe 與 JetBrains 研究說明「壓縮使用者 prompt 會降低回答品質, 且 Agent 會話多數 Token 花在讀檔與工具輸出」, 因此 v5 重點轉向 Proxy <code>trim-2</code> 壓縮工具輸出.</li>
+<li>優勢: 在維持 32/32 任務通過率下實質削減 cache write 與輸入膨脹, 且不犧牲程式碼準確度.</li>
+<li>劣勢: 極短的單次問答載入 <code>1,160</code> token 規則反而可能不划算 (<code>推論</code>).</li>
+<li>結論: <code>重度長對話開發必備的省錢外掛</code>.</li>
+</ul>
+<h3>實證透明度</h3>
+<ul>
+<li>證據: README (2026-12-12) 直接寫出「&quot;Be concise&quot; is the real baseline; new models already know it」「quality gap unresolved」並連結「Every case where caveman loses」.</li>
+<li>優勢: 幫助使用者清楚判斷何時該開 <code>/caveman</code>、何時該 <code>stop caveman</code> 切回正常詳細說明 (例如教學或架構深度討論).</li>
+<li>劣勢: 穴居人語氣在需要向非技術人員複製貼上解釋時不適用 (<code>推論</code>).</li>
+<li>結論: 工具定位極為清醒且實用.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>純 Skill 安裝 (免本機 Proxy)</strong>:<pre><code class="language-sh">npx skills add JuliusBrussee/caveman -g
+# 或 Claude Code Plugin (自動套用互動 session 與 subagents)
+claude plugin marketplace add JuliusBrussee/caveman
+claude plugin install caveman@caveman
+</code></pre>
+</li>
+<li><strong>Gemini CLI</strong>: <code>gemini extensions install https://github.com/JuliusBrussee/caveman</code></li>
+<li><strong>常用控制</strong>: 輸入 <code>/caveman</code> 啟用, 說 <code>stop caveman</code> 恢復正常; Proxy 模式用 <code>caveman status</code> / <code>caveman off browse</code> 開關模組.</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="../usage/tokscale.html">tokscale</a> / <a href="../usage/ccusage.html">ccusage</a> — 監控 Token 用量與花費的工具, 可搭配驗證省費效果</li>
+<li><a href="https://github.com/JuliusBrussee/caveman" target="_blank" rel="noopener noreferrer">GitHub Repository: JuliusBrussee/caveman</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/caveman.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

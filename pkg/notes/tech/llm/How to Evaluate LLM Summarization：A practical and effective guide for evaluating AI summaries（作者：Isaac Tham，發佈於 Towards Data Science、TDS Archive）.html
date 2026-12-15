@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>How to Evaluate LLM Summarization: A practical and effective guide for evaluating AI summaries（作者：Isaac Tham，發佈於 Towards Data Science / TDS Archive） — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>llm</span>
+        <span class="sep">/</span>
+        <span>How to Evaluate LLM Summarization：A practical and effective guide for evaluating AI summaries（作者：Isaac Tham，發佈於 Towards Data Science、TDS Archive）</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://medium.com/data-science/how-to-evaluate-llm-summarization-18a040c3905d" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>How to Evaluate LLM Summarization: A practical and effective guide for evaluating AI summaries（作者：Isaac Tham，發佈於 Towards Data Science / TDS Archive）</h1>
+<h2>Brief and link</h2>
+<ul>
+<li><strong>完整連結</strong>：https://medium.com/data-science/how-to-evaluate-llm-summarization-18a040c3905d</li>
+<li><strong>內容簡介</strong>：本文針對生成式摘要（Abstractive Summarization）難以客觀量化的痛點，提出一套結合開源評估框架 DeepEval、非 LLM 統計指標與 LLM-as-a-Judge（GEval）的可落地量化評估框架。作者以一篇約 2,500 字的科技政策長文與其 500 字摘要為實測案例，剖析原生 DeepEval <code>SummarizationMetric</code> 的三大缺陷並提出具體改良方案，涵蓋相關性（Relevance）、忠實度（Faithfulness）、精簡度（Conciseness）與連貫性（Coherence）四大維度。</li>
+</ul>
+<h2>Keypoints</h2>
+<ul>
+<li><strong>為何 LLM 摘要難以評估</strong>：
+<ul>
+<li><strong>開放式輸出與主觀性</strong>：不同於分類或實體抽取，摘要品質取決於流暢度、連貫性與情境相關性，難以直接套用單一標準答案。</li>
+<li><strong>缺乏客製化黃金標準資料集（Gold-labelled Datasets）</strong>：公開學術資料集無法貼合特定業務場景，而人工撰寫標準摘要成本極高。</li>
+<li><strong>傳統與神經網路指標的侷限</strong>：傳統重疊率指標（如 BLEU、ROUGE）僅適合抽取式摘要（Extractive），無法正確評估 LLM 的同義改寫（Paraphrasing）；而學術界訓練的專用評估模型（如 Seahorse、SummaC）體積龐大、部署門檻高。</li>
+</ul>
+</li>
+<li><strong>好摘要的四大核心指標與 Precision / Recall 框架</strong>：
+<ul>
+<li>摘要品質可拆解為四個核心特質：<strong>Relevant（相關性）</strong>、<strong>Concise（精簡度）</strong>、<strong>Coherent（連貫性）</strong> 與 <strong>Faithful（忠實度／無幻覺）</strong>。</li>
+<li>作者將其轉化為機器學習常見的 <strong>Precision（精確率）</strong> 與 <strong>Recall（召回率）</strong> 問題：摘要中有多少事實獲得原文支持（對應忠實度，理想值需接近 100%），以及原文中有多少關鍵資訊被保留在摘要中（對應涵蓋率，需在固定摘要長度下最大化）。</li>
+</ul>
+</li>
+<li><strong>DeepEval 原生 SummarizationMetric 的運作與三大缺陷改良</strong>：
+<ul>
+<li><strong>運作原理</strong>：屬於 Reference-free（無需人工標準摘要）指標，內部計算 Alignment（摘要陳述是否符合原文事實）與 Coverage（根據原文生成問題，測試僅靠摘要能否回答），最終取兩者最小值 <code>min(alignment, coverage)</code>。</li>
+<li><strong>缺陷 1 — Yes/No 評估問題過於簡化且易誘發幻覺</strong>：原生問題強制為誘導式的二元是非題（如 <code>&quot;Does China employ...&quot;</code>），模型容易靠猜測或幻覺回答 yes 而誤判高分。<strong>改良方案</strong>：改由 LLM 生成開放式複雜問題（complex questions）並標註 1–5 分重要性權重，再由 LLM 對比「原文答案」與「摘要答案」給予 0–5 分評級。</li>
+<li><strong>缺陷 2 — 先從原文抽取 truths 再比對導致誤殺與不穩定</strong>：原生流程會先限制數量抽取原文事實列表（<code>truths_extraction_limit</code>），導致部分原文細節遺漏，使摘要中的真實細節被誤判為幻覺，且每次抽取結果不具確定性。<strong>改良方案</strong>：取消中介的 truths 抽取步驟，直接將完整原文連同摘要主張（Claims）一次送入 LLM 進行事實驗證。</li>
+<li><strong>缺陷 3 — 取 <code>min(alignment, coverage)</code> 掩蓋單項表現</strong>：直接取最小值會隱藏模型究竟是「漏掉重點」還是「產生幻覺」，實務上應分開追蹤各項指標以利針對性優化。</li>
+</ul>
+</li>
+<li><strong>精簡度（Conciseness）與連貫性（Coherence）的補充評估</strong>：
+<ul>
+<li><strong>Conciseness Metrics（精簡度）</strong>：採用低成本的非 LLM 統計指標（如壓縮率與實體密度 Entity Density），確保摘要在有限字數內具備高資訊密度、避免車軲轆話與重複論述。</li>
+<li><strong>Coherence Metric（連貫性）</strong>：利用 DeepEval 內建的 Chain-of-Thought 裁判工具 GEval 自訂評分標準，評估摘要的結構邏輯與閱讀流暢度，避免摘要淪為零散事實的堆砌。</li>
+</ul>
+</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://medium.com/data-science/how-to-evaluate-llm-summarization-18a040c3905d" target="_blank" rel="noopener noreferrer">原文出處 — How to Evaluate LLM Summarization (Isaac Tham / Towards Data Science)</a></li>
+<li><a href="https://docs.confident-ai.com/docs/metrics-summarization" target="_blank" rel="noopener noreferrer">評估框架官方文件 — DeepEval Summarization Metric (Confident AI)</a></li>
+<li><a href="https://docs.confident-ai.com/docs/metrics-llm-evals" target="_blank" rel="noopener noreferrer">評估框架自訂指標文件 — DeepEval G-Eval Metric (Confident AI)</a></li>
+<li><a href="https://eugeneyan.com/writing/abstractive-summarization/" target="_blank" rel="noopener noreferrer">延伸閱讀（文中引用之摘要評估方法論）— Evaluating Summaries (Eugene Yan)</a></li>
+<li><a href="https://arxiv.org/abs/2305.13194" target="_blank" rel="noopener noreferrer">學術參考模型（文中提及之神經摘要評估器）— SEAHORSE: A Multilingual, Multifaceted Dataset for Summarization Evaluation (Google Research)</a></li>
+<li><a href="https://arxiv.org/abs/2111.09525" target="_blank" rel="noopener noreferrer">學術參考模型（文中提及之事實一致性評估器）— SummaC: Re-Visiting NLI-based Models for Inconsistency Detection in Summarization</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/llm/How to Evaluate LLM Summarization：A practical and effective guide for evaluating AI summaries（作者：Isaac Tham，發佈於 Towards Data Science、TDS Archive）.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

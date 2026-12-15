@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>obsidian-skills — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>obsidian-skills</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/obsidianmd/obsidian-skills" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>obsidian-skills</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/obsidianmd/obsidian-skills</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Obsidian 官方 (<code>obsidianmd</code>, <code>@kepano</code> 維護) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>58,300 stars (<code>58.3k</code>), 4,100 forks (<code>4.1k</code>), 252 watching, 4 open issues, 7 open PRs, 111 commits, <code>v1.2.3</code> (2026-12-12 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>Obsidian 官方維護的 Agent Skills, 教導 AI Agent 精準讀寫 Obsidian Flavored Markdown, Bases (<code>.base</code>), JSON Canvas (<code>.canvas</code>), CLI 與網頁擷取 (<code>defuddle</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>obsidianmd/obsidian-skills</code> 是 Obsidian 官方 (<code>obsidianmd</code>) 釋出的標準 Agent Skills 套件庫 (<code>58.3k</code> stars, MIT), 專注於讓 AI Coding Agents 遵循 Obsidian 與開放格式規範 (Markdown wikilinks/callouts/properties, <code>.base</code> 資料庫檢視, <code>.canvas</code> 畫布), 並內含官方 CLI, Headless 同步與 <code>defuddle</code> 網頁轉乾淨 Markdown 與 <code>knap</code> 模板渲染. 最大優勢是<strong>官方原汁原味維護</strong>且跨平台支援極廣 (Claude, ChatGPT/Codex, Cursor, Antigravity, Gemini CLI, Hermes, Copilot); 最大限制是無本機 Obsidian vault 或需配合 <code>obsidian-cli</code> 的情境在純雲端 sandbox (如 Muse) 無法運作. 適合<code>所有使用 Obsidian 管理筆記或知識庫的開發者</code> (<code>強烈建議採用</code>).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>提供 7 個互補的 Skill, 涵蓋靜態開放檔案格式與動態 Vault 操作:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Skill 名稱</th>
+<th>核心用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obsidian-markdown</code></td>
+<td>讀寫 Obsidian 擴充語法 (<code>.md</code> wikilinks, embeds, callouts, frontmatter properties)</td>
+</tr>
+<tr>
+<td><code>obsidian-bases</code></td>
+<td>建立與編輯 Obsidian Bases (<code>.base</code> 檢視, 篩選器, 公式與摘要)</td>
+</tr>
+<tr>
+<td><code>json-canvas</code></td>
+<td>建立與編輯 JSON Canvas (<code>.canvas</code> 節點, 連線, 群組)</td>
+</tr>
+<tr>
+<td><code>obsidian-cli</code></td>
+<td>透過 Obsidian CLI 與本機 Vault 互動, 支援外掛與主題開發</td>
+</tr>
+<tr>
+<td><code>obsidian-headless</code></td>
+<td>使用 Obsidian Headless 於命令列同步與發布 Vault (免開桌面 App)</td>
+</tr>
+<tr>
+<td><code>defuddle</code></td>
+<td>用 Defuddle 將網頁轉為乾淨 Markdown, 去除雜訊以節省 Token</td>
+</tr>
+<tr>
+<td><code>knap</code></td>
+<td>透過 Knap 從 JSON 或 CSV 資料批次渲染 Markdown 模板</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>格式準確度與官方背書</td>
+<td><code>@kepano</code> 主導維護, 嚴格對應 Obsidian 最新語法 (含 <code>.base</code> 與 <code>.canvas</code>)</td>
+<td><code>未 clone 原始碼逐行檢視</code> 個別 <code>SKILL.md</code> 細節與長度</td>
+<td>格式規範權威度無可取代</td>
+</tr>
+<tr>
+<td>跨 Agent 可攜性</td>
+<td>同時發行 Claude, Codex/ChatGPT, Cursor, Gemini CLI, Antigravity, Hermes 插件</td>
+<td>雲端執行環境 (如 Meta Muse) 無法執行需本機環境的 <code>obsidian-cli</code></td>
+<td>跨平台支援最完整之一</td>
+</tr>
+<tr>
+<td>額外實用工具 (<code>defuddle</code> / <code>knap</code>)</td>
+<td><code>defuddle</code> 可有效省下網頁讀取 Token; <code>knap</code> 適合資料轉筆記自動化</td>
+<td>部分技能需搭配對應 CLI 工具 (<code>obsidian-cli</code>, <code>defuddle</code>, <code>knap</code>) 才能發揮完整功能</td>
+<td>連帶提升整體 Markdown 工作流</td>
+</tr>
+<tr>
+<td>維護與發行品質</td>
+<td><code>v1.2.3</code> (2 週前更新), 111 commits, 僅 4 open issues</td>
+<td>需透過各平台外掛指令或重跑 <code>npx skills</code> 更新</td>
+<td>輕量, 乾淨且高維護品質</td>
+</tr>
+</tbody>
+</table></div>
+<h3>格式準確度與官方背書</h3>
+<ul>
+<li>證據: GitHub README 與 <code>obsidianmd</code> 組織官方帳號 (2026-12-12); 涵蓋 <code>.md</code>, <code>.base</code>, <code>.canvas</code> 三種核心檔案格式.</li>
+<li>優勢: 一般 LLM 常把 Obsidian wikilink / callout / properties 寫錯或破壞既有結構, 載入官方 <code>SKILL.md</code> 能直接修正語法慣例.</li>
+<li>劣勢: <code>未 clone 原始碼逐行檢視</code> <code>plugins/obsidian/skills/</code> 內容; 若使用者僅用純 CommonMark 而非 Obsidian, 部分專屬語法反而多餘 (<code>推論</code>).</li>
+<li>結論: Obsidian 重度使用者的必裝標準件.</li>
+</ul>
+<h3>跨 Agent 可攜性</h3>
+<ul>
+<li>證據: Repo 含 <code>.claude-plugin/</code>, <code>.agents/plugins/</code>, <code>.cursor-plugin/</code>, <code>.github/workflows/</code> (Gemini CLI release archive), 並支援 <code>agy plugin install</code>, <code>hermes plugins install obsidian</code>, <code>kiro-cli</code> 與 <code>npx skills</code> (2026-12-12).</li>
+<li>優勢: 幾乎所有主流 AI Agent 都有一鍵官方安裝方式.</li>
+<li>劣勢: README 提醒 <code>obsidian-cli</code> 不適用於純雲端環境, 若使用 <code>obsidian-headless</code> 需留意雲端帳號同步憑證安全.</li>
+<li>結論: 本機 Agent 整合體驗極佳.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>Claude Code 安裝</strong>:<pre><code class="language-sh">claude plugin marketplace add obsidianmd/obsidian-skills
+claude plugin install obsidian@obsidian-skills
+</code></pre>
+</li>
+<li><strong>泛用安裝 (<code>npx skills</code>)</strong>:<pre><code class="language-sh">npx skills add https://github.com/obsidianmd/obsidian-skills
+</code></pre>
+</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="https://github.com/obsidianmd/obsidian-skills" target="_blank" rel="noopener noreferrer">GitHub Repository: obsidianmd/obsidian-skills</a></li>
+<li><a href="https://jsoncanvas.org/" target="_blank" rel="noopener noreferrer">JSON Canvas 開放規格</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/obsidian-skills.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

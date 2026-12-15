@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>hyperframes — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>hyperframes</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>hyperframes</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/heygen-com/hyperframes</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>video</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>HeyGen (<code>heygen-com</code>) / <code>Apache-2.0</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>98,900 stars (<code>98.9k</code>), 9,500 forks (<code>9.5k</code>) (2026-12-12 via Google Search / GitHub)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>HeyGen 開源的「HTML 寫動畫, 渲染成 MP4」AI 影片編輯器與 Agent Skills 套件, 內建 ~450 個可編輯元件積木與 Studio 桌面/網頁版</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>heygen-com/hyperframes</code> (<code>98.9k</code> stars, Apache-2.0, <code>https://hyperframes.studio</code>) 是 HeyGen 推出的開源 AI 影片編輯架構, 主打「<strong>Write HTML, render MP4</strong>」: 讓 Coding Agent 或開發者撰寫 HTML + 可定位 (seekable) 動畫 (GSAP 等), 再透過 Chrome Headless 與 FFmpeg 渲染成正式 MP4 影片. 專案同時提供瀏覽器/桌面版免費 <strong>HyperFrames Studio</strong> 與支援 Claude Code, Codex, Cursor, Gemini CLI 的 <code>9</code> 個核心 Skills (<code>npx skills add heygen-com/hyperframes</code>), 並附帶 <code>/hyperframes-registry</code> 約 <code>450</code> 個現成可編輯模組 (轉場、字幕、動態字體、圖表、地圖、3D、運鏡). 若只用本機 FFmpeg 與自由素材完全免費; 若需呼叫 HeyGen 雲端 AI 影片/配音/音樂模型 (HeyGen Video 1, Seedance 2.5, Lyria 3 Pro), 則採額度計費 (新網頁帳號贈 <code>20,000</code> 點, Pro <code>$25/月</code> 含 <code>25,000</code> 點).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>結合「程式化排版渲染」與「多模態媒體生成」的影片生產系統, 包含三種使用入口:</p>
+<ol>
+<li><strong>HyperFrames Studio (Web / Mac / Windows / Linux App)</strong>: 免寫程式, 透過自然語言對談與現成素材剪輯/重製影片.</li>
+<li><strong>CLI + 9 個核心 Skills (<code>npx skills add heygen-com/hyperframes</code>)</strong>: 教導 Coding Agent 依循「規劃 -&gt; 寫有效 HTML -&gt; 接可定位動畫 -&gt; 加媒體 -&gt; Lint -&gt; 預覽 -&gt; 渲染 MP4」迴圈.</li>
+<li><strong>~450 個可編輯元件庫 (<code>/hyperframes-registry</code>)</strong>: 包含轉場、疊層、標題、動態排版、字幕、圖表、地圖與 3D 運鏡積木, 避免從零手刻動畫.</li>
+</ol>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程式化影片與設計可控性</td>
+<td>HTML/CSS/GSAP 精準控制排版與動態, 且有 ~450 個元件可直接改</td>
+<td>寫實真人攝影與複雜物理光影仍需依賴外部生成影片素材</td>
+<td>知識型影片、產品 Demo 與動態字卡極強</td>
+</tr>
+<tr>
+<td>成本結構與平台鎖定</td>
+<td>Apache-2.0 開源, HTML-&gt;Chrome-&gt;FFmpeg 可純本機免費執行</td>
+<td><code>/media-use</code> 整合的雲端生成模型需耗費 HeyGen 點數 (<code>$25/月</code> Pro)</td>
+<td>可依需求自由切換純本機免費或雲端 AI 生成</td>
+</tr>
+<tr>
+<td>社群擴展與安全</td>
+<td>支援 <code>hyperframes-community-skills</code> (如 3D 字幕、Vox 拼貼風)</td>
+<td>官方明確提醒社群技能「community-maintained, review before use」; <code>未 clone 原始碼逐行檢視</code></td>
+<td>核心 9 技能可直接用, 社群技能須先審查</td>
+</tr>
+</tbody>
+</table></div>
+<h3>程式化影片與設計可控性</h3>
+<ul>
+<li>證據: GitHub README (2026-12-12) 說明 Core Skills 包含 <code>/hyperframes</code>、<code>/hyperframes-cli</code>、<code>/hyperframes-registry</code> (~450 blocks)、<code>/media-use</code>、<code>/reverse-any-video</code> 等 <code>9</code> 個核心技能, 完整覆蓋規劃、Lint 與渲染迴圈.</li>
+<li>優勢: 比傳統非線性剪輯軟體更容易用 Coding Agent 大量批量產出一致視覺規格的片頭、字幕與數據動畫.</li>
+<li>劣勢: 對長片剪輯與細膩音訊混音來說, 仍不如傳統剪輯軟體直覺 (<code>推論</code>).</li>
+<li>結論: <code>AI 時代程式化動態圖形與產品宣傳片最強開源底座之一</code>.</li>
+</ul>
+<h3>成本結構與平台鎖定</h3>
+<ul>
+<li>證據: README 說明 Studio 免費方案於新網頁帳號提供一次性 <code>20,000</code> 點數, Pro 為每月 <code>$25</code> 含 <code>25,000</code> 點數; <code>/media-use</code> 明確標註可「with HeyGen or free local tools」取得與混合媒體.</li>
+<li>優勢: 渲染管線完全開源在本地執行, 不會因為沒續費就無法匯出自己寫的 HTML 專案.</li>
+<li>劣勢: 若重度依賴 HeyGen Video 1 / Seedance 2.5 等雲端生成模型, 商業用量需額外估算點數成本 (<code>推論</code>).</li>
+<li>結論: 渲染自由度高, 商用付費邊界透明.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>官方網站</strong>: https://hyperframes.studio</li>
+<li><strong>安裝 Core Skills</strong>:<pre><code class="language-sh">npx skills add heygen-com/hyperframes
+# 或於腳本/CI 免互動直接更新全部 9 個核心技能
+npx hyperframes skills update
+</code></pre>
+</li>
+<li><strong>代表性社群技能 (使用前請先審查)</strong>: <code>camera-3d-captions</code>, <code>vox-explainer</code>, <code>p5-paint-animation</code>, <code>prod-by-claude</code>, <code>session-story</code>, <code>day-in-my-life</code>.</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="ffmpeg-skill.html">ffmpeg-skill</a> — 專注於命令列 FFmpeg 轉檔、裁切與濾鏡處理的影片 Skill</li>
+<li><a href="autoclip.html">autoclip</a> — AI 影片切片與亮點提取工具</li>
+<li><a href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener noreferrer">GitHub Repository: heygen-com/hyperframes</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/hyperframes.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

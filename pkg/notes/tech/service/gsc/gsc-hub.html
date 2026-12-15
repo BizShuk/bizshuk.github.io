@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>gsc-hub — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>service</span>
+        <span class="sep">/</span>
+        <span>gsc</span>
+        <span class="sep">/</span>
+        <span>gsc-hub</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/izzipizzy/gsc-hub" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>gsc-hub</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/izzipizzy/gsc-hub" target="_blank" rel="noopener noreferrer">https://github.com/izzipizzy/gsc-hub</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code> / <code>service</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td><code>izzipizzy</code> (<code>https://izzyypizzy.com</code>) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>26 stars, 19 forks, 2 open issues, <code>v0.14.0</code> (<code>2026-12-11</code>), last push <code>2026-12-11</code> (2026-12-14 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-14</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>自架型多帳號 Google Search Console 中控台, 整合 SEO 組合分析, AI Overviews/AI Mode 流量追蹤, 唯讀 MCP Server 與選配買鏈/索引提交工作流</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>izzipizzy/gsc-hub</code> (<code>v0.14.0</code>, <code>MIT</code>) 是一款以 SvelteKit + SQLite 建構的自架多帳號 Google Search Console 中控台, 主打免付費替代 <code>seogets</code> 等 SaaS 工具, 並針對多站點 SEO 營運者提供跨帳號彙總, 進階診斷 (<code>Striking Distance</code>, <code>Cannibalization</code>, <code>Content Decay</code>), 生成式 AI 流量 (<code>scope=generativeAi</code>) 與內建唯讀 MCP Server (<code>/api/v1/mcp</code>). 最大優勢是查詢指標不落盤 (僅存記憶體 60 分鐘), 具備嚴謹的公開曝露安全閘門 (<code>503</code> 拒絕無認證公開啟動) 與可依站點授權的唯讀 MCP/CLI; 最大限制是資料庫內的 Google OAuth <code>refresh_token</code> 以明文儲存, 介面與部分設定偏俄文優先 (<code>Russian-first</code>), 且內含選配商業推廣連結 (買鏈與索引服務帶作者推薦分潤參數). 適合<code>管理多個 Google 帳號與大量站點的個人站長或技術 SEO</code> (<code>有條件採用</code>: 本機 loopback / 可信內網使用極佳, 若要公開聯網部署須自行補強磁碟加密並留意俄語介面).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>將多個 Google 帳號的 Search Console 資料整合至單一介面, 同時補上 AI Agent 存取入口與外部 SEO 工作流:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模組</th>
+<th>技術 / 位置</th>
+<th>核心能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web 控制台與圖表</td>
+<td>Svelte <code>5</code> + SvelteKit + Tailwind v4 (<code>src/routes/</code>)</td>
+<td>多帳號總覽, 站點分組, 16 個月關鍵字走勢圖 (手寫 SVG), Google 演算法更新疊圖與自訂站點事件</td>
+</tr>
+<tr>
+<td>SEO 與 AI 流量分析</td>
+<td><code>src/lib/server/analytics.ts</code>, <code>site-ai.ts</code></td>
+<td>跨站或單站檢視 <code>Striking Distance</code>, 關鍵字自相殘殺, CTR 基準, 內容衰退與 <code>AI Overviews/AI Mode</code> 點擊曝光</td>
+</tr>
+<tr>
+<td>持久化與安全閘門</td>
+<td><code>better-sqlite3</code>, <code>src/lib/server/guard.ts</code>, <code>auth-session.ts</code></td>
+<td>Loopback 單人免登入或 <code>ADMIN_EMAIL</code> 多人角色權限; 儲存 OAuth Token, 站點分組, 12h URL Inspection 快取</td>
+</tr>
+<tr>
+<td>機器 API 與 MCP</td>
+<td><code>src/lib/server/mcp.ts</code>, <code>api-keys.ts</code>, <code>cli/</code></td>
+<td>Bearer Key 依站點隔離 (越權回 <code>404</code>), 9 個唯讀 MCP 工具, 5 個 Agent Skills 與獨立 CLI</td>
+</tr>
+<tr>
+<td>選配外部擴充</td>
+<td><code>magiclinks.ts</code>, <code>magic369.ts</code>, <code>backlink-fetch.ts</code>, <code>bing.ts</code></td>
+<td>Bing WMT / IndexNow, XML River / DataForSEO 索引檢查, NeuralIndexer, FieldLink / 369Team 買鏈與每週回鏈巡檢</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>部署成本與架構簡潔度</td>
+<td>單一 Node 容器 + SQLite <code>./data/gsc-hub.db</code>, 附開箱即用 <code>compose.yaml</code></td>
+<td>依賴 Node <code>22.18+</code> 與新版本套件 (<code>Svelte 5.60</code>, <code>Vite 8.4</code>); 預設設計偏重 macOS OrbStack</td>
+<td>本機或單機 Docker 部署極輕量, 維運幾乎零成本</td>
+</tr>
+<tr>
+<td>資料主權與隱私邊界</td>
+<td>Search Analytics 指標僅存記憶體 60 分鐘不寫入硬碟; OAuth Scope 可自行收緊</td>
+<td><code>google_accounts</code> 表的 <code>access_token</code>/<code>refresh_token</code> 以明文儲存於 SQLite; 買鏈外發會送出網址</td>
+<td>不依賴第三方 SaaS 託管 GSC 資料, 但須守護本機 <code>./data</code> 檔案權限</td>
+</tr>
+<tr>
+<td>安全性與曝露防護</td>
+<td>偵測非 loopback 未設登入直接回 <code>503</code>; 外部爬蟲帶 SSRF 驗 IP; MCP 全唯讀且逐站隔離</td>
+<td>同一把 API Key 呼叫 REST <code>POST /api/v1/site-events</code> 仍可寫入事件; 回鏈檢查預設用 <code>Googlebot</code> UA</td>
+<td>安全邊界設計遠優於一般個人 side project, 唯需分開管控 Key 用途</td>
+</tr>
+<tr>
+<td>社群, 測試與維護節奏</td>
+<td>更新極密集 (<code>v0.14.0</code> 已支援 <code>2026-05</code> 起的 <code>generativeAi</code>), 含 <code>81</code> 支 Vitest 測試檔</td>
+<td>介面按鈕與訊息偏俄語優先; 內建買鏈服務夾帶作者 Affiliate 推薦碼 (<code>X-Referal-ID</code>)</td>
+<td>個人主導但工程紀律高, 使用者應理解語系與選配商業整合邊界</td>
+</tr>
+</tbody>
+</table></div>
+<h3>部署成本與架構簡潔度</h3>
+<ul>
+<li>證據: <code>compose.yaml:1-33</code> 定義單一 <code>gsc</code> 服務, 掛載 <code>./data:/data</code> 並綁定 <code>127.0.0.1:5173:3000</code> (避開 Google OAuth 拒絕 <code>.local</code> redirect 問題) 及 OrbStack <code>gsc.local</code>; <code>package.json:18-44</code> 指定 <code>node&gt;=22.18.0</code> 與 <code>better-sqlite3</code>, 無 Postgres 或 Redis 外部依賴.</li>
+<li>優勢: 不需複雜微服務或外部資料庫, 備份只需複製單一 SQLite 檔案, 初次啟動還有網頁 Setup Wizard 自動產生 <code>AUTH_SECRET</code>.</li>
+<li>劣勢: <code>README.md:530</code> 路線圖指出未來若要做長週期跨月背景彙總才考慮引入 Postgres, 現階段大量站點的跨月即時扇出查詢仍受限於 Google API 速率與記憶體快取.</li>
+<li>結論: <code>個人或小型團隊自架門檻極低</code>.</li>
+</ul>
+<h3>資料主權與隱私邊界</h3>
+<ul>
+<li>證據: <code>README.md:396-400</code> 與 <code>src/lib/server/accounts.ts:27-33</code> 與 <code>src/lib/server/db.ts:12-13</code> 確認 <code>google_accounts</code> 表的 <code>access_token</code> 與 <code>refresh_token</code> 直接寫入 SQLite <code>TEXT</code> 欄位無加密; 反之 API Key 存 <code>token_hash</code> (<code>db.ts:182</code>), 登入密碼用 <code>@node-rs/argon2</code> (<code>package.json:34</code>); <code>README.md:34</code> 指出預設 OAuth scope 為可寫入的 <code>webmasters</code> (為了送 sitemap).</li>
+<li>優勢: 關鍵字與流量數據完全不傳第三方分析 SaaS, 只停留在記憶體 60 分鐘; 若不需送 sitemap, 依文件改一行 <code>src/auth.ts</code> 即可降為唯讀 <code>webmasters.readonly</code>.</li>
+<li>劣勢: 一旦機器磁碟或 <code>./data/gsc-hub.db</code> 外洩, 攻擊者可直接取得所有已綁定 Google 帳號的 <code>refresh_token</code>.</li>
+<li>結論: <code>極適合本機私用</code>, 若要放上公網 VPS 務必做好磁碟加密與帳號權限隔離.</li>
+</ul>
+<h3>安全性與曝露防護</h3>
+<ul>
+<li>證據: <code>src/lib/server/guard.ts:79-89</code> 檢查若 <code>exposed</code> 為真且未設登入與 admin 帳號, 強制回傳 <code>503</code> 拒絕服務; <code>src/lib/server/backlink-fetch.ts:31-56</code> 在抓取外鏈頁時用 <code>ipaddr.js</code> 逐跳驗證 DNS 解析必須為公開 IP, 防堵 SSRF; <code>src/lib/server/mcp.ts:27-85</code> 實作 <code>9</code> 個唯讀 JSON-RPC 工具並以 <code>allowsSite</code> 限制 Key 可見站點; 但 <code>README.md:164-167</code> 明確提醒同一把 Bearer Key 可呼叫 <code>POST /api/v1/site-events</code> 寫入事件.</li>
+<li>優勢: 從 OAuth 回呼保護, SSRF 防禦到外曝 <code>503</code> 斷路器都寫進自動化測試, 顯著降低誤將本機免登入工具暴露至公網的災難風險.</li>
+<li>劣勢: <code>backlink-fetch.ts:12</code> 預設以 <code>Googlebot/2.1</code> User-Agent 抓取外部頁面 (且直連時會暴露伺服器真實 IP, 除非另配 SOCKS 代理).</li>
+<li>結論: <code>安全設計相當紮實</code>, 且 README 誠實揭露風險邊界.</li>
+</ul>
+<h3>社群, 測試與維護節奏</h3>
+<ul>
+<li>證據: <code>tests/</code> 目錄共有 <code>81</code> 支 <code>*.test.ts</code> (<code>2026-12-14</code> 統計, <code>未實測</code> 執行 <code>pnpm test</code>), <code>README.md:392</code> 記載共 550+ 測試; GitHub Releases (<code>2026-12-11</code>) 已發佈至 <code>v0.14.0</code>, 第一時間跟進 Google Search Console <code>scope=generativeAi</code> API; <code>README.md:25</code> 明確標註 <code>Russian-first</code> 介面, 且 <code>README.md:187</code> 揭露 FieldLink 註冊連結與 369Team header (<code>X-Referal-ID</code>) 帶作者推薦分潤.</li>
+<li>優勢: 作者在真實日常業務上高頻迭代 (追蹤至最新 2026 年 AI Overviews API), 測試覆蓋率與文件透明度高.</li>
+<li>劣勢: Stars 僅 <code>26</code> 顆屬小眾精品專案, 非俄語使用者會遇到部分俄文按鈕/提示, 且對不打算買鏈的人來說 <code>/magiclinks</code> 相關模組屬於多餘功能 (未設 Key 時會隱藏).</li>
+<li>結論: <code>技術品質遠高於同星等專案</code>, 適合作為自架 GSC + MCP 後端底座.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p><strong>啟動指令 (Docker Compose)</strong>:</p>
+<pre><code class="language-sh">git clone https://github.com/izzipizzy/gsc-hub.git
+cd gsc-hub
+docker compose up -d --build
+</code></pre>
+</li>
+<li>
+<p><strong>連接 Claude Code / MCP Client</strong>:</p>
+<pre><code class="language-sh">claude mcp add --transport http gsc-hub https://your-hub.example.com/api/v1/mcp \
+  --header &quot;Authorization: Bearer gsk_your_key&quot;
+</code></pre>
+</li>
+<li>
+<p><strong>規模實測指標 (<code>2026-12-14</code> 透過淺層 clone 靜態檢查, <code>未實測</code> 執行 <code>pnpm test</code>)</strong>: 含 <code>81</code> 支 <code>.test.ts</code> 測試檔, <code>9</code> 個唯讀 MCP 工具與 <code>5</code> 個隨附 Agent Skills.</p>
+</li>
+<li>
+<p><strong>與同庫既有筆記差異</strong>: 相較 <a href="../../skill/seo/seo-skills.html">seo-skills</a> 與 <a href="../../skill/seo/claude-seo.html">claude-seo</a> 屬於載入 AI Agent 的 Skill 工作流 (要靠使用者自己匯出 GSC CSV 或自寫 script 串接 API), <code>gsc-hub</code> 是獨立常駐的多帳號 Web 儀表板與 MCP 資料中台, 兩者剛好互補 (可用 Agent 透過 <code>gsc-hub</code> MCP 即時拉取多站點 GSC 數據).</p>
+</li>
+<li>
+<p><strong>本機現況</strong>: 尚未在本機部署或執行.</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="SEOConsole.html">SEOConsole</a> — 整合 GSC, GA4, GTM, Bing 與 Clarity 並加密 Token 的多帳號控制台 (尚無實盤 API 驗證)</li>
+<li><a href="OpenGSC.html">OpenGSC</a> — 全功能自架 SEO OS (<code>115</code> 個 MCP 工具, AI 文案套件與高風險私網模組)</li>
+<li><a href="../../skill/seo/seo-skills.html">seo-skills</a> — 跨 10 宿主 SEO / GEO Skill 工作台 (可搭配本服務的 MCP 或匯出資料使用)</li>
+<li><a href="../../skill/seo/claude-seo.html">claude-seo</a> — 全站技術 SEO / GEO 稽核與多格式報告 Skill</li>
+<li><a href="../tick-stock-panel.html">tick-stock-panel</a> — 同在 <code>service/</code> 下設計嚴謹的自架資料看板專案參考</li>
+<li><a href="https://github.com/izzipizzy/gsc-hub" target="_blank" rel="noopener noreferrer">GitHub Repository: izzipizzy/gsc-hub</a></li>
+<li><a href="https://github.com/izzipizzy/gsc-hub/blob/main/docs/MCP-SETUP.md" target="_blank" rel="noopener noreferrer">MCP Setup Guide</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/service/gsc/gsc-hub.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

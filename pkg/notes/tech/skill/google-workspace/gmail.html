@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>gmail — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>google-workspace</span>
+        <span class="sep">/</span>
+        <span>gmail</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>gmail</h1>
+<p>來源：<code>~/.gemini/config/plugins/gmail/</code>（Plugin <code>gmail</code> v0.0.7，包含 <code>skills/gmail/SKILL.md</code>、<code>scripts/gmail</code>、<code>scripts/gmail.cmd</code>）</p>
+<p>透過 <code>gmail</code> Go CLI（<code>gmail_go version cl/1017793813</code>）直接操作 Gmail REST API，支援搜尋、閱讀郵件與討論串、下載附件、草稿、標籤、Emoji 反應與度假自動回覆查詢。</p>
+<h2>如何下載與初始化 <code>gmail</code> CLI</h2>
+<h3>1. 透過 Launcher 初始化（標準做法）</h3>
+<p>首次使用前執行一次 launcher 腳本，會自動下載對應作業系統與架構的 pinned binary，並註冊 <code>gmail</code> 到 agent 的 <code>PATH</code>：</p>
+<pre><code class="language-bash"># macOS / Linux
+~/.gemini/config/plugins/gmail/skills/gmail/scripts/gmail --version
+</code></pre>
+<pre><code class="language-powershell"># Windows (PowerShell)
+&amp; &quot;$env:USERPROFILE\.gemini\config\plugins\gmail\skills\gmail\scripts\gmail.cmd&quot; --version
+</code></pre>
+<p>完成註冊後，後續一律直接呼叫 <code>gmail</code>（不可改用腳本路徑呼叫，否則無法取得 Antigravity 的使用者登入狀態）。</p>
+<h3>2. 下載來源與本機檔案配置</h3>
+<p><code>scripts/gmail</code> 與 <code>scripts/gmail.cmd</code> 鎖定版本 <code>CLI_VERSION=1017793813</code>，從 Google Cloud Storage 下載：</p>
+<pre><code class="language-text">https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/&lt;os&gt;_&lt;arch&gt;/gmail
+</code></pre>
+<p>支援平台：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">OS</th>
+<th style="text-align:left">Arch</th>
+<th style="text-align:left">下載路徑片段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">macOS (<code>Darwin</code>)</td>
+<td style="text-align:left"><code>arm64</code> / <code>x86_64</code></td>
+<td style="text-align:left"><code>darwin_arm64/gmail</code>、<code>darwin_x86_64/gmail</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Linux (<code>Linux</code>)</td>
+<td style="text-align:left"><code>arm64</code> / <code>x86_64</code></td>
+<td style="text-align:left"><code>linux_arm64/gmail</code>、<code>linux_x86_64/gmail</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Windows</td>
+<td style="text-align:left"><code>arm64</code> / <code>x86_64</code></td>
+<td style="text-align:left"><code>windows_arm64/gmail</code>、<code>windows_x86_64/gmail</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>手動下載 binary（例如 macOS Apple Silicon）：</p>
+<pre><code class="language-bash">curl -fsSL https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/darwin_arm64/gmail -o gmail
+chmod +x gmail
+</code></pre>
+<p>執行期檔案落點（以 <code>ANTIGRAVITY_APP_DATA_DIR</code> 為基準，預設 <code>~/.gemini/antigravity</code>；Antigravity CLI 環境為 <code>~/.gemini/antigravity-cli</code>）：</p>
+<ul>
+<li><strong>PATH Shim</strong>：<code>$ANTIGRAVITY_APP_DATA_DIR/bin/gmail</code>（Unix 為指向 <code>scripts/gmail</code> 的 symlink；Windows 為 <code>gmail.cmd</code> wrapper），此目錄不存放 binary 本體或憑證。</li>
+<li><strong>Go Binary 本體</strong>：<code>$ANTIGRAVITY_APP_DATA_DIR/plugin_data/gmail/bin/gmail-1017793813</code>（Windows 為 <code>.exe</code>）。</li>
+</ul>
+<h2>Credential 與驗證機制</h2>
+<ul>
+<li><strong>Antigravity Managed Sign-in</strong>：授權狀態由 Antigravity plugin 帳號系統代管；呼叫註冊後的 <code>gmail</code> 時自動帶入對應帳號權限。</li>
+<li><strong>停用獨立 CLI 憑證指令</strong>：在 sandbox 環境下不可執行 <code>gmail auth login</code> 或 <code>gmail auth status</code>（後者僅檢查獨立 CLI 本機儲存，會失敗）；改以 <code>list_plugin_accounts</code> 查詢已連結帳號。</li>
+<li><strong>未登入處理</strong>：回傳 <code>&quot;needs authentication&quot;</code> 時，顯示系統提供的 plugin card 請使用者點擊 <strong>Sign in</strong> 後再重試；若回傳 <code>no credentials found: run gmail auth login</code>，代表此帳號或版本尚不支援 Gmail 登入，須回報並停止。</li>
+<li><strong>權限不足（403）</strong>：若 403 錯誤明確指出缺少權限或 scope，屬於授權範圍問題，不要求重新登入。</li>
+<li><strong>多帳號切換</strong>：<code>AGY_ACCOUNT=me@example.com gmail readonly search &quot;is:unread&quot; --max 5</code>。</li>
+<li><strong>安全原則</strong>：不搜尋檔案系統或環境變數中的 token／憑證，也不向使用者索取 token。</li>
+</ul>
+<h2>指令規範與安全邊界</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">規則項目</th>
+<th style="text-align:left">說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Namespace 分離</strong></td>
+<td style="text-align:left"><code>readonly</code> 僅讀取（信件、討論串、草稿、標籤、歷史紀錄、設定）；<code>mutate</code> 會修改雲端狀態或寄信</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Unattended 模式</strong></td>
+<td style="text-align:left">設定 <code>AGY_UNATTENDED</code> 時，CLI 層會硬性阻擋所有外寄指令（<code>send</code>、<code>reply</code>、<code>react</code>、<code>forward</code>、<code>send-with-attachment</code>、<code>send-draft</code>），可改用 <code>mutate create-draft</code> 建立草稿供人工審核寄出</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>高風險操作確認</strong></td>
+<td style="text-align:left">外寄信件必須先確認收件人、主旨與內文；<code>mutate trash</code> 僅在使用者明確要求時使用；<code>mutate delete-draft</code> 為永久刪除（繞過垃圾桶），刪除前須先複查 <code>readonly drafts</code> 與 <code>in:sent</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>禁用殼層過濾</strong></td>
+<td style="text-align:left">禁止將 <code>gmail</code> 輸出管線交給 <code>grep</code>、<code>egrep</code>、<code>awk</code>，一律改用 Gmail search operators</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>數量限制 Flag</strong></td>
+<td style="text-align:left">僅支援 <code>--max N</code>（<code>search</code>/<code>threads</code>/<code>drafts</code> 預設 10、<code>read</code> 預設 5）；不可使用 <code>--max_results</code>、<code>--limit</code>、<code>-n</code>、<code>-l</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>負號查詢跳脫</strong></td>
+<td style="text-align:left">查詢字串以 <code>-</code> 開頭時，前面須加 <code>--</code>，例如 <code>gmail readonly search --max 5 -- &quot;-in:trash -in:spam&quot;</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>常用指令與 Recipes</h2>
+<h3>搜尋與閱讀郵件</h3>
+<pre><code class="language-bash">gmail readonly search &quot;has:attachment newer_than:35d&quot; --max 25
+gmail readonly read &quot;Dentist&quot; --max 5
+gmail readonly read &quot;is:starred&quot; --page-token &quot;TOKEN&quot;
+gmail readonly get MESSAGE_ID
+gmail readonly get-thread THREAD_ID
+</code></pre>
+<blockquote>
+<p>搜尋策略：先以最穩定的核心關鍵字搜尋，不把未經確認的日期寫死在查詢中；<code>readonly read</code> 預設輸出乾淨純文字，一般閱讀避免加 <code>--json</code>；支援標準 16 碼 hex ID、server ID 與 Web UI Sapinto ID。</p>
+</blockquote>
+<h3>檢查與下載附件</h3>
+<pre><code class="language-bash"># 1. 取得信件 JSON 結構，從 payload.parts 找出 filename 與 body.attachmentId
+gmail readonly get MESSAGE_ID --json
+
+# 2. 下載附件至指定路徑
+gmail readonly download-attachment MESSAGE_ID ATTACHMENT_ID ./output.pdf
+</code></pre>
+<h3>寄信、回覆、草稿、標籤與設定</h3>
+<pre><code class="language-bash"># 寄信與回覆（Markdown 加 --md，表格用 --html + inline CSS）
+gmail mutate send --to &quot;user@example.com&quot; --subject &quot;Hello&quot; --body &quot;Hi!&quot;
+gmail mutate send --to &quot;a@example.com&quot; --cc &quot;b@example.com&quot; --subject &quot;Update&quot; --md --body-file ./body.md
+gmail mutate send-with-attachment --to &quot;user@example.com&quot; --subject &quot;Report&quot; --body-file ./body.md --md --file ./report.pdf
+gmail mutate reply --message MESSAGE_ID --body &quot;Thanks!&quot; --all --include-history
+gmail mutate forward MESSAGE_ID &quot;other@example.com&quot;
+
+# 草稿
+gmail readonly drafts --json
+gmail mutate create-draft --to &quot;user@example.com&quot; --subject &quot;Draft&quot; --md --body-file ./body.md
+gmail mutate update-draft DRAFT_ID --md --body-file ./body.md
+gmail mutate send-draft DRAFT_ID
+gmail mutate delete-draft DRAFT_ID
+
+# 標籤與整理
+gmail readonly labels
+gmail mutate create-label &quot;Parent/Child&quot; --bg-color red --text-color white
+gmail mutate add-label MESSAGE_ID LABEL_ID
+gmail mutate mark-read MESSAGE_ID
+gmail mutate archive --thread THREAD_ID
+gmail mutate batch-modify &quot;MSG_ID1,MSG_ID2&quot; --add-labels &quot;LABEL1&quot; --remove-labels &quot;LABEL2&quot;
+
+# Emoji 反應與設定
+gmail readonly list-reactions --message MESSAGE_ID --json
+gmail mutate react --message MESSAGE_ID --emoji &quot;🚧&quot;
+gmail mutate delete-reaction --message MESSAGE_ID --emoji &quot;🚧&quot;
+gmail readonly get-vacation --timezone &quot;Asia/Taipei&quot;
+gmail readonly forwarding-addresses
+gmail readonly get-autoforward
+gmail readonly sendas
+gmail readonly history 12345
+</code></pre>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/google-workspace/gmail.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

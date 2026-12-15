@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>excalidraw — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>diagram</span>
+        <span class="sep">/</span>
+        <span>excalidraw</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/ooiyeefei/ccc/tree/main/skills/excalidraw" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>excalidraw</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/ooiyeefei/ccc/tree/main/skills/excalidraw" target="_blank" rel="noopener noreferrer">https://github.com/ooiyeefei/ccc/tree/main/skills/excalidraw</a> (目標檔 <code>skills/excalidraw/SKILL.md</code>)</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>ooiyeefei / MIT (<code>2026-12-07 via GitHub API</code>)</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td><code>ooiyeefei/ccc</code> 509 stars, 59 forks, 2 open issues, last push <code>2026-11-12</code>; <code>skills/excalidraw</code> last commit <code>e58b7fd</code> (<code>2026-02-15</code>); latest release <code>未知</code> (GitHub API 回 <code>404 Not Found</code>) (<code>2026-12-07 via GitHub API</code>)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>純 Markdown 提示詞技能: 讓 Coding Agent 分析程式碼後手寫 <code>.excalidraw</code> JSON 架構圖, 並可選用 Playwright MCP + <code>esm.sh</code> 匯出 PNG/SVG</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li>它是什麼: <code>ooiyeefei/ccc</code> (<code>ccc-skills</code>) 內的純文件架構圖技能 (8 個 Markdown 檔, 共 1,631 行, 無任何可執行腳本), 引導 Agent 分析 codebase 後直接輸出 <code>.excalidraw</code> JSON, 並可選透過 Playwright MCP 轉出 PNG/SVG.</li>
+<li>最大優勢: 精準整理了手寫 raw Excalidraw JSON 的關鍵踩坑 (<code>diamond</code> 禁用, 雙元素 label, 90 度 elbow 箭頭三屬性, 多箭頭錯開公式), 且可透過 <code>@excalidraw/utils</code> 直接匯出圖檔而不必手動上傳 excalidraw.com.</li>
+<li>最大限制: 沒有真正可執行的檢查腳本與視覺自我驗證迴圈 (Visual QA Loop), 座標與排版全靠模型心算; 匯出步驟綁定 Claude Code Playwright MCP 工具名, 並從公網 <code>esm.sh</code> 動態載入套件及在工作目錄起 <code>python3 -m http.server</code>.</li>
+<li>與同類筆記差異: 相較同目錄的 <a href="architecture-diagram.html">architecture-diagram.md</a> 產出不可再拖拉編輯的單檔深色 HTML/SVG (自帶 <code>html2canvas</code>/<code>jsPDF</code> 匯出列且零外部 MCP 相依), 本技能產出可在白板工具繼續編修的 <code>.excalidraw</code> JSON, 但需額外透過 Playwright MCP + <code>esm.sh</code> + 本機 HTTP server 轉出 PNG/SVG.</li>
+<li>建議 <code>觀望</code>: 建議僅取用其 <code>.excalidraw</code> JSON 與箭頭計算規則作為參考規範, 暫不直接整包採用; 因缺乏確定性驗證與視覺覆核, 匯出管線耦合特定 MCP 且有 CDN/本機 server 安全疑慮, 加以該技能已近 10 個月未更新, 宜先與 <a href="architecture-diagram.html">architecture-diagram.md</a> 比較後再決定導入或改寫.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<p>解決的問題: LLM 直接生成 <code>.excalidraw</code> JSON 時常出現標籤消失 (誤用 JS API 的 <code>label</code> 屬性), 菱形連線錯位 (<code>diamond</code> 圓角偏移), 箭頭變曲線或懸空未貼邊等問題. 本技能透過 <code>SKILL.md</code> 與 6 份 <code>references/*.md</code> 把這些格式限制與佈局模板寫進指令中.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>角色</th>
+<th>行數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skills/excalidraw/SKILL.md</code></td>
+<td>主入口: frontmatter, 4 條核心硬規則, 7 步工作流, 預設色票與檢查清單</td>
+<td>279</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/README.md</code></td>
+<td>安裝指令 (<code>ccc-skills@ccc</code>), 功能摘要與輸出目錄說明</td>
+<td>76</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/references/json-format.md</code></td>
+<td>Excalidraw JSON 外殼, 禁用 <code>diamond</code> 理由, <code>boundElements</code> + <code>containerId</code> 雙元素規範</td>
+<td>210</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/references/arrows.md</code></td>
+<td>90 度 elbow 屬性, 邊緣公式, 演算法偽代碼, 多箭頭錯開公式, 綁定與標籤定位</td>
+<td>288</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/references/colors.md</code></td>
+<td>預設, AWS, Azure, GCP, Kubernetes 色票表與圖型建議</td>
+<td>91</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/references/examples.md</code></td>
+<td>完整 3-Tier JSON 範例, 垂直/水平/Hub-and-Spoke 座標模板與元件數量上限建議</td>
+<td>381</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/references/validation.md</code></td>
+<td>Pre-flight 檢查演算法偽代碼, Checklist 與常見錯誤修正表</td>
+<td>182</td>
+</tr>
+<tr>
+<td><code>skills/excalidraw/references/export.md</code></td>
+<td>透過 <code>python3 -m http.server</code> + Playwright MCP + <code>esm.sh</code> 匯出 SVG/PNG 流程</td>
+<td>124</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用方式 (7 步流程): <code>Glob</code>/<code>Grep</code>/<code>Read</code> 分析專案元件 (<code>SKILL.md:108-123</code>) -&gt; 套用網格佈局 (<code>SKILL.md:125-139</code>) -&gt; 產出形狀與文字元素 (<code>SKILL.md:141-149</code>) -&gt; 計算邊緣與 elbow 箭頭 (<code>SKILL.md:151-159</code>) -&gt; 選加虛線群組 (<code>SKILL.md:161-165</code>) -&gt; 依 <code>validation.md</code> 心算檢查並寫檔 (<code>SKILL.md:167-171</code>) -&gt; 詢問使用者後透過 Playwright MCP 匯出 PNG/SVG (<code>SKILL.md:173-181</code>).</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>觸發準確度</td>
+<td>明確鎖定 <code>.excalidraw</code> 生成與轉 PNG/SVG, frontmatter 乾淨</td>
+<td><code>architecture diagrams</code> 與同類繪圖 skill 重疊, 無中文觸發詞與 slash command</td>
+<td>指定 <code>.excalidraw</code> 時準確, 並存同類 skill 時需點名</td>
+</tr>
+<tr>
+<td>輸出與渲染管線</td>
+<td>精準避開 raw JSON 常見格式坑, 可直出官方同款 SVG/PNG</td>
+<td>無執行期驗證腳本與視覺 QA 迴圈, <code>validation.md</code> 與箭頭錯開規則有矛盾</td>
+<td>規範文件有價值, 自動化可靠性受限於模型算數</td>
+</tr>
+<tr>
+<td>相依套件與安全邊界</td>
+<td>產 <code>.excalidraw</code> 零腳本, 零網路, 零憑證; 匯出釘住 <code>@excalidraw/utils@0.1.2</code></td>
+<td>匯出依賴公網 <code>esm.sh</code> 無 SRI, 且在工作目錄開 <code>0.0.0.0:8765</code> HTTP server</td>
+<td>純產 JSON 很安全, 匯出流程需先收緊邊界</td>
+</tr>
+<tr>
+<td>跨 Agent 可攜性與維護活躍度</td>
+<td><code>MIT</code> 授權且採標準 <code>SKILL.md</code> + <code>references/</code>, 知識可整份移植</td>
+<td>匯出耦合 Claude Code Playwright MCP 工具名, 技能本體已近 10 個月未更新</td>
+<td>適合移植為參考文件, 不宜原樣跑跨 Agent 自動化</td>
+</tr>
+</tbody>
+</table></div>
+<h3>觸發準確度</h3>
+<ul>
+<li>證據: <code>skills/excalidraw/SKILL.md:1-4</code> frontmatter 僅含 <code>name: excalidraw</code> 與 <code>description</code>, 涵蓋 <code>create architecture diagrams</code>, <code>system diagrams</code>, <code>visualize codebase structure</code>, <code>generate excalidraw files</code>, <code>export excalidraw diagrams to PNG or SVG</code>, <code>convert .excalidraw files to image formats</code>. <code>SKILL.md:14-19</code> 與 <code>README.md:218-223</code> 僅提供英文範例提示語. <code>.claude-plugin/marketplace.json:47-66</code> 顯示 <code>ccc-skills</code> 僅註冊 <code>./skills/excalidraw</code> 技能目錄, 未像 <code>streak</code> 另外提供 <code>./commands/*.md</code> slash command.</li>
+<li>優勢: 當需求明確提到 <code>excalidraw</code> 或 <code>.excalidraw</code> 轉圖檔時訊號很強; frontmatter 無平台專有欄位 (<code>effort</code>, <code>context</code> 等), 不易在跨工具載入時被拒 (<code>推論</code>).</li>
+<li>劣勢: <code>create architecture diagrams</code> 與 <code>system diagrams</code> 範圍較寬, 若本機同時安裝其他架構圖 skill 且使用者未指名格式, 容易產生觸發競爭 (<code>推論</code>, 未實測); 完全未收錄繁體中文/中文觸發詞 (如 &quot;架構圖&quot;, &quot;系統架構&quot;).</li>
+<li>結論: 單獨針對 <code>.excalidraw</code> 工作流時可用, 與同類圖表 skill 共存時建議明確以名稱喚起.</li>
+</ul>
+<h3>輸出與渲染管線</h3>
+<ul>
+<li>證據:
+<ul>
+<li>格式防呆: <code>SKILL.md:34-89</code> 與 <code>references/json-format.md:35-145</code> 明定 4 項關鍵修正: 禁用 <code>type: &quot;diamond&quot;</code> (改以珊瑚色 <code>#ffa8a8</code>/<code>#c92a2a</code> 與橘色 <code>#ffd8a8</code>/<code>#e8590c</code> 矩形區分); 標籤必拆形狀 <code>boundElements</code> + 獨立 <code>text</code> (<code>containerId</code>), 禁用 <code>label</code> 屬性; elbow 箭頭必設 <code>roughness: 0</code>, <code>roundness: null</code>, <code>elbowed: true</code>; 箭頭起訖點須落在邊緣公式座標.</li>
+<li>驗證與迴圈缺失: <code>references/validation.md:12-70</code> 僅為偽代碼 (<code>FUNCTION validateDiagram</code>), 無任何 <code>.py</code> / <code>.mjs</code> / <code>.sh</code> 驗證腳本; <code>SKILL.md:173-181</code> 與 <code>references/export.md:10-106</code> 在匯出 SVG/PNG 後直接結束與清理, 未要求模型 <code>Read</code> 匯出圖檔做視覺檢查 (Visual QA Loop), 僅在 <code>export.md:114</code> 假設產出與 excalidraw.com 一致.</li>
+<li>規格瑕疵: <code>references/validation.md:58-69</code> 的 <code>findShapeNear</code> 只比對四邊中點 (預設 <code>tolerance=15</code>), 但 <code>references/arrows.md:154-178</code> 要求多條箭頭沿邊寬 <code>20%-80%</code> 錯開 (在寬 <code>200px</code> 元件上偏離中點達 <code>60px</code>), 依偽代碼判讀兩者相互衝突 (<code>推論</code>); <code>references/export.md:39,65</code> 直接以 JS template literal <code>const excalidrawJson = `EXCALIDRAW_JSON_HERE`;</code> 內嵌 JSON, 若標籤含反引號或 <code>${...}</code> 將破壞語法 (<code>推論</code>).</li>
+<li>規模上限: <code>references/examples.md:365-376</code> 建議單圖超過 50 個元素就拆檔 (<code>未實測</code> 模型一次生成 25-50 個元素與對應 <code>x</code>/<code>y</code>/<code>width</code>/<code>height</code>/<code>baseline</code> 的真實錯誤率, <code>未知</code>).</li>
+</ul>
+</li>
+<li>優勢: 深入且準確地整理了 raw <code>.excalidraw</code> JSON 與前端編輯器行為的落差, 並支援透過 <code>@excalidraw/utils</code> 本地瀏覽器無頭渲染成向量 SVG 與 PNG, 不必使用者手動匯入官網.</li>
+<li>劣勢: 整個 &quot;佈局 -&gt; 算座標 -&gt; 驗證&quot; 流程全部停留在 prompt 層級, 缺乏確定性幾何檢查與 &quot;生圖 -&gt; 看圖 -&gt; 修正&quot; 視覺迴圈, 複雜系統圖容易發生文字超出框線或線段遮擋 (<code>推論</code>).</li>
+<li>結論: <code>references/json-format.md</code> 與 <code>references/arrows.md</code> 是極佳的規格參考, 但整體產出品質仍取決於模型單次空間推算能力.</li>
+</ul>
+<h3>相依套件與安全邊界</h3>
+<ul>
+<li>證據:
+<ul>
+<li>程式碼與憑證: <code>skills/excalidraw/</code> 共 8 個 <code>.md</code> 檔, 無任何可執行 script 或憑證需求; <code>SKILL.md</code> 未宣告 <code>allowed-tools</code>, 流程中指示使用 <code>Glob</code>, <code>Grep</code>, <code>Read</code> (<code>SKILL.md:120-123</code>) 與 <code>Write</code> (<code>references/export.md:57</code>).</li>
+<li>匯出相依與外部呼叫: <code>references/export.md:5-8,16-24,42,68,90-106</code> 需 <code>Python 3</code>, Bash (<code>base64 -d</code>, <code>kill</code>), 以及 Playwright MCP (<code>browser_navigate</code>, <code>browser_run_code</code>, <code>browser_close</code>). 瀏覽器內透過 <code>await import('https://esm.sh/@excalidraw/utils@0.1.2')</code> 從公網 CDN 動態載入程式碼 (<code>export.md:121</code> 註明 <code>esm.sh CDN must be reachable</code>).</li>
+<li>本機 HTTP 服務風險: <code>references/export.md:17,105</code> 在當前目錄執行 <code>python3 -m http.server 8765 &amp;</code> 並在最後 <code>kill $SERVER_PID</code>; 該指令未帶 <code>--bind 127.0.0.1</code> 也未切換至空目錄 (<code>推論</code>: 若中途出錯未清理 PID, 會以 <code>0.0.0.0:8765</code> 持續對同網段暴露工作目錄內的程式碼與敏感檔).</li>
+</ul>
+</li>
+<li>優勢: 只產 <code>.excalidraw</code> 時完全離線, 無任何腳本執行面或密鑰暴露風險; 匯出路徑有釘住套件版本 <code>0.1.2</code>.</li>
+<li>劣勢: 匯出步驟須連外網下載 <code>esm.sh</code> 模組且無 Subresource Integrity (SRI) 校驗; 在 repo 根目錄直接起 <code>0.0.0.0</code> HTTP server 只為了湊 HTTP origin 的作法過於粗糙.</li>
+<li>結論: 純 JSON 生成可安心使用; 若要跑 PNG/SVG 匯出, 應改為本機安裝 <code>@excalidraw/utils</code> 或 <code>--bind 127.0.0.1 --directory &lt;empty_dir&gt;</code> 後才啟用.</li>
+</ul>
+<h3>跨 Agent 可攜性與維護活躍度</h3>
+<ul>
+<li>證據:
+<ul>
+<li>跨 Agent 相容性: 透過 <code>.claude-plugin/marketplace.json:43-58</code> 以 Claude Code plugin (<code>ccc-skills</code>) 形式分發; <code>SKILL.md:21,120-123</code> 使用 Claude Code 專屬工具與敘述 (<code>Claude Code will</code>, <code>Glob</code>, <code>Grep</code>, <code>Read</code>); <code>SKILL.md:179</code> 與 <code>references/export.md:7</code> 硬性指定 Playwright MCP 工具名稱 <code>browser_navigate</code>, <code>browser_run_code</code>, <code>browser_close</code>. 反觀本機 Antigravity 環境設定的是 <code>playwright-cli</code> skill 而非這三個 MCP tool, Codex 亦未必掛載同名 Playwright MCP (<code>推論</code>).</li>
+<li>維護紀錄: <code>gh api</code> 查詢顯示母 repo <code>ooiyeefei/ccc</code> 截至 <code>2026-12-07</code> 有 509 stars 且最近一次 push 為 <code>2026-11-12</code>, 但 <code>skills/excalidraw/</code> 的 8 筆 commit 集中在 <code>2025-12-10</code> 至 <code>2025-12-15</code> (7 筆) 與 <code>2026-02-15</code> (<code>e58b7fd</code>, 新增 Playwright 匯出), 之後已近 10 個月無任何更新.</li>
+<li>相關動向與品管: repo 沒有建立 GitHub Release (<code>404 Not Found</code>), <code>skills/excalidraw/</code> 內無自動化測試 (對照同 repo <code>skills/scribe/tests/</code> 已有測試); open issue <code>#21</code> (<code>2026-10-16</code>) 顯示作者後來在 <code>htmldrop</code> 外部 CLI 實作了新版 Excalidraw 編輯與 local stdio MCP 預覽 SVG 工作流, 並未回補至 <code>skills/excalidraw/</code>.</li>
+</ul>
+</li>
+<li>優勢: <code>MIT</code> 授權寬鬆, 且結構在 <code>3117fd2</code> 重構後已符合 progressive disclosure (<code>SKILL.md</code> 279 行 + <code>references/</code>), 易於閱讀與改寫移植.</li>
+<li>劣勢: 匯出段高度耦合 Claude Code + Playwright MCP; 技能本身長期停更且缺版本標籤與測試, 日後與新版 Excalidraw schema 或 <code>@excalidraw/utils</code> 相容性存在漂移風險 (<code>推論</code>).</li>
+<li>結論: 適合當作領域知識庫移植, 若要跨 Claude Code / Codex / Antigravity 長期維運則需自行接手維護與替換匯出層.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p>安裝 (Claude Code plugin):</p>
+<pre><code class="language-bash">/plugin marketplace add ooiyeefei/ccc
+/plugin install ccc-skills@ccc
+</code></pre>
+</li>
+<li>
+<p>規模統計 (2026-12-07 檢視 clone HEAD <code>ae02ad0</code>): <code>skills/excalidraw/</code> 共 8 個 <code>.md</code> 檔, 合計 <code>1,631</code> 行 (<code>SKILL.md</code> 279 行 + <code>README.md</code> 76 行 + <code>references/</code> 6 檔 1,276 行), 0 個 script 檔.</p>
+</li>
+<li>
+<p>匯出前置需求 (選用 PNG/SVG 時): <code>Python 3</code>, 可連通 <code>https://esm.sh/@excalidraw/utils@0.1.2</code> 的網路環境, 以及已設定 Playwright MCP (<code>browser_navigate</code>, <code>browser_run_code</code>, <code>browser_close</code>).</p>
+</li>
+<li>
+<p>本機現況 (<code>2026-12-07</code>): <code>~/.claude</code>, <code>~/.agents</code>, <code>~/.codex</code>, <code>~/.gemini</code> 皆查無 <code>excalidraw</code> 相關 skill 檔 (尚未安裝); 本機具備 <code>Python 3.11.14</code>, 瀏覽器自動化目前採 <code>playwright-cli</code> skill.</p>
+</li>
+<li>
+<p>取證方式: 以 <code>gh api</code> 查詢 repo metadata, release 與 commit 歷史, 並 <code>git clone --depth 1</code> 至 <code>/tmp/eb-ccc</code> 只讀檢視 (未執行任何下載程式, 檢視後已清除 <code>/tmp/eb-ccc</code>). 實際生成圖檔品質與觸發衝突屬 <code>未實測</code>.</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同目錄相關筆記: <a href="architecture-diagram.html">architecture-diagram.md</a> (單檔深色 HTML + 內嵌 SVG 簡報架構圖技能, 零 script/MCP 相依)</li>
+<li>同目錄相關筆記: <a href="diagram-design.html">diagram-design.md</a> (54 種單檔 HTML/SVG 定稿圖, 附幾何檢查 script, 可匯入 <code>.excalidraw</code> 重畫)</li>
+<li>上游技能定義: <a href="https://github.com/ooiyeefei/ccc/blob/main/skills/excalidraw/SKILL.md" target="_blank" rel="noopener noreferrer">ooiyeefei/ccc - skills/excalidraw/SKILL.md</a></li>
+<li>上游儲存庫與外掛清單: <a href="https://github.com/ooiyeefei/ccc" target="_blank" rel="noopener noreferrer">ooiyeefei/ccc</a>, <a href="https://github.com/ooiyeefei/ccc/blob/main/.claude-plugin/marketplace.json" target="_blank" rel="noopener noreferrer">.claude-plugin/marketplace.json</a></li>
+<li>相關動態參考: <a href="https://github.com/ooiyeefei/ccc/issues/21" target="_blank" rel="noopener noreferrer">ooiyeefei/ccc Issue #21 (Update HTML Drop skill for history, Excalidraw and MCP)</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/diagram/excalidraw.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

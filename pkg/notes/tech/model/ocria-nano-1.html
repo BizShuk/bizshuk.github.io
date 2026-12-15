@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>OCRia-nano-1 (LiteParse) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>model</span>
+        <span class="sep">/</span>
+        <span>ocria-nano-1</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://huggingface.co/llamaindex/OCRia-nano-1" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>OCRia-nano-1 (LiteParse)</h1>
+<p>來源: <a href="https://huggingface.co/llamaindex/OCRia-nano-1" target="_blank" rel="noopener noreferrer">llamaindex/OCRia-nano-1</a> (<code>ocria-nano-1-license</code>, 8.1M params, ONNX) · <a href="https://github.com/run-llama/liteparse" target="_blank" rel="noopener noreferrer">run-llama/liteparse</a> (測試版本 <code>liteparse==2.21.5</code>)</p>
+<p>LlamaIndex 推出的超輕量本機 CPU 文件解析管線, 透過 <strong>LiteParse</strong> 的 Rust 核心與 ONNX Runtime 執行 7 個串聯模型 (<code>det.onnx</code>, <code>router.onnx</code>, <code>rec_latin/cjk/rtl/world.onnx</code>, <code>tablenet.onnx</code>). 不依賴 GPU 或雲端 API, 定位是快速抽出文字與表格結構的純 OCR 引擎, <code>不是</code> 通用 Vision-Language Model (VLM).</p>
+<h2>介面與安裝</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>介面</th>
+<th>安裝 / 啟用方式</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI (<code>lit</code>)</td>
+<td><code>lit models pull ocria-nano</code> 後執行 <code>lit parse &lt;file&gt;</code></td>
+<td>首次下載模型與 ONNX Runtime (約 68 MB)</td>
+</tr>
+<tr>
+<td>Python</td>
+<td><code>pip install liteparse</code></td>
+<td><code>LiteParse(ocr_backend=&quot;ocria-nano&quot;, output_format=&quot;markdown&quot;).parse(path)</code></td>
+</tr>
+<tr>
+<td>Node.js / WASM</td>
+<td><code>@llamaindex/liteparse</code> / <code>@llamaindex/liteparse-wasm</code></td>
+<td>支援 Node.js, Browser WASM 與 <code>@llamaindex/liteparse-rest</code></td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>cargo install liteparse</code></td>
+<td>LiteParse 原生核心 (<code>ort</code> + PDFium)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>OCRia-nano-1</code> 僅透過 LiteParse / ONNX Runtime 執行, <code>不支援</code> Ollama, GGUF 或 <code>llama.cpp</code> (僅其 4B 兄弟模型 <code>OCRia-1</code> 支援), 亦無指令遵循或 tool call 能力.</p>
+</blockquote>
+<h2>實測評價 (2026-12-02)</h2>
+<p>以 <code>liteparse==2.21.5</code> (<code>ocria-nano@1.0.0</code>) 在 Apple Silicon CPU 上實測 6 張新加坡實際收據, 轉帳截圖與醫療單據 (<code>IMG_2022.JPG</code>, <code>IMG_2023.jpg</code>, <code>IMG_2053.jpg</code>, <code>IMG_2132.jpg</code>, <code>IMG_2133.jpg</code>, <code>IMG_2178.jpg</code>), 與原圖逐欄比對結果如下:</p>
+<h3>優點</h3>
+<ul>
+<li><strong>推論極快且輕量</strong>: CPU 單張耗時 <code>0.20s-1.17s</code> (首張含載入 <code>1.17s</code>, 後續每張 <code>0.20s-0.39s</code>), 離線不連網.</li>
+<li><strong>英數與關鍵編號準確</strong>: 乾淨截圖 (<code>IMG_2022.JPG</code>) 幾乎 100% 準確; 紙本單據上的日期 (<code>02-04-2026</code>, <code>27-04-2026</code>), 金額 (<code>144.95</code>, <code>98.10</code>, <code>$7.20</code>), 發票/MC 編號 (<code>IN74546</code>, <code>MC-TL-011211</code>) 與 NRIC/UEN 皆能正確抽出.</li>
+<li><strong>表格結構還原佳</strong>: <code>LayoutNet</code> 能將多欄收據明細與小計區塊轉成結構化 HTML <code>&lt;table&gt;</code> 或 Markdown 表格.</li>
+</ul>
+<h3>缺點與限制</h3>
+<ul>
+<li><strong>中文 (CJK) 辨識幾乎不可用</strong>: 實測所有中文皆漏失或誤認 (<code>劉騰元</code> -&gt; <code>B7</code> / <code>B7C</code> / <code>E</code>, <code>長城中醫</code> 與 <code>左膝內側痛。</code> 完全遺失, <code>诊费</code> -&gt; <code>i</code>, <code>左侧落枕3天</code> -&gt; <code>7 03F</code>).</li>
+<li><strong>浮水印干擾嚴重</strong>: 診所收據上的淡色重複浮水印 (<code>MY FAMILY CLINIC</code>) 會被當成正文輸出數十行亂碼 (<code>MY EAMILY CLINIC</code>), 甚至與緊鄰日期黏合 (<code>27-04-2026</code> -&gt; <code>27-04-2026111</code>).</li>
+<li><strong>缺乏頁面裁切與背景過濾</strong>: 拍照時入鏡的桌面月曆數字 (<code>Fri Sat 6 13...</code>) 會直接混入表格欄位, 污染 Markdown 結構.</li>
+</ul>
+<h2>適用評估</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th>建議</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>純英文/數字乾淨截圖或掃描 PDF</td>
+<td><strong>推薦</strong></td>
+<td>CPU 毫秒級完成, 免 API 成本, 表格結構完整</td>
+</tr>
+<tr>
+<td>中英夾雜收據, 診斷書或中文姓名</td>
+<td><strong>不建議</strong></td>
+<td>CJK recognizer 實測準確率接近 0%, 關鍵中文欄位會靜默遺失</td>
+</tr>
+<tr>
+<td>帶底紋浮水印或未裁切拍照收據</td>
+<td><strong>不建議</strong></td>
+<td>無法區分前景正文與背景雜訊, 需額外做前景裁切或去浮水印</td>
+</tr>
+<tr>
+<td><code>ocr_agent</code> 歸檔任務</td>
+<td><strong>不適用</strong></td>
+<td>無法處理中文收據且不支援 <code>mv</code> tool call; 若要導入只能當純英文 OCR 前處理</td>
+</tr>
+</tbody>
+</table></div>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/model/ocria-nano-1.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

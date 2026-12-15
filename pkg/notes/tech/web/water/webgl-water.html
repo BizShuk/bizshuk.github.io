@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>webgl-water (evanw/webgl-water) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>web</span>
+        <span class="sep">/</span>
+        <span>water</span>
+        <span class="sep">/</span>
+        <span>webgl-water</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/evanw/webgl-water" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>webgl-water (evanw/webgl-water)</h1>
+<ul>
+<li>Source: <a href="https://github.com/evanw/webgl-water" target="_blank" rel="noopener noreferrer">https://github.com/evanw/webgl-water</a></li>
+<li>Demo: <a href="http://madebyevan.com/webgl-water/" target="_blank" rel="noopener noreferrer">http://madebyevan.com/webgl-water/</a> / video <a href="http://youtube.com/watch?v=R0O_9bp3EKQ" target="_blank" rel="noopener noreferrer">http://youtube.com/watch?v=R0O_9bp3EKQ</a></li>
+<li>Caustics 技術說明: <a href="https://medium.com/@evanwallace/rendering-realtime-caustics-in-webgl-2a99a29a0b2c" target="_blank" rel="noopener noreferrer">https://medium.com/@evanwallace/rendering-realtime-caustics-in-webgl-2a99a29a0b2c</a></li>
+<li>Author: Evan Wallace (esbuild / Figma 共同創辦人), License: 檔頭宣告 MIT, 但 repo 沒有 LICENSE 檔 (GitHub API <code>license: null</code>)</li>
+<li>Stats (2026-11-20 via GitHub API): 1286 stars, 270 forks, 15 open issues (含 2 個 PR), last commit 2016-01-07, last push 2022-12-31</li>
+<li>Size: 應用程式約 840 行 (<code>main.js</code> 281 + <code>renderer.js</code> 353 + <code>water.js</code> 172 + <code>cubemap.js</code> 33), 另附作者自己的 <code>lightgl.js</code> (2068 行) 與 float linear polyfill (130 行); 無 build step; 7 張 JPEG 共 232 KB</li>
+</ul>
+<h2>它做什麼 (What it does)</h2>
+<p>瀏覽器內即時的「泳池 + 球」水面互動 demo. 一個 2x2 見方的磁磚泳池, 水面以 <code>heightfield</code>(每個格點只存高度與垂直速度的 2D 網格) 波動方程模擬, 一顆球可被拖動或受重力落水並排開水面.</p>
+<p>互動:</p>
+<ul>
+<li>在水面上拖曳 -&gt; 產生漣漪</li>
+<li>拖曳背景 -&gt; 旋轉 camera; 拖曳球 -&gt; 移動球</li>
+<li><code>SPACE</code> 暫停, <code>G</code> 切換球的重力, 按住 <code>L</code> -&gt; 光源方向改成目前視線方向</li>
+<li>支援 touch 與 <code>devicePixelRatio</code></li>
+</ul>
+<h3>管線 (Pipeline), 每幀依序執行</h3>
+<ol>
+<li><code>moveSphere</code> - fullscreen pass, 依球的舊/新位置對水面「加回舊體積, 扣掉新體積」, 做出排水效果</li>
+<li><code>stepSimulation</code> x2 - fullscreen pass, 每格速度往四鄰平均高度拉 (<code>v += (avg - h) * 2</code>), 乘 <code>0.995</code> 阻尼, 再把速度積分進高度; ping-pong 兩張 float texture</li>
+<li><code>updateNormals</code> - 從高度差分出法向量, 存回同一張 texture 的 <code>ba</code> channel (texel 內容 = 高度, 速度, normal.x, normal.z)</li>
+<li><code>updateCaustics</code> - 把 200x200 水面網格沿折射光線投影到池底, fragment shader 用 <code>dFdx/dFdy</code> 比較投影前後三角形面積, 「面積變小 = 光被聚焦 = 變亮」, 寫進 1024x1024 caustic texture; 同一個 pass 順便算球的 blob shadow 與池緣陰影</li>
+<li>主畫面: 池壁 (cube 拿掉頂面) -&gt; 水面 x2 (一次 cull front 畫水上視角, 一次 cull back 畫水下視角) -&gt; 球</li>
+</ol>
+<p>水面 fragment shader 不做 reflection / refraction render pass, 而是在 shader 內對 <code>解析場景</code>(只有軸對齊 box 與一顆球, 都有封閉解交點公式) 直接 <code>ray trace</code>: 反射與折射各打一條射線, 命中球就算球色, 命中池壁就取磁磚 + caustic, 打出泳池就取 cubemap 天空 + 太陽高光, 最後以 Fresnel 混合. Ambient occlusion 也是對球與池壁的解析公式.</p>
+<h2>效能與規模 (Performance and Scale)</h2>
+<p>數字由原始碼常數算出 (<code>Texture(256, 256)</code>, <code>Mesh.plane({detail: 200})</code>, <code>Mesh.sphere({detail: 10})</code>, <code>Texture(1024, 1024)</code>); 未實際量測 FPS.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元素 (Element)</th>
+<th>規模</th>
+<th>每幀成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Water simulation grid</td>
+<td>256x256 = 65,536 格, float32 RGBA ping-pong 2 張</td>
+<td>4 個 fullscreen pass (<code>moveSphere</code> 1 + <code>stepSimulation</code> 2 + <code>updateNormals</code> 1) = 262,144 次 fragment 呼叫; update pass 每格讀 5 個 texel</td>
+</tr>
+<tr>
+<td>Water surface mesh</td>
+<td>201x201 = 40,401 vertices, 80,000 triangles, 240,000 indices (<code>Uint16</code>)</td>
+<td>每幀畫 3 次 (caustics 1 + 水上/水下 2), 約 121K 次 vertex shader 呼叫</td>
+</tr>
+<tr>
+<td>Caustic map</td>
+<td>1024x1024 RGBA8</td>
+<td>1 pass, 每幀都重算 (水面靜止也算)</td>
+</tr>
+<tr>
+<td>Sphere mesh</td>
+<td>402 vertices, 800 triangles (八面體細分 n=10)</td>
+<td>1 draw call</td>
+</tr>
+<tr>
+<td>Pool (cube)</td>
+<td>5 面 10 triangles</td>
+<td>1 draw call</td>
+</tr>
+<tr>
+<td>滑鼠漣漪</td>
+<td>半徑 0.03 的 cosine bump</td>
+<td>每個 <code>mousemove</code> 額外 1 pass</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>Draw calls</code>: 每幀 9 個 (offscreen 5 + 主畫面 4), 拖曳時每次 mousemove +1</li>
+<li><code>GPU memory</code>: 模擬 2 x 1 MiB (float32; 降級 half float 時 2 x 0.5 MiB) + caustic 4 MiB + 磁磚 512x512 + cubemap 6 x 256x256, 合計約 <code>7 MiB</code>; 水面 vertex buffer 約 485 KB, index buffer 約 480 KB</li>
+<li><code>真正的瓶頸是螢幕解析度</code>: 水面 shader 每個 pixel 要 6 次高度 fetch (1 次 + 5 次「peaked」迭代) 再加 2 條射線各含球/box 求交與最多 3 次 texture fetch; canvas 尺寸乘上 <code>devicePixelRatio</code>, 所以 Retina 螢幕的 fragment 數是 DPR=1 的 4 倍; 模擬本身 (256²) 相對便宜</li>
+<li><code>波速與衰減</code> (由公式推導): 更新式等價於 <code>c²Δt²/Δx² = 0.5</code>, 剛好落在 2D 顯式波動方程的穩定上限; 波速約 0.71 格/step, 每幀 2 step, 在 60 Hz 下約 3 秒橫越整個池; 阻尼 <code>0.995^138 ≈ 0.5</code>, 振幅約 1.15 秒衰減一半</li>
+<li><code>CPU 端</code>: 只有球的重力/浮力/黏滯積分與 uniform 更新; 每次滑鼠事件做 1 次 ray-plane 或 ray-sphere 求交, 可忽略</li>
+<li><code>擴充上限</code>: 水面網格 201² 已用掉 <code>Uint16</code> index 上限 65,536 的 62%, <code>detail</code> 最多只能到 255 (256² = 65,536 vertices), 再密就要 <code>OES_element_index_uint</code>; 模擬格數提高只線性增加 fullscreen pass 成本, 但波速以「格/step」計, 格數加倍會讓波看起來慢一倍, 必須同步調 step 數</li>
+</ul>
+<h2>最棒的地方 (What is great)</h2>
+<ul>
+<li><code>Shader 內解析 ray tracing</code>: 場景刻意限制成 box + sphere, 換來在 fragment shader 內直接算出正確的反射, 折射, 二次命中與 ambient occlusion, 不需任何額外 render pass 或 cubemap 重繪; 是「限制場景換取品質」的經典示範</li>
+<li><code>Caustics 面積比技巧</code>: 用 <code>dFdx/dFdy</code> 比較折射前後三角形面積來估光強, 一個 pass 就得到可信的焦散紋, 作者另寫了專文說明, 後來被大量教學引用</li>
+<li><code>雙向耦合</code>: 球的移動以「加舊體積, 扣新體積」推開水面, 球的浮力依沒入比例計算, 水下另有黏滯減速; 互動感遠超只能點漣漪的 demo</li>
+<li><code>水上/水下同一網格</code>: 以 face culling 切換兩支 shader, 從水下仰看時有全反射與水面 Fresnel, 不需另建幾何</li>
+<li><code>極小且零依賴</code>: 約 840 行應用程式碼 + 自家 <code>lightgl.js</code>, 開 <code>index.html</code> 即跑; 相容處理周到 (float -&gt; half float 降級, linear filtering 能力實測 polyfill, <code>OES_standard_derivatives</code> 缺席時退化成固定亮度, touch, DPR)</li>
+</ul>
+<h2>最糟的地方 (What is worst)</h2>
+<ul>
+<li><code>模擬速度綁定 FPS</code>: <code>stepSimulation()</code> 每幀固定呼叫 2 次, 不看 <code>dt</code>(只有球的物理用 <code>dt</code>); 120 Hz 螢幕上的水波速度是 60 Hz 的 2 倍 (<code>推論</code>: 由程式碼直接推得, 未在高刷新率螢幕實測)</li>
+<li><code>水量不守恆</code>: 滑鼠漣漪的 <code>strength</code> 固定 <code>+0.01</code>, 每次 mousemove 都往池裡加水; 初始 20 顆雨滴才有正負交替. 長時間拖曳後水位上升, 對應 issue #10 「Water rises」與 #19</li>
+<li><code>行動裝置永遠不平靜</code>: issue #11 回報 iOS / Android 上水面無法回到平滑; 程式碼在 float RTT 不可用時降級成 <code>HALF_FLOAT_OES</code>, <code>推論</code>: fp16 精度不足讓 <code>0.995</code> 阻尼與小振幅抵消失效</li>
+<li><code>Caustics 不累加</code>: 整個 <code>lightgl.js</code> 沒有啟用 <code>BLEND</code>, caustic pass 中重疊的折射三角形互相覆蓋而不是相加 (<code>推論</code>: 多個波峰聚焦到同一點時亮度會被低估)</li>
+<li><code>場景寫死</code>: 泳池固定 <code>[-1, 1]</code>, 只有一顆球, 解析 ray tracing 無法擴充到任意 mesh; 池壁為 <code>CLAMP_TO_EDGE</code> 反射邊界, 無吸收邊界 (issue #3 要求), 無法變成碗形 (issue #8)</li>
+<li><code>已停止維護</code>: 2016 年後無 commit, 15 個 open issue 與 2 個 PR 皆無回應; issue #15 回報 demo 站 HTTPS 憑證錯誤 (2026-11-20 以 <code>curl -I https://madebyevan.com/webgl-water/</code> 已回 200)</li>
+<li><code>工程結構老舊</code>: 全域變數, shader 以 <code>\</code> 續行字串內嵌, 依賴 <code>lightgl.js</code> 模擬 fixed-function matrix stack (<code>gl.matrixMode</code>, <code>gl.rotate</code>); 無 LICENSE 檔, 無測試; <code>main.js</code> 的 <code>frame</code> 變數算了沒用, cubemap 的 <code>yneg</code> 直接重用 <code>ypos</code> 圖</li>
+<li><code>浪費的固定成本</code>: caustic 與 normal 每幀全量重算, 水面靜止時也一樣; 沒有 dirty flag</li>
+</ul>
+<h2>可借鏡 (Takeaways)</h2>
+<ul>
+<li>要做小範圍互動水面 (泳池, 水盆, UI 特效): 直接沿用「heightfield 4 pass + 解析 ray tracing」架構, 但把 step 數改成依 <code>dt</code> 累積的固定步長迴圈, 並讓滑鼠漣漪正負成對以守恆水量</li>
+<li>Caustics 面積比技巧可獨立抽出, 移植時記得開 additive blending (<code>gl.blendFunc(gl.ONE, gl.ONE)</code>) 讓聚焦正確累加</li>
+<li>與 <a href="waves.html">waves.md</a> 互補: <code>waves</code> 是頻譜 + FFT 的大範圍海洋 (不可互動, 無邊界), <code>webgl-water</code> 是波動方程的小範圍水體 (可互動, 有邊界與物體耦合)</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/web/water/webgl-water.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>openproject — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>service</span>
+        <span class="sep">/</span>
+        <span>workspace</span>
+        <span class="sep">/</span>
+        <span>openproject</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/opf/openproject" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>openproject</h1>
+<p>來源: <a href="https://github.com/opf/openproject" target="_blank" rel="noopener noreferrer">opf/openproject</a> (GPL-3.0, ~17.5k stars, default branch <code>dev</code>) · <a href="https://www.openproject.org" target="_blank" rel="noopener noreferrer">website</a> · <a href="https://www.openproject.org/docs/" target="_blank" rel="noopener noreferrer">docs</a></p>
+<p>開源的專案管理平台, 定位是 Jira / MS Project / Asana 的 self-host 替代品: work package (OpenProject 對 task / bug / feature 的統稱), agile board, Gantt, roadmap, 工時與成本, wiki, 會議記錄放在同一個 web app, 主打 <code>資料主權</code> (可完全自架). 分 Community (免費), Enterprise (SSO / LDAP / SCIM 與支援) 與 BIM (營建業) 三個 edition.</p>
+<p>這個 repo <code>不是 Claude skill</code>: 沒有 <code>SKILL.md</code>, 是一個完整的 Rails web app. 列在這裡是因為它 <code>內建 MCP server</code>, 自架後 agent 可以直接讀寫專案與 work package; 也可作為專案管理工具選型參考.</p>
+<h2>架構</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code> <code>lib/</code> <code>config/</code> <code>db/</code></td>
+<td>Ruby on Rails 核心 (Ruby 4.0), PostgreSQL 為必要資料庫</td>
+</tr>
+<tr>
+<td><code>frontend/</code></td>
+<td>TypeScript; 新 UI 改用 server-rendered Hotwire (Turbo + Stimulus) + GitHub Primer (ViewComponent), 舊 Angular 元件逐步遷成 custom element</td>
+</tr>
+<tr>
+<td><code>modules/</code></td>
+<td>以 Rails engine 形式拆出的功能模組: <code>backlogs</code> <code>boards</code> <code>gantt</code> <code>team_planner</code> <code>meeting</code> <code>costs</code> <code>budgets</code> <code>wikis</code> <code>storages</code> (Nextcloud) <code>github_integration</code> <code>gitlab_integration</code> <code>bim</code> <code>webhooks</code> <code>llm</code> 等</td>
+</tr>
+<tr>
+<td><code>app/services/mcp_tools/</code> <code>mcp_resources/</code></td>
+<td>內建 MCP server 的 tool 與 resource 實作</td>
+</tr>
+<tr>
+<td><code>modules/llm/</code></td>
+<td>LLM connection 管理: API key, 預設 model, 功能綁定, semantic index (語意搜尋索引)</td>
+</tr>
+<tr>
+<td><code>docs/api/apiv3/</code></td>
+<td>REST API v3 (HAL+JSON) 與 OpenAPI spec</td>
+</tr>
+</tbody>
+</table></div>
+<p>核心設計:</p>
+<ul>
+<li>一切以 <code>work package</code> 為中心: task, bug, milestone, phase 都是同一個實體的不同 type, 以 relation (blocks / follows / parent) 串成 Gantt 與依賴圖.</li>
+<li>功能以 module 外掛, 核心保持精簡; 各 edition 的差異靠 module 與 enterprise token 開關.</li>
+<li>repo 自帶 <code>AGENTS.md</code> / <code>CLAUDE.md</code>, 規範 AI coding agent 的開發流程 (預設零註解, lefthook 檢查, RSpec).</li>
+</ul>
+<h2>MCP Server</h2>
+<p>Endpoint 是 instance 的 <code>/mcp</code> (例如 <code>https://op.example.com/mcp</code>), 在 <code>Administration -&gt; Artificial Intelligence (AI) -&gt; Model Context Protocol (MCP)</code> 開關與調整.</p>
+<ul>
+<li>認證: 個人用走 <code>API token</code> (需開啟 &quot;Enable API tokens&quot;, token 會過期); 多人共用 / web client 走 <code>OAuth</code>, 在 <code>Administration -&gt; Authentication -&gt; OAuth applications</code> 建立含 <code>mcp</code> scope 的 confidential application, 或用相容的 OpenID Connect provider 發 token.</li>
+<li>Tools: <code>search_work_packages</code> <code>create_work_package</code> <code>update_work_package</code> <code>get_work_package_form</code> <code>create_work_package_comment</code> <code>list_work_package_comments</code> <code>create/update/delete/list_work_package_relation</code> <code>search_projects</code> <code>search_portfolios</code> <code>search_programs</code> <code>search_users</code> <code>search_versions</code> <code>search_labels</code> <code>search_custom_fields</code> <code>list_statuses</code> <code>list_types</code> <code>current_user</code>.</li>
+<li>Resources: project, work package, user, status, type, version, label, custom field.</li>
+<li>每個 tool / resource 可單獨停用或改名 (例如把 &quot;work package&quot; 改叫 &quot;work item&quot;, 讓 LLM 認得團隊用語).</li>
+<li>Response format 三選一: <code>Full</code> (text + structured, 最相容但吃 token), <code>Structured content only</code>, <code>Content only</code>.</li>
+</ul>
+<p>Claude Code 接法 (以 API token 為例):</p>
+<pre><code class="language-bash">claude mcp add --transport http openproject https://op.example.com/mcp \
+  --header &quot;Authorization: Bearer &lt;API_TOKEN&gt;&quot;
+</code></pre>
+<h2>安裝</h2>
+<ul>
+<li>試用: <a href="https://start.openproject.com/" target="_blank" rel="noopener noreferrer">14 天 cloud trial</a>.</li>
+<li>Self-host: 官方提供 Docker (all-in-one 或 compose) 與 Linux package, 見 <a href="https://www.openproject.org/download-and-installation/" target="_blank" rel="noopener noreferrer">installation guides</a>.</li>
+<li>開發環境: 見 repo 內 <code>docs/development/development-environment/</code> (native 或 <code>docker/dev/</code>).</li>
+</ul>
+<h2>適用情境</h2>
+<ul>
+<li>想要 Jira 等級的專案管理但資料要留在自己的 server (例如部署到 liva).</li>
+<li>讓 agent 透過 MCP 查詢 / 建立 / 更新 work package, 把 TODO 或 incident 直接開成 ticket.</li>
+<li>參考大型 Rails monorepo 如何以 module 拆功能, 以及如何把既有 REST API 包成 MCP server (output filter 精簡回應, 可由 admin 調整 tool 描述).</li>
+</ul>
+<h2>注意</h2>
+<ul>
+<li><code>GPL-3.0</code>: 散佈修改版必須公開原始碼; 只在內部自架使用則無此義務.</li>
+<li>MCP 的 <code>Bearer</code> header 會把 API token 寫進 MCP client 設定, 不要提交到 repo; 共用情境改用 OAuth.</li>
+<li>AI 文件 (<code>docs/system-admin-guide/ai/</code>) 中 text assistant 與總覽頁仍標 &quot;to be updated&quot;, LLM 相關功能仍在發展中.</li>
+<li>MCP 是否需 Enterprise token: admin controller 內未見 enterprise gating (推論, 未實際部署驗證).</li>
+<li>Claude Code 指令中的 <code>--header</code> 寫法依 MCP CLI 慣例撰寫 (推論, 未對實際 instance 驗證).</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/service/workspace/openproject.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

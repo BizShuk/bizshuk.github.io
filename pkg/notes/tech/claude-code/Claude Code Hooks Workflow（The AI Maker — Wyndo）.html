@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Claude Code Hooks Workflow（The AI Maker — Wyndo） — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>claude-code</span>
+        <span class="sep">/</span>
+        <span>Claude Code Hooks Workflow（The AI Maker — Wyndo）</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://aimaker.substack.com/p/claude-code-hooks-workflow" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>Claude Code Hooks Workflow（The AI Maker — Wyndo）</h1>
+<h2>Brief and link</h2>
+<ul>
+<li><strong>完整連結</strong>：https://aimaker.substack.com/p/claude-code-hooks-workflow</li>
+<li><strong>內容簡介</strong>：該篇 Substack 文章目前設有付費牆（Paywall），系統無法直接抓取完整內文。以下依據 Anthropic 官方技術文件整理 Claude Code Hooks Workflow 的核心架構：透過在 <code>.claude/settings.json</code>（或全域 <code>~/.claude/settings.json</code>）註冊生命週期事件（Lifecycle Events），將原本依賴 LLM 記憶的 <code>CLAUDE.md</code> 指令，轉化為確定性（Deterministic）且強制執行的自動化程式閘門與驗證迴圈。</li>
+</ul>
+<h2>Keypoints</h2>
+<ul>
+<li><strong>確定性控制（Deterministic Enforcement）vs. 提示詞引導</strong>：<code>CLAUDE.md</code> 與 Skills 屬於建議性質的 Context 引導；Hooks 則是在特定生命週期事件發生時強制觸發 Shell 指令、HTTP Webhook、Prompt 檢查或 Subagent 驗證，且在未回傳錯誤或輸出前不會額外消耗 Context Window。</li>
+<li><strong>核心生命週期事件（Lifecycle Events）</strong>：
+<ul>
+<li><code>SessionStart</code> / <code>SessionEnd</code>：在 Session 啟動、恢復或結束時，自動注入環境變數、動態規範提醒或清理暫存資源。</li>
+<li><code>PreToolUse</code> / <code>PermissionRequest</code>：在 Bash、Edit、Write 等工具實際執行前攔截，用於阻擋高風險指令、保護 <code>.env</code> 等敏感檔案，或自動核准安全操作。</li>
+<li><code>PostToolUse</code> / <code>PostToolUseFailure</code>：在工具執行後立即觸發，常見於對異動檔案自動執行 Formatter（如 Prettier、<code>gofmt</code>）、Linter 或寫入稽核紀錄。</li>
+<li><code>PreCompact</code> / <code>PostCompact</code>：在 Context Compaction（上下文壓縮）前後備份對話紀錄，或重新注入關鍵架構規則，防止長對話失憶。</li>
+<li><code>Stop</code> / <code>SubagentStop</code>：在 Claude 準備結束當前回合時強制攔截，自動執行單元測試或編譯驗證；若檢查失敗則將錯誤訊息回傳給 Claude 繼續修正，建立自動化 Self-Verification Loop。</li>
+<li><code>Notification</code>：當 Claude 等待權限確認或進入閒置狀態時，推播桌面或外部通知。</li>
+</ul>
+</li>
+<li><strong>Exit Code 與 JSON 控制協議</strong>：Hook 腳本透過 <code>stdin</code> 接收 JSON 格式的事件資料，並以 Exit Code 控制後續流程（<code>0</code> 代表放行；<code>2</code> 代表阻擋操作並將 <code>stderr</code> 錯誤原因餵回給 Claude 修正），亦可輸出結構化 JSON（<code>permissionDecision</code>: <code>&quot;allow&quot;</code>、<code>&quot;deny&quot;</code> 或 <code>&quot;ask&quot;</code>）實現細粒度權限治理。</li>
+<li><strong>可組合的自動化流水線（Composable Pipelines）</strong>：實務上常將 <code>PreToolUse</code>（資安防護閘門）、<code>PostToolUse</code>（自動程式碼格式化）與 <code>Stop</code>（自動測試驗證）結合 Skills 與 MCP Servers，串接出可靠的端到端開發流水線。</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://aimaker.substack.com/p/claude-code-hooks-workflow" target="_blank" rel="noopener noreferrer">目標文章（Paywall 限制）— Claude Code Hooks Workflow (The AI Maker / Wyndo)</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener noreferrer">官方入門指南 — Automate actions with hooks (Claude Code Docs)</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener noreferrer">完整技術規格 — Hooks reference (Claude Code Docs)</a></li>
+<li><a href="https://code.claude.com/docs/en/features-overview" target="_blank" rel="noopener noreferrer">擴充架構總覽 — Extend Claude Code (Claude Code Docs)</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/claude-code/Claude Code Hooks Workflow（The AI Maker — Wyndo）.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>GBrain — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>memory</span>
+        <span class="sep">/</span>
+        <span>gbrain</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/garrytan/gbrain" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>GBrain</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/garrytan/gbrain</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Garry Tan / MIT</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>33,998 stars, 5,092 forks, 426 open issues, last push <code>2026-12-07T03:47:59Z</code>, latest release <code>v0.60.809.0</code> (<code>2026-12-05</code>), <code>master</code> <code>VERSION</code> <code>0.60.814.0</code> (2026-12-07 via GitHub API &amp; source)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>以 Plain Markdown + Postgres/PGLite + Typed Knowledge Graph 為核心的個人與團隊跨 Agent 共享知識庫 (<code>CLI</code> + <code>MCP server</code> + 背景維護)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p>GBrain 定位為<code>個人與公司知識庫 (brain-first)</code>, 建議目前對本機採用維持<code>觀望</code>. 與專注捕捉單機 coding 過程的 session memory 工具 (<a href="session/claude-mem.html">Claude-Mem</a>, <a href="session/agentmemory.html">AgentMemory</a>, <a href="session/mempalace.html">MemPalace</a>, <a href="session/memsearch.html">memsearch</a>) 及解析程式碼 AST 的結構圖譜 (<a href="codegraph.html">CodeGraph</a>) 不同, GBrain 以 Markdown 筆記, 會議紀錄, <code>[[wikilinks]]</code> 關係邊與引用合成回答為核心, 不依賴 LLM 即可完成 keyless 關鍵字檢索與圖譜抽出. 最大優勢是資料主權留在本地 Markdown 與可控的 Postgres/PGLite, 且針對 CJK 實作了獨立詞頻與位置加權檢索並附帶嚴格的 write gate 與權限分層. 最大限制是系統極度龐雜且處於高頻更迭的 <code>0.60.x</code> 版本, 本機 PGLite 受限單一寫入鎖易與背景 server 互斥, 且預設整合會寫入全域 agent 指引與每輪 hook. 若僅需 coding session 延續或程式碼結構導覽已有更輕量的現成方案, 建議僅在需要跨 agent 查閱大型個人知識庫時才於隔離環境試用.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>GBrain 由 Y Combinator CEO Garry Tan 開發, 解決多個 AI agent (Claude Code, Codex, Cursor, OpenClaw, Hermes) 之間無法共享同一份可追溯決策, 人脈與筆記記憶的問題. 它不是單純的 Claude skill, 而是一套以 TypeScript / Bun 撰寫的完整平台, 包含 CLI, stdio/HTTP <code>MCP server</code>, 排程維護引擎, 以及多套 agent plugin/skills.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元件</th>
+<th>核心機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage Engine</td>
+<td>預設嵌入式 WASM Postgres (<code>PGLiteEngine</code>), 支援無縫升級外部 <code>PostgresEngine</code> (<code>pgvector</code> + <code>pg_trgm</code> + RLS); 另有實驗性 <code>RustEngine</code> (預設關閉)</td>
+</tr>
+<tr>
+<td>Hybrid Search</td>
+<td>結合 <code>tsvector</code> / CJK <code>LIKE</code> 詞頻, <code>pgvector</code> HNSW 向量, title 與 relational 圖譜多路召回, 經 RRF (<code>k=60</code>) 融合後以 <code>0.7*norm_rrf + 0.3*cosine</code> 重排, 再由 cross-encoder reranker 精排</td>
+</tr>
+<tr>
+<td>Knowledge Graph</td>
+<td>以純正規與語法規則 (zero-LLM) 解析 <code>[[wikilinks]]</code> 與 frontmatter 產出 typed edges (<code>founded</code>, <code>invested_in</code>, <code>advises</code>, <code>works_at</code>, <code>attended</code>, <code>mentions</code> 等) 與時序狀態</td>
+</tr>
+<tr>
+<td>Synthesis (<code>think</code>)</td>
+<td>平行執行 hybrid 搜尋, takes 關鍵字/向量與 2-hop 圖譜走訪後, 透過 LLM 合成帶 <code>[slug]</code> 引用的回答與資訊缺口 (gap analysis)</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>分為零模型免費維護 (<code>gbrain maintain --safe</code>) 與包含 LLM 萃取/摘要/歸納的夜間循環 (<code>gbrain dream</code> / <code>gbrain autopilot</code>)</td>
+</tr>
+<tr>
+<td>MCP &amp; Skills</td>
+<td>透過 <code>OPERATION_MANIFEST</code> 暴露 231 個操作 (<code>verbs</code> / <code>core</code> / <code>starter</code> / <code>full</code> 四層權限面), 並附帶 77 個 curated skills</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>檢索與知識圖譜品質</td>
+<td>明確解決 CJK 分詞盲區, RRF 融合與圖譜邊推導皆可離線零 LLM 運行</td>
+<td><code>balanced</code> / <code>tokenmax</code> 預設依賴外部 reranker, 且跨檔程式呼叫圖譜能力較 <a href="codegraph.html">CodeGraph</a> 簡略</td>
+<td>知識筆記檢索強, 程式碼圖譜僅作輔助</td>
+</tr>
+<tr>
+<td>Token 與運算/主機成本</td>
+<td>Keyless 模式零 API 費; <code>think</code> 與 <code>maintain</code> 具備明確字元預算與每日美元上限</td>
+<td>開啟 <code>think</code>, <code>tokenmax</code> 與完整 <code>dream</code> cycle 會密集呼叫 <code>Opus</code>/<code>Sonnet</code>/<code>Haiku</code> 與 <code>Voyage</code></td>
+<td>成本完全取決於啟用的模式與背景 phase</td>
+</tr>
+<tr>
+<td>隱私與資料外流</td>
+<td>遙測預設關閉且本版未部署 endpoint; 具 blocking <code>write_gate</code> 防範提示詞注入</td>
+<td>開啟 embedding 後會傳送筆記內容 (含預設為個人腦開啟的本機 session archive) 至外部 provider</td>
+<td>離線純本地安全, 連雲端 key 後需注意外流面</td>
+</tr>
+<tr>
+<td>整合與維運負擔</td>
+<td>提供可逆 receipt 機制, <code>hook-launcher</code> 隔離 cwd <code>.env</code> 污染, 並可匯出回 Markdown</td>
+<td>4,483 支 TS 檔極度龐大; PGLite 單寫入鎖易生 <code>pglite_busy</code>; <code>setup</code> 會修改 <code>~/.claude/CLAUDE.md</code></td>
+<td>維運複雜度遠高於同類工具, 與現有 <code>cc-plugin</code> 有衝突風險</td>
+</tr>
+</tbody>
+</table></div>
+<h3>檢索與知識圖譜品質</h3>
+<ul>
+<li>證據: <code>src/core/search/hybrid.ts:62-63,1140-1185</code> 實作 RRF (<code>RRF_K = 60</code>, <code>COMPILED_TRUTH_BOOST = 2.0</code>), 無 embedding key 時自動退回 <code>searchWithoutEmbeddings</code>; <code>src/core/search/cosine-rescore.ts:122</code> 以 <code>0.7 * normRrf + 0.3 * cosine</code> 混合重排; <code>src/core/search/cjk-keyword-sql.ts:4-14,120-149</code> 針對 Postgres <code>english</code> FTS 無法分詞中日韓文字的問題, 實作逐詞 <code>LIKE</code> 搭配出現次數與位置加權; <code>src/core/link-extraction.ts:1476-1533</code> 透過純規則與角色先驗推導邊型別, 不經 LLM; <code>src/core/search/mode.ts:491-680</code> 定義三種模式 (<code>conservative</code>, <code>balanced</code>, <code>tokenmax</code>).</li>
+<li>優勢: 中文筆記不會像傳統英文 FTS 工具一樣召回率歸零, 且在無任何 API key 下仍保有 <code>keyword</code> + <code>title</code> + <code>typed graph</code> 的完整檢索路徑. 圖譜抽取為確定性邏輯, 不會因模型幻覺亂建關係邊.</li>
+<li>劣勢: <code>balanced</code> (預設導向) 與 <code>tokenmax</code> 皆預設開啟 <code>reranker_enabled: true</code> (<code>voyage:rerank-3-lite</code>) 與圖譜擴展 (<code>src/core/search/mode.ts:571-619</code>), 若未設定 <code>VOYAGE_API_KEY</code> 將退化為純 RRF 或關鍵字搜尋. 雖內建 <code>code-def</code> / <code>code-callers</code> 等程式碼查詢 (<code>src/commands/code-def.ts:47-80</code>), 但主要是以 tree-sitter chunk metadata 做欄位查詢, 缺少 <a href="codegraph.html">CodeGraph</a> 針對 20+ 框架的跨檔解析深度 (<code>推論</code>).</li>
+<li>結論: 作為個人/團隊 Markdown 知識庫檢索架構極為紮實, 但不建議用來取代專門的程式碼結構索引器.</li>
+</ul>
+<h3>Token 與運算/主機成本</h3>
+<ul>
+<li>證據: <code>src/core/ai/defaults.ts:15-19</code> 預設向量與重排模型為 <code>voyage:voyage-4</code> (1024 維) 與 <code>voyage:rerank-3-lite</code>; <code>src/core/ai/gateway.ts:135-136</code> 預設擴展與對話模型為 <code>anthropic:claude-haiku-5-5</code> 與 <code>anthropic:claude-sonnet-5-5</code>; <code>src/core/think/index.ts:695-696</code> <code>gbrain think</code> 預設使用 <code>deep</code> tier (<code>opus</code> fallback); <code>src/core/think/pages-budget.ts:22-29</code> 限制 <code>&lt;pages&gt;</code> 總渲染預算預設為 <code>12,000</code> 字元 (單頁上限 <code>2,400</code>, 下限 <code>600</code>); <code>src/core/maintenance/run.ts:10,45</code> 限制無人值守背景 embedding 每日上限 <code>maintenance.embed_daily_usd</code> 預設 <code>$1</code> (未實測實際帳單); <code>docs/ENGINES.md:49-52</code> 指出 PGLite 受限 WASM <code>2 GiB</code> 記憶體上限, HNSW 索引約在 <code>200K</code> chunks (約 <code>30K</code> 頁筆記) 觸發預警, <code>300K</code> chunks 拒絕建置.</li>
+<li>優勢: 透過 <code>conservative</code> (<code>tokenBudget: 4000</code>, 無 reranker) 到 <code>tokenmax</code> (<code>tokenBudget: undefined</code>, <code>searchLimit: 50</code>) 分級與 <code>think</code> 的字元截斷預算, 可避免一次塞爆 agent context window. 日常免費維護 (<code>gbrain maintain --safe</code>) 明確將 <code>embed</code>, <code>propose_takes</code>, <code>chronicle</code> 等付費 phase 隔離在 <code>gbrain dream</code> 之外 (<code>src/core/cycle/phase-table.ts:33-68</code>).</li>
+<li>劣勢: 若未將 MCP tool surface 限縮在 <code>verbs</code> (7 個動詞) 或 <code>core</code> (25 個工具, <code>&lt;5K</code> tokens schema, 見 <code>src/mcp/surface.ts:75-89</code>), 預設 <code>full</code> surface 會載入 <code>OPERATION_MANIFEST</code> 中高達 <code>231</code> 個操作定義, 對每次對話的 system/tool schema token 消耗極高 (<code>推論</code>, 具體 token 數未實測). 此外 <code>PGLite</code> 在本機累積超過 ~20 萬 chunks 後必須遷移至獨立 <code>Postgres</code> 實例 (<code>docs/ENGINES.md:52</code>).</li>
+<li>結論: Keyless 與 <code>--safe</code> 模式零花費; 一旦啟用 <code>think</code> (<code>Opus</code>), <code>tokenmax</code> 與完整 <code>dream</code> cycle, 模型費用與本機記憶體需求會顯著上升.</li>
+</ul>
+<h3>隱私與資料外流</h3>
+<ul>
+<li>證據: <code>src/core/telemetry/client.ts:4-21</code> 與 <code>src/core/telemetry/endpoint.ts:2-18</code> 顯示 telemetry 預設為 <code>off</code> 採 opt-in, 且目前釋出版本內建端點回傳 <code>null</code> (除非手動設定 <code>GBRAIN_TELEMETRY_URL</code>), 無資料傳出; <code>src/core/write-gate.ts:6-24,51</code> 實作零 LLM 的確定性 <code>write_gate</code>, 依寫入信任層級 (<code>external_untrusted</code>, <code>agent_written</code>) 掃描並標記或隔離可疑注入內容; <code>src/core/transcripts/archive-default.ts:4-61</code> 規定 <code>transcripts.archive.enabled</code> 未設定時, 只要判斷為個人腦 (<code>audience === 'personal'</code>) 即預設自動開啟本機對話歸檔; <code>src/core/facts/writeback-config.ts:2,31</code> 則將自動抽取寫回 (<code>memory.auto_writeback</code>) 預設設為 <code>off</code>; <code>README.md:190</code> 明示設定 embedding 或 chat key 後, 包含對話歸檔在內的索引文字都會送往該 AI provider.</li>
+<li>優勢: 徹底遵循&quot;預設不發送遙測&quot;, 遠端不實作自動對話側錄 (remote caller 強制關閉 archive), 並具備明確的 trust-tier 與秘密遮罩機制 (<code>src/commands/serve-http.ts</code> 亦為遠端 HTTP MCP 提供 OAuth 2.1 與 scope 控管).</li>
+<li>劣勢: 對個人電腦上的 <code>personal</code> brain 而言, 即使未主動匯入, 本機 session transcript 歸檔 (<code>archive</code>) 仍會在未明確關閉時自動納入索引; 若同時開啟了雲端 embedding (如 <code>Voyage</code> / <code>OpenAI</code>), 過去的對話內容就會連帶上傳至該向量服務商.</li>
+<li>結論: 純離線 keyless 部署幾乎無外流風險; 若結合雲端 API 使用, 建議明確執行 <code>gbrain transcripts archive off</code> 關閉自動對話歸檔以縮小外流範圍.</li>
+</ul>
+<h3>整合與維運負擔</h3>
+<ul>
+<li>證據: <code>src/</code> 目錄下包含 <code>4,483</code> 支 <code>.ts</code> 檔案與 <code>3,910</code> 行的 <code>src/schema.sql</code>; <code>src/core/pglite-lock.ts:36-56</code> 與 <code>docs/ENGINES.md:80-83</code> 指出 PGLite 為單行程鎖定 (<code>&lt;data-dir&gt;.gbrain-owner.lock</code>), 當 <code>gbrain serve</code> 運行時, 執行 <code>access</code> / <code>sources</code> / <code>auth</code> 等管理指令會報 <code>pglite_busy</code> (<code>live_serve</code>) 拒絕; <code>src/commands/setup.ts:1098-1103</code> 透過 <code>syncBrainFirst</code> 呼叫 <code>src/core/setup/brain-first.ts:305-308</code>, 預設將 <code>&lt;!-- gbrain:brain-first:begin --&gt;</code> 指引區塊寫入 <code>~/.claude/CLAUDE.md</code> (Claude Code user instructions), 並於 <code>UserPromptSubmit</code> hook 加入每輪提醒 (<code>src/core/setup/brain-first.ts:88-101</code>); <code>SECURITY.md:62-119</code> 實作了 <code>gbrain-hook</code> wrapper 與 <code>--no-compile-autoload-bunfig</code>, 以防在不可信 repo 目錄啟動時載入惡意 <code>.env</code> 或 <code>bunfig.toml</code>.</li>
+<li>優勢: 團隊對工程安全性與冪等性考究極深, 所有 setup 寫入皆有 SHA-256 receipt 記錄可 <code>--remove</code> 完整復原, 並提供 <code>--dry-run</code> 預覽與 <code>gbrain doctor</code> 健康診斷, 且考量了不信任工作目錄下的 Bun/Git 安全邊界.</li>
+<li>劣勢: 版本發佈頻率極高 (<code>v0.60.809.0</code> 至 <code>master</code> <code>0.60.814.0</code> 短期內持續劇烈變動), 代碼庫極其龐雜 (含 Minions job queue, System One decide, Apple Contacts helper, OpenClaw/Hermes 轉接層等非核心功能). 對本 workspace 而言, <code>gbrain setup claude-code</code> 直接修改 <code>~/.claude/CLAUDE.md</code> 與 <code>~/.claude.json</code> / <code>settings.json</code> 的行為會與 <code>cc-plugin</code> 管理的設定檔衝突或被覆蓋, 且與現有已安裝的 <a href="session/claude-mem.html">Claude-Mem</a> 共用 hooks 須特別避開自動寫回重疊.</li>
+<li>結論: 工程完備度高但體積與變更速度沉重, 單人開發者僅為輕量筆記使用時維運成本偏高.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<h3>安裝與快速體驗指令</h3>
+<pre><code class="language-bash"># 1. 安裝 (需 Bun &gt;= 1.4.4; 切勿使用 npm install -g gbrain, npm 上的同名套件為無關 GPU 函式庫)
+bun install -g github:garrytan/gbrain#stable
+
+# 2. 預覽設定變更 (不實際寫入 ~/.claude/CLAUDE.md 與 hooks)
+gbrain setup claude-code --dry-run
+
+# 3. 若要避免修改 CLAUDE.md, 可帶入 --no-instructions 並指定精簡 tool surface
+gbrain init --pglite --no-embedding
+gbrain import ~/Documents/notes --no-embed
+gbrain serve --surface core --advertise core
+</code></pre>
+<h3>規模與本機現況</h3>
+<ul>
+<li><strong>本機現況</strong>: <code>gbrain</code> <code>未安裝</code> (<code>which gbrain</code> 無結果); <code>bun</code> 已安裝於 <code>/Users/shuk/.bun/bin/bun</code>, 版本為 <code>1.4.4</code> (剛好符合 <code>package.json:281</code> 的 <code>&gt;=1.4.4</code> 門檻).</li>
+<li><strong>MCP Surface 規模</strong>: <code>full</code> 共 231 個操作; <code>starter</code> 約 20+ 個日常操作; <code>core</code> 固定 25 個純記憶操作; <code>verbs</code> 僅 7 個凍結動詞 (<code>src/mcp/surface.ts:1-132</code>).</li>
+<li><strong>資料庫規模天花板</strong>: 單機 <code>PGLite</code> 建議上限約 <code>200K</code> chunks (~30K 頁一般筆記), 超過後需 <code>gbrain migrate --to postgres</code> 轉往獨立 Postgres (<code>docs/ENGINES.md:49-54</code>).</li>
+<li><strong>注意事項</strong>: 本機已安裝 <a href="session/claude-mem.html">Claude-Mem</a> (<code>17.2.4</code>), 且 <code>~/.claude</code> 設定由 <code>cc-plugin</code> 控管; 若未來測試 GBrain, 應避免直接執行無旗標的 <code>gbrain setup claude-code</code>, 改以獨立 <code>GBRAIN_HOME</code> 目錄搭配 <code>--no-instructions</code> 及純手動 MCP 註冊測試.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="session/claude-mem.html">Claude-Mem</a> — 本機已安裝的自動 session observation 記憶 plugin</li>
+<li><a href="session/agentmemory.html">AgentMemory</a> — 跨 agent 共用 session 記憶 server</li>
+<li><a href="session/mempalace.html">MemPalace</a> — 逐字儲存對話的離線記憶宮殿</li>
+<li><a href="session/memsearch.html">memsearch</a> — Zilliz 出品的 Markdown-first session 記憶與 Milvus 索引</li>
+<li><a href="codegraph.html">CodeGraph</a> — 專注跨檔 symbol 與呼叫鏈的程式碼結構圖譜</li>
+<li><a href="GBrain%20Self-Wiring%20Memory%20Layer%20Tutorial%20%28MarkTechPost%29.html">MarkTechPost GBrain 實作教學</a> — <code>v0.38.2.0</code> 動手建庫與 CLI 實測教學筆記</li>
+<li><a href="https://github.com/garrytan/gbrain" target="_blank" rel="noopener noreferrer">GBrain GitHub Repository</a></li>
+<li><a href="https://github.com/garrytan/gbrain/blob/master/docs/ENGINES.md" target="_blank" rel="noopener noreferrer">GBrain Engines 文件</a></li>
+<li><a href="https://github.com/garrytan/gbrain/blob/master/SECURITY.md" target="_blank" rel="noopener noreferrer">GBrain Security 模型</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/memory/gbrain.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

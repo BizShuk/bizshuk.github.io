@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>OpenGSC — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>service</span>
+        <span class="sep">/</span>
+        <span>gsc</span>
+        <span class="sep">/</span>
+        <span>OpenGSC</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/fenjo26/opengsc" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>OpenGSC</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/fenjo26/opengsc" target="_blank" rel="noopener noreferrer">https://github.com/fenjo26/opengsc</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code> / <code>service</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td><code>fenjo26</code> (<code>https://opengsc.org/</code>) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>71 stars, 40 forks, 0 open issues, no GitHub releases (<code>package.json</code> <code>v1.19.0</code>), last push <code>2026-12-13</code> (2026-12-14 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-14</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>自架 VPS 的全能型 SEO 作業系統, 結合多帳號 GSC/GA4/Clarity 看板, 115 工具 MCP Server, AI 內容生成套件與選配 Expired Drops / PBN / 私網索引器</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>fenjo26/OpenGSC</code> (<code>v1.19.0</code>, <code>MIT</code>) 是一款建構於 Next.js 16 + Prisma 7 + SQLite 的重裝自架 SEO 平台 (<code>71</code> stars, 支援包含簡體中文在內的 <code>8</code> 種介面語言). 最大優勢是功能覆蓋極廣——從多帳號 GSC 彙總, AEO 品牌能見度, 毒性外鏈 (<code>Disavow</code>), 競品研究, AI 文案流水線 (自動推播 WordPress) 到內建 <code>115</code> 個工具的 MCP Server (<code>含 EXPLAIN 字節碼守衛的只讀 SQL 查詢工具</code>); 最大限制是系統高度膨脹 (<code>1,653</code> 個檔案, 夾帶 <code>ssh2</code>, <code>playwright</code>, <code>socks</code> 等重型依賴), <code>Account.refresh_token</code> 與 <code>seoSettings</code> 仍明文存於 SQLite, 且內建<strong>違反搜尋引擎規範的 Private Indexer (Doorway/Cloaking) 與 PBN/Drops 模組</strong> (雖預設隔離且未啟用). 適合<code>能自主控管 VPS 資安與合規邊界, 需要一站式 GSC + AI 寫作 + 代理查詢 MCP 的重度 SEO 營運者</code> (<code>有條件採用</code>: 僅建議使用其白帽分析與 MCP 模組, 私網索引器對正式網域具極高拔權風險).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>將傳統 SaaS SEO 套件, 多帳號 Search Console, 內容產製與網域管理全數塞進單一 VPS 實例 (<code>Next.js 16.4.6</code> + <code>Prisma 7.9.1</code> + <code>better-sqlite3</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級 / 模組</th>
+<th>技術 / 位置</th>
+<th>核心功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心控制台與多語系</td>
+<td>Next.js <code>16.4.6</code> + React <code>19</code> + Tailwind v4 (<code>src/app/</code>)</td>
+<td>8 語系切換 (含 <code>zh</code> 簡體中文), 單一工作區多人角色 (<code>isOwner</code> + 密碼成員), 帳號與站點分離</td>
+</tr>
+<tr>
+<td>SEO 與 AEO 模組</td>
+<td><code>src/app/api/aeo/</code>, <code>backlinks/</code>, <code>audit/</code>, <code>ai-readiness/</code></td>
+<td>GSC/GA4/Clarity 整合, Striking Distance, 內容衰退, 排名追蹤, AEO 引用佔比與外鏈毒性檢測</td>
+</tr>
+<tr>
+<td>AI 內容與發布套件</td>
+<td><code>/seo-tools</code>, <code>/publishing</code>, <code>src/lib/seo/</code></td>
+<td>競品研究, 實體大綱, 文章生成 (BYOK API key) 與 WordPress 自動發布</td>
+</tr>
+<tr>
+<td><code>115</code> 工具 MCP Server</td>
+<td><code>/api/mcp</code> (<code>src/lib/mcp/tools*.ts</code>, <code>sqlGuard.ts</code>)</td>
+<td>分為 <code>local</code>, <code>quota</code>, <code>net</code>, <code>paid</code> (<code>confirm: true</code> 門檻) 四級, 並附安全驗證後的唯讀 SQLite 查詢</td>
+</tr>
+<tr>
+<td>選配高風險灰黑帽模組</td>
+<td><code>src/lib/drops/</code>, <code>src/lib/pbn/</code>, <code>src/lib/indexer/</code>, <code>docs/RESPONSIBLE-USE.md</code></td>
+<td>過期網域 (<code>Drops</code>) 挑選與復活, PBN 連結網絡, 以及透過 DNS/UA Cloaking 的 <code>Private Indexer</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>功能完整性與多語系</td>
+<td>支援 8 語系 (含簡中), 涵蓋 GSC, AEO, 排名, 外鏈, 內容生成到 WordPress 發布</td>
+<td>全庫達 <code>1,653</code> 檔且涵蓋灰黑帽模組, 維護與安全審計面極大</td>
+<td>功能最像全套商用 SEO SaaS 的開源替代品</td>
+</tr>
+<tr>
+<td>MCP 架構與 AI 協作</td>
+<td><code>115</code> 工具分 4 個成本層級 (<code>paid</code> 需 <code>confirm: true</code>), <code>execute_sql_query</code> 含 EXPLAIN 字節碼阻斷憑證洩漏</td>
+<td><code>115</code> 工具對 Agent 上下文負荷重; 帶 <code>?token=</code> URL 參數形式降權僅讀</td>
+<td>MCP 成本防護與 SQL 沙盒防線設計極為考究</td>
+</tr>
+<tr>
+<td>安全邊界, 憑證與合規</td>
+<td>Bearer Token (<code>ogsc_</code>) 改採 <code>&lt;prefix&gt;:sha256:&lt;hex&gt;</code> 雜湊儲存; 備份支援 OpenSSL AES-256-CBC 加密; <code>safeFetch</code> 防 SSRF</td>
+<td><code>Account.refresh_token</code> 與 <code>User.seoSettings</code> 仍為 SQLite 明文欄位; <code>Private Indexer</code> 明確違反 Google 規範</td>
+<td>白帽模組可用, 但須確保 SQLite 磁碟安全並禁用 Doorway 模組</td>
+</tr>
+<tr>
+<td>部署門檻與維護活躍度</td>
+<td>附一鍵 VPS 安裝腳本 <code>install.sh</code> 與 <code>compose.yaml</code>; <code>266</code> 支測試檔, 截至 <code>2026-12-13</code> 持續高頻更新</td>
+<td>依賴 <code>ssh2</code>, <code>socks</code>, <code>playwright</code> (可選) 與 <code>sharp</code> 原生編譯, <code>install.sh</code> 需 <code>sudo</code> 執行; 無正式 GitHub Release</td>
+<td>適合熟悉 Docker / VPS 的玩家, 建議優先走 Docker Compose 而非直接 <code>sudo curl|bash</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>功能完整性與多語系</h3>
+<ul>
+<li>證據: <code>README.md:39-53</code> 列出 <code>en</code>, <code>ru</code>, <code>uk</code>, <code>fr</code>, <code>es</code>, <code>de</code>, <code>zh</code> (簡體中文), <code>nl</code> 八種介面語系並同步 Telegram/Slack 告警語系; <code>git/trees/main</code> (<code>2026-12-14</code> via GitHub API) 顯示全庫 <code>1,653</code> 個檔案 (其中 <code>src/</code> 佔 <code>1,353</code> 個), 涵蓋 AEO, Drops, PBN, SERP Monitor, Local Grid 與瀏覽器擴充 (<code>extension/</code>).</li>
+<li>優勢: 不需再自己拼裝多個 SEO 外部服務與文字寫作工具, 一套面板就能從關鍵字研究一路跑到發布 WordPress.</li>
+<li>劣勢: 許多模組 (如 <code>SERP Monitor</code>, <code>AEO</code>, <code>DataForSEO</code>) 仍需自備付費第三方 API Key 或代理池 (<code>proxies.ts</code>), 並非純靠免費 Google API 就能跑完全部功能.</li>
+<li>結論: <code>極為強大的 All-in-one SEO 工作台</code>, 但普通站長可能只會用到其中 30% 的功能.</li>
+</ul>
+<h3>MCP 架構與 AI 協作</h3>
+<ul>
+<li>證據: <code>docs/MCP-SETUP.md:8-44</code> 將 <code>115</code> 個工具分成 <code>local</code>, <code>quota</code>, <code>net</code>, <code>paid</code> 四層, 其中花費 AI 或 DataForSEO 點數的 <code>3</code> 個 <code>paid</code> 工具強制要求 <code>confirm: true</code> 才會執行, 並提示可由連線中的 Agent 免費代勞寫作; <code>src/lib/mcp/sqlGuard.ts:1-20</code> 對開放自由查詢的 <code>execute_sql_query</code> 實作三層防禦, 包括用 SQLite <code>EXPLAIN</code> 走訪 bytecode 來封鎖任何讀取 <code>shareToken</code>, <code>credentials</code>, <code>password</code>, <code>InstanceSetting</code> 等機密欄位的 <code>SELECT</code> (包含 CTE 與子查詢).</li>
+<li>優勢: 把 &quot;呼叫這支工具會不會燒錢 / 扣 Google 配額&quot; 與 &quot;資料洩漏風險&quot; 直接設計進 MCP 工具契約裡.</li>
+<li>劣勢: 一次掛載 <code>115</code> 個工具會明顯膨脹 Claude Code 或 Cursor 的 Tool Schema Context (<code>推論</code>); 且雖然 <code>sqlGuard</code> 用 <code>EXPLAIN</code> 過濾機密欄位, 仍屬把原始資料庫開放給 LLM 下 SQL 的高權限設計.</li>
+<li>結論: <code>MCP 分級計費提醒是業界少見的優秀設計</code>.</li>
+</ul>
+<h3>安全邊界, 憑證與合規</h3>
+<ul>
+<li>證據: <code>src/lib/security/apiTokens.ts:1-38</code> 將原本明文儲存的 <code>mcpToken</code> 升級為 <code>&lt;prefix&gt;:sha256:&lt;hex&gt;</code> 格式 (建立時僅顯示一次, 保留 12 字元識別前綴並於舊 Token 首次使用時自動轉雜湊); <code>src/lib/backup/crypto.ts:1-38</code> 提供相容 OpenSSL 的 <code>AES-256-CBC</code> (<code>PBKDF2 200k</code>) 資料庫備份加密; <code>src/lib/security/safeFetch.ts</code> 實作私有位址 SSRF 防護; 但 <code>prisma/schema.prisma:28-55</code> 顯示 <code>Account.refresh_token</code>, <code>Account.access_token</code> 與 <code>User.seoSettings</code> 仍為無加密字串欄位; <code>docs/RESPONSIBLE-USE.md:6-18</code> 官方明文承認 <code>Private Indexer</code> 採 doorway pages 與 UA/DNS cloaking, 違反 Google/Bing/Yandex 規範並可能導致整批網域被拔除索引.</li>
+<li>優勢: 作者對於安全漏洞修補 (如 Token 雜湊化, <code>sqlGuard</code> 三層防護) 與高風險功能的責任揭露非常誠實.</li>
+<li>劣勢: 核心 OAuth <code>refresh_token</code> 未加密落盤, 加上內建 <code>ssh2</code>, <code>socks</code> 與灰黑帽索引器模組, 若公司資安合規審計較嚴格會面臨阻礙.</li>
+<li>結論: <code>使用前必須明確劃清白帽與黑帽邊界</code>, 絕不可將正式品牌主站掛進 <code>Private Indexer</code> 或 <code>PBN</code> 模組.</li>
+</ul>
+<h3>部署門檻與維護活躍度</h3>
+<ul>
+<li>證據: <code>package.json:77-103</code> 相依 <code>next@16.4.6</code>, <code>prisma@7.9.1</code>, <code>better-sqlite3</code>, <code>ssh2</code>, <code>socks</code>, <code>nodemailer</code>, <code>recharts</code> 及可選 <code>playwright</code>; <code>README.md:30</code> 提供 <code>curl ... install.sh | sudo bash</code>, 並提供 <code>compose.yaml</code> (<code>file:/data/prod.db</code>); <code>package.json:24</code> 串列 <code>266</code> 個測試檔 (<code>未實測</code> 執行 <code>npm run test:unit</code>).</li>
+<li>優勢: 單一 SQLite (<code>prod.db</code>) 即可運作 (<code>MySQL</code> 文件註明為實驗性質無 parity 保證), 開發者直到 <code>2026-12-13</code> 仍保持高強度推進 (<code>v1.19.0</code>, <code>0</code> open issues).</li>
+<li>劣勢: <code>curl | sudo bash</code> 安裝腳本與大量原生套件 (<code>better-sqlite3</code>, <code>sharp</code>, <code>prisma</code>) 權限較高; 無 GitHub Releases 標籤封存紀錄 (<code>404</code>).</li>
+<li>結論: <code>強烈建議以 compose.yaml 容器隔離部署</code>, 避免直接在宿主機跑 <code>sudo</code> 安裝腳本.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>
+<p><strong>建議啟動方式 (Docker Compose, 優於 <code>sudo install.sh</code>)</strong>:</p>
+<pre><code class="language-sh">git clone https://github.com/fenjo26/opengsc.git
+cd opengsc
+cp .env.template .env   # 填入 NEXTAUTH_SECRET, NEXTAUTH_URL, GOOGLE_CLIENT_ID/SECRET
+docker compose up -d
+</code></pre>
+</li>
+<li>
+<p><strong>MCP 連線端點</strong>: <code>https://&lt;your-domain&gt;/api/mcp</code> (<code>Authorization: Bearer ogsc_...</code>, 在 Settings -&gt; Integrations 產生).</p>
+</li>
+<li>
+<p><strong>規模實測 (<code>2026-12-14</code> 透過 GitHub API 檢視, <code>未實測</code> 執行 <code>npm run test:unit</code>)</strong>: 全庫 <code>1,653</code> 檔 (<code>src/</code> <code>1,353</code> 檔), <code>266</code> 支測試檔, <code>115</code> 個 MCP 工具, 支援 <code>8</code> 種 UI 語系.</p>
+</li>
+<li>
+<p><strong>與同類工具差異</strong>: 相較 <a href="gsc-hub.html">gsc-hub</a> (SvelteKit 輕量純數據與買鏈) 與 <a href="SEOConsole.html">SEOConsole</a> (SvelteKit 嚴謹加密但未過實網 API 驗證), <code>OpenGSC</code> 是體積與功能都最大的 Next.js 全端 SEO 套件 (多了 AI 寫作, Drops, PBN 與私網索引器), 但也帶來最高的依賴複雜度與合規風險.</p>
+</li>
+<li>
+<p><strong>本機現況</strong>: 尚未在本機部署或執行.</p>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="gsc-hub.html">gsc-hub</a> — 輕量 SvelteKit 自架多帳號 GSC 與 <code>generativeAi</code> 追蹤平台 (<code>MIT</code>)</li>
+<li><a href="SEOConsole.html">SEOConsole</a> — 整合 GSC/GA4/GTM/Clarity 並以 <code>AES-256-GCM</code> 加密憑證的控制台 (<code>AGPL-3.0</code>, 尚未實測真 API)</li>
+<li><a href="https://github.com/fenjo26/opengsc" target="_blank" rel="noopener noreferrer">GitHub Repository: fenjo26/opengsc</a></li>
+<li><a href="https://github.com/fenjo26/opengsc/blob/main/docs/RESPONSIBLE-USE.md" target="_blank" rel="noopener noreferrer">Responsible Use &amp; Risk Disclosures</a></li>
+<li><a href="https://github.com/fenjo26/opengsc/blob/main/docs/MCP-SETUP.md" target="_blank" rel="noopener noreferrer">MCP Setup Guide</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/service/gsc/OpenGSC.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

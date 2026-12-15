@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Claude-Mem — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>memory</span>
+        <span class="sep">/</span>
+        <span>session</span>
+        <span class="sep">/</span>
+        <span>claude-mem</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/thedotmack/claude-mem" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>Claude-Mem</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/thedotmack/claude-mem</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Alex Newman (<code>plugin/.claude-plugin/plugin.json:6</code>) / <code>Apache-2.0</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td><code>122,035</code> stars, <code>10,651</code> forks, <code>140</code> open issues, last commit <code>2026-12-06</code>, latest release <code>v17.2.4</code> (<code>2026-12-04</code>) (<code>2026-12-07</code> via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td><code>2026-12-07</code></td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>給 Claude Code 與多種 coding agents 用的自動 cross-session 記憶 plugin, 以背景 observer LLM 壓縮 tool 活動並提供漸進式 MCP 檢索</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>Claude-Mem</code> 是透過 hooks 自動攔截 tool 呼叫, 交給獨立背景 observer LLM 壓縮成結構化 observation 與 session summary, 再於下次 <code>SessionStart</code> 注入精簡 index 的自動記憶系統. 最大優勢是對 Claude Code 原生開箱即用, 並以三步驟 progressive disclosure (<code>search</code> -&gt; <code>timeline</code> -&gt; <code>get_observations</code>) 與 <code>10,000</code> 字元 budget 控制主對話 token 耗用; 最大限制是背景 observer 每次對話持續累積耗費額外 LLM token, runtime 相依較重 (<code>Node + Bun + uv/chroma-mcp</code>), 且預設 <code>PostHog</code> telemetry 開啟, secret 自動遮罩關閉. 與同類工具相比: <a href="mempalace.html">MemPalace</a> 主張零 LLM 呼叫的逐字儲存與本機 ONNX embedding, <a href="agentmemory.html">AgentMemory</a> 偏重常駐 server 下的跨 agent 協調與四層衰減, <a href="memsearch.html">memsearch</a> 以每日 <code>.md</code> 為單一真實來源並以 Milvus 建置可重建索引, <a href="../gbrain.html">GBrain</a> 則是針對 Markdown/Obsidian 知識庫的 <code>brain-first</code> 知識圖譜而非自動攔截 tool I/O. 建議 <code>採用</code> 作為 Claude Code 單一主力自動 session 記憶引擎, 前提是關閉預設 telemetry, 開啟 secret redaction, 並避免與其他工具的 auto-save hooks 並存.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>Claude Code 跨 session 後容易遺忘先前決策與解過的 bug, 若把完整歷史硬塞進 context 又會迅速爆掉視窗. <code>Claude-Mem</code> 在主 agent 旁掛載一套事件驅動 pipeline: hooks 捕捉互動, 本機 Bun HTTP worker 佇列處理並驅動 observer model 萃取精要, 存入 SQLite FTS5 與本機 Chroma 向量庫, 下個 session 僅帶入精簡時間線並讓 agent 按需透過 MCP 展開. 注意 npm 套件上的 <code>claude-mem</code> CLI 負責安裝與管理, 實際運作核心是包含 hooks, worker 與 skills 的 plugin 組合 (<code>package.json:29-80</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元件</th>
+<th>機制與位置</th>
+<th>職責</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hooks</td>
+<td><code>plugin/hooks/hooks.json:6-184</code></td>
+<td>監聽 <code>Setup</code>, <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PostToolUse</code>, <code>PreToolUse</code>, <code>Stop</code>, <code>SubagentStop</code>, <code>SessionEnd</code></td>
+</tr>
+<tr>
+<td>Worker</td>
+<td><code>bun:sqlite</code> HTTP service (<code>127.0.0.1:37701</code>)</td>
+<td>管理 session 佇列, 執行 observer, 提供 <code>/viewer</code> 與 My Work UI, 處理 auto-update 與 sync</td>
+</tr>
+<tr>
+<td>Observer</td>
+<td><code>ClaudeProvider</code>, <code>OpenRouter</code>, <code>Gemini</code>, <code>Codex</code>, <code>OpenAICompat</code></td>
+<td>背景 LLM agent, 將 tool I/O 轉成 observation 與 session 總結</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><code>~/.claude-mem/claude-mem.db</code> (FTS5) + <code>chroma-mcp</code> (<code>uvx</code>)</td>
+<td>雙軌儲存關鍵字與向量索引 (<code>CLAUDE_MEM_RUNTIME=server</code> 可接 Postgres + pgvector)</td>
+</tr>
+<tr>
+<td>MCP &amp; Skills</td>
+<td><code>src/servers/mcp-server.ts</code>, <code>plugin/skills/mem-search/SKILL.md</code></td>
+<td>提供 <code>search</code>, <code>timeline</code>, <code>get_observations</code>, <code>smart_*</code> AST 導覽, <code>save_memory</code>, <code>work_state_*</code></td>
+</tr>
+<tr>
+<td>設定</td>
+<td><code>~/.claude-mem/settings.json</code> (<code>src/shared/SettingsDefaultsManager.ts</code>)</td>
+<td>控制 provider, model, <code>CLAUDE_MEM_MODE</code> (如 <code>code--chill</code>, <code>code--zh</code>), 隱私與過濾規則</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>檢索品質與漸進式展開</td>
+<td>三層檢索大幅省 token, relevance 模式有 Chroma + FTS5 RRF 融合排序, 含 <code>smart_*</code> AST 導覽</td>
+<td>預設 <code>all-MiniLM-L6-v2</code> 偏重英文且 FTS5 <code>unicode61</code> 對中文須降級 <code>LIKE</code>, 預設 90 天視窗過濾舊資料</td>
+<td>架構嚴謹可省主視窗, 繁中語意檢索受限</td>
+</tr>
+<tr>
+<td>Token 與額外 LLM 成本</td>
+<td>主對話 <code>SessionStart</code> 上限 <code>10,000</code> chars, 支援 <code>code--chill</code>, tier routing 與 tool/subagent 過濾</td>
+<td>背景 observer 每 generation 對話累積至 <code>100,000</code> chars (約 <code>26K tokens</code>/turn), Claude 預設 batch 為 <code>1</code></td>
+<td>主對話省 token, 成本轉嫁至背景 observer</td>
+</tr>
+<tr>
+<td>隱私與 Telemetry/雲端預設</td>
+<td><code>&lt;private&gt;</code> 標籤線性剝除並可阻斷儲存, Cloud Sync 為 opt-in, telemetry 具路徑與錯誤遮罩</td>
+<td><code>PostHog</code> telemetry 預設 opt-out 開啟且啟用 IP geoip, secret redaction 預設關閉, 安裝器預設推 <code>cmem</code> hosted</td>
+<td>需手動調整設定才能達嚴格本機隱私標準</td>
+</tr>
+<tr>
+<td>整合方式與維運負擔</td>
+<td>Claude Code 原生開箱即用, 支援近 20 種 agent/IDE, 具 supervisor 與自癒重啟</td>
+<td>綁定 <code>Node + Bun + uv/chroma-mcp</code> 三套執行環境, 雙常駐程序與 DB 膨脹 (<code>~283 MiB</code>), 與他牌 hooks 互斥</td>
+<td>整合度最高但最重型, 單裝一套即可</td>
+</tr>
+</tbody>
+</table></div>
+<h3>檢索品質與漸進式展開</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/servers/mcp-server.ts:729-836</code> 與 <code>plugin/skills/mem-search/SKILL.md:37-100</code>: <code>mem-search</code> 強制規範三步驟檢索: <code>search</code> 取 index (估計每筆 <code>~50-100 tokens</code>, <code>未實測</code>) -&gt; <code>timeline</code> 取前後脈絡 -&gt; <code>get_observations</code> 只對選定 ID 取全文 (估計每筆 <code>~500-1,000 tokens</code>, 單次上限 <code>100</code> 筆, <code>未實測</code>). 同 server 另整合 <code>smart_search</code>, <code>smart_outline</code>, <code>smart_unfold</code> (<code>src/servers/mcp-server.ts:1048-1182</code>) 使用 tree-sitter 解析 AST 摺疊程式碼.</li>
+<li><code>src/services/worker/search/SearchOrchestrator.ts:121-218</code>: 當 <code>orderBy === 'relevance'</code> 時, 以 Chroma 向量候選與 SQLite FTS5 關鍵字結果做 Reciprocal Rank Fusion (<code>fuseByReciprocalRank</code>), 確保精確識別字不被 embedding 漏掉; 若為 <code>date_desc</code>/<code>date_asc</code> 則先查 Chroma 再以 <code>supplementEmptyCategories</code> 從 SQLite 補齊空類別.</li>
+<li><code>src/services/worker/search/types.ts:6-13</code> 與 <code>src/shared/SettingsDefaultsManager.ts:784</code>: 無指定日期的語意與時間軸搜尋預設套用 <code>90</code> 天視窗 (<code>RECENCY_WINDOW_MS</code>, <code>CLAUDE_MEM_SEARCH_RECENCY_DAYS: '90'</code>).</li>
+<li><code>src/services/sqlite/search-query.ts:1-35</code> 與 <code>src/services/worker/search/SearchOrchestrator.ts:223-224</code>: SQLite FTS5 使用 <code>unicode61</code> tokenizer 無法斷詞 CJK, 泰文, 韓文等 <code>UNSEGMENTED_SCRIPT</code>, 程式碼改以 <code>buildSubstringClause</code> 降級為 <code>LIKE %term%</code> 子字串掃描; <code>SettingsDefaultsManager.ts:754-755,778-779</code> 亦指出預設 <code>all-MiniLM-L6-v2</code> 為英文調校模型, 且 <code>SearchOrchestrator.ts:223-224</code> 註記 CJK 查詢在 Chroma 中容易出現 prompts 擠掉 observations 的現象.</li>
+<li><code>src/services/context/ContextBudget.ts:9,18,56-129</code>: <code>SessionStart</code> 注入字元硬上限為 <code>10,000</code> chars (預留 <code>512</code> chars 給系統 banner), 超出時依序裁剪 full narrative -&gt; last summary -&gt; last message -&gt; sessions -&gt; 折半 observations.</li>
+</ul>
+</li>
+<li>優勢: 三層揭露設計能有效防止無關歷史灌爆 context window, RRF 混合搜尋兼顧語意與精確符號名稱, <code>PreToolUse</code> 與 <code>smart_*</code> 也直接輔助程式碼檔案導覽.</li>
+<li>劣勢: 中文與跨語系查詢在 FTS5 退回全表/索引 <code>LIKE</code> 掃描且受限於英文向量模型, 混合中英文筆記的語意命中率較弱 (<code>推論</code>, 未實際量化測試召回率); 超過 90 天的語意記憶預設不會在無日期搜尋中出現.</li>
+<li>結論: 漸進式檢索與混合排序設計成熟, 英文程式開發場景極佳, 繁中情境需依賴明確關鍵字或調整 recency 視窗.</li>
+</ul>
+<h3>Token 與額外 LLM 成本</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/services/worker/ClaudeProvider.ts:1588</code> 與 <code>src/shared/SettingsDefaultsManager.ts:629,664</code>: <code>CLAUDE_MEM_CLAUDE_OBSERVATION_BATCH_SIZE</code> 與 <code>CLAUDE_MEM_OPENAI_COMPAT_OBSERVATION_BATCH_SIZE</code> 預設皆為 <code>'1'</code>, 即預設每個 <code>PostToolUse</code> 事件都觸發一次 observer 呼叫 (Codex 預設為 <code>'8'</code>).</li>
+<li><code>src/shared/observer-recycle.ts:22-35</code> 與 <code>src/shared/SettingsDefaultsManager.ts:709-713</code>: Observer 在單一 session 內維持有狀態長對話, 累積每個 tool call 直到超過 <code>CLAUDE_MEM_OBSERVER_MAX_CONVERSATION_CHARS</code> (<code>100,000</code> chars, 約 <code>25K</code> tokens) 才輪替新 generation; 原始碼註解引用 <code>#5023</code> 數據表示舊預設 <code>400,000</code> chars 時單次 observer turn 約耗 <code>100K tokens</code>, 調降為 <code>100,000</code> chars 後降至約 <code>26K tokens</code> (<code>未實測</code>於本機).</li>
+<li><code>src/shared/SettingsDefaultsManager.ts:573,679,716-717,734-738</code>: 預設 observer 模型為 <code>haiku</code> 並啟用 <code>CLAUDE_MEM_TIER_ROUTING_ENABLED: 'true'</code> (<code>simple: haiku</code>, <code>smart: sonnet</code>); <code>CLAUDE_MEM_OBSERVE_BARE_PROMPTS: 'false'</code> 將純 user prompt 附帶在下次 tool 事件上合併處理; <code>CLAUDE_MEM_MEDIA_INFERENCE_ENABLED: 'false'</code> 預設不把圖片送給 observer 計費.</li>
+<li><code>plugin/modes/code--chill.json:1-15</code>: 提供 <code>code--chill</code> 精簡模式, 指引 observer 對狀態檢查, 安裝套件, 常規重構輸出 <code>&lt;skip_summary reason=&quot;noise&quot; /&gt;</code> 減少噪音與紀錄量.</li>
+</ul>
+</li>
+<li>優勢: 主 agent 的 <code>SessionStart</code> 僅吸收 compact index, 且有 <code>bare prompts</code> 合併, <code>skip tools</code>, <code>subagent</code> 過濾與 <code>code--chill</code> 等多種節流開關.</li>
+<li>劣勢: 背景 observer 的累積式對話架構代表長 session 仍會重複輸入大量歷史 token, 若頻繁呼叫 <code>Read</code>/<code>Grep</code>/<code>Bash</code> 而未開啟 <code>code--chill</code> 或提高 batch size, 會持續消耗 API 費用或 Claude 訂閱額度 (<code>five_hour</code> 預設 guard 上限 <code>0.95</code>, 見 <code>SettingsDefaultsManager.ts:668</code>).</li>
+<li>結論: 省下了主對話視窗的 token 空間, 但付出了背景 observer 的額外運算成本, 建議視配額啟用 <code>code--chill</code> 或調高 batch size.</li>
+</ul>
+<h3>隱私與 Telemetry / 雲端預設</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/utils/tag-stripping.ts:6-13,181,185-213</code> 與 <code>src/services/worker/validation/PrivacyCheckValidator.ts:21-50</code>: 支援 <code>&lt;private&gt;</code>, <code>&lt;claude-mem-context&gt;</code>, <code>&lt;system-reminder&gt;</code> 等標籤於 capture 入口進行線性剝除, 若整個 prompt 剝除後只剩空白則跳過整輪 observation 與 summary 生成.</li>
+<li><code>src/shared/SettingsDefaultsManager.ts:719-723</code> 與 <code>src/utils/redaction.ts:12-19</code>: 內建憑證自動遮罩 <code>CLAUDE_MEM_REDACT_ENABLED</code> 與 <code>CLAUDE_MEM_REDACT_GENERIC_ENABLED</code> <strong>預設皆為 <code>'false'</code> (opt-in)</strong>; 未開啟時, tool I/O 中未被 <code>&lt;private&gt;</code> 包住的 API key, Cookie 或密碼將原封不動進入本地 DB 並送往 observer model.</li>
+<li><code>src/services/telemetry/consent.ts:44-72,165-195</code> 與 <code>src/services/telemetry/common.ts:19-37,56-100</code>: 使用 <code>PostHog</code> (<code>https://us.i.posthog.com</code>), 權限判定最後一層為 <code>return { enabled: true, source: 'default' }</code> (<strong>預設 opt-out</strong>); 除非設定 <code>DO_NOT_TRACK</code>, <code>CLAUDE_MEM_TELEMETRY=0</code> 或執行 <code>npx claude-mem telemetry disable</code>, 否則會上報版本, OS, IDE, provider, <code>db_observation_count</code>, <code>db_size_mb</code> 及去路徑後的 <code>$exception</code> stack trace, 且 <code>telemetry.ts:86-94</code> 將 <code>disableGeoip</code> 設為 <code>false</code> 允許伺服器依 IP 推估國家/城市.</li>
+<li><code>src/npx-cli/commands/install.ts:1545-1565,2739-2754</code> 與 <code>src/shared/SettingsDefaultsManager.ts:606-610,786-796</code>: 互動式安裝 <code>promptProvider</code> 預設勾選 <code>initialValues: ['cmem']</code> 並引導瀏覽器登入 <code>cmem.ai</code> 使用 hosted observer (註解說明這是有意與 headless 預設 <code>'claude'</code> 分歧的商業導流設計); Cloud Sync (<code>CLAUDE_MEM_CLOUD_SYNC_HUB_URL</code>) 與 TeamBrain 預設為空 (opt-in).</li>
+</ul>
+</li>
+<li>優勢: 核心資料庫與向量索引預設在本機運行, Cloud Sync 為完全 opt-in, telemetry 程式碼有嚴格的白名單與路徑脫敏機制 (<code>scrub.ts</code> / <code>error-scrub.ts</code>), 不會上傳對話與觀察內文.</li>
+<li>劣勢: 預設隱私姿態偏向寬鬆 (<code>telemetry</code> 預設開啟含 geoip, <code>secret redaction</code> 預設關閉), 且互動式安裝器刻意將 hosted <code>cmem</code> 設為首選; 此外所有未標記 <code>&lt;private&gt;</code> 的程式碼與 terminal 輸出都會透過 observer 傳給設定的 LLM API.</li>
+<li>結論: 必須手動執行 <code>telemetry disable</code> 並開啟 <code>CLAUDE_MEM_REDACT_ENABLED=true</code>, 否則敏感憑證外洩給 observer model 與預設遙測上報都是明確風險.</li>
+</ul>
+<h3>整合方式與維運負擔</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>plugin/hooks/hooks.json:6-184</code> 與 <code>src/npx-cli/commands/ide-detection.ts:62-220</code>: 對 Claude Code 深度整合 9 個 hook 事件點與 stdio MCP (<code>plugin/.mcp.json</code>), 同時為 Codex CLI, Cursor, OpenCode, Antigravity, Gemini, Windsurf, OpenClaw, Devin, Hermes, Pi 等近 20 種平台提供原生 hooks, plugin 或 MCP 適配.</li>
+<li><code>package.json:82-85</code>, <code>src/services/sync/ChromaMcpManager.ts:131-161</code> 與 <code>src/shared/SettingsDefaultsManager.ts:740-753</code>: 強制要求 Node.js (<code>^20.19.0 || &gt;=22.12.0</code>), Bun (<code>bun:sqlite</code> 必要執行環境), 以及透過 <code>uvx</code> 執行鎖定版本的 Python <code>chroma-mcp==0.2.6</code> (<code>chromadb==1.5.9</code> + <code>onnxruntime&gt;=1.20</code>). 程式碼內建複雜的 <code>uv</code> scratch 清理, breaker 與 writer lock 以應對 Python 相依崩潰與 NTFS/macOS 環境問題.</li>
+<li><code>src/shared/SettingsDefaultsManager.ts:598,619,845,916-923</code>: Worker 預設 <code>CLAUDE_MEM_IDLE_EXIT_SEC: '0'</code> 常駐不退出, 圖片擷取 (<code>CLAUDE_MEM_MEDIA_CAPTURE_ENABLED</code>) 與自動更新 (<code>CLAUDE_MEM_AUTO_UPDATE</code>) 預設開啟, 但自動 DB 備份 (<code>CLAUDE_MEM_BACKUP_ENABLED</code>) 預設關閉 (<code>'false'</code>), 資料庫無總容量上限.</li>
+<li>本機實測現況 (<code>2026-12-07</code>): 本機 <code>~/.claude-mem/claude-mem.db</code> 已達 <code>~283 MiB</code> (含 <code>4.0 MiB</code> WAL); 歷史上 <code>2026-11-17</code> 曾因找不到 Bun 而留下 <code>~/.claude-mem/CAPTURE_BROKEN</code> 記錄, 目前補齊 Bun <code>1.4.4</code> 與 <code>uv 0.10.9</code> 後 daemon 運作正常 (<code>observer-health.json</code> <code>consecutiveFailures: 0</code>).</li>
+</ul>
+</li>
+<li>優勢: 跨平台支援面極廣, Claude Code plugin 機制讓一般使用者幾乎零手動配置就能開始累積專案記憶, 且 worker 具備斷線重啟與自癒能力.</li>
+<li>劣勢: 同時維護 <code>Node + Bun + Python uvx/Chroma</code> 三套 runtime 與兩個背景 daemon, 磁碟占用會隨使用時間持續放大, 且若同時安裝 <a href="agentmemory.html">AgentMemory</a> 或 <a href="mempalace.html">MemPalace</a> 的 hooks 會導致每個 tool call 被重複擷取兩次.</li>
+<li>結論: 整合體驗成熟完整, 但系統重量級且維運相依多, 不適合與其他 auto-capture 工具疊加使用.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<h3>安裝與常用設定</h3>
+<pre><code class="language-bash"># 透過 Claude Code plugin 安裝 (推薦於 Claude Code 內執行)
+/plugin marketplace add thedotmack/claude-mem
+/plugin install claude-mem
+
+# 或透過 CLI 安裝與診斷 (純本機不走 cmem hosted 可帶 --provider)
+npx claude-mem install --provider claude
+npx claude-mem doctor
+npx claude-mem telemetry disable
+</code></pre>
+<p>建議寫入 <code>~/.claude-mem/settings.json</code> 的安全與節流調校:</p>
+<ul>
+<li><code>CLAUDE_MEM_MODE</code>: 改為 <code>code--chill</code> 或 <code>code--zh</code> 以減少噪音摘要</li>
+<li><code>CLAUDE_MEM_REDACT_ENABLED</code>: 設為 <code>&quot;true&quot;</code> (視需求加 <code>&quot;CLAUDE_MEM_REDACT_GENERIC_ENABLED&quot;: &quot;true&quot;</code>) 開啟憑證自動遮罩</li>
+<li><code>CLAUDE_MEM_SKIP_SUBAGENT_OBSERVATIONS</code>: 重度使用 subagent 時設為 <code>&quot;true&quot;</code>, 或以 <code>CLAUDE_MEM_SKIP_AGENT_TYPES</code> 排除特定子代理</li>
+<li><code>CLAUDE_MEM_SEARCH_RECENCY_DAYS</code>: 預設 <code>&quot;90&quot;</code>, 若需搜尋超過三個月的歷史記憶可設為 <code>&quot;0&quot;</code></li>
+<li><code>CLAUDE_MEM_CHROMA_ENABLED</code>: 設為 <code>&quot;false&quot;</code> 可停用 Python <code>chroma-mcp</code> sidecar, 退回純 SQLite FTS5/substring 檢索</li>
+</ul>
+<h3>本機現況 (<code>2026-12-07</code> 實測)</h3>
+<ul>
+<li><strong>安裝狀態</strong>: <code>已安裝並啟用</code> (<code>~/.claude/settings.json:65</code> <code>&quot;claude-mem@thedotmack&quot;: true</code>, plugin cache 版本 <code>17.2.4</code>, 對應上游最新 release <code>v17.2.4</code>).</li>
+<li><strong>CLI 與 Runtime</strong>: <code>/Users/shuk/Library/pnpm/bin/claude-mem</code> 與 <code>/Users/shuk/.local/bin/claude-mem</code> (<code>~88.6 MB</code>); Bun <code>1.4.4</code> (<code>/Users/shuk/.bun/bin/bun</code>), <code>uv</code> <code>0.10.9</code> (<code>/Users/shuk/.local/bin/uv</code>).</li>
+<li><strong>執行中程序</strong>: <code>worker</code> PID <code>61027</code> 監聽 port <code>37701</code> (自 <code>2026-12-05T14:55:21Z</code> 持續運行), <code>chroma-mcp</code> PID <code>61489</code> (<code>~/.claude-mem/supervisor.json</code>).</li>
+<li><strong>本機設定與健康度</strong>: <code>~/.claude-mem/settings.json</code> 設定 <code>CLAUDE_MEM_RUNTIME=&quot;worker&quot;</code>, <code>CLAUDE_MEM_PROVIDER=&quot;claude&quot;</code>, <code>CLAUDE_MEM_CLAUDE_AUTH_METHOD=&quot;gateway&quot;</code>, <code>CLAUDE_MEM_MODEL=&quot;MiniMax-M2.7&quot;</code>; <code>observer-health.json</code> 顯示 <code>consecutiveFailures: 0</code> (目錄內另存留 <code>2026-11-17</code> 尚未裝 Bun 時的舊檔 <code>CAPTURE_BROKEN</code>).</li>
+<li><strong>資料庫與遙測狀態</strong>: <code>~/.claude-mem/claude-mem.db</code> 規模 <code>~283 MiB</code> (<code>296,853,504</code> bytes + <code>4.0 MiB</code> WAL); <code>~/.claude-mem/telemetry.json</code> 中 <code>decidedAt: &quot;&quot;</code> 顯示尚未關閉預設 telemetry.</li>
+</ul>
+<h3>注意事項</h3>
+<ul>
+<li>與 <a href="agentmemory.html">AgentMemory</a>, <a href="mempalace.html">MemPalace</a> 的 auto-save hooks 高度重疊, 同一個 agent 環境切勿同時掛載兩套以上.</li>
+<li><code>/learn-codebase</code> 可作為新 repo 冷啟動一次掃描建庫 (約 5 分鐘, 視 repo 大小而定).</li>
+<li>若 <code>SessionStart</code> 出現逾時或無注入, 優先檢查 <code>~/.claude-mem/logs/</code> 與 <code>npx claude-mem doctor</code> 確認 Bun 與 <code>uvx</code> 路徑.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="mempalace.html">MemPalace</a> - Python local-first 逐字記憶宮殿, 零 LLM API 壓縮成本</li>
+<li><a href="agentmemory.html">AgentMemory</a> - 跨 agent 共用記憶 server, 具四層遺忘曲線與多代理租約協調</li>
+<li><a href="memsearch.html">memsearch</a> - Markdown-first session 記憶系統, Milvus 僅作為可重建 shadow index</li>
+<li><a href="../gbrain.html">GBrain</a> - Markdown/Obsidian + Postgres 個人與團隊知識圖譜大腦</li>
+<li><a href="https://github.com/thedotmack/claude-mem" target="_blank" rel="noopener noreferrer">thedotmack/claude-mem (GitHub)</a></li>
+<li><a href="https://docs.claude-mem.ai/" target="_blank" rel="noopener noreferrer">Claude-Mem 官方文件</a></li>
+<li><a href="https://github.com/thedotmack/claude-mem/releases/tag/v17.2.4" target="_blank" rel="noopener noreferrer">v17.2.4 Release Notes</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/memory/session/claude-mem.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

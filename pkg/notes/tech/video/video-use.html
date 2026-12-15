@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>video-use — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>video-use</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/browser-use/video-use" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>video-use</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/browser-use/video-use</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Browser Use / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>31503 stars, 3653 forks, last commit 2026-10-08 (<code>main</code>), no GitHub releases (2026-11-24 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>以對話驅動影片剪輯的 Agent Skill, 透過詞級音訊逐字稿與按需視覺條讓 Coding Agent 直接規劃 EDL 並以 FFmpeg 渲染成片</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>video-use</code> 是一套專為 Coding Agent (如 Claude Code, Codex) 設計的影片自動剪輯技能, 不靠抽大量影片幀進視覺模型, 而是透過 &quot;逐字逐字音訊轉錄 (<code>takes_packed.md</code>) + 切點按需生成的視覺/波形複合圖 (<code>timeline_view</code>)&quot; 讓 LLM 精準下刀並產生 EDL, 再由本地 Python helpers 驅動 FFmpeg 完成調色, 30ms 音訊淡入淡出, 動畫疊加, 字幕壓製與 <code>-14 LUFS</code> 響度標準化. 最大優勢是大幅壓低長片分析的 Token 成本, 並內建 12 條防靜默錯誤的硬規則與 3 輪自我驗證機制; 最大限制是強制依賴雲端 ElevenLabs Scribe API 進行語音轉錄 (無本地 ASR 選項), 且極度以人聲對白為核心, 對無對白純畫面素材較吃力. 適合口播, 教學, 訪談與產品宣傳片快速自動化成片; 不適合完全離線環境, 零 API 預算或大量純 B-roll 視覺藝術剪輯. 建議 <code>採用</code> (若需同時保留互動式 GUI 時間軸微調, 可搭配同類的 <a href="openshot-qt.html"><code>openshot-qt</code></a> 對照選型; 本專案主打零 GUI 對話式剪輯, 與 <code>openshot-qt</code> 的全功能時間軸和 JSON-RPC CLI 互補).</p>
+<h2>它是什麼 (What is it)</h2>
+<p><code>video-use</code> 解決通用 LLM 無法直接 &quot;看懂&quot; 數萬幀原始影片並進行幀級精準剪輯的痛點. 它仿效 <code>browser-use</code> 提供結構化 DOM 給網頁代理的做法, 為影片剪輯建立兩層資訊介面與一條固定順序的 FFmpeg 管線:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段 / 元件</th>
+<th>對應腳本與產物</th>
+<th>核心機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 轉錄與壓縮 (Layer 1)</td>
+<td><code>helpers/transcribe.py</code>, <code>helpers/transcribe_batch.py</code>, <code>helpers/pack_transcripts.py</code> -&gt; <code>takes_packed.md</code></td>
+<td>抽取 16kHz 單聲道 WAV 送往 ElevenLabs Scribe (<code>scribe_v1</code>) 取得詞級時間戳, 講者辨識與音效事件, 再依靜音 <code>&gt;= 0.5s</code> 或換人折疊成純文字稿</td>
+</tr>
+<tr>
+<td>2. 視覺鑽取 (Layer 2)</td>
+<td><code>helpers/timeline_view.py</code> -&gt; PNG 複合圖</td>
+<td>僅在停頓模糊或驗證切點時生成 &quot;橫向縮圖條 + RMS 波形 + 單字標註 + 靜音陰影&quot; 單張圖片</td>
+</tr>
+<tr>
+<td>3. 策略與並行動畫</td>
+<td><code>SKILL.md</code>, <code>skills/manim-video/</code> -&gt; <code>edl.json</code>, <code>animations/slot_&lt;id&gt;/</code></td>
+<td>先與使用者確認剪輯策略, 再以並行 sub-agent 透過 HyperFrames, Remotion, Manim 或 PIL 製作動畫疊層</td>
+</tr>
+<tr>
+<td>4. 渲染與自我驗證</td>
+<td><code>helpers/grade.py</code>, <code>helpers/render.py</code> -&gt; <code>edit/final.mp4</code></td>
+<td>分段調色與 30ms <code>afade</code> -&gt; <code>-c copy</code> 無損拼接 -&gt; <code>setpts</code> 疊加動畫 -&gt; 最後燒錄 <code>master.srt</code> -&gt; 兩段式 <code>loudnorm</code>, 再於切點執行 <code>timeline_view</code> 檢查與 critic 審查</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用方式: 將整個 repo symlink 至 <code>~/.claude/skills/video-use</code> (或對應 Agent 的 skills 目錄), 安裝 Python 依賴與 <code>ffmpeg</code>, 在 <code>.env</code> 填入 <code>ELEVENLABS_API_KEY</code> 後, 直接於原始影片資料夾開啟 Coding Agent 下達剪輯指令即可, 所有產物會寫入該資料夾下的 <code>edit/</code>.</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token 成本與剪輯架構</td>
+<td>以 <code>takes_packed.md</code> 取代全片抽幀, 切點才看圖; 分段拼接避免重複編碼並防呆字幕順序與音訊爆音</td>
+<td>高度依賴語音對白, 純畫面 B-roll 難以只靠文本剪輯; 固定採用 CPU <code>libx264</code> 渲染無硬體編碼加速</td>
+<td>口播/教學類剪輯的 Token 效率極高, 工程防呆規則極為成熟</td>
+</tr>
+<tr>
+<td>外部依賴與隱私費用</td>
+<td>影片畫面留在本機處理, 僅上傳 16kHz 音軌; 靜音軌 (<code>&lt; -60 dBFS</code>) 先攔截且轉錄結果本地快取</td>
+<td>強制綁定付費 ElevenLabs Scribe API (音訊會外送雲端且無本地 Whisper 選項); 動畫引擎需額外依賴</td>
+<td>影像資料安全但音訊需走雲端付費 API, 不適合完全離線需求</td>
+</tr>
+<tr>
+<td>安全邊界與系統權限</td>
+<td>強制將所有輸出隔離於 <code>&lt;videos_dir&gt;/edit/</code>, 動刀前必經策略確認; <code>ffmpeg</code> 呼叫無 <code>shell=True</code></td>
+<td>依賴廣泛 <code>Bash</code> 與平行 <code>Agent</code> 權限, 並會在執行期觸發 <code>npx --yes</code> 等遠端套件下載與安裝</td>
+<td>專案目錄隔離謹慎, 但執行層授權極大, 適合受控或本機個人工作區</td>
+</tr>
+<tr>
+<td>跨 Agent 可攜性與維護</td>
+<td>標準 <code>SKILL.md</code> + 獨立 Python helpers, 支援 symlink 跨 Agent 部署且隨附完整 <code>manim-video</code> 子技能</td>
+<td>平行動畫工作流點名依賴 Claude Code <code>Agent</code> tool; 無 GitHub Release/Tag 且測試覆蓋率低</td>
+<td>跨 Agent 遷移容易, 但最佳多代理體驗仍以 Claude Code 為準</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Token 成本與剪輯架構</h3>
+<ul>
+<li>證據: <code>README.md:71-93</code>, <code>helpers/pack_transcripts.py:1-16, 38-163</code>, <code>helpers/timeline_view.py:1-63</code>, <code>helpers/render.py:42-57, 263-314, 527-706</code>, <code>SKILL.md:18-33, 91-104</code>.</li>
+<li>優勢: <code>pack_transcripts.py</code> 將原始 Scribe JSON 折疊為極精簡的階段對白文字 (README 估算為原始 JSON 約 1/10 token, 相較全片抽幀可避免數千萬 token 雜訊, 未實測); <code>SKILL.md:18-33</code> 寫死 12 條硬規則解決 LLM 剪輯常見靜默失敗: 詞邊界吸附與 30-200ms 緩衝, 30ms <code>afade</code> 消爆音, 分段套用 <code>grade.py</code> 後再 <code>-c copy</code> 無損拼接, <code>setpts=PTS-STARTPTS+T/TB</code> 對齊動畫疊層, 字幕永遠置於濾鏡鏈最後一層且 <code>MarginV=90</code> 避開短影音底部介面遮擋 (<code>render.py:44-57</code>), 以及預設 <code>-14 LUFS</code> 兩段式響度正規化; 成片前強制在切點重跑 <code>timeline_view.py</code> 自我檢查 (上限 3 輪).</li>
+<li>劣勢: 核心假設是 &quot;Audio is primary&quot;, 面對缺乏旁白的風景 Montage, 純操作螢幕錄影或默片剪輯時, 文字稿無法反映畫面動作變化; <code>render.py:308, 698</code> 硬編碼 <code>-c:v libx264</code> 軟體編碼 (CRF 20/22/28), 未利用 macOS VideoToolbox 或 GPU 編碼器, 長片渲染時間會較長 (推論, 未實測).</li>
+<li>結論: 將影片剪輯拆解為高訊噪比文本 + 按需視覺採樣, 是目前極少見且具工程驗證深度的 Agent 剪輯架構.</li>
+</ul>
+<h3>外部依賴與隱私費用</h3>
+<ul>
+<li>證據: <code>pyproject.toml:6-17</code>, <code>install.md:14-69, 92-100</code>, <code>helpers/transcribe.py:33-49, 84-114, 158-174</code>, <code>SKILL.md:62-68, 331</code>, <code>.env.example:1</code>.</li>
+<li>優勢: 核心 Python 套件極少 (<code>requests</code>, <code>librosa</code>, <code>matplotlib</code>, <code>pillow</code>, <code>numpy</code>, 注意 <code>timeline_view.py:89</code> 註解其實連 <code>librosa</code> 都改以 <code>wave</code> + <code>numpy</code> 手刻避免硬依賴); 原始影音檔案不離開本機, 僅以 <code>ffmpeg</code> 萃取 16kHz 單聲道 PCM WAV 上傳轉錄, 且上傳前透過 <code>peak_dbfs &lt; -60.0</code> 自動阻擋誤選靜音音軌 (如 OBS 雙軌錄音選錯軌, <code>transcribe.py:165-173</code>); 轉錄結果快取於 <code>edit/transcripts/</code> 防止重複付費.</li>
+<li>劣勢: 轉錄完全依賴外部付費 API (<code>https://api.elevenlabs.io/v1/speech-to-text</code>, <code>model_id: &quot;scribe_v1&quot;</code>), <code>SKILL.md:331</code> 更明確反對在本地跑 Whisper (認為慢且會正規化掉口癖詞), 這意味著所有對話音訊必須送往 ElevenLabs 伺服器且無離線替代方案; 若使用動畫生成, 還須另備 Node.js 22+ (<code>HyperFrames</code>), <code>Remotion</code>, 或 <code>manim</code> 與數 GB 等級的 LaTeX (<code>texlive-full</code> / <code>mactex</code>, <code>skills/manim-video/SKILL.md:27</code>).</li>
+<li>結論: 兼顧畫面隱私與高準確度詞級轉錄, 但付費外連 ElevenLabs 是無法繞過的硬門檻.</li>
+</ul>
+<h3>安全邊界與系統權限</h3>
+<ul>
+<li>證據: <code>SKILL.md:31-33, 62, 67, 81, 214-216</code>, <code>install.md:24-30, 68</code>, <code>helpers/render.py:62-66, 393</code>.</li>
+<li>優勢: 嚴格區隔工具目錄與資料目錄 (Hard Rule 12 禁止在 <code>video-use/</code> 內寫入任何編輯產物, 連 <code>.env</code> 也不得寫進 <code>&lt;videos_dir&gt;</code>); 強制確認關卡 (Hard Rule 11 要求先核對自然語言策略再動剪輯); <code>install.md:68</code> 明確限制不得嘗試猜測 <code>sudo</code> 密碼; <code>helpers/*.py</code> 呼叫外部指令皆採 list 形式傳遞給 <code>subprocess.run</code>, 未開啟 shell 注入風險.</li>
+<li>劣勢: 技能正常運作仰賴極高的工具權限: 允許 Agent 執行任意 <code>Bash</code> 指令, 在首次使用時自動執行 <code>npx --yes hyperframes</code> 或 <code>npx create-video@latest</code> 下載並執行 npm 套件 (<code>SKILL.md:67, 214-216</code>), 以及讀寫外部目錄檔案與呼叫 LLM/Scribe 外部 API; 同時允許將自訂 raw <code>ffmpeg</code> filter 字串直接寫入 <code>edl.json</code> 並執行 (<code>render.py:68-85</code>).</li>
+<li>結論: 輸出路徑與使用者確認流程設計良好, 惟自動化安裝與任意指令執行能力仍要求在可信任的本機工作環境下使用.</li>
+</ul>
+<h3>跨 Agent 可攜性與維護</h3>
+<ul>
+<li>證據: <code>SKILL.md:1-4, 31, 70, 81, 257</code>, <code>skills/manim-video/SKILL.md:1-5</code>, <code>install.md:1-4, 70-90</code>, <code>tests/</code> (3 支測試), GitHub API (<code>pushed_at: 2026-10-08</code>, <code>open_issues_count: 163</code>, 2026-11-24).</li>
+<li>優勢: 頂層 <code>SKILL.md</code> 採用標準 YAML frontmatter (<code>name</code>, <code>description</code>), 所有 helper scripts 與 <code>SKILL.md</code> 透過相對路徑綁定, 只要 symlink 整個 repo 資料夾即可同時在 Claude Code, Codex, Hermes, Openclaw 等系統運作; 隨附極完整的 <code>skills/manim-video/</code> 子技能 (含 15 份動畫與視覺設計規範文件); 社群熱度高 (31.5k stars, 3.6k forks).</li>
+<li>劣勢: <code>SKILL.md:31, 81, 257</code> 明確引用 Claude Code 專有的 <code>Agent</code> tool 與 <code>Bash</code> 進行平行動畫子代理調度, 切換至其他不支援平行 sub-agent tool 的模型/介面時會退化為循序執行或須改寫提示; GitHub 倉庫無任何 Release 或 Tag (<code>404</code> via GitHub API), 單元測試僅有 <code>test_render_captions.py</code>, <code>test_render_fps.py</code>, <code>test_render_orientation.py</code> 三支, <code>pushed_at</code> 停在 <code>2026-10-08</code> 且累積 163 筆 open issues.</li>
+<li>結論: 核心工具鏈與文件結構跨平台可攜性佳, 但完整多代理自動化體驗最貼合 Claude Code 生態, 且需留意上游近期更新節奏與未發佈正式版的現況.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>本機現況</strong>: 本機 (<code>~/.claude/skills/</code>, <code>~/.codex/skills/</code>, <code>~/Developer/video-use</code>) 尚未安裝 <code>video-use</code>; 本機已具備 <code>ffmpeg</code> 與 <code>ffprobe</code> (<code>/Users/shuk/.local/homebrew/bin/</code>).</li>
+<li><strong>安裝指令</strong>:<pre><code class="language-bash">git clone https://github.com/browser-use/video-use ~/Developer/video-use
+ln -sfn ~/Developer/video-use ~/.claude/skills/video-use   # Claude Code
+cd ~/Developer/video-use &amp;&amp; uv sync                        # 或 pip install -e .
+cp .env.example .env                                       # 填入 ELEVENLABS_API_KEY
+</code></pre>
+</li>
+<li><strong>核心 Helper 指令一覽</strong>:
+<ul>
+<li><code>python helpers/transcribe_batch.py &lt;videos_dir&gt; --workers 4</code>: 批次轉錄整個資料夾 (<code>--audio-track 1</code> 可指定 OBS 麥克風軌).</li>
+<li><code>python helpers/pack_transcripts.py --edit-dir &lt;videos_dir&gt;/edit</code>: 產生 <code>takes_packed.md</code>.</li>
+<li><code>python helpers/timeline_view.py &lt;video&gt; &lt;start&gt; &lt;end&gt;</code>: 產生含縮圖與波形的決策/驗收圖.</li>
+<li><code>python helpers/render.py &lt;edl.json&gt; -o &lt;out.mp4&gt; --build-subtitles [--preview|--draft]</code>: 渲染成片 (<code>--preview</code> 為 1080p CRF 22; <code>--draft</code> 為 720p CRF 28).</li>
+</ul>
+</li>
+<li><strong>注意事項</strong>:
+<ul>
+<li><code>SKILL.md:188</code> 說明字幕 <code>MarginV=35</code>, 但實際 <code>helpers/render.py:56</code> 已調高為 <code>MarginV=90</code> 以避開直式短影音平台底部 UI (文件與實作數字略有差異, 以 <code>render.py</code> 為準).</li>
+<li>專案另有雲端代管版 <code>video-use.com</code> Waitlist 與 <code>Browser Use Box</code> 遠端執行宣傳 (<code>README.md:11, 42</code>), 但本開源 repo 本身純為本機 CLI/Skill.</li>
+</ul>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同類影片編輯筆記: <a href="openshot-qt.html"><code>openshot-qt.md</code></a> (桌面 GUI + <code>--cli</code> JSON-RPC 剪輯器, 與本 skill 純對話/FFmpeg EDL 管線定位互補) · <a href="autoclip.html"><code>autoclip.md</code></a> (長片自動拆成多支短影音的 CLI / MCP 管線)</li>
+<li>相關 Agent Skill 筆記: <a href="../skill/agent-desktop-macos.html"><code>agent-desktop-macos.md</code></a> · <a href="../skill/web-design-guidelines.html"><code>web-design-guidelines.md</code></a></li>
+<li>專案首頁與動畫整合: <a href="https://video-use.com" target="_blank" rel="noopener noreferrer">video-use.com</a> · <a href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener noreferrer">HyperFrames</a> · <a href="https://www.remotion.dev/" target="_blank" rel="noopener noreferrer">Remotion</a> · <a href="https://www.manim.community/" target="_blank" rel="noopener noreferrer">Manim</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/video-use.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

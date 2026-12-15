@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>No AI Slop (petergyang/no-ai-slop) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>anti-slop</span>
+        <span class="sep">/</span>
+        <span>writing</span>
+        <span class="sep">/</span>
+        <span>no-ai-slop</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/petergyang/no-ai-slop" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>No AI Slop (<code>petergyang/no-ai-slop</code>)</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/petergyang/no-ai-slop" target="_blank" rel="noopener noreferrer">https://github.com/petergyang/no-ai-slop</a> · <a href="https://creatoreconomy.so/p/use-my-no-ai-slop-skill-to-remove-20-ai-slop-patterns" target="_blank" rel="noopener noreferrer">作者介紹文</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code> (skill 名稱 <code>no-ai-slop</code>, 附 Codex / ChatGPT plugin manifest <code>.codex-plugin/plugin.json</code>)</td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Peter Yang / MIT</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>13,974 stars, 988 forks, 29 open issues + PR, 23 commits, last push 2026-09-02, latest release <code>v1.0.6</code> (2026-08-01) (2026-12-03 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-03</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>以&quot;最小有效修改&quot;移除 20+ 種 AI slop pattern, 同時保留作者原本的語氣; 另有只標出 pattern 不改寫的 detect 模式</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li><code>no-ai-slop</code> 是最精簡的&quot;編輯者&quot;型 skill: 97 行 <code>SKILL.md</code> + 43 行 <code>eval.md</code> 自查清單, 沒有任何 runtime script.</li>
+<li>最大優勢是<code>保留語氣與事實</code>: 預設做 minimum effective edit, 不得新增 claim, example, stat, opinion (<code>SKILL.md:30</code>); detect 模式只引用原句與 pattern 名稱, 明令不打分數也不猜是否為 AI 所寫 (<code>SKILL.md:14</code>).</li>
+<li>最大限制是<code>無機械驗證</code>: <code>eval.md</code> 是模型自評的 pass/fail 問句, 沒有 linter; 只涵蓋英文.</li>
+<li>比 <a href="humanizer.html">humanizer</a> 輕且事實邊界嚴, 比 <a href="stop-slop.html">stop-slop</a> 寬容 (保留真實語氣的 &quot;I think&quot;, 粗話, 離題).</li>
+<li>建議 <code>採用</code> (若要裝一個英文 prose 編輯 skill): 規則短, context 成本低, 與本 workspace <code>禁止捏造</code> 規則一致; 需要 CI gate 時再搭 <a href="soundshuman.html">soundshuman</a> 的 <code>sloplint</code>.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>觸發</th>
+<th>輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edit (預設)</td>
+<td><code>/no-ai-slop (your writing)</code></td>
+<td>編修後全文 + <code>What changed</code></td>
+</tr>
+<tr>
+<td>Detect</td>
+<td><code>/no-ai-slop is this slop? ...</code></td>
+<td>每個 pattern 的引文 + 幾個字的修法, 不改寫</td>
+</tr>
+<tr>
+<td>產生 slop (諷刺用)</td>
+<td><code>Draft an AI slop post about (topic)</code> (README)</td>
+<td>刻意寫出 slop 範例</td>
+</tr>
+</tbody>
+</table></div>
+<p>流程 (<code>SKILL.md</code> Workflow): 讀全文 -&gt; 找出核心論點與要保留的語氣特徵 -&gt; 最小修改 -&gt; 用 <code>eval.md</code> 逐項自查, 有 fail 就修到全過.</p>
+<p>規則分三層: <code>Editing principles</code> (17 條, 包含 portability test: 一句話若能原封不動搬到別的公司或產品, 就是 filler), <code>Words to cut</code> (禁用詞, 常空洞副詞, 常空洞片語), <code>Patterns to cut</code> (binary contrast, colon reveal, fake-profound kicker 等 18 種).</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改寫品質與事實保真</td>
+<td>最小修改 + 禁止新增事實 + 保留語氣</td>
+<td>修改幅度依模型判斷</td>
+<td>同類中最保守</td>
+</tr>
+<tr>
+<td>可驗證性</td>
+<td><code>eval.md</code> 把每條規則對成 pass/fail 問句</td>
+<td>純模型自評, 無 script</td>
+<td>可讀但不可機械驗證</td>
+</tr>
+<tr>
+<td>Token 成本</td>
+<td>97 + 43 行, 無 references 需載入</td>
+<td>無</td>
+<td>同類最低之一</td>
+</tr>
+<tr>
+<td>維護活躍度</td>
+<td>23 commits, 6 個 release, 有 ChatGPT plugin 版</td>
+<td>2026-09 後無 push, 29 open issues + PR</td>
+<td>穩定但放緩</td>
+</tr>
+</tbody>
+</table></div>
+<h3>改寫品質與事實保真</h3>
+<ul>
+<li>證據: <code>SKILL.md:12</code> &quot;Make the minimum effective edit&quot;; <code>SKILL.md:30</code> &quot;Don't invent claims, examples, stats, or opinions. If something is unclear, ask.&quot;; <code>SKILL.md:36</code> portability test; <code>SKILL.md:88</code> em dash 規則為&quot;短文不用, 長文 1-2 個可以&quot;.</li>
+<li>優勢: 明文保留作者的粗話, 自我打斷, 真實的不確定 (&quot;I think&quot;, &quot;to be honest&quot;), 避免&quot;改成千篇一律的乾淨文字&quot;.</li>
+<li>劣勢: &quot;最小修改&quot;的尺度由模型決定, 沒有 diff 量化.</li>
+<li>結論: 適合改自己寫的草稿; 不適合想大幅重寫成另一種語氣的情境 (那是 <a href="humanizer-skill.html">humanizer-skill</a> 的 voice profile).</li>
+</ul>
+<h3>可驗證性</h3>
+<ul>
+<li>證據: <code>skills/no-ai-slop/eval.md</code> 4 節共 26 個 pass/fail 問題; <code>scripts/build_plugin.py</code> 只 import <code>argparse</code>, <code>json</code>, <code>shutil</code>, <code>zipfile</code>, 用來打包 plugin 而非檢查文字.</li>
+<li>優勢: 自查問題與規則一一對應, 人也能拿來手動 review.</li>
+<li>劣勢: 沒有 linter 或分數; 查過 repo 全部 14 個檔案, 沒有任何文字檢查程式.</li>
+<li>結論: 驗證靠模型自律.</li>
+</ul>
+<h3>Token 成本</h3>
+<ul>
+<li>證據: <code>SKILL.md</code> 97 行, <code>eval.md</code> 43 行; 對照 <a href="humanizer.html">humanizer</a> 504 行, <a href="humanizer-skill.html">humanizer-skill</a> 443 行 + 302 行 references.</li>
+<li>優勢: 一次載入即可, 無 on-demand reference.</li>
+<li>劣勢: 查過 <code>SKILL.md</code> 與 <code>eval.md</code>, 未發現劣勢.</li>
+<li>結論: 適合常駐.</li>
+</ul>
+<h3>維護活躍度</h3>
+<ul>
+<li>證據: 23 commits, release <code>v1.0.6</code> (2026-08-01), last push 2026-09-02, 29 open issues + PR (2026-12-03 via GitHub API); <code>plugin-submission.md</code> 與 <code>PRIVACY.md</code>, <code>TERMS.md</code> 為 ChatGPT plugin 上架所需.</li>
+<li>優勢: 作者有上架 ChatGPT plugin, 規則經多次 release 迭代.</li>
+<li>劣勢: 近 3 個月無 push, issue 累積.</li>
+<li>結論: 視為穩定版.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<pre><code class="language-bash">npx skills add petergyang/no-ai-slop --skill no-ai-slop --global --yes
+</code></pre>
+<ul>
+<li>沒有 <code>.claude-plugin/</code>; Claude Code 透過 <code>npx skills</code> 或手動複製 <code>skills/no-ai-slop/</code> 安裝.</li>
+<li>語言: 只有英文規則.</li>
+<li>本機現況: 未安裝 (2026-12-03 <code>ls</code> 確認).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="humanizer.html">humanizer</a> — 規則更多 (26 patterns), 但 v4 允許加入新細節</li>
+<li><a href="stop-slop.html">stop-slop</a> — 同樣短小, 但規則更絕對 (刪所有副詞, 禁 em dash)</li>
+<li><a href="anti-slop.html">anti-slop (elithrar)</a> — 同樣強調保留語氣, 篇幅更短 (14 行 + 104 行 reference)</li>
+<li><a href="slopkit.html">slopkit</a> — 另有 <code>slopgent</code> 處理 agent 自己的回覆</li>
+<li><a href="soundshuman.html">soundshuman</a>, <a href="humanizer-skill.html">humanizer-skill (Aboudjem)</a>, <a href="skill-deslop.html">skill-deslop</a>, <a href="anti-ai-slop-writing.html">anti-ai-slop-writing</a>, <a href="unslop.html">unslop (mshumer)</a>, <a href="text-anti-slop-writing-assistant.html">Text Anti-Slop Writing Assistant</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/anti-slop/writing/no-ai-slop.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

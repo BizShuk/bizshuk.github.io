@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>memsearch — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>memory</span>
+        <span class="sep">/</span>
+        <span>session</span>
+        <span class="sep">/</span>
+        <span>memsearch</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/zilliztech/memsearch" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>memsearch</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/zilliztech/memsearch</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Zilliz (<code>zilliztech</code>) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>3010 stars, 303 forks, 272 open issues, last commit <code>2026-12-03</code>, latest release <code>v0.4.27</code> (<code>2026-11-30</code>) (2026-12-07 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>以 Markdown 為單一真實來源, 透過 Milvus 做混合語意索引並以各 Agent Plugin 自動捕捉跨平台 Session 記憶的工具與函式庫</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>memsearch</code> 是 Zilliz 開發的跨平台 AI Coding Agent Session 記憶系統與 Markdown 語意檢索引擎. 最大優勢在於把每日 <code>.memsearch/memory/YYYY-MM-DD.md</code> 作為單一真實來源 (可讀, 可 Git 版控), Milvus 僅作可隨時重建的 shadow index, 並透過 7 個平台的原生 Plugin 共用同一份記憶, 搭配 <code>context: fork</code> 的 3 層漸進揭露 (<code>search -&gt; expand -&gt; transcript</code>) 控制主對話 context 成本. 最大限制在於預設的 Milvus Lite 因檔案鎖而停用即時 <code>watch</code> 與跨進程併發寫入, 且 <code>Stop</code> hook 沒有內建敏感資訊或 <code>&lt;private&gt;</code> 過濾, 亦缺乏關聯圖譜. 對比同類工具: <a href="claude-mem.html">claude-mem</a> 用 SQLite/Chroma 存 LLM 壓縮 observation, <a href="mempalace.html">MemPalace</a> 存逐字原文與時間線圖譜, <a href="agentmemory.html">agentmemory</a> 靠常駐 Server 整合四層記憶與圖譜, <a href="../gbrain.html">GBrain</a> 面向個人/公司知識庫與 CRM 整合, <a href="../codegraph.html">CodeGraph</a> 索引程式碼 AST 結構; 考量本機已裝 <code>claude-mem</code> 且 <code>memsearch</code> 尚無敏感字串遮罩, 建議 <code>觀望</code> (僅在需要純 Markdown 版控或跨 Claude Code / Codex / Antigravity 共享記憶時再替換既有 hooks).</p>
+<h2>它是什麼 (What is it)</h2>
+<p><code>memsearch</code> 解決 coding agent 跨 session 失憶與多工具記憶孤島問題, 核心分成下層 Python 引擎 (<code>CLI</code> / <code>MemSearch</code> API) 與上層各平台 Plugin (<code>hooks</code> + <code>skills</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>元件</th>
+<th>實際行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真實來源</td>
+<td><code>.memsearch/memory/YYYY-MM-DD.md</code></td>
+<td>每個 turn 由摘要 LLM 追加至當日 Markdown, 附 <code>&lt;!-- session:UUID turn:UUID transcript:PATH --&gt;</code> 錨點</td>
+</tr>
+<tr>
+<td>索引引擎</td>
+<td><code>Scanner</code> -&gt; <code>Chunker</code> -&gt; <code>Embedder</code> -&gt; <code>MilvusStore</code></td>
+<td>依 Markdown heading 切塊並算 SHA-256 複合 PK 去重; 單一 Milvus collection 同時存 dense vector 與 BM25 sparse vector, 以 RRF (k=60) 融合</td>
+</tr>
+<tr>
+<td>捕捉介面</td>
+<td>7 個平台 Plugins (<code>Claude Code</code>, <code>Codex</code>, <code>Antigravity</code>, <code>DSH</code>, <code>OpenClaw</code>, <code>OpenCode</code>, <code>WorkBuddy</code>)</td>
+<td><code>SessionStart</code> 啟動背景索引並注入最近日誌預覽; <code>UserPromptSubmit</code> 注入 recall 提示; <code>Stop</code> 解析最後一輪純文字並摘要寫盤</td>
+</tr>
+<tr>
+<td>召回介面</td>
+<td><code>memory-recall</code> Skill (<code>L1 -&gt; L2 -&gt; L3</code>)</td>
+<td>在隔離 context 依序執行 <code>memsearch search</code> (片段) -&gt; <code>memsearch expand</code> (完整段落) -&gt; <code>memsearch transcript</code> (原始 JSONL 對話)</td>
+</tr>
+<tr>
+<td>進階維護</td>
+<td><code>PROJECT.md</code> / <code>USER.md</code> / <code>skill-candidates</code></td>
+<td>預設關閉 (<code>enabled=false</code>); 開啟後按時間間隔與輸入 digest 離線更新專案/個人筆記或提煉重複流程為候選 skill</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>檢索與索引架構</td>
+<td>Markdown 為真實來源可重建索引; 原生 Dense + BM25 + RRF, 本機 <code>bge-m3</code> 雙語表現佳</td>
+<td>無 Knowledge Graph, multi-hop 偏弱; chunk ID 綁定行號致上游插入改動會觸發後續重算</td>
+<td>適合日誌與條目檢索, 弱於跨文件關係推理</td>
+</tr>
+<tr>
+<td>Token 與運算成本</td>
+<td><code>SessionStart</code> 上限 1800 bytes, <code>memory-recall</code> 跑 <code>context: fork</code> 隔離; 預設本機 ONNX 免 embedding API 費</td>
+<td>每輪 <code>Stop</code> 預設呼叫 <code>haiku</code> 摘要; <code>UserPromptSubmit</code> 每輪注入短提示; ONNX 需本機 CPU 與 ~558 MB 模型</td>
+<td>主對話 context 極省, 寫入仍有小額摘要 LLM 成本</td>
+</tr>
+<tr>
+<td>隱私與資料邊界</td>
+<td>預設資料留本機, 無 telemetry 上報; <code>.memsearch.toml</code> 白名單防 repo 劫持 endpoint/key</td>
+<td>無 <code>&lt;private&gt;</code> 標籤或 secret 自動遮罩; 未裝 CLI 時 <code>SessionStart</code> 會 <code>curl | sh</code> 裝 <code>uv</code> 與拉套件</td>
+<td>防設定劫持佳, 但缺少對話敏感資料遮罩</td>
+</tr>
+<tr>
+<td>整合方式與維運負擔</td>
+<td>免常駐 HTTP daemon, 跨 7 個 agent 共用同套記憶格式與 <code>ms_*</code> collection 命名</td>
+<td>Milvus Lite 單檔鎖迫使關閉 <code>watch</code> 並限制併發; 與現有 <code>claude-mem</code> hooks 互斥</td>
+<td>跨平台整合度高, 但 Lite 模式無法即時增量索引</td>
+</tr>
+</tbody>
+</table></div>
+<h3>檢索與索引架構</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/memsearch/chunker.py:65-142</code>: <code>chunk_markdown()</code> 依 <code>#{1,6}</code> 標題切塊 (<code>max_chunk_size=1500</code> 字元, <code>overlap_lines=2</code>), <code>clean_content_for_embedding()</code> 先移除 HTML 註解避免 UUID 稀釋向量, 再以 <code>compute_chunk_id()</code> 計算 <code>markdown:source:startLine:endLine:contentHash:model</code> 的 16 碼 SHA-256 作為去重鍵.</li>
+<li><code>src/memsearch/store.py:148-179,242-298</code>: 建立含 <code>FLOAT_VECTOR</code> (<code>FLAT</code> + <code>COSINE</code>) 與 <code>SPARSE_FLOAT_VECTOR</code> (由 Milvus <code>FunctionType.BM25</code> 自動生成) 的 collection, 透過 <code>hybrid_search</code> 與 <code>RRFRanker(k=60)</code> 融合分數.</li>
+<li><code>src/memsearch/reranker.py:13-54</code> 與 <code>src/memsearch/jev_reranker.py:14-121</code>: Reranker 預設關閉 (<code>config.py:99</code>), 開啟後會拉取 <code>top_k * 3</code> 筆候選 (<code>core.py:255</code>) 並支援本機 ONNX (<code>gte-reranker-modernbert-base</code>) 或遠端 <code>jev:*</code>.</li>
+<li><code>evaluation/README.md:25,63-78</code> 與 <code>evaluation/reranking-evaluation.md:105-115,180</code>: 上游自建 955 chunks / 2172 題中英基準 (<code>未實測</code>本機語料) 中, <code>bge-m3-onnx-int8</code> 達 <code>zh R@5=0.776</code>, <code>en R@5=0.814</code>, 優於 <code>openai/text-embedding-3-small</code> (<code>0.717 / 0.767</code>); 跨文件 <code>multi_hop</code> 在 frozen order 僅 <code>0.6212</code>, 加 Voyage <code>rerank-3</code> 後升至 <code>0.6831</code>.</li>
+</ul>
+</li>
+<li>優勢: 兼具 Markdown 可讀性與單一引擎內建的 Hybrid Search, 中英文預設本機模型表現優於多數輕量開源模型.</li>
+<li>劣勢: 缺少實體與時間線圖譜, 跨頁關聯推理有限; chunk ID 包含 <code>start_line</code> / <code>end_line</code>, 若手動在既有 <code>.md</code> 檔案前段新增段落, 該檔後半部所有 chunk 皆會換 hash 而重新 embed; <code>FLAT</code> 索引在大規模語料下的延遲表現 <code>未實測</code>.</li>
+<li>結論: 條目與事件型記憶的混合檢索體質紮實, 但不適合需要多跳知識圖譜推論的場景.</li>
+</ul>
+<h3>Token 與運算成本</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>plugins/claude-code/hooks/session-start.sh:159-162,305-343</code>: 僅載入最近 2 個每日 <code>.md</code> 檔的預覽, 硬性限制 <code>RECENT_MEMORY_MAX_LINES=40</code> 與 <code>RECENT_MEMORY_MAX_BYTES=1800</code> (避開 Claude Code 約 2 KB 的 hook context 截斷上限).</li>
+<li><code>plugins/claude-code/skills/memory-recall/SKILL.md:4,28-38</code>: <code>memory-recall</code> 設定 <code>context: fork</code>, 將 L1/L2/L3 搜尋指令與結果留在 subagent 處理, 只回傳精簡摘要.</li>
+<li><code>plugins/claude-code/hooks/stop.sh:165-192</code> 與 <code>plugins/claude-code/hooks/parse-transcript.sh:39-99</code>: 每個 turn 結束只擷取最後一個 user 訊息到 EOF 的純文字 (跳過 <code>tool_use</code>, <code>tool_result</code>, <code>thinking</code>), 預設呼叫 <code>claude -p --model haiku --tools &quot;&quot;</code> 產出 2-10 點條列.</li>
+<li><code>src/memsearch/embeddings/onnx.py:26</code> 與 <code>evaluation/README.md:48</code>: Plugin 預設將 <code>embedding.provider</code> 設為 <code>onnx</code> (<code>gpahal/bge-m3-onnx-int8</code>, ~558 MB), 本機 CPU 執行免付 embedding API 費; <code>maintenance.py:31-32,154</code> 的進階維護預設關閉 (<code>MAX_PROMPT_CHARS=80_000</code>, 最短間隔 <code>24h</code>).</li>
+</ul>
+</li>
+<li>優勢: 主對話幾乎無額外 token 負擔, 且 embedding 零 API 費用; 摘要階段不送入龐大的 tool 執行結果, 寫入成本比全量觀察器低.</li>
+<li>劣勢: 每次對話輪次仍會背景觸發一次 <code>haiku</code> (或設定的摘要模型) 推論, 高頻短對話時會累積額度消耗; 每次長於 10 字元的 prompt 都會觸發 <code>UserPromptSubmit</code> 注入提示 (<code>user-prompt-submit.sh:10-28</code>); ONNX 本機 CPU 推論延遲與記憶體峰值在 Mac 上 <code>未實測</code>.</li>
+<li>結論: 讀寫兩端的 token 節流設計嚴謹, 成本主要來自本機 CPU 運算與每輪輕量摘要呼叫.</li>
+</ul>
+<h3>隱私與資料邊界</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>src/memsearch/config.py:34-46</code>: <code>_PROJECT_CONFIG_ALLOWED_PATHS</code> 嚴格限制專案內 <code>.memsearch.toml</code> 只能修改 collection 名稱, batch size, chunking, ignore 與 debounce, 禁止專案設定檔覆蓋 <code>milvus.uri</code>, <code>embedding.base_url</code>, <code>api_key</code>, <code>llm</code> 與 <code>prompts</code>.</li>
+<li><code>src/memsearch/embeddings/onnx.py:42-94</code>: ONNX 優先以 <code>local_files_only=True</code> 讀取本地快取, 避免每次啟動連線 HuggingFace; 以 <code>grep</code> 掃描 <code>src/</code> 與 <code>plugins/claude-code/</code>, 未發現 telemetry 或 analytics 上報邏輯.</li>
+<li><code>plugins/claude-code/hooks/stop.sh:165-239</code> 與 <code>plugins/claude-code/hooks/parse-transcript.sh:71-98</code>: 原始碼中不存在敏感字串遮罩或 <code>&lt;private&gt;</code> 排除邏輯, 對話中的純文字會直接送交摘要 LLM 並寫入 <code>.memsearch/memory/*.md</code>.</li>
+<li><code>plugins/claude-code/hooks/session-start.sh:24-33</code> 與 <code>plugins/claude-code/hooks/common.sh:320-328</code>: 若環境找不到 <code>memsearch</code> 與 <code>uvx</code>, <code>SessionStart</code> 會直接下載執行 <code>https://astral.sh/uv/install.sh</code> 並跑 <code>uvx</code>; 另外每 24h 背景 <code>curl</code> PyPI JSON 檢查最新版本.</li>
+<li><code>src/memsearch/jev_reranker.py:14,38-40</code>: 啟用 <code>jev:*</code> reranker 時會把查詢與候選文本送往 <code>https://api.typesafe.ai/v1/systemone</code>.</li>
+</ul>
+</li>
+<li>優勢: 預設全本機向量化與儲存, 無隱藏遙測; 專案設定白名單有效阻擋惡意 repo 竊取憑證或外送記憶.</li>
+<li>劣勢: 缺乏敏感內容過濾機制, 若在對話中貼入 token 或私密文字會被明文持久化 (僅依賴使用者在 <code>.gitignore</code> 排除 <code>.memsearch/</code> 與自行注意對話內容); <code>SessionStart</code> 的自動 <code>curl | sh</code> 裝 <code>uv</code> 行為在受控環境需先預裝 CLI 才能避開.</li>
+<li>結論: 設定面安全性高且預設無遙測, 但寫入路徑缺少資料脫敏保護.</li>
+</ul>
+<h3>整合方式與維運負擔</h3>
+<ul>
+<li>證據:
+<ul>
+<li><code>plugins/</code> 與 <code>CLAUDE.md:115-124</code>: 涵蓋 <code>claude-code</code>, <code>codex</code>, <code>antigravity</code>, <code>dsh</code>, <code>openclaw</code>, <code>opencode</code>, <code>workbuddy</code>, 透過 <code>derive-collection.sh</code> 依 git root 雜湊出 <code>ms_&lt;name&gt;_&lt;sha256_8&gt;</code> 隔離專案 (<code>plugins/antigravity/scripts/runtime.py:83-86</code>).</li>
+<li><code>plugins/claude-code/hooks/common.sh:502-506</code> 與 <code>plugins/claude-code/hooks/session-start.sh:274-291</code>: 當 <code>milvus.uri</code> 為本機路徑 (預設 <code>~/.memsearch/milvus.db</code>, 即 Milvus Lite) 時, 明確註解因檔案鎖阻擋併發而跳過 <code>start_watch</code>, 僅在 <code>SessionStart</code> 執行一次性 <code>index</code>; 唯有切換為 Milvus Server (<code>http://...</code>) 或 Zilliz Cloud 才啟用即時 <code>watch</code> 與 <code>stop.sh</code> 即時入庫 (<code>stop.sh:245-252</code>).</li>
+<li><code>src/memsearch/store.py:53-67</code>: <code>milvus-lite</code> 2.x (單檔) 與 3.x (目錄) 磁碟格式不相容, 升級遇錯需手動搬開舊檔並重建索引; Antigravity plugin 需額外以 <code>antigravity.lock</code> 序列化 Lite 檔案存取 (<code>plugins/antigravity/scripts/runtime.py:37-54</code>).</li>
+<li><code>pyproject.toml:18-32</code>: 強依賴 <code>pymilvus</code>, <code>milvus-lite</code>, <code>watchdog</code>, <code>openai</code>, <code>filelock</code> 等套件; 本機 <code>which memsearch</code> 回傳未安裝.</li>
+</ul>
+</li>
+<li>優勢: 跨平台共用單一 Markdown 目錄與一致的 collection 命名, 不需維護常駐 HTTP server (對比 <code>agentmemory</code>) 或 Bun worker (對比 <code>claude-mem</code>), 也能獨立當成 CLI/Python RAG 函式庫索引既有 <code>.md</code> 筆記.</li>
+<li>劣勢: Milvus Lite 的檔案鎖導致 &quot;當下對話寫入的記憶, 在預設本機模式下要等下次 <code>SessionStart</code> 才會進索引&quot; (<code>推論</code>: 同一對話內尚未重新啟動前, <code>memsearch search</code> 找不到剛發生的上一輪摘要, 除非使用遠端/Docker Milvus Server 或手動看 <code>.md</code>); 且同時掛載會與本機既有的 <code>claude-mem</code> hooks 重複捕捉.</li>
+<li>結論: 跨 Agent 整合生態最完整且免常駐服務, 但單機 Lite 模式的併發鎖與索引延遲是主要維運折衷.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li>本機現況: <code>未安裝</code> (<code>which memsearch</code> 無結果).</li>
+<li>安裝方式:<pre><code class="language-bash"># 全域 CLI + 本機 ONNX embedding (無需 API key)
+uv tool install &quot;memsearch[onnx]&quot;
+
+# Claude Code plugin
+/plugin marketplace add zilliztech/memsearch
+/plugin install memsearch
+
+# Antigravity plugin
+agy plugin install https://github.com/zilliztech/memsearch/tree/main/plugins/antigravity
+</code></pre>
+</li>
+<li>常用指令與設定位置:
+<ul>
+<li>全域設定 <code>~/.memsearch/config.toml</code>, 專案設定 <code>.memsearch.toml</code> (受白名單限制), 預設資料庫 <code>~/.memsearch/milvus.db</code>, 專案記憶目錄 <code>.memsearch/memory/</code>.</li>
+<li><code>memsearch index &lt;path&gt;</code> / <code>memsearch search &quot;&lt;query&gt;&quot; --top-k 5</code> / <code>memsearch expand &lt;chunk_hash&gt;</code> / <code>memsearch transcript &lt;jsonl&gt; --turn &lt;uuid&gt;</code> / <code>memsearch watch &lt;path&gt;</code> / <code>memsearch compact</code> / <code>memsearch stats</code> / <code>memsearch reset --yes</code>.</li>
+<li>若搭配已啟用 <code>cc-plugin</code> 或 <code>claude-mem</code> 的環境, 需擇一啟用 auto-capture hooks, 並確認 <code>.gitignore</code> 是否忽略 <code>.memsearch/</code>.</li>
+</ul>
+</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="claude-mem.html">Claude-Mem</a></li>
+<li><a href="mempalace.html">MemPalace</a></li>
+<li><a href="agentmemory.html">AgentMemory</a></li>
+<li><a href="../gbrain.html">GBrain</a></li>
+<li><a href="../codegraph.html">CodeGraph</a></li>
+<li><a href="https://zilliztech.github.io/memsearch/" target="_blank" rel="noopener noreferrer">memsearch 官方文件</a></li>
+<li><a href="https://github.com/zilliztech/memsearch/blob/main/docs/design-philosophy.md" target="_blank" rel="noopener noreferrer">memsearch 設計哲學與競品比較</a></li>
+<li><a href="https://github.com/zilliztech/memsearch/blob/main/evaluation/README.md" target="_blank" rel="noopener noreferrer">Embedding 與 Reranking 評估報告</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/memory/session/memsearch.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

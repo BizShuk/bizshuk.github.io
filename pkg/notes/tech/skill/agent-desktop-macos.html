@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>agent-desktop-macos — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>agent-desktop-macos</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/vercel-labs/agent-desktop" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>agent-desktop-macos</h1>
+<p>來源: <a href="https://github.com/vercel-labs/agent-desktop" target="_blank" rel="noopener noreferrer">vercel-labs/agent-desktop</a> (Apache-2.0) / <a href="https://agent-browser.dev/desktop" target="_blank" rel="noopener noreferrer">agent-browser.dev/desktop</a></p>
+<p><code>agent-desktop</code> CLI 在 macOS 上的桌面自動化（Desktop Automation）技能，透過原生 Accessibility Tree 觀察與操作桌面應用程式，涵蓋 macOS TCC 權限引導、專屬 Surfaces、Native Address Refs 與常見故障排除。</p>
+<h2>所需 CLI 與安裝</h2>
+<p>使用此技能必須安裝 <strong><code>agent-desktop</code></strong> CLI（支援 macOS 13+，Intel 或 Apple Silicon）：</p>
+<pre><code class="language-sh"># Homebrew（推薦）
+brew install agent-desktop
+
+# 或透過 npm / pnpm（需 Node.js 18+）
+npm install -g agent-desktop
+pnpm add -g agent-desktop
+</code></pre>
+<p>安裝後可透過 <code>agent-desktop skills get desktop</code> 讀取跨平台核心技能文件（Observe → Act → Verify 迴圈）。</p>
+<h2>如何下載此 Skill</h2>
+<pre><code class="language-sh"># 透過 skills CLI 安裝
+npx skills add vercel-labs/agent-desktop
+</code></pre>
+<p>（本 repo 已收錄於 <code>.agents/skills/agent-desktop-macos/</code>，包含 <code>SKILL.md</code> 與 <code>references/troubleshooting.md</code>。）</p>
+<h2>首次接觸與權限設定</h2>
+<ol>
+<li><code>agent-desktop permissions</code>：檢查 Accessibility（macOS 27+ 為 Device Control and Data Access）、Screen Recording（僅 <code>screenshot</code> 與 <code>session start --screenshots</code> 需要）與 Automation（System Events）狀態。</li>
+<li><code>agent-desktop permissions --guide</code>：開啟 System Settings 引導面板協助授權；授權後下一個 CLI 指令立即生效，無須重啟終端機。</li>
+<li><code>agent-desktop snapshot -i</code>：驗證可讀取前景視窗的互動式元素。</li>
+</ol>
+<h2>核心能力與 macOS 特性</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>多 Surface 觀察</strong></td>
+<td>支援 <code>--surface menubar</code>、<code>menu-bar-extras</code>（系統或特定 App 狀態列圖示）、<code>dock</code>、<code>menu</code>；可透過 <code>--app &quot;Control Center&quot;</code> 觀察無一般視窗的背景程式。大型樹狀結構可用 <code>--skeleton -i --compact</code> 搭配 <code>--root @ref</code> 鑽取</td>
+</tr>
+<tr>
+<td><strong>Native Address Refs</strong></td>
+<td><code>@ref</code> 綁定原生元素記憶體位址，能區分多個同名元件（如每列各自的 <code>Delete</code> 按鈕）；元件消失或 App 重啟時明確回報 <code>STALE_REF</code></td>
+</tr>
+<tr>
+<td><strong>Headed / Headless 分流</strong></td>
+<td>語意操作（<code>expand</code>、<code>set-value</code>、<code>select</code>、<code>toggle</code>、<code>check</code>、<code>focus</code> 等）維持語意路徑；<code>click</code>、<code>right-click</code>、<code>type</code>、<code>clear</code>、<code>scroll</code> 在 <code>--headed</code> 下優先走實體輸入；<code>double-click</code>、<code>hover</code>、<code>drag</code> 需搭配 <code>--headed</code></td>
+</tr>
+<tr>
+<td><strong>App 與鍵盤控制</strong></td>
+<td><code>launch</code> / <code>close-app</code> 支援顯示名稱或 Bundle ID；<code>press</code> 支援 <code>cmd</code> 修飾鍵與 ANSI/JIS 標點符號；<code>cmd+q</code> 等危險快捷鍵受 <code>POLICY_DENIED</code> 保護（需 <code>--force</code> 或改用 <code>close-app</code>）</td>
+</tr>
+<tr>
+<td><strong>通知中心</strong></td>
+<td>提供 <code>list-notifications</code>、<code>dismiss-notification</code>、<code>dismiss-all-notifications</code>、<code>wait --notification</code>，操作後自動回復原 App 焦點</td>
+</tr>
+<tr>
+<td><strong>Chromium / Electron</strong></td>
+<td>自動啟用 Web Accessibility，或透過 <code>launch &quot;App&quot; --cdp</code> 交由 CDP 控制；支援 <code>cursor-overlay enable</code> 繪製不搶焦點的虛擬游標</td>
+</tr>
+<tr>
+<td><strong>macOS VM Sandbox</strong></td>
+<td><code>agent-desktop sandbox</code>（需 Apple Silicon、macOS 13+ 與 Xcode Command Line Tools）可建立與管理隔離的 macOS 客體 VM</td>
+</tr>
+<tr>
+<td><strong>故障排除</strong></td>
+<td><code>references/troubleshooting.md</code> 提供 <code>PERM_DENIED</code>、空/截斷樹、<code>ACTION_FAILED</code>、<code>POLICY_DENIED</code>、<code>APP_UNRESPONSIVE</code> 等標準解法</td>
+</tr>
+</tbody>
+</table></div>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/agent-desktop-macos.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

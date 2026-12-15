@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>svg-scene-atlas — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>animation</span>
+        <span class="sep">/</span>
+        <span>svg-scene-atlas</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/erwin50331/svg-scene-atlas" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>svg-scene-atlas</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/erwin50331/svg-scene-atlas · https://svg-scene-atlas.pages.dev</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>project</code> / <code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td><code>erwin50331</code> / 程式碼 <code>MIT</code>, 圖像與場景設計 <code>CC BY 4.0</code> (YouTube 導覽影片配樂除外)</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td><code>74 stars</code>, <code>12 forks</code>, <code>0 open issues</code>, last push <code>2026-12-04</code>, latest release <code>clips-v1</code> (<code>2026-11-25</code>, 202 assets) (2026-12-05 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-05</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>101 組單一 HTML 寬幅互動 SVG 動畫場景圖鑑, 並將製程打包為 <code>svg-scene-maker</code> Claude Skill</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>svg-scene-atlas</code> 是結合 101 組現成 SVG 動畫場景與 <code>svg-scene-maker</code> (<code>v1.2</code>) Claude Skill 的開源作品庫. 最大優勢在於將 &quot;單一 HTML 零依賴交付&quot;, &quot;<code>Web Audio</code> 即時合成配樂&quot; 與 &quot;<code>ShowStop</code> 表演優雅停止機制&quot; 打包成可複用骨架與七份製程規範; 最大限制是場景為 55-465 KB 的單體 HTML 檔, 僅適合透過 <code>&lt;iframe&gt;</code> 嵌入或整檔改色使用, 且缺乏自動化視覺/DOM 驗收腳本 (實際運作效能與聽感 <code>未實測</code>). 相較同為 SVG 動畫的 <a href="line-art-animation.html">line-art-animation</a> (提供 TypeScript primitives 與步態解算器, 專注墨線單一畫風) 與 <a href="pixelfx.html">pixelfx</a> (提供程式化 canvas/WebGL 粒子與自動化 render/check CLI), 本專案更偏重 &quot;可獨立開啟的寬幅觀光插畫場景與多元畫風規範&quot;. 建議 <code>採用 (作為視覺參考, 單頁 Hero 嵌入場景或動畫 Prompt/Checklist 靈感來源)</code>; 若要整合進前端元件庫或遊戲引擎則 <code>不採用</code>.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>專案包含三個核心部分: 靜態圖鑑網站 (<code>index.html</code>, <code>assets/app.js</code>, <code>data/scenes.js</code>), 101 組獨立場景檔 (<code>scenes/</code> 與 <code>scenes/pure/</code>), 以及可獨立安裝的 Claude Skill (<code>skill/svg-scene-maker/</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>組成</th>
+<th>關鍵檔案</th>
+<th>核心機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>靜態圖鑑網站</td>
+<td><code>index.html</code>, <code>assets/app.js</code>, <code>data/scenes.js</code></td>
+<td>依畫風/地區/標籤篩選 101 組場景, 內建 Prompt 複製器與動態靜音下載器</td>
+</tr>
+<tr>
+<td>獨立場景 (完整/純插畫版)</td>
+<td><code>scenes/SC-*.html</code>, <code>tools/make-pure.py</code></td>
+<td>固定 <code>viewBox=&quot;0 0 1600 600&quot;</code>, <code>:root</code> 日夜雙色票自動混色, <code>make-pure.py</code> 注入 <code>#pure-art</code> CSS 隱藏控制列</td>
+</tr>
+<tr>
+<td><code>svg-scene-maker</code> Skill</td>
+<td><code>skill/svg-scene-maker/SKILL.md</code>, <code>references/*.md</code>, <code>templates/scene-skeleton.html</code>, <code>tools/</code></td>
+<td>定義 20 種畫風指南, 在地查證表, 物理步態, 和聲規則, 並提供 <code>showstop.js</code> 與 <code>scene-bgm.js</code> 模組</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>視覺架構與整合性</td>
+<td>單一 HTML 雙擊即動, <code>:root</code> 集中色票, 支援 <code>prefers-reduced-motion</code></td>
+<td>單檔中位數 133 KB, 無元件化/SDK API, 嵌入網頁只能用 <code>&lt;iframe&gt;</code></td>
+<td>適合獨立展示或 <code>&lt;iframe&gt;</code> Hero, 不利前端元件整合</td>
+</tr>
+<tr>
+<td>音效合成與表演控制</td>
+<td>純 <code>Web Audio</code> 無音檔負擔, <code>ShowStop</code> 攔截排程與凍結殘影, 下載可拆音軌</td>
+<td>101 場景覆蓋不均 (87 組有 <code>ShowStop</code>, 90 組有 BGM), 需點擊解鎖音訊</td>
+<td>機制設計完整, 實聽品質與混音表現 <code>未實測</code></td>
+</tr>
+<tr>
+<td>Skill 規範與可移植性</td>
+<td>七份 <code>references/</code> 把畫風, 步態, 和聲與五類驗收清單制度化</td>
+<td>無自動化檢核 CLI, 14 份場景仍殘留外部 Google Fonts 連線</td>
+<td>規範文件極具參考價值, 執行仍依賴人工與 AI 自檢</td>
+</tr>
+<tr>
+<td>授權與交付彈性</td>
+<td>程式碼 MIT + 圖像 CC BY 4.0 分離清晰, 另附 202 個 MP4/GIF 預錄檔</td>
+<td>CC BY 4.0 改作與商用須標註來源, 固定 8:3 寬幅限制版面彈性</td>
+<td>授權友善透明, 跨格式交付選項充足</td>
+</tr>
+</tbody>
+</table></div>
+<h3>視覺架構與整合性</h3>
+<ul>
+<li>證據: <code>SKILL.md:50-55</code>, <code>templates/scene-skeleton.html:14-30</code>, <code>tools/make-pure.py:16-28</code>, <code>README.md:88-90</code>, <code>data/scenes.js:46</code>; 實測 101 份 <code>scenes/*.html</code> 總計 216,276 行, 單檔大小 55-465 KB (中位數 133 KB), 行數 1,016-2,981 行 (中位數 2,163 行). <code>STYLES</code> 定義 21 種風格, 實際於 <code>SCENES</code> 使用 19 種 (<code>文藝復興</code> 與 <code>金屬感科技風</code> 僅在 <code>STYLE_GUIDE</code> 有說明而無對應場景).</li>
+<li>優勢: 所有場景色集中於 <code>:root</code> 的 <code>--*-day</code> / <code>--*-night</code> CSS 變數 (<code>SC-19-lisbon-tram-flat.html:33-100</code>), 搭配 <code>tools/make-pure.py</code> 一鍵產生無控制列的純插畫版 (<code>scenes/pure/</code>), 並全面要求支援 <code>prefers-reduced-motion</code>.</li>
+<li>劣勢: 每組場景是完整的單體 HTML (JS 與 SVG 路徑硬編碼在同一個檔內, 非共用 library), 放入現有網站必須使用 <code>&lt;iframe&gt;</code> 並鎖定 <code>aspect-ratio: 8/3</code>; 加上高複雜度畫風使用 <code>feTurbulence</code> / <code>feDisplacementMap</code> 等 SVG 濾鏡 (<code>references/styles.md:53-55</code>), 在低階裝置上的實際 FPS <code>未實測</code> (<code>推論</code>: 大量濾鏡或 DOM 節點可能增加瀏覽器重繪負荷).</li>
+<li>結論: 作為開箱即用的獨立寬幅插畫極為方便, 但若需要輕量化 bundle, 響應式非 8:3 比例或與 App 狀態連動, 架構上難以直接拆用.</li>
+</ul>
+<h3>音效合成與表演控制</h3>
+<ul>
+<li>證據: <code>references/sound.md:5-46</code>, <code>skill/svg-scene-maker/tools/scene-bgm.js:1-120</code>, <code>skill/svg-scene-maker/tools/showstop.js:1-120</code>, <code>assets/app.js:141-160</code>; 掃描 <code>scenes/*.html</code> 結果: <code>87</code> 份含 <code>showstop</code>, <code>90</code> 份含 <code>scene-bgm</code>, <code>88</code> 份使用 <code>AudioContext</code>.</li>
+<li>優勢:
+<ul>
+<li>聲音分 <code>sfxBus</code> 與 <code>musBus</code> (預設主音量 <code>0.64</code>) 經壓縮器輸出 (<code>references/sound.md:8-25</code>), 規範要求強拍落於和弦組成音, 鐘聲用整數倍泛音.</li>
+<li><code>showstop.js:26-120</code> 透過包裝 <code>setTimeout</code> / <code>setInterval</code>, 攔截 <code>AudioScheduledSourceNode.start/stop</code> 與 <code>AudioNode.connect</code>, 並在停止時複製凍結的 SVG (<code>ss-ghost</code>) 進行 <code>1.8s</code> 淡出, 解決互動表演中途打斷突兀的問題.</li>
+<li>下載頁 (<code>assets/app.js:156-160</code>) 可動態移除 <code>&lt;script id=&quot;scene-bgm&quot;&gt;</code> 或注入 <code>AudioContext</code> 靜音 wrapper (<code>#scene-mute</code>), 產出純畫面或無配樂檔案.</li>
+</ul>
+</li>
+<li>劣勢: 早期作品尚未全數套用新模組 (101 組中有 14 組缺少 <code>showstop</code>, 11 組缺少 <code>scene-bgm</code>); 受瀏覽器自動播放限制, 聲音須使用者點擊後才啟動 (<code>references/sound.md:18</code>); 實際合成音色與和聲品質 <code>未實測</code>.</li>
+<li>結論: <code>showstop.js</code> 的排程攔截與残影淡出思路非常巧妙, 即使不用於 SVG 場景也值得單獨借鑑.</li>
+</ul>
+<h3>Skill 規範與可移植性</h3>
+<ul>
+<li>證據: <code>skill/svg-scene-maker/SKILL.md:1-84</code>, <code>CHANGELOG.md:1-25</code>, <code>references/checklist.md:1-59</code>, <code>tools/showstop_inject.py:1-31</code>; 掃描 <code>scenes/*.html</code> 發現有 <code>14</code> 份含 <code>fonts.googleapis.com</code> <code>&lt;link&gt;</code> (例如 <code>scenes/SC-19-lisbon-tram-flat.html:8-9</code>).</li>
+<li>優勢: <code>svg-scene-maker</code> (<code>v1.2</code>, MIT, 124 KB) 將視覺製程拆解為 7 份高密度參考文件, 涵蓋在地文化避雷 (<code>local-facts.md</code>), 步速與物理 (<code>show-and-motion.md</code>), 構圖比例 (<code>composition.md</code>) 與五類 37 項驗收清單 (<code>checklist.md</code>), 能顯著降低 LLM 生成 SVG 時常見的穿模, 錯位與通用素材拼貼問題 (<code>推論</code>).</li>
+<li>劣勢: Skill 本身未附帶 headless browser 截圖或自動化驗證工具 (不像 <code>pixelfx</code> 提供 <code>tools/render.mjs</code> 與 <code>tools/check.mjs</code>), 驗收全靠人工在瀏覽器目視檢查 (<code>SKILL.md:46</code>); 此外 <code>SKILL.md:51</code> 與 <code>delivery.md:9</code> 要求不依賴外部字型與離線可用, 但 repo 內仍有 14 份場景引用 Google Fonts CDN, 規範與存量作品未完全一致.</li>
+<li>結論: 作為指導 Claude 生成單頁互動 SVG 的規範文件相當成熟, 但若要確保高品質輸出仍需人工逐輪審查.</li>
+</ul>
+<h3>授權與交付彈性</h3>
+<ul>
+<li>證據: <code>LICENSE:1-21</code> (MIT), <code>LICENSE-ARTWORK.md:1-20</code> (CC BY 4.0), <code>README.md:151-155</code>, <code>assets/app.js:214-224</code>, GitHub Release <code>clips-v1</code> (202 assets, 2026-11-25).</li>
+<li>優勢: 程式碼 (<code>MIT</code>) 與圖像設計 (<code>CC BY 4.0</code>) 分軌授權明確, 皆允許商用與改作; 除 HTML 外還預錄了 101 組 <code>1920x720</code> 約 25 秒含配樂 MP4 與 <code>800px</code> 8 秒無聲 GIF, 方便直接用於簡報, 文件或社群媒體.</li>
+<li>劣勢: 若使用原創場景圖像設計 (含商用與改作), 依法須標註 &quot;SVG 動畫圖鑑&quot; 與網址; 僅 YouTube 導覽影片配樂受 Artlist 授權限制不可擷取 (<code>README.md:155</code>).</li>
+<li>結論: 授權邊界清楚無模糊地帶, 跨媒介 (HTML / MP4 / GIF) 交付覆蓋率高.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>規模統計 (2026-12-05 實測)</strong>:
+<ul>
+<li><code>scenes/*.html</code>: 101 檔 (14 MB), <code>scenes/pure/*.html</code>: 101 檔 (15 MB), <code>scenes/</code> 合計 29 MB, <code>thumbs/</code> 15 MB.</li>
+<li><code>data/scenes.js</code>: 101 筆場景, 51 個不重複 <code>region</code> 字串 (<code>README.md</code> 徽章標示 <code>47 regions</code> 與實際資料差 4 筆), <code>STYLES</code> 共 21 種 (實際有作品 19 種).</li>
+</ul>
+</li>
+<li><strong>本機預覽圖鑑網站</strong>:<pre><code class="language-sh">git clone --depth 1 https://github.com/erwin50331/svg-scene-atlas
+cd svg-scene-atlas &amp;&amp; python3 -m http.server 8000
+</code></pre>
+</li>
+<li><strong>安裝 <code>svg-scene-maker</code> Skill</strong>:
+<ul>
+<li>下載 <a href="https://github.com/erwin50331/svg-scene-atlas/raw/main/skill/svg-scene-maker.zip" target="_blank" rel="noopener noreferrer">svg-scene-maker.zip</a> 上傳至 Claude 設定, 或將 <code>skill/svg-scene-maker/</code> 複製至 <code>~/.claude/skills/svg-scene-maker/</code>.</li>
+</ul>
+</li>
+<li><strong>本機現況</strong>: 僅 clone 至 <code>/tmp/svg-scene-atlas</code> 靜態檢視, 尚未安裝 Skill 至本機.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li>同目錄筆記: <a href="line-art-animation.html">line-art-animation</a> (TypeScript library + 單一墨線手繪風格 SVG 動畫 skill), <a href="pixelfx.html">pixelfx</a> (JS pixel art VFX library + 自動化 render/check 迭代 skill)</li>
+<li>Live Gallery: https://svg-scene-atlas.pages.dev</li>
+<li>GitHub Repo: https://github.com/erwin50331/svg-scene-atlas</li>
+<li>Release MP4 / GIF (<code>clips-v1</code>): https://github.com/erwin50331/svg-scene-atlas/releases/tag/clips-v1</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/animation/svg-scene-atlas.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>MarkItDown — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>markitdown</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>MarkItDown</h1>
+<p>來源: <a href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener noreferrer">microsoft/markitdown</a> (MIT, ~196k stars, Python, 最新 release <code>v0.1.9</code> 2026-10-21) · <a href="https://pypi.org/project/markitdown/" target="_blank" rel="noopener noreferrer">PyPI</a> · <a href="https://github.com/microsoft/markitdown/tree/main/packages/markitdown-mcp" target="_blank" rel="noopener noreferrer">markitdown-mcp</a></p>
+<p>Microsoft (AutoGen 團隊) 維護的輕量 Python CLI + library, 把各種檔案與 URL 轉成 Markdown, 供 LLM 與文字分析 pipeline 使用. 定位接近 <a href="https://github.com/deanmalmgren/textract" target="_blank" rel="noopener noreferrer">textract</a>, 差別在於保留文件結構 (heading, list, table, link). 輸出是給機器讀的 token-efficient 文字, <code>不是</code> 給人看的高保真轉檔.</p>
+<p>這個 repo <code>不是 Claude skill</code>: 是一個 Python monorepo, <code>packages/</code> 下有 <code>markitdown</code> (核心), <code>markitdown-mcp</code> (MCP server), <code>markitdown-ocr</code> (OCR plugin), <code>markitdown-sample-plugin</code> (plugin 範本). <code>cc-plugin</code> 內的使用指引在 <code>~/projects/ai/cc-plugin/plugins/default/skills/markitdown/SKILL.md</code>; 這份文件只記上游是什麼.</p>
+<h2>支援格式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>格式</th>
+<th>需要的 extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Office</td>
+<td>Word, PowerPoint, Excel (<code>.xlsx</code> / 舊版 <code>.xls</code>)</td>
+<td><code>[docx]</code> <code>[pptx]</code> <code>[xlsx]</code> <code>[xls]</code></td>
+</tr>
+<tr>
+<td>文件</td>
+<td>PDF, EPUB, HTML</td>
+<td><code>[pdf]</code></td>
+</tr>
+<tr>
+<td>文字資料</td>
+<td>CSV, JSON, XML</td>
+<td>內建</td>
+</tr>
+<tr>
+<td>郵件</td>
+<td>Outlook <code>.msg</code></td>
+<td><code>[outlook]</code></td>
+</tr>
+<tr>
+<td>圖片</td>
+<td>EXIF metadata + LLM caption</td>
+<td>需傳入 <code>llm_client</code></td>
+</tr>
+<tr>
+<td>音訊</td>
+<td>EXIF metadata + speech transcription (wav / mp3)</td>
+<td><code>[audio-transcription]</code></td>
+</tr>
+<tr>
+<td>影片</td>
+<td>YouTube URL 字幕</td>
+<td><code>[youtube-transcription]</code></td>
+</tr>
+<tr>
+<td>壓縮檔</td>
+<td>ZIP (逐一轉換內容)</td>
+<td>內建</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>[all]</code> 一次裝齊. 圖片 caption 與語音轉錄依賴外部雲端服務.</p>
+<h2>進階轉換後端</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>後端</th>
+<th>啟用方式</th>
+<th>特色</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built-in converters</td>
+<td>預設</td>
+<td>離線, 依格式抽取</td>
+<td>本機運算</td>
+</tr>
+<tr>
+<td><code>markitdown-ocr</code> plugin</td>
+<td><code>pip install markitdown-ocr</code> + <code>--use-plugins</code></td>
+<td>用 LLM Vision 對 PDF / DOCX / PPTX / XLSX 內嵌圖片做 OCR; 沒給 <code>llm_client</code> 時<code>靜默跳過</code></td>
+<td>LLM API 費用</td>
+</tr>
+<tr>
+<td>Azure Document Intelligence</td>
+<td><code>-d -e &lt;endpoint&gt;</code> 或 <code>MARKITDOWN_DOCINTEL_ENDPOINT</code></td>
+<td>雲端 layout / OCR, 可抽 query fields 成 YAML front matter</td>
+<td>按次計費</td>
+</tr>
+<tr>
+<td>Azure Content Understanding</td>
+<td><code>--use-cu</code> 或 <code>MARKITDOWN_CU_ENDPOINT</code></td>
+<td>唯一支援影片; 自訂 analyzer 抽結構化欄位 (發票金額, 合約條款)</td>
+<td>按次計費</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Agent 介面</h2>
+<ul>
+<li>CLI: <code>markitdown file.pdf -o out.md</code>, 也吃 stdin (<code>cat file.pdf | markitdown</code>); <code>--list-plugins</code> / <code>--use-plugins</code> 控制第三方 plugin (預設關閉).</li>
+<li>Python: <code>MarkItDown(enable_plugins=False).convert(path).markdown</code>; 安全起見改用最窄的 <code>convert_local()</code> / <code>convert_stream()</code> / <code>convert_response()</code>.</li>
+<li>MCP: <code>markitdown-mcp</code> 提供單一 tool <code>convert_to_markdown(uri)</code>, 接受 <code>http:</code> / <code>https:</code> / <code>file:</code> / <code>data:</code> URI; 預設 STDIO, <code>--http --host 127.0.0.1 --port 3001</code> 改走 Streamable HTTP + SSE.</li>
+</ul>
+<p>Claude Code 接法 (<code>.mcp.json</code>, 推論, 未實測):</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;markitdown&quot;: { &quot;command&quot;: &quot;markitdown-mcp&quot; }
+  }
+}
+</code></pre>
+<h2>安裝</h2>
+<ul>
+<li>需求: Python 3.10 - 3.14, 建議放 venv.</li>
+<li><code>pip install 'markitdown[all]'</code>, 或只裝需要的 extra: <code>pip install 'markitdown[pdf,docx,pptx]'</code>.</li>
+<li>MCP: <code>pip install markitdown-mcp</code>.</li>
+<li>Docker: <code>docker build -t markitdown:latest .</code> 後 <code>docker run --rm -i markitdown:latest &lt; file.pdf &gt; out.md</code>.</li>
+<li>本機現況: <code>~/.venv/bin/markitdown</code> 為 <code>0.1.6</code>, 落後上游 <code>v0.1.9</code>.</li>
+</ul>
+<h2>適用情境</h2>
+<ul>
+<li>Read tool 打不開的格式 (DOCX, PPTX, XLSX, EPUB, <code>.msg</code>) 先轉 Markdown 再交給 agent 讀.</li>
+<li>RAG / 摘要 pipeline 的前處理: 批次把文件夾轉成 <code>.md</code>.</li>
+<li>掃描版 PDF 或圖片很多的簡報, 搭 <code>markitdown-ocr</code> 或 Azure Document Intelligence 補文字.</li>
+</ul>
+<h2>注意</h2>
+<ul>
+<li>MarkItDown 以<code>當前 process 的權限</code>做 I/O, 等同 <code>open()</code> / <code>requests.get()</code>; <code>convert()</code> 會接受本機路徑, 遠端 URI 與 stream. 處理不可信輸入時要自行限制路徑, URI scheme 與網段 (擋 loopback, link-local, metadata service), 否則有 SSRF 與任意讀檔風險.</li>
+<li><code>markitdown-mcp</code> 只設計給本機可信 agent 使用; HTTP 模式預設綁 <code>localhost</code>, 文件未提供驗證機制, <code>不要</code> 綁到其他介面.</li>
+<li>想要完全離線, 只裝需要的 extra, 並避開 LLM caption, 語音轉錄與 Azure 後端.</li>
+<li>上游明確不收 web server, REST API, GUI 這類應用; 新格式建議做成第三方 plugin (GitHub tag <code>#markitdown-plugin</code>).</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/markitdown.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

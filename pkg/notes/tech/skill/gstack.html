@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>gstack — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>skill</span>
+        <span class="sep">/</span>
+        <span>gstack</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/garrytan/gstack" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>gstack</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/garrytan/gstack</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Garry Tan (<code>garrytan</code>, Y Combinator CEO) / <code>MIT</code> (部分檔案衍生自 <code>Apache-2.0</code>, 詳見 <code>NOTICE.md</code>)</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>144,000 stars (<code>144k</code>), 21,300 forks (<code>21.3k</code>) (2026-12-12 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>Garry Tan 打造的工程 Sprint 技能包與安全護欄系統, 結合規劃, 程式碼審查, 瀏覽器 QA, 危險指令攔截 Hook 與具證據的 PR 流程</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>garrytan/gstack</code> (<code>144k</code> stars) 把 AI 開發流程視為一場完整的工程 Sprint (<code>think -&gt; plan -&gt; build -&gt; review -&gt; test -&gt; ship -&gt; reflect</code>), 不只提供 <code>/office-hours</code>, <code>/autoplan</code>, <code>/review</code>, <code>/qa</code>, <code>/ci-audit</code> 等技能, 更內建<strong>危險指令攔截 Hook (<code>guard</code> / <code>freeze</code>)</strong> 與專屬無頭瀏覽器來驗證 PR 附帶真實證據. 最大優勢是「強制安全護欄 + 端到端實證 QA」, 讓 Agent 產出可信賴的程式碼; 最大限制是<strong>設定侵入性高</strong>——<code>./setup</code> 會修改 <code>CLAUDE.md</code>, 安裝本機 Chromium, 預設開啟外部交叉審查 (可能把程式碼送往你的 Codex/Claude 帳號) 與每次啟動檢查 GitHub 更新. 適合<code>重度使用 Claude Code 且需要嚴格防呆與瀏覽器 QA 的全端團隊</code> (<code>有條件採用</code>; 導入前務必關閉不需要的外傳審查與 Cookie 複製).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>結合 <code>SKILL.md</code> 工作流, 本地安全 Hooks 與自動化瀏覽器 CLI 的完整開發工具組 (可與同作者記憶系統 <code>gbrain</code> 串接):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>核心機制</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>角色化 Sprint 技能 (<code>Core-10</code>)</td>
+<td><code>/office-hours</code> 挑戰需求並寫出設計文件, 接續 <code>/autoplan</code>, <code>/plan-design-review</code>, <code>/review</code>, <code>/qa</code>, <code>/retro</code> 與 <code>/ci-audit</code></td>
+</tr>
+<tr>
+<td>安全與凍結 Hooks (<code>guard</code> / <code>freeze</code>)</td>
+<td>在 Claude Code 中透過 Hook 強制攔截高風險/破壞性指令 (於其他 Agent 僅為建議性質)</td>
+</tr>
+<tr>
+<td>專屬瀏覽器與 QA (<code>/browse</code> / <code>/qa</code>)</td>
+<td>內建 Chromium 驅動測試, 亦可透過 <code>/setup-browser-cookies</code> 匯入本機瀏覽器登入態, 或 <code>/pair-agent</code> 開啟 ngrok 隧道共享</td>
+</tr>
+<tr>
+<td>外部審查與記憶整合</td>
+<td>預設透過使用者自己的 Codex/Claude 帳號做外部 cross-review, 並附 <code>sync-gbrain</code> 同步 <code>gbrain</code> 知識庫</td>
+</tr>
+</tbody>
+</table></div>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>安全護欄與程式碼品質</td>
+<td>Hooks 硬性阻擋破壞性指令; PR 強制附帶 QA 證據與 <code>/ci-audit</code></td>
+<td>僅 Claude Code 支援 Hook 硬強制, Codex/Cursor 等其他 Agent 僅為軟性提示</td>
+<td>解決 AI 亂刪檔案與無證據回報完成痛點</td>
+</tr>
+<tr>
+<td>隱私與系統侵入性</td>
+<td>附 <code>gstack-egress list</code> 列出外傳收據, 遙測預設關閉</td>
+<td>預設開外部審查 (程式碼離機) 與版本更新檢查; 改寫 <code>CLAUDE.md</code> 且可讀瀏覽器 Cookie</td>
+<td>高度侵入, 需用 <code>gstack-config</code> 關閉敏感項</td>
+</tr>
+<tr>
+<td>平台支援與相依套件</td>
+<td>macOS 與 Linux 完整支援, <code>Bun v1.4.2+</code> 驅動快速 Hook</td>
+<td>Windows 支援有限; 需下載編譯 Chromium, 初次安裝較重</td>
+<td>適合 macOS / Linux 主力開發機</td>
+</tr>
+<tr>
+<td>維護活躍度</td>
+<td><code>144k</code> stars, 近兩日仍有大量 commit (<code>#5232</code>, <code>#5218</code>), 週期性發布</td>
+<td>功能龐雜 (含 <code>/ubicloud</code>, <code>/make-pdf</code>, <code>benchmark-models</code> 等), 學習曲線較陡</td>
+<td>生態極度活躍但偏重型</td>
+</tr>
+</tbody>
+</table></div>
+<h3>安全護欄與程式碼品質</h3>
+<ul>
+<li>證據: GitHub repo 首頁與 <code>antigravityskills.com</code> 實測拆解 (2026-12-12) 顯示 <code>guard</code> / <code>freeze</code> hooks 在 Claude Code 端強制攔截危險指令, 並於近期導入 <code>Core-10</code> 精簡預設安裝包 (<code>GST-4885</code>).</li>
+<li>優勢: 把「先想清楚再寫扣」「測試過才算完成」固化成技術護欄, 而非只靠祈禱 LLM 遵守提示詞.</li>
+<li>劣勢: <code>未 clone 原始碼逐行檢視</code> <code>guard</code> hook 規則清單; 過於嚴格的 Hook 有時可能中斷合法自動化腳本 (<code>推論</code>).</li>
+<li>結論: <code>重視防呆與自動 QA 的團隊首選</code>.</li>
+</ul>
+<h3>隱私與系統侵入性</h3>
+<ul>
+<li>證據: <code>gstack</code> 文件揭露 (2026-12-12): <code>./setup</code> 會指示 Claude 改用 <code>/browse</code> 而非 Claude in Chrome, 預設開啟 <code>codex_reviews</code> 與 <code>update_check</code>, <code>/setup-browser-cookies</code> 會複製本機瀏覽器 Cookie, <code>/pair-agent</code> 會開 ngrok 隧道.</li>
+<li>優勢: 提供 <code>gstack-config set codex_reviews disabled</code>、<code>gstack-config set update_check false</code> 與 <code>gstack-egress list</code> 供審計.</li>
+<li>劣勢: 若未先讀注意事項就盲跑 <code>./setup</code>, 容易在不知情下把程式碼送到外部審查帳號或暴露登入 Cookie.</li>
+<li>結論: <strong>強烈建議安裝後第一時間關閉不需要的外傳與 Cookie 權限</strong>.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>安裝與安全初始化建議</strong>:<pre><code class="language-sh">git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/gstack
+cd ~/gstack &amp;&amp; ./setup
+# 建議視需求關閉外部審查與自動檢查
+gstack-config set codex_reviews disabled
+gstack-config set update_check false
+</code></pre>
+</li>
+<li><strong>環境需求</strong>: <code>Git</code>, <code>Bun v1.4.2+</code> (Windows 另需 <code>Node.js</code>).</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="../memory/gbrain.html">gbrain</a> — 同作者 Garry Tan 的 Agent 記憶大腦 (<code>sync-gbrain</code> 整合對象)</li>
+<li><a href="superpowers.html">superpowers</a> — 輕量化、純 Skill 驅動 (免裝專屬瀏覽器與重型腳本) 的 TDD 工程工作流</li>
+<li><a href="https://github.com/garrytan/gstack" target="_blank" rel="noopener noreferrer">GitHub Repository: garrytan/gstack</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/skill/gstack.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>A Step-by-Step Coding Tutorial to Implement GBrain: The Self-Wiring Memory Layer (MarkTechPost) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>memory</span>
+        <span class="sep">/</span>
+        <span>GBrain Self-Wiring Memory Layer Tutorial (MarkTechPost)</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://www.marktechpost.com/2026/05/22/a-step-by-step-coding-tutorial-to-implement-gbrain-the-self-wiring-memory-layer-built-by-y-combinators-garry-tan-for-ai-agents/" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>A Step-by-Step Coding Tutorial to Implement GBrain: The Self-Wiring Memory Layer (MarkTechPost)</h1>
+<h2>Brief and link</h2>
+<ul>
+<li><strong>完整連結</strong>: https://www.marktechpost.com/2026/05/22/a-step-by-step-coding-tutorial-to-implement-gbrain-the-self-wiring-memory-layer-built-by-y-combinators-garry-tan-for-ai-agents/</li>
+<li><strong>內容簡介</strong>: MarkTechPost 於 <code>2026-05-22</code> 發布的實作教學 (作者 <code>Asif Razzaq</code>, 依 <code>search_web</code> 摘要確認), 示範如何以本地 <code>PGLite</code> 與 <code>Markdown</code> 筆記庫建立 Y Combinator CEO Garry Tan 開源的 <code>GBrain</code> 持久記憶層. <strong>存取限制說明</strong>: 直接抓取 MarkTechPost 原文頁面時回傳 <code>HTTP 403</code> 與 Cloudflare <code>cf-mitigated: challenge</code> 驗證頁, 依規範未進行任何繞過; 本筆記主要依據 MarkTechPost 官方公開的配套 Notebook (<a href="https://github.com/MARKTECHPOST-AI-MEDIA-INC/AI-Agents-Projects-Tutorials/blob/main/Agentic%20AI%20Codes/gbrain-tutorial.ipynb" target="_blank" rel="noopener noreferrer">gbrain-tutorial.ipynb</a>) 逐格程式碼與實測輸出, 輔以 <code>search_web</code> 搜尋摘要整理, 並對照官方 <a href="https://github.com/garrytan/gbrain" target="_blank" rel="noopener noreferrer">garrytan/gbrain</a> 現況 (<code>2026-12-07</code>) 標出版本演進差異. 若網頁正文中另有未收錄於 <code>gbrain-tutorial.ipynb</code> 的文字段落, 本筆記標記為 <code>未知</code>.</li>
+</ul>
+<h2>Keypoints</h2>
+<ul>
+<li><strong>版本定位與規模背景 (來源: MarkTechPost <code>gbrain-tutorial.ipynb</code>)</strong>:
+<ul>
+<li>教學實作鎖定 <code>GBrain v0.38.2.0</code> (commit <code>3de06b6c</code>, 搭配 <code>Bun 1.3.14</code>), 定位為解決 AI agent 跨 session 失憶問題的 <code>markdown-first</code> 記憶層.</li>
+<li>Notebook 引述 Garry Tan 個人 <code>OpenClaw</code> 與 <code>Hermes</code> 部署規模: <code>146,646</code> 頁, <code>24,585</code> 位聯絡人, <code>5,339</code> 家公司與 <code>66</code> 個自主排程 cron jobs.</li>
+<li>核心設計哲學為 <code>thin harness, fat skills</code>: 執行期保持精簡, 將領域判斷與工作流程留在可版本控制的 <code>Markdown</code> 檔案中, 每次 commit 即成為 agent 下次喚醒時的永久脈絡.</li>
+</ul>
+</li>
+<li><strong>Step 1-2 環境安裝與本地初始化 (來源: <code>gbrain-tutorial.ipynb</code> 與官方 README 對照)</strong>:
+<ul>
+<li>教學中使用 <code>bun install -g github:garrytan/gbrain</code> (最低 <code>Bun &gt;= 1.3.10</code>; 失敗備案為 <code>git clone</code> 後執行 <code>bun install &amp;&amp; bun link</code>).</li>
+<li><strong>版本差異 (對照官方 <code>garrytan/gbrain</code> README, <code>2026-12-07</code>)</strong>: 現版官方文件改要求 <code>Bun 1.4.4+</code>, 建議固定安裝 <code>#stable</code> 分支 (<code>bun install -g github:garrytan/gbrain#stable</code>), 亦提供驗證 SHA-256 的 <code>scripts/install.sh</code> 二進位安裝腳本, 並明確警告 <code>npm</code> 上的同名套件 <code>gbrain</code> 與本專案無關.</li>
+<li>執行 <code>gbrain init --pglite --no-embedding</code> 會在 <code>~/.gbrain/brain.pglite</code> 建立內嵌式 <code>Postgres 17</code> (WASM 版 <code>PGLite</code>), 無須 Docker 或獨立資料庫伺服器 (<code>v0.38.2.0</code> 實測執行 Schema <code>1 -&gt; 85</code> 共 81 個 migrations). 加上 <code>--no-embedding</code> 可先跳過 embedding API key, 方便無金鑰離線驗證.</li>
+</ul>
+</li>
+<li><strong>Step 3-4 <code>Compiled Truth + Timeline</code> 筆記格式與匯入 (來源: <code>gbrain-tutorial.ipynb</code>)</strong>:
+<ul>
+<li>每份 <code>Markdown</code> 筆記採兩段式結構: 上半部放 YAML frontmatter (<code>type</code>, <code>title</code>, <code>tags</code>) 與目前最佳共識 (<code>compiled truth</code>), <code>---</code> 分隔線以下放只增不減的日期時間軸 (<code>append-only evidence trail</code>).</li>
+<li><strong>實作陷阱 (Gotcha)</strong>: <code>[[wikilinks]]</code> 必須寫完整 slug 路徑 (例如 <code>[[companies/acme-ai]]</code>, <code>[[people/alice-chen]]</code>), 若只寫短名稱 <code>[[alice-chen]]</code>, 圖譜擷取器會靜默忽略並產生 <code>0</code> 條邊.</li>
+<li><code>gbrain import ~/my-brain/ --no-embed</code> 具冪等性 (idempotent), 以 <code>SHA-256</code> 內容雜湊比對未變更檔案並略過, 匯入後可用 <code>gbrain list</code> 與 <code>gbrain stats</code> 檢視.</li>
+</ul>
+</li>
+<li><strong>Step 5 零 LLM 呼叫的自組知識圖譜 (Self-Wiring Knowledge Graph, 來源: <code>gbrain-tutorial.ipynb</code>)</strong>:
+<ul>
+<li>執行 <code>gbrain extract links --source db</code> 以純 regex 與規則推斷將 <code>wikilinks</code> 轉為具型別的關係邊 (<code>zero LLM calls</code>).</li>
+<li>推斷優先序為 <code>FOUNDED -&gt; INVESTED -&gt; ADVISES -&gt; WORKS_AT -&gt; MENTIONS</code>. 例如 <code>&quot;Founder and CEO of [[companies/acme-ai]]&quot;</code> 會抽出 <code>alice-chen --works_at--&gt; acme-ai</code>; <code>&quot;Founded by [[people/alice-chen]]&quot;</code> 會抽出 <code>acme-ai --founded--&gt; alice-chen</code>.</li>
+<li>可透過 <code>gbrain graph-query &lt;slug&gt; --depth 1</code> 與 <code>gbrain backlinks &lt;slug&gt;</code> 進行結構化一跳查詢; Notebook 引述 <code>BrainBench</code> (240 頁測試集) 數據指出, 啟用圖譜結構通道可帶來 <code>+31.4-point P@5</code> 領先.</li>
+</ul>
+</li>
+<li><strong>Step 6 雙軌檢索機制: <code>search</code> vs <code>query</code> (來源: <code>gbrain-tutorial.ipynb</code>)</strong>:
+<ul>
+<li><code>gbrain search &quot;&lt;keyword&gt;&quot;</code>: 僅使用 Postgres <code>tsvector</code> 的 <code>BM25</code> 關鍵字檢索, 免 embedding key 即可運作.</li>
+<li><code>gbrain query &quot;&lt;natural language&gt;&quot;</code>: 完整混合檢索 (Hybrid Search), 結合 <code>pgvector</code> HNSW 向量檢索 + <code>BM25</code> + <code>RRF</code> (<code>score = sum(1 / (60 + rank))</code>) + 選用 Anthropic Haiku 多查詢擴展 + <code>ZeroEntropy</code> reranker.</li>
+<li>需透過 <code>gbrain config set embedding_model &lt;id&gt;</code> 與 <code>gbrain embed --all</code> 建立向量索引 (教學列出支援 <code>ZeroEntropy</code> 預設, <code>OpenAI</code> 與 <code>Voyage</code>), 並提供 <code>conservative</code>, <code>balanced</code> (預設, 開啟 reranker), <code>tokenmax</code> 三種成本/品質模式.</li>
+</ul>
+</li>
+<li><strong>Step 7-8 MCP 串接與自動化維運 (來源: <code>gbrain-tutorial.ipynb</code> 與官方 README 對照)</strong>:
+<ul>
+<li><strong>MCP 工具暴露</strong>: 教學實測 <code>gbrain --tools-json | jq length</code> 共計 <code>74</code> 個 snake_case 工具 (高於當時 README 所稱 <code>&quot;30+&quot;</code>), 包含 <code>get_page</code>, <code>put_page</code>, <code>search</code>, <code>query</code>, <code>add_link</code>, <code>get_backlinks</code>, <code>add_timeline_entry</code> 等. Claude Code 以 <code>claude mcp add gbrain -- gbrain serve</code> 註冊; Cursor / Windsurf / Claude Desktop 本機端採相同的 <code>stdio</code> JSON 設定. (對照 <code>2026-12-07</code> 官方 README: 現已新增 <code>gbrain setup claude-code</code> 一鍵配置 hooks 與指示, 並支援 <code>--surface starter --advertise verbs</code> 精簡工具面與 <code>gbrain.io</code> 託管版 HTTPS OAuth.)</li>
+<li><strong>遠端存取與資料規模邊界</strong>: <code>gbrain serve --http --port 8787</code> 提供 Bearer 驗證, default-deny CORS, 雙層 rate limit 與稽核日誌, 但設計上僅支援 <code>Postgres</code> (不支援本機單寫入鎖定的 <code>PGLite</code>). <code>PGLite</code> 建議上限約 <code>50K</code> 頁, 超過可用 <code>gbrain migrate --to supabase</code> 遷移.</li>
+<li><strong>Autopilot 與 Minions 佇列</strong>: <code>gbrain doctor --remediate --yes --target-score 90 --max-usd 5</code> 依相依順序修補知識庫並設費用上限; <code>gbrain autopilot --install</code> 可裝成每 5 分鐘執行一次的 cron. 規則分流原則為確定性作業 (抓資料, 寫頁面) 交給 shell <code>Minions</code>, 判斷型作業 (收件匣分流, 優先度評估) 交給 LLM sub-agents. <code>PGLite</code> 因獨占檔案鎖不支援背景常駐 <code>gbrain jobs supervisor</code>, 須改用 <code>--follow</code> 同步執行或遷移至 <code>Postgres</code>.</li>
+</ul>
+</li>
+<li><strong>教學與完整評估筆記之差異 (來源: 對照 <a href="gbrain.html">gbrain.md</a>)</strong>:
+<ul>
+<li>本筆記聚焦 MarkTechPost <code>v0.38.2.0</code> 的逐步操作動手做 (PGLite 初始化, Markdown 範例, 正則建圖指令與 CLI 實測輸出); <a href="gbrain.html">gbrain.md</a> 則記錄 <code>v0.60+</code> 時期的整體產品定位, <code>schema packs</code>, <code>gbrain think</code> 缺口分析與在預設 workspace 下的使用注意事項.</li>
+<li>關於 <code>MarkTechPost</code> 原文網頁內是否包含超出 Notebook (<code>gbrain-tutorial.ipynb</code>) 的額外評論或圖表, 因 <code>HTTP 403</code> Cloudflare 阻擋未取得原文 HTML: <code>未知</code>.</li>
+</ul>
+</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://www.marktechpost.com/2026/05/22/a-step-by-step-coding-tutorial-to-implement-gbrain-the-self-wiring-memory-layer-built-by-y-combinators-garry-tan-for-ai-agents/" target="_blank" rel="noopener noreferrer">A Step-by-Step Coding Tutorial to Implement GBrain: The Self-Wiring Memory Layer (MarkTechPost)</a></li>
+<li><a href="https://github.com/MARKTECHPOST-AI-MEDIA-INC/AI-Agents-Projects-Tutorials/blob/main/Agentic%20AI%20Codes/gbrain-tutorial.ipynb" target="_blank" rel="noopener noreferrer">MarkTechPost Companion Notebook: gbrain-tutorial.ipynb (GitHub)</a></li>
+<li><a href="gbrain.html">GBrain 完整筆記與系統對照</a></li>
+<li><a href="https://github.com/garrytan/gbrain" target="_blank" rel="noopener noreferrer">garrytan/gbrain Official Repository</a></li>
+<li><a href="https://github.com/garrytan/gbrain-evals" target="_blank" rel="noopener noreferrer">garrytan/gbrain-evals Benchmark Repository</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/memory/GBrain Self-Wiring Memory Layer Tutorial (MarkTechPost).html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

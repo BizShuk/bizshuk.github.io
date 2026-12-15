@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>unslop — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>anti-slop</span>
+        <span class="sep">/</span>
+        <span>design</span>
+        <span class="sep">/</span>
+        <span>unslop</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/heydamir/unslop" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>unslop</h1>
+<p>來源: <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener noreferrer">heydamir/unslop</a> (CC BY 4.0, 作者 Damir Sokolovsky, 引用或改編需標註作者並連回原 repo) · <a href="https://x.com/heydamir/status/2115063463063998736" target="_blank" rel="noopener noreferrer">Unslopping series</a></p>
+<p>一個 Claude Code / Codex / Google Antigravity 通用的 skill, 把 <code>vibecoded UI</code> (AI 隨手生成, 一看就是 AI 做的介面) 改成有自己個性的設計. 它先找出 slop (紫藍漸層, glow, emoji label, 喊口號的文案, 不一致的間距), 再從產品本身推導 direction, 像設計師做 redline review 一樣逐層修正. 適用 Next.js, React, Vue, Svelte, Tailwind 或純 HTML / CSS, 涵蓋 dashboard, app 與 landing page; 只有網址或截圖時也能做.</p>
+<p>設計概念 (direction 五欄, 9 個 pass, slop 特徵清單, template check) 已整理在 <code>~/projects/ai/cc-plugin/docs/specs/2026-11-18-de-ai.md</code>, 本文只講怎麼裝, 怎麼用, 以及 skill 的運作邊界.</p>
+<h2>內容</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skills/unslop/SKILL.md</code></td>
+<td>skill 本體: 流程, direction, 9 個 pass 的規則, story video, 禁止事項與 checklist</td>
+</tr>
+<tr>
+<td><code>references/signs.md</code></td>
+<td>audit 用的 slop 特徵清單</td>
+</tr>
+<tr>
+<td><code>references/tokens.md</code></td>
+<td>每個 pass 的確切數值: spacing scale, neutral ramp (graphite / warm / ink), 字體家族, radius, easing 與 duration</td>
+</tr>
+<tr>
+<td><code>references/visuals.md</code></td>
+<td>哪些視覺風格有效, 如何挑主題, image prompt 配方與擺放方式</td>
+</tr>
+<tr>
+<td><code>references/refs.md</code> + <code>refs/*.webp</code></td>
+<td>完成範例 (dashboard / hero after, 雕版風, 3D 場景), 只借品質不借題材</td>
+</tr>
+<tr>
+<td><code>references/effects.md</code></td>
+<td>code 做的視覺處理, 例如用字元畫出圖像</td>
+</tr>
+<tr>
+<td><code>references/rtl.md</code></td>
+<td>阿拉伯文, 波斯文, 烏爾都文, 希伯來文的右到左規則, 與 pass 衝突時以它為準</td>
+</tr>
+<tr>
+<td><code>scripts/snapshot.mjs</code></td>
+<td>把線上網站存成可編輯的 HTML 加截圖</td>
+</tr>
+<tr>
+<td><code>scripts/story.mjs</code></td>
+<td>把 story file 錄成 unslop 過程影片</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>vibecoded 練習畫面 (<code>dashboard.html</code>, <code>hero.html</code>, <code>store.html</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>安裝</h2>
+<p>Claude Code 以 plugin 安裝 (全域):</p>
+<pre><code class="language-sh">claude plugin install unslop --marketplace heydamir/unslop
+# 舊版沒有 --marketplace 時:
+claude plugin marketplace add heydamir/unslop
+claude plugin install unslop@heydamir
+</code></pre>
+<ul>
+<li>只裝在單一專案: 在專案根目錄執行並加 <code>--scope local</code>; 團隊共用則加 <code>--scope project</code> 並 commit <code>.claude/settings.json</code>.</li>
+<li>裝完開新 session 或執行 <code>/reload-plugins</code>; 更新用 <code>claude plugin update unslop@heydamir</code>.</li>
+<li>若 <code>~/.claude/skills/</code> 或 <code>.claude/skills/</code> 曾手動複製過 unslop, 要刪掉, 否則 <code>/unslop</code> 會跑到舊副本.</li>
+</ul>
+<p>其他 agent:</p>
+<pre><code class="language-sh"># Codex
+$skill-installer install https://github.com/heydamir/unslop/tree/main/skills/unslop
+# 或手動: cp -r unslop/skills/unslop ~/.agents/skills/
+# Google Antigravity
+cp -r unslop/skills/unslop ~/.gemini/config/skills/
+</code></pre>
+<p>選配需求: 抓線上網站或錄 story video 需要 Playwright + Chromium (<code>npm install -D playwright &amp;&amp; npx playwright install chromium</code>, 在執行 skill 的專案內安裝); story video 另需 <code>ffmpeg</code> 在 PATH 上.</p>
+<h2>正確用法</h2>
+<h3>1. 叫用</h3>
+<p>Claude Code 用 <code>/unslop</code> (名稱衝突時用 <code>/unslop:unslop</code>), Codex 用 <code>$unslop</code>, 或直接用自然語言描述, agent 會自己挑到這個 skill.</p>
+<h3>2. 依輸入來源準備原稿</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>手上有</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>專案原始碼</td>
+<td>找出渲染該畫面的檔案, 能跑就跑起來截圖, 以使用者看到的畫面判斷</td>
+</tr>
+<tr>
+<td>只有網址</td>
+<td><code>node &lt;skill&gt;/scripts/snapshot.mjs &lt;url&gt; unslop/original.html</code> (可加 <code>--dark</code> / <code>--light</code>), 同時產出 <code>original.live.png</code>; 會先捲動整頁以抓到 lazy-load 內容, 但 script 畫的動態背景不會保留</td>
+</tr>
+<tr>
+<td>只有截圖</td>
+<td>先手刻成一個靜態 HTML 當原稿</td>
+</tr>
+</tbody>
+</table></div>
+<p>後兩種的產出是 <code>一份重新設計過的 code</code>, 交給擁有該網站的人實作, 不會直接改到線上網站.</p>
+<h3>3. 一次執行的流程</h3>
+<ol>
+<li>Audit: 對照 <code>signs.md</code> 列出每個 slop, 一行一個並寫出位置.</li>
+<li>判斷程度: <code>Heavy slop</code> 跑完整流程; <code>Light slop</code> 走 polish 模式, 只修 audit 找到的, 沿用既有品牌; <code>No slop</code> 直說並最多建議 2-3 個附確切數值的調整.</li>
+<li>寫 5 行 direction (Product, Character, World, Moments, Signature) 後 <code>停下來等使用者確認</code>. 只有使用者事先說 &quot;just do it&quot; 才跳過.</li>
+<li>依序跑 9 個 pass: Spacing -&gt; Color -&gt; Icons -&gt; Copy -&gt; Type -&gt; Layout -&gt; Details -&gt; Visuals -&gt; Motion.</li>
+<li>跑 checklist, 再 render 比對 audit 清單, 最後回報 direction, 每個 pass 改了什麼, 以及寫過的 image prompt.</li>
+</ol>
+<p>效率約束: 一次執行最多 render 3 次; 要生成圖時, direction 一確認就送出, 生成期間繼續做前面的 pass.</p>
+<h3>4. Hero 視覺與付費生成</h3>
+<ul>
+<li>Dashboard 與 app 幾乎不需要生成圖, moment 來自產品本身 (細心繪製的 chart, 用 code 做的實體物件如付款卡).</li>
+<li>Landing hero 首選一張來自產品世界的寬幅 scene, 文字放在刻意留白處, product preview 從底部升起.</li>
+<li>會使用已連線的 image service (fal, Replicate, OpenAI images, Higgsfield); 沒有就提議接成 MCP server. <code>每次付費生成前都會秀出 prompt 並詢問</code>. 沒有工具時, 用 code 做得到的先做, 其餘寫好 prompt 並留下正確尺寸的空位.</li>
+</ul>
+<h3>5. Story video (選用)</h3>
+<p>一支方形, 約 10 秒的影片, 畫面一步步自我 unslop, slop 上有紅色 redline. 只有使用者要分享時才做 (會多花幾分鐘):</p>
+<ol>
+<li>建 <code>unslop-story/story.html</code>: 原稿的獨立副本, 原始樣式是 step 0.</li>
+<li>3-5 個 step 以 <code>&lt;meta name=&quot;unslop-steps&quot; content=&quot;Spacing, Color and icons, Type and copy, Details&quot;&gt;</code> 宣告; 每個 step 寫成疊加的 CSS (<code>.s1 .card { padding: 24px }</code>), 只改值不改結構, 讓瀏覽器能 tween.</li>
+<li>無法 tween 的處理: 漸層放獨立圖層淡出; 換字用 <code>&lt;span class=&quot;swap&quot; data-at=&quot;3&quot;&gt;</code> (全片最多 8 個); 消失用 <code>data-out</code>, 出現用 <code>data-in</code>; pill 圓角寫成高度一半而非 <code>9999px</code>.</li>
+<li>Redline 標記: <code>data-gap</code> (每個 stack 4-6 個), <code>data-radius</code> (2-4 個), <code>data-slop</code> (選用, 最多 5 個).</li>
+<li>鏡頭: <code>&lt;meta name=&quot;unslop-frame&quot; content=&quot;x y width&quot;&gt;</code> 裁到變化最大的區塊.</li>
+<li>輸出: <code>node &lt;skill&gt;/scripts/story.mjs unslop-story/story.html unslop-story.mp4</code> (<code>--wide</code> 為 16:9, <code>--play</code> 先在瀏覽器循環預覽), 交付前用 ffmpeg 抽幾格檢查.</li>
+</ol>
+<p>story file 只是展示用; 正式成果仍以專案原本的 stack 交付, 不含 <code>.s*</code> class 與 story 屬性. 依授權, 每支影片帶 <code>unslop by @heydamir</code> 字樣.</p>
+<h3>6. 不會做的事</h3>
+<ul>
+<li>不改產品名, 不改功能, 內容與 section 順序; 不發明功能, 宣稱或資料 (無法查證的宣稱會詢問, 不實就移除).</li>
+<li>不以新裝飾取代舊裝飾 (glass, grain, noise, neon, bento grid 都只是換一種潮流).</li>
+<li>不因為「想不一樣」就改動已經好的畫面; 也不讓每個產品都落到同一種外觀.</li>
+</ul>
+<h2>提示詞範例</h2>
+<ul>
+<li><code>/unslop this dashboard</code></li>
+<li><code>/unslop the hero of https://example.com</code></li>
+<li><code>/unslop my landing page and make the story video so I can post it</code></li>
+<li>&quot;這個 settings 頁看起來很 AI, 只修 audit 找到的問題, 保留現有品牌色.&quot;</li>
+<li>&quot;Audit this screen and propose a direction, but don't edit yet.&quot;</li>
+</ul>
+<h2>適用情境</h2>
+<ul>
+<li>用 AI 快速做出的 dashboard / landing page 需要在上線前收斂成有設計感的版本, 且不想動到功能與資訊架構.</li>
+<li>只拿到客戶的網址或截圖, 要產出一份可交付的 redesign code 與前後對照.</li>
+<li>想把「先 audit, 再定方向, 停下確認, 再分層修」的審查節奏套用到其他設計任務. 與 <a href="../../skill/animation/pixelfx.html">pixelfx</a>, <a href="../../skill/animation/line-art-animation.html">line-art-animation</a> 搭配時, unslop 負責讓 chrome 安靜, 後兩者負責提供有材質感的 <code>moment</code>.</li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/anti-slop/design/unslop.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

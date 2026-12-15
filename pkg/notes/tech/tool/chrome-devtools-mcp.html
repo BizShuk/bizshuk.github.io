@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>chrome-devtools-mcp — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>chrome-devtools-mcp</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/ChromeDevTools/chrome-devtools-mcp" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>chrome-devtools-mcp</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/ChromeDevTools/chrome-devtools-mcp</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>tool</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Chrome DevTools Team (<code>ChromeDevTools</code>) / <code>Apache-2.0</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>63,400 stars (<code>63.4k</code>), 5,200 forks (<code>5.2k</code>), 251 watching, 1,807 commits, 68 releases (<code>v1.16.0</code>), 193 contributors (2026-12-12 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>Chrome DevTools 官方提供的 MCP Server + CLI + 8 個除錯 Skills, 讓 Coding Agent 直接檢查 DOM、Network、Console 與 LCP 效能追蹤</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>ChromeDevTools/chrome-devtools-mcp</code> (<code>63.4k</code> stars, Apache-2.0, 99.8% TypeScript) 是 Chrome DevTools 團隊官方維護的瀏覽器除錯橋接器, 同時提供 MCP Server、<code>chrome-devtools</code> CLI 以及 <code>8</code> 個專屬除錯 Skills (<code>chrome-devtools</code>, <code>chrome-devtools-cli</code>, <code>a11y-debugging</code>, <code>cookie-debugging</code>, <code>debug-optimize-lcp</code>, <code>inspect-in-devtools</code>, <code>memory-leak-debugging</code>, <code>troubleshooting</code>). 相比單純操作頁面的無頭工具, 它的核心優勢是<strong>直接暴露完整的 DevTools 診斷能力 (Performance Trace, CrUX, Memory Leak, A11y, Cookie)</strong>; 但需特別注意它預設可能會將 trace URL 送往 CrUX API 且收集使用統計 (可透過 <code>--no-performance-crux</code> 與 <code>--no-usage-statistics</code> 關閉), 且僅支援 Chrome / Chrome for Testing.</p>
+<h2>它是什麼 (What is it)</h2>
+<p>將 Chromium DevTools Frontend (<code>for_agents/</code>) 能力封裝為給 AI Agent 使用的三種介面:</p>
+<ul>
+<li><strong>MCP Server</strong>: 讓支援 MCP 的 Agent 連線控制 Chrome 實例並讀取 Runtime 診斷資料.</li>
+<li><strong><code>chrome-devtools</code> CLI</strong>: 供偏好命令列呼叫的 Agent 或腳本使用 (支援 <code>--slim</code>, <code>--headless</code>, <code>--isolated</code> 等模式).</li>
+<li><strong>8 個官方 Skills</strong>: 針對 LCP 效能優化、記憶體洩漏排查、無障礙檢查與 Cookie 除錯提供標準化診斷流程.</li>
+</ul>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>除錯與效能分析深度</td>
+<td>原生具備 LCP trace、記憶體洩漏與 DevTools 內部檢查能力</td>
+<td>僅支援 Chrome / Chrome for Testing, 不支援 Safari 或 Firefox</td>
+<td>前端除錯與效能調校首選</td>
+</tr>
+<tr>
+<td>隱私與遙測控制</td>
+<td>提供 <code>--no-performance-crux</code>、<code>--no-usage-statistics</code> 等明確開關</td>
+<td>預設行為會回報使用統計或向 CrUX API 查詢 trace URL, 且暴露頁面內容給 MCP 客戶端</td>
+<td>敏感環境務必加上關閉遙測旗標</td>
+</tr>
+<tr>
+<td>維護與問題追蹤</td>
+<td>Google 官方團隊高頻更新 (<code>v1.16.0</code>, 193 位貢獻者)</td>
+<td>GitHub 僅為唯讀鏡像 (Read-only mirror), 回報 Bug 需至 <code>crbug.com</code></td>
+<td>穩定度與官方支援度極高</td>
+</tr>
+</tbody>
+</table></div>
+<h3>除錯與效能分析深度</h3>
+<ul>
+<li>證據: GitHub README (2026-12-12) 列出 <code>8</code> 個官方 skills (<code>debug-optimize-lcp</code>, <code>memory-leak-debugging</code>, <code>a11y-debugging</code>, <code>cookie-debugging</code>, <code>inspect-in-devtools</code> 等) 與 <code>--slim</code> / <code>--headless</code> / <code>--isolated</code> 執行旗標.</li>
+<li>優勢: 不只是「點按鈕跟截圖」, 而是能真正抓出前端效能瓶頸與記憶體洩漏根因.</li>
+<li>劣勢: 若只需單純爬蟲或高併發 E2E 自動化操作, 體積與互動設計不如 <code>agent-browser</code> 輕量精簡 (<code>推論</code>).</li>
+<li>結論: 開發期深度除錯用 <code>chrome-devtools-mcp</code>, 大規模頁面操作與低 Token 互動用 <code>agent-browser</code>.</li>
+</ul>
+<h3>隱私與遙測控制</h3>
+<ul>
+<li>證據: README 明確警告工具會將瀏覽器內容暴露給 MCP 客戶端, 並提供 <code>--no-performance-crux</code> (停用傳送 trace URL 至 CrUX API)、<code>--no-usage-statistics</code> (或環境變數 <code>CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS</code>) 與 <code>CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS</code>.</li>
+<li>優勢: 透明揭露遙測與安全邊界, 且全部提供顯式停用機制.</li>
+<li>劣勢: <code>未 clone 原始碼逐行檢視</code> 預設未傳這些旗標時的確切封包內容.</li>
+<li>結論: 接上公司內網或已登入帳號的 Chrome 時, 建議搭配 <code>--isolated</code> 或手動關閉遙測旗標.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>官方文件</strong>: https://developer.chrome.com/docs/devtools/agents</li>
+<li><strong>常用隱私與隔離旗標</strong>:
+<ul>
+<li><code>--isolated</code>: 使用獨立暫存 Profile, 避免讀取個人已登入憑證</li>
+<li><code>--no-performance-crux</code>: 停止將效能測試的 URL 送往 CrUX API</li>
+<li><code>--no-usage-statistics</code> (或 <code>CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS=1</code>): 停用使用統計</li>
+<li><code>CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1</code>: 停用更新檢查</li>
+</ul>
+</li>
+<li><strong>Repo 性質</strong>: GitHub 為 Chromium DevTools Frontend 的唯讀鏡像, Issue 須提交至 <code>crbug.com</code>.</li>
+<li><strong>本機現況</strong>: 尚未直接評估本機安裝版次 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="../claude-code/Chrome%20DevTools%20MCP%EF%BC%9A%E8%AE%93%20Claude%20Code%20%E7%9B%B4%E6%8E%A5%E6%8E%A7%E5%88%B6%E5%B7%B2%E7%99%BB%E5%85%A5%E7%9A%84%20Chrome%20%E7%80%8F%E8%A6%BD%E5%99%A8%EF%BC%88%E4%BD%9C%E8%80%85%EF%BC%9AJerry%20Wang%20@jerry_wang_1109%EF%BC%89.html">Chrome DevTools MCP：讓 Claude Code 直接控制已登入的 Chrome 瀏覽器</a> — 實戰連接已登入 Chrome 的中文教學筆記</li>
+<li><a href="agent-browser.html">agent-browser</a> — 針對低 Token 與嚴格互動檢查設計的 Rust 瀏覽器 CLI</li>
+<li><a href="https://github.com/ChromeDevTools/chrome-devtools-mcp" target="_blank" rel="noopener noreferrer">GitHub Repository: ChromeDevTools/chrome-devtools-mcp</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/chrome-devtools-mcp.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -16,21 +16,21 @@ description: >
 
 - 根目錄：`/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/`
 - 總覽頁：[pkg/notes/index.html](../../../pkg/notes/index.html)
-- 分類索引：[pkg/notes/README.md](../../../pkg/notes/README.md) · [pkg/notes/tech/README.md](../../../pkg/notes/tech/README.md)
+- 分類索引：[pkg/notes/README.html](../../../pkg/notes/README.html) · [pkg/notes/tech/README.html](../../../pkg/notes/tech/README.html)
 
 ## 資料夾與檔案格式 (Folder & File Format)
 
 ```tree
 pkg/notes/
 ├── index.html                 # 筆記總覽與篩選首頁
-├── README.md                  # 頂層分類說明
-├── movies/                    # 非技術類筆記 / 片單 (<entity>.md)
+├── README.html                # 頂層分類說明
+├── movies/                    # 非技術類筆記 / 片單 (<entity>.html)
 └── tech/                      # 技術類筆記
-    ├── README.md              # 技術分類與 sub-category 索引
-    └── <category>/[<sub-category>/]<entity>.md
+    ├── README.html            # 技術分類與 sub-category 索引
+    └── <category>/[<sub-category>/]<entity>.html
 ```
 
-- **檔名與格式**：Markdown (`.md`)，繁體中文 + English terminology，半形標點；專案／工具用 `<repo-name>.md`，文章／清單用 `<Title（Author）>.md` 或 `<entity>.md`。
+- **檔名與格式**：單檔靜態 HTML (`.html`)，繁體中文 + English terminology，半形標點；專案／工具用 `<repo-name>.html`，文章／清單用 `<Title（Author）>.html` 或 `<entity>.html`。
 
 ## 關聯專用 Skill (Associated Special Skill)
 
@@ -39,5 +39,5 @@ pkg/notes/
 ## 建立與更新流程 (Create / Update)
 
 1. 確認目標屬於 `pkg/notes/tech/<category>/`（技術）或 `pkg/notes/<category>/`（非技術）；先查重避免重複建檔。
-2. 新建 category 或 sub-category（同 category 達 2 份以上同領域筆記）時，同步更新 `pkg/notes/tech/README.md` 或 `pkg/notes/README.md`（若在 `anti-slop/` 另同步 `pkg/notes/tech/anti-slop/README.md`）。
+2. 新建 category 或 sub-category（同 category 達 2 份以上同領域筆記）時，同步更新 `pkg/notes/tech/README.html` 或 `pkg/notes/README.html`（若在 `anti-slop/` 另同步 `pkg/notes/tech/anti-slop/README.html`）。
 3. 新增、搬移或更新筆記後，同步更新 [pkg/notes/index.html](../../../pkg/notes/index.html) 使其總覽與連結保持最新。

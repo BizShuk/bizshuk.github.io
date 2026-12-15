@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>agent-browser — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>agent-browser</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/vercel-labs/agent-browser" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>agent-browser</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/vercel-labs/agent-browser</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>tool</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Vercel Labs (<code>vercel-labs</code>) / <code>Apache-2.0</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>56,100 stars (<code>56.1k</code>), 3,900 forks (<code>3.9k</code>), 111 watching, 989 commits (2026-12-12 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>Vercel Labs 推出的原生 Rust 瀏覽器自動化 CLI 與背景 Daemon, 以精簡 <code>@e1</code> 無障礙樹快照大幅降低 Agent Token 消耗</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<p><code>vercel-labs/agent-browser</code> (<code>56.1k</code> stars, Apache-2.0, <code>https://agent-browser.dev/</code>) 是專為 AI Agent 打造的瀏覽器自動化引擎, 核心採用 <strong>原生 Rust CLI + 背景 CDP Daemon (<code>--session</code> 隔離, 閒置 1 小時自動關閉)</strong>. 它透過 <code>snapshot -i</code> 輸出精簡的無障礙樹與 <code>@e1</code> 短參考代碼取代肥大的 DOM HTML 或頻繁截圖, 並在點擊等操作內建嚴格可視性/可點性檢查 (元素被遮擋、隱藏或停用時直接失敗而非靜默誤點). 同時支援 Chrome for Testing (預設)、<code>--cdp</code>/<code>--auto-connect</code>、Lightpanda/Obscura 輕量引擎、iOS Simulator Mobile Safari 與 Browserbase/Browserless 雲端瀏覽器, 並附帶 <code>agent-browser mcp</code> (stdio MCP server) 與 <code>npx skills add vercel-labs/agent-browser</code>. 適合<code>高頻網頁操作、E2E 測試與希望大幅節省瀏覽器 Token 的 Agent 工作流</code> (<code>建議採用</code>).</p>
+<h2>它是什麼 (What is it)</h2>
+<p>為 AI Agent 設計的跨引擎瀏覽器控制層, 架構特點包含:</p>
+<ul>
+<li><strong>Rust CLI + 背景 Daemon</strong>: 透過 CDP 維持持久化瀏覽器狀態, 支援多 <code>--session</code> 隔離, 閒置 1 小時自動清理.</li>
+<li><strong><code>snapshot -i</code> + <code>@e1</code> Refs</strong>: 僅回傳可互動元素的精簡無障礙樹與短編號, 避免把整份 HTML 塞進 Context Window.</li>
+<li><strong>原生 Skill 與 MCP 雙模</strong>: 可透過 <code>agent-browser skills get core</code> / <code>npx skills add</code> 當純 CLI Skill 用, 或執行 <code>agent-browser mcp</code> 作為標準 stdio MCP Server.</li>
+</ul>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token 效率與互動準確度</td>
+<td><code>snapshot -i</code> 極度精簡; 嚴格檢查遮擋/停用元素防止假成功</td>
+<td>缺乏 Chrome DevTools 原生的 LCP Trace 或記憶體洩漏分析深度</td>
+<td>網頁操作與爬蟲/測試效率極高</td>
+</tr>
+<tr>
+<td>執行架構與環境彈性</td>
+<td>原生 Rust 啟動快; 支援本機 Chrome、Lightpanda/Obscura、iOS Safari 與雲端 Browserbase</td>
+<td>依賴背景 Daemon 與 CDP 連線穩定度; <code>未 clone 原始碼逐行檢視</code> iOS 實作細節</td>
+<td>跨端與雲端擴展能力最強</td>
+</tr>
+<tr>
+<td>整合便利性</td>
+<td>內建 <code>skills get core</code> 與 <code>agent-browser mcp</code>, 支援 Vercel <code>npx skills add</code></td>
+<td>PR 累積達 <code>351</code> 筆, 部分邊緣引擎功能變動可能較快 (<code>推論</code>)</td>
+<td>導入門檻極低</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Token 效率與互動準確度</h3>
+<ul>
+<li>證據: GitHub README (2026-12-12) 說明 <code>snapshot -i</code> 回傳帶 <code>@e1</code> 參考編號的精簡無障礙樹, 且 click 操作會在元素隱藏、停用或被覆蓋時直接失敗.</li>
+<li>優勢: 大幅減少視覺截圖 Token 成本, 同時避免傳統自動化腳本「點了沒反應卻繼續往下跑」的幻覺.</li>
+<li>劣勢: 若遇到沒有標準無障礙標籤的 Canvas 遊戲或特殊 WebGL 介面, <code>@e1</code> 樹會抓不到內部元件 (<code>推論</code>).</li>
+<li>結論: 日常表單填寫、登入、資料擷取與 UI 驗證的首選瀏覽器 CLI.</li>
+</ul>
+<h3>執行架構與環境彈性</h3>
+<ul>
+<li>證據: README 列出預設 Chrome for Testing、<code>--cdp</code> / <code>--auto-connect</code>、Lightpanda/Obscura 引擎、iOS Simulator Mobile Safari、Browserbase/Browserless, 以及閒置 1 小時自動關閉的背景 Daemon.</li>
+<li>優勢: 從開發機本機瀏覽器到手機模擬器與雲端無頭瀏覽器皆可用同一套語法操作.</li>
+<li>劣勢: <code>未 clone 原始碼逐行檢視</code> Rust Daemon 的資源釋放與例外復原邏輯.</li>
+<li>結論: 涵蓋層面最廣的 Agent 瀏覽器控制工具.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>官方網站</strong>: https://agent-browser.dev/</li>
+<li><strong>安裝 Skill</strong>:<pre><code class="language-sh">npx skills add vercel-labs/agent-browser
+# 或透過內建指令取得核心 Skill
+agent-browser skills get core
+</code></pre>
+</li>
+<li><strong>作為 MCP Server 啟動</strong>: <code>agent-browser mcp</code> (stdio 模式).</li>
+<li><strong>常用操作習慣</strong>: 先 <code>snapshot -i</code> 取得 <code>@e1</code> 編號再執行點擊/輸入, 多任務平行時加上 <code>--session &lt;name&gt;</code> 隔離 Cookie 與頁面狀態.</li>
+<li><strong>本機現況</strong>: 尚未安裝於本機 (<code>未 clone 原始碼逐行檢視</code>).</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="chrome-devtools-mcp.html">chrome-devtools-mcp</a> — 專注於 Chrome DevTools 深度除錯、LCP 與記憶體分析的官方 MCP</li>
+<li><a href="https://github.com/vercel-labs/agent-browser" target="_blank" rel="noopener noreferrer">GitHub Repository: vercel-labs/agent-browser</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/agent-browser.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

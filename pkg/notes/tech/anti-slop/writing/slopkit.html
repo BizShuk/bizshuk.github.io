@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Slopkit (ehmo/slopkit) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>anti-slop</span>
+        <span class="sep">/</span>
+        <span>writing</span>
+        <span class="sep">/</span>
+        <span>slopkit</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/ehmo/slopkit" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>Slopkit (<code>ehmo/slopkit</code>)</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/ehmo/slopkit" target="_blank" rel="noopener noreferrer">https://github.com/ehmo/slopkit</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code> x2 (<code>slopbeth</code> 改寫要交付的文字, <code>slopgent</code> 規範 agent 自己的回覆) + Node installer (<code>bin/slopkit.js</code>) + Python / PowerShell 驗證 script</td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>ehmo / MIT</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>117 stars, 9 forks, 0 open issues, 1 commit (歷史已壓平), last push 2026-07-22, 無 GitHub release, <code>version: 1.4.1</code> (<code>skills/slopbeth/SKILL.md:3</code>) (2026-12-03 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-03</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>把 agent 產生的兩種文字分開處理: 交付物 (README, postmortem, release note) 用 <code>slopbeth</code> 去 slop 且不掉事實; agent 對使用者的回報用 <code>slopgent</code> 保持&quot;實際跑了什麼&quot;的誠實與 action-first</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li><code>slopkit</code> 是這批 writing skill 中唯一處理<code>agent 自己的回覆</code>的套件: <code>slopgent</code> 讓 &quot;Fixed the auth bug, everything should work now&quot; 這類回報改成&quot;改了哪一行, 沒跑哪些測試, 下一步指令&quot;.</li>
+<li>最大優勢是<code>證據與保真工具</code>: <code>slopbeth</code> 附 35 支 script (Python + PowerShell 雙版), 包含 <code>preservation_check.py</code> (改寫前後事實比對), <code>orwell_lint.py</code>, <code>cadence_score.py</code>; hard rules 禁止把空泛效益改寫成具體但無來源的 claim.</li>
+<li>最大限制是<code>社群驗證薄</code>: 117 stars, 單一 commit, benchmark 由作者自建語料與小型盲評 panel 打分, README 自承&quot;不是通用優勢的證明&quot;.</li>
+<li>與 <a href="humanizer.html">humanizer</a> 的差異: 事實邊界更嚴 (evidence-bound mode), 並提供可重跑的檢查 script; 與 <a href="no-ai-slop.html">no-ai-slop</a> 相比更重 (多 runtime 依賴).</li>
+<li>建議 <code>觀望</code>: <code>slopgent</code> 的概念 (誠實回報驗證範圍) 與本 workspace 的 <code>verification-before-completion</code> 方向一致, 值得試讀; 安裝前留意 <code>install-plugin codex</code> 會刪除同名舊目錄.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>slopbeth</code></th>
+<th><code>slopgent</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管轄</td>
+<td>要編輯或發布的文字</td>
+<td>agent 的狀態回報, 解釋, &quot;done&quot; 宣告</td>
+</tr>
+<tr>
+<td>啟用</td>
+<td>一般 skill 觸發 (<code>description</code> 含 AI slop, humanizing, detector-facing validation)</td>
+<td><code>disable-model-invocation: true</code>, 需手動開, 說 &quot;stop slopgent&quot; 才關</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Node + Python, 另有 PowerShell 7 版</td>
+<td>Python (memory helper 用 Node)</td>
+</tr>
+<tr>
+<td>規模</td>
+<td><code>SKILL.md</code> 67 行 + 5 份 references + 35 支 script + benchmarks</td>
+<td><code>SKILL.md</code> 103 行 + benchmarks/judge</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>slopbeth</code> 流程 (<code>skills/slopbeth/SKILL.md:11-23</code>): 分類任務 -&gt; 分開 brief 與 artifact (不要把&quot;這篇不要變成說教&quot;這種指示印進輸出) -&gt; 鎖定事實 (名稱, 數字, 日期, URL, 引文) -&gt; 設定 evidence boundary -&gt; 以 cluster 而非單字診斷 -&gt; 依序改寫 (Orwell 六規則當預設) -&gt; 有檔案時跑 script 驗證 -&gt; 先輸出改寫.</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改寫品質與事實保真</td>
+<td>evidence-bound mode, <code>preservation_check.py</code></td>
+<td>規則多, 依賴模型讀對 references</td>
+<td>同類最嚴</td>
+</tr>
+<tr>
+<td>可驗證性</td>
+<td>35 支 script, 自建 88-case 語料與 judge rows</td>
+<td>benchmark 為作者自辦, 樣本小</td>
+<td>可重跑但非獨立評測</td>
+</tr>
+<tr>
+<td>安全邊界</td>
+<td>script 無網路呼叫</td>
+<td>installer 寫入多個 agent 目錄並 <code>rm -rf</code> 同名舊安裝</td>
+<td>用前讀 installer</td>
+</tr>
+<tr>
+<td>維護活躍度</td>
+<td>版本號 1.4.1, CI workflow 存在</td>
+<td>1 commit, 2026-07-22 後無 push</td>
+<td>低</td>
+</tr>
+</tbody>
+</table></div>
+<h3>改寫品質與事實保真</h3>
+<ul>
+<li>證據: <code>skills/slopbeth/SKILL.md:16</code> evidence-bound mode (&quot;faster decisions&quot;, &quot;better alignment&quot; 等空泛效益要變成 proof gap 或提問); Hard rules 禁止加入無來源的 owner, 日期, metric, 流程承諾, 以及 &quot;auditable&quot;, &quot;secure&quot; 等品質標籤; &quot;Over-editing already strong human text is a failure&quot;.</li>
+<li>優勢: 明確點出&quot;brief 與 artifact 混在一起&quot;這種實務常見錯誤 (把指示句印進成品).</li>
+<li>劣勢: 5 份 references 依任務載入, 選錯就漏規則 (<code>推論</code>).</li>
+<li>結論: 對事實敏感的文件 (postmortem, release note) 最合適.</li>
+</ul>
+<h3>可驗證性</h3>
+<ul>
+<li>證據: <code>skills/slopbeth/scripts/</code> 35 個檔案 (例如 <code>deslop_lint.py</code>, <code>orwell_lint.py</code>, <code>preservation_check.py</code>, <code>density_report.py</code>, <code>semantic_drift.py</code>); README benchmark: slopbeth 99/100, <a href="humanizer.html">humanizer</a> 84, <a href="skill-deslop.html">skill-deslop</a> 72, <a href="stop-slop.html">stop-slop</a> 68, <a href="anti-ai-slop-writing.html">anti-ai-slop-writing</a> 65; slopgent 4.96/5 vs baseline 1.11.</li>
+<li>優勢: script 輸出 JSON, 可接 CI; SKILL 明說 &quot;The scripts report signals. They do not decide.&quot;</li>
+<li>劣勢: README <code>[!WARNING]</code> 自承語料為建構案例, panel 小; <code>[!NOTE]</code> 自承 slopgent 對其他誠實型系統的領先 0.28 未達預先登記的 0.30 門檻.</li>
+<li>結論: benchmark 只能當作者自評; script 本身可重用.</li>
+</ul>
+<h3>安全邊界</h3>
+<ul>
+<li>證據: <code>grep</code> 全部 <code>.py</code> / <code>.js</code> 只有 <code>bin/slopkit.js</code> 與 <code>install_smoke.py</code> 使用 <code>child_process</code> / <code>subprocess</code>, 無 <code>urllib</code> / <code>requests</code> / <code>fetch</code>; <code>bin/slopkit.js:436-442</code> 在 <code>install-plugin codex</code> 時 <code>fs.rmSync</code> 刪除 <code>~/.agents/skills/&lt;skill&gt;</code> 與 <code>~/.codex/skills/&lt;skill&gt;</code>; <code>bin/slopkit.js:407</code> 改寫 <code>~/.agents/plugins/marketplace.json</code>.</li>
+<li>優勢: 驗證 script 不連網.</li>
+<li>劣勢: installer 會動多個 agent 家目錄設定 (Codex, Claude Code, Hermes, OpenClaw, OpenCode, Pi); 刪除範圍只限 <code>slopbeth</code> / <code>slopgent</code> 同名目錄.</li>
+<li>結論: 偏好手動複製 <code>skills/slopbeth</code> 或 <code>skills/slopgent</code>.</li>
+</ul>
+<h3>維護活躍度</h3>
+<ul>
+<li>證據: 1 commit, last push 2026-07-22, 0 open issues, 117 stars (2026-12-03 via GitHub API); <code>.github/workflows/</code> 有 CI.</li>
+<li>優勢: 有 CONTRIBUTING 與 Discord.</li>
+<li>劣勢: 單一壓平 commit, 看不到演進歷史.</li>
+<li>結論: 小眾, 需自行承接.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<pre><code class="language-bash">npx github:ehmo/slopkit install            # 偵測已存在的 agent 目錄並安裝兩個 skill
+npx github:ehmo/slopkit install-plugin claude
+# 或 Claude Code marketplace
+/plugin marketplace add ehmo/slopkit
+/plugin install slopbeth@slopkit
+</code></pre>
+<ul>
+<li><code>plugins/</code> 是 <code>skills/</code> 的 plugin 版複本.</li>
+<li>語言: 規則與 script 皆以英文為對象.</li>
+<li>本機現況: 未安裝 (2026-12-03 <code>ls</code> 確認); 依 skill 規則只讀未執行任何 script.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="humanizer.html">humanizer</a> — benchmark 中的主要對手</li>
+<li><a href="no-ai-slop.html">no-ai-slop</a> — 同樣強調保留語氣, 但純 prompt</li>
+<li><a href="soundshuman.html">soundshuman</a>, <a href="humanizer-skill.html">humanizer-skill (Aboudjem)</a> — 另外兩個帶 CLI 的 writing skill</li>
+<li><a href="stop-slop.html">stop-slop</a>, <a href="skill-deslop.html">skill-deslop</a>, <a href="anti-ai-slop-writing.html">anti-ai-slop-writing</a>, <a href="anti-slop.html">anti-slop (elithrar)</a>, <a href="unslop.html">unslop (mshumer)</a>, <a href="text-anti-slop-writing-assistant.html">Text Anti-Slop Writing Assistant</a></li>
+<li><a href="https://github.com/ehmo/slopkit/blob/main/skills/slopbeth/BENCHMARKS.md" target="_blank" rel="noopener noreferrer">slopbeth BENCHMARKS.md</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/anti-slop/writing/slopkit.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

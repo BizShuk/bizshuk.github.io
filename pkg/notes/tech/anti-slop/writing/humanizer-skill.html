@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>humanizer-skill (Aboudjem/humanizer-skill) — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>anti-slop</span>
+        <span class="sep">/</span>
+        <span>writing</span>
+        <span class="sep">/</span>
+        <span>humanizer-skill</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/Aboudjem/humanizer-skill" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>humanizer-skill (<code>Aboudjem/humanizer-skill</code>)</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/Aboudjem/humanizer-skill" target="_blank" rel="noopener noreferrer">https://github.com/Aboudjem/humanizer-skill</a> · <a href="https://adam-boudjemaa.com/tools/humanizer-skill" target="_blank" rel="noopener noreferrer">https://adam-boudjemaa.com/tools/humanizer-skill</a></td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>skill</code> (skill 名稱 <code>humanizer</code>, 附 Claude Code plugin) + 選用 Node CLI (<code>cli/</code>, package 名 <code>humanizer-metrics</code>)</td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Adam Boudjemaa / MIT</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>337 stars, 47 forks, 0 open issues, 77 commits, last push 2026-11-17, latest release <code>v0.8.4</code> (2026-11-17) (2026-12-03 via GitHub API)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-03</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>指出草稿哪些字詞像 AI (55 patterns, 0-100 分), 再以 5 種 voice 之一改寫; CLI 可在改寫後比對數字, 日期, 版本, URL 是否遺失</td>
+</tr>
+</tbody>
+</table></div>
+<h2>摘要 (Summary)</h2>
+<ul>
+<li>與 <a href="humanizer.html">blader/humanizer</a> 同名但不同作者; 定位是&quot;先診斷再改寫&quot;的工具組: <code>detect</code> / <code>rewrite</code> / <code>edit</code> 三模式, <code>casual</code> / <code>professional</code> / <code>technical</code> / <code>warm</code> / <code>blunt</code> 五種 voice, 另有 <code>--score</code>, <code>--iterate N</code>, <code>--openings N</code> 等參數.</li>
+<li>最大優勢是<code>機械化的事實保真</code>: 零依賴 CLI 的 <code>compare --check-facts</code> 會在改寫丟失數字, 日期, 版本, URL 或縮寫時 exit 1 (<code>cli/index.js:31</code>), 加上 <code>--fail-above</code> CI gate 與 pre-commit hook 文件; 這是同類中最接近&quot;可驗證不捏造&quot;的設計.</li>
+<li>最大限制是<code>規則量大且內部張力</code>: <code>SKILL.md</code> 443 行 + 302 行 <code>patterns.md</code>; <code>Soul Injection</code> 鼓勵 &quot;debugging this at 2am with a cold coffee&quot; 這類感官細節與立場 (<code>SKILL.md:328-334</code>), 與 <code>SKILL.md:110</code> 的 no-fabrication 規則需要模型自行調和.</li>
+<li>有一份標為實驗性的中文 pattern 附錄 (<code>patterns.zh.md</code>, ZH1-ZH15, 簡體), 作者自承未經母語者校驗.</li>
+<li>建議 <code>觀望</code>: 需要&quot;分數 + 事實比對&quot;雙 gate 時是首選; 純改寫用途 context 成本偏高, 先用 <a href="no-ai-slop.html">no-ai-slop</a>.</li>
+</ul>
+<h2>它是什麼 (What is it)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skills/humanizer/SKILL.md</code> (443 行)</td>
+<td>參數解析, 55 patterns (content, language, communication, filler, emerging, craft/forensic), burstiness / perplexity 原則, rewrite craft, voice profiles, 各模式執行, 最終檢查</td>
+</tr>
+<tr>
+<td><code>references/patterns.md</code> (302 行)</td>
+<td>每個 pattern 的觸發清單與 before/after</td>
+</tr>
+<tr>
+<td><code>references/patterns.zh.md</code> (132 行)</td>
+<td>實驗性中文 pattern 附錄</td>
+</tr>
+<tr>
+<td><code>references/always-on-templates.md</code> (70 行)</td>
+<td>常駐 prompt 範本</td>
+</tr>
+<tr>
+<td><code>cli/</code> (<code>index.js</code> + <code>lib/</code> 共約 1,160 行)</td>
+<td><code>score</code>, <code>scan</code>, <code>compare --check-facts</code>; 只 require <code>fs</code>, <code>path</code> 與本地模組</td>
+</tr>
+</tbody>
+</table></div>
+<p>frontmatter (<code>SKILL.md:2-13</code>): <code>user-invocable: true</code>, <code>allowed-tools: Read, Write, Edit, Grep, Glob, AskUserQuestion</code>; description 宣稱 &quot;Pure Markdown, zero dependencies, no network calls&quot;.</p>
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改寫品質與事實保真</td>
+<td>no-fabrication 規則 + CLI fact diff</td>
+<td>Soul Injection 鼓勵新增感官細節</td>
+<td>有工具兜底</td>
+</tr>
+<tr>
+<td>可機械驗證</td>
+<td>0-100 分 + Fix first 清單 + CI exit code</td>
+<td>分數權重為作者設定, 對中文不適用</td>
+<td>同類最完整</td>
+</tr>
+<tr>
+<td>安全邊界</td>
+<td><code>allowed-tools</code> 限縮, 無網路</td>
+<td>無</td>
+<td>安全</td>
+</tr>
+<tr>
+<td>多語支援</td>
+<td>有中文附錄與 5 種語言 README</td>
+<td>中文附錄未驗證</td>
+<td>實驗性</td>
+</tr>
+<tr>
+<td>維護活躍度</td>
+<td>77 commits, 2026-11 仍在發版</td>
+<td>單一作者</td>
+<td>活躍</td>
+</tr>
+</tbody>
+</table></div>
+<h3>改寫品質與事實保真</h3>
+<ul>
+<li>證據: <code>SKILL.md:110</code> &quot;it may not invent facts, names, dates, numbers, or quotes that are not in the source&quot;; <code>SKILL.md:330</code> &quot;Use specific sensory/experiential details... debugging this at 2am with a cold coffee&quot;; <code>SKILL.md:308</code> Position engine 要求對意見類文字選一個強立場.</li>
+<li>優勢: <code>Concretizer pass</code> 明說只用來源已有或隱含的具體細節, 缺就標出或詢問.</li>
+<li>劣勢: voice 與 soul injection 的範例本身就是虛構場景, 模型可能照搬 (<code>推論</code>).</li>
+<li>結論: 搭配 <code>compare --check-facts</code> 使用才放心; 但 fact diff 只抓&quot;丟失&quot;, 抓不到&quot;新增&quot; (<code>cli/lib/facts.js</code> 開頭註解: reports anything the rewrite dropped or altered).</li>
+</ul>
+<h3>可機械驗證</h3>
+<ul>
+<li>證據: README 範例 <code>before.md</code> 57/100 -&gt; 6/100; CLI 輸出 lexical 40%, burstiness 28%, repetition 14%, diversity 18% 權重; <code>cli/index.js:23</code> <code>--fail-above</code>, <code>cli/index.js:31</code> <code>--check-facts</code>; <code>docs/pre-commit.md</code>.</li>
+<li>優勢: <code>Fix first</code> 清單把扣分最多的項目排前面, 可直接當修改順序.</li>
+<li>劣勢: <code>npm view humanizer-metrics</code> 回 404 (2026-12-03), CLI 只能從 repo 以 <code>node cli/index.js</code> 執行; 權重沒有校準資料.</li>
+<li>結論: 本 skill 群中最完整的英文 prose 量測工具.</li>
+</ul>
+<h3>安全邊界</h3>
+<ul>
+<li>證據: <code>SKILL.md</code> frontmatter <code>allowed-tools</code> 不含 Bash; <code>cli/lib/facts.js</code> 註解 &quot;Zero dependencies, no network, no filesystem&quot;; <code>cli/</code> 內 <code>require</code> 只有 <code>fs</code>, <code>path</code> 與本地模組.</li>
+<li>優勢: skill 本身無法執行 shell.</li>
+<li>劣勢: 查過 frontmatter, <code>cli/</code> 全部 require 與 <code>tools/</code>, 未發現劣勢.</li>
+<li>結論: 安全.</li>
+</ul>
+<h3>多語支援</h3>
+<ul>
+<li>證據: <code>references/patterns.zh.md</code> 開頭 &quot;本附录（ZH1–ZH15）是作者的临时草稿, 尚未经过中文母语写手校验&quot;; 並指出 burstiness / perplexity 不能直接套用到中文.</li>
+<li>優勢: 這批 writing skill 中唯一提到中文 tell (四字成語密度, 翻譯腔, 的/了 過度使用).</li>
+<li>劣勢: 簡體, 未驗證, CLI 分數仍為英文模型.</li>
+<li>結論: 可當繁體中文寫作 slop 規則的起點素材, 不可直接信任.</li>
+</ul>
+<h3>維護活躍度</h3>
+<ul>
+<li>證據: 77 commits, <code>v0.8.4</code> 2026-11-17, 0 open issues (2026-12-03 via GitHub API); 有 CI workflow 與 docs-site.</li>
+<li>優勢: 版本迭代快.</li>
+<li>劣勢: 0.x 版本, 參數介面可能再變.</li>
+<li>結論: 活躍.</li>
+</ul>
+<h2>細節 (Details)</h2>
+<pre><code class="language-bash">npx skills add Aboudjem/humanizer-skill -g -a claude-code
+# 在 agent 中
+/humanizer --file draft.md --voice casual
+# CLI (repo 內)
+node cli/index.js score examples/blog-post/before.md
+</code></pre>
+<ul>
+<li>README 標示實測過的只有 Codex CLI; Claude Code, Cursor, Gemini CLI, Copilot, OpenCode 為&quot;install tested&quot;.</li>
+<li>本機現況: 未安裝 (2026-12-03 <code>ls</code> 確認); 依 skill 規則只讀未執行 CLI.</li>
+</ul>
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="humanizer.html">humanizer (blader)</a> — 同名的主流版本, 26 patterns, 無 CLI</li>
+<li><a href="soundshuman.html">soundshuman</a> — 另一個帶 0-100 分數 CLI 的 skill, 規則以 JSON 管理</li>
+<li><a href="slopkit.html">slopkit</a> — <code>preservation_check.py</code> 是同類的事實比對工具</li>
+<li><a href="no-ai-slop.html">no-ai-slop</a>, <a href="stop-slop.html">stop-slop</a>, <a href="skill-deslop.html">skill-deslop</a>, <a href="anti-ai-slop-writing.html">anti-ai-slop-writing</a>, <a href="anti-slop.html">anti-slop (elithrar)</a>, <a href="unslop.html">unslop (mshumer)</a>, <a href="text-anti-slop-writing-assistant.html">Text Anti-Slop Writing Assistant</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/anti-slop/writing/humanizer-skill.html</code></span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>
