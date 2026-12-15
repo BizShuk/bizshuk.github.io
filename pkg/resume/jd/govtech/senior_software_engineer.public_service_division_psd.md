@@ -15,8 +15,8 @@ created: 2026-12-07
 min_years: 5
 education: bachelor_cs
 score: 78
-status: not_applied
-status_updated: 2026-12-07
+status: applied
+status_updated: 2026-12-15
 ---
 
 # GovTech - Senior Software Engineer, Public Service Division (PSD)
@@ -73,7 +73,7 @@ status_updated: 2026-12-07
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `5 年以上` |
 | 學歷要求 (Min Qualification) | 資訊相關學位 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-07) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-15) |
 | 抓取日期 (Fetched) | 2026-12-07 |
 | 建立日期 (Created) | 2026-12-07 |
 

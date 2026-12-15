@@ -23,6 +23,13 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-15 | `82` | Macro Software Engineer | Balyasny | `Application` | [檔案](balyasny/macro_software_engineer.macro_technology.md) |
+| 📤 | 2026-12-15 | `81` | Senior Software Engineer (Reimagine Engineering), Software Engineering Practice | GovTech | `Application` | [檔案](govtech/senior_software_engineer.reimagine_engineering_software_engineeri.md) |
+| 📤 | 2026-12-15 | `80` | Senior Software Engineer, School Digital Experience Platforms | GovTech | `Application` | [檔案](govtech/senior_software_engineer.school_digital_experience_platforms.md) |
+| 📤 | 2026-12-15 | `78` | Senior Software Engineer (MDDI) | GovTech | `Application` | [檔案](govtech/senior_software_engineer.mddi.md) |
+| 📤 | 2026-12-15 | `78` | Senior Software Engineer, Public Service Division (PSD) | GovTech | `Application` | [檔案](govtech/senior_software_engineer.public_service_division_psd.md) |
+| 📤 | 2026-12-15 | `78` | Senior Software Engineer, Singapore Exams & Assessment Board (SEAB) | GovTech | `Application` | [檔案](govtech/senior_software_engineer.singapore_exams_assessment_board_seab.md) |
+| 📤 | 2026-12-15 | `81` | Senior Software Engineer, Judiciary | GovTech | `Application` | [檔案](govtech/senior_software_engineer.judiciary.md) |
 | 📤 | 2026-12-15 | `78` | Software Engineer, Core Infrastructure | Stripe | `Application` | [檔案](stripe/software_engineer_core_infrastructure.8125_core_compute.md) |
 | 📤 | 2026-12-15 | `80` | AI Platform Engineer | Schonfeld Strategic Advisors | `Application` | [檔案](schonfeld/ai_platform_engineer.ai_platform_engineering.md) |
 | 📤 | 2026-12-15 | `80` | Senior Software Engineer - Cards API team | Wise | `Application` | [檔案](wise/senior_software_engineer.cards_api.md) |
