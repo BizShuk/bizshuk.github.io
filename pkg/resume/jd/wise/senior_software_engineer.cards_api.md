@@ -15,8 +15,8 @@ created: 2026-12-04
 min_years: null
 education: null
 score: 80
-status: not_applied
-status_updated: 2026-12-04
+status: applied
+status_updated: 2026-12-15
 ---
 # Wise - Senior Software Engineer, Cards API team
 
@@ -66,7 +66,7 @@ status_updated: 2026-12-04
 | 薪酬 (Package) | `SGD 12,400 - 15,400` 每月 (官方 SmartRecruiters) |
 | 最低年資 (Min Experience) | 未載明具體年數 |
 | 學歷要求 (Min Qualification) | 未載明 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-04) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-15) |
 | 抓取日期 (Fetched) | 2026-12-04 |
 | 建立日期 (Created) | 2026-12-04 |
 

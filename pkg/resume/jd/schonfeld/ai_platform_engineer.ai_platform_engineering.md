@@ -15,8 +15,8 @@ created: 2026-12-08
 min_years: 5
 education: bachelor_cs
 score: 80
-status: not_applied
-status_updated: 2026-12-08
+status: applied
+status_updated: 2026-12-15
 ---
 # Schonfeld - AI Platform Engineer
 
@@ -66,7 +66,7 @@ status_updated: 2026-12-08
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | `5` 年 |
 | 學歷要求 (Min Qualification) | JD 未載明 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-08) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-15) |
 | 抓取日期 (Fetched) | 2026-12-08 |
 | 建立日期 (Created) | 2026-12-08 |
 

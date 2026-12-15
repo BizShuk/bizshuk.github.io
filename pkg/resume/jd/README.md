@@ -23,6 +23,9 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-15 | `78` | Software Engineer, Core Infrastructure | Stripe | `Application` | [檔案](stripe/software_engineer_core_infrastructure.8125_core_compute.md) |
+| 📤 | 2026-12-15 | `80` | AI Platform Engineer | Schonfeld Strategic Advisors | `Application` | [檔案](schonfeld/ai_platform_engineer.ai_platform_engineering.md) |
+| 📤 | 2026-12-15 | `80` | Senior Software Engineer - Cards API team | Wise | `Application` | [檔案](wise/senior_software_engineer.cards_api.md) |
 | 📤 | 2026-12-11 | `84` | Senior Staff Engineer, Payment | OKX | `Application` | [檔案](okx/senior_staff_engineer.payment.md) |
 | 📤 | 2026-12-11 | `86` | Architecture Software Engineer - Multi Data Center | TikTok | `Application` | [檔案](tiktok/architecture_software_engineer.multi_data_center.md) |
 | 📤 | 2026-12-11 | `85` | Senior Software Engineer, Backend (FundsCore Recon) | Grab | `Application` | [檔案](grab/senior_software_engineer.fundscore_recon.md) |
