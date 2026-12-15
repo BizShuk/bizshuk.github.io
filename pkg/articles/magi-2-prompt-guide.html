@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Sand.ai 官方〈MAGI-2 prompt guide〉繁體中文完整譯文：涵蓋參考素材規格、基礎 15 秒便利商店喜劇分鏡與進階 16 秒七鏡頭屋頂跑酷長片提示詞結構、物理運動控制、聲音設計與檢查清單。" />
+  <title>MAGI-2 影片提示詞指南 — Sand.ai | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/magi-2-prompt-guide.html - Critical Article Reader */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Default Chinese mode without requiring JS */
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"],
+    body.lang-both h3 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .cover-figure {
+      margin: 1.35rem 0 1.65rem;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #182026;
+    }
+    .cover-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 400px;
+      object-fit: cover;
+    }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+    .summary-mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .summary-mini h3 { margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--ink); }
+    .summary-mini ul { margin: 0; padding-left: 1.1rem; }
+    .summary-mini li { margin: 0.25rem 0; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.35rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content h3 {
+      margin: 1.7rem 0 0.65rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.12rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.85rem 0; }
+    .article-content ul, .article-content ol { margin: 0.9rem 0 1.15rem; padding-left: 1.5rem; }
+    .article-content li { margin: 0.45rem 0; }
+    .article-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: #f3f1eb;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+    .prompt-block {
+      margin: 0.9rem 0 1.35rem;
+      padding: 0.95rem 1.1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--link);
+      border-radius: 0 8px 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans TC", monospace;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    hr.section-break { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+
+    .references-box {
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.9rem; font-size: 1.18rem; }
+    .ref-group { margin-bottom: 1.15rem; }
+    .ref-group h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.35rem 0; }
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="lang-zh">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="index.html">← 文章列表 (Articles)</a>
+        <a href="../../index.html">Portfolio</a>
+        <a href="https://sand.ai/resource/magi-2-prompt-guide/" target="_blank" rel="noopener noreferrer">原始來源</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="zh">繁體中文 (預設)</button>
+        <button type="button" class="lang-btn" data-set-lang="en">Original EN</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">類型：實戰指南 · Playbook</span>
+        <span class="tag accent">AI 影片生成</span>
+        <span class="tag">提示詞工程</span>
+        <span class="tag">分鏡與敘事</span>
+        <span class="tag">技術文件</span>
+      </div>
+      <h1>
+        <span data-lang="zh">MAGI-2 影片提示詞指南：從基礎分鏡到進階多鏡頭長片控制</span>
+        <span data-lang="en">MAGI-2 prompt guide</span>
+      </h1>
+      <p class="orig-title">Original Title: MAGI-2 prompt guide — Sand.ai</p>
+      <div class="meta-bar">
+        <span><strong>文章類型：</strong>實戰指南 (Playbook)</span>
+        <span><strong>作者：</strong>Sand.ai</span>
+        <span><strong>原文來源：</strong>Sand.ai Resource</span>
+        <span><strong>預設語系：</strong>繁體中文 (支援切換英文原稿)</span>
+      </div>
+    </header>
+
+    <figure class="cover-figure">
+      <img src="https://static.magi.world/media/website/1731dec49bfb4ed50508835a2ec8ba2e9ef1a353cc12ad6f2d71f94edf48e3e1.jpg" alt="Introducing MAGI-2 | Sand.ai" referrerpolicy="no-referrer" />
+    </figure>
+
+    <section id="summary" class="summary-box" aria-labelledby="summary-heading">
+      <div class="section-kicker">Summary · 核心摘要</div>
+      <h2 id="summary-heading">
+        <span data-lang="zh">核心命題：以時間軸分鏡、參考資產綁定與空間物理約束駕馭 MAGI-2 多鏡頭影片生成</span>
+        <span data-lang="en">Core Thesis: Mastering MAGI-2 multi-shot video generation via timeline planning, asset binding, and spatial continuity</span>
+      </h2>
+      <div data-lang="zh">
+        <p class="summary-lead">
+          Sand.ai 官方針對 MAGI-2 模型的提示詞撰寫指南。核心方法論是將影片拆解為「參考資產邊界定義 → 全局概述 → 精確到秒的分鏡時間軸 → 跨鏡頭視覺與聲音連貫性」，並提供可直接套用的基礎 15 秒喜劇與進階 16 秒七鏡頭跑酷範例。
+        </p>
+        <div class="summary-grid">
+          <div class="summary-mini">
+            <h3>核心洞察</h3>
+            <ul>
+              <li><strong>Omni-reference 規格</strong>：最多支援 20 個參考資產，影片與音訊各限總長 30 秒，圖片邊長 16–10,000 px（總像素 ≤ 1,600 萬）。</li>
+              <li><strong>明確定義「繼承與捨棄」</strong>：指定參考圖應保留角色外觀與比例，但刻意捨棄原圖的站姿與背景構圖。</li>
+              <li><strong>物理步態與地標錨定</strong>：用具體移動速度（如每秒 4–5 公尺）與固定地標防止「原地踏步」或空間跳脫。</li>
+            </ul>
+          </div>
+          <div class="summary-mini">
+            <h3>結構與框架速覽</h3>
+            <ul>
+              <li><strong>模型參數與資產</strong>：<code>seed: -1</code>、<code>assetId</code> / <code>asset://</code> 與 URL 規範。</li>
+              <li><strong>基礎提示詞（15 秒 4 鏡頭）</strong>：參考筆記 → 場景概述 → 事件時間軸 → 視聽連貫性。</li>
+              <li><strong>進階提示詞（16 秒 7 鏡頭）</strong>：移動優先級、空間路線、運鏡方式、觀眾焦點、景別、節奏變速、逐鏡時間軸、音效與連貫性檢查。</li>
+              <li><strong>MAGI-2 Skill</strong>：支援透過 <code>npx skills add SandAI-org/magi-skills</code> 安裝至 Coding Agent。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div data-lang="en">
+        <p class="summary-lead">
+          Official MAGI-2 prompt engineering guide by Sand.ai, detailing reference asset limits, timeline-based shot planning, physical movement constraints, audio cues, and two complete worked examples (a 15s convenience-store comedy and a 16s 7-shot rooftop race).
+        </p>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">文章目錄 · Contents</div>
+      <ol>
+        <li><a href="#sec-params">模型參數與參考資產規格 (Model Parameters)</a></li>
+        <li><a href="#sec-basic">基礎提示詞：15 秒便利商店喜劇 (Basic Prompts)</a></li>
+        <li><a href="#sec-advanced">進階提示詞：16 秒七鏡頭屋頂追逐 (Advanced Prompts)</a></li>
+        <li><a href="#sec-checklist">提示詞檢查清單 (Prompt Checklist)</a></li>
+        <li><a href="#sec-skill">安裝 MAGI-2 Skill (Install the Skill)</a></li>
+        <li><a href="#references">References – 參考資料與原始出處</a></li>
+      </ol>
+    </nav>
+
+    <article id="content" class="article-content">
+      <div class="section-kicker">Content · 完整內文</div>
+
+      <p>
+        <span data-lang="zh">先選擇影片設定與參考資產（Reference assets），接著為你想生成的場景撰寫提示詞。你可以從 15 秒的便利商店場景起步，或使用 16 秒的屋頂競速範例來規劃獨立分鏡。</span>
+        <span data-lang="en">Choose video settings and reference assets, then write a prompt for the scene you want to generate. Start with a 15-second convenience-store scene or use the 16-second rooftop race to plan individual shots.</span>
+      </p>
+
+      <hr class="section-break" />
+
+      <h2 id="sec-params">
+        <span data-lang="zh">模型參數與參考資產規格（Model parameters）</span>
+        <span data-lang="en">Model parameters</span>
+      </h2>
+
+      <p>
+        <span data-lang="zh">預設隨機種子參數：<code>seed</code> 設為 <code>-1</code>（每次生成隨機變換）。</span>
+        <span data-lang="en">Default seed parameter: <code>seed</code> set to <code>-1</code>.</span>
+      </p>
+
+      <h3>
+        <span data-lang="zh">參考資產限制（Reference assets）</span>
+        <span data-lang="en">Reference assets</span>
+      </h3>
+
+      <p>
+        <span data-lang="zh">Omni-reference 總計最多可接受 <strong>20 個</strong>標準參考資產。影片與音訊各有其獨立的 <strong>30 秒總時長上限</strong>。</span>
+        <span data-lang="en">Omni-reference accepts up to 20 standard reference assets in total. Video and audio each have their own 30-second total duration limit.</span>
+      </p>
+      <p>
+        <span data-lang="zh">每張圖片的單邊尺寸必須介於 <strong>16–10,000 像素</strong>之間，且總像素數不得超過 <strong>1,600 萬像素（16 million pixels）</strong>。長邊最長可達短邊的 100 倍。檔案大小計算基準為 1 MB = 1,000,000 bytes。</span>
+        <span data-lang="en">Each image must be 16–10,000 pixels on each side and contain no more than 16 million pixels. The longer side may be up to 100 times the length of the shorter side. For file sizes, 1 MB equals 1,000,000 bytes.</span>
+      </p>
+      <p>
+        <span data-lang="zh">你可以提供同一個組織已上傳媒體的 <code>assetId</code>、<code>asset://</code> URL，或是公開可存取的直接 HTTPS 連結。</span>
+        <span data-lang="en">Supply the <code>assetId</code> of media already uploaded by the same organization, an <code>asset://</code> URL, or a publicly accessible direct HTTPS link.</span>
+      </p>
+
+      <hr class="section-break" />
+
+      <h2 id="sec-basic">
+        <span data-lang="zh">撰寫提示詞：基礎篇（15 秒便利商店喜劇）</span>
+        <span data-lang="en">Write a prompt — Basic prompts</span>
+      </h2>
+
+      <p>
+        <span data-lang="zh">對於簡單的場景，只需描述主體、環境與動作即可；但對於依賴剪輯時機、運鏡移動或音效同步的連續鏡頭，則需要在時間軸上規劃好每個分鏡。</span>
+        <span data-lang="en">For a simple scene, describe the subject, setting, and action. For a sequence that depends on the timing of a cut, a camera move, or a sound, plan the shots on a timeline.</span>
+      </p>
+
+      <p>
+        <span data-lang="zh">在這段 15 秒的便利商店喜劇中，有四個面向的細節決定了畫面品質（在會影響結果的地方補充細節）：</span>
+        <span data-lang="en">In this 15-second convenience-store comedy, add details where they affect the result:</span>
+      </p>
+
+      <ul>
+        <li>
+          <span data-lang="zh"><strong>視覺風格（Visual direction）：</strong>明確指定風格、光線、色彩與氛圍。例如：要求寫實自然（naturalistic）的場景，搭配柔和的商店燈光與俏皮日常感。</span>
+          <span data-lang="en"><strong>Visual direction.</strong> Specify the style, light, color, and mood. For example, ask for a naturalistic scene with soft store lighting and a playful, everyday feel.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>運鏡與節奏（Camera and pace）：</strong>你可以把鏡頭規劃交給模型，或用一句話描述。例如：用手持攝影機跟隨動作，當 No.2 拿著香蕉走來時切到低角度鏡頭，接著切回 Maggie 的反應。</span>
+          <span data-lang="en"><strong>Camera and pace.</strong> You can leave the shot plan to the model or describe it in a sentence. Follow the action with a handheld camera, cut low when No.2 brings the bananas, then cut to Maggie’s reaction.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>規格與聲音（Format and sound）：</strong>指定時長、畫面比例、音樂與所需字幕。若有對白，請標明說話者並用引號寫出台詞。</span>
+          <span data-lang="en"><strong>Format and sound.</strong> Specify the duration, aspect ratio, music, and subtitles you need. For dialogue, name the speaker and quote the line.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>參考資產（Reference assets）：</strong>若有使用參考素材，請描述每一份素材分別貢獻什麼元素，以及哪些細節必須保持一致。</span>
+          <span data-lang="en"><strong>Reference assets.</strong> If you have references, describe what each contributes and which details must stay consistent.</span>
+        </li>
+      </ul>
+
+      <p>
+        <span data-lang="zh">請依照以下順序建構提示詞（每段摘錄皆示範同一個場景的不同組成部分）。<br /><strong>提示：</strong>範例中使用 <code>@Image1</code>、<code>@Image2</code> 與 <code>@Image3</code> 代表依上傳順序排列的圖片。貼進 Playground 後，請輸入 <code>@</code> 並選取對應的上傳圖片來替換標籤。</span>
+        <span data-lang="en">Build the prompt in the order below. Each excerpt illustrates one part of the same scene.<br /><strong>Tip.</strong> The examples use <code>@Image1</code>, <code>@Image2</code>, and <code>@Image3</code> for images in upload order. After pasting an example into Playground, replace each label by typing <code>@</code> and selecting the matching uploaded image.</span>
+      </p>
+
+      <h3>
+        <span data-lang="zh">1. 參考筆記（Reference notes，選填）</span>
+        <span data-lang="en">Reference notes (optional)</span>
+      </h3>
+      <p>
+        <span data-lang="zh">依上傳順序描述圖片、影片或音訊。指明每份參考中的主體，以及要取用的特徵（外觀、動作、場景、構圖、運鏡、風格或聲音），並說明哪些部分可以改變。若同一張圖有多個主體，請用位置或外觀區分，並在各個角度維持一致的主體名稱。</span>
+        <span data-lang="en">Describe images, video, or audio in upload order. Identify the subject in each reference and which features to use, such as appearance, action, setting, composition, camera motion, style, or sound. State what can change. Distinguish subjects in a shared image by position or appearance, and keep each subject’s name consistent across angles.</span>
+      </p>
+      <div class="prompt-block">@Image1: Maggie. Keep her face, hairstyle, and clothes. @Image2: The little monkey No.2. Keep its appearance, fur color, and build. @Image3: The convenience store. Use the layout of the register, candy rack, and fruit rack as a reference. Generate the actions and camera work as described below.</div>
+
+      <h3>
+        <span data-lang="zh">2. 場景概述（Overview）</span>
+        <span data-lang="en">Overview</span>
+      </h3>
+      <p>
+        <span data-lang="zh">用一到兩句話介紹主體與環境、改變場景的事件以及結局，並在相關處補上類型、時長、畫面比例與情緒基調。</span>
+        <span data-lang="en">In one or two sentences, introduce the subjects and setting, the event that changes the scene, and the ending. Add genre, duration, aspect ratio, and mood where relevant.</span>
+      </p>
+      <div class="prompt-block">Generate a 15-second, 16:9 naturalistic slice-of-life comedy. At the convenience store, Maggie is about to pay for her gum when the little monkey No.2 brings over two bananas and asks her to add them to the purchase. Maggie is a little exasperated, but buys them anyway.</div>
+
+      <h3>
+        <span data-lang="zh">3. 事件時間軸（Sequence of events）</span>
+        <span data-lang="en">Sequence of events</span>
+      </h3>
+      <p>
+        <span data-lang="zh">為每個片段設定開始與結束時間。說明誰在行動、另一方如何反應，以及畫面有什麼變化。使用「then（接著）」與「meanwhile（與此同時）」來區分先後發生與同步發生的動作。標記你想要的剪輯點（cut）以及鏡頭該在哪裡延續。將對白、音效、文字與特效放在對應的時間點（cues），預留轉場與停頓時間，並確保所有片段加總等於所選總時長。</span>
+        <span data-lang="en">Give each segment a start and end time. Say who acts, how the other subject responds, and what changes. Words such as “then” and “meanwhile” distinguish successive actions from simultaneous ones. Mark the cuts you want and where a shot should continue. Place dialogue, sounds, text, and effects at their cues. Allow time for transitions and pauses, and make the segments add up to the selected duration.</span>
+      </p>
+      <div class="prompt-block">Shot 1 | 0–3 seconds | Getting ready to pay
+Maggie puts the gum on the counter. The cashier scans it with a short beep. Maggie takes out her phone with her right hand to pay. In the back right of the frame, No.2 has already left the fruit rack with two bananas and is heading toward her.
+
+Shot 2 | 3–6 seconds | An unexpected extra
+At 3 seconds, hard cut to a low-angle medium shot. Maggie's legs stay on the left. No.2 enters from the right, holding the bananas in both hands and bobbing naturally as it takes short steps. It stops beside Maggie's legs, raises the bananas, and looks up at her pleadingly. Maggie notices it, pauses with her phone still in her hand, and looks down.
+
+Shot 3 | 6–10 seconds | Reluctantly giving in
+At 6 seconds, hard cut to a medium close-up of Maggie. The bananas raised by No.2 enter the frame at the lower right. Maggie looks at the bananas, then at No.2. She presses her lips together, breathes out softly, and relaxes her shoulders as a small, resigned smile appears. Hold briefly on her reaction. She bends slightly and takes the bananas securely in her left hand before No.2 lets go. She places the bananas on the counter, still holding her phone in her right hand.
+
+Shot 4 | 10–15 seconds | After the purchase
+At 10 seconds, hard cut to a slightly wider medium shot from the side. The cashier scans the bananas with a beep. Maggie holds her phone close to the payment terminal, and the confirmation tone sounds. She puts away her phone, takes the bananas, and bends down to hand them to No.2. The monkey takes them securely with both hands, hugs them to its chest, and draws close to her legs. Maggie gently pats its head and shakes her head with a smile. Hold on the two of them interacting for the final second.</div>
+
+      <h3>
+        <span data-lang="zh">4. 視覺與聲音連貫性（Visual and sound continuity）</span>
+        <span data-lang="en">Visual and sound continuity</span>
+      </h3>
+      <p>
+        <span data-lang="zh">彙整貫穿全片的共通要求，例如燈光、色彩、材質、攝影機風格、角色外觀、道具、音樂與環境音。將單次出現的動作與音效留在各自的片段內，並檢查局部提示是否與整體方向一致。</span>
+        <span data-lang="en">Collect requirements that apply throughout, such as lighting, colors, textures, camera style, character appearance, props, music, and ambient sound. Keep one-off actions and sounds in their segments. Check that local cues agree with the overall direction.</span>
+      </p>
+      <div class="prompt-block">Use bright, soft convenience-store lighting and natural skin tones. The shelves are well stocked but don't draw attention away from the action. Keep the performances restrained. Show Maggie's exasperation through a pause in her movement, her gaze, the way she exhales, and small changes in expression. Keep appearances consistent, show exactly two bananas throughout, and make sure the recipient has them securely before the other lets go. Keep the store ambience subtle. Sync the scanner beep and payment confirmation tone with the action. No background music, dialogue, or subtitles.</div>
+
+      <hr class="section-break" />
+
+      <h2 id="sec-advanced">
+        <span data-lang="zh">進階提示詞：16 秒七鏡頭屋頂追逐長片（Advanced prompts）</span>
+        <span data-lang="en">Advanced prompts — 16-second rooftop race</span>
+      </h2>
+
+      <p>
+        <span data-lang="zh">這段 16 秒的屋頂競速共包含 7 個鏡頭。先規劃好跨鏡頭維持一致的元素，再為每個鏡頭賦予時間範圍、攝影機位置與移動路徑、跟隨主體，以及讓下一個鏡頭能夠無縫接手的「結束狀態（end state）」。</span>
+        <span data-lang="en">The 16-second rooftop race uses seven shots. Plan what stays consistent across the sequence, then give each shot a time range, a camera position and path, a subject to follow, and an end state the next shot can pick up.</span>
+      </p>
+      <p>
+        <span data-lang="zh">以下摘錄涵蓋參考資產、路線、運鏡計畫、時間軸與全局約束；逐鏡拆解（Shot-by-shot）部分則詳細展示前兩個鏡頭的寫法。</span>
+        <span data-lang="en">The excerpts below cover the reference assets, route, camera plan, timeline, and global constraints. The shot-by-shot excerpt shows the first two shots in detail.</span>
+      </p>
+
+      <h3>
+        <span data-lang="zh">1. 參考資產與連貫性（Reference assets and continuity）</span>
+        <span data-lang="en">Reference assets and continuity</span>
+      </h3>
+      <p>
+        <span data-lang="zh">依上傳順序說明每份資產提供外觀、服裝、比例、動作、場景、風格或聲音中的哪一項。外觀參考可以只取用角色特徵，同時保留開場姿勢與背景的開放性；並明確指出在轉身、高速移動、遮擋（occlusion）與剪輯時哪些特徵必須維持可辨識。</span>
+        <span data-lang="en">In upload order, say which asset supplies appearance, clothing, proportions, movement, setting, style, or sound. An appearance reference can supply a character’s features while leaving the opening pose and background open. Specify what should stay recognizable through turns, fast movement, occlusion, and cuts.</span>
+      </p>
+      <div class="prompt-block">@Image1: Maggie. Keep the face, hairstyle, clothing, shoes, accessories, and body proportions from the reference. Leave out the standing pose, background, and layout. @Image2: the young monkey No.2. Keep the facial features, fur color, build, limb proportions, tail, and existing accessories. Use the running, grasping, climbing, and jumping movements of a real monkey on all fours. Keep the same Maggie and the same No.2 throughout. Their appearance stays consistent through fast movement, rear views, jumps, and occlusion.</div>
+
+      <h3>
+        <span data-lang="zh">2. 場景概述（Scene overview）</span>
+        <span data-lang="en">Scene overview</span>
+      </h3>
+      <p>
+        <span data-lang="zh">確定主體、地點、路線與結局；提供時長、畫面比例、格式與鏡頭總數，並描述第一幀時就已經在進行中的動作。</span>
+        <span data-lang="en">Identify the subjects, location, route, and ending. Give the duration, aspect ratio, format, and shot count. Describe the action already underway in the first frame.</span>
+      </p>
+      <div class="prompt-block">Generate a 16-second realistic cinematic action short in landscape 16:9, with seven shots. Maggie and No.2 race at full speed across rooftops in a European seaside town. The finish line is the sea-view terrace at the clock tower ahead. Both know the route and are already sprinting at full speed in the first frame. They clear obstacles, leap across a narrow alley, and pass through a laundry area in one continuous run. No.2 reaches the finish first, with Maggie close behind. Keep the mood light, agile, and energetic, with a hint of playful competition between partners. The characters are genuinely fast. The camera uses different points of view to convey speed and space.</div>
+
+      <h3>
+        <span data-lang="zh">3. 動作與優先級（Movement and priorities）</span>
+        <span data-lang="en">Movement and priorities</span>
+      </h3>
+      <p>
+        <span data-lang="zh">挑出最關鍵的動作，細緻描述步態、重心、觸地、發力與銜接下一步的過渡。在競速場景中，這些線索能區分「俐落跨越障礙的資深跑者」與「起跳前猶豫停頓的人」。同時為猴子定義屬於牠自己的四足步態。</span>
+        <span data-lang="en">Choose the movement that matters most. Describe the gait, center of gravity, ground contact, force, and transition into the next step. In a race, these cues distinguish an experienced runner clearing an obstacle from one hesitating before a jump. Give the monkey its own gait.</span>
+      </p>
+      <div class="prompt-block">The top priority is Maggie’s convincing high-speed running at normal playback speed. She sprints like an experienced parkour athlete. Her torso leans slightly forward, her hips drive forward, and her arms swing alternately and forcefully. Each foot touches down briefly and pushes back off the ground as the other leg swings forward. Her cadence is fast, her stride naturally opens up, and each running cycle includes a brief airborne phase. On a straight section of roof, she visibly covers about 4–5 meters per second, quickly passing fixed skylights, chimneys, and roof seams. She must actually travel through the space. Avoid a scrolling background with her legs cycling in place. Maggie looks ahead to the route and adjusts her stride while running. She clears low obstacles in a single extended stride. Each landing leads straight into the next push-off. Avoid stopping, crouching to gather force, posing on landing, or slowly starting to run again. No.2 runs on all fours with compact movements. The front paws make contact, the hind legs push off, and the body advances in one continuous sequence. The tail follows the momentum and helps with balance. Avoid a rigid tail or an upright human running gait. Use one brief slow-motion beat from 4.5 to 4.8 seconds. Play the rest at normal speed. Carry the same high-speed action across both ends of the slow-motion beat, with the approach at full speed and normal playback restored for the running that follows.</div>
+
+      <h3>
+        <span data-lang="zh">4. 空間與路線（Space and route）</span>
+        <span data-lang="en">Space and route</span>
+      </h3>
+      <p>
+        <span data-lang="zh">使用固定地標確立每個主體從哪裡出發、經過哪裡、落在哪裡。區分「角色的左右」與「畫面方向及行進方向」，並把障礙物明確擺在角色實際行經的路徑上。</span>
+        <span data-lang="en">Use fixed landmarks to establish where each subject starts, travels, and lands. Distinguish the character’s left and right from screen direction and direction of travel. Place obstacles along the route the characters will actually take.</span>
+      </p>
+      <div class="prompt-block">A Mediterranean-style European seaside town at dusk, with dry red terracotta rooftops, ochre stone walls, pale chimneys, low skylights, iron railings, white bedsheets hung out to dry, and a stone clock tower. The sea is visible in the distance. The only route forward: the skylight corridor on the gently sloping roof → across an alley just over a meter wide → onto the neighboring roof → through the laundry area → onto a gray maintenance platform at the same level → up four wide stone steps → onto the clock tower terrace. The takeoff roof and landing roof are close in height. At the roof edges, no high wall obscures the action. The leap starts and ends on two distinct, stable, physical rooftops. The laundry area connects directly to the gray maintenance platform. There is no second alley, additional turn, or change in height between them. The gray platform has three fixed landmarks: a square white chimney on the left, a maintenance hatch with a blue door on the right, and a dark drainage seam in the center leading to the clock tower. Maggie runs on the white chimney side. No.2 runs on the blue door side.</div>
+
+      <h3>
+        <span data-lang="zh">5. 拍攝手法（Filming method）</span>
+        <span data-lang="en">Filming method</span>
+      </h3>
+      <p>
+        <span data-lang="zh">說明由誰操作攝影機或由什麼載具承載，設定它相對於主體的位置、速度與穩定度，並描述攝影機移動時近景與遠景物體如何交錯掠過（FPV 指第一人稱視角）。</span>
+        <span data-lang="en">Specify who operates the camera or what carries it. Set its position, speed, and stability relative to the subjects. Describe how nearby and distant objects move past one another as the camera travels. In this example, FPV means first-person view.</span>
+      </p>
+      <div class="prompt-block">An FPV drone races close to the roof surface and reveals depth. A camera operator uses a stabilizer to track Maggie in parallel from the side to show her running form and full-body movement clearly. Follow No.2 closely from a low angle. When tracking at the same speed as the subjects, keep their size relatively stable. Convey speed as tiles, chimneys, and foreground objects rush past. Keep the operator and equipment out of frame, and make the key body movements easy to read.</div>
+
+      <h3>
+        <span data-lang="zh">6. 觀眾視線焦點（Viewer focus）</span>
+        <span data-lang="en">Viewer focus</span>
+      </h3>
+      <p>
+        <span data-lang="zh">決定每個階段應該由哪個主體、接觸點或結果吸引觀眾注意力，透過站位、構圖、動態、對焦或遮擋來引導視線轉換。</span>
+        <span data-lang="en">Decide which subject, contact point, or outcome should draw the viewer’s attention in each phase. Use placement, composition, movement, focus, or occlusion to move attention from one to the next.</span>
+      </p>
+      <div class="prompt-block">The two rapidly approaching → Maggie’s complete sprinting gait → takeoff, crossing the alley, and landing → No.2 through the bedsheets → both passing the same platform landmarks → running up the steps without interruption and reaching the finish.</div>
+
+      <h3>
+        <span data-lang="zh">7. 景別選擇（Shot sizes）</span>
+        <span data-lang="en">Shot sizes</span>
+      </h3>
+      <p>
+        <span data-lang="zh">選擇能展現環境、全身動作與反應的景別，讓相關肢體與接觸點在整個動作過程中都保持在畫面內。</span>
+        <span data-lang="en">Choose the shots that show the setting, full-body movement, and reactions. Keep relevant body parts and points of contact visible for the entire action.</span>
+      </p>
+      <div class="prompt-block">Use wide and medium-wide shots to show how the bodies make contact with the environment. Keep the entire leap in frame. Move in for their reactions only at the end.</div>
+
+      <h3>
+        <span data-lang="zh">8. 節奏與播放速度（Pacing and playback speed）</span>
+        <span data-lang="en">Pacing and playback speed</span>
+      </h3>
+      <p>
+        <span data-lang="zh">協調動作、剪輯、聲音、運鏡與鏡頭長度。將「主體速度」與「攝影機速度」和「播放速度」分開指定；標出每次慢動作、加速或定格的區間與主體，並說明何時恢復正常播放速度。</span>
+        <span data-lang="en">Coordinate action, cuts, sound, camera movement, and shot length. Specify the subject’s speed and the camera’s speed separately from playback speed. Give the interval and subject of each slow-motion beat, speed-up, or freeze-frame, and say when normal playback resumes.</span>
+      </p>
+      <div class="prompt-block">Pacing: maintain a full sprint for the first 4 seconds to establish speed immediately. Use 0.3 seconds of slow motion during the leap over the alley to emphasize the airborne moment. Keep driving forward when normal speed resumes. Open up the view of the setting only in the final second. Avoid prolonged waits, rests, or lingering scenery shots. Conveying speed: alternate between the characters closing in on the camera, crossing the frame at speed, and side-tracking in the same direction at a slightly lower speed. Keep roof-tile seams, posts, and chimneys as reference points. Avoid locking the subjects in exactly the same position in every shot.</div>
+
+      <h3>
+        <span data-lang="zh">9. 逐鏡時間軸（Shot-by-shot timeline，示範前兩鏡）</span>
+        <span data-lang="en">Shot-by-shot timeline</span>
+      </h3>
+      <p>
+        <span data-lang="zh">為每個鏡頭寫出開始時間、結束時間、開場畫面、景別、攝影機位置與路徑、主體動作與結束位置。跨剪輯點延續速度、方向與肢體動勢；遇跳躍或傳遞動作時，明確描述起點、接觸點與落地／延續方式。</span>
+        <span data-lang="en">Give each shot a start time, end time, opening frame, shot size, camera placement and path, subject action, and final position. Carry speed, direction, and body movement across a cut. For jumps or handoffs, show how the action begins, where contact occurs, and how the subject lands or continues.</span>
+      </p>
+      <div class="prompt-block">0.0–2.0 seconds
+Open with a high, oblique view from behind Maggie and No.2. Both are already sprinting at full speed across the rooftop. Maggie runs along the main lane on the left, and No.2 runs on all fours along the low wall on the right. The clock tower is visible ahead in the distance. The FPV camera moves quickly in the same direction and drops slightly, approaching from above and behind until it reaches a tracking position that clearly shows both figures from behind, their running form, and the route ahead. The camera stays behind them throughout, without overtaking them or circling to the front. Maggie leans forward, driving her arms alternately. Her feet touch down briefly and immediately push off again as she passes successive roof-tile seams and chimneys. No.2 moves on all fours with compact, alternating steps, keeping pace alongside her. Nearby roof ridges and chimneys rush backward along both sides of the frame. Keep enough distance for the viewer to see both the characters’ forward displacement and the speed of their strides. At the end of the shot, Maggie is approaching the low skylight frame and has already extended her lead leg. Pick up this same stride from the side in the next shot, without repeating the approach.
+
+2.0–4.0 seconds
+Hard cut to a full-body side view, picking up Maggie’s stride already in progress. The camera operator stands on the neighboring roof and pans rapidly to the right with a handheld camera, without moving sideways at Maggie’s speed. Maggie races in from the left of the frame and clears the low frame without breaking stride. Her lead foot lands and immediately pushes off, followed by several consecutive steps toward the roof edge at the alley. The skylight, roof-tile seams, and chimneys stay in fixed positions. Maggie runs past these landmarks within two seconds. No.2 moves in the same direction along the adjacent low wall.</div>
+
+      <h3>
+        <span data-lang="zh">10. 聲音與畫面文字（Sound and text）</span>
+        <span data-lang="en">Sound and text</span>
+      </h3>
+      <p>
+        <span data-lang="zh">持續性音訊只需描述一次；局部音效則放在對應動作與時間點，註明音源、變化與持續時間。對白須標明說話者與時機；畫面文字需寫明字句、位置與處理方式，並列出要排除的元素。</span>
+        <span data-lang="en">Describe continuous audio once. Place local sounds at the relevant action and time, giving their source, change, and duration. Quote dialogue with the speaker and timing. Specify the wording, position, and treatment of on-screen text, as well as any elements to leave out.</span>
+      </p>
+      <div class="prompt-block">No background music, dialogue, narration, subtitles, or watermark. Keep the sea wind and distant town ambience audible throughout. Maggie’s footsteps are quick and crisp, with push-offs and landings following rapidly one after the other. No.2’s steps are lighter and closer together. Each obstacle is followed immediately by more running sounds, without dragging footsteps or a gap before the next movement. During slow motion from 4.5 to 4.8 seconds, briefly stretch the wind and the tails of the action sounds. As normal speed returns at landing, one clear impact leads immediately back into rapid footsteps. From 6.0 to 8.0 seconds, the bedsheets flap nearby. Footsteps, breathing, and sea wind continue from shot 4 into shot 5 without an abrupt change in ambience at the cut. From 10.5 to 13.0 seconds, footsteps rapidly climb the stone steps and breathing grows heavier. A reverberant bell rings at about 15 seconds and carries through to the end. Keep drone propeller noise out of the audio.</div>
+
+      <h3>
+        <span data-lang="zh">11. 視覺品質要求（Visual requirements）</span>
+        <span data-lang="en">Visual requirements</span>
+      </h3>
+      <p>
+        <span data-lang="zh">設定全片的光線、色彩、材質與畫質；說明哪些部分須保持銳利、哪些地方該有動態模糊，並把個別鏡頭的變化寫在該鏡頭中。</span>
+        <span data-lang="en">Set the lighting, color, materials, and image quality for the whole sequence. Describe what should stay sharp and where motion blur belongs. Put variations in the shot where they occur.</span>
+      </p>
+      <div class="prompt-block">Use warm, golden sunset light from behind and to the side, with detail in the shadows and natural skin tones. Fabric, skin, fur, roof tiles, and stone should have realistic textures. Keep motion blur mainly on the foreground and background rushing past. Key body movements, grips, points of contact, and footfalls stay clear. Buildings remain stable without distorting the setting to suggest speed.</div>
+
+      <h3>
+        <span data-lang="zh">12. 連貫性檢查（Continuity checks）</span>
+        <span data-lang="en">Continuity checks</span>
+      </h3>
+      <p>
+        <span data-lang="zh">回頭檢視時間軸、角色身分、步態、接觸點、行進方向與結局；寫明最高優先順序的原則，並移除彼此衝突的指令。</span>
+        <span data-lang="en">Review the timeline, character identities, gait, contact points, travel direction, and ending. State the highest priorities and remove conflicting instructions.</span>
+      </p>
+      <div class="prompt-block">The total duration is 16 seconds across seven shots, with cuts at 2, 4, 6, 8, 10.5, and 13 seconds. Timecodes are for execution only and do not appear on screen. The only slow-motion interval is from 4.5 to 4.8 seconds. Otherwise, show genuine high-speed movement at normal playback speed. Avoid speeding up the whole video to imitate running. Show the push-off, airborne crossing, landing, and continued running within the third shot. Keep the spatial relationship between the two roof edges and the gap clear throughout. Shots 4 and 5 take place on the same platform. Continue the characters’ routes, fixed landmarks, and the action already in progress. A side-on FPV view changes only the viewing angle. Maggie sprints throughout. She never jogs, cycles her legs in place, or stops before or after an obstacle. No.2 runs naturally on all fours. At normal playback speed, actual forward displacement and coordinated movement take priority over extra performance or complex camera moves.</div>
+
+      <hr class="section-break" />
+
+      <h2 id="sec-checklist">
+        <span data-lang="zh">提示詞檢查清單（Prompt checklist）</span>
+        <span data-lang="en">Prompt checklist</span>
+      </h2>
+
+      <ul>
+        <li>
+          <span data-lang="zh"><strong>動作（Action）：</strong>明確指定主體做了什麼，以及畫面上應該發生什麼變化。若你使用語言模型草擬，可搭配 MAGI-2 Skill 來精修這些指令。</span>
+          <span data-lang="en"><strong>Action.</strong> Specify what the subjects do and what should change on screen. If you draft with a language model, you can use the MAGI-2 skill to refine these instructions.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>時機（Timing）：</strong>為剪輯與事件設定明確時間點，例如「在 2.5 秒切換鏡頭」或「煙火在 18 秒施放」。</span>
+          <span data-lang="en"><strong>Timing.</strong> Set cues for cuts and events, such as “Cut at 2.5 seconds” or “The fireworks go off at 18 seconds.”</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>畫面文字（On-screen text）：</strong>把產品字樣、海報與其他可見文字的精確拼寫放進引號裡。</span>
+          <span data-lang="en"><strong>On-screen text.</strong> Put the exact wording of product lettering, posters, and other visible text in quotation marks.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>攝影機（Camera）：</strong>指定拍攝方式以取得 UGC、電影或廣告質感，例如廣角手機搭配自然手震，或第一人稱視角（FPV）無人機。</span>
+          <span data-lang="en"><strong>Camera.</strong> Specify how the scene is filmed to get the feel of user-generated content, a film, or a commercial. For example, ask for a phone camera with a wide-angle lens and natural shake, or a first-person-view drone.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>視覺風格（Visual style）：</strong>將參考圖與具體細節配對。若是手繪動畫，請指定原畫的粗糙筆觸、角色稜角與成片中須保留的小瑕疵。</span>
+          <span data-lang="en"><strong>Visual style.</strong> Pair a reference image with concrete details. For hand-drawn animation, specify the rough texture of the original drawings, the angular shapes of the characters, and the small irregularities to keep in the final frames.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>參考範圍（Reference scope）：</strong>說明要繼承哪些細節，例如沿用臉部特徵但更換服裝，或保留產品外型並替換成全新場景。</span>
+          <span data-lang="en"><strong>Reference scope.</strong> Say which details to carry over. For example, use the face as a reference while changing the outfit, or keep a product’s shape and choose a new setting.</span>
+        </li>
+        <li>
+          <span data-lang="zh"><strong>時長（Duration）：</strong>讓提示詞的時間軸與生成設定相符。當兩者不一致時，內容會依比例壓縮以符合所選時長。</span>
+          <span data-lang="en"><strong>Duration.</strong> Match the prompt’s timeline to the generation setting. When they differ, the content is compressed proportionally to fit the selected duration.</span>
+        </li>
+      </ul>
+
+      <hr class="section-break" />
+
+      <h2 id="sec-skill">
+        <span data-lang="zh">安裝 MAGI-2 Skill（Install the skill）</span>
+        <span data-lang="en">Install the skill</span>
+      </h2>
+
+      <p>
+        <span data-lang="zh">在 Codex、Claude Code 或 Cursor 中使用 MAGI-2 Skill 來撰寫並優化影片提示詞。在你的專案目錄下執行以下指令，並依提示選擇你的工具：</span>
+        <span data-lang="en">Use the MAGI-2 skill in Codex, Claude Code, or Cursor to write and refine video prompts. Run this command in your project directory, then select your tool when prompted.</span>
+      </p>
+      <div class="prompt-block">npx skills add SandAI-org/magi-skills --skill magi2-prompt-guide-skill</div>
+      <p>
+        <a href="https://github.com/SandAI-org/magi-skills" target="_blank" rel="noopener noreferrer">
+          <span data-lang="zh">在 GitHub 上檢視 Skill 原始碼 →</span>
+          <span data-lang="en">View the skill source on GitHub →</span>
+        </a>
+      </p>
+    </article>
+
+    <section id="references" class="references-box" aria-labelledby="ref-heading">
+      <div class="section-kicker">References · 參考資料與出處</div>
+      <h2 id="ref-heading">參考資料與原始來源（References）</h2>
+      <div class="ref-group">
+        <h3>原始來源（Original Source）</h3>
+        <ul class="ref-list">
+          <li>
+            <span class="ref-badge">PRIMARY</span>
+            Sand.ai, <em>MAGI-2 prompt guide</em>：
+            <a href="https://sand.ai/resource/magi-2-prompt-guide/" target="_blank" rel="noopener noreferrer">https://sand.ai/resource/magi-2-prompt-guide/</a>
+          </li>
+        </ul>
+      </div>
+      <div class="ref-group">
+        <h3>官方資源與延伸連結（Official Resources）</h3>
+        <ul class="ref-list">
+          <li>
+            SandAI-org/magi-skills（GitHub Skill Repository）：
+            <a href="https://github.com/SandAI-org/magi-skills" target="_blank" rel="noopener noreferrer">https://github.com/SandAI-org/magi-skills</a>
+          </li>
+          <li>
+            Sand.ai Platform：
+            <a href="https://platform.sand.ai/" target="_blank" rel="noopener noreferrer">https://platform.sand.ai/</a>
+          </li>
+          <li>
+            Sand.ai Research：
+            <a href="https://sand.ai/research" target="_blank" rel="noopener noreferrer">https://sand.ai/research</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>整理收錄於 <code>pkg/articles/</code> · 預設繁體中文顯示</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

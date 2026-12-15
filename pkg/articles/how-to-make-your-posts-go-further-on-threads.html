@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Meta 官方說明 Threads 貼文排名與推薦系統的運作機制：從候選貼文篩選、互動訊號權重、回覆與社群擴散，到使用者演算法控制與創作者觸及優化指南。" />
+  <title>了解如何讓你的貼文在 Threads 上觸及更廣 — Meta / Threads | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/how-to-make-your-posts-go-further-on-threads.html - Critical Article Reader */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Default Chinese mode without requiring JS */
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .lang-switch button.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--header);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .tag.accent {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: #f3d2c1;
+    }
+    .tag.type-tag {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    h1 {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+      line-height: 1.3;
+      margin: 0 0 0.5rem;
+      color: var(--ink);
+    }
+    .orig-title {
+      font-size: 0.98rem;
+      color: var(--muted);
+      margin: 0 0 0.9rem;
+      font-weight: 500;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding: 0.7rem 0.95rem;
+      background: var(--header);
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .summary-box {
+      background: linear-gradient(180deg, #faf8f3 0%, #f5f2ea 100%);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.6rem;
+    }
+    .summary-box h2 {
+      font-size: 1.05rem;
+      margin: 0 0 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .summary-lead {
+      margin: 0 0 0.9rem;
+      font-weight: 500;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+    .summary-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+    }
+    .summary-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .summary-card ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+    .summary-card li { margin-bottom: 0.3rem; }
+
+    .toc {
+      background: var(--header);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.95rem 1.2rem;
+      margin-bottom: 1.8rem;
+      font-size: 0.9rem;
+    }
+    .toc-title {
+      font-weight: 700;
+      margin: 0 0 0.45rem;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.25rem 1.5rem;
+    }
+
+    .article-content h2 {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.38rem;
+      margin: 2.2rem 0 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    .article-content p { margin: 0 0 1.05rem; }
+    .article-content ul, .article-content ol {
+      margin: 0 0 1.1rem;
+      padding-left: 1.45rem;
+    }
+    .article-content li { margin-bottom: 0.5rem; }
+
+    .article-content blockquote {
+      margin: 1.25rem 0;
+      padding: 0.85rem 1.15rem;
+      background: var(--header);
+      border-left: 4px solid var(--link);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.96rem;
+    }
+
+    .references-box {
+      margin-top: 2.4rem;
+      padding: 1.25rem 1.4rem;
+      background: var(--header);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .references-box h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+    .references-box ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+    .references-box li { margin-bottom: 0.5rem; }
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body class="lang-zh">
+  <main>
+    <nav class="topbar" aria-label="頁面導覽與語系切換">
+      <div class="nav-links">
+        <a href="index.html">← 返回文章列表 (Articles)</a>
+        <span>·</span>
+        <a href="../../index.html">首頁 (Portfolio)</a>
+        <span>·</span>
+        <a href="https://about.fb.com/news/2026/12/how-to-make-your-posts-go-further-on-threads/amp/" target="_blank" rel="noopener noreferrer">原始來源 ↗</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="閱讀語言切換">
+        <button type="button" class="active" data-set-lang="zh">繁體中文 (預設)</button>
+        <button type="button" data-set-lang="en">Original EN</button>
+        <button type="button" data-set-lang="both">雙語對照</button>
+      </div>
+    </nav>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">實戰指南</span>
+        <span class="tag accent">社群演算法</span>
+        <span class="tag">Threads</span>
+        <span class="tag">內容策略</span>
+        <span class="tag">個人品牌</span>
+      </div>
+      <h1>
+        <span data-lang="zh">了解如何讓你的貼文在 Threads 上觸及更廣</span>
+        <span data-lang="en">Learn How to Make Your Posts Go Further on Threads</span>
+      </h1>
+      <p class="orig-title">原文標題：Learn How to Make Your Posts Go Further on Threads</p>
+      <div class="meta-bar">
+        <span><strong>文章類型：</strong>實戰指南 (Playbook)</span>
+        <span><strong>作者：</strong>Meta Newsroom (<a href="https://about.fb.com/news/2026/12/how-to-make-your-posts-go-further-on-threads/amp/" target="_blank" rel="noopener noreferrer">Threads / Meta</a>)</span>
+        <span><strong>原文發布：</strong>2026-12-07</span>
+        <span><strong>預設語系：</strong>繁體中文（附英文原文切換）</span>
+      </div>
+    </header>
+
+    <section id="summary" class="summary-box" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">摘要與核心洞察 (Executive Summary)</h2>
+      <p class="summary-lead">
+        Threads 的推薦系統以「個人化對話匹配」為核心，沒有全站統一的貼文排序清單。貼文的「回覆」本身也被視為獨立貼文參與推薦，而早期互動表現（包含正向互動與負向跳過/隱藏訊號）會直接決定系統是否將內容推向更廣的陌生受眾。
+      </p>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <h3>三大核心洞察</h3>
+          <ul>
+            <li><strong>回覆即貼文 (Replies as Posts)：</strong>高品質回覆不只停留在原貼文底下，還會獨立被推薦給未追蹤你或原作者的使用者，是冷啟動與被發現的最佳途徑。</li>
+            <li><strong>正負雙向預測模型：</strong>演算法同時預測「按讚、回覆、儲存、分享、停留時間」等正向反應，以及「略過、隱藏、靜音」等負向訊號；早期互動表現決定後續擴散幅度。</li>
+            <li><strong>精準利基優於討好所有人：</strong>透過具體觀點、相關社群（Communities）與主題標籤先打動小眾核心受眾，再由早期互動帶動演算法向外擴圈。</li>
+          </ul>
+        </div>
+        <div class="summary-card">
+          <h3>文章結構速覽</h3>
+          <ul>
+            <li><strong>貼文去向與對話流動：</strong>個人頁、追蹤者動態、非追蹤者推薦與社群（Communities）。</li>
+            <li><strong>匹配與排序機制：</strong>從數千則候選貼文中篩選至數十則的核心訊號。</li>
+            <li><strong>使用者主導權：</strong>「有興趣／沒興趣」、Dear Algo、Your Algo 與 Hidden Words。</li>
+            <li><strong>創作者實戰原則：</strong>分享觀點、用心回覆、保持具體與掌握時效。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="文章目錄">
+      <p class="toc-title">文章目錄 (Table of Contents)</p>
+      <ol>
+        <li><a href="#sec-takeaways">重點摘要 (Takeaways)</a></li>
+        <li><a href="#sec-where">你的貼文會出現在哪裡 (Where Your Post Goes)</a></li>
+        <li><a href="#sec-conversations">對話如何在 Threads 上流動 (How Conversations Travel)</a></li>
+        <li><a href="#sec-matching">我們如何將貼文配對給受眾 (How We Match Your Post)</a></li>
+        <li><a href="#sec-signals">我們關注哪些關鍵訊號 (What We Pay Attention To)</a></li>
+        <li><a href="#sec-controls">使用者如何塑造自己的動態牆 (How People Shape Feeds)</a></li>
+        <li><a href="#sec-further">如何讓你的貼文觸及更廣 (Make Your Post Go Further)</a></li>
+        <li><a href="#references">參考來源與延伸閱讀 (References)</a></li>
+      </ol>
+    </nav>
+
+    <article id="content" class="article-content">
+      <section id="sec-takeaways">
+        <h2>
+          <span data-lang="zh">重點摘要與導言</span>
+          <span data-lang="en">Takeaways &amp; Introduction</span>
+        </h2>
+
+        <blockquote>
+          <p>
+            <span data-lang="zh">我們正分享一份關於 Threads 貼文如何獲得推薦的總覽，並提供實用指南，協助你的貼文找到受眾。</span>
+            <span data-lang="en">We’re sharing an overview of how posts get recommended on Threads, with practical guidance to help your posts find an audience.</span>
+          </p>
+          <p>
+            <span data-lang="zh">Threads 的排名與推薦系統會使用貼文的資訊（例如主題與格式），根據使用者過去的訊號（例如按讚或回覆過的內容）來進行推薦。</span>
+            <span data-lang="en">Our Threads ranking and recommendation system uses information about a post, like its topic and format, to recommend it to people based on past signals like what they’ve liked or replied to.</span>
+          </p>
+          <p>
+            <span data-lang="zh">分享你自己的觀點、為對話增添價值，並在相關社群中發文，都能幫助他人發現你的貼文與回覆。</span>
+            <span data-lang="en">Sharing your own perspective, adding to conversations, and posting in relevant communities can help people discover your posts and replies.</span>
+          </p>
+        </blockquote>
+
+        <p>
+          <span data-lang="zh">Threads 建立在「對話」之上。我們知道貼文如何在動態牆中獲得推薦並不總是那麼直觀，因此我們在此提供一份總覽，說明我們如何推薦貼文，以及你可以如何協助自己的內容觸及對的受眾。我們也會持續分享更多背後的運作原理與正在改進的方向。</span>
+          <span data-lang="en">Threads runs on conversation. We know it isn’t always clear how posts get recommended in feed, so we’re giving you an overview of how we recommend posts and how you can help yours reach the right audience. We’ll keep sharing more about how it all works and what we’re improving.</span>
+        </p>
+      </section>
+
+      <section id="sec-where">
+        <h2>
+          <span data-lang="zh">你的貼文會出現在哪裡</span>
+          <span data-lang="en">Where Your Post Goes</span>
+        </h2>
+
+        <p>
+          <span data-lang="zh">當你發布一則貼文時，它一定會出現在你的個人檔案上，但同時也可能出現在追蹤者的動態牆，以及尚未追蹤你的人的動態牆中。</span>
+          <span data-lang="en">When you post, it always appears on your profile, but it can also show up in your followers’ feeds and the feeds of those who don’t follow you.</span>
+        </p>
+        <p>
+          <span data-lang="zh">在 Threads 上，並不存在一份「所有人都看到同一份排序」的單一貼文清單。每個人的動態牆都是為該位讀者量身打造，並會考量其個人設定與偏好。你的貼文若要觸及新受眾，就必須與該名讀者感興趣的內容相匹配。</span>
+          <span data-lang="en">On Threads, there’s no single ordered list of posts that everyone sees. Each feed is designed for the person reading it and takes into account individual settings and preferences. For your post to reach someone new, it needs to match what that person is interested in.</span>
+        </p>
+      </section>
+
+      <section id="sec-conversations">
+        <h2>
+          <span data-lang="zh">對話如何在 Threads 上流動</span>
+          <span data-lang="en">How Conversations Travel on Threads</span>
+        </h2>
+
+        <p>
+          <span data-lang="zh">「回覆」本身就是獨立的貼文。它們不會只停留在原始貼文的下方：回覆同樣可以被推薦到尚未追蹤你或原作者的使用者動態牆上。我們重視能夠推動對話往前的回覆——無論你是補充一個有用的細節、分享親身經歷，或是提出不同的觀點。</span>
+          <span data-lang="en">Replies are posts in their own right. They don’t just live under the original post: they can be recommended in feed to people who don’t follow you or the original author. We value replies that move the conversation forward, whether you’re adding a useful detail, sharing a firsthand experience or offering a different point of view.</span>
+        </p>
+        <p>
+          <span data-lang="zh">社群（Communities）則為你提供了另一種找到同好受眾的方式。舉例來說，如果你正在分享對昨晚那場比賽的看法，在相關社群中發文可以幫助已經在討論該話題的球迷發現你的貼文。</span>
+          <span data-lang="en">Communities give you another way to find people who care about what you’re posting. If you’re sharing your take on last night’s game, for example, posting in a relevant community can help fans who are already talking about it find your post.</span>
+        </p>
+      </section>
+
+      <section id="sec-matching">
+        <h2>
+          <span data-lang="zh">我們如何將你的貼文配對給受眾</span>
+          <span data-lang="en">How We Match Your Post to People</span>
+        </h2>
+
+        <p>
+          <span data-lang="zh">任何一個 Threads 動態牆在起始階段都有數千則候選貼文，但人們每次打開 App 平均只會看到幾十則。</span>
+          <span data-lang="en">Any given Threads feed begins with thousands of possible posts, but people often see a few dozen on average when they open the app.</span>
+        </p>
+        <p>
+          <span data-lang="zh">為了縮小範圍，我們會先對「誰可能想看到你的貼文」做出有根據的推估，依據的訊號包含：他們追蹤了誰、他們曾展現過興趣的主題、與他們近期互動過的內容相似的貼文，以及他們所屬社群中正在發生的話題。</span>
+          <span data-lang="en">To narrow it down, we begin with an educated guess about who might want to see your post, based on signals like who they follow, the topics they’ve shown interest in, posts similar to ones they’ve recently engaged with, and what’s happening in their communities.</span>
+        </p>
+        <p>
+          <span data-lang="zh">接著，我們會預測該名使用者可能會如何回應你的貼文，包括：按讚、回覆、儲存、分享、追蹤你、在貼文上停留時間、直接滑過等等。這些預測連同其他訊號，共同決定是否將你的貼文顯示給他們。</span>
+          <span data-lang="en">We then predict how that person might respond to your post, including liking, replying, saving, sharing, following you, spending time on it, scrolling past, and more. These predictions, together with other signals, help decide whether to show your post to them.</span>
+        </p>
+        <p>
+          <span data-lang="zh">我們同時也會預測使用者「不想看到什麼」。如果我們預期某人會略過你的貼文、隱藏它，或將你靜音，這則貼文出現在他動態牆上的機率就會降低。</span>
+          <span data-lang="en">We also predict what someone would prefer not to see. If we expect a person to skip your post, hide it, or mute you, it may be less likely to appear for them.</span>
+        </p>
+        <p>
+          <span data-lang="zh">你的貼文在早期階段的表現，會直接影響它是否會被更廣泛地推薦。</span>
+          <span data-lang="en">How your post performs early impacts whether it’s recommended more widely.</span>
+        </p>
+      </section>
+
+      <section id="sec-signals">
+        <h2>
+          <span data-lang="zh">我們關注哪些關鍵訊號</span>
+          <span data-lang="en">What We Pay Attention To</span>
+        </h2>
+
+        <p>
+          <span data-lang="zh">沒有任何單一訊號能獨立決定別人是否會看到你的貼文。其中最顯著的訊號包括：</span>
+          <span data-lang="en">No single signal determines whether someone sees your post. Among the most significant are:</span>
+        </p>
+        <ul>
+          <li>
+            <span data-lang="zh">使用者過去按讚、分享、回覆、儲存或以其他方式互動過的貼文。</span>
+            <span data-lang="en">Posts a person has liked, shared, replied to, saved or otherwise engaged with</span>
+          </li>
+          <li>
+            <span data-lang="zh">使用者先前觀看或與某個帳號貼文互動的頻率。</span>
+            <span data-lang="en">How often a person has viewed or interacted with someone’s posts previously</span>
+          </li>
+          <li>
+            <span data-lang="zh">貼文自身的資訊，包括發布者是誰、主題與格式，以及人們目前如何與該貼文互動。</span>
+            <span data-lang="en">Information about the post itself, including who posted it, its topic and format, and how people are engaging with it</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="sec-controls">
+        <h2>
+          <span data-lang="zh">使用者如何塑造自己的動態牆</span>
+          <span data-lang="en">How People Shape Their Own Feeds</span>
+        </h2>
+
+        <p>
+          <span data-lang="zh">使用者的設定與偏好同樣會塑造他們在動態牆上看到的內容。人們可以點擊任何貼文上的三個點圖示，選擇「有興趣（Interested）」或「沒興趣（Not interested）」。選擇「有興趣」會帶來更多同類型的貼文；選擇「沒興趣」則會減少看到該帳號及類似貼文的頻率。</span>
+          <span data-lang="en">People’s settings and preferences also shape what they see in feed. People can tap the three dots on any post and select ‘Interested’ or ‘Not interested.’ Selecting ‘Interested’ brings in more posts of that kind. Selecting ‘Not interested’ can reduce how much a person sees from that account, and how much they see of similar posts.</span>
+        </p>
+        <p>
+          <span data-lang="zh">Dear Algo 與 Your Algo 讓人們可以直接要求在動態牆中多看或少看特定主題；使用者也可以利用「隱藏字詞（Hidden Words）」過濾掉包含特定單字、片語或表情符號、不想看到的貼文，並能建立自訂過濾器且決定套用的時長。</span>
+          <span data-lang="en">Dear Algo and Your Algo let people ask to see more or less of a topic in their feeds, and people can also use Hidden Words to filter out posts containing words, phrases or emojis they don’t want to see. They can create custom filters and choose how long they apply.</span>
+        </p>
+        <p>
+          <span data-lang="zh">這些控制選項能幫助我們了解人們想看什麼，並將貼文精準配對給他們的興趣——同時，它們也可能限制某位使用者從你這裡看到的內容數量。</span>
+          <span data-lang="en">These controls help us understand what people want to see and match posts to their interests. They can also limit what someone sees from you.</span>
+        </p>
+      </section>
+
+      <section id="sec-further">
+        <h2>
+          <span data-lang="zh">如何讓你的貼文觸及更廣</span>
+          <span data-lang="en">How to Make Your Post Go Further</span>
+        </h2>
+
+        <ul>
+          <li>
+            <span data-lang="zh"><strong>分享你自己的觀點（Share your own perspective）：</strong>如果你想讓貼文找到對的受眾，請分享你的觀點。針對你在意的主題發文，並帶入你個人的意見或經驗。</span>
+            <span data-lang="en"><strong>Share your own perspective.</strong> If you want your post to find its audience, share your perspective. Post about something you care about and bring your own opinion or experience.</span>
+          </li>
+          <li>
+            <span data-lang="zh"><strong>用心回覆（Reply thoughtfully）：</strong>你的回覆也是貼文，同樣有機會被推薦給尚未追蹤你們任何一方的人。為對話增添有價值的內容——例如不同的視角、實用的細節或你的親身經驗——是獲得曝光與被發現的最佳方式之一。</span>
+            <span data-lang="en"><strong>Reply thoughtfully.</strong> Your replies are posts too. They can be recommended to people who don’t follow either of you. Adding something useful to a conversation, like a different point of view, a helpful detail or your own experience, is one of the best ways to get discovered.</span>
+          </li>
+          <li>
+            <span data-lang="zh"><strong>保持具體（Be specific）：</strong>你不需要迎合所有人。一則能與小眾但高度感興趣的受眾產生共鳴的貼文，依然可以依據早期人們的反應而被推薦得更廣。善用相關社群（Community）或主題標籤（Topic tag），幫助有興趣的人找到你的貼文。如果你關心的話題正在熱門趨勢上，趁著熱度還在時分享你的看法。</span>
+            <span data-lang="en"><strong>Be specific.</strong> You don’t need to appeal to everyone. A post that resonates with a small, interested audience can be recommended more widely, depending on how people respond early on. Use a relevant community or topic tag to help interested people find your post. If a topic you care about is trending, share your take while it’s timely.</span>
+          </li>
+        </ul>
+
+        <p>
+          <span data-lang="zh">我們會持續改進貼文在 Threads 上的推薦方式。我們無法保證任何單一貼文一定能觸及特定人數，但我們會持續分享最新動態，並說明這些機制對你的貼文意味著什麼。</span>
+          <span data-lang="en">We’re continuing to improve how posts get recommended on Threads. We can’t promise that any individual post will reach a particular number of people, but we’ll keep sharing updates and explaining what they mean for your posts.</span>
+        </p>
+      </section>
+    </article>
+
+    <section id="references" class="references-box" aria-labelledby="refs-heading">
+      <h2 id="refs-heading">參考來源與延伸閱讀 (References)</h2>
+      <ul>
+        <li>
+          <span class="ref-badge">PRIMARY</span>
+          Meta Newsroom (2026-12-07). <em>Learn How to Make Your Posts Go Further on Threads</em>.
+          <a href="https://about.fb.com/news/2026/12/how-to-make-your-posts-go-further-on-threads/amp/" target="_blank" rel="noopener noreferrer">https://about.fb.com/news/2026/12/how-to-make-your-posts-go-further-on-threads/amp/</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>收錄於 <code>pkg/articles/</code> · 繁體中文預設閱讀頁（附英文原文切換）</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('.lang-switch button[data-set-lang]');
+      var body = document.body;
+
+      function setLang(mode) {
+        body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
