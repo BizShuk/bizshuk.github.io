@@ -730,7 +730,10 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     article mark,
     article p strong,
     article li strong,
-    article td strong {{
+    article td strong,
+    article p code,
+    article li code,
+    article td code {{
       background: var(--warn-bg);
       color: var(--ink);
       padding: 0.05rem 0.28rem;
@@ -740,6 +743,10 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     article .mnemonic-section p strong {{
       background: transparent;
       padding: 0;
+      font-weight: 700;
+    }}
+    article .mnemonic-section code {{
+      background: rgba(255, 255, 255, 0.6);
       font-weight: 700;
     }}
     code {{
