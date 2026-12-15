@@ -712,6 +712,11 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     }}
     .cx-item {{ display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }}
     .cx-label {{ font-weight: 600; color: var(--muted); }}
+    .cx-item code {{
+      background: var(--warn-bg);
+      color: var(--ink);
+      font-weight: 700;
+    }}
     article h2 {{
       margin: 1.75rem 0 0.65rem;
       font-size: 1.2rem;
