@@ -639,6 +639,59 @@
       border-top: 1px solid var(--line);
       margin: 1.3em 0;
     }
+    .md-content details {
+      margin: 0.9em 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .md-content summary {
+      padding: 0.72rem 1rem;
+      background: #faf8f3;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .md-content summary::-webkit-details-marker { display: none; }
+    .md-content summary::before {
+      content: "\25B6";
+      font-size: 0.72em;
+      color: var(--accent);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .md-content details[open] > summary {
+      border-bottom: 1px solid var(--line);
+    }
+    .md-content details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+    .md-content .details-body {
+      padding: 0.95rem 1.15rem;
+      background: var(--code-bg);
+      border-left: 3px solid #d5cfc2;
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+    .md-content .details-body h1,
+    .md-content .details-body h2,
+    .md-content .details-body h3,
+    .md-content .details-body h4 {
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      border-bottom-color: #dfd9cc;
+    }
+    .md-content .details-body code { background: #e6e2d8; }
+    .md-content .details-body blockquote { background: var(--card); }
+    .md-content .details-body > :first-child { margin-top: 0; }
+    .md-content .details-body > :last-child { margin-bottom: 0; }
     .md-error {
       padding: 1rem;
       background: var(--accent-bg);
@@ -949,6 +1002,7 @@
         const out = [];
         let listType = null;
         let inQuote = false;
+        let inDetailsBody = false;
         let para = [];
 
         function flushPara() {
@@ -973,6 +1027,35 @@
         while (i < lines.length) {
           const line = lines[i];
           const trim = line.trim();
+
+          // Collapsible <details> / <summary>
+          if (/^<details(?:\s+open)?>$/i.test(trim)) {
+            flushPara();
+            closeList();
+            closeQuote();
+            out.push(/^<details\s+open>$/i.test(trim) ? "<details open>" : "<details>");
+            i++;
+            continue;
+          }
+          const sumMatch = trim.match(/^<summary>(.*?)<\/summary>$/i);
+          if (sumMatch) {
+            flushPara();
+            closeList();
+            closeQuote();
+            out.push("<summary>" + renderInline(sumMatch[1], basePath) + '</summary><div class="details-body">');
+            inDetailsBody = true;
+            i++;
+            continue;
+          }
+          if (trim.toLowerCase() === "</details>") {
+            flushPara();
+            closeList();
+            closeQuote();
+            out.push((inDetailsBody ? "</div>" : "") + "</details>");
+            inDetailsBody = false;
+            i++;
+            continue;
+          }
 
           // Fenced code block
           if (trim.startsWith("```")) {
