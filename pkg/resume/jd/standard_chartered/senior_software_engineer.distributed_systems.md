@@ -15,8 +15,8 @@ created: 2026-11-27
 min_years: 6
 education: bachelor
 score: 76
-status: not_applied
-status_updated: 2026-11-27
+status: applied
+status_updated: 2026-12-15
 ---
 # Standard Chartered - Senior Software Engineer, Distributed Systems
 
@@ -67,12 +67,12 @@ status_updated: 2026-11-27
 | 部門 (Department) | 未載明團隊名 |
 | 角色類型 (Role Type) | `ic` · `internal` · `payments` |
 | 地點 (Location) | 新加坡或中國 (官方頁: Singapore, SGP \| Guangzhou, CHN; Hybrid Working; Permanent; Global Grade Band 6). MCF 地點 `Islandwide`. Permanent, Full Time. 職級 `Manager`. 職缺數 1. 狀態 Re-open |
-| 職缺編號 (Job Post ID) | `MCF-2026-1350369`; 官方 requisition `59515` |
-| 原始連結 (Original Link) | [Standard Chartered Careers `59515`](https://jobs.standardchartered.com/job/Senior-Software-Engineer-Distributed-Systems-%28Singapore-China%29/59515-en_GB/) · [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/banking-finance/senior-software-engineer-distributed-systems-standard-chartered-bank-134dbba5b4bba68b2dfd00a2d080d461) |
+| 職缺編號 (Job Post ID) | `MCF-2026-1350369`; 官方 requisition `59515`; 官方 requisition `59507`, `59511` (2026-12-15 投遞) |
+| 原始連結 (Original Link) | [Standard Chartered Careers `59515`](https://jobs.standardchartered.com/job/Senior-Software-Engineer-Distributed-Systems-%28Singapore-China%29/59515-en_GB/) · [Standard Chartered Careers `59507`](https://jobs.standardchartered.com/job/Senior-Software-Engineer-Distributed-Systems-%28Singapore-China%29/59507-en_GB/) · [Standard Chartered Careers `59511`](https://jobs.standardchartered.com/job/Senior-Software-Engineer-Distributed-Systems-%28Singapore-China%29/59511-en_GB/) · [MyCareersFuture](https://www.mycareersfuture.gov.sg/job/banking-finance/senior-software-engineer-distributed-systems-standard-chartered-bank-134dbba5b4bba68b2dfd00a2d080d461) |
 | 薪酬 (Package) | `SGD 8250-16500 / 月` |
 | 最低年資 (Min Experience) | `6 年` |
 | 學歷要求 (Min Qualification) | 學士或碩士, Computer Science, Engineering 或相關, 或同等實務經驗 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-11-27) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-15; SuccessFactors requisition `59507` application ID `3586902`, requisition `59511` application ID `3586906`) |
 | 抓取日期 (Fetched) | 2026-12-11 (官方頁 `59515`); 首次抓取 2026-11-27 |
 | 建立日期 (Created) | 2026-11-27 |
 
@@ -147,6 +147,7 @@ People, Governance, Stakeholders:
 - MCF `originalPostingDate` 2026-08-05, `newPostingDate` 2026-11-24, 狀態 Re-open.
 - 2026-12-11 由官方 Standard Chartered 職缺頁取得 requisition `59515` 全文 (Posting Start Date 2026-12-09, Posting End Date 2026-12-11). 與本檔原本依 MCF 整理的職責與要求一致, 依不重複建檔原則就地補上官方編號與連結, `created`, `status` 與分數 `76` 不變.
 - 行為準則與法規遵守是職責的一部分, 不是單獨的技術技能.
+- 2026-12-15 經 SuccessFactors 投遞同一職缺的兩個官方 requisition: `59507` (刊登 2026-11-30, 截止 2026-12-30, application ID `3586902`) 與 `59511` (刊登 2026-11-17, 截止 2026-12-17, application ID `3586906`). 兩者內文與本檔一致, 依不重複建檔原則就地記錄, 未另建檔.
 
 ## 角色評估 (Role Assessment)
 

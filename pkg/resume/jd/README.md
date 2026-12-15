@@ -23,6 +23,8 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-15 | `76` | Senior Software Engineer Distributed Systems (Singapore / China) (req `59507`, application ID `3586902`) | Standard Chartered | `Application` | [檔案](standard_chartered/senior_software_engineer.distributed_systems.md) |
+| 📤 | 2026-12-15 | `76` | Senior Software Engineer Distributed Systems (Singapore / China) (req `59511`, application ID `3586906`) | Standard Chartered | `Application` | [檔案](standard_chartered/senior_software_engineer.distributed_systems.md) |
 | 📤 | 2026-12-15 | `80` | Senior Software Engineer (Java Backend) | Apple | `Application` | [檔案](apple/senior_software_engineer.java_backend.md) |
 | 📤 | 2026-12-15 | `80` | Full Stack Java Engineer | Apple | `Application` | [檔案](apple/full_stack_java_engineer.singapore.md) |
 | 📤 | 2026-12-15 | `80` | Backend Engineer (Java) - KYB Tech | Binance | `Application` | [檔案](binance/backend_engineer.java_kyb_tech.md) |
