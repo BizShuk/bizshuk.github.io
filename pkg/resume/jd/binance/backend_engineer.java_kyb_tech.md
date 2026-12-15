@@ -15,8 +15,8 @@ created: 2026-12-07
 min_years: 5
 education: bachelor_cs
 score: 80
-status: not_applied
-status_updated: 2026-12-07
+status: applied
+status_updated: 2026-12-15
 ---
 # Binance - Backend Engineer (Java) - KYB Tech
 
@@ -70,7 +70,7 @@ status_updated: 2026-12-07
 | 薪酬 (Package) | 未公開 |
 | 最低年資 (Min Experience) | 5 年 |
 | 學歷要求 (Min Qualification) | 資訊相關學士 |
-| 投遞狀態 (Status) | `not_applied` (更新於 2026-12-07) |
+| 投遞狀態 (Status) | `applied` (更新於 2026-12-15) |
 | 發佈日期 (Posted) | 2026-11-19 |
 | 抓取日期 (Fetched) | 2026-12-07 |
 | 建立日期 (Created) | 2026-12-07 |
