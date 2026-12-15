@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/leetcode/lru_cache/README.md](../../../../hard/leetcode/lru_cache/README.md)
+- [hard/leetcode/lru_cache/index.html](../../../../hard/leetcode/lru_cache/index.html)

@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/hackerrank/maximum_xor/README.md](../../../../hard/hackerrank/maximum_xor/README.md)
+- [hard/hackerrank/maximum_xor/index.html](../../../../hard/hackerrank/maximum_xor/index.html)

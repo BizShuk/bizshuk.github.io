@@ -18,5 +18,5 @@
 
 ## 相關題目 (Questions)
 
-- [medium/hackerrank/contacts/README.md](../../../../medium/hackerrank/contacts/README.md)
-- [medium/visa/longest_common_prefix_lookup/README.md](../../../../medium/visa/longest_common_prefix_lookup/README.md)
+- [medium/hackerrank/contacts/index.html](../../../../medium/hackerrank/contacts/index.html)
+- [medium/visa/longest_common_prefix_lookup/index.html](../../../../medium/visa/longest_common_prefix_lookup/index.html)

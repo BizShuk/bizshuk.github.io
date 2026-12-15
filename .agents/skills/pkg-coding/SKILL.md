@@ -26,7 +26,7 @@ pkg/coding/
 ├── README.md / AGENTS.md        # 結構、複雜度與套件說明
 ├── go.mod                       # module coding (Go 1.22+, zero external deps)
 ├── <level>/<tag>/<question>/    # level: easy | medium | hard; tag: company > platform > general
-│   ├── README.md                # 必含 YAML frontmatter (platform, level, company?, time/space_complexity) + Mermaid 圖解
+│   ├── index.html                 # 題目拆解與互動式靜態頁 (無 README.md; .q-header / .q-meta / Go tabs)
 │   ├── main.go                  # package main，支援 -example / -run flag
 │   ├── example.go               # 整合示例 (// Output:)
 │   └── *_test.go                # table-driven tests

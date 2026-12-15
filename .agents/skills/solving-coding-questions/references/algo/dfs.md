@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [medium/leetcode/number_of_islands/README.md](../../../../medium/leetcode/number_of_islands/README.md)
+- [medium/leetcode/number_of_islands/index.html](../../../../medium/leetcode/number_of_islands/index.html)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate self-contained index.html for each question under pkg/coding/<level>/<tag>/<question>/."""
+"""Generate and refresh self-contained index.html for each question under pkg/coding/<level>/<tag>/<question>/."""
 
 from __future__ import annotations
 
@@ -242,6 +242,54 @@ def build_complexity_bar(fm: dict) -> str:
 
 PYGMENTS_CSS = HtmlFormatter(style="default").get_style_defs(".highlight")
 
+SHARED_HEADER_CSS = """    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.7rem;
+    }
+    .q-header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .nav-links {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+    }"""
+
 CODE_TAB_JS = """
   <script>
     document.querySelectorAll('.code-tab').forEach((btn) => {
@@ -416,7 +464,86 @@ def render_sig_studio(sigs: list[dict]) -> tuple[str, str]:
     return studio_html, studio_js
 
 
-H2_SPLIT_RE = re.compile(r"(<h2>.*?</h2>)", re.DOTALL)
+H2_SPLIT_RE = re.compile(r"(<h2\b[^>]*>.*?</h2>)", re.DOTALL)
+H1_RE = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.DOTALL)
+BADGE_LEVEL_RE = re.compile(r'<span class="badge[^"]*badge-level[^"]*">(.*?)</span>', re.DOTALL)
+BADGE_NUM_RE = re.compile(r'<span class="badge[^"]*badge-num[^"]*">(.*?)</span>', re.DOTALL)
+BADGE_META_RE = re.compile(r'<span class="badge[^"]*badge-meta[^"]*">(.*?)</span>', re.DOTALL)
+BADGE_COMPANY_RE = re.compile(r'<span class="badge[^"]*badge-company[^"]*">(.*?)</span>', re.DOTALL)
+CX_TIME_RE = re.compile(r'<span class="cx-label">Time</span>\s*<code>(.*?)</code>', re.DOTALL)
+CX_SPACE_RE = re.compile(r'<span class="cx-label">Space</span>\s*<code>(.*?)</code>', re.DOTALL)
+ARTICLE_RE = re.compile(r"<article\b[^>]*>(.*?)</article>", re.DOTALL)
+SIG_STUDIO_RE = re.compile(r'<section class="sig-studio"[^>]*>.*?</section>', re.DOTALL)
+MNEMONIC_SEC_RE = re.compile(r'<section class="mnemonic-section"[^>]*>(.*?)</section>', re.DOTALL)
+SIGS_JSON_RE = re.compile(r"const SIGS = (\[.*?\]);", re.DOTALL)
+HTML_SIG_BLOCK_RE = re.compile(
+    r'(?:<h3\b[^>]*>\s*Signature\s*</h3>\s*)?(?:<div class="highlight"><pre>|<pre><code[^>]*>)(.*?)(?:</pre></div>|</code></pre>)',
+    re.DOTALL,
+)
+
+
+def _strip_tags(fragment: str) -> str:
+    return html.unescape(re.sub(r"<[^>]+>", "", fragment)).strip()
+
+
+def parse_question_html(qdir: Path, html_text: str, level: str, tag: str, question_slug: str) -> dict:
+    h1_m = H1_RE.search(html_text)
+    title = _strip_tags(h1_m.group(1)) if h1_m else question_slug.replace("_", " ").title()
+
+    fm: dict[str, str] = {}
+    if m := BADGE_LEVEL_RE.search(html_text):
+        fm["level"] = _strip_tags(m.group(1)).lower()
+    if m := BADGE_NUM_RE.search(html_text):
+        fm["number"] = _strip_tags(m.group(1))
+    if m := BADGE_META_RE.search(html_text):
+        fm["platform"] = _strip_tags(m.group(1))
+    if m := BADGE_COMPANY_RE.search(html_text):
+        fm["company"] = _strip_tags(m.group(1))
+    if m := CX_TIME_RE.search(html_text):
+        fm["time_complexity"] = _strip_tags(m.group(1))
+    if m := CX_SPACE_RE.search(html_text):
+        fm["space_complexity"] = _strip_tags(m.group(1))
+
+    art_m = ARTICLE_RE.search(html_text)
+    article_html = art_m.group(1).strip() if art_m else ""
+    article_html = SIG_STUDIO_RE.sub("", article_html)
+    article_html = MNEMONIC_SEC_RE.sub(r"\1", article_html)
+
+    sigs: list[dict] = []
+    for sig_m in HTML_SIG_BLOCK_RE.finditer(article_html):
+        code_text = _strip_tags(sig_m.group(1))
+        if "func " in code_text:
+            sigs = extract_signatures(f"```go\n{code_text}\n```", qdir)
+            if sigs:
+                article_html = article_html[: sig_m.start()] + article_html[sig_m.end() :]
+                break
+
+    if not sigs:
+        if sigs_m := SIGS_JSON_RE.search(html_text):
+            try:
+                loaded = json.loads(sigs_m.group(1))
+                if isinstance(loaded, list):
+                    sigs = loaded
+            except json.JSONDecodeError:
+                sigs = []
+
+    has_mermaid = 'class="mermaid"' in article_html
+    no_code = re.sub(r"<(?:pre|code)\b[^>]*>.*?</(?:pre|code)>", " ", article_html, flags=re.DOTALL)
+    has_math = (
+        'class="math-inline"' in article_html
+        or 'class="math-display"' in article_html
+        or bool(DISPLAY_MATH_RE.search(no_code))
+        or bool(INLINE_MATH_RE.search(no_code))
+    )
+
+    return {
+        "title": title,
+        "fm": fm,
+        "article_html": article_html,
+        "sigs": sigs,
+        "has_mermaid": has_mermaid,
+        "has_math": has_math,
+    }
 
 
 def _section_rank(h2_html: str) -> int:
@@ -465,32 +592,21 @@ def order_sections_and_insert_studio(rendered_md: str, sig_studio_html: str) -> 
     return "".join(out)
 
 
-def build_html(qdir: Path) -> str:
+def build_html(qdir: Path) -> tuple[str, dict]:
     rel_parts = qdir.relative_to(CODING_ROOT).parts  # (level, tag, question)
     level, tag, question_slug = rel_parts
 
-    readme_text = (qdir / "README.md").read_text(encoding="utf-8")
-    fm, body = parse_frontmatter(readme_text)
-    title, body_no_h1 = extract_title(body, question_slug)
-    rendered_md, has_mermaid, has_math = render_markdown_with_assets(body_no_h1)
-    sigs = extract_signatures(body, qdir)
-    if sigs:
-        rendered_md, stripped_count = re.subn(
-            r'<h3>\s*Signature\s*</h3>\s*<div class="highlight">.*?</div>\s*',
-            "",
-            rendered_md,
-            flags=re.DOTALL,
-        )
-        if stripped_count == 0:
-            rendered_md = re.sub(
-                r'<div class="highlight">(?:(?!</div>).)*?<span class="kd">func</span>.*?</div>\s*',
-                "",
-                rendered_md,
-                count=1,
-                flags=re.DOTALL,
-            )
+    existing_html = (qdir / "index.html").read_text(encoding="utf-8")
+    parsed = parse_question_html(qdir, existing_html, level, tag, question_slug)
+    title = parsed["title"]
+    fm = parsed["fm"]
+    article_html = parsed["article_html"]
+    sigs = parsed["sigs"]
+    has_mermaid = parsed["has_mermaid"]
+    has_math = parsed["has_math"]
+
     sig_studio_html, sig_studio_js = render_sig_studio(sigs)
-    rendered_md = order_sections_and_insert_studio(rendered_md, sig_studio_html)
+    article_html = order_sections_and_insert_studio(article_html, sig_studio_html)
 
     go_files = sort_go_files([p for p in qdir.iterdir() if p.is_file() and p.suffix == ".go"])
     go_section = render_go_tabs(go_files)
@@ -517,7 +633,7 @@ def build_html(qdir: Path) -> str:
     mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
   </script>"""
 
-    return f"""<!DOCTYPE html>
+    rendered_html = f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -565,48 +681,12 @@ def build_html(qdir: Path) -> str:
     }}
     a {{ color: var(--link); text-decoration: none; }}
     a:hover {{ color: var(--link-hover); text-decoration: underline; }}
-    .topbar {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 1.25rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }}
-    .breadcrumb {{
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem;
-    }}
-    .breadcrumb span.sep {{ color: #b0b8c0; }}
-    .nav-links {{
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }}
-    .pill-link {{
-      padding: 0.25rem 0.65rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: #faf8f3;
-    }}
-    .pill-link:hover {{ background: var(--header); text-decoration: none; }}
-    h1 {{
-      margin: 0 0 0.65rem;
-      font-size: 1.65rem;
-      font-weight: 700;
-      line-height: 1.25;
-    }}
+{SHARED_HEADER_CSS}
     .badges {{
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.45rem;
-      margin-bottom: 1rem;
     }}
     .badge {{
       display: inline-block;
@@ -626,15 +706,11 @@ def build_html(qdir: Path) -> str:
     .complexity-bar {{
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
-      padding: 0.75rem 1rem;
-      background: #faf8f3;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      margin-bottom: 1.5rem;
-      font-size: 0.88rem;
+      align-items: center;
+      gap: 0.45rem 0.9rem;
+      font-size: 0.84rem;
     }}
-    .cx-item {{ display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }}
+    .cx-item {{ display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }}
     .cx-label {{ font-weight: 600; color: var(--muted); }}
     article h2 {{
       margin: 1.75rem 0 0.65rem;
@@ -651,6 +727,21 @@ def build_html(qdir: Path) -> str:
     article p {{ margin: 0.65rem 0; }}
     article ul, article ol {{ padding-left: 1.4rem; margin: 0.5rem 0; }}
     article li {{ margin: 0.3rem 0; }}
+    article mark,
+    article p strong,
+    article li strong,
+    article td strong {{
+      background: var(--warn-bg);
+      color: var(--ink);
+      padding: 0.05rem 0.28rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }}
+    article .mnemonic-section p strong {{
+      background: transparent;
+      padding: 0;
+      font-weight: 700;
+    }}
     code {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.84em;
@@ -913,15 +1004,16 @@ def build_html(qdir: Path) -> str:
     .muted-note {{ color: var(--muted); font-size: 0.82rem; }}
     {PYGMENTS_CSS}
     @media (max-width: 640px) {{
-      body {{ padding: 0.75rem 0.6rem 2rem; }}
-      main {{ padding: 1.15rem 1rem 1.5rem; }}
-      h1 {{ font-size: 1.35rem; }}
+      body {{ padding: 0; }}
+      main {{ border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }}
+      .q-header h1 {{ font-size: 1.35rem; }}
     }}
   </style>
 </head>
 <body>
   <main>
-    <header class="topbar">
+    <header class="q-header">
+      <h1>{html.escape(title)}</h1>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/index.html">Portfolio</a>
         <span class="sep">/</span>
@@ -935,12 +1027,13 @@ def build_html(qdir: Path) -> str:
       </nav>
     </header>
 
-    <h1>{html.escape(title)}</h1>
-    <div class="badges">{badges_html}</div>
-    {complexity_html}
+    <div class="q-meta">
+      <div class="badges">{badges_html}</div>
+      {complexity_html}
+    </div>
 
     <article id="readme-content">
-      {rendered_md}
+      {article_html}
     </article>
 
     {go_section}
@@ -976,6 +1069,7 @@ def build_html(qdir: Path) -> str:
 </body>
 </html>
 """
+    return rendered_html, parsed
 
 
 DS_RULES = [
@@ -1019,20 +1113,21 @@ ALGO_RULES = [
 ]
 
 
-def _extract_focus_text(qdir: Path, body: str) -> str:
+def _extract_focus_text(qdir: Path, title: str, article_html: str) -> str:
     """Use title, Data Structures, Solving Direction, Sub-problems, and Go code for classification."""
-    sections = []
     # Strip Related Problems and Mermaid blocks so cross-links/diagrams don't pollute tags
-    trimmed = re.split(r"^##\s+Related\s+Problems\b", body, flags=re.MULTILINE)[0]
-    trimmed = MERMAID_RE.sub("", trimmed)
-    sections.append(trimmed)
+    trimmed = re.split(r"<h2\b[^>]*>\s*Related\s+Problems\b", article_html, flags=re.IGNORECASE)[0]
+    trimmed = re.sub(r'<div class="mermaid-wrap">.*?</div>', " ", trimmed, flags=re.DOTALL)
+    trimmed = SIG_STUDIO_RE.sub(" ", trimmed)
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", trimmed))
+    sections = [title, plain]
     for gf in qdir.glob("*.go"):
         sections.append(gf.read_text(encoding="utf-8"))
     return (qdir.name + "\n" + "\n".join(sections)).lower()
 
 
-def classify_ds_algo(qdir: Path, body: str) -> tuple[list[str], list[str]]:
-    text = _extract_focus_text(qdir, body)
+def classify_ds_algo(qdir: Path, title: str, article_html: str) -> tuple[list[str], list[str]]:
+    text = _extract_focus_text(qdir, title, article_html)
     ds_list = [name for name, pat in DS_RULES if re.search(pat, text)]
     algo_list = [name for name, pat in ALGO_RULES if re.search(pat, text)]
     if not ds_list:
@@ -1077,6 +1172,26 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
     data_json = json.dumps(filtered_records, ensure_ascii=False)
     base_prefix = "../" if fixed_level else ""
+    if fixed_level:
+        breadcrumb_html = (
+            '<a href="/index.html">Portfolio</a>'
+            '<span class="sep">/</span>'
+            '<a href="../index.html">coding</a>'
+            '<span class="sep">/</span>'
+            f"<strong>{html.escape(fixed_level)}</strong>"
+        )
+    else:
+        breadcrumb_html = (
+            '<a href="/index.html">Portfolio</a>'
+            '<span class="sep">/</span>'
+            "<strong>coding</strong>"
+        )
+    nav_html = (
+        f'<div class="nav-links">'
+        f'<a class="pill-link" href="{base_prefix}data_structure/index.html">Data Structures</a>'
+        f'<a class="pill-link" href="{base_prefix}algo/index.html">Algorithms</a>'
+        f"</div>"
+    )
     ds_hrefs_json = json.dumps({k: get_ds_href(k, base_prefix) for k in DS_CATALOG}, ensure_ascii=False)
     all_algos = [a for d in ALGO_DOMAIN_CATALOG.values() for a in d["algos"]] + list(GENERAL_ALGOS.keys())
     algo_hrefs_json = json.dumps({a: get_algo_href(a, base_prefix) for a in all_algos}, ensure_ascii=False)
@@ -1128,15 +1243,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
     }}
     a {{ color: var(--link); text-decoration: none; }}
     a:hover {{ color: var(--link-hover); text-decoration: underline; }}
-    .topbar {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }}
-    h1 {{ margin: 0; font-size: 1.45rem; font-weight: 700; }}
+{SHARED_HEADER_CSS}
     .count {{ font-size: 0.88rem; color: var(--muted); }}
     .filters {{
       display: flex;
@@ -1292,15 +1399,20 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       color: var(--warn);
     }}
     @media (max-width: 640px) {{
-      body {{ padding: 0.75rem 0.6rem 2rem; }}
-      main {{ padding: 1rem; }}
+      body {{ padding: 0; }}
+      main {{ border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }}
+      .q-header h1 {{ font-size: 1.35rem; }}
     }}
   </style>
 </head>
 <body>
   <main>
-    <div class="topbar">
+    <header class="q-header">
       <h1>{html.escape(heading)}</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb_html}</nav>
+    </header>
+    <div class="q-meta">
+      {nav_html}
       <span class="count" id="count"></span>
     </div>
 
@@ -1687,38 +1799,12 @@ def build_reference_page(
     }}
     a {{ color: var(--link); text-decoration: none; }}
     a:hover {{ color: var(--link-hover); text-decoration: underline; }}
-    .topbar {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 1.25rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }}
-    .breadcrumb {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }}
-    .breadcrumb span.sep {{ color: #b0b8c0; }}
-    .nav-links {{ display: flex; gap: 0.55rem; flex-wrap: wrap; }}
-    .pill-link {{
-      padding: 0.25rem 0.65rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: #faf8f3;
-      font-size: 0.82rem;
-    }}
-    .pill-link:hover {{ background: var(--header); text-decoration: none; }}
-    h1 {{ margin: 0 0 0.35rem; font-size: 1.6rem; font-weight: 700; }}
-    .subtitle {{ margin: 0 0 1rem; color: var(--muted); font-size: 0.93rem; }}
+{SHARED_HEADER_CSS}
+    .subtitle {{ margin: 0 0 0.85rem; color: var(--muted); font-size: 0.93rem; }}
     .jump-bar {{
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem;
-      margin-bottom: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--line);
     }}
     .ref-level-bar {{
       display: flex;
@@ -1790,6 +1876,13 @@ def build_reference_page(
     }}
     .def-meta div {{ margin: 0.2rem 0; }}
     .muted-note {{ color: var(--muted); font-size: 0.86rem; }}
+    .def-section > p strong, .def-section mark {{
+      background: var(--warn-bg);
+      color: var(--ink);
+      padding: 0.05rem 0.28rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }}
     .table-wrap {{ overflow-x: auto; margin-top: 0.75rem; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 0.86rem; }}
     th, td {{ padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }}
@@ -1892,20 +1985,23 @@ def build_reference_page(
     }}
     {PYGMENTS_CSS}
     @media (max-width: 640px) {{
-      body {{ padding: 0.75rem 0.6rem 2rem; }}
-      main {{ padding: 1.15rem 1rem 1.5rem; }}
+      body {{ padding: 0; }}
+      main {{ border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }}
+      .q-header h1 {{ font-size: 1.35rem; }}
     }}
   </style>
 </head>
 <body>
   <main>
-    <header class="topbar">
+    <header class="q-header">
+      <h1>{html.escape(title)}</h1>
       <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb_html}</nav>
-      <div class="nav-links">{extra_nav_html}</div>
     </header>
-    <h1>{html.escape(title)}</h1>
     <p class="subtitle">{html.escape(subtitle)}</p>
-    <div class="jump-bar">{jumps}</div>
+    <div class="q-meta">
+      {f'<div class="jump-bar">{jumps}</div>' if jumps else ''}
+      <div class="nav-links">{extra_nav_html}</div>
+    </div>
     {level_bar_html}
     {sections_html}
   </main>
@@ -2134,18 +2230,17 @@ def main() -> None:
             continue
         for qdir_str in sorted(glob.glob(str(lvl_dir / "*" / "*"))):
             qdir = Path(qdir_str)
-            if not qdir.is_dir() or not (qdir / "README.md").is_file():
+            if not qdir.is_dir() or not (qdir / "index.html").is_file():
                 continue
-            out_path = qdir / "index.html"
-            out_path.write_text(build_html(qdir), encoding="utf-8")
+            rendered_html, parsed = build_html(qdir)
+            (qdir / "index.html").write_text(rendered_html, encoding="utf-8")
             count += 1
 
             rel_parts = qdir.relative_to(CODING_ROOT).parts
             level, tag, question_slug = rel_parts
-            readme_text = (qdir / "README.md").read_text(encoding="utf-8")
-            fm, body = parse_frontmatter(readme_text)
-            title, _ = extract_title(body, question_slug)
-            ds_list, algo_list = classify_ds_algo(qdir, body)
+            fm = parsed["fm"]
+            title = parsed["title"]
+            ds_list, algo_list = classify_ds_algo(qdir, title, parsed["article_html"])
 
             companies: list[str] = []
             if fm.get("company"):

@@ -184,8 +184,8 @@ COMMON_CSS = f"""    :root {{
     .badge-count {{ background: #eef4f8; color: var(--link); border-color: #cde0ec; }}
     {PYGMENTS_CSS}
     @media (max-width: 640px) {{
-      body {{ padding: 0.75rem 0.6rem 2rem; }}
-      main {{ padding: 1.15rem 1rem 1.5rem; }}
+      body {{ padding: 0; }}
+      main {{ border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }}
     }}"""
 
 

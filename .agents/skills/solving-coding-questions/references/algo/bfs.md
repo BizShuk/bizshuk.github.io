@@ -18,5 +18,5 @@
 
 ## 相關題目 (Questions)
 
-- [medium/hackerrank/shortest_reach/README.md](../../../../medium/hackerrank/shortest_reach/README.md)
-- [hard/google/shortest_path_with_obstacles_elimination/README.md](../../../../hard/google/shortest_path_with_obstacles_elimination/README.md)
+- [medium/hackerrank/shortest_reach/index.html](../../../../medium/hackerrank/shortest_reach/index.html)
+- [hard/google/shortest_path_with_obstacles_elimination/index.html](../../../../hard/google/shortest_path_with_obstacles_elimination/index.html)

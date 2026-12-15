@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/general/strongly_connected_components/README.md](../../../../hard/general/strongly_connected_components/README.md)
+- [hard/general/strongly_connected_components/index.html](../../../../hard/general/strongly_connected_components/index.html)

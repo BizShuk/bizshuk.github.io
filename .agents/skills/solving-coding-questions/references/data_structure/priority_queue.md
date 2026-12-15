@@ -18,4 +18,4 @@ Peek O(1), Push / Pop O(log N), 空間 O(N).
 
 ## 相關題目 (Questions)
 
-- [medium/leetcode/task_scheduler/README.md](../../../../medium/leetcode/task_scheduler/README.md)
+- [medium/leetcode/task_scheduler/index.html](../../../../medium/leetcode/task_scheduler/index.html)

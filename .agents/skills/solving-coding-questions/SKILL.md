@@ -1,87 +1,179 @@
 ---
 name: solving-coding-questions
-description: Use when asked to solve, add, or rework an algorithm / coding-interview / online-judge question (LeetCode, HackerRank, Codeforces, AtCoder, Kattis, a pasted problem statement) in a practice repo, or when a question directory needs a README or breakdown. Triggers on "solve this question", "add question", "LeetCode 146", "HackerRank contacts", "刷題", "解這題", "新增題目".
+description: Use when asked to solve, add, or rework an algorithm / coding-interview / online-judge question (LeetCode, HackerRank, Codeforces, AtCoder, Kattis, a pasted problem statement) in a practice repo, or when a question directory needs an index.html breakdown. Triggers on "solve this question", "add question", "LeetCode 146", "HackerRank contacts", "刷題", "解這題", "新增題目".
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 user-invocable: true
 ---
 
 # Solving Coding Questions
 
-Deliverable = one question directory whose README explains the breakdown, whose Go files each own one component, and whose `main.go` merges the integration example and runnable entry point so the composition is directly executable via `go run .`. Language is Go unless the user names another. Do not create unit test files (`*_test.go`).
+Deliverable = one question directory whose `index.html` explains the breakdown, whose Go files each own one component, and whose `main.go` merges the integration example and runnable entry point so the composition is directly executable via `go run .`. Language is Go unless the user names another. **Do not create `README.md` or unit test files (`*_test.go`).**
 
 ## Step 1: Breakdown before code
 
-Write the breakdown into `README.md` **first**, then implement it. The README begins with a YAML frontmatter block, then the breakdown sections.
+Write the breakdown into `index.html` **first**, then implement the Go files, and finally run `python3 pkg/coding/scripts/generate_question_index.py` to inject `Function & Parameters` and syntax-highlighted `Go Implementation & Tests` tabs and refresh the index pages.
 
-### Frontmatter (mandatory)
+### Header & Meta Layout (mandatory in `index.html`)
 
-```yaml
----
-platform: hackerrank | leetcode | codeforces | atcoder | kattis | general
-level: easy | medium | hard
-company: google | meta | amazon | netflix | microsoft | apple | ... # optional
-number: LC-146 | HR-contacts # optional, canonical id
-time_complexity: easy O(N x N) -> hard O(N)
-space_complexity: easy O(1) -> hard O(N)
----
+Each question's `index.html` uses two compact top rows (generated and maintained by `generate_question_index.py`):
+
+1. **Title + Path Bar (`.q-header`)**: `<h1><Title></h1>` on the left, `<nav class="breadcrumb" aria-label="Breadcrumb">` (`Portfolio / coding / <level> / <tag> / <question>`) on the **right side of the question title**.
+2. **Tags + Complexity (`.q-meta`)**: `.badges` on the left, `.complexity-bar` on the **right side of the tags** (separated from `<article>` by a bottom border).
+
+```html
+<header class="q-header">
+  <h1>LRU Cache</h1>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/index.html">Portfolio</a>
+    <span class="sep">/</span>
+    <a href="../../../index.html">coding</a>
+    <span class="sep">/</span>
+    <a href="../../index.html">medium</a>
+    <span class="sep">/</span>
+    <span>meta</span>
+    <span class="sep">/</span>
+    <strong>lru_cache</strong>
+  </nav>
+</header>
+
+<div class="q-meta">
+  <div class="badges">
+    <span class="badge badge-level badge-medium">MEDIUM</span>
+    <span class="badge badge-num">LC-146</span>
+    <span class="badge badge-meta">leetcode</span>
+    <span class="badge badge-company">meta</span>
+  </div>
+  <div class="complexity-bar">
+    <div class="cx-item"><span class="cx-label">Time</span><code>easy O(C) -&gt; hard O(1)</code></div>
+    <div class="cx-item"><span class="cx-label">Space</span><code>easy O(C) -&gt; hard O(C)</code></div>
+  </div>
+</div>
 ```
 
-- `platform`: the source judge, lower-case. Unattributed / interview-only questions use `general`. **Independent of `company`** — a question with a confirmed `company` still carries its source `platform` here (e.g. `lru_cache` is `platform: leetcode, company: meta`).
-- `company`: which company the question is associated with (canonical slugs in `docs/terminology.md`). **Omit the field entirely** when no company attribution exists; the absence of `company` is the explicit signal "no company tag". Do not write `company: general` or `company: null` — the missing key is the contract.
-- `time_complexity`: progression across solution stages, from naive/baseline (`easy`) to optimal (`hard`), e.g. `easy O(N x N) -> hard O(N)` or multi-stage `easy O(N x N x N) -> medium O(N x N) -> hard O(N)`. Mandatory on every question to document the optimization journey.
-- `space_complexity`: progression of auxiliary/extra memory usage across stages, e.g. `easy O(1) -> hard O(N)` or `easy O(N) -> hard O(1)`. Mandatory on every question.
-- Folder layout uses `level` first, then `tag` second where `tag` resolves in this priority: `company` → `platform` → `general`. `company` overrides `platform` in the folder even though both fields coexist in frontmatter.
+- `badge-level`: `easy | medium | hard` (matching `badge-easy`, `badge-medium`, `badge-hard`).
+- `badge-num`: optional canonical id (`LC-146`, `HR-contacts`). Omit when unnumbered.
+- `badge-meta` (`platform`): lower-case source judge (`hackerrank | leetcode | codeforces | atcoder | kattis | general`). Unattributed / interview-only questions use `general`. **Independent of `company`** — a question with a confirmed `company` still carries its source `platform` here (e.g. `lru_cache` has both `leetcode` and `meta`).
+- `badge-company` (`company`): canonical company slug from `docs/terminology.md` (`google`, `meta`, `amazon`, `netflix`, `microsoft`, `apple`, etc.). **Omit `<span class="badge badge-company">...</span>` entirely** when no company attribution exists; the absence of `badge-company` is the explicit signal "no company tag". Do not write `general` or `null` in `badge-company`.
+- `Time` & `Space` (`.complexity-bar`): progression across solution stages, from naive/baseline (`easy`) to optimal (`hard`), e.g. `easy O(N x N) -> hard O(N)` or `easy O(N x N x N) -> medium O(N x N) -> hard O(N)`. Mandatory on every question to document the optimization journey.
+- Folder layout uses `level` first, then `tag` second where `tag` resolves in this priority: `company` → `platform` → `general`. `company` overrides `platform` in the folder even though both badges coexist in `.badges`.
 
-### Breakdown sections (in order)
+### Breakdown sections inside `<article id="readme-content">` (in order)
 
-| Section                | Content                                                                                                                                                                                                                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `# <Title>`            | one-line business analogy (platform / level / number already in frontmatter)                                                                                                                                                                                                                  |
-| `## Problem`           | problem description clearly spelling out **Conditions**, **Flow**, and **What It Looks For**, followed by `### Signature` (domain-meaningful parameter names), `### Constraints`, `### Worked Example` (step-by-step flow trace + Mermaid diagram for visual inputs or state transitions), and a **Problem SVG** (`![Problem Diagram](problem.svg)` or inline `<svg>`) at the end of `## Problem` right before `## 解題口訣` |
-| `## 解題口訣`          | 1-2 句濃縮核心不變量與操作步驟的記憶口訣, 以 blockquote (`> **...**`) 呈現使其在 Markdown 與生成的 HTML 中醒目高亮; 位於 `## Problem` 之下、`Function & Parameters` 與 `## Data Structures` 之上                                                                                   |
-| `## Data Structures`   | table: structure, what it stores, why it fits the sub-problems, cost of the operation it serves                                                                                                                                                                                               |
-| `## Solving Direction` | 3-6 lines of high-level abstraction: the invariant to keep, the greedy/DP/graph idea tying sub-problems and data structures together, why naive TLEs                                                                                                                                          |
-| `## Sub-problems`      | numbered list: each small sub-problem, the component (file + type) that solves it, and its complexity                                                                                                                                                                                         |
-| `## Composition`       | how the entry point wires the components; Mermaid flowchart showing component interaction; which component to swap for a variant                                                                                                                                                              |
-| `## Edge Cases`        | bullets of boundary and degenerate cases to handle                                                                                                                                                                                                                                            |
-| `## Related Problems`  | optional cross-links to related questions (`../../../<level>/<tag>/<question>/README.md`)                                                                                                                                                                                                     |
+| Section | Content |
+| --- | --- |
+| Intro `<p>` | One-line judge link + business analogy (`LeetCode 146, medium, Design. <a href="...">...</a>. Business analogy: ...`) |
+| `<h2>Problem</h2>` | Problem description spelling out **Conditions**, **Flow**, and **What It Looks For**, followed by `<h3>Signature</h3>` (`<pre><code class="language-go">...</code></pre>` with domain-meaningful parameter names — `generate_question_index.py` converts it to the interactive `Function & Parameters` studio), **Constraints**, **Worked Example** (step-by-step flow trace + Mermaid diagram for visual inputs or state transitions), and a **Problem SVG** (`<img alt="Problem Diagram" src="problem.svg" />` or `<div class="svg-wrap"><svg>...</svg></div>`) at the end of `Problem` right before `解題口訣` |
+| `<h2>解題口訣</h2>` | 1-2 句濃縮核心不變量與操作步驟的記憶口訣, 以 `<blockquote><p><strong>...</strong></p></blockquote>` 呈現; 位於 `Problem` 之下、`Function & Parameters` 與 `Data Structures` 之上 (`generate_question_index.py` wraps it in `<section class="mnemonic-section">`) |
+| `<h2>Data Structures</h2>` | `<table>`: structure, what it stores, why it fits the sub-problems, cost of the operation it serves |
+| `<h2>Solving Direction</h2>` | 3-6 bullets of high-level abstraction: the invariant to keep, the greedy/DP/graph idea tying sub-problems and data structures together, why naive TLEs (use `<strong>...</strong>` on key terms for shallow-yellow highlight) |
+| `<h2>Sub-problems</h2>` | `<ol>` numbered list: each small sub-problem, the component (file + type) that solves it, and its complexity |
+| `<h2>Composition</h2>` | How the entry point wires the components; Mermaid flowchart showing component interaction; which component to swap for a variant |
+| `<h2>Edge Cases</h2>` | `<ul>` bullets of boundary and degenerate cases to handle |
+| `<h2>Related Problems</h2>` | Optional cross-links to related questions (`../../../<level>/<tag>/<question>/index.html`) |
 
 A question with only one sub-problem still lists it; the list is what the file layout is built from.
 
-#### Making `## Problem` clear
+#### Making `<h2>Problem</h2>` clear
 
-Write the `## Problem` body so a reader can immediately grasp the mechanics without guessing:
+Write the `<h2>Problem</h2>` body so a reader can immediately grasp the mechanics without guessing:
 
 - **Conditions**: what each input represents, allowed operations or rules, and what triggers special/error cases (e.g. cycles, invalid input, ties).
 - **Flow**: how inputs/operations progress, propagate, or transition state step-by-step.
 - **What It Looks For**: the exact target to compute, optimize, or return, including output format, ordering, tie-breaking, and error returns.
-- **`### Worked Example`**: walk through a concrete input step-by-step along the **Flow** (input → intermediate steps/states → final output), not just input and answer.
+- **Worked Example**: walk through a concrete input step-by-step along the **Flow** (input → intermediate steps/states → final output), not just input and answer.
 
 ### Diagram Standards (SVG & Mermaid)
 
-- **Problem Visual (`## Problem`, right before `## 解題口訣`)**: Every question must include a clean **SVG** illustrating the problem mechanics, inputs, and target output (saved as `problem.svg` in the question directory and linked via `![Problem Diagram](problem.svg)` so it renders on both GitHub and `index.html`, or embedded as an inline `<svg>`).
-- **Flow & Architecture Diagrams (Mermaid)**: Structural walkthroughs (`### Worked Example` in `## Problem`, or `## Solving Direction`) and component wiring (`## Composition`) must be rendered using fenced `mermaid` code blocks. **Never use ASCII art or plain-text drawings.**
+- **Problem Visual (`<h2>Problem</h2>`, right before `<h2>解題口訣</h2>`)**: Every question must include a clean **SVG** illustrating the problem mechanics, inputs, and target output (saved as `problem.svg` in the question directory and linked via `<img alt="Problem Diagram" src="problem.svg" />`, or embedded inside `<div class="svg-wrap"><svg>...</svg></div>`).
+- **Flow & Architecture Diagrams (Mermaid)**: Structural walkthroughs (**Worked Example** in `Problem`, or `Solving Direction`) and component wiring (`Composition`) must be rendered inside `<div class="mermaid-wrap"><pre class="mermaid">...</pre></div>`. **Never use ASCII art or plain-text drawings.**
 
 - **When to generate a Mermaid diagram**:
-    1. **Structural / State Walkthrough** (`### Worked Example` in `## Problem`, or `## Solving Direction`): trees, graphs, linked lists, tries, interval timelines, network flows, or DP state machines (`graph TD`, `flowchart LR`, `stateDiagram-v2`).
-    2. **Component Architecture & Composition** (`## Composition`): illustrating how the top-level question struct wires and delegates to lower-level component structs (`flowchart TD` or `flowchart LR`).
+    1. **Structural / State Walkthrough** (`Problem` Worked Example or `Solving Direction`): trees, graphs, linked lists, tries, interval timelines, network flows, or DP state machines (`graph TD`, `flowchart LR`, `stateDiagram-v2`).
+    2. **Component Architecture & Composition** (`Composition`): illustrating how the top-level question struct wires and delegates to lower-level component structs (`flowchart TD` or `flowchart LR`).
 - **Syntax rules**:
-    - Always quote node labels containing brackets, parentheses, colons, or type definitions to prevent syntax errors (e.g., `N1["Node 1 (val = 1)"]`, `Map["map[int]*node"]`).
-    - Keep diagrams clean and focused on structural clarity and invariants.
+  - Always quote node labels containing brackets, parentheses, colons, or type definitions to prevent syntax errors (e.g., `N1["Node 1 (val = 1)"]`, `Map["map[int]*node"]`). Escape HTML entities inside `<pre class="mermaid">` (`&quot;`, `&lt;`, `&gt;`, `&amp;`).
+  - Keep diagrams clean and focused on structural clarity and invariants.
+
+### Minimal `index.html` skeleton (before running `generate_question_index.py`)
+
+Write this structure in `<level>/<tag>/<question>/index.html` first; `generate_question_index.py` will fill in full styling, `Function & Parameters` (`sig-studio` extracted from `<h3>Signature</h3>`), syntax-highlighted `Go Implementation & Tests` tabs from `*.go`, KaTeX, and Mermaid scripts:
+
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Title — Coding Practice</title>
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>Title</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>leetcode</span>
+        <span class="sep">/</span>
+        <strong>question_slug</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges">
+        <span class="badge badge-level badge-medium">MEDIUM</span>
+        <span class="badge badge-num">LC-000</span>
+        <span class="badge badge-meta">leetcode</span>
+      </div>
+      <div class="complexity-bar">
+        <div class="cx-item"><span class="cx-label">Time</span><code>easy O(N^2) -&gt; hard O(N)</code></div>
+        <div class="cx-item"><span class="cx-label">Space</span><code>easy O(1) -&gt; hard O(N)</code></div>
+      </div>
+    </div>
+
+    <article id="readme-content">
+      <p>LeetCode 000, medium, Topic. <a href="https://leetcode.com/problems/...">https://leetcode.com/problems/...</a>. Business analogy: ...</p>
+      <h2>Problem</h2>
+      ...
+      <h3>Signature</h3>
+      <pre><code class="language-go">func Solve(items []int) int</code></pre>
+      ...
+      <img alt="Problem Diagram" src="problem.svg" />
+      <h2>解題口訣</h2>
+      <blockquote><p><strong>口訣:</strong> ...</p></blockquote>
+      <h2>Data Structures</h2>
+      <table>...</table>
+      <h2>Solving Direction</h2>
+      <ul>...</ul>
+      <h2>Sub-problems</h2>
+      <ol>...</ol>
+      <h2>Composition</h2>
+      <div class="mermaid-wrap"><pre class="mermaid">flowchart LR ...</pre></div>
+      <h2>Edge Cases</h2>
+      <ul>...</ul>
+    </article>
+  </main>
+</body>
+</html>
+```
 
 ## Step 2: Layout
 
 ```tree
 <level>/<tag>/<question>/
-├── README.md              # the breakdown above (the question file)
-├── problem.svg            # visual SVG illustrating the problem (linked at end of ## Problem)
-├── index.html             # generated static page (Problem, 解題口訣, Function & Parameters, ...)
+├── index.html             # standalone question page + breakdown (no README.md)
+├── problem.svg            # optional visual SVG illustrating the problem
 ├── <component_a>.go       # one type / one responsibility, e.g. dlist.go
 ├── <component_b>.go       # e.g. trie.go, heap.go, union_find.go
 └── main.go                # merged integration example + runnable CLI entry point (go run .)
 ```
 
-- `level`: the canonical scale (`easy|medium|hard`). Always the **first** path segment. To map a platform-specific scale (HackerRank `intermediate` → `medium`, Codeforces `div2_c` → `hard`, AtCoder `gray` → `easy`, etc.) or to judge an unattributed question by semantics (constraints, structures used, line count), consult [`scripts/level-map.md`](../../scripts/level-map.md). That file is the single source of truth for platform → canonical mapping and semantic fallback; do not duplicate the table here.
+- `level`: the canonical scale (`easy|medium|hard`). Always the **first** path segment. To map a platform-specific scale (HackerRank `intermediate` → `medium`, Codeforces `div2_c` → `hard`, AtCoder `gray` → `easy`, etc.) or to judge an unattributed question by semantics (constraints, structures used, line count), consult [`scripts/level-map.md`](../../../pkg/coding/scripts/level-map.md). That file is the single source of truth for platform → canonical mapping and semantic fallback; do not duplicate the table here.
 - `tag`: the second path segment, exactly one of three — applied in this priority order:
     1. `company` (canonical slug from `docs/terminology.md`, e.g. `google`, `meta`) when the question has a confirmed company attribution.
     2. `platform` (lower-case: `leetcode`, `hackerrank`, `codeforces`, `atcoder`, `kattis`) when there is no company attribution but a known source judge exists.
@@ -97,13 +189,13 @@ Write the `## Problem` body so a reader can immediately grasp the mechanics with
 - Introduce an interface only where a variant of the question would swap the implementation (comparator, eviction policy, traversal order). One implementation, no interface.
 - Use a design pattern only when the sub-problem list already shows the shape. Common fits:
 
-| Pattern              | When the breakdown shows                                                 |
-| -------------------- | ------------------------------------------------------------------------ |
-| Strategy             | a policy that variants change (eviction rule, cost function, comparison) |
-| Composite / Iterator | walking a nested structure (tree, trie, segment tree)                    |
-| Builder              | many-step construction (graph from edge list, sparse table)              |
-| Template Method      | same skeleton, one differing step (BFS vs Dijkstra relax)                |
-| Observer / Command   | replaying an operation log (`["add","find"]` query streams)              |
+| Pattern | When the breakdown shows |
+| --- | --- |
+| Strategy | a policy that variants change (eviction rule, cost function, comparison) |
+| Composite / Iterator | walking a nested structure (tree, trie, segment tree) |
+| Builder | many-step construction (graph from edge list, sparse table) |
+| Template Method | same skeleton, one differing step (BFS vs Dijkstra relax) |
+| Observer / Command | replaying an operation log (`["add","find"]` query streams) |
 
 - Variant of an existing question: reuse the components, modify or swap one, do not copy the directory.
 
@@ -111,15 +203,15 @@ Write the `## Problem` body so a reader can immediately grasp the mechanics with
 
 Function parameters, struct fields, and variables must carry domain-meaningful names. **Never use single-letter nonsense identifiers** like `n`, `c`, `x`, `u`, `v`, `s`, `t`, `k`, `m`, `q`:
 
-- **Function signatures**: Even when the source judge provides abbreviated signatures (e.g. `CoinChange(n int, c []int)`), replace them with semantic names in the Go code and README:
-    - `n` → `cityCount`, `nodeCount`, `targetAmount`, `arrayLength`, `capacity`
-    - `c` → `costLib`, `coinValues`, `nodeValues`, `charVal`
-    - `x` → `targetSum`, `deltaVal`, `queryVal`, `candidate`
-    - `u, v` → `sourceCity, targetCity`, `nodeA, nodeB`, `fromNode, toNode`
-    - `s, t` → `sourceNode, sinkNode`, `startCity, endCity`
-    - `k` → `stepCount`, `kthLevel`, `windowSize`
-    - `m` → `edgeCount`, `matrixRows`, `queryCount`
-    - `q` → `queries`, `queryList`
+- **Function signatures**: Even when the source judge provides abbreviated signatures (e.g. `CoinChange(n int, c []int)`), replace them with semantic names in the Go code and `index.html`:
+  - `n` → `cityCount`, `nodeCount`, `targetAmount`, `arrayLength`, `capacity`
+  - `c` → `costLib`, `coinValues`, `nodeValues`, `charVal`
+  - `x` → `targetSum`, `deltaVal`, `queryVal`, `candidate`
+  - `u, v` → `sourceCity, targetCity`, `nodeA, nodeB`, `fromNode, toNode`
+  - `s, t` → `sourceNode, sinkNode`, `startCity, endCity`
+  - `k` → `stepCount`, `kthLevel`, `windowSize`
+  - `m` → `edgeCount`, `matrixRows`, `queryCount`
+  - `q` → `queries`, `queryList`
 - **Receiver names**: Standard Go short receivers (`s *Splicer`, `t *TreeLCA`) are permitted to avoid stutter, but method parameters and return values must be descriptive.
 - **Loop indices**: `i`, `j` are strictly restricted to trivial 0-to-N sequential slice loops (`for i := 0; i < len(items); i++`). If an index represents domain logic (e.g. matrix row/col, bit position, tree depth, city ID), name it explicitly: `row`, `col`, `bitPos`, `depth`, `cityID`.
 
@@ -153,7 +245,7 @@ go run ./<level>/<tag>/<question>/...
 python3 pkg/coding/scripts/generate_question_index.py
 ```
 
-`generate_question_index.py` regenerates `<level>/<tag>/<question>/index.html` (rendering `## 解題口訣` as a highlighted callout right below `## Problem` and above the interactive Go/Python/JS/Java `Function & Parameters` editor), `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/pkg/data_structure/index.html`, and `pkg/coding/pkg/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If the repo has a README module list, add one row for the question.
+`generate_question_index.py` reads `<level>/<tag>/<question>/index.html` and `*.go`, refreshes the question page (`q-header` with title + right-side breadcrumb, `q-meta` with tags + right-side complexity, `.mnemonic-section` for `解題口訣`, interactive Go/Python/JS/Java `Function & Parameters` editor extracted from `<h3>Signature</h3>`, syntax-highlighted `Go Implementation & Tests` tabs, KaTeX, Mermaid), and regenerates `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/data_structure/**/index.html`, and `pkg/coding/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If `pkg/coding/README.md` lists modules, add one row for the question.
 
 ## Example: LeetCode 146 LRU Cache (medium)
 
@@ -161,23 +253,12 @@ Breakdown → sub-problems: (1) O(1) key lookup → `map[int]*node`; (2) O(1) re
 
 ```tree
 medium/leetcode/lru_cache/
-├── README.md
+├── index.html        # standalone breakdown + interactive page
 ├── dlist.go          # type dlist: PushFront, Remove, Back  (sub-problem 2)
 └── main.go           # merged integration example + runnable entry point
 ```
 
-If company attribution `meta` is confirmed, the folder moves to `medium/meta/lru_cache/` — same README, same code, only the second segment of the path changes; `platform: leetcode` stays in frontmatter. Frontmatter includes:
-
-```yaml
----
-platform: leetcode
-level: hard
-company: meta
-number: LC-146
-time_complexity: easy O(C) -> hard O(1)
-space_complexity: easy O(C) -> hard O(C)
----
-```
+If company attribution `meta` is confirmed, the folder moves to `medium/meta/lru_cache/` — same `index.html` (updating the breadcrumb and adding `<span class="badge badge-company">meta</span>`), same code, only the second segment of the path changes; `leetcode` stays in `badge-meta`.
 
 `lru_cache.go` only does: lookup in `index`, call `order.Remove`/`order.PushFront`, evict `order.Back()` when `len(index) > cap`. The list never knows about keys' values; the cache never touches `prev`/`next`.
 
@@ -195,29 +276,28 @@ flowchart LR
 
 ## Common Mistakes
 
-| Mistake                                                                  | Fix                                                                                                                                                                              |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Files dropped at repo/module root                                        | Create `<platform>/<level>/<question>/` before writing anything                                                                                                                  |
-| Guessing a platform for an unattributed question                         | No platform named → `<level>/general/<question>/` (general is the last-resort tag, not the first)                                                                                |
-| Writing `company: general` / `company: null` to mean "no company"        | Omit the `company` key entirely; folder tag falls back to platform or general                                                                                                    |
-| Putting `level` after platform (`hackerrank/intermediate/foo/`)          | Level is always the first path segment: `intermediate/hackerrank/foo/`                                                                                                           |
-| Confusing source platform with company                                   | They are independent frontmatter fields; folder tag resolves `company` → `platform` → `general`                                                                                  |
-| Frontmatter missing on a new README                                      | Step 1 mandates the YAML block before any `## Problem` section                                                                                                                   |
-| Frontmatter missing complexity fields                                    | Include `time_complexity` and `space_complexity` with progression stages (`easy ... -> hard ...`)                                                                                |
-| ASCII art or text drawings instead of Mermaid                            | Always use Mermaid (`flowchart`, `graph`, `stateDiagram-v2`) inside fenced code blocks                                                                                           |
-| Missing Mermaid diagram in visual problem or composition                 | Include a Mermaid diagram in `### Worked Example` (under `## Problem`) for structure/tree/graph/flow and in `## Composition` for component wiring                                |
-| Vague `## Problem` description (missing rules, flow, or goal)            | Explicitly state **Conditions**, **Flow**, and **What It Looks For**, and trace the flow step-by-step in `### Worked Example`                                                    |
-| Wrong section order after `### Worked Example`                           | Follow the exact order: `## Problem` (ending with `### Worked Example`) → `## 解題口訣` → `## Data Structures` → `## Solving Direction` → `## Sub-problems` → `## Composition` → `## Edge Cases` → `## Related Problems` |
-| Putting reference implementation inside `## Problem` (e.g. `### Go 參考實作`) | Keep `## Problem` free of implementation code (only `### Signature` belongs there); full Go code is rendered at the bottom from `.go` files by `generate_question_index.py` |
-| Missing problem SVG before `## 解題口訣`                                  | Include `problem.svg` (`![Problem Diagram](problem.svg)`) or inline `<svg>` at the end of `## Problem` right before `## 解題口訣`                                                                                |
-| Missing or unhighlighted `## 解題口訣`                                   | Always place `## 解題口訣` right below `## Problem` using a blockquote (`> **...**`) so it is highlighted in both `README.md` and the generated `index.html`                                                      |
-| Stale or missing `index.html` after adding/editing a question            | Run `python3 pkg/coding/scripts/generate_question_index.py` to regenerate question, level, root, data structure, and algo `index.html` pages                                                              |
-| Nonsense single-letter parameter or variable names (`n`, `c`, `x`, etc.) | Use domain-meaningful names (e.g. `cityCount`, `nodeValues`, `targetAmount`, `sourceNode`)                                                                                       |
-| Missing `[<Subproblem>]` annotations on solution code                    | Annotate both component/function declarations (`// Symbol [<Subproblem>] ...`) and key inline/orchestration blocks (`// [<Subproblem>]`)                                         |
-| No README, breakdown only in the chat reply                              | README first; the reply summarises the README                                                                                                                                    |
-| `node`, list ops, and cache in one file                                  | One struct per file; entry file composes                                                                                                                                         |
-| Breakdown written after the code as a summary                            | `Sub-problems` + `Data Structures` + `Solving Direction` sections exist before the first `.go` file                                                                              |
-| Interface for a single implementation                                    | Concrete struct; add the interface when the second implementation arrives                                                                                                        |
-| Missing `main.go`                                                        | Every question directory must include `main.go` merging the integration example and `main()`                                                                                     |
-| Separate `example.go` left behind                                        | Merge `example.go` into `main.go` so each question has one runnable entry point                                                                                                  |
-| An example printing map iteration order                                  | Sort before printing so output stays deterministic                                                                                                                               |
+| Mistake | Fix |
+| --- | --- |
+| Creating `README.md` in a question directory | Only create `index.html`; `README.md` is not used in question directories |
+| Files dropped at repo/module root | Create `<level>/<tag>/<question>/` before writing anything |
+| Guessing a platform for an unattributed question | No platform named → `<level>/general/<question>/` (general is the last-resort tag, not the first) |
+| Writing `general` or `null` in `.badge-company` | Omit `<span class="badge badge-company">` entirely; folder tag falls back to platform or general |
+| Putting `level` after platform (`hackerrank/intermediate/foo/`) | Level is always the first path segment: `medium/hackerrank/foo/` |
+| Confusing source platform with company | They are independent badges (`badge-meta` vs `badge-company`); folder tag resolves `company` → `platform` → `general` |
+| Putting breadcrumb above `<h1>` or complexity in a separate box | Place `.breadcrumb` on the right side of `<h1>` inside `.q-header`, and `.complexity-bar` on the right side of `.badges` inside `.q-meta` |
+| Missing complexity fields in `.q-meta` | Include `Time` and `Space` with progression stages (`easy ... -> hard ...`) inside `.complexity-bar` |
+| ASCII art or text drawings instead of Mermaid | Always use Mermaid (`flowchart`, `graph`, `stateDiagram-v2`) inside `<div class="mermaid-wrap"><pre class="mermaid">` |
+| Missing Mermaid diagram in visual problem or composition | Include a Mermaid diagram in `Problem` Worked Example for structure/tree/graph/flow and in `Composition` for component wiring |
+| Vague `<h2>Problem</h2>` description (missing rules, flow, or goal) | Explicitly state **Conditions**, **Flow**, and **What It Looks For**, and trace the flow step-by-step in Worked Example |
+| Wrong section order after `<h2>Problem</h2>` | Follow the exact order: `Problem` → `解題口訣` → `Data Structures` → `Solving Direction` → `Sub-problems` → `Composition` → `Edge Cases` → `Related Problems` |
+| Putting reference implementation inside `<h2>Problem</h2>` | Keep `Problem` free of implementation code (only `<h3>Signature</h3>` belongs there); full Go code is rendered at the bottom from `.go` files by `generate_question_index.py` |
+| Missing problem SVG before `<h2>解題口訣</h2>` | Include `<img alt="Problem Diagram" src="problem.svg" />` or inline `<div class="svg-wrap"><svg>` at the end of `Problem` right before `<h2>解題口訣</h2>` |
+| Missing or unhighlighted `<h2>解題口訣</h2>` | Always place `<h2>解題口訣</h2>` right below `Problem` using `<blockquote><p><strong>...</strong></p></blockquote>` |
+| Stale or missing `index.html` sections after adding/editing a question | Run `python3 pkg/coding/scripts/generate_question_index.py` to refresh question pages and regenerate root, level, data structure, and algo `index.html` pages |
+| Nonsense single-letter parameter or variable names (`n`, `c`, `x`, etc.) | Use domain-meaningful names (e.g. `cityCount`, `nodeValues`, `targetAmount`, `sourceNode`) |
+| Missing `[<Subproblem>]` annotations on solution code | Annotate both component/function declarations (`// Symbol [<Subproblem>] ...`) and key inline/orchestration blocks (`// [<Subproblem>]`) |
+| Breakdown written after the code as a summary | `index.html` (`Sub-problems`, `Data Structures`, `Solving Direction`) exists before the first `.go` file |
+| Interface for a single implementation | Concrete struct; add the interface when the second implementation arrives |
+| Missing `main.go` | Every question directory must include `main.go` merging the integration example and `main()` |
+| Separate `example.go` left behind | Merge `example.go` into `main.go` so each question has one runnable entry point |
+| An example printing map iteration order | Sort before printing so output stays deterministic |

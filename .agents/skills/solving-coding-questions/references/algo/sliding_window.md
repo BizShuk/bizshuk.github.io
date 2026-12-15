@@ -18,5 +18,5 @@
 
 ## 相關題目 (Questions)
 
-- [hard/visa/sum_of_consecutive_numbers/README.md](../../../../hard/visa/sum_of_consecutive_numbers/README.md)
-- [medium/amazon/max_server_redundancy/README.md](../../../../medium/amazon/max_server_redundancy/README.md)
+- [hard/visa/sum_of_consecutive_numbers/index.html](../../../../hard/visa/sum_of_consecutive_numbers/index.html)
+- [medium/amazon/max_server_redundancy/index.html](../../../../medium/amazon/max_server_redundancy/index.html)

@@ -18,5 +18,5 @@ Find / Union 均攤 O(alpha(N)) 近似常數, 空間 O(N).
 
 ## 相關題目 (Questions)
 
-- [medium/hackerrank/roads_and_libraries/README.md](../../../../medium/hackerrank/roads_and_libraries/README.md)
-- [hard/google/gcd_sort_of_an_array/README.md](../../../../hard/google/gcd_sort_of_an_array/README.md)
+- [medium/hackerrank/roads_and_libraries/index.html](../../../../medium/hackerrank/roads_and_libraries/index.html)
+- [hard/google/gcd_sort_of_an_array/index.html](../../../../hard/google/gcd_sort_of_an_array/index.html)

@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [easy/leetcode/last_stone_weight/README.md](../../../../easy/leetcode/last_stone_weight/README.md)
+- [easy/leetcode/last_stone_weight/index.html](../../../../easy/leetcode/last_stone_weight/index.html)

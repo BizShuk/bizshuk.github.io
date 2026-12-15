@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/hackerrank/array_manipulation/README.md](../../../../hard/hackerrank/array_manipulation/README.md)
+- [hard/hackerrank/array_manipulation/index.html](../../../../hard/hackerrank/array_manipulation/index.html)

@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/hackerrank/bitmask_dp/README.md](../../../../hard/hackerrank/bitmask_dp/README.md)
+- [hard/hackerrank/bitmask_dp/index.html](../../../../hard/hackerrank/bitmask_dp/index.html)

@@ -14,7 +14,7 @@
 
 ## 模組組織 (Modules)
 
-每題皆採 `<level>/<tag>/<question>/` 三層目錄, 內含 `README.md` (YAML frontmatter + 拆解), 對應 `.go` (entry 或元件), 與 `_test.go` (table-driven). `tag` 是第二層路徑, 採用 `company` > `platform` > `general` 優先序決定. `README.md` 開頭 frontmatter 攜帶 `platform`, `level`, 可選 `company` 與 `number`, 以及演進階段 `time_complexity` 與 `space_complexity`. 公司白名單與 `platform`/`company` 獨立欄位規則見 [`docs/terminology.md`](docs/terminology.md).
+每題皆採 `<level>/<tag>/<question>/` 三層目錄, 內含 `index.html` (題目拆解, badges, time/space complexity 與互動程式碼頁, 無題目 `README.md`), 對應 `.go` (entry 或元件), 與 `_test.go` (table-driven). `tag` 是第二層路徑, 採用 `company` > `platform` > `general` 優先序決定. 公司白名單與 `platform`/`company` 獨立欄位規則見 [`docs/terminology.md`](docs/terminology.md).
 
 ```tree
 easy/
@@ -145,11 +145,13 @@ hard/
 ## 執行與測試 (Running & Testing)
 
 執行所有測試：
+
 ```bash
 go test ./...
 ```
 
 執行特定層級或 tag：
+
 ```bash
 go test ./medium/...
 go test ./medium/leetcode/...
@@ -158,6 +160,7 @@ go test ./hard/general/...
 ```
 
 執行單一題目：
+
 ```bash
 go test ./medium/hackerrank/shortest_reach/...
 ```

@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [medium/leetcode/search_in_rotated_sorted_array/README.md](../../../../medium/leetcode/search_in_rotated_sorted_array/README.md)
+- [medium/leetcode/search_in_rotated_sorted_array/index.html](../../../../medium/leetcode/search_in_rotated_sorted_array/index.html)

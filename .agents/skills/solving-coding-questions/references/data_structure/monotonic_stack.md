@@ -18,5 +18,5 @@
 
 ## 相關題目 (Questions)
 
-- [medium/leetcode/asteroid_collision/README.md](../../../../medium/leetcode/asteroid_collision/README.md)
-- [hard/leetcode/trapping_rain_water/README.md](../../../../hard/leetcode/trapping_rain_water/README.md)
+- [medium/leetcode/asteroid_collision/index.html](../../../../medium/leetcode/asteroid_collision/index.html)
+- [hard/leetcode/trapping_rain_water/index.html](../../../../hard/leetcode/trapping_rain_water/index.html)

@@ -1,4 +1,4 @@
-"""Parse Go function signatures from question READMEs and translate to Go/Python/JS/Java."""
+"""Parse Go function signatures from question pages and translate to Go/Python/JS/Java."""
 
 from __future__ import annotations
 

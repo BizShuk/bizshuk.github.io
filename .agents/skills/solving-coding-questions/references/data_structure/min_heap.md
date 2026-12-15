@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/leetcode/minimum_cost_to_hire_k_workers/README.md](../../../../hard/leetcode/minimum_cost_to_hire_k_workers/README.md)
+- [hard/leetcode/minimum_cost_to_hire_k_workers/index.html](../../../../hard/leetcode/minimum_cost_to_hire_k_workers/index.html)

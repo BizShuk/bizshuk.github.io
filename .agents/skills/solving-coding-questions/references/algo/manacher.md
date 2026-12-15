@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [medium/visa/longest_palindromic_substring/README.md](../../../../medium/visa/longest_palindromic_substring/README.md)
+- [medium/visa/longest_palindromic_substring/index.html](../../../../medium/visa/longest_palindromic_substring/index.html)

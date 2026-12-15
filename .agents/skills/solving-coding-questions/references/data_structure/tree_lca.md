@@ -18,5 +18,5 @@
 
 ## 相關題目 (Questions)
 
-- [hard/hackerrank/lowest_common_ancestor/README.md](../../../../hard/hackerrank/lowest_common_ancestor/README.md)
-- [medium/meta/lowest_common_ancestor_binary_tree/README.md](../../../../medium/meta/lowest_common_ancestor_binary_tree/README.md)
+- [hard/hackerrank/lowest_common_ancestor/index.html](../../../../hard/hackerrank/lowest_common_ancestor/index.html)
+- [medium/meta/lowest_common_ancestor_binary_tree/index.html](../../../../medium/meta/lowest_common_ancestor_binary_tree/index.html)

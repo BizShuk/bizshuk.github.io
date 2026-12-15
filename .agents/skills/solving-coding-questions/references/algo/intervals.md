@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [medium/leetcode/merge_intervals/README.md](../../../../medium/leetcode/merge_intervals/README.md)
+- [medium/leetcode/merge_intervals/index.html](../../../../medium/leetcode/merge_intervals/index.html)

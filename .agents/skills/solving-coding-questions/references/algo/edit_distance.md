@@ -18,4 +18,4 @@
 
 ## 相關題目 (Questions)
 
-- [hard/general/edit_distance/README.md](../../../../hard/general/edit_distance/README.md)
+- [hard/general/edit_distance/index.html](../../../../hard/general/edit_distance/index.html)
