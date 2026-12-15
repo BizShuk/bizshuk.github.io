@@ -23,6 +23,8 @@
 
 | 狀態 | 投遞日 | 分數 | 職缺 | 公司 | 目前階段 | 檔案 |
 | :---: | --- | ---: | --- | --- | --- | --- |
+| 📤 | 2026-12-15 | `80` | Senior Software Engineer (Java Backend) | Apple | `Application` | [檔案](apple/senior_software_engineer.java_backend.md) |
+| 📤 | 2026-12-15 | `80` | Full Stack Java Engineer | Apple | `Application` | [檔案](apple/full_stack_java_engineer.singapore.md) |
 | 📤 | 2026-12-15 | `80` | Backend Engineer (Java) - KYB Tech | Binance | `Application` | [檔案](binance/backend_engineer.java_kyb_tech.md) |
 | 📤 | 2026-12-15 | `80` | Senior Backend Engineer, Spend | Airwallex | `Application` | [檔案](airwallex/senior_backend_engineer.spend.md) |
 | 📤 | 2026-12-15 | `82` | Macro Software Engineer | Balyasny | `Application` | [檔案](balyasny/macro_software_engineer.macro_technology.md) |
