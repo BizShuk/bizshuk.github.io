@@ -56,6 +56,7 @@ cross-region data consistency. Wallet DB ~20k TPS (~150–200 account TPS), >20 
   backlog caused by service load), with no migration at night or on weekends and end-to-end monitoring
   of the service, DB, binlog and MQ clusters; it pushed MQ to 100k QPS and MySQL CPU to 70%, hitting
   the limits of the DB and MQ clusters, and met the deadline (with 2 days of overtime at launch).
+  Details: [Cross-DC User Migration](projects/bytedance/cross-dc-user-migration.html).
 - Upgraded that migration into a high-abstraction process serving multiple purposes; 2 business lines
   used this compliance / migration approach, and the broader organisation built its own version
   referencing it.
@@ -68,6 +69,7 @@ cross-region data consistency. Wallet DB ~20k TPS (~150–200 account TPS), >20 
   team's databases and extended to a neighbouring team; RPO ≤1 minute, RTO 5 minutes (alert and deploy
   operations), with forced routing on three levels (user country, target DC, target region) when a whole
   data centre fails.
+  Details: [Dynamic Cross-DC Data Exchange](projects/bytedance/network-asyncrpc.html).
 - Sharded the wallet data layer mostly by user id, with special cases by order id, to address DB capacity
   limits, under peak traffic of ~5M QPS globally (~2M QPS per datacentre); carried Kafka / RocketMQ
   messaging at up to 100k QPS.

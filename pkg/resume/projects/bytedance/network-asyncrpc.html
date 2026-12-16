@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Self-driven refactor of cross-data-centre transport: local MQ buffer plus dynamic AsyncRPC dispatch, cutting topology from O(N²) to O(N) with offset-replay disaster recovery." />
+  <title>Dynamic Cross-DC Data Exchange (network asyncrpc) | Resume Projects</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/resume/projects/network-asyncrpc.html - project detail (article reader style) */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Default Chinese mode without requiring JS */
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+    .summary-mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .summary-mini h3 { margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--ink); }
+    .summary-mini ul { margin: 0; padding-left: 1.1rem; }
+    .summary-mini li { margin: 0.25rem 0; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.35rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content h3 {
+      margin: 1.35rem 0 0.5rem;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.85rem 0; }
+    .article-content ul, .article-content ol { margin: 0.9rem 0 1.15rem; padding-left: 1.5rem; }
+    .article-content li { margin: 0.45rem 0; }
+    .article-content blockquote {
+      margin: 1.2rem 0;
+      padding: 0.9rem 1.15rem;
+      background: #faf8f3;
+      border-left: 3px solid var(--ink);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+    }
+    .article-content blockquote p { margin: 0; }
+    .article-content blockquote cite {
+      display: block;
+      margin-top: 0.45rem;
+      font-style: normal;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rule-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .rule-meta span strong { color: var(--ink); }
+
+    .action-box {
+      margin: 1rem 0 1.35rem;
+      padding: 0.85rem 1.05rem;
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .action-box strong { color: var(--ok); }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.88rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th {
+      background: var(--header);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .references-box {
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.9rem; font-size: 1.18rem; }
+    .ref-group { margin-bottom: 1.15rem; }
+    .ref-group h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.4rem 0; }
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  
+    .diagram { margin: 1.5rem 0; }
+    .diagram img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+    body.lang-both .article-content [data-lang="en"] { padding-left: 0; border-left: 0; color: var(--ink); font-size: 1em; margin-top: 0; }
+    body.lang-both .article-content [data-lang="zh"] { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--line); }
+  </style>
+</head>
+<body class="lang-en">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="../../">← Resume</a>
+        <a href="cross-dc-user-migration.html">Cross-DC User Migration</a>
+        <a href="../../../../index.html">Portfolio</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="en">English</button>
+        <button type="button" class="lang-btn" data-set-lang="zh">繁體中文</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">Project</span>
+        <span class="tag accent">Self-driven</span>
+        <span class="tag">Cross-DC</span>
+        <span class="tag">AsyncRPC</span>
+        <span class="tag">MQ</span>
+      </div>
+      <h1>
+        <span data-lang="en">Dynamic Cross-DC Data Exchange (network asyncrpc)</span>
+        <span data-lang="zh">動態跨資料中心資料交換 (network asyncrpc)</span>
+      </h1>
+      <div class="meta-bar">
+        <span><strong>Company:</strong> ByteDance (TikTok PTE. LTD.)</span>
+        <span><strong>Period:</strong> 2023/01 ~ 2026/08</span>
+        <span><strong>Role:</strong> Senior Software Engineer (Tech Lead)</span>
+      </div>
+    </header>
+
+    <article class="article-content">
+      <figure class="diagram">
+        <img src="network-asyncrpc.svg" alt="Before: static directional MQ channels between every DC pair, O(N squared). After: intra-DC MQ buffer consumed by an AsyncRPC dispatcher that routes dynamically to target DCs, O(N)." />
+      </figure>
+
+      <div data-lang="en">
+
+      <h2>1. Background &amp; Initiative Context</h2>
+      <ul>
+        <li>Project scope: self-driven engineering initiative (outside core business feature scope), decoupling cross-data-center (Cross-DC) transport from high-level business and migration logic.</li>
+        <li>Initial architecture (point-to-point directional channels): cross-DC redundancy and data forwarding relied on dedicated, directional MQ topics connecting every source-target DC pair directly.</li>
+        <li>The O(N²) bottleneck: as the global footprint expands to N data centers, static directional channels require N × (N − 1) point-to-point configurations, creating severe operational overhead, rigid routing, and fragile cross-region topic management.</li>
+      </ul>
+
+      <h2>2. Architectural Refactoring: Local MQ Buffer + Dynamic AsyncRPC</h2>
+      <p>To eliminate the O(N²) topology explosion while minimizing blast radius, the transport layer is refactored into a two-stage local-buffer and dynamic-dispatch model:</p>
+      <ul>
+        <li>Intra-DC MQ as a persistent buffer: instead of cross-region directional topics, MQ topics stay strictly within the local data center as durable, persistent write-ahead buffers.</li>
+        <li>Dynamic AsyncRPC dispatcher: dedicated AsyncRPC workers consume from the local MQ buffer, dynamically resolve the target destination (service discovery / routing table), and dispatch asynchronous RPC requests across the WAN to the target DC.</li>
+        <li>Zero impact on business logic (strict layer isolation): the refactor is encapsulated within the Data Exchange Layer. Upstream business workflows, user migration state machines, and high-level abstractions remain untouched, preserving a minimal blast radius while unlocking horizontal scalability.</li>
+      </ul>
+
+      <h2>3. Disaster Recovery &amp; Fault Tolerance</h2>
+      <ul>
+        <li>Target DC outage / network partition: because the local MQ is persistent, unacknowledged or failed AsyncRPC deliveries pause or retry with backoff without dropping events.</li>
+        <li>Offset reset replay: if a downstream DC or consumer pipeline has prolonged downtime or state corruption, operators reset the local MQ consumer offset to the last verified checkpoint and replay buffered messages once connectivity recovers.</li>
+      </ul>
+
+      <h2>4. Key Architectural Gains</h2>
+      <ul>
+        <li>Topology complexity O(N²) → O(N): each DC manages only its own local MQ buffer and outbound/inbound RPC endpoints, making new DC onboarding plug-and-play.</li>
+        <li>Minimal blast radius: high-level migration and business logic remain decoupled from transport mechanics.</li>
+        <li>High availability &amp; replayability: local MQ persistence plus offset-reset replay protects against transient WAN failures and target-DC outages.</li>
+      </ul>
+      </div>
+      <div data-lang="zh">
+      <h2>1. 背景與專案定位</h2>
+      <ul>
+        <li>專案範疇: 自主發起的工程改造 (不在核心業務功能範圍內), 把跨資料中心 (Cross-DC) 傳輸從上層業務與遷移邏輯中解耦.</li>
+        <li>初始架構 (點對點定向通道): 跨 DC 備援與資料轉發原本依賴專用的定向 MQ Topic, 直接連接每一組來源與目標 DC.</li>
+        <li>O(N²) 瓶頸: 全球據點擴展到 N 個資料中心時, 靜態定向通道需要 N × (N − 1) 組點對點配置, 帶來沉重的維運負擔, 僵化的路由與脆弱的跨區 Topic 管理.</li>
+      </ul>
+
+      <h2>2. 架構重構: 本地 MQ 緩衝 + 動態 AsyncRPC</h2>
+      <p>為消除 O(N²) 拓撲爆炸並縮小影響範圍 (Blast Radius), 傳輸層重構為兩階段的本地緩衝與動態派送模型:</p>
+      <ul>
+        <li>DC 內 MQ 作為持久化緩衝: 不再維護跨區定向 Topic, MQ Topic 只保留在本地資料中心內, 作為耐久的持久化預寫緩衝 (Write-ahead Buffer).</li>
+        <li>動態 AsyncRPC 派送器: 專用的 AsyncRPC Worker 從本地 MQ 緩衝消費, 動態解析目標位置 (Service Discovery / 路由表), 跨 WAN 對目標 DC 發送非同步 RPC 請求.</li>
+        <li>業務邏輯零影響 (嚴格分層隔離): 重構完全封裝在資料交換層 (Data Exchange Layer) 內. 上游業務流程, 用戶遷移狀態機與上層抽象完全不變, 在保持最小影響範圍的同時取得水平擴展能力.</li>
+      </ul>
+
+      <h2>3. 災難復原與容錯</h2>
+      <ul>
+        <li>目標 DC 故障 / 網路分區: 本地 MQ 具持久化能力, 未確認或失敗的 AsyncRPC 投遞只會暫停或以退避 (Backoff) 重試, 不會遺失事件.</li>
+        <li>Offset 重置重播: 下游 DC 或消費管線長時間中斷或狀態損壞時, 維運人員可將本地 MQ Consumer Offset 重置到最後驗證的檢查點, 連線恢復後乾淨地重播緩衝訊息.</li>
+      </ul>
+
+      <h2>4. 關鍵架構收益</h2>
+      <ul>
+        <li>拓撲複雜度 O(N²) → O(N): 每個 DC 只管理自己的本地 MQ 緩衝與進出 RPC Endpoint, 新 DC 接入即插即用.</li>
+        <li>最小影響範圍: 上層遷移與業務邏輯和傳輸機制解耦.</li>
+        <li>高可用與可重播: 本地 MQ 持久化搭配 Offset 重置重播, 抵禦短暫 WAN 故障與目標 DC 中斷.</li>
+      </ul>
+      </div>
+    </article>
+
+    <footer>
+      <span>Project detail of <code>pkg/resume/</code></span>
+      <a href="../../">Back to Resume →</a>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

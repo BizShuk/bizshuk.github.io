@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Per-user, zero-downtime cross-data-centre migration of wallet money data: design decision, workflow, cutover SOP, optimizations and EU migration post-mortem." />
+  <title>Cross-DC User Migration Architecture &amp; Evolution | Resume Projects</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/resume/projects/cross-dc-user-migration.html - project detail (article reader style) */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Default Chinese mode without requiring JS */
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+    .summary-mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .summary-mini h3 { margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--ink); }
+    .summary-mini ul { margin: 0; padding-left: 1.1rem; }
+    .summary-mini li { margin: 0.25rem 0; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.35rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content h3 {
+      margin: 1.35rem 0 0.5rem;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.85rem 0; }
+    .article-content ul, .article-content ol { margin: 0.9rem 0 1.15rem; padding-left: 1.5rem; }
+    .article-content li { margin: 0.45rem 0; }
+    .article-content blockquote {
+      margin: 1.2rem 0;
+      padding: 0.9rem 1.15rem;
+      background: #faf8f3;
+      border-left: 3px solid var(--ink);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+    }
+    .article-content blockquote p { margin: 0; }
+    .article-content blockquote cite {
+      display: block;
+      margin-top: 0.45rem;
+      font-style: normal;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rule-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .rule-meta span strong { color: var(--ink); }
+
+    .action-box {
+      margin: 1rem 0 1.35rem;
+      padding: 0.85rem 1.05rem;
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .action-box strong { color: var(--ok); }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.88rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th {
+      background: var(--header);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .references-box {
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.9rem; font-size: 1.18rem; }
+    .ref-group { margin-bottom: 1.15rem; }
+    .ref-group h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.4rem 0; }
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  
+    body.lang-both .article-content [data-lang="en"] { padding-left: 0; border-left: 0; color: var(--ink); font-size: 1em; margin-top: 0; }
+    body.lang-both .article-content [data-lang="zh"] { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--line); }
+  </style>
+</head>
+<body class="lang-en">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="../../">← Resume</a>
+        <a href="../../../../index.html">Portfolio</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="en">English</button>
+        <button type="button" class="lang-btn" data-set-lang="zh">繁體中文</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">Project · 專案</span>
+        <span class="tag accent">Wallet</span>
+        <span class="tag">Cross-DC</span>
+        <span class="tag">Compliance</span>
+        <span class="tag">Zero Downtime</span>
+      </div>
+      <h1>
+        <span data-lang="en">Cross-DC User Migration Architecture &amp; Evolution</span>
+        <span data-lang="zh">跨資料中心用戶遷移架構與演進</span>
+      </h1>
+      <div class="meta-bar">
+        <span><strong>Company:</strong> ByteDance (TikTok PTE. LTD.)</span>
+        <span><strong>Period:</strong> 2023/01 ~ 2026/08</span>
+        <span><strong>Role:</strong> Senior Software Engineer (Tech Lead)</span>
+      </div>
+    </header>
+
+    <article class="article-content">
+      <div data-lang="en">
+<h2 id="1-architecture-decision-why-not-region-wide-downtime-sync">1. Architecture Decision: Why Not "Region-Wide Downtime Sync"?</h2>
+<ul>
+<li>Traditional approach (MySQL replication + full cutover): sync data via MySQL replication, halt all EU user traffic, and switch the DB and routing globally.</li>
+<li>Why it was rejected: it causes region-wide downtime, which violates business availability targets (even though it is the simplest approach from a pure engineering standpoint).</li>
+<li>Final decision: adopt per-user granularity migration. By isolating the impact to a single user at a time, we achieve zero global downtime. This exact mechanism later became the foundation for compliance cross-region migrations.</li>
+</ul>
+<h2 id="2-core-per-user-migration-workflow">2. Core Per-User Migration Workflow</h2>
+<p>Because the system handles financial transactions, strong consistency is mandatory. Each user is migrated via the following steps:</p>
+<ol>
+<li>Lock user writes (read-only): set the user status to <code>Migrating</code>. Reads remain available, but all writes and transactions are blocked.</li>
+<li>Synchronous core migration: synchronously migrate critical transaction data from the last 30 days, plus a full table migration for <code>Accounts</code>.</li>
+<li>Asynchronous historical migration: trigger an asynchronous job to migrate remaining historical data (no need to wait for completion).</li>
+<li>Update routing &amp; unlock: point the user's routing tag to the target DC, then lift the <code>Migrating</code> lock to resume normal transactions.</li>
+</ol>
+<h2 id="3-full-incremental-cutover-sop">3. Full &amp; Incremental Cutover SOP</h2>
+<p>Once the per-user migration pipeline is ready, execute the region-wide traffic cutover:</p>
+<ol>
+<li>Source DC tagging (backfill &amp; incremental):
+   - Tag all existing users with their source DC (initial backfill).
+   - Enable real-time incremental tagging for active untagged users.
+   - Run a secondary full backfill to catch inactive long-tail users missed during incremental sync.</li>
+<li>New user forced routing:
+   - Verify that the MQ incremental tagging pipeline reaches zero consumer lag.
+   - Enable forced routing for untagged users so all newly registered users are directed straight to the target DC.</li>
+<li>Batch execution &amp; global cutover:
+   - Run the per-user migration workflow across all existing tagged users.
+   - Once all users are migrated, switch the global default routing configuration to the target DC.</li>
+</ol>
+<h2 id="4-major-optimizations-architectural-governance">4. Major Optimizations &amp; Architectural Governance</h2>
+<p>To eliminate tight coupling in early migration scripts, resolve cross-region network bottlenecks, and prevent overlapping workflows, the team executed the following upgrades and governance measures:</p>
+<ol>
+<li>Compliance state machine refactoring
+   - Change: refactored monolithic, hardcoded migration scripts into a standardized step state machine (<code>Task A</code> -&gt; <code>Task B</code> -&gt; ...), enabling task decoupling and step-level retries.
+   - Impact: improved extensibility and maintainability, simplified onboarding for new compliance rules, and lowered the operational skill barrier for on-call engineers.</li>
+<li>Cross-DC communication channel upgrade
+   - Change: upgraded the underlying inter-data-center transport layer to asynchronous remote procedure calls (<code>AsyncRPC</code>).
+   - Impact: eliminated connection blocking caused by cross-region latency, improving cross-DC data transfer reliability and overall throughput.</li>
+<li>Global placement lock &amp; compliance bug discovery
+   - Issue: overlapping cross-region migration workflows caused race conditions and state conflicts.
+   - Solution: implemented a global multi-region placement coordinator, guaranteeing that at most one migration workflow executes per user at any given time.
+   - Critical catch: this lock uncovered a severe bug in the Compliance Service, which was switching user routing to the target DC before the underlying data migration had finished.</li>
+<li>Current state (real-time backup vs. compliance)
+   - To overcome the slow speed of early full migrations, routine disaster recovery and scaling have evolved into a real-time backup architecture.
+   - Cross-region compliance migrations still rely on this per-user migration workflow to satisfy data residency and regulatory isolation rules.</li>
+</ol>
+<h2 id="5-first-time-eu-migration-post-mortem-observability-speed-tuning">5. First-Time EU Migration Post-Mortem: Observability &amp; Speed Tuning</h2>
+<p>During the initial large-scale migration to the EU data center, the team encountered severe throughput and capacity challenges, leading to a unified observability and dynamic tuning framework:</p>
+<ul>
+<li>Incident mitigation &amp; capacity scaling:</li>
+<li>MQ consumer lag: heavy read/write I/O caused massive message buildup in MQ topics. We paused the migration for a week and scaled out multiple consumers reading from different offsets to drain the backlog.</li>
+<li>Cluster capacity limit: on Sunday, the MQ cluster hit capacity limits. We partnered with the DBA team to split/shard the database and increased MQ topic partitions to scale throughput.</li>
+<li>Unified observability dashboard: built an end-to-end dashboard covering MQ cluster metrics (lag, produce/consume rates), DB resource utilization (CPU, memory, disk I/O), and cross-region network traffic to pinpoint bottlenecks in real time.</li>
+<li>Dynamic speed &amp; throughput tuning, using live telemetry to tune three levers:
+  1. Consumer workers: scaled worker concurrency to match MQ topic partition counts.
+  2. Batch size: tuned read/write batch sizes to amortize network round-trips and DB transaction overhead.
+  3. Inflight messages: capped unacknowledged concurrent messages per consumer to prevent memory spikes (OOM) and protect DB write capacity.</li>
+</ul>
+      </div>
+      <div data-lang="zh">
+<h2 id="1">1. 方案選型: 為何不採用 "全區停機同步"?</h2>
+<ul>
+<li>傳統方案 (MySQL 主從同步 + 全區切流): 先透過 MySQL 同步資料, 接著中斷歐盟 (EU) 所有用戶請求, 再統一切換 DB 與路由.</li>
+<li>捨棄原因: 會造成整區 (Region-wide) 服務中斷 (Downtime), 不符合業務對高可用性的要求 (儘管從純技術實作角度來看這是最簡單可接受的方案).</li>
+<li>最終決策: 採用單用戶粒度 (Per-User Granularity) 遷移, 將影響範圍鎖定在單一用戶, 實現整體服務零停機. 此機制後續也成為合規 (Compliance) 跨區遷移的核心底層能力.</li>
+</ul>
+<h2 id="2-per-user-migration">2. 單用戶遷移核心流程 (Per-User Migration)</h2>
+<p>由於涉及資金交易, 必須確保強一致性 (Strong Consistency), 單用戶遷移分為以下步驟:</p>
+<ol>
+<li>鎖定狀態 (Read-Only): 將該用戶狀態設為 <code>Migrating</code>, 僅允許讀取, 禁止任何寫入與交易.</li>
+<li>同步遷移核心資料: 同步 (Synchronously) 遷移近 30 天內的關鍵交易資料, 以及帳戶 (Accounts) 相關的全表資料.</li>
+<li>非同步遷移歷史資料: 觸發非同步 (Asynchronously) 任務遷移其餘歷史資料 (無需等待完成即可進行下一步).</li>
+<li>切換路由並解鎖: 將該用戶的路由標籤更新為目標資料中心 (Target DC), 解除 <code>Migrating</code> 鎖定以恢復正常交易.</li>
+</ol>
+<h2 id="3-sop-batch-cutover">3. 全量與增量切流 SOP (Batch &amp; Cutover)</h2>
+<p>在具備單用戶遷移能力後, 執行大規模存量與新用戶切流:</p>
+<ol>
+<li>存量與增量標記 (Tagging):
+   - 為現有用戶打上原資料中心 (Source DC) 標籤 (Backfill).
+   - 開啟增量同步, 為無標籤的活躍用戶即時打上原 DC 標籤.
+   - 執行二次全量掃描補漏, 涵蓋增量期間未上線的長尾用戶.</li>
+<li>新用戶強制路由 (Forced Routing):
+   - 確認 MQ 增量同步的消費積壓 (Consumer Lag) 歸零.
+   - 開啟無標籤用戶的強制路由, 讓此後註冊的新用戶直接路由至目標資料中心.</li>
+<li>批次遷移與全域切換:
+   - 依序對存量用戶執行上述單用戶遷移流程.
+   - 全數遷移完畢後, 將系統預設路由配置正式切換至目標資料中心.</li>
+</ol>
+<h2 id="4-major-optimizations-governance">4. 重大優化改造與架構治理 (Major Optimizations &amp; Governance)</h2>
+<p>為解決早期遷移流程耦合度高, 跨區傳輸瓶頸以及多流程衝突問題, 團隊執行了以下關鍵架構升級與治理:</p>
+<ol>
+<li>合規狀態機重構 (Compliance State Machine Refactoring)
+   - 架構變更: 將原本寫死的單體遷移腳本, 重構為標準化的步驟狀態機 (<code>Task A</code> -&gt; <code>Task B</code> -&gt; ...), 實現任務解耦與斷點續傳.
+   - 核心效益: 系統擴充性 (Extensibility) 與可維護性大幅提升, 新業務接入成本降低, 同時大幅減少對維運人員的技術門檻要求.</li>
+<li>跨機房通訊通道升級 (Cross-DC Channel Upgrade)
+   - 架構變更: 將跨資料中心的底層同步通訊機制, 全面升級為非同步遠端程序呼叫 (<code>AsyncRPC</code>).
+   - 核心效益: 消除跨區網路高延遲造成的連線阻塞, 顯著提升跨機房資料傳輸的穩定度與整體吞吐量 (Throughput).</li>
+<li>全球選址鎖與合規 Bug 治理 (Global Placement Lock)
+   - 問題: 多個跨區遷移流程重疊, 導致資源衝突與狀態錯亂.
+   - 解法: 導入全球 DC 全 Region 選址協調機制 (Global Placement Lock), 確保同一時間對同一用戶有且僅有一個遷移流程在執行.
+   - 意外收穫: 此機制成功攔截並暴露了合規服務 (Compliance Service) 的嚴重 Bug: 在用戶資料尚未遷移完成時, 合規服務便直接將用戶路由強行切換至對端機房.</li>
+<li>架構演進現況 (Real-time Backup vs. Compliance)
+   - 由於早期全量遷移速度太慢, 日常災備與擴容已演進為即時備份 (Real-time Backup) 機制.
+   - 針對跨區用戶的合規遷移 (Compliance Migration), 因受限於法規與資料隔離要求, 至今仍必須嚴格執行這套單用戶標準遷移流程.</li>
+</ol>
+<h2 id="5-eu">5. 首次 EU 遷移復盤: 異常治理, 全域監控與速度調優</h2>
+<p>在首次執行大規模遷移至歐盟 (EU) 資料中心時, 團隊面臨嚴重的吞吐與容量挑戰, 並建立了一套完整的監控與動態調優體系:</p>
+<ul>
+<li>早期異常與容量擴容:</li>
+<li>MQ 訊息積壓 (Consumer Lag): 遷移期間密集讀寫導致 MQ 嚴重積壓. 我們暫停遷移一週, 透過調整 Offset 與增加多個消費者 (Multiple Consumers) 並行消費來消化積壓.</li>
+<li>叢集容量瓶頸 (Capacity Issue): 週日發生 MQ 叢集容量不足, 最終協調 DBA 團隊進行分庫 (Database Sharding), 並增加 MQ Topic 分區數 (Partitions) 解決吞吐瓶頸.</li>
+<li>建立全域可觀測性儀表板 (Overall Observability Dashboard): 搭建統一監控面板, 即時追蹤 MQ 叢集狀態 (積壓量/生產消費速率), DB 資源水位 (CPU, Memory, Disk I/O) 以及跨區網路流量 (Traffic), 精準定位系統瓶頸 (Bottleneck).</li>
+<li>遷移速率動態調優 (Throughput &amp; Speed Tuning), 依據監控面板的負載回饋動態調整三個核心參數:
+  1. Consumer Workers: 動態增減消費者並行工作執行緒數, 匹配 Topic Partition 數量.
+  2. Batch Size: 調整單次拉取與寫入的批次大小, 降低網路與 DB 交易開銷.
+  3. Inflight Messages: 控制單一 Consumer 尚未確認 (Unacked) 的處理中訊息上限, 防止記憶體溢出 (OOM) 與下游 DB 過載.</li>
+</ul>
+      </div>
+    </article>
+
+    <footer>
+      <span>Project detail of <code>pkg/resume/</code></span>
+      <a href="../../">Back to Resume →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
