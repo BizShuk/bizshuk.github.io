@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="High-abstraction global process engine: DB-backed, per-entity workflow orchestration with a global Redis lock, lock DC affinity, row-per-task state machine, schema and edge cases." />
+  <title>Global Process Engine: High-Abstraction Workflow Orchestration | Resume Projects</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/projects/bytedance/global-process-engine.html - project detail (article reader style) */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Default Chinese mode without requiring JS */
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+    .summary-mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .summary-mini h3 { margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--ink); }
+    .summary-mini ul { margin: 0; padding-left: 1.1rem; }
+    .summary-mini li { margin: 0.25rem 0; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.35rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content h3 {
+      margin: 1.35rem 0 0.5rem;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.85rem 0; }
+    .article-content ul, .article-content ol { margin: 0.9rem 0 1.15rem; padding-left: 1.5rem; }
+    .article-content li { margin: 0.45rem 0; }
+    .article-content blockquote {
+      margin: 1.2rem 0;
+      padding: 0.9rem 1.15rem;
+      background: #faf8f3;
+      border-left: 3px solid var(--ink);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+    }
+    .article-content blockquote p { margin: 0; }
+    .article-content blockquote cite {
+      display: block;
+      margin-top: 0.45rem;
+      font-style: normal;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rule-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .rule-meta span strong { color: var(--ink); }
+
+    .action-box {
+      margin: 1rem 0 1.35rem;
+      padding: 0.85rem 1.05rem;
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .action-box strong { color: var(--ok); }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.88rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th {
+      background: var(--header);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .references-box {
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.9rem; font-size: 1.18rem; }
+    .ref-group { margin-bottom: 1.15rem; }
+    .ref-group h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.4rem 0; }
+    .ref-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  
+    body.lang-both .article-content [data-lang="en"] { padding-left: 0; border-left: 0; color: var(--ink); font-size: 1em; margin-top: 0; }
+    body.lang-both .article-content [data-lang="zh"] { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--line); }
+    .diagram { margin: 1.5rem 0; }
+    .diagram img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .article-content code {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--header);
+      padding: 0.08rem 0.35rem;
+      border-radius: 4px;
+    }
+    .article-content pre {
+      margin: 1rem 0 1.25rem;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #e6e2d8;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+    .article-content pre code { background: transparent; padding: 0; color: inherit; font-size: 1em; }
+  </style>
+</head>
+<body class="lang-en">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="../../resume/">← Resume</a>
+        <a href="../../../index.html">Portfolio</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="en">English</button>
+        <button type="button" class="lang-btn" data-set-lang="zh">繁體中文</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">Project · 專案</span>
+        <span class="tag accent">Workflow Engine</span>
+        <span class="tag">State Machine</span>
+        <span class="tag">Distributed Lock</span>
+        <span class="tag">Cross-DC</span>
+      </div>
+      <h1>
+        <span data-lang="en">Global Process Engine: High-Abstraction Workflow Orchestration</span>
+        <span data-lang="zh">全域流程引擎: 高抽象工作流編排系統</span>
+      </h1>
+      <div class="meta-bar">
+        <span><strong>Company:</strong> ByteDance (TikTok PTE. LTD.)</span>
+        <span><strong>Period:</strong> 2023/01 ~ 2026/08</span>
+        <span><strong>Role:</strong> Senior Software Engineer (Tech Lead)</span>
+      </div>
+    </header>
+
+    <article class="article-content">
+      <div data-lang="en">
+<h2 id="en-1-overview">1. Overview</h2>
+<p>A stateful, DB-backed workflow orchestration engine built to run multi-step business processes sequentially against a single entity (a user or an account). It fully decouples concurrency control (a global distributed Redis lock) from execution state (one persisted task row per step in a relational database), which gives deterministic step progression, precise error-class recovery, and cross-data-centre (Cross-DC) failover. It grew out of the <a href="cross-dc-user-migration.html">per-user cross-DC migration</a> and became the shared process behind migration and compliance flows.</p>
+
+<h2 id="en-2-abstraction">2. High-Level Abstraction</h2>
+<p>The engine rests on a three-level hierarchy and two core design principles:</p>
+<ul>
+<li>Three-level hierarchy: Process (per-entity workflow) → Macro Stages (Preparation → Processing → Closing) → Tasks (ordered, persisted DB task rows).</li>
+<li>Stateless triggers, stateful persistence: an incoming execution event or MQ message carries only the Process ID, never "which task runs next". The database is the single source of truth; on every trigger the worker reads the task rows to decide exactly where to resume.</li>
+<li>Single-active-process isolation: only one Process instance may run per entity at any time, which removes race conditions and conflicting state writes.</li>
+</ul>
+
+<h2 id="en-3-components">3. Component Deep Dive</h2>
+<h3>3.1 Global Distributed Locking &amp; Cross-DC Failover</h3>
+<ul>
+<li>Mutual exclusion: before a Process starts it must acquire a global Redis lock on the target entity, which blocks duplicate or concurrent triggers.</li>
+<li>SPOF mitigation &amp; DC failover: a centralised global lock store is in theory a single point of failure, but in practice the probability is very low. If the primary lock DC fails, a dynamic configuration switch routes new lock requests to a backup DC.</li>
+<li>Lock DC affinity: on acquiring the lock, the Process persists which DC granted it (<code>origin_lock_dc</code>). A process already in flight renews and releases against that original lock store, not the new global config, so a failover cannot cause split-brain.</li>
+</ul>
+<h3>3.2 Three-Stage Process Lifecycle</h3>
+<ol>
+<li>Preparation (isolation and original-intent snapshot)
+  <ul>
+  <li>Acquire the cross-process distributed lock and validate preconditions.</li>
+  <li>Persist the original request data and business intent as a snapshot.</li>
+  <li>Why: in early versions, if a user sent request A and then request B before A finished, B's parameters overwrote A's context, leaving only B's data. Locking and snapshotting the intent in Preparation keeps later requests from overwriting the original context.</li>
+  </ul></li>
+<li>Processing (core sequential execution): run the business task list in order, driven by the DB task rows and the state machine.</li>
+<li>Closing (finalise and release): mark the Process complete, run cleanup or notifications, and release the global Redis lock.</li>
+</ol>
+<h3>3.3 Database-Driven Sequential Execution</h3>
+<ul>
+<li>Row-per-task persistence: every task of a Process has its own DB row that defines its order and current state.</li>
+<li>Deterministic progression: because triggers do not name a task, the engine queries for the earliest task that is not yet <code>SUCCESS</code> on every run.</li>
+<li>Strict gatekeeping: the engine advances to Task N+1 only after Task N commits <code>SUCCESS</code>. In any non-terminal state, every retry stays on Task N.</li>
+</ul>
+<h3>3.4 Granular Task State Machine</h3>
+<p>Four core task states cover the failure cases and cut both manual intervention and pointless retries:</p>
+<table class="matrix-table">
+<thead><tr><th>Task state</th><th>Meaning</th><th>Engine behaviour</th></tr></thead>
+<tbody>
+<tr><td><code>SUCCESS</code></td><td>Completed and verified.</td><td>Advance to the next task; with none left, enter Closing.</td></tr>
+<tr><td><code>UNSTABLE_ERROR</code></td><td>Transient error: network timeout, brief downstream jitter, temporary lock contention.</td><td>Retry in memory immediately, or re-enqueue the trigger to MQ for the next round.</td></tr>
+<tr><td><code>STABLE_ERROR</code></td><td>Deterministic error, or a business precondition not yet met; blind retries will not help.</td><td>Hold (process <code>HOLDING</code>) and stop auto-retry until an external event or a data fix resumes it.</td></tr>
+<tr><td><code>PENDING</code></td><td>Waiting on an async external dependency: manual approval or a service callback.</td><td>Release the worker; a webhook or event updates the task and wakes the process.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+  <img src="global-process-engine.svg" alt="Top: macro process lifecycle PREPARATION, PROCESSING, CLOSING, COMPLETED. Bottom: task state machine INIT to RUNNING, then SUCCESS advances, UNSTABLE_ERROR retries, PENDING waits for a callback, STABLE_ERROR holds until an external fix." />
+</figure>
+
+<h2 id="en-4-schema">4. Relational Schema (MySQL 8.0+)</h2>
+<p>The schema separates macro process control (<code>processes</code>) from micro step execution (<code>tasks</code>). <code>origin_lock_dc</code>, <code>fencing_token</code> and <code>version</code> (optimistic lock) handle cross-DC failover and zombie-worker safety.</p>
+<pre><code>CREATE TABLE processes (
+    id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    process_no       VARCHAR(64)  NOT NULL COMMENT 'business-unique process no (idempotency key)',
+    entity_id        VARCHAR(64)  NOT NULL COMMENT 'target entity, e.g. user_id (mutual-exclusion key)',
+    process_type     VARCHAR(64)  NOT NULL COMMENT 'CROSS_DC_MIGRATION, COMPLIANCE_MOVE, ...',
+
+    -- macro lifecycle and execution status
+    macro_stage      VARCHAR(32)  NOT NULL DEFAULT 'PREPARATION' COMMENT 'PREPARATION, PROCESSING, CLOSING',
+    status           VARCHAR(32)  NOT NULL DEFAULT 'RUNNING'     COMMENT 'RUNNING, HOLDING, COMPLETED, ABORTED',
+
+    -- lock DC affinity and split-brain guard
+    origin_lock_dc   VARCHAR(32)  NOT NULL COMMENT 'DC whose Redis granted the lock',
+    fencing_token    BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'monotonic token; rejects stale workers',
+
+    -- original intent captured in PREPARATION
+    intent_snapshot  JSON NOT NULL COMMENT 'request params and intent; later requests cannot overwrite it',
+
+    version          INT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'optimistic lock',
+    created_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    completed_at     DATETIME(3) NULL,
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_process_no (process_no),
+    KEY idx_entity_status (entity_id, status),
+    KEY idx_stage_updated (macro_stage, status, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE tasks (
+    id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    process_id       BIGINT UNSIGNED NOT NULL COMMENT 'processes.id',
+    task_seq         INT UNSIGNED NOT NULL COMMENT 'execution order: 10, 20, 30 ... (gaps for future steps)',
+    task_name        VARCHAR(64)  NOT NULL COMMENT 'LOCK_USER_WRITE, SYNC_HOT_DATA, ...',
+
+    status           VARCHAR(32)  NOT NULL DEFAULT 'INIT'
+                     COMMENT 'INIT, RUNNING, SUCCESS, UNSTABLE_ERROR, STABLE_ERROR, PENDING',
+
+    retry_count      INT UNSIGNED NOT NULL DEFAULT 0,
+    max_retries      INT UNSIGNED NOT NULL DEFAULT 5,
+    next_retry_at    DATETIME(3)  NULL COMMENT 'backoff point for UNSTABLE_ERROR',
+    error_code       VARCHAR(64)  NULL,
+    error_msg        VARCHAR(512) NULL,
+
+    task_context     JSON NULL COMMENT 'in-task checkpoint for resumable, idempotent retries',
+
+    version          INT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'optimistic lock',
+    created_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_process_seq (process_id, task_seq),
+    KEY idx_status_retry (status, next_retry_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</code></pre>
+<p>The ordered task list is a plain <code>[]string</code>; at init the engine writes one row per entry and derives <code>task_seq</code> from the slice index:</p>
+<pre><code>package workflow
+
+// Ordered task names; task_seq is derived from the index at init, e.g. (i + 1) * 10.
+var tasks = []string{
+    "LOCK_USER_WRITE",
+    "SYNC_HOT_DATA",
+    "ASYNC_COLD_DATA",
+    "UPDATE_ROUTING_AND_UNLOCK",
+}</code></pre>
+
+<h2 id="en-5-sql">5. Stateless Trigger &amp; Progression SQL</h2>
+<p>A trigger carries only <code>process_id</code>, so every wake-up relies on two statements for strict ordering and concurrency safety.</p>
+<h3>5.1 Locate the current task (strict gatekeeping)</h3>
+<p>Returns the earliest task not yet <code>SUCCESS</code>. While it sits in <code>UNSTABLE_ERROR</code>, <code>STABLE_ERROR</code> or <code>PENDING</code>, the query keeps returning the same row.</p>
+<pre><code>SELECT id, task_seq, task_name, status, task_context, version
+FROM tasks
+WHERE process_id = ?
+  AND status != 'SUCCESS'
+ORDER BY task_seq ASC
+LIMIT 1;</code></pre>
+<h3>5.2 Commit state with optimistic lock + fencing token (CAS update)</h3>
+<p>Stops a zombie worker, delayed by the network or a GC pause, from overwriting newer state.</p>
+<pre><code>UPDATE tasks t
+INNER JOIN processes p ON t.process_id = p.id
+SET t.status       = ?,
+    t.task_context = ?,
+    t.retry_count  = t.retry_count + ?,
+    t.version      = t.version + 1
+WHERE t.id = ?
+  AND t.version = ?
+  AND p.fencing_token = ?;</code></pre>
+
+<h2 id="en-6-edge">6. Edge Cases &amp; Failure Scenarios</h2>
+<table class="matrix-table">
+<thead><tr><th>Edge case</th><th>What happens</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Overlapping requests for one entity</td><td>Request B arrives before A finishes; parameters get overwritten or side effects repeat.</td><td>The global Redis lock blocks B from running concurrently; A's Preparation snapshot keeps its original parameters intact.</td></tr>
+<tr><td>Lock DC failover mid-flight</td><td>Process A is half done when the primary lock DC fails and config switches to the backup DC.</td><td>A operates on the lock store named by its persisted <code>origin_lock_dc</code>, not the new global config, so release does not fail and no cross-DC double lock (split-brain) occurs.</td></tr>
+<tr><td>Duplicate MQ delivery</td><td>Consumer rebalance or network retry delivers the same trigger several times.</td><td>Triggers are stateless and progress lives in the DB, so a duplicate only re-reads the current task row; with idempotent task handlers no step is skipped or run twice.</td></tr>
+<tr><td>Worker crash or lease expiry (zombie process)</td><td>A long GC pause or network stall lets the Redis lock TTL expire and another worker takes the lock.</td><td>Pair the Redis lock with a monotonic fencing token or a DB optimistic lock (<code>UPDATE ... WHERE status = 'PROCESSING' AND version = expected_version</code>) so the stale worker cannot write dirty state.</td></tr>
+<tr><td><code>STABLE_ERROR</code> or <code>PENDING</code> stuck indefinitely</td><td>The task waits (e.g. for manual approval) and no external trigger arrives, so the entity stays locked.</td><td>SLA timeouts, dead-letter alerting, and an admin abort / compensation flow that releases the entity lock safely through Closing.</td></tr>
+</tbody>
+</table>
+
+<h2 id="en-7-considerations">7. Key Design Considerations</h2>
+<ul>
+<li>Gapped sequence (<code>task_seq</code> in steps of 10): a new checkpoint required by compliance (e.g. 15) can be inserted between existing steps without renumbering the table.</li>
+<li>Resumable tasks (<code>task_context</code> JSON): when a task has sub-steps (e.g. moving 10 sub-tables in batches), finished batches are recorded in <code>task_context</code>, so an <code>UNSTABLE_ERROR</code> retry resumes from the checkpoint.</li>
+<li>Double guard (<code>version</code> + <code>fencing_token</code>): even if a GC pause lets the Redis lock TTL expire and a new worker advances the fencing token, the old worker's UPDATE matches 0 rows because the token and version no longer match, which keeps state strongly consistent.</li>
+</ul>
+      </div>
+      <div data-lang="zh">
+<h2 id="zh-1-overview">1. 總覽 (Overview)</h2>
+<p>這套架構是一個有狀態, 基於資料庫的工作流編排引擎 (Stateful, DB-Backed Workflow Orchestration Engine), 專為針對單一實體 (Entity, 例如用戶或帳戶) 循序執行多步驟業務流程而設計. 系統將併發控制 (Concurrency Control, 透過全域分散式 Redis 鎖) 與執行狀態 (Execution State, 以獨立任務列持久化於關聯式資料庫) 徹底解耦, 實現決定性的步驟推進, 精準的錯誤分類恢復, 以及跨資料中心 (Cross-DC) 容災切換能力. 它由 <a href="cross-dc-user-migration.html">單用戶跨機房遷移</a> 演進而來, 成為遷移與合規流程共用的底層流程.</p>
+
+<h2 id="zh-2-abstraction">2. 高階抽象設計 (High-Level Abstraction)</h2>
+<p>整個編排引擎建立在三層架構層級與兩項核心設計原則之上:</p>
+<ul>
+<li>三層架構層級 (Hierarchy): Process (實體層級的工作流) → Macro Stages (Preparation 準備階段 → Processing 處理階段 → Closing 收尾階段) → Tasks (有序且持久化的資料庫任務列).</li>
+<li>無狀態觸發, 有狀態持久化 (Stateless Triggers, Stateful Persistence): 外部傳入的執行事件或 MQ 訊息僅攜帶 Process ID, 不包含 "下一步該執行哪個 Task" 的指令. 資料庫作為單一事實來源 (Single Source of Truth), Worker 每次被觸發時都會查詢資料庫中的 Task 狀態列, 以決定確切的執行起點.</li>
+<li>單一活躍流程隔離 (Single-Active-Process Isolation): 同一時間內, 單一實體僅允許一個 Process 實例運行, 藉此避免競態條件 (Race Conditions) 與狀態寫入衝突.</li>
+</ul>
+
+<h2 id="zh-3-components">3. 核心組件運作細節 (Component Deep Dive)</h2>
+<h3>3.1 全域分散式鎖與跨機房容災 (Global Distributed Locking &amp; Cross-DC Failover)</h3>
+<ul>
+<li>互斥控制 (Mutual Exclusion): 在 Process 開始執行前, 必須先取得針對目標實體的全域 Redis 分散式鎖 (Global Redis Lock), 阻擋重複或併發的觸發請求.</li>
+<li>單點故障緩解與 DC 切換 (SPOF Mitigation &amp; DC Failover): 依賴集中式的全域鎖儲存雖然在理論上存在單點故障 (SPOF) 風險, 但實際發生的機率極低. 一旦主鎖所在的資料中心 (Primary Lock DC) 發生異常, 系統可透過動態配置切換, 將新的取鎖請求導向備援資料中心 (Backup DC).</li>
+<li>鎖的機房親和性 (Lock DC Affinity): 當 Process 成功取得鎖時, 會在持久化資料中記錄是由哪個原始資料中心持有的鎖 (<code>origin_lock_dc</code>). 執行中的流程在續約 (Renew) 或釋放鎖 (Release) 時, 會依據此紀錄連回原本的鎖儲存庫操作, 避免在跨區容災切換期間發生腦裂 (Split-Brain) 衝突.</li>
+</ul>
+<h3>3.2 三大宏觀階段生命週期 (Three-Stage Process Lifecycle)</h3>
+<ol>
+<li>Preparation 準備階段 (隔離與原始意圖快照)
+  <ul>
+  <li>取得跨流程的分散式鎖並驗證前置條件.</li>
+  <li>將原始請求資料與業務意圖快照 (Snapshot) 寫入持久化儲存.</li>
+  <li>設計動機: 在早期經驗中, 若用戶送出請求 A 後, 在 A 尚未完成前又送出請求 B, 缺乏隔離與快照機制會導致請求 B 的參數直接覆蓋請求 A 的上下文 (Context), 造成最終只保留了後者的資料. 透過在 Preparation 階段鎖定並保存原始意圖快照, 可有效防止後續請求覆蓋原始上下文.</li>
+  </ul></li>
+<li>Processing 處理階段 (核心循序執行): 依據資料庫的 Task 狀態表與狀態機規範, 循序執行具體的業務任務清單.</li>
+<li>Closing 收尾階段 (狀態結案與釋放鎖): 將整體 Process 標記為完成, 執行必要的清理或通知動作, 並釋放全域 Redis 鎖.</li>
+</ol>
+<h3>3.3 基於資料庫的循序執行機制 (Database-Driven Sequential Execution)</h3>
+<ul>
+<li>單列單任務持久化 (Row-Per-Task Persistence): 每個 Process 底下的各個 Task 在資料庫中皆有獨立的一列紀錄 (Row), 明確定義執行順序與當前狀態.</li>
+<li>決定性推進機制 (Deterministic Progression): 由於觸發訊號不指定具體任務, 引擎每次執行時都會查詢資料庫, 找出順序最靠前且狀態尚非 <code>SUCCESS</code> 的 Task.</li>
+<li>嚴格關卡控制 (Strict Gatekeeping): 只有當 Task N 的狀態提交為 <code>SUCCESS</code> 後, 引擎才會推進至 Task N+1. 若處於任何非終止狀態, 後續重試都會停留在 Task N 繼續處理.</li>
+</ul>
+<h3>3.4 細粒度任務狀態機 (Granular Task State Machine)</h3>
+<p>為應對多樣化的異常情境並減少人工介入或無效重試, 每個 Task 支援四種核心狀態:</p>
+<table class="matrix-table">
+<thead><tr><th>任務狀態 (Task State)</th><th>狀態語意 (Meaning)</th><th>引擎處理行為 (Engine Behavior)</th></tr></thead>
+<tbody>
+<tr><td><code>SUCCESS</code></td><td>任務執行完成且驗證通過.</td><td>將執行指標推進至下一個循序任務 (若已無後續任務, 則進入 Closing 階段).</td></tr>
+<tr><td><code>UNSTABLE_ERROR</code></td><td>暫時性/不穩定錯誤 (例如網路逾時, 下游服務短暫抖動, 暫時性鎖競爭).</td><td>立即在記憶體中重試, 或將觸發訊息重新送回 MQ 進行下一輪重試.</td></tr>
+<tr><td><code>STABLE_ERROR</code></td><td>確定性/穩定錯誤, 或尚未滿足業務前置條件 (盲目重試通常也無法成功).</td><td>暫停執行 (Holding 狀態) 並停止自動重試, 等待外部事件觸發或資料修復後再繼續.</td></tr>
+<tr><td><code>PENDING</code></td><td>正在等待非同步外部依賴 (例如人工審核, 外部服務回呼 Callback).</td><td>釋放當前 Worker 執行緒, 等待外部 Webhook 或事件更新任務狀態後再喚醒流程.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+  <img src="global-process-engine.svg" alt="上半部: 宏觀流程生命週期 PREPARATION, PROCESSING, CLOSING, COMPLETED. 下半部: 任務狀態機 INIT 進入 RUNNING, SUCCESS 推進, UNSTABLE_ERROR 重試, PENDING 等待回呼, STABLE_ERROR 暫停待外部修復." />
+</figure>
+
+<h2 id="zh-4-schema">4. 關聯式資料庫 Schema (MySQL 8.0+)</h2>
+<p>這套 Schema 將宏觀流程控制 (<code>processes</code>) 與微觀步驟執行 (<code>tasks</code>) 分離, 並透過 <code>origin_lock_dc</code>, <code>fencing_token</code> 與 <code>version</code> (樂觀鎖) 解決跨機房容災與殭屍 Worker 的併發安全問題.</p>
+<pre><code>CREATE TABLE processes (
+    id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    process_no       VARCHAR(64)  NOT NULL COMMENT 'business-unique process no (idempotency key)',
+    entity_id        VARCHAR(64)  NOT NULL COMMENT 'target entity, e.g. user_id (mutual-exclusion key)',
+    process_type     VARCHAR(64)  NOT NULL COMMENT 'CROSS_DC_MIGRATION, COMPLIANCE_MOVE, ...',
+
+    -- macro lifecycle and execution status
+    macro_stage      VARCHAR(32)  NOT NULL DEFAULT 'PREPARATION' COMMENT 'PREPARATION, PROCESSING, CLOSING',
+    status           VARCHAR(32)  NOT NULL DEFAULT 'RUNNING'     COMMENT 'RUNNING, HOLDING, COMPLETED, ABORTED',
+
+    -- lock DC affinity and split-brain guard
+    origin_lock_dc   VARCHAR(32)  NOT NULL COMMENT 'DC whose Redis granted the lock',
+    fencing_token    BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'monotonic token; rejects stale workers',
+
+    -- original intent captured in PREPARATION
+    intent_snapshot  JSON NOT NULL COMMENT 'request params and intent; later requests cannot overwrite it',
+
+    version          INT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'optimistic lock',
+    created_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    completed_at     DATETIME(3) NULL,
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_process_no (process_no),
+    KEY idx_entity_status (entity_id, status),
+    KEY idx_stage_updated (macro_stage, status, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE tasks (
+    id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    process_id       BIGINT UNSIGNED NOT NULL COMMENT 'processes.id',
+    task_seq         INT UNSIGNED NOT NULL COMMENT 'execution order: 10, 20, 30 ... (gaps for future steps)',
+    task_name        VARCHAR(64)  NOT NULL COMMENT 'LOCK_USER_WRITE, SYNC_HOT_DATA, ...',
+
+    status           VARCHAR(32)  NOT NULL DEFAULT 'INIT'
+                     COMMENT 'INIT, RUNNING, SUCCESS, UNSTABLE_ERROR, STABLE_ERROR, PENDING',
+
+    retry_count      INT UNSIGNED NOT NULL DEFAULT 0,
+    max_retries      INT UNSIGNED NOT NULL DEFAULT 5,
+    next_retry_at    DATETIME(3)  NULL COMMENT 'backoff point for UNSTABLE_ERROR',
+    error_code       VARCHAR(64)  NULL,
+    error_msg        VARCHAR(512) NULL,
+
+    task_context     JSON NULL COMMENT 'in-task checkpoint for resumable, idempotent retries',
+
+    version          INT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'optimistic lock',
+    created_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_process_seq (process_id, task_seq),
+    KEY idx_status_retry (status, next_retry_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</code></pre>
+<p>有序的 Task 清單直接以 <code>[]string</code> 定義, 初始化寫入 DB 時透過 slice index 動態計算 <code>task_seq</code>:</p>
+<pre><code>package workflow
+
+// Ordered task names; task_seq is derived from the index at init, e.g. (i + 1) * 10.
+var tasks = []string{
+    "LOCK_USER_WRITE",
+    "SYNC_HOT_DATA",
+    "ASYNC_COLD_DATA",
+    "UPDATE_ROUTING_AND_UNLOCK",
+}</code></pre>
+
+<h2 id="zh-5-sql">5. 無狀態觸發與狀態推進 SQL 範式</h2>
+<p>因為外部 MQ 觸發事件僅帶入 <code>process_id</code>, Worker 每次被喚醒時皆透過以下兩條核心 SQL 保證嚴格循序性與併發安全.</p>
+<h3>5.1 定位當前待執行任務 (Strict Gatekeeping)</h3>
+<p>找出順序最靠前且尚未達成 <code>SUCCESS</code> 的唯一任務; 若該任務處於 <code>UNSTABLE_ERROR</code>, <code>STABLE_ERROR</code> 或 <code>PENDING</code>, 查詢結果會持續停留在該列.</p>
+<pre><code>SELECT id, task_seq, task_name, status, task_context, version
+FROM tasks
+WHERE process_id = ?
+  AND status != 'SUCCESS'
+ORDER BY task_seq ASC
+LIMIT 1;</code></pre>
+<h3>5.2 樂觀鎖 + Fencing Token 狀態提交 (CAS Update)</h3>
+<p>防止因網路延遲或 GC 停頓導致的殭屍 Worker 覆蓋最新狀態.</p>
+<pre><code>UPDATE tasks t
+INNER JOIN processes p ON t.process_id = p.id
+SET t.status       = ?,
+    t.task_context = ?,
+    t.retry_count  = t.retry_count + ?,
+    t.version      = t.version + 1
+WHERE t.id = ?
+  AND t.version = ?
+  AND p.fencing_token = ?;</code></pre>
+
+<h2 id="zh-6-edge">6. 邊界條件與異常場景 (Edge Cases &amp; Failure Scenarios)</h2>
+<table class="matrix-table">
+<thead><tr><th>邊界場景</th><th>潛在風險與現象</th><th>架構防護與處理機制</th></tr></thead>
+<tbody>
+<tr><td>同一實體的併發重疊請求 (Overlapping Requests)</td><td>請求 A 尚未完成時請求 B 抵達, 可能導致參數被覆蓋或產生重複副作用.</td><td>全域 Redis 鎖會阻擋請求 B 同時執行; 同時請求 A 在 Preparation 階段保存的請求快照, 能保護原始參數不被新請求篡改.</td></tr>
+<tr><td>流程執行中途發生 Lock DC 容災切換 (Lock DC Failover Mid-Flight)</td><td>Process A 執行到一半時, 主 Redis 鎖機房故障並切換配置至備援機房.</td><td>Process A 依據持久化紀錄中的 <code>origin_lock_dc</code> 欄位操作原本的鎖機房, 而非盲目讀取全域新配置, 避免釋放鎖失敗或跨機房雙重上鎖 (Split-Brain).</td></tr>
+<tr><td>MQ 訊息重複投遞 (Duplicate MQ Messages)</td><td>因 Consumer Rebalance 或網路重試, MQ 多次投遞相同的觸發事件.</td><td>由於觸發事件本身無狀態且進度紀錄於資料庫, 重複事件僅會重新檢查當前 Task 狀態列; 搭配任務處理器的冪等性 (Idempotency) 設計, 步驟不會被跳過也不會重複執行.</td></tr>
+<tr><td>Worker 崩潰或鎖租約過期 (Zombie Process / Lease Expiration)</td><td>Worker 發生長時間 GC 停頓或網路卡死導致 Redis 鎖 TTL 過期, 另一台 Worker 隨即搶到鎖.</td><td>將 Redis 鎖與單調遞增的 Fencing Token 或資料庫樂觀鎖 (<code>UPDATE ... WHERE status = 'PROCESSING' AND version = expected_version</code>) 結合, 防止過期的殭屍 Worker 寫入髒狀態.</td></tr>
+<tr><td>Stable Error 或 Pending 狀態長期卡死 (Indefinite Lock Hold)</td><td>任務進入 <code>STABLE_ERROR</code> 或 <code>PENDING</code> (如等待人工審核) 後遲遲未收到外部觸發, 導致實體長期處於鎖定狀態.</td><td>建立 SLA 逾時機制, 死信告警 (Dead-Letter Alerting), 以及管理員中止/補償流程 (Abort / Compensation Flow), 透過 Closing 階段安全釋放實體鎖.</td></tr>
+</tbody>
+</table>
+
+<h2 id="zh-7-considerations">7. Schema 與狀態機設計關鍵考量</h2>
+<ul>
+<li>預留跳號 (<code>task_seq</code> 以 10 遞增): 將任務序號設為 10, 20, 30..., 未來若因合規需求要在現有步驟之間插入新檢查點 (例如 15), 無需重排整張表的序號.</li>
+<li>斷點續傳 (<code>task_context</code> JSON): 若某個 Task 內部包含多個子步驟 (例如分批搬移 10 個子表), 可將已完成批次寫入 <code>task_context</code>; 當發生 <code>UNSTABLE_ERROR</code> 重試時, Worker 直接從檢查點接續執行.</li>
+<li>雙重防護 (<code>version</code> + <code>fencing_token</code>): 即使極端情況下發生 GC 停頓導致 Redis 鎖 TTL 過期, 新 Worker 接手並推進了 <code>fencing_token</code>, 舊 Worker 的資料庫 UPDATE 也會因 <code>fencing_token</code> 與 <code>version</code> 不符而影響 0 筆資料 (0 rows affected), 確保強一致性.</li>
+</ul>
+      </div>
+    </article>
+
+    <footer>
+      <span>Project detail of <code>pkg/resume/</code></span>
+      <a href="../../resume/">Back to Resume →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
