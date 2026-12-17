@@ -11,10 +11,10 @@ description: Use when creating, updating, or reviewing any static HTML page unde
 
 - **純靜態自足頁面**：HTML5 + inline CSS/JS，無前端框架與 bundler，可直接以 `file://` 與 GitHub Pages 開啟。
 - **必要 `<head>` 標籤**：
-    - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
-    - `<meta name="referrer" content="no-referrer" />`
+  - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
+  - `<meta name="referrer" content="no-referrer" />`
 - **獨立 CSS tokens**：各頁面於 `:root` 各自維護 CSS variables（無共用全域樣式檔），`<style>` 首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬。
-    - 標準暖紙色系參考：`--bg: #f7f6f2`、`--card: #ffffff`、`--ink: #1f2933`、`--muted: #5c6b76`、`--line: #e6e2d8`、`--link: #1a5f8a`、`--accent: #c45c26`。
+  - 標準暖紙色系參考：`--bg: #f7f6f2`、`--card: #ffffff`、`--ink: #1f2933`、`--muted: #5c6b76`、`--line: #e6e2d8`、`--link: #1a5f8a`、`--accent: #c45c26`。
 - **字型**：Google Fonts（如 `Montserrat`、`Noto Sans TC`、`Noto Serif TC`、`Cormorant Garamond`）。
 - **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
 
@@ -58,12 +58,20 @@ description: Use when creating, updating, or reviewing any static HTML page unde
     ```
 
 - **HTML 逐行配對**：
-    - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
-    - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
-    - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
+  - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
+  - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
+  - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
 - **切換按鈕**：`.lang-switch` 內放 `data-set-lang="en|zh|both"` 按鈕，點擊時切換 `document.body` 的 `lang-*` class 與按鈕 `.active`。
 
-## 4. 交付前驗證 (Verification)
+## 4. 頁面完成狀態 / 已讀標記規範 (Page Done / Read State)
+
+當 `pkg/<domain>/index.html` 需要記錄子頁面或項目的完成／已讀狀態時（如 `pkg/articles/index.html`）：
+
+- **儲存機制（`localStorage`，不用 Cookie）**：全站靜態頁面不使用 `document.cookie`（`file://` 與純靜態託管環境對 cookie 支援不一致且無後端需求）；一律以 `localStorage` 儲存 JSON map `{ "<item-href>": true }`，key 採領域命名（如 `articles-read`）。
+- **卡片標記**：每張卡片內放 `<label class="read-toggle"><input type="checkbox" aria-label="已讀: ..." /> 已讀</label>`（寫在 HTML 原始碼中，並以 `!!saved[id] || box.defaultChecked` 初始化），勾選時在卡片上切換 `.is-read` class（如降低透明度與標色 `--ok`）。
+- **工具列過濾**：工具列提供 `已讀` 過濾勾選框（`<label class="read-toggle">已讀 <input id="filter-read" type="checkbox" /></label>`），勾選後僅顯示 `.is-read` 項目並即時更新篇數。
+
+## 5. 交付前驗證 (Verification)
 
 1. 確認 HTML 標籤成對、無殘留未封閉元素，且不含 `<meta name="referrer" content="no-referrer">` 遺漏。
 2. 若含 inline `<script>`，執行 `node -e 'const fs=require("fs"); new Function(fs.readFileSync("<file>","utf8").match(/<script>([\s\S]*)<\/script>/)[1])'` 確認語法無誤。
