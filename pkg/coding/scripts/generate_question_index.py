@@ -261,10 +261,12 @@ SHARED_HEADER_CSS = """    .q-header {
       flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.85rem;
       color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
     }
     .breadcrumb span.sep { color: #b0b8c0; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
     .nav-links {
       display: flex;
       gap: 0.55rem;
@@ -643,7 +645,7 @@ def build_html(qdir: Path) -> tuple[str, dict]:
   <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 {katex_head}  <style>
     :root {{
       --bg: #f7f6f2;
@@ -651,6 +653,7 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       --ink: #1f2933;
       --muted: #5c6b76;
       --line: #e6e2d8;
+      --code-bg: #f3f1eb;
       --header: #f3f1eb;
       --link: #1a5f8a;
       --link-hover: #0f3f5c;
@@ -665,11 +668,12 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     body {{
       margin: 0;
       padding: 1.75rem 1.25rem 3.5rem;
-      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.65;
+      line-height: 1.8;
     }}
+    h1, h2, h3, h4 {{ font-family: "Noto Serif TC", "Noto Sans TC", serif; }}
     main {{
       max-width: 1020px;
       margin: 0 auto;
@@ -719,30 +723,29 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     }}
     article h2 {{
       margin: 1.75rem 0 0.65rem;
-      font-size: 1.2rem;
+      font-size: 1.32rem;
+      line-height: 1.4;
       font-weight: 700;
       padding-bottom: 0.3rem;
       border-bottom: 1px solid var(--line);
     }}
     article h3 {{
       margin: 1.25rem 0 0.5rem;
-      font-size: 1.03rem;
+      font-size: 1.1rem;
       font-weight: 600;
     }}
     article p {{ margin: 0.65rem 0; }}
     article ul, article ol {{ padding-left: 1.4rem; margin: 0.5rem 0; }}
     article li {{ margin: 0.3rem 0; }}
-    article mark,
-    article p strong,
-    article li strong,
-    article td strong,
-    article p code,
-    article li code,
-    article td code {{
+    article mark {{
       background: var(--warn-bg);
       color: var(--ink);
       padding: 0.05rem 0.28rem;
       border-radius: 4px;
+    }}
+    article p strong,
+    article li strong,
+    article td strong {{
       font-weight: 700;
     }}
     article .mnemonic-section p strong {{
@@ -756,11 +759,11 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     }}
     code {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84em;
-      background: #f1efe9;
+      font-size: 0.88em;
+      background: var(--code-bg);
       padding: 0.1rem 0.35rem;
       border-radius: 4px;
-      color: #20303c;
+      color: var(--ink);
     }}
     pre {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -794,13 +797,13 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       padding: 0.5rem 1rem;
       border-left: 3px solid var(--accent);
       background: #faf8f3;
-      color: #3a4650;
+      color: var(--ink);
     }}
     .mnemonic-section {{
       margin: 1.25rem 0;
       padding: 0.95rem 1.2rem;
-      background: var(--warn-bg);
-      border: 1px solid #f2dfa3;
+      background: #faf8f3;
+      border: 1px solid var(--line);
       border-left: 4px solid var(--accent);
       border-radius: 10px;
     }}
@@ -906,7 +909,7 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       font-size: 0.75rem;
       padding: 0.2rem 0.6rem;
       border: 1px solid var(--line);
-      border-radius: 5px;
+      border-radius: 6px;
       background: #ffffff;
       color: var(--ink);
       cursor: pointer;
@@ -1013,7 +1016,7 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       flex-direction: column;
       gap: 0.3rem;
     }}
-    .muted-note {{ color: var(--muted); font-size: 0.82rem; }}
+    .muted-note {{ color: var(--ink); font-size: 0.82rem; }}
     {PYGMENTS_CSS}
     @media (max-width: 640px) {{
       body {{ padding: 0; }}
@@ -1217,7 +1220,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
   <link rel="icon" type="image/jpeg" href="{favicon_href}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {{
       --bg: #f7f6f2;
@@ -1239,11 +1242,12 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
     body {{
       margin: 0;
       padding: 1.75rem 1.25rem 3rem;
-      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.8;
     }}
+    h1, h2, h3, h4 {{ font-family: "Noto Serif TC", "Noto Sans TC", serif; }}
     main {{
       max-width: 1180px;
       margin: 0 auto;
@@ -1372,7 +1376,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       display: inline-block;
       font-size: 0.73rem;
       padding: 0.12rem 0.48rem;
-      border-radius: 5px;
+      border-radius: 6px;
       background: #f3f1eb;
       color: var(--ink);
       white-space: nowrap;
@@ -1390,7 +1394,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 5px;
+      border-radius: 6px;
       border: 1.5px solid var(--line);
       background: #ffffff;
       cursor: pointer;
@@ -1773,7 +1777,7 @@ def build_reference_page(
   <link rel="icon" type="image/jpeg" href="{favicon_href}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {{
       --bg: #f7f6f2;
@@ -1795,11 +1799,12 @@ def build_reference_page(
     body {{
       margin: 0;
       padding: 1.75rem 1.25rem 3.5rem;
-      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.65;
+      line-height: 1.8;
     }}
+    h1, h2, h3, h4 {{ font-family: "Noto Serif TC", "Noto Sans TC", serif; }}
     main {{
       max-width: 1100px;
       margin: 0 auto;
@@ -1812,7 +1817,7 @@ def build_reference_page(
     a {{ color: var(--link); text-decoration: none; }}
     a:hover {{ color: var(--link-hover); text-decoration: underline; }}
 {SHARED_HEADER_CSS}
-    .subtitle {{ margin: 0 0 0.85rem; color: var(--muted); font-size: 0.93rem; }}
+    .subtitle {{ margin: 0 0 0.85rem; color: var(--ink); font-size: 0.93rem; }}
     .jump-bar {{
       display: flex;
       flex-wrap: wrap;
@@ -1861,7 +1866,7 @@ def build_reference_page(
       text-decoration: none;
     }}
     .domain-card h3 {{ margin: 0 0 0.3rem; font-size: 1.02rem; color: var(--link); }}
-    .domain-card p {{ margin: 0 0 0.45rem; font-size: 0.84rem; color: var(--muted); }}
+    .domain-card p {{ margin: 0 0 0.45rem; font-size: 0.84rem; color: var(--ink); }}
     .domain-meta {{ font-size: 0.76rem; font-family: "JetBrains Mono", monospace; color: var(--ink); }}
     .def-section {{
       padding: 1.25rem 0 1.5rem;
@@ -1887,7 +1892,7 @@ def build_reference_page(
       font-size: 0.86rem;
     }}
     .def-meta div {{ margin: 0.2rem 0; }}
-    .muted-note {{ color: var(--muted); font-size: 0.86rem; }}
+    .muted-note {{ color: var(--ink); font-size: 0.86rem; }}
     .def-section > p strong, .def-section mark {{
       background: var(--warn-bg);
       color: var(--ink);
@@ -1919,7 +1924,7 @@ def build_reference_page(
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 5px;
+      border-radius: 6px;
       border: 1.5px solid var(--line);
       background: #ffffff;
       cursor: pointer;
@@ -1946,7 +1951,7 @@ def build_reference_page(
       display: inline-block;
       font-size: 0.72rem;
       padding: 0.1rem 0.45rem;
-      border-radius: 5px;
+      border-radius: 6px;
       background: #f3f1eb;
       color: var(--ink);
     }}
@@ -1981,7 +1986,7 @@ def build_reference_page(
       font-size: 0.74rem;
       padding: 0.18rem 0.55rem;
       border: 1px solid var(--line);
-      border-radius: 5px;
+      border-radius: 6px;
       background: #ffffff;
       color: var(--ink);
       cursor: pointer;

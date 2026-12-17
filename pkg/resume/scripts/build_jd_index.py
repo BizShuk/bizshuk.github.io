@@ -633,6 +633,9 @@ page = f"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <meta name="referrer" content="no-referrer" />
   <title>JD Library</title>
   <style>
@@ -653,10 +656,10 @@ page = f"""<!DOCTYPE html>
     body {{
       margin: 0;
       padding: 2rem 1.25rem 3rem;
-      font-family: "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.8;
     }}
 
     main {{
@@ -1319,12 +1322,15 @@ for d_name in all_dirs:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <meta name="referrer" content="no-referrer" />
   <title>{co_name} - JD Library</title>
   <style>
     :root {{ --bg:#f7f6f2;--card:#ffffff;--ink:#1f2933;--muted:#5c6b76;--line:#e6e2d8;--header:#f3f1eb;--link:#1a5f8a;--link-hover:#0f3f5c;--accent:#c45c26; }}
     * {{ box-sizing: border-box; }}
-    body {{ margin:0;padding:2rem 1.25rem 3rem;font-family:"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5; }}
+    body {{ margin:0;padding:2rem 1.25rem 3rem;font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;background:var(--bg);color:var(--ink);line-height: 1.8; }}
     main {{ max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.75rem 1.5rem 1.25rem;box-shadow:0 8px 24px rgba(31,41,51,0.05); }}
     h1 {{ margin:0 0 0.4rem;font-size:1.45rem;font-weight:650; }}
     .meta {{ margin:0 0 1.1rem;color:var(--muted);font-size:0.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }}

@@ -16,7 +16,7 @@ metadata:
 ## Scope Guard (僅限 `pkg/articles/`)
 
 - **僅在寫入 `pkg/articles/` 時使用**（新增文章、更新既有文章、維護 `pkg/articles/index.html`）。
-- **不適用**：`pkg/resume/jd/`（屬 `job-analyze`）、`pkg/career-roadmap/`、`pkg/coding/`（屬 `solving-coding-questions`）、或任何非 `pkg/articles/` 目錄的文件撰寫。
+- **不適用**：`pkg/resume/jd/`（屬 `job-analyze`）、`pkg/career-roadmap/`、`pkg/coding/`（屬 `pkg-coding`）、或任何非 `pkg/articles/` 目錄的文件撰寫。
 - 動手前先確認目標路徑位於 `pkg/articles/`；不可在 repo 其他目錄套用本格式。
 
 ## File & Naming Contract

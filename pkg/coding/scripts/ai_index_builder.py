@@ -122,11 +122,12 @@ COMMON_CSS = f"""    :root {{
     body {{
       margin: 0;
       padding: 1.75rem 1.25rem 3.5rem;
-      font-family: "Montserrat", "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.65;
+      line-height: 1.8;
     }}
+    h1, h2, h3, h4 {{ font-family: "Noto Serif TC", "Noto Sans TC", serif; }}
     main {{
       max-width: 1100px;
       margin: 0 auto;
@@ -150,8 +151,9 @@ COMMON_CSS = f"""    :root {{
       font-size: 0.85rem;
       color: var(--muted);
     }}
-    .breadcrumb {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }}
+    .breadcrumb {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }}
     .breadcrumb span.sep {{ color: #b0b8c0; }}
+    .breadcrumb strong {{ color: var(--ink); font-weight: 600; }}
     .nav-links {{ display: flex; gap: 0.55rem; flex-wrap: wrap; }}
     .pill-link {{
       padding: 0.25rem 0.65rem;
@@ -162,12 +164,12 @@ COMMON_CSS = f"""    :root {{
     }}
     .pill-link:hover {{ background: var(--header); text-decoration: none; }}
     h1 {{ margin: 0 0 0.35rem; font-size: 1.55rem; font-weight: 700; }}
-    .subtitle {{ margin: 0 0 1.25rem; color: var(--muted); font-size: 0.93rem; }}
+    .subtitle {{ margin: 0 0 1.25rem; color: var(--ink); font-size: 0.93rem; }}
     .tag-pill {{
       display: inline-block;
       font-size: 0.72rem;
       padding: 0.1rem 0.45rem;
-      border-radius: 5px;
+      border-radius: 6px;
       background: #f3f1eb;
       color: var(--ink);
     }}
@@ -230,7 +232,7 @@ def build_ai_root_index(chapters_data: list[dict]) -> str:
   <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <style>
 {COMMON_CSS}
     .domain-grid {{
@@ -253,7 +255,7 @@ def build_ai_root_index(chapters_data: list[dict]) -> str:
       text-decoration: none;
     }}
     .domain-card h3 {{ margin: 0 0 0.3rem; font-size: 1.02rem; color: var(--link); }}
-    .domain-card p {{ margin: 0 0 0.45rem; font-size: 0.84rem; color: var(--muted); }}
+    .domain-card p {{ margin: 0 0 0.45rem; font-size: 0.84rem; color: var(--ink); }}
     .domain-meta {{ font-size: 0.76rem; font-family: "JetBrains Mono", monospace; color: var(--ink); }}
     .company-section {{
       padding-top: 1.1rem;
@@ -373,7 +375,7 @@ def build_chapter_index(
   <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
 {katex_head}  <style>
 {COMMON_CSS}
     .filters {{
@@ -428,7 +430,7 @@ def build_chapter_index(
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 5px;
+      border-radius: 6px;
       border: 1.5px solid var(--line);
       background: #ffffff;
       cursor: pointer;

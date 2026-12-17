@@ -1,6 +1,6 @@
 ---
 name: pkg
-description: Use when creating, updating, or reviewing any static HTML page under pkg/*/, defining shared HTML5/CSS conventions, local assets, index syncing, or line-by-line bilingual switching (data-lang / lang-both).
+description: Use when creating, updating, or reviewing any static HTML page under pkg/*/, defining shared HTML5/CSS conventions or visual style (color tokens, text color, fonts, headings, callout boxes, border radius), local assets, index syncing, or line-by-line bilingual switching (data-lang / lang-both).
 ---
 
 # Shared `pkg/*/` Format Contract
@@ -11,12 +11,33 @@ description: Use when creating, updating, or reviewing any static HTML page unde
 
 - **純靜態自足頁面**：HTML5 + inline CSS/JS，無前端框架與 bundler，可直接以 `file://` 與 GitHub Pages 開啟。
 - **必要 `<head>` 標籤**：
-  - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
-  - `<meta name="referrer" content="no-referrer" />`
+    - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
+    - `<meta name="referrer" content="no-referrer" />`
 - **獨立 CSS tokens**：各頁面於 `:root` 各自維護 CSS variables（無共用全域樣式檔），`<style>` 首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬。
-  - 標準暖紙色系參考：`--bg: #f7f6f2`、`--card: #ffffff`、`--ink: #1f2933`、`--muted: #5c6b76`、`--line: #e6e2d8`、`--link: #1a5f8a`、`--accent: #c45c26`。
-- **字型**：Google Fonts（如 `Montserrat`、`Noto Sans TC`、`Noto Serif TC`、`Cormorant Garamond`）。
 - **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
+
+### 1.1 樣式參考 (Style References)
+
+新增、修改或審查頁面樣式時，依類別讀取 `references/<category>/<item>.md`：
+
+| 類別 | 檔案 | 內容 |
+| --- | --- | --- |
+| `color` | [tokens.md](references/color/tokens.md) | `:root` 標準色票、區塊底色、禁用變體 |
+| `color` | [text.md](references/color/text.md) | 內容文字 `--ink` 與後設資訊 `--muted` 的分界 |
+| `typography` | [fonts.md](references/typography/fonts.md) | Google Fonts 標準連結與各字型用途 |
+| `typography` | [body.md](references/typography/body.md) | `body` 字族、行高、`code` |
+| `typography` | [headings.md](references/typography/headings.md) | 標題襯線體、`h2` 底線 |
+| `callout` | [summary-box.md](references/callout/summary-box.md) | 頁首摘要 / 口訣 / 步驟卡 |
+| `callout` | [kpi-card.md](references/callout/kpi-card.md) | 量化指標卡 |
+| `callout` | [note.md](references/callout/note.md) | 注記 `blockquote` / `.callout` |
+| `callout` | [quote.md](references/callout/quote.md) | 他人原文引用 |
+| `callout` | [action-box.md](references/callout/action-box.md) | 行動建議 / 結論 / 練習 |
+| `radius` | [scale.md](references/radius/scale.md) | 圓角階層 |
+| `header` | [breadcrumb-tags.md](references/header/breadcrumb-tags.md) | breadcrumb 結構, 樣式, 右側連結規則, 標題上方多色 tag |
+
+- **Class 命名**：區塊框只用 `callout/` 內的標準名稱，不自創同義類別。
+- **豁免（特殊頁面不對齊）**：`pkg/copyright/`（各 App 品牌色）、`pkg/surf/`（深色雜誌風）、`pkg/architecture/*_viewer.html`（深色圖表檢視器）、`pkg/shuks/`（根網域頁）、`pkg/resume/templates/` 與 cover letter（列印用）；`.prompt-block` / `.prompt-code` 等程式碼型區塊視同 `pre`。
+- **頁面結構**（nav / footer）依頁面功能決定；有 breadcrumb 的頁面依 [breadcrumb-tags.md](references/header/breadcrumb-tags.md)。
 
 ## 2. 命名、圖片與索引同步 (Naming, Assets & Index Sync)
 
@@ -58,9 +79,9 @@ description: Use when creating, updating, or reviewing any static HTML page unde
     ```
 
 - **HTML 逐行配對**：
-  - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
-  - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
-  - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
+    - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
+    - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
+        - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
 - **切換按鈕**：`.lang-switch` 內放 `data-set-lang="en|zh|both"` 按鈕，點擊時切換 `document.body` 的 `lang-*` class 與按鈕 `.active`。
 
 ## 4. 頁面完成狀態 / 已讀標記規範 (Page Done / Read State)
