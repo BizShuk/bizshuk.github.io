@@ -11,9 +11,10 @@ description: Use when creating, updating, or reviewing any static HTML page unde
 
 - **純靜態自足頁面**：HTML5 + inline CSS/JS，無前端框架與 bundler，可直接以 `file://` 與 GitHub Pages 開啟。
 - **必要 `<head>` 標籤**：
-    - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
-    - `<meta name="referrer" content="no-referrer" />`
-- **獨立 CSS tokens**：各頁面於 `:root` 各自維護 CSS variables（無共用全域樣式檔），`<style>` 首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬。
+  - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
+  - `<meta name="referrer" content="no-referrer" />`
+- **獨立 CSS tokens**：各頁面於 `:root` 各自維護 CSS variables（無共用全域樣式檔），`<style>` 首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬。**禁止**在 CSS `/* ... */` 註解中寫入星號萬用字元路徑（如 `pkg/*/*`），其中的 `*/` 會提早閉合註解並導致後續整段 `:root` 色票被瀏覽器丟棄。
+- **鎖定淺色模式**：非豁免頁面於 `:root` 宣告 `color-scheme: light;`；若頁面由外部生成器產出且內建深色主題開關，必須覆寫 `[data-theme=dark]`、`@media (prefers-color-scheme: dark)` 並將初始主題鎖為 `light`，避免系統深色模式套用黑底配深色 `--ink` 文字。
 - **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
 
 ### 1.1 樣式參考 (Style References)
@@ -38,6 +39,22 @@ description: Use when creating, updating, or reviewing any static HTML page unde
 - **Class 命名**：區塊框只用 `callout/` 內的標準名稱，不自創同義類別。
 - **豁免（特殊頁面不對齊）**：`pkg/copyright/`（各 App 品牌色）、`pkg/surf/`（深色雜誌風）、`pkg/architecture/*_viewer.html`（深色圖表檢視器）、`pkg/shuks/`（根網域頁）、`pkg/resume/templates/` 與 cover letter（列印用）；`.prompt-block` / `.prompt-code` 等程式碼型區塊視同 `pre`。
 - **頁面結構**（nav / footer）依頁面功能決定；有 breadcrumb 的頁面依 [breadcrumb-tags.md](references/header/breadcrumb-tags.md)。
+
+### 1.2 生成式頁面與內嵌 SVG 圖表對齊 (Generator & Embedded SVG Tokens)
+
+當頁面包含 `Archify` 等生成器產出之內嵌 SVG 圖表（如 `.diagram-preview`）時，必須以高權重選擇器（如 `html body .board .diagram-preview.diagram-preview[class]`）覆寫生成器預設暗色變數，將圖表 token 映射回本規範淺色色票：
+
+| 圖表 / 生成器 Token | 對應 `pkg` 淺色值 | 用途 |
+| --- | --- | --- |
+| `--bg` / `--mask` | `#faf8f3` | 圖表畫布與邊線標籤遮罩底色 |
+| `--panel` / `--panel-border` | `var(--card)` / `var(--line)` | 節點卡片底色與外框 |
+| `--lane-fill` / `--lane-stroke` | `var(--header)` / `#d6d0c4` | 階段泳道底色與分隔線 |
+| `--text` / `--text-muted` / `--edge-label` | `var(--ink)` | 節點主標、副標與流向標籤（高對比深色） |
+| `--text-dim` / `--text-faint` / `--arrow` | `var(--muted)` | 次要標籤與一般箭頭線 |
+| `--arrow-emphasis` / `--arrow-security` | `var(--accent)` | 主路徑與瓶頸警告流向 |
+| `--arrow-dashed` / `--cloud-stroke` | `var(--link)` | 循環/輔助流向與系統節點描邊 |
+
+- 同時將生成器內建 `<script>` 預設主題由 `auto` 鎖定為 `light`（或於載入時強制設為 `light`），避免 `.diagram-preview` 被掛上 `data-theme="dark"` 而套用內嵌暗色 `<style>`。
 
 ## 2. 命名、圖片與索引同步 (Naming, Assets & Index Sync)
 
@@ -79,9 +96,9 @@ description: Use when creating, updating, or reviewing any static HTML page unde
     ```
 
 - **HTML 逐行配對**：
-    - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
-    - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
-        - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
+  - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
+  - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
+    - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
 - **切換按鈕**：`.lang-switch` 內放 `data-set-lang="en|zh|both"` 按鈕，點擊時切換 `document.body` 的 `lang-*` class 與按鈕 `.active`。
 
 ## 4. 頁面完成狀態 / 已讀標記規範 (Page Done / Read State)
