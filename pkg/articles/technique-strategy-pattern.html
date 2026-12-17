@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Technique Strategy Pattern 核心架構模式解析：整理《Scalable Business Machines》Chapter 7（pp. 196–197）中的 14 項架構品質屬性、7 項設計原則、5 項 SOLID 原則與生態系循環圖，並轉譯至軟體、專案與組織設計。" />
+  <title>Technique Strategy Pattern：從軟體系統到組織與專案的可擴展架構原則 | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/technique-strategy-pattern.html - Systems Architecture Deep Dive */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.82;
+      font-size: 16px;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.35rem 2.75rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.65rem; padding: 0; border: 0; font-size: 1.15rem; }
+    .summary-box p { margin: 0 0 0.6rem; font-size: 0.95rem; }
+    .summary-box p:last-child { margin-bottom: 0; }
+
+    .diagram-wrap {
+      margin: 1.5rem 0 2rem;
+      padding: 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #faf8f3;
+      overflow-x: auto;
+    }
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .diagram-caption {
+      margin: 0.6rem 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.5rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 2px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.34rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content h3 {
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.72rem 0; }
+    .article-content ul, .article-content ol { margin: 0.65rem 0 1.05rem; padding-left: 1.45rem; }
+    .article-content li { margin: 0.38rem 0; }
+
+    .table-wrap { overflow-x: auto; margin: 1.05rem 0 1.35rem; }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.62rem 0.78rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th { background: var(--header); font-weight: 700; white-space: nowrap; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.35rem;
+    }
+    .mini-card {
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+      font-size: 0.9rem;
+    }
+    .mini-card h4 { margin: 0 0 0.35rem; font-size: 0.98rem; color: var(--accent); }
+    .mini-card p { margin: 0; color: var(--ink); }
+
+    .callout {
+      margin: 1.05rem 0 1.35rem;
+      padding: 0.9rem 1.1rem;
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.93rem;
+    }
+    .callout strong { color: var(--ok); }
+
+    .quote-box {
+      margin: 1.15rem 0 1.35rem;
+      padding: 0.9rem 1.15rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--link);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.94rem;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    .conclusion-box {
+      margin: 2rem 0 0;
+      padding: 1.25rem 1.4rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--ink);
+      border-radius: 10px;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="index.html">← 文章列表 (Articles)</a>
+        <a href="../../index.html">Portfolio</a>
+      </nav>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">類型：系統架構深度整理 · Deep Dive</span>
+        <span class="tag accent">系統架構</span>
+        <span class="tag">SOLID</span>
+        <span class="tag">組織設計</span>
+        <span class="tag">工程策略</span>
+      </div>
+      <h1>Technique Strategy Pattern：從軟體系統到組織與專案的可擴展架構原則</h1>
+      <p class="orig-title">Key Patterns from Chapter 7: Approach Patterns — Scalable Business Machines (pp. 196–197)</p>
+      <div class="meta-bar">
+        <span><strong>出處：</strong><em>Chapter 7: Approach Patterns — Scalable Business Machines</em>（pp. 196–197）</span>
+        <span><strong>整理日期：</strong>2026-12-17</span>
+        <span><strong>語系：</strong>繁體中文</span>
+      </div>
+    </header>
+
+    <section class="summary-box" aria-labelledby="exec-heading">
+      <div class="section-kicker">Core Premise · 核心前提</div>
+      <h2 id="exec-heading">「組織是一個系統，專案也是一個系統。」</h2>
+      <p>
+        好的技術主管或策略家，不會只盯著眼前的程式碼或單一流程，而是把<strong>外部作用力（External Forces）</strong>與<strong>內部作用力（Internal Forces）</strong>放在同一個整體系統裡觀察。無論對象是軟體應用、資料中心、商業流程、專案還是整個組織，它們都共享同一組可遷移的架構本質。
+      </p>
+      <p>
+        本篇將原書 pp. 196–197 的核心清單——<strong>14 項架構品質屬性</strong>、<strong>7 項架構與設計原則</strong>與 <strong>5 項 SOLID 原則</strong>——整合成一張生態系循環圖，並逐一對照它們在軟體工程與商業／組織系統中的具體含義。
+      </p>
+    </section>
+
+    <figure class="diagram-wrap" aria-label="Technique Strategy Pattern Ecosystem Cycle SVG Diagram">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="svg-title svg-desc">
+        <title id="svg-title">Technique Strategy Pattern — Systems Architecture Ecosystem Cycle</title>
+        <desc id="svg-desc">A 4-stage circular ecosystem connecting Force Observation &amp; 7 Design Principles, 5 SOLID Principles, 5 System Types, and 14 Architecture Quality Attributes around the core premise that Everything is a System.</desc>
+        <defs>
+          <filter id="tsp-shadow" x="-6%" y="-6%" width="112%" height="114%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1f2933" flood-opacity="0.08"/>
+          </filter>
+          <marker id="tsp-arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a5f8a"/>
+          </marker>
+          <marker id="tsp-arrowOrange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#c45c26"/>
+          </marker>
+          <marker id="tsp-arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#256d4f"/>
+          </marker>
+          <marker id="tsp-arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+          </marker>
+          <linearGradient id="tsp-bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f7f6f2"/>
+            <stop offset="100%" stop-color="#efede6"/>
+          </linearGradient>
+          <linearGradient id="tsp-hubGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1f2933"/>
+            <stop offset="100%" stop-color="#2d3b48"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="1280" height="900" fill="url(#tsp-bgGrad)"/>
+        <text x="640" y="48" text-anchor="middle" font-size="28" font-weight="700" fill="#1f2933">Technique Strategy Pattern — Systems Architecture Ecosystem Cycle</text>
+        <text x="640" y="75" text-anchor="middle" font-size="14" fill="#5c6b76">Source: Chapter 7: Approach Patterns — Scalable Business Machines (pp. 196–197)</text>
+
+        <circle cx="640" cy="480" r="245" fill="none" stroke="#d8d3c8" stroke-width="2" stroke-dasharray="6,6"/>
+
+        <path d="M 438 228 Q 640 165 842 228" fill="none" stroke="#1a5f8a" stroke-width="3" marker-end="url(#tsp-arrowBlue)"/>
+        <text x="640" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#1a5f8a">MODEL CONTEXT AS A SYSTEM</text>
+
+        <path d="M 1035 415 Q 1085 495 1035 575" fill="none" stroke="#c45c26" stroke-width="3" marker-end="url(#tsp-arrowOrange)"/>
+        <text x="1088" y="498" text-anchor="middle" font-size="11" font-weight="700" fill="#c45c26" transform="rotate(90 1088 498)">STRUCTURES &amp; INTERFACES</text>
+
+        <path d="M 842 752 Q 640 818 438 752" fill="none" stroke="#256d4f" stroke-width="3" marker-end="url(#tsp-arrowGreen)"/>
+        <text x="640" y="805" text-anchor="middle" font-size="12" font-weight="700" fill="#256d4f">DELIVERS QUALITY PROPERTIES</text>
+
+        <path d="M 245 575 Q 195 495 245 415" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#tsp-arrowSlate)"/>
+        <text x="192" y="498" text-anchor="middle" font-size="11" font-weight="700" fill="#475569" transform="rotate(-90 192 498)">EVOLVE &amp; RE-OBSERVE FORCES</text>
+
+        <g filter="url(#tsp-shadow)">
+          <circle cx="640" cy="480" r="108" fill="url(#tsp-hubGrad)"/>
+          <circle cx="640" cy="480" r="100" fill="none" stroke="#c45c26" stroke-width="2" stroke-opacity="0.7"/>
+          <text x="640" y="446" text-anchor="middle" font-size="11" font-weight="700" fill="#f3d2bf" letter-spacing="1.2">CORE PREMISE</text>
+          <text x="640" y="472" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Everything</text>
+          <text x="640" y="494" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">is a System</text>
+          <line x1="590" y1="509" x2="690" y2="509" stroke="#5c6b76" stroke-width="1"/>
+          <text x="640" y="528" text-anchor="middle" font-size="11.5" fill="#d9e2ec">Usefulness · Firmness</text>
+          <text x="640" y="544" text-anchor="middle" font-size="11.5" fill="#d9e2ec">Beauty</text>
+        </g>
+
+        <g filter="url(#tsp-shadow)">
+          <rect x="65" y="128" width="380" height="275" rx="14" fill="#ffffff" stroke="#1a5f8a" stroke-width="2"/>
+          <rect x="65" y="128" width="380" height="42" rx="14" fill="#1a5f8a"/>
+          <rect x="65" y="156" width="380" height="14" fill="#1a5f8a"/>
+          <text x="85" y="155" font-size="14" font-weight="700" fill="#ffffff">1. Observe Forces &amp; Context</text>
+          <text x="425" y="154" text-anchor="end" font-size="11" fill="#cde0ec">p. 196</text>
+
+          <text x="85" y="198" font-size="13" font-weight="700" fill="#1f2933">Nexus of Operating Forces</text>
+          <text x="85" y="220" font-size="12" fill="#475569">• External forces (market, tech, regulation)</text>
+          <text x="85" y="240" font-size="12" fill="#475569">• Internal forces (teams, architecture, debt)</text>
+          <text x="85" y="260" font-size="12" fill="#475569">• Various temporal trajectories &amp; velocities</text>
+          <text x="85" y="280" font-size="12" fill="#475569">• Varying degrees of dynamism</text>
+
+          <line x1="85" y1="298" x2="425" y2="298" stroke="#e6e2d8" stroke-width="1"/>
+          <text x="85" y="320" font-size="13" font-weight="700" fill="#1a5f8a">Architecting &amp; Design Principles (7)</text>
+          <text x="85" y="341" font-size="11.5" fill="#334155">1. Hide details behind an interface</text>
+          <text x="85" y="358" font-size="11.5" fill="#334155">2. Apply principle of least knowledge</text>
+          <text x="85" y="375" font-size="11.5" fill="#334155">3. Strong separation of concerns  ·  4. Loose coupling</text>
+          <text x="85" y="392" font-size="11.5" fill="#334155">5. Isolate changes  ·  6. Reuse  ·  7. Manage risk</text>
+        </g>
+
+        <g filter="url(#tsp-shadow)">
+          <rect x="835" y="128" width="380" height="275" rx="14" fill="#ffffff" stroke="#c45c26" stroke-width="2"/>
+          <rect x="835" y="128" width="380" height="42" rx="14" fill="#c45c26"/>
+          <rect x="835" y="156" width="380" height="14" fill="#c45c26"/>
+          <text x="855" y="155" font-size="14" font-weight="700" fill="#ffffff">2. SOLID System Design Principles</text>
+          <text x="1195" y="154" text-anchor="end" font-size="11" fill="#fdf1eb">p. 197</text>
+
+          <g font-size="12" fill="#1f2933">
+            <rect x="855" y="186" width="24" height="24" rx="6" fill="#fdf1eb" stroke="#c45c26"/>
+            <text x="867" y="203" text-anchor="middle" font-weight="700" fill="#c45c26">S</text>
+            <text x="890" y="198" font-weight="700">Single Responsibility</text>
+            <text x="890" y="213" font-size="11" fill="#5c6b76">One and only one reason to change</text>
+
+            <rect x="855" y="229" width="24" height="24" rx="6" fill="#fdf1eb" stroke="#c45c26"/>
+            <text x="867" y="246" text-anchor="middle" font-weight="700" fill="#c45c26">O</text>
+            <text x="890" y="241" font-weight="700">Open-Closed</text>
+            <text x="890" y="256" font-size="11" fill="#5c6b76">Open for extension, closed for modification</text>
+
+            <rect x="855" y="272" width="24" height="24" rx="6" fill="#fdf1eb" stroke="#c45c26"/>
+            <text x="867" y="289" text-anchor="middle" font-weight="700" fill="#c45c26">L</text>
+            <text x="890" y="284" font-weight="700">Liskov Substitution</text>
+            <text x="890" y="299" font-size="11" fill="#5c6b76">Derived class substitutable for parent class</text>
+
+            <rect x="855" y="315" width="24" height="24" rx="6" fill="#fdf1eb" stroke="#c45c26"/>
+            <text x="867" y="332" text-anchor="middle" font-weight="700" fill="#c45c26">I</text>
+            <text x="890" y="327" font-weight="700">Interface Segregation</text>
+            <text x="890" y="342" font-size="11" fill="#5c6b76">Don't depend on unused methods/interfaces</text>
+
+            <rect x="855" y="358" width="24" height="24" rx="6" fill="#fdf1eb" stroke="#c45c26"/>
+            <text x="867" y="375" text-anchor="middle" font-weight="700" fill="#c45c26">D</text>
+            <text x="890" y="370" font-weight="700">Dependency Inversion</text>
+            <text x="890" y="385" font-size="11" fill="#5c6b76">Depend on abstractions, not concretions</text>
+          </g>
+        </g>
+
+        <g filter="url(#tsp-shadow)">
+          <rect x="835" y="575" width="380" height="215" rx="14" fill="#ffffff" stroke="#256d4f" stroke-width="2"/>
+          <rect x="835" y="575" width="380" height="42" rx="14" fill="#256d4f"/>
+          <rect x="835" y="603" width="380" height="14" fill="#256d4f"/>
+          <text x="855" y="602" font-size="14" font-weight="700" fill="#ffffff">3. Architect Every System Type</text>
+          <text x="1195" y="601" text-anchor="end" font-size="11" fill="#eaf4ec">p. 197</text>
+
+          <g font-size="12" fill="#1f2933">
+            <rect x="855" y="634" width="160" height="32" rx="6" fill="#eaf4ec"/>
+            <text x="935" y="654" text-anchor="middle" font-weight="600" fill="#256d4f">Software Application</text>
+
+            <rect x="1030" y="634" width="165" height="32" rx="6" fill="#eaf4ec"/>
+            <text x="1112" y="654" text-anchor="middle" font-weight="600" fill="#256d4f">Data Center / Infra</text>
+
+            <rect x="855" y="676" width="160" height="32" rx="6" fill="#eaf4ec"/>
+            <text x="935" y="696" text-anchor="middle" font-weight="600" fill="#256d4f">Business Process</text>
+
+            <rect x="1030" y="676" width="165" height="32" rx="6" fill="#eaf4ec"/>
+            <text x="1112" y="696" text-anchor="middle" font-weight="600" fill="#256d4f">Project</text>
+
+            <rect x="855" y="718" width="340" height="34" rx="6" fill="#1f2933"/>
+            <text x="1025" y="739" text-anchor="middle" font-weight="700" fill="#ffffff">Organization  (Department Interfaces)</text>
+          </g>
+          <text x="1025" y="774" text-anchor="middle" font-size="11.5" fill="#5c6b76">Protocols &amp; payloads between services = contracts between teams</text>
+        </g>
+
+        <g filter="url(#tsp-shadow)">
+          <rect x="65" y="575" width="380" height="215" rx="14" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+          <rect x="65" y="575" width="380" height="42" rx="14" fill="#475569"/>
+          <rect x="65" y="603" width="380" height="14" fill="#475569"/>
+          <text x="85" y="602" font-size="14" font-weight="700" fill="#ffffff">4. 14 Architecture Quality Attributes</text>
+          <text x="425" y="601" text-anchor="end" font-size="11" fill="#e2e8f0">p. 196</text>
+
+          <g font-size="12" fill="#1f2933">
+            <text x="85" y="644">• Fitness to purpose</text>
+            <text x="85" y="665">• Portability</text>
+            <text x="85" y="686">• Scalability</text>
+            <text x="85" y="707">• Extensibility</text>
+            <text x="85" y="728">• Availability</text>
+            <text x="85" y="749">• Monitorability</text>
+            <text x="85" y="770">• Manageability</text>
+
+            <text x="258" y="644">• Maintainability</text>
+            <text x="258" y="665">• Resilience</text>
+            <text x="258" y="686">• Security</text>
+            <text x="258" y="707">• Auditability</text>
+            <text x="258" y="728">• Performance</text>
+            <text x="258" y="749">• Testability</text>
+            <text x="258" y="770">• Elegance</text>
+          </g>
+        </g>
+
+        <line x1="445" y1="355" x2="562" y2="418" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="835" y1="355" x2="718" y2="418" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="835" y1="600" x2="718" y2="542" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="445" y1="600" x2="562" y2="542" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+        <text x="640" y="868" text-anchor="middle" font-size="12" fill="#5c6b76">“The organization is a system. The project is a system.” — Continuous alignment of forces, principles, SOLID, and quality attributes.</text>
+      </svg>
+      <figcaption class="diagram-caption">圖 1：Technique Strategy Pattern 系統架構生態系循環圖 — 從觀察內外部作用力出發，經由 7 大設計原則與 SOLID 塑造跨層次系統介面，最終產出 14 項架構品質屬性並持續回饋演化。</figcaption>
+    </figure>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">文章目錄 · Contents</div>
+      <ol>
+        <li><a href="#part-1">第一部：內外部作用力與三大本質目標</a></li>
+        <li><a href="#part-2">第二部：14 項理想架構品質屬性（-ilities）</a></li>
+        <li><a href="#part-3">第三部：7 項架構與設計核心原則</a></li>
+        <li><a href="#part-4">第四部：SOLID 原則的跨層次轉譯</a></li>
+        <li><a href="#part-5">第五部：實戰檢核與系統設計工作流</a></li>
+      </ol>
+    </nav>
+
+    <article class="article-content">
+
+      <h2 id="part-1">第一部：內外部作用力與三大本質目標</h2>
+      <p>任何系統都不存在於真空中。書中開篇提醒技術領袖與架構師，必須同時看見交匯在工作上的兩股力量，而且它們各自帶著不同的<strong>時間軌跡（Temporal Trajectories）</strong>、<strong>變化速度（Velocities）</strong>與<strong>動態程度（Dynamism）</strong>：</p>
+      <ul>
+        <li><strong>外部作用力（External Forces）</strong>：市場需求變化、法規合規、技術典範轉移、競爭對手動態與供應鏈波動。</li>
+        <li><strong>內部作用力（Internal Forces）</strong>：團隊技能結構、既有架構與技術債、組織政治邊界、預算與交付時程壓力。</li>
+      </ul>
+      <p>觀察這些作用力後，我們為世界建立一個「<strong>以系統為模型（model of the world as a system）</strong>」的抽象視角。架構師建造系統時，追求三個經典的建築學本質屬性：</p>
+      <div class="card-grid">
+        <div class="mini-card">
+          <h4>Usefulness（實用性）</h4>
+          <p>真正解決目標問題，與當下的業務脈絡和使用者需求高度契合，不為了炫技而過度設計。</p>
+        </div>
+        <div class="mini-card">
+          <h4>Firmness（穩固性）</h4>
+          <p>在負載飆升、需求轉向或部分元件故障時依然站得住腳，具備韌性、安全性與可維護性。</p>
+        </div>
+        <div class="mini-card">
+          <h4>Beauty（優雅性）</h4>
+          <p>結構清晰、概念一致、沒有多餘負擔，讓人一眼看懂邊界與流向，降低團隊長期的認知負荷。</p>
+        </div>
+      </div>
+
+      <h2 id="part-2">第二部：14 項理想架構品質屬性（Architecture Quality Attributes）</h2>
+      <p>下表保留 p. 196 原文列出的全部 14 項屬性，並對照它們在「軟體／基礎設施」與「組織／專案流程」兩端如何展現：</p>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>架構屬性（原文）</th>
+              <th>軟體與基礎設施視角</th>
+              <th>組織與專案流程視角</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Fitness to purpose</strong><br />切合目的</td><td>架構精準對應核心場景，避免不必要的抽象層。</td><td>流程與會議設計直接服務於產出目標，而非形式主義。</td></tr>
+            <tr><td>2</td><td><strong>Portability</strong><br />可移植性</td><td>服務能跨雲端環境、容器或不同地區叢集遷移。</td><td>工作方法與 Runbook 可複製到其他團隊或新專案。</td></tr>
+            <tr><td>3</td><td><strong>Scalability</strong><br />可擴展性</td><td>流量與資料量成長十倍時，能水平擴充而不失速。</td><td>團隊規模從 5 人成長到 50 人時，溝通成本不會爆炸。</td></tr>
+            <tr><td>4</td><td><strong>Extensibility</strong><br />可擴充性</td><td>新增功能模組時無需推翻重寫核心邏輯。</td><td>能快速插入新產品線、合作夥伴或審批規則。</td></tr>
+            <tr><td>5</td><td><strong>Availability</strong><br />可用性</td><td>降低單點故障（SPOF），維持高 SLA 運作時間。</td><td>關鍵決策不因單一成員請假或離職（Bus Factor）停擺。</td></tr>
+            <tr><td>6</td><td><strong>Monitorability</strong><br />可監控性</td><td>具備清晰的 Metrics、Logs、Tracing 與告警指標。</td><td>專案進度、瓶頸與風險能被即時觀測，而非等到死線才爆炸。</td></tr>
+            <tr><td>7</td><td><strong>Manageability</strong><br />可管理性</td><td>易於部署、設定變更、升降級與權限控管。</td><td>權責歸屬明確、資源配置與優先級調整阻力低。</td></tr>
+            <tr><td>8</td><td><strong>Maintainability</strong><br />可維護性</td><td>程式碼易讀、模組邊界乾淨，修復 Bug 不牽一髮動全身。</td><td>文件與流程易於更新，新成員能低成本接手。</td></tr>
+            <tr><td>9</td><td><strong>Resilience</strong><br />韌性／容錯性</td><td>面對網路抖動、依賴超時能優雅降級與快速恢復。</td><td>面對突發需求轉向或人員異動仍能維持穩定節奏。</td></tr>
+            <tr><td>10</td><td><strong>Security</strong><br />安全性</td><td>最小權限原則、資料加密、邊界防護與漏洞修補。</td><td>資訊分級存取、合規審查與風險隔離機制。</td></tr>
+            <tr><td>11</td><td><strong>Auditability</strong><br />可稽核性</td><td>保留不可竄改的操作日誌與變更追蹤紀錄。</td><td>關鍵決策留有 ADR / 討論脈絡，能事後回溯為何如此選擇。</td></tr>
+            <tr><td>12</td><td><strong>Performance</strong><br />效能</td><td>低延遲、高吞吐量、高資源使用效率。</td><td>決策週期短、交付前置時間（Lead Time）低。</td></tr>
+            <tr><td>13</td><td><strong>Testability</strong><br />可測試性</td><td>支援單元、整合與端對端驗證，改動前能快速取得回饋。</td><td>新策略能先以小範圍試點（Pilot）驗證假設，再全面推廣。</td></tr>
+            <tr><td>14</td><td><strong>Elegance</strong><br />優雅性</td><td>用最簡潔一致的抽象涵蓋最廣的變體。</td><td>規章少而清楚、介面直覺，團隊能自然遵守而不覺得繁瑣。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="part-3">第三部：7 項架構與設計核心原則</h2>
+      <p>要安定地交付上述 14 項屬性，不能靠臨時救火，而是在設計階段就遵守 p. 196–197 列出的 7 項核心紀律：</p>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>設計原則（原文）</th>
+              <th>核心意義</th>
+              <th>跨領域實務做法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Hide details behind an interface.</strong></td><td>把實作細節隱藏在穩定的介面後方。</td><td>用清楚的 API 契約、SLA 或需求單模板作為對外窗口，不讓上游部門直接插手內部流程細節。</td></tr>
+            <tr><td>2</td><td><strong>Apply the principle of least knowledge.</strong></td><td>迪米特法則：元件只與直接相鄰的對象互動，不要跨層打聽內部狀態。</td><td>團隊之間透過明確的聯絡點或介面協作，避免跨三層繞過負責人直接調度別組的內部任務。</td></tr>
+            <tr><td>3</td><td><strong>Create a strong separation of concerns.</strong></td><td>關注點分離：把不同性質的責任明確切開。</td><td>在系統裡分離計算、儲存與呈現；在組織裡分離「決策制定」、「執行交付」與「品質驗證」。</td></tr>
+            <tr><td>4</td><td><strong>Ensure loose coupling.</strong></td><td>鬆耦合：降低模組彼此的強依賴與同步綁定。</td><td>優先採用非同步事件與明確的契約介面，減少「你沒開會拍板我就完全動不了」的阻塞。</td></tr>
+            <tr><td>5</td><td><strong>Isolate what changes independently.</strong></td><td>將「變化頻率不同」的部分彼此隔離。</td><td>把高頻調整的商業規則與穩定的核心基礎設施拆開，讓前端或策略快速迭代而不危及底層。</td></tr>
+            <tr><td>6</td><td><strong>Look for opportunities for reuse.</strong></td><td>主動尋找可複用的結構與能力。</td><td>抽離共用的認證、日誌、CI/CD 模板或跨專案審查清單，讓每次新啟動都站在已驗證的基礎上。</td></tr>
+            <tr><td>7</td><td><strong>Explicitly manage risk.</strong></td><td>顯式管理風險，而非寄望「應該不會發生」。</td><td>明確列出故障模式、設下回滾路徑、熔斷機制、風險預算（Error Budget）與預案演練。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="part-4">第四部：SOLID 原則的跨層次轉譯</h2>
+      <p>p. 197 進一步把物件導向設計經典的 <strong>SOLID</strong> 原則拉高一個維度：軟體服務之間靠協定（Protocol）與酬載（Payload）溝通；部門之間靠協作介面溝通，兩者背後其實是同一套約束條件。</p>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>SOLID 原則</th>
+              <th>原文定義精要</th>
+              <th>套用到專案與組織設計的對應做法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>S — Single Responsibility</strong><br />單一職責</td>
+              <td>Things should have one and only one reason to change.（一個類別只應有一個改變的理由。）</td>
+              <td>每個服務或小組專注於單一清晰的核心使命；避免同一個部門同時背負互相衝突的 KPI。</td>
+            </tr>
+            <tr>
+              <td><strong>O — Open-Closed</strong><br />開放封閉</td>
+              <td>Open for extension, closed for modification.（對擴展開放，對修改封閉。）</td>
+              <td>核心平台與標準流程保持穩定，透過外掛機制、設定檔或自服務介面支援新業務需求，而不是每次都改核心規則。</td>
+            </tr>
+            <tr>
+              <td><strong>L — Liskov Substitution</strong><br />里氏替換</td>
+              <td>Objects of a derived class should always be substitutable for a parent class.（衍生類別應能無縫替換父類別。）</td>
+              <td>任何替補人員、新供應商或升級版本（v2 服務），只要遵守相同的介面契約與承諾，就應能直接接手而不破壞上游流程。</td>
+            </tr>
+            <tr>
+              <td><strong>I — Interface Segregation</strong><br />介面隔離</td>
+              <td>A client should never be forced to implement an interface it doesn't use.（客戶端不應被迫依賴它用不到的方法。）</td>
+              <td>提供精簡、按角色客製化的對外服務窗口與文件；不要逼產品團隊填寫一套龐大且大半欄位都與它無關的共用申請表。</td>
+            </tr>
+            <tr>
+              <td><strong>D — Dependency Inversion</strong><br />依賴反轉</td>
+              <td>Depend on abstractions, not on concretions.（依賴抽象，而非具體實作；高層模組不應直接依賴底層模組。）</td>
+              <td>組織流程與專案排程應依賴「角色能力與交付標準（抽象）」，而不是死綁在某一位特定明星工程師或特定供應商（具體）身上。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="quote-box">
+        “When you're designing a process, keep the architecture qualities in mind: I know of at least one Infrastructure department I'd love to have learn the principle of interface segregation.” — <em>Scalable Business Machines</em>, p. 197
+      </div>
+      <div class="callout">
+        <strong>為什麼這句話特別切中痛點？</strong>許多基礎設施或平台部門之所以淪為團隊瓶頸，正因為它們把所有內部維運細節暴露成一個巨大又僵化的請求介面，迫使每個使用方都得學會底層實作細節。一旦補上介面隔離，對內能獨立演化，對外則能大幅降低摩擦與錯誤率。
+      </div>
+
+      <h2 id="part-5">第五部：實戰檢核與系統設計工作流</h2>
+      <p>下次啟動一個新服務、重整跨團隊協作流程，或規劃大型專案時，可以按著生態系循環跑一遍這四步檢核：</p>
+      <ol>
+        <li><strong>盤點作用力（Observe Forces）</strong>：列出目前最大的 2–3 個外部壓力（市場、法規、流量）與內部壓力（技術債、團隊瓶頸），並標出各自變化最快與最慢的部分。</li>
+        <li><strong>設定目標品質屬性（Select Quality Attributes）</strong>：從 14 項屬性中選出這次<strong>最不能妥協的前 3–5 項</strong>（例如高流量服務重 Scalability / Performance / Resilience；合規流程重 Security / Auditability），明確寫出權衡取捨。</li>
+        <li><strong>切出邊界與介面（Apply 7 Principles &amp; SOLID）</strong>：找出誰跟誰之間存在不必要的高耦合或肥大介面，套用關注點分離、介面隔離與依賴反轉，並把變動頻率不同的模組拆開。</li>
+        <li><strong>留存回饋與演化迴圈（Close the Loop）</strong>：補齊可監控性（Monitorability）與顯式風險管理（回滾與試點機制），定期在環境力量改變時重跑循環。</li>
+      </ol>
+
+      <div class="conclusion-box">
+        <div class="section-kicker">Conclusion · 結論</div>
+        <h2 style="margin: 0 0 0.65rem; padding: 0; border: 0; font-size: 1.24rem;">用同一套系統語言，貫穿程式碼與組織</h2>
+        <p style="margin: 0;">
+          <strong>Technique Strategy Pattern</strong> 真正的價值，在於打破「寫程式」與「帶團隊／管流程」之間的圍牆。當你把軟體應用、基礎設施、專案與組織都視為由介面、契約與作用力構成的系統時，14 項架構屬性、7 項設計原則與 SOLID 就不再只是教科書名詞，而是一套可反覆執行、讓整體隨規模成長依然保持<strong>實用、穩固與優雅</strong>的決策語言。
+        </p>
+      </div>
+    </article>
+
+    <footer>
+      <span>整理收錄於 <code>pkg/articles/</code> · 含內嵌向量生態系循環圖（繁體中文）</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+</body>
+</html>

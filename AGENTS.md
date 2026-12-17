@@ -37,6 +37,7 @@ bizshuk.github.io/
     ├── copyright/          # App Store 政策頁目錄
     ├── notes/              # 個人筆記與外部摘要索引
     ├── playground/         # Go 演算法與資料結構實驗沙盒
+    ├── projects/           # 履歷專案細節頁 (依公司分組)
     ├── resume/             # 履歷頁, 主稿, PDF, 職缺庫與資料集
     ├── shuks/              # shuks.dev 根網域靜態頁與宣告檔
     ├── skincare/           # 保養, 彩妝, 醫美與成分紀錄
@@ -68,7 +69,7 @@ bizshuk.github.io/
 | 業務領域 (Domain) | 套件/模組 (Package/Module) | 進入點 (Entry Point) |
 | --- | --- | --- |
 | 個人作品集 (Personal Portfolio) | `index.html`, `data/gallery.json` | `index.html` inline `<script>` 的 `DOMContentLoaded` |
-| 履歷展示 (Resume Showcase) | `pkg/resume/` | `pkg/resume/index.html`, `pkg/resume/scripts/build-pdf.sh` |
+| 履歷展示 (Resume Showcase) | `pkg/resume/`, `pkg/projects/` | `pkg/resume/index.html`, `pkg/projects/index.html`, `pkg/resume/scripts/build-pdf.sh` |
 | 衝浪與生活 (Surf & Lifestyle) | `pkg/surf/`, `pkg/skincare/` | `pkg/surf/index.html`, `pkg/skincare/index.html` |
 | 技術內容與筆記 (Engineering & Notes) | `pkg/career-roadmap/`, `pkg/coding/`, `pkg/playground/`, `pkg/architecture/`, `pkg/articles/`, `pkg/notes/` | 各子目錄 `index.html` |
 | App Store 政策頁 (App Store Policy Pages) | `pkg/copyright/` | `pkg/copyright/index.html`, `scripts/release-store.sh` |
