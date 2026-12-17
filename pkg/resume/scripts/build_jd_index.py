@@ -48,6 +48,7 @@ COMPANY_CATEGORY = {
     "revenuecat": "AI / 資料平台與企業 SaaS",
     "shield": "AI / 資料平台與企業 SaaS",
     "snowflake": "AI / 資料平台與企業 SaaS",
+    "supabase": "AI / 資料平台與企業 SaaS",
     "workato": "AI / 資料平台與企業 SaaS",
     "zscaler": "AI / 資料平台與企業 SaaS",
     "adyen": "金融科技與跨境支付",
@@ -174,6 +175,7 @@ COMPANY_INFO = {
     "shopify": "【商業邏輯】Shopify 是全球電商基礎設施 SaaS 龍頭，商業模式雙引擎驅動: 一是商家訂閱方案與企業版 Shopify Plus 月費；二是結合 Shopify Payments 交易抽成、物流標籤與商家融資的 Merchant Solutions 營收，規模效應極強。【目前主力】工程主力在應對「黑色星期五」等全球峰值流量的極致高併發結帳系統、模組化單體與分散式資料架構、商戶 AI 助手 (Sidekick) 以及全遠端 (Digital by Design) 開發工具鏈。【市場定位】賦能全球數百萬中小品牌至大型消費品企業，是 Amazon 以外最強大的獨立電商生態；採全遠端工程文化並開放亞太區資深人才申請。",
     "singapore_airlines": "【商業邏輯】Singapore Airlines (新航) 是全球屢獲殊榮的旗艦航空公司，透過客運機票、商務艙與頭等艙高收益率、航空貨運以及 KrisFlyer 哩程忠誠度生態變現，將里程點數延伸至日常消費與金融合作。【目前主力】數位與技術團隊主力涵蓋全球訂位與動態收益管理系統、數位 App 旅客體驗、航空營運調度最佳化、雲端現代化以及 AI 客服與個人化推薦。【市場定位】以樟宜機場為樞紐連結全球主要航點，定位高服務品質國際航空領導者；核心 IT 與數位創新團隊位於新加坡總部。",
     "snowflake": "【商業邏輯】Snowflake 打造多雲架構的 AI 資料雲 (AI Data Cloud)，採運算與儲存徹底分離的按秒用量計費模式，讓企業在 AWS、Azure、GCP 上無縫儲存、查詢並安全共享海量結構化與非結構化資料，越多人共享資料則平台黏著度越高。【目前主力】目前全力從傳統雲端資料倉儲轉型為全功能資料與 AI 平台，包括 Snowpark 容器運算、Iceberg 開放表格支援、Native Apps 生態與 Cortex AI 企業推論服務。【市場定位】服務全球數千家企業與大型機構，在雲端資料分析市場與 Databricks 展開激烈競爭；新加坡為亞太銷售與企業技術支援樞紐。",
+    "supabase": "【商業邏輯】Supabase 是以開源 PostgreSQL 為核心的後端開發平台 (BaaS), 以雲端託管專案的用量分級訂閱與企業方案變現, 並透過開源專案與開發者生態帶動採用.【目前主力】主力是託管 Postgres, Auth, Storage, Edge Functions, Realtime, Vector (pgvector), 面向 AI 應用與 coding agent 的 MCP / AI tooling, 以及 Multigres, OrioleDB, Turso 等資料庫技術.【市場定位】服務全球開發者與新創, AI app builder 與企業客戶; 全遠端公司, 約 400 人分布於 60+ 國家, 工程職缺多為 Remote, Global 或 APAC.",
     "societe_generale": "【商業邏輯】Societe Generale (法國興業銀行) 是歐洲大型跨國投資與商業銀行，在全球結構性金融衍生品、固定收益與外匯 (FIC) 交易具深厚技術傳統，透過機構做市、風險對沖與企業融資手續費獲利。【目前主力】新加坡科技團隊主力之一是 Front Office 交易系統與固定收益/外匯自動化電子交易 (e-Trading) 平台，著重低延遲報價引擎、演算法執行與即時風險計算。【市場定位】總部位於巴黎，在倫敦、紐約、香港與新加坡設有主要資本市場交易廳與 Front Office 工程團隊。",
     "squarepoint_capital": "【商業邏輯】Squarepoint Capital 是全球成長最快的系統化多策略量化對沖基金之一，透過管理機構投資人資金並在全球各資產類別執行量化演算法交易，依管理費與績效分潤 (Performance Fee) 獲利。【目前主力】工程團隊是研究與交易的核心支柱，主力包含大規模研究資料平台 (Data Platform / Products / Reliability)、高效能分散式運算排程 (Platform Compute)、低延遲交易執行核心，以及全球 TIS 交易基礎設施支援。【市場定位】採全球分散式跨辦公室協作，在倫敦、紐約、巴黎、蒙特婁與新加坡皆設有大型研發中心；新加坡近年大量招募資料工程、分散式運算與低延遲研發人才。",
     "st_engineering": "【商業邏輯】ST Engineering (新科工程) 是新加坡具國防背景的大型科技工程集團，業務橫跨航太、國防公共安全與智慧城市，透過政府長期系統建置合約、基礎設施維運與衛星/航空維修服務獲利。【目前主力】軟體與數位系統主力集中在智慧交通管理、關鍵基礎設施網路安全 (Cybersecurity)、感測物聯網平台與大型國防/政府系統整合工程。【市場定位】立足新加坡公部門與關鍵基建市場，同時將智慧城市交通收費與資安解決方案輸出至亞太、中東與歐美市場。",
@@ -283,6 +285,7 @@ COMPANY_CAREERS = {
     "shopify": "https://www.shopify.com/careers",
     "singapore_airlines": "https://careers.singaporeair.com/",
     "snowflake": "https://careers.snowflake.com/us/en",
+    "supabase": "https://supabase.com/careers#positions",
     "societe_generale": "https://careers.societegenerale.com/",
     "squarepoint_capital": "https://www.squarepoint-capital.com/open-opportunities",
     "st_engineering": "https://www.stengg.com/en/careers/",
@@ -345,8 +348,28 @@ def careers_link_html(d_name: str) -> str:
 
 
 
+def jd_text(p: Path) -> str:
+    # 2026-12-17: JD sources were converted from .md to .html (commit cad9188).
+    # Rebuild a markdown-equivalent text: front matter from the Metadata block, body via markdownify.
+    raw = p.read_text(encoding="utf-8")
+    if p.suffix != ".html":
+        return raw
+    import html as _html
+    from markdownify import markdownify as _md
+    m = re.search(
+        r'<details class="frontmatter">\s*<summary>Metadata</summary>\s*<pre><code>(.*?)</code></pre>\s*</details>(.*)</main>',
+        raw,
+        re.S,
+    )
+    if not m:
+        return ""
+    fm = _html.unescape(m.group(1)).strip("\n")
+    body = _md(m.group(2), heading_style="ATX", bullets="-", escape_underscores=False, escape_asterisks=False)
+    return "---\n" + fm + "\n---\n" + body.strip() + "\n"
+
+
 def front(p: Path) -> dict:
-    m = re.match(r"---\n(.*?)\n---", p.read_text(encoding="utf-8"), re.S)
+    m = re.match(r"---\n(.*?)\n---", jd_text(p), re.S)
     d = {}
     for line in (m.group(1).splitlines() if m else []):
         k, _, v = line.partition(":")
@@ -415,7 +438,7 @@ def track_of(d: dict) -> str:
     rt = d.get("role_type", "").lower()
     t_people = re.sub(r"\b(program|product|project)\s+manag\w*", " ", t)
     try:
-        body = (JD / d["rel"]).read_text(encoding="utf-8")
+        body = jd_text(JD / d["rel"])
     except OSError:
         body = ""
     title_mgmt = re.search(r"\b(manager|director|vp|vice president|head)\b", t_people)
@@ -531,16 +554,18 @@ def extract_details(txt: str) -> tuple[list[str], str, list[str]]:
 
 
 groups = {}
-for p in sorted(JD.rglob("*.md")):
+for p in sorted(set(JD.rglob("*.md")) | set(JD.rglob("*.html"))):
     rel = p.relative_to(JD)
-    if rel.name in ("README.md", "_coverage_notes.md"):
+    if rel.name in ("README.md", "_coverage_notes.md", "index.html", "_coverage_notes.html"):
         continue
+    if ".coverletter." in rel.name:
+        continue
+    txt = jd_text(p)
     d = front(p)
     if "company" not in d or "title" not in d:
         continue
     d["rel"] = rel.as_posix()
     d["archived"] = rel.parts[0] == "archived"
-    txt = p.read_text(encoding="utf-8")
     d["loc"] = loc_of(txt)
     d["via"] = applied_via(d, txt)
     d["reqs"], d["desc"], d["gaps"] = extract_details(txt)
@@ -548,8 +573,9 @@ for p in sorted(JD.rglob("*.md")):
         f
         for f in sorted(p.parent.iterdir())
         if f.is_file()
-        and f.suffix in (".pdf", ".html")
+        and (f.suffix == ".pdf" or (f.suffix == ".html" and ".coverletter." in f.name))
         and f.name != "index.html"
+        and f != p
         and (f.name.startswith(p.stem) or f.name.lower().startswith("resume"))
     ]
     groups.setdefault(d["company"], []).append(d)
