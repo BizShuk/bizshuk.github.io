@@ -53,7 +53,7 @@ Each question's `index.html` uses two compact top rows (generated and maintained
 - `badge-level`: `easy | medium | hard` (matching `badge-easy`, `badge-medium`, `badge-hard`).
 - `badge-num`: optional canonical id (`LC-146`, `HR-contacts`). Omit when unnumbered.
 - `badge-meta` (`platform`): lower-case source judge (`hackerrank | leetcode | codeforces | atcoder | kattis | general`). Unattributed / interview-only questions use `general`. **Independent of `company`** — a question with a confirmed `company` still carries its source `platform` here (e.g. `lru_cache` has both `leetcode` and `meta`).
-- `badge-company` (`company`): canonical company slug from `docs/terminology.md` (`google`, `meta`, `amazon`, `netflix`, `microsoft`, `apple`, etc.). **Omit `<span class="badge badge-company">...</span>` entirely** when no company attribution exists; the absence of `badge-company` is the explicit signal "no company tag". Do not write `general` or `null` in `badge-company`.
+- `badge-company` (`company`): canonical company slug from `docs/terminology.html` (`google`, `meta`, `amazon`, `netflix`, `microsoft`, `apple`, etc.). **Omit `<span class="badge badge-company">...</span>` entirely** when no company attribution exists; the absence of `badge-company` is the explicit signal "no company tag". Do not write `general` or `null` in `badge-company`.
 - `Time` & `Space` (`.complexity-bar`): progression across solution stages, from naive/baseline (`easy`) to optimal (`hard`), e.g. `easy O(N x N) -> hard O(N)` or `easy O(N x N x N) -> medium O(N x N) -> hard O(N)`. Mandatory on every question to document the optimization journey.
 - Folder layout uses `level` first, then `tag` second where `tag` resolves in this priority: `company` → `platform` → `general`. `company` overrides `platform` in the folder even though both badges coexist in `.badges`.
 
@@ -173,9 +173,9 @@ Write this structure in `<level>/<tag>/<question>/index.html` first; `generate_q
 └── main.go                # merged integration example + runnable CLI entry point (go run .)
 ```
 
-- `level`: the canonical scale (`easy|medium|hard`). Always the **first** path segment. To map a platform-specific scale (HackerRank `intermediate` → `medium`, Codeforces `div2_c` → `hard`, AtCoder `gray` → `easy`, etc.) or to judge an unattributed question by semantics (constraints, structures used, line count), consult [`scripts/level-map.md`](../../../pkg/coding/scripts/level-map.md). That file is the single source of truth for platform → canonical mapping and semantic fallback; do not duplicate the table here.
+- `level`: the canonical scale (`easy|medium|hard`). Always the **first** path segment. To map a platform-specific scale (HackerRank `intermediate` → `medium`, Codeforces `div2_c` → `hard`, AtCoder `gray` → `easy`, etc.) or to judge an unattributed question by semantics (constraints, structures used, line count), consult [`scripts/level-map.html`](../../../pkg/coding/scripts/level-map.html). That file is the single source of truth for platform → canonical mapping and semantic fallback; do not duplicate the table here.
 - `tag`: the second path segment, exactly one of three — applied in this priority order:
-    1. `company` (canonical slug from `docs/terminology.md`, e.g. `google`, `meta`) when the question has a confirmed company attribution.
+    1. `company` (canonical slug from `docs/terminology.html`, e.g. `google`, `meta`) when the question has a confirmed company attribution.
     2. `platform` (lower-case: `leetcode`, `hackerrank`, `codeforces`, `atcoder`, `kattis`) when there is no company attribution but a known source judge exists.
     3. `general` only when the question has neither company nor platform — pure interview / practice / pasted statement.
 - Path examples: `medium/meta/lru_cache/` (company known), `medium/leetcode/lru_cache/` (platform only), `hard/general/edit_distance/` (no source platform).
@@ -245,7 +245,7 @@ go run ./<level>/<tag>/<question>/...
 python3 pkg/coding/scripts/generate_question_index.py
 ```
 
-`generate_question_index.py` reads `<level>/<tag>/<question>/index.html` and `*.go`, refreshes the question page (`q-header` with title + right-side breadcrumb, `q-meta` with tags + right-side complexity, `.mnemonic-section` for `解題口訣`, interactive Go/Python/JS/Java `Function & Parameters` editor extracted from `<h3>Signature</h3>`, syntax-highlighted `Go Implementation & Tests` tabs, KaTeX, Mermaid), and regenerates `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/data_structure/**/index.html`, and `pkg/coding/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If `pkg/coding/README.md` lists modules, add one row for the question.
+`generate_question_index.py` reads `<level>/<tag>/<question>/index.html` and `*.go`, refreshes the question page (`q-header` with title + right-side breadcrumb, `q-meta` with tags + right-side complexity, `.mnemonic-section` for `解題口訣`, interactive Go/Python/JS/Java `Function & Parameters` editor extracted from `<h3>Signature</h3>`, syntax-highlighted `Go Implementation & Tests` tabs, KaTeX, Mermaid), and regenerates `pkg/coding/index.html`, `pkg/coding/{easy,medium,hard}/index.html`, `pkg/coding/data_structure/**/index.html`, and `pkg/coding/algo/**/index.html`. Report the tree, the data structures chosen, and the complexity. If `pkg/coding/index.html` lists modules, add one row for the question.
 
 ## Example: LeetCode 146 LRU Cache (medium)
 

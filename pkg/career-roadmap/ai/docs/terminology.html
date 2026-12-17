@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Terminology — pkg/ai/</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1.25rem 1rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      line-height: 1.3;
+      margin-top: 1.6em;
+      margin-bottom: 0.6em;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 3px solid var(--link);
+      background: #f9f8f4;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    details.frontmatter {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      background: #faf9f6;
+      font-size: 0.85rem;
+    }
+    details.frontmatter summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.frontmatter pre {
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+<h1>Terminology — <code>pkg/ai/</code></h1>
+<p>Frontmatter schema and naming rules for the AI engineering interview question mirror.</p>
+<h2>File layout</h2>
+<pre><code>pkg/ai/
+├── README.md                  master index
+├── by-company.md              reverse company→topic index
+├── terminology.md             this file
+├── &lt;topic-slug&gt;/              13 topic directories
+│   ├── README.md              per-topic index
+│   └── &lt;slug&gt;-&lt;sha1[6]&gt;.md    one file per question
+└── _import/                   audit trail (frozen snapshot, parse log)
+</code></pre>
+<h2>Filename</h2>
+<p><code>&lt;slug&gt;-&lt;sha1[6]&gt;.md</code> where:</p>
+<ul>
+<li><code>&lt;slug&gt;</code> = kebab-case from the question's first meaningful clause, max 6 tokens, stopwords stripped (<code>explain</code>, <code>what is</code>, <code>how do you</code>, etc.)</li>
+<li><code>&lt;sha1[6]&gt;</code> = first 6 hex chars of <code>sha1(question_text)</code>; guarantees uniqueness even when two questions share a slug</li>
+</ul>
+<h2>Frontmatter schema</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>&lt;topic&gt;-&lt;slug&gt;-&lt;sha1[6]&gt;</code>, globally unique</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>string</td>
+<td>yes</td>
+<td>one of the 13 topic slugs</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>yes</td>
+<td>quoted; verbatim question text</td>
+</tr>
+<tr>
+<td><code>asked_at</code></td>
+<td>list[string]</td>
+<td>yes</td>
+<td>company slugs; empty list allowed</td>
+</tr>
+<tr>
+<td><code>source_section</code></td>
+<td>string</td>
+<td>yes</td>
+<td>topic heading as it appears in source README</td>
+</tr>
+<tr>
+<td><code>source_url</code></td>
+<td>string</td>
+<td>yes</td>
+<td>raw permalink, no fragment</td>
+</tr>
+<tr>
+<td><code>source_line</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>"&lt;start&gt;-&lt;end&gt;"</code> line range in source</td>
+</tr>
+<tr>
+<td><code>source_commit</code></td>
+<td>string</td>
+<td>yes</td>
+<td>upstream git SHA (pinned)</td>
+</tr>
+<tr>
+<td><code>source_sha256</code></td>
+<td>string</td>
+<td>yes</td>
+<td>hex digest of the downloaded source file</td>
+</tr>
+<tr>
+<td><code>source_synced_at</code></td>
+<td>date</td>
+<td>yes</td>
+<td><code>YYYY-MM-DD</code> import date</td>
+</tr>
+</tbody>
+</table>
+<h2>13 Topic slugs</h2>
+<table>
+<thead>
+<tr>
+<th>Slug</th>
+<th>Source heading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1.llm-internals-and-architecture</code></td>
+<td>LLM Internals and Architecture</td>
+</tr>
+<tr>
+<td><code>2.inference-serving-and-gpu-performance</code></td>
+<td>Inference, Serving and GPU Performance</td>
+</tr>
+<tr>
+<td><code>3.rag-and-retrieval</code></td>
+<td>RAG and Retrieval</td>
+</tr>
+<tr>
+<td><code>4.agents-and-tool-use</code></td>
+<td>Agents and Tool Use</td>
+</tr>
+<tr>
+<td><code>5.fine-tuning-post-training-and-alignment</code></td>
+<td>Fine-Tuning, Post-Training and Alignment</td>
+</tr>
+<tr>
+<td><code>6.evaluation-and-observability</code></td>
+<td>Evaluation and Observability</td>
+</tr>
+<tr>
+<td><code>7.safety-security-and-responsible-ai</code></td>
+<td>Safety, Security and Responsible AI</td>
+</tr>
+<tr>
+<td><code>8.multimodal-speech-and-voice-ai</code></td>
+<td>Multimodal, Speech and Voice AI</td>
+</tr>
+<tr>
+<td><code>9.ai-system-design</code></td>
+<td>AI System Design</td>
+</tr>
+<tr>
+<td><code>10.coding-and-data-structures</code></td>
+<td>Coding and Data Structures</td>
+</tr>
+<tr>
+<td><code>11.ml-and-dl-fundamentals</code></td>
+<td>ML and DL Fundamentals</td>
+</tr>
+<tr>
+<td><code>12.behavioral-and-culture</code></td>
+<td>Behavioral and Culture</td>
+</tr>
+<tr>
+<td><code>13.applied-and-forward-deployed-scenarios</code></td>
+<td>Applied and Forward-Deployed Scenarios</td>
+</tr>
+</tbody>
+</table>
+<h2>35+ Company slugs</h2>
+<p>Source repo <code>### &lt;name&gt;</code> headings map to filename-friendly slugs. Examples:</p>
+<table>
+<thead>
+<tr>
+<th>Source heading</th>
+<th>Slug</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Anthropic</code></td>
+<td><code>anthropic</code></td>
+</tr>
+<tr>
+<td><code>OpenAI</code></td>
+<td><code>openai</code></td>
+</tr>
+<tr>
+<td><code>Google DeepMind and Google AI</code></td>
+<td><code>google-deepmind</code></td>
+</tr>
+<tr>
+<td><code>Meta (Superintelligence Labs, FAIR, Llama)</code></td>
+<td><code>meta</code></td>
+</tr>
+<tr>
+<td><code>xAI</code></td>
+<td><code>xai</code></td>
+</tr>
+<tr>
+<td><code>Mistral AI</code></td>
+<td><code>mistral</code></td>
+</tr>
+<tr>
+<td><code>Cohere</code></td>
+<td><code>cohere</code></td>
+</tr>
+<tr>
+<td><code>DeepSeek</code></td>
+<td><code>deepseek</code></td>
+</tr>
+<tr>
+<td><code>Moonshot AI (Kimi)</code></td>
+<td><code>moonshot-kimi</code></td>
+</tr>
+<tr>
+<td><code>Zhipu AI (GLM)</code></td>
+<td><code>zhipu-glm</code></td>
+</tr>
+<tr>
+<td><code>Alibaba (Qwen)</code></td>
+<td><code>alibaba-qwen</code></td>
+</tr>
+<tr>
+<td><code>Sarvam AI</code></td>
+<td><code>sarvam</code></td>
+</tr>
+<tr>
+<td><code>Microsoft</code></td>
+<td><code>microsoft</code></td>
+</tr>
+<tr>
+<td><code>Amazon (AWS)</code></td>
+<td><code>amazon-aws</code></td>
+</tr>
+<tr>
+<td><code>Apple</code></td>
+<td><code>apple</code></td>
+</tr>
+<tr>
+<td><code>NVIDIA</code></td>
+<td><code>nvidia</code></td>
+</tr>
+<tr>
+<td><code>Tesla</code></td>
+<td><code>tesla</code></td>
+</tr>
+<tr>
+<td><code>Consumer-Scale ML Companies (Uber, Netflix, LinkedIn, Airbnb, Pinterest, Spotify)</code></td>
+<td><code>consumer-ml</code></td>
+</tr>
+<tr>
+<td><code>Databricks</code></td>
+<td><code>databricks</code></td>
+</tr>
+<tr>
+<td><code>Groq</code></td>
+<td><code>groq</code></td>
+</tr>
+<tr>
+<td><code>Together AI</code></td>
+<td><code>together-ai</code></td>
+</tr>
+<tr>
+<td><code>Hugging Face</code></td>
+<td><code>hugging-face</code></td>
+</tr>
+<tr>
+<td><code>Scale AI</code></td>
+<td><code>scale-ai</code></td>
+</tr>
+<tr>
+<td><code>Perplexity</code></td>
+<td><code>perplexity</code></td>
+</tr>
+<tr>
+<td><code>Cursor (Anysphere)</code></td>
+<td><code>cursor</code></td>
+</tr>
+<tr>
+<td><code>Cognition (Devin, Windsurf)</code></td>
+<td><code>cognition</code></td>
+</tr>
+<tr>
+<td><code>Sierra</code></td>
+<td><code>sierra</code></td>
+</tr>
+<tr>
+<td><code>Harvey</code></td>
+<td><code>harvey</code></td>
+</tr>
+<tr>
+<td><code>Glean</code></td>
+<td><code>glean</code></td>
+</tr>
+<tr>
+<td><code>Character.AI</code></td>
+<td><code>character-ai</code></td>
+</tr>
+<tr>
+<td><code>ElevenLabs</code></td>
+<td><code>elevenlabs</code></td>
+</tr>
+<tr>
+<td><code>Abridge</code></td>
+<td><code>abridge</code></td>
+</tr>
+<tr>
+<td><code>Figure AI</code></td>
+<td><code>figure-ai</code></td>
+</tr>
+<tr>
+<td><code>Waymo</code></td>
+<td><code>waymo</code></td>
+</tr>
+<tr>
+<td><code>Palantir</code></td>
+<td><code>palantir</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Provenance</h2>
+<p>Every question file links to:</p>
+<ul>
+<li>Source repo: <a href="https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise">https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise</a></li>
+<li>Pinned commit: <code>14c0106e2794bd4d355e6a9145b375a19b912bac</code></li>
+<li>Local snapshot: <code>pkg/ai/_import/source_README.&lt;sha&gt;.md</code></li>
+</ul>
+<p>Re-import via <code>python3 scripts/import_ai_questions.py all</code>.</p>
+  </main>
+</body>
+</html>

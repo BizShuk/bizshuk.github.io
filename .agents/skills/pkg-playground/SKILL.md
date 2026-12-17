@@ -25,7 +25,7 @@ pkg/playground/
 ├── main.go             # package main，整合呼叫各 package Example 函式
 └── <topic>/            # 既有: graph, heap, slice, quest
     ├── *.go            # package <topic>，純 Go 實作與 Example* 函式
-    └── *.md            # (選用) 題目或設計說明，如 quest/server_process.md
+    └── *.html          # (選用) 題目或設計說明，如 quest/server_process.html
 ```
 
 ## 建立與更新流程 (Create / Update)

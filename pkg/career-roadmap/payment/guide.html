@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Wallet &amp; Payment Gateway 深度架構實戰指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1.25rem 1rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      line-height: 1.3;
+      margin-top: 1.6em;
+      margin-bottom: 0.6em;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 3px solid var(--link);
+      background: #f9f8f4;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    details.frontmatter {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      background: #faf9f6;
+      font-size: 0.85rem;
+    }
+    details.frontmatter summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.frontmatter pre {
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+<h1>Wallet &amp; Payment Gateway 深度架構實戰指南</h1>
+<p>本指南為 <a href="README.html">README.md</a> 的完整技術展開, 聚焦 <strong>電子錢包複式帳務 (Wallet &amp; Double-Entry Ledger)、支付閘道編排 (Payment Gateway &amp; Multi-PSP Orchestration)、T+0/T+1 三方對帳、PCI-DSS 邊界隔離</strong>, 並提供 <strong>Java vs. Go</strong> 實戰程式碼對照、10 題跨職級面試與評分準則, 以及對位 <a href="../../resume/Resume.html">Resume.md</a> 的 6 題 Grill-Me 深挖題庫.</p>
+<blockquote>
+<p>配合閱讀: <a href="README.html">路線圖總覽與 JD 矩陣 (README.md)</a> · <a href="index.html">互動式網頁版 (index.html)</a></p>
+</blockquote>
+<hr />
+<h2>目錄</h2>
+<ol>
+<li><a href="#1-wallet-architecture-核心錢包複式帳本與熱點治理">Wallet Architecture: 核心錢包、複式帳本與熱點治理</a></li>
+<li><a href="#2-payment-gateway-architecture-psp-編排冪等webhook-與-pci-隔離">Payment Gateway Architecture: PSP 編排、冪等、Webhook 與 PCI 隔離</a></li>
+<li><a href="#3-business-domain-deep-dive-billing-account-cs-refund--chargeback">Business Domain Deep Dive: Billing Account, C&amp;S, Refund &amp; Chargeback</a></li>
+<li><a href="#4-java-vs-go-金流核心程式碼實作對照">Java vs. Go 金流核心程式碼實作對照</a></li>
+<li><a href="#5-跨職級系統設計與組織決策題庫-q1--q14-含評分準則">跨職級系統設計與組織決策題庫 (Q1 – Q14, 含評分準則)</a></li>
+<li><a href="#6-resume-錨點grill-me自我深挖題庫-g1--g6">Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)</a></li>
+</ol>
+<hr />
+<h2>1. Wallet Architecture: 核心錢包、複式帳本與熱點治理</h2>
+<p>電子錢包是所有金融科技與商業交易平台中容錯率最低的核心域: 一旦出現浮點精度漂移、熱點帳戶鎖死、重複扣款或未知超時誤解凍, 便直接造成真金白銀資損.</p>
+<h3>1.1 Double-Entry Ledger Schema (<code>accounts</code>, <code>journal_entries</code>, <code>postings</code>)</h3>
+<ol>
+<li><strong>最小整數貨幣單位 (<code>int64</code> / <code>BIGINT</code>)</strong>:
+   - 全系統所有金額一律以 <code>BIGINT</code> (<code>int64</code>) 儲存最小貨幣單位 (例如 USD cents = <code>1999</code> 代表 <code>$19.99</code>, JPY = <code>1000</code> 代表 <code>¥1,000</code>), 嚴禁任何 <code>FLOAT</code> / <code>DOUBLE</code> 參與運算.</li>
+<li><strong>不可變複式分錄 (Append-Only Double-Entry)</strong>:
+   - 每一筆業務異動建立一筆 <code>journal_entries</code> 憑證, 下轄兩筆以上 <code>postings</code> 明細, 交易提交前強制滿足 <strong><code>SUM(direction * amount) == 0</code></strong> (即借貸總額相等).
+   - 任何退款、撤銷或對帳調帳一律寫入<strong>反向紅沖分錄</strong>, 絕不 <code>UPDATE</code> 或 <code>DELETE</code> 歷史分錄.</li>
+</ol>
+<pre><code class="language-sql">CREATE TABLE accounts (
+    account_id     BIGINT PRIMARY KEY,
+    owner_id       VARCHAR(64) NOT NULL,
+    account_type   ENUM('USER_AVAILABLE', 'USER_FROZEN', 'MERCHANT_SETTLE', 'PLATFORM_FEE', 'CLEARING') NOT NULL,
+    currency       CHAR(3) NOT NULL,
+    balance_minor  BIGINT NOT NULL DEFAULT 0, -- 最小貨幣單位 (如 cents)
+    version        BIGINT NOT NULL DEFAULT 0,
+    UNIQUE KEY uk_owner_type_ccy (owner_id, account_type, currency)
+);
+
+CREATE TABLE journal_entries (
+    journal_id      BIGINT PRIMARY KEY,
+    idempotency_key VARCHAR(128) NOT NULL,
+    biz_type        VARCHAR(32) NOT NULL, -- FREEZE, CAPTURE, RELEASE, REFUND, CHARGEBACK
+    biz_ref_id      VARCHAR(64) NOT NULL,
+    created_at      DATETIME(6) NOT NULL,
+    UNIQUE KEY uk_idem (idempotency_key)
+);
+
+CREATE TABLE postings (
+    posting_id  BIGINT PRIMARY KEY,
+    journal_id  BIGINT NOT NULL,
+    account_id  BIGINT NOT NULL,
+    direction   TINYINT NOT NULL, -- +1 = Debit/In, -1 = Credit/Out
+    amount      BIGINT NOT NULL CHECK (amount &gt; 0),
+    created_at  DATETIME(6) NOT NULL,
+    KEY idx_account_time (account_id, created_at)
+);
+</code></pre>
+<h3>1.2 熱點帳戶鎖競爭解法 (Balance Sub-bucketing &amp; Batch Ledgering)</h3>
+<p>平台手續費戶、行銷補貼戶或大型頭部商家在促銷期間每秒數萬筆入帳, 若全部競爭同一行 <code>accounts.balance_minor</code> 行鎖, DB 連線池與行鎖等待會立即雪崩.</p>
+<ol>
+<li><strong>Balance Sub-bucketing (餘額分桶)</strong>:
+   - 將單一熱點帳戶預先拆分為 <code>N</code> 個子帳戶 (<code>bucket_0 .. bucket_{N-1}</code>), 寫入時依 <code>hash(order_id) % N</code> 路由把單行鎖競爭分散 <code>N</code> 倍.
+   - 讀取可用餘額時彙總 <code>N</code> 個子桶, 並定期由背景任務將零散子桶餘額歸集回主帳戶.</li>
+<li><strong>Batch Ledgering (非同步批次合併入帳)</strong>:
+   - 高頻寫入先落不可變流水 (<code>postings</code> Append-Only Insert 或分區 MQ), 不在同步路徑 <code>UPDATE</code> 熱點帳戶總餘額; 由單一分區聚合 Worker 每 <code>100-500 ms</code> 將同帳戶多筆變動合併為單筆彙總 Update 寫回 <code>accounts.balance_minor</code>, 用毫秒級可見性延遲換取吞吐量數量級提升.</li>
+<li><strong>分片路由取捨 (對位 ByteDance Wallet 實戰)</strong>:
+   - 一般用戶帳務採 <code>user_id</code> 為主分片鍵確保單用戶交易本地 ACID; 遇大型營銷/清算熱點場景則改按 <code>order_id</code> 分片寫流水再彙總, 避免單一 Shard 被打爆.</li>
+</ol>
+<h3>1.3 Freeze / Capture / Release 狀態機與 Read Timeout 未知態</h3>
+<ul>
+<li><strong>預授權資金流</strong>: <code>INIT -&gt; FROZEN (Available 轉 Frozen) -&gt; CAPTURING -&gt; CAPTURED (Frozen 轉 Clearing/Merchant)</code> 或 <code>RELEASING -&gt; RELEASED</code> (取消解凍).</li>
+<li><strong>Read Timeout 鐵律 (Unknown State)</strong>:</li>
+<li>呼叫帳務或下游金流服務收到 Read Timeout / Network Reset 時屬於 <strong>Unknown State</strong>, <strong>嚴禁直接判失敗執行 Release 解凍</strong> (否則下游實際已扣款但你又解凍額度, 必生雙倍資金資損).</li>
+<li>正確做法: 單據停留在中間態 (<code>CAPTURING</code> / <code>RELEASING</code>), 由補償 Worker 攜帶<strong>同一組冪等鍵</strong>採「<strong>非同步回調為主 + 有限次數指數退避主動查詢為輔</strong>」收斂; 超出最大重試視窗轉入對帳人工處置佇列.</li>
+<li><strong>多帳戶鎖定順序</strong>: 同交易涉及雙方帳戶扣款與入帳時, 一律依 <code>ORDER BY account_id ASC</code> 固定升序加鎖, 從根本消除死鎖循環等待.</li>
+</ul>
+<h3>1.4 T+0 流式 + T+1 批次三方自動化對帳</h3>
+<ol>
+<li><strong>T+0 流式對帳 (分鐘級準即時)</strong>:
+   - 比對三份資料源是否一致: 「業務訂單狀態聚合金額」 vs. 「錢包凍結與可用餘額變動」 vs. 「複式記帳 <code>postings</code> 明細」.</li>
+<li><strong>T+1 批次對帳 (日切全量)</strong>:
+   - 每日拉取外部 PSP / 銀行清算對帳檔, 與內部 <code>journal_entries</code> 逐筆核對金額、幣別、手續費與狀態 (抓出長款、短款與狀態漂移).</li>
+<li><strong>止損優先鐵律</strong>:
+   - 發現 Diff 一律<strong>先自動掛起異常訂單與對應帳戶出金權限</strong>並發 P0 告警; 僅對明確超時且狀態完全可驗證的中間態自動補償, 絕不盲目自動補發資金.</li>
+</ol>
+<h3>1.5 多區域高可用拓撲 (Multi-Region HA)</h3>
+<ul>
+<li>避開跨洲分散式鎖 (<code>100-200 ms</code> RTT 會直接打垮高併發寫入).</li>
+<li>按業務區域或 <code>currency</code> 切分 <strong>Home Region</strong> 分片雙活: 同城多可用區同步複製保 <code>RPO = 0</code>, 跨洲際走非同步複製與最終合規一致性 (對位 Data SDLC).</li>
+</ul>
+<hr />
+<h2>2. Payment Gateway Architecture: PSP 編排、冪等、Webhook 與 PCI 隔離</h2>
+<h3>2.1 PSP Orchestration &amp; Smart Routing</h3>
+<ul>
+<li>透過統一 <strong>Anti-Corruption Layer (ACL)</strong> 抽象閘道整合多個上游 PSP (如 Stripe, Adyen, 區域本地收單行 / LPM).</li>
+<li><strong>動態路由引擎</strong>: 綜合評估「通道手續費 (MDR / Interchange)」、「即時授權成功率 (Auth Rate, 滑動視窗計算)」、「幣別與發卡行國家親和性」及「各 PSP 獨立 <strong>Circuit Breaker</strong> 健康狀態」動態計算權重.</li>
+<li><strong>故障秒級切換</strong>: 當單一 PSP 5xx 飆升或 P99 延遲超標觸發熔斷, 流量在毫秒級無感切換至備援 PSP.</li>
+</ul>
+<h3>2.2 End-to-End Idempotency Key (<code>idempotency_key</code> + <code>request_hash</code>)</h3>
+<p>所有支付意圖建立、請款與退款 API 強制要求 Client 帶 <code>Idempotency-Key</code> (UUID), 後端鎖定 <code>(merchant_id, idempotency_key)</code> 唯一索引並儲存 <code>SHA-256(canonical_request_payload)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>Key 存在</th>
+<th><code>request_hash</code> 相符</th>
+<th>處理狀態</th>
+<th>HTTP 回應與行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次請求</td>
+<td>否</td>
+<td>-</td>
+<td>建立中</td>
+<td>寫入佔位紀錄, 執行扣款並持久化結果</td>
+</tr>
+<tr>
+<td>網路重試</td>
+<td>是</td>
+<td>是</td>
+<td>已完成</td>
+<td>直接重播首次快取的回應結果 (<code>200</code> / <code>201</code>)</td>
+</tr>
+<tr>
+<td>併發連點</td>
+<td>是</td>
+<td>是</td>
+<td>處理中</td>
+<td>回 <code>409 Conflict</code> (提示稍後查詢/重試)</td>
+</tr>
+<tr>
+<td>惡意/錯用改包</td>
+<td>是</td>
+<td><strong>否</strong> (如金額/幣別被改)</td>
+<td>任意</td>
+<td>嚴格攔截並回 <code>422 Unprocessable Entity</code></td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Auth / Capture / Void / Refund / Chargeback 生命週期</h3>
+<ul>
+<li><strong>Auth vs. Capture</strong>: Auth 僅做額度圈存 (授權保留), Capture 才真正觸發資金請款 (支援多次部分請款, 累加不可超過 Auth 上限).</li>
+<li><strong>Void vs. Refund</strong>: 清算截帳前取消交易走 <strong>Void</strong> (解除圈存, 通常免通道退貨費); 已清算請款後退回走 <strong>Refund</strong> (支援部分退款累加校驗).</li>
+<li><strong>Chargeback / Dispute</strong>: 獨立追蹤拒付爭議狀態機 (<code>DISPUTE_OPEN -&gt; EVIDENCE_SUBMITTED -&gt; WON / LOST</code>), 觸發時即時與風控/對帳聯動凍結相關商戶待結算餘額.</li>
+</ul>
+<h3>2.4 Webhook 安全驗簽、亂序與 DLQ</h3>
+<ol>
+<li><strong>驗簽與防重放</strong>:
+   - 必須使用<strong>未經 JSON 重新序列化的 Raw Body</strong> 計算 <code>HMAC-SHA256</code>.
+   - 使用 <strong>Constant-Time Compare</strong> (<code>hmac.Equal</code> / <code>MessageDigest.isEqual</code>) 防止時序側信道攻擊.
+   - 驗證 Signature Header 內的 Timestamp 落在容許時間窗 (如 <code>&lt;= 5 分鐘</code>) 內, 擋掉歷史封包重放.</li>
+<li><strong>亂序與投遞容錯</strong>:
+   - 網路重試常導致 <code>payment.succeeded</code> 比 <code>payment.created</code> 先到, 或同一通知連送 5 次.
+   - 處理器先寫入 <code>webhook_events(provider, event_id)</code> 唯一索引去重, 再對核心交易表執行 <strong>狀態機 CAS</strong> (明確禁止終態 <code>REFUNDED</code> / <code>CAPTURED</code> 被遲到舊事件覆蓋逆轉).
+   - 暫時性失敗採 Exponential Backoff + Jitter 重試; 超過上限進入 Dead Letter Queue (DLQ) 並提供人工檢視與安全 Replay 工具.</li>
+</ol>
+<h3>2.5 PCI-DSS Scope Minimization (Tokenization Vault)</h3>
+<ul>
+<li><strong>核心原則</strong>: 原始卡號 (PAN) 與安全碼 (CVV) <strong>絕對禁止</strong>進入核心業務伺服器記憶體、資料庫或日誌系統.</li>
+<li><strong>CDE 網域極小化</strong>:</li>
+<li>前端透過 PSP Hosted Fields / Elements SDK 或獨立隔離的 <strong>PCI Tokenization Vault (獨立網路與 HSM/KMS 加密 CDE 網域)</strong> 直接交換出代理憑證 (<code>pm_tok_xxx</code>).</li>
+<li>核心商業系統 DB 只保存 <code>pm_tok_xxx</code>、卡別、到期月年與末四碼, 將 95% 以上業務服務與工程師完全移出 PCI-DSS Level 1 稽核範圍.</li>
+</ul>
+<hr />
+<h2>3. Business Domain Deep Dive: Billing Account, C&amp;S, Refund &amp; Chargeback</h2>
+<p>從技術走向商業落地時, 錢包與支付閘道工程師必須精通四大業務域狀態與資金生命週期: <strong>Billing Account (計費與商戶多科目帳務)</strong>、<strong>C&amp;S (Clearing &amp; Settlement 清結算)</strong>、<strong>Refund / Clawback (退款與逆向追償)</strong> 與 <strong>Chargeback / Risk (拒付爭議與 3DS2 風控)</strong>.</p>
+<h3>3.1 Billing Account, Marketplace Split &amp; FX Lock</h3>
+<ol>
+<li><strong>商戶計費帳戶四科目模型 (Merchant Billing Sub-Accounts)</strong>:
+   - 單一商戶不應只有一個餘額數字, 必須在複式帳本上拆分:<ul>
+<li><code>PENDING_UNSETTLED</code>: 已授權/已請款但尚在銀行清算或 <code>T+N</code> 結算遲滯期內的資金 (不可提領).</li>
+<li><code>AVAILABLE_PAYOUT</code>: 已過清算確認且扣除通道費/保證金後, 可參與下期自動撥款的餘額.</li>
+<li><code>ROLLING_RESERVE</code>: 依風險等級預留 <code>5%–10%</code> 滾動保證金 (例如滾動凍結 <code>90</code> 天) 以吸收未來退款與拒付風險.</li>
+<li><code>FEE_PAYABLE / TAX_GST</code>: 平台抽成手續費、PSP 過帳費與應付稅額 (如新加坡 GST), 獨立入帳便於月結開票 (Invoicing) 與稅務稽核.</li>
+</ul>
+</li>
+<li><strong>Marketplace Split Payments (多方分帳與 PayFac 託管)</strong>:
+   - 一筆 <code>$100</code> 平台訂單可能拆為: 子商戶 A <code>$75</code> + 子商戶 B <code>$15</code> + 平台抽成 <code>$8</code> + 稅費 <code>$2</code>.
+   - 所有拆帳明細必須作為<strong>同一個 <code>journal_id</code> 下的多筆 <code>postings</code></strong> 寫入複式帳本, 保證 <code>SUM(split) == captured_amount</code> 且無 1 分錢捨入誤差 (餘數歸屬規則明確化, 例如 Remainder Allocation Rule).</li>
+<li><strong>Multi-Currency FX 鎖匯與匯兌損益</strong>:
+   - 報價時產生帶過期時間 (<code>expires_at</code>, 如 60 秒或 15 分鐘) 的 <code>fx_quote_id</code> 鎖定匯率與 Markup.
+   - 授權時匯率與清算時銀行實際入帳匯率若有差異, 必須顯式計入 <strong><code>FX_GAIN_LOSS</code></strong> 會計科目, 不可直接覆蓋原始交易本金.</li>
+</ol>
+<h3>3.2 Clearing &amp; Settlement (C&amp;S) 清結算與撥款軌道</h3>
+<ol>
+<li><strong>Authorization vs. Clearing vs. Settlement</strong>:
+   - <strong>Authorization (即時授權)</strong>: 凍結持卡人額度, 產生 Auth Code, 此時資金尚未實際跨行移動.
+   - <strong>Clearing (批次清算)</strong>: 日切 (<code>Cut-off Window</code>) 後提交或接收卡組織/收單行 <strong>Clearing File</strong> (含實際 Interchange Fee、Scheme Fee、匯率與清算金額), 商戶帳務由 <code>PENDING_UNSETTLED</code> 轉入 <code>AVAILABLE_PAYOUT</code>.
+   - <strong>Settlement &amp; Payout (資金撥款)</strong>: 依 <code>T+0 / T+1 / T+N</code> 週期將資金透過銀行軌道 (<code>FAST</code>/<code>GIRO</code>/<code>PayNow</code>、<code>SEPA</code>、<code>ACH</code>、<code>SWIFT</code>) 撥付給商戶.</li>
+<li><strong>Gross vs. Net Settlement (全額 vs. 淨額軋差結算)</strong>:
+   - <strong>Gross Settlement</strong>: 先全額撥付 <code>$100</code> 給商戶, 月底再另行向商戶開立 Invoice 收取 <code>$3</code> 手續費 (易產生商戶欠費呆帳風險).
+   - <strong>Net Settlement (主流風控做法)</strong>: 在結算批次內執行軋差 (<code>Net Payout = Gross Captured - Refunds - Chargebacks - Fees - Rolling Reserve</code>), 只撥付淨額並自動產出對帳 Settlement Statement.</li>
+<li><strong>Payout Failure &amp; Bank Return Handling (撥款退票處理)</strong>:
+   - 銀行帳戶凍結或帳號錯誤可能導致 <code>T+2</code> 才收到銀行退票 (<code>R01/R03</code> Return). Payout 必須具備顯式 <code>PAYOUT_SENT -&gt; PAYOUT_RETURNED</code> 補償流程: 收到退票立刻寫入紅沖分錄把款項退回商戶 <code>AVAILABLE_PAYOUT</code> 並暫停自動出金, 通知商戶更新銀行資料, 嚴禁重複打款.</li>
+</ol>
+<h3>3.3 Refund, Reversal, Clawback &amp; Chargeback Lifecycle</h3>
+<table>
+<thead>
+<tr>
+<th>逆向交易類型</th>
+<th>發生時機與資金規則</th>
+<th>關鍵工程與帳務處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Auth Reversal / Void</strong></td>
+<td>尚未進入 Clearing 切帳前取消</td>
+<td>立即釋放凍結額度, 通常<strong>免收通道手續費</strong>; 不可與 Post-clearing Refund 混用同一接口</td>
+</tr>
+<tr>
+<td><strong>Partial / Full Refund</strong></td>
+<td>已 Clearing / Captured 後退回給買家</td>
+<td>原子檢核 <code>refunded_minor + req &lt;= captured_minor</code>; 明確區分 <strong>MDR/Scheme Fee 是否退還</strong> (多數收單行不退原交易手續費)</td>
+</tr>
+<tr>
+<td><strong>Split Refund Clawback</strong></td>
+<td>平台型多方分帳訂單發生部分或全額退款</td>
+<td>依原分帳比例計算各子商戶應返還金額 (<code>Clawback</code>); 若子商戶餘額不足則轉入 <code>NEGATIVE_BALANCE</code> 負餘額科目, 從後續進帳或 Rolling Reserve 優先扣抵</td>
+</tr>
+<tr>
+<td><strong>Chargeback / Dispute</strong></td>
+<td>持卡人向發卡行提出未授權或商品爭議</td>
+<td>狀態機: <code>RETRIEVAL -&gt; DISPUTE_OPEN -&gt; REPRESENTMENT (提交物流/3DS 證據) -&gt; WON / LOST</code>; 收到 <code>DISPUTE_OPEN</code> 立即從 <code>AVAILABLE/RESERVE</code> 圈存爭議款 + Dispute Fee; 監控商戶拒付率 <code>&lt; 0.9%</code> 防卡組織罰款</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 Risk, 3DS2 &amp; Merchant KYB Lifecycle</h3>
+<ul>
+<li><strong>Merchant KYB &amp; Tiered Settlement</strong>: 依商戶行業風險碼 (<code>MCC</code>) 與 KYB 審查等級動態配置結算延遲 (<code>T+1</code> vs <code>T+7</code>) 與 <code>Rolling Reserve</code> 比例 (<code>0%</code> vs <code>10%</code>).</li>
+<li><strong>EMV 3-D Secure (3DS2) Frictionless vs. Challenge</strong>: 結合交易金額、裝置指紋與發卡行風險評分決定是否申請 SCA 免驗證 (Frictionless) 以拉高 Conversion Rate, 同時透過 3DS2 Liability Shift 將部分欺詐拒付責任轉移給發卡行.</li>
+</ul>
+<hr />
+<h2>4. Java vs. Go 金流核心程式碼實作對照</h2>
+<h3>3.1 Java (Spring Boot): 狀態機 CAS + 複式分錄原子寫入</h3>
+<pre><code class="language-java">@Service
+public class WalletLedgerService {
+    private final WalletOrderRepo orderRepo;
+    private final AccountRepo accountRepo;
+    private final JournalRepo journalRepo;
+
+    @Transactional(rollbackFor = Exception.class)
+    public void captureFrozenFunds(
+            String orderId, long expectedVer, String idemKey,
+            long userFrozenAccId, long merchantSettleAccId, long amountMinor) {
+        if (amountMinor &lt;= 0) {
+            throw new IllegalArgumentException(&quot;amountMinor must be positive&quot;);
+        }
+
+        // 1. 狀態機 CAS: 僅允許 FROZEN / CAPTURING -&gt; CAPTURED, 攔截終態逆轉與併發重入
+        int updated = orderRepo.compareAndSetStatus(
+            orderId, List.of(&quot;FROZEN&quot;, &quot;CAPTURING&quot;), &quot;CAPTURED&quot;, expectedVer
+        );
+        if (updated == 0) {
+            throw new ConcurrentStateConflictException(&quot;Conflict order=&quot; + orderId);
+        }
+
+        // 2. 寫入不可變複式憑證 (Unique Key 保冪等) + 兩筆借貸分錄 SUM = 0
+        long journalId = journalRepo.insertIgnore(idemKey, &quot;CAPTURE&quot;, orderId);
+        journalRepo.insertPosting(journalId, userFrozenAccId, -1, amountMinor);
+        journalRepo.insertPosting(journalId, merchantSettleAccId, +1, amountMinor);
+
+        // 3. 確定性主鍵升序加鎖更新帳戶餘額, 消滅死鎖循環等待
+        long firstId = Math.min(userFrozenAccId, merchantSettleAccId);
+        long secondId = Math.max(userFrozenAccId, merchantSettleAccId);
+        accountRepo.lockAndApplyDelta(firstId, firstId == userFrozenAccId ? -amountMinor : +amountMinor);
+        accountRepo.lockAndApplyDelta(secondId, secondId == userFrozenAccId ? -amountMinor : +amountMinor);
+    }
+}
+</code></pre>
+<h3>3.2 Golang: Gateway 冪等請求雜湊校驗 + Webhook Constant-Time HMAC 驗簽</h3>
+<pre><code class="language-go">package gateway
+
+import (
+    &quot;crypto/hmac&quot;
+    &quot;crypto/sha256&quot;
+    &quot;encoding/hex&quot;
+    &quot;errors&quot;
+    &quot;math&quot;
+    &quot;strconv&quot;
+    &quot;time&quot;
+)
+
+var (
+    ErrIdempotencyConflict = errors.New(&quot;request in progress (409)&quot;)
+    ErrPayloadMismatch     = errors.New(&quot;idempotency key reused with different payload (422)&quot;)
+    ErrInvalidWebhookSig   = errors.New(&quot;invalid or expired webhook signature&quot;)
+)
+
+func PayloadHash(rawBody []byte) string {
+    sum := sha256.Sum256(rawBody)
+    return hex.EncodeToString(sum[:])
+}
+
+// VerifyWebhookHMAC 使用 Raw Body + Constant-Time Compare + 5 分鐘防重放時間窗
+func VerifyWebhookHMAC(secret, rawBody []byte, tsHeader, sigHex string, now time.Time) error {
+    tsSec, err := strconv.ParseInt(tsHeader, 10, 64)
+    if err != nil {
+        return ErrInvalidWebhookSig
+    }
+    if math.Abs(float64(now.Unix()-tsSec)) &gt; 300 {
+        return ErrInvalidWebhookSig
+    }
+
+    mac := hmac.New(sha256.New, secret)
+    mac.Write([]byte(tsHeader))
+    mac.Write([]byte(&quot;.&quot;))
+    mac.Write(rawBody)
+    expected := mac.Sum(nil)
+
+    got, err := hex.DecodeString(sigHex)
+    if err != nil || !hmac.Equal(expected, got) {
+        return ErrInvalidWebhookSig
+    }
+    return nil
+}
+</code></pre>
+<hr />
+<h2>5. 跨職級系統設計與組織決策題庫 (Q1 – Q14, 含評分準則)</h2>
+<h3>Q1 [Junior] 貨幣金額精度與基本請款 API 冪等防呆</h3>
+<p><strong>問題</strong>: 設計 <code>POST /v1/charges</code> 請款 API 時, 為什麼不能用 <code>float</code> / <code>double</code> 表示金額? 網路逾時重送同一筆請求該如何防重?
+- <strong>參考答案</strong>:
+  - 浮點數二進位無法精確表示十進位小數 (例如 <code>0.1 + 0.2 != 0.3</code>), 多筆分帳累加必生 1 分錢誤差導致對帳永遠不平; 全系統一律使用 <code>int64</code> / <code>BIGINT</code> 最小貨幣單位 (<code>minor units</code> + <code>currency</code> ISO 4217).
+  - 請求強制帶 <code>Idempotency-Key</code>, 伺服器鎖定 <code>(merchant_id, idempotency_key)</code> 唯一索引, 確保重複網路重試只會執行一次實際扣款.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 講出 IEEE 754 精度問題、不同幣別小數位數差異 (USD 2 位 vs JPY 0 位) 與複合唯一鍵冪等保護.
+  - <strong>Red Flag</strong>: 建議用 <code>double</code> 四捨五入或只在前端做按鈕防連點.</p>
+<h3>Q2 [Junior / Mid] Payment Gateway 冪等鍵衝突檢查與 Webhook 安全防禦</h3>
+<p><strong>問題</strong>: 實作對外 <code>POST /v1/payments</code> 扣款 API 與接收第三方 PSP Webhook 回調端點時, 怎麼設計 <code>Idempotency-Key</code> 防止金額被篡改重送? 又該如何防禦偽造 Webhook 與亂序重複投遞?
+- <strong>參考答案</strong>:
+  - <strong>API 冪等與 Payload 綁定</strong>: 鎖定 <code>(merchant_id, idempotency_key)</code> 並儲存 <code>request_hash</code> (SHA-256). 同 Key 且同 Hash 直接重播首次回應; 處理中回 <code>409</code>; 同 Key 但 <code>request_hash</code> 不同 (例如改了 <code>amount</code> 或 <code>currency</code>) 直接回 <code>422 Unprocessable Entity</code> 攔截.
+  - <strong>Webhook 防禦</strong>: 以 Raw Body 驗證 <code>HMAC-SHA256</code> 簽章並使用 Constant-time comparison (<code>hmac.Equal</code> / <code>MessageDigest.isEqual</code>) 防時序攻擊, 配合 Timestamp 窗口 (&lt;= 5 分鐘) 擋重放. 消費端以 <code>event_id</code> 唯一鍵去重, 並對業務單據執行狀態機 CAS 防止 <code>refunded</code> 被遲到的 <code>captured</code> 事件逆轉覆蓋; 永久失敗入 DLQ 待查.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 提出 <code>request_hash</code> 綁定冪等鍵, Constant-time 驗簽, 時間窗防重放與狀態機防亂序逆轉.
+  - <strong>Red Flag</strong>: 只檢查 <code>idempotency_key</code> 存在卻忽略 Payload 變更, 或用 <code>==</code> 比對簽章.</p>
+<h3>Q3 [Mid] Auth / Capture / Void / Refund 狀態機與部分退款邊界</h3>
+<p><strong>問題</strong>: 用戶預授權 <code>$100</code>, 商家實際請款 <code>$80</code>, 之後用戶分兩次申請退款 <code>$50</code> 與 <code>$40</code>, 系統該如何設計狀態機與並行控制避免退超過 <code>$80</code>?
+- <strong>參考答案</strong>:
+  - Auth (<code>$100</code>) -&gt; Partial Capture (<code>$80</code>, 同時或結單後自動 Void 剩餘 <code>$20</code> 圈存額度).
+  - 維護單據 <code>captured_amount = 8000</code>, <code>refunded_amount = 0</code> 與 <code>version</code>. 每次退款在 DB 交易內執行條件更新: <code>UPDATE orders SET refunded_amount = refunded_amount + ?, version = version + 1 WHERE order_id = ? AND refunded_amount + ? &lt;= captured_amount AND version = ?</code>, 第二筆 <code>$40</code> 會因 <code>5000 + 4000 &gt; 8000</code> 被原子拒絕.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 區分 Auth 上限與 Captured 金額, 用單條原子條件 UPDATE 擋掉併發超退.
+  - <strong>Red Flag</strong>: 先 <code>SELECT refunded_amount</code> 在應用層相加再 <code>UPDATE</code> (TOCTOU 競態超退漏洞).</p>
+<h3>Q4 [Senior] 錢包熱點帳戶鎖競爭 (Hot Account Lock Contention)</h3>
+<p><strong>問題</strong>: 大促期間平台手續費戶與頭部商家帳戶每秒數萬筆入帳導致 MySQL 單行鎖死結超時, 怎麼突破單行鎖上限並同時保證帳實一致?
+- <strong>參考答案</strong>:
+  - 單純加大連線池或 <code>SELECT ... FOR UPDATE</code> 只會把 DB 打死. 解法一: <strong>Balance Sub-bucketing</strong> (把單一熱點戶拆成 <code>N</code> 個子桶, 依 <code>hash(order_id) % N</code> 寫入把鎖競爭分散 <code>N</code> 倍). 解法二: <strong>Batch Ledgering</strong> (交易明細先 Append-Only 寫流水或分區 MQ, 非同步背景 Worker 按帳戶每百毫秒批次合併加總更新總餘額).
+  - 搭配確定性主鍵升序加鎖 (<code>ORDER BY account_id ASC</code>) 避免多方交易死鎖, 並以 <code>T+0</code> / <code>T+1</code> 對帳確保彙總與明細永遠吻合.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 清楚給出 Sub-bucketing 與 Batch Ledgering 取捨 (即時可見性 vs 吞吐量) 及多帳戶加鎖排序.
+  - <strong>Red Flag</strong>: 企圖用 Redis 單純算總額不落帳本, 或靠單行樂觀鎖無限重試硬扛萬級 QPS.</p>
+<h3>Q5 [Senior] RPC Read Timeout 未知態 (Unknown State) 與重試風暴防禦</h3>
+<p><strong>問題</strong>: 呼叫下游帳務服務凍結/解凍資金或呼叫外部 PSP 請款時遇到 <code>3%</code> 的 Read Timeout, 該怎麼設計狀態機與補償機制?
+- <strong>參考答案</strong>:
+  - Read Timeout 屬於 <strong>Unknown State</strong>, 嚴禁直接判失敗回滾或 Release 解凍. 單據必須留在中間態 (<code>CAPTURING</code> / <code>RELEASING</code>), 由獨立補償 Worker 帶<strong>同一組冪等鍵</strong>執行「<strong>非同步回調為主 + 有限次數指數退避 + Jitter 主動查詢為輔</strong>」.
+  - 同步層設嚴格 Retry Budget / 熔斷器防止 Retry Storm 把下游已經很慢的 DB 行鎖打到全線雪崩; 超過重試視窗轉入對帳人工處置.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 守住 Timeout 不可直判失敗底線, 並能說明同步重試如何放大行鎖競爭形成雪崩.
+  - <strong>Red Flag</strong>: Timeout 直接發反向解凍補償 (造成雙倍出款資損) 或同步迴圈無限重試.</p>
+<h3>Q6 [Senior] Double-Entry Ledger 複式記帳模型與紅沖調帳</h3>
+<p><strong>問題</strong>: 為什麼高精準度錢包必須採用複式記帳 (<code>accounts</code> / <code>journal_entries</code> / <code>postings</code>) 而不能只維護一張 <code>user_wallet(user_id, balance)</code>?
+- <strong>參考答案</strong>:
+  - 單一餘額表無法回答「錢從哪裡來、往哪裡去」, 一旦發生併發蓋寫或 Bug, 事後無法稽核追溯.
+  - 複式記帳拆為三表: 帳戶表、憑證表與 Append-Only 分錄表, 強制單一 Journal 內 <code>SUM(debit) == SUM(credit)</code>. 每一分錢的進入與離開都有對手科目 (Available / Frozen / Clearing / Fee / Merchant), 調帳只能補寫反向紅沖憑證, 歷史軌跡永遠不可篡改.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 講清資金守恆不變量與 Append-Only 紅沖設計, 並知道分錄膨脹後的歸檔/分區與快照彙總策略.
+  - <strong>Red Flag</strong>: 允許直接 <code>UPDATE postings</code> 或 <code>UPDATE user_wallet SET balance = balance - x</code> 而不留不可變憑證.</p>
+<h3>Q7 [Staff] Multi-PSP 智能路由中台與秒級故障熔斷切換</h3>
+<p><strong>問題</strong>: 公司擴展多國市場串接 Stripe, Adyen 與多間本地收單行 (LPM), 如何設計 Multi-PSP Smart Routing 在費率、授權成功率與通道故障之間動態最佳化?
+- <strong>參考答案</strong>:
+  - Gateway 透過統一 ACL 隔離各家 PSP 差異; Smart Router 依「通道 MDR 費率」、「近 5-15 分鐘滑動視窗 Auth Rate」、「BIN 發卡國/幣別親和性」計算加權評分, 同時保留 <code>5%</code> Shadow / Canary 流量探測備援通道健康度.
+  - 每個 PSP 配獨立 <strong>Circuit Breaker</strong> (監控 5xx 與 Timeout 率); 觸發熔斷時新請求秒級切流至備援通道, 但<strong>進行中的未知態交易仍必須對原 PSP 查詢收斂</strong> (不可對新 PSP 重送同一筆可能已成功的交易造成重複扣款!).
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 關鍵點在「熔斷切換只針對新意圖, 已發出但 Timeout 的未知態絕對不可改路由重送給另一家 PSP」.
+  - <strong>Red Flag</strong>: 收到 PSP A Timeout 後直接路由給 PSP B 重刷一次 (必生雙重扣款客訴與拒付).</p>
+<h3>Q8 [Staff] T+0 流式 + T+1 批次三方自動化對帳與止損系統</h3>
+<p><strong>問題</strong>: 系統日處理千萬筆交易與數十萬筆跨境清算, 怎麼設計自動化對帳系統? 發現對帳不平 (Diff) 時第一步該做什麼?
+- <strong>參考答案</strong>:
+  - 採雙層三方核對: <strong>T+0 流式對帳</strong>每分鐘比對「業務訂單狀態聚合金額 / 錢包凍結餘額 / 複式分錄 postings」及時抓出狀態機漏單; <strong>T+1 批次對帳</strong>日切拉取外部 PSP/銀行清算檔, 解決跨日切帳時區差 (In-Flight 緩衝窗) 後做逐筆狀態與手續費核對.
+  - <strong>止損鐵律</strong>: 發現 Diff 優先自動掛起問題訂單與對應帳戶出金權限並發 P0 告警, 僅對明確超時且安全可驗證的中間態執行自動補償.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 考慮時區日切 In-Flight 交易、三方資料源互證及 Diff 優先凍結止損.
+  - <strong>Red Flag</strong>: 只比「當日總金額加總」而不比逐筆狀態, 或發現差額不先凍結出金就自動補錢.</p>
+<h3>Q9 [Staff] 跨區域合規落地與多幣別錢包 Home-Region 分片架構</h3>
+<p><strong>問題</strong>: 平台同時服務歐洲、新加坡與美洲用戶並受當地資料落地合規要求, 如何設計錢包跨區高可用而不被跨洲延遲拖垮?
+- <strong>參考答案</strong>:
+  - 嚴禁跨大洲分散式交易或同步雙寫 (<code>100-200 ms</code> RTT 會打死高併發). 依用戶歸屬區或 <code>fiat_currency</code> 切分 <strong>Home Region</strong>, 同城多 AZ 同步複製保 <code>RPO = 0</code>.
+  - 跨區匯出/清算走非同步結算與最終一致性事件, 並透過明確的 Data SDLC 控管 PII 與跨區資料遷移粒度 (支援單用戶級漸進換區與可回滾驗證).
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 提出 Home Region 分片、同城同步 vs 跨洲非同步邊界與可回滾遷移粒度.
+  - <strong>Red Flag</strong>: 提議架設橫跨歐亞美的同步 Paxos/2PC 全球單一帳本庫.</p>
+<h3>Q10 [Principal / Director] Build vs. Buy PSP Orchestrator 與 PCI-DSS / 全球牌照邊界</h3>
+<p><strong>問題</strong>: 組織準備把支付架構升級為全球多通道中台: 團隊爭論是否該從零自研卡號 Vault 與全球卡組織收單直連, 還是整合現成 PSP 與第三方 Vault? 身為 Principal / Director 你如何界定技術與合規投資邊界?
+- <strong>參考答案</strong>:
+  - <strong>PCI-DSS Scope Minimization</strong>: 自建並維持全網域 PCI-DSS Level 1 (HSM, QSA 年度稽核, 網路實體隔離) 成本極高且會拖慢 95% 業務研發. 優先採用 <strong>Tokenization Vault (隔離極小化 CDE 或 PSP Hosted Fields)</strong> 確保原始 PAN/CVV 永不進主業務 DB 與日誌.
+  - <strong>Build vs. Buy 投資邊界</strong>: <strong>Buy</strong> 各地監理牌照與卡組織 (Visa/Mastercard) ISO 8583 收單直連 (交給 Stripe / Adyen / 本地持牌 PSP); <strong>Build</strong> 自身掌握的 <strong>Payment Orchestration ACL, 路由策略, 複式帳本與對帳平台</strong> — 既避免單一 PSP 費率與宕機鎖定, 又不盲目重造高合規門檻的收單輪子.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 清楚計算 PCI CDE 縮減帶來的工程交付槓桿, 且精準切分「買牌照/收單」vs.「建編排/帳本控制面」.
+  - <strong>Red Flag</strong>: 低估 PCI QSA 與牌照門檻要把 PAN 存主業務 MySQL, 或反之把整個核心帳務狀態鎖死在單一 PSP 內.</p>
+<h3>Q11 [Senior - Billing &amp; Refund] Marketplace 多方分帳退款回沖 (Clawback) 與子商戶負餘額處理</h3>
+<p><strong>問題</strong>: 平台訂單 <code>$100</code> 已分帳並結算給子商戶 A (<code>$80</code>)、平台手續費 (<code>$20</code>), 一週後買家申請全額退款 <code>$100</code>, 且子商戶 A 的錢包可用餘額已提領歸零 (<code>$0</code>). 系統與帳本怎麼處理才不會卡住買家退款也不會讓帳本不平?
+- <strong>參考答案</strong>:
+  - 買家退款體驗與內部資金追償必須解耦: 確認符合退款規則後, 先由平台自有備付金 / Clearing 墊付帳戶出款 <code>$100</code> 給買家 (保障買家端不延遲), 並在複式帳本記錄子商戶 A 的 <strong><code>NEGATIVE_BALANCE</code> / 應收追償科目 (<code>-$80</code>)</strong> 與平台手續費退還/承擔科目 (<code>-$20</code>).
+  - 同時觸發三層自動追償策略: (1) 優先從子商戶 A 的 <code>ROLLING_RESERVE</code> 保證金劃扣; (2) 凍結出金並對子商戶 A 未來新訂單的 <code>PENDING -&gt; AVAILABLE</code> 結算款自動抵扣; (3) 超過寬限期未補平轉入催收/法務流程.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 守住複式帳本 <code>SUM(debit) == SUM(credit)</code> (用平台墊付/負餘額應收科目平衡), 且兼顧買家體驗與 Rolling Reserve 自動抵扣.
+  - <strong>Red Flag</strong>: 因為子商戶餘額為 <code>$0</code> 就拒絕買家合法退款, 或直接把商戶餘額改為負數而不記錄墊付對手科目.</p>
+<h3>Q12 [Staff - C&amp;S] Clearing &amp; Settlement 切帳視窗、Netting 軋差與銀行退票 (Payout Return)</h3>
+<p><strong>問題</strong>: 設計跨國商戶的每日 Clearing &amp; Settlement (C&amp;S) 結算引擎時, 如何處理跨時區 Cut-off 邊界訂單, Gross vs. Net Netting, 以及銀行撥款 <code>T+2</code> 才回報帳號錯誤退票 (<code>Payout Return</code>) 的補償?
+- <strong>參考答案</strong>:
+  - <strong>Cut-off 確定性批次快照</strong>: 每個 Settlement Batch 鎖定明確的 <code>clearing_cutoff_at</code> 與冪等 <code>batch_id</code>, 嚴格只納入截至切帳前已進入 <code>CLEARED</code> 的明細 (遲到交易自動歸入下一期 <code>batch_id</code>, 確保同筆明細絕不跨批重複結算).
+  - <strong>Netting 軋差</strong>: 以 SQL/Batch 原子加總當期 <code>Captured - Refunds - Chargebacks - Fees - ReserveHold + ReserveRelease</code>, 若 Net 金額 <code>&gt; 0</code> 才產生單筆 Payout 指令寫入 <code>PAYOUT_PENDING</code> 並發往 <code>FAST/SEPA/ACH</code> 軌道.
+  - <strong>Payout Return 退票</strong>: 絕不靜默重試打款給同一個錯誤帳號; 收到銀行退票後 CAS 轉為 <code>PAYOUT_RETURNED</code>, 寫入紅沖分錄將資金全額退回商戶 <code>AVAILABLE_PAYOUT</code> 並標記銀行卡為 <code>INVALID</code> 等待商戶更新.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 提出 Batch 切帳冪等隔離、Netting 公式與退票自動紅沖停付機制.
+  - <strong>Red Flag</strong>: 用 <code>NOW()</code> 動態撈取未鎖定批次的交易做結算 (必發生漏單或重複打款), 或退票後自動無限重試出金.</p>
+<h3>Q13 [Staff - Dispute] Chargeback 爭議處理生命週期與 Rolling Reserve 風險聯動</h3>
+<p><strong>問題</strong>: 當發卡行傳來一筆 <code>$500</code> 的 Chargeback 通知時, Payment Gateway 與帳務系統應該立即觸發哪些自動化動作? 什麼情況下應該做 Representment 抗辯?
+- <strong>參考答案</strong>:
+  - 收到 <code>DISPUTE_OPEN</code> Webhook/檔案通知後, 狀態機建立不可變 Dispute 單並立即對商戶執行<strong>兩筆強制圈存</strong>: 爭議本金 (<code>$500</code>) + 卡組織爭議處理費 (Dispute Fee), 優先從 <code>AVAILABLE_PAYOUT</code> 扣款, 不足則動用 <code>ROLLING_RESERVE</code> 或轉 <code>NEGATIVE_BALANCE</code>.
+  - 自動收集結構化抗辯證據 (3DS2 ECI/CAVV 驗證紀錄、AVS/CVV 匹配結果、IP/裝置指紋、物流簽收單與退款政策紀錄), 評估「預期勝訴率 × 金額 &gt; 人工與仲裁成本」才提交 Representment; 若商戶月拒付率逼近 <code>0.9%</code> 門檻, 自動調高其 <code>Rolling Reserve %</code> 或切為強制 3DS2 Challenge.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 講清即時圈存、3DS2 Liability Shift 證據鏈與拒付率閾值聯動風控.
+  - <strong>Red Flag</strong>: 等 45 天抗辯失敗才扣商戶款 (屆時商戶早就捲款跑路).</p>
+<h3>Q14 [Staff / Principal - FX &amp; Billing] 跨幣別報價鎖匯 (<code>fx_quote_id</code>) 與匯兌損益入帳</h3>
+<p><strong>問題</strong>: 商家以 <code>SGD</code> 定價 <code>$100</code>, 美國買家選擇以 <code>USD</code> 結帳, Gateway 鎖定報價 <code>1 SGD = 0.74 USD</code>, 但兩天後卡組織實際以 <code>0.735</code> 清算入帳. 複式帳本該怎麼記帳才不會對不平?
+- <strong>參考答案</strong>:
+  - 在多幣別複式帳本中, <strong>單一 Journal 的借貸平衡必須在「同一幣別內」各自成立 (<code>SUM(debit_ccy) == SUM(credit_ccy)</code>)</strong>, 跨幣別轉換一律透過 <strong><code>FX_POSITION / FX_CLEARING</code> 過橋科目</strong>銜接兩種幣別分錄.
+  - 報價時產生帶 TTL 的 <code>fx_quote_id</code> (<code>guaranteed_rate</code>), 當兩天後實際銀行清算匯率 (<code>0.735</code>) 與鎖定匯率 (<code>0.74</code>) 出現差額時, 差額部分精確計入 <strong><code>FX_GAIN_LOSS</code> (平台匯兌損益科目)</strong>, 確保商戶應得 <code>SGD 100</code> 不受匯率波動侵蝕且兩邊幣別帳本皆完美試算平衡.
+- <strong>評分準則</strong>:
+  - <strong>Strong Hire</strong>: 知道單一幣別內借貸必須各自守恆、使用 FX Position 過橋科目並顯式入帳 <code>FX_GAIN_LOSS</code>.
+  - <strong>Red Flag</strong>: 在同一筆 Journal 混用 SGD 和 USD 數值直接加減, 導致會計試算表永遠無法平帳.</p>
+<hr />
+<h2>6. Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)</h2>
+<p>以下問題模擬資深 Staff / Principal / EM 面試官針對 <a href="../../resume/Resume.html">Resume.md</a> 實戰經歷的連續追問, 務必守住誠實邊界且不洩漏未公開內部細節.</p>
+<h3>G1. [多年期路線圖] ByteDance 錢包從 EU 資料遷移到跨 DC 備援的 6 階段演進</h3>
+<ul>
+<li><strong>追問</strong>: "你提到把'資料落在哪裡'從一次性搬遷變成平台屬性, 最後把維護成本降了 2 個職等. 一開始為什麼不直接做成通用平台? 這 3 年多你刻意妥協了什麼?"</li>
+<li><strong>強答結構</strong>:
+  1. <strong>承認第 1 年是刻意短期解</strong>: 面對不可談判的歐盟合規死線, 容許各服務各自接搬遷通道是準時交付的務實取捨.
+  2. <strong>粒度降維先控風險</strong>: 第 2 階段把全球換區從服務級停機搬家降為單用戶漸進可回滾換區, 在合規最終一致性下壓低爆炸半徑.
+  3. <strong>升格 Data SDLC 與收斂還債</strong>: 第 3-6 階段將規則寫進 Data SDLC 讓其他業務線自願接入 (無職權影響力), 並把歷史一次性通道收斂成單一跨 DC 傳輸與交易備援, 量化省下 2 個職等人力維護成本.</li>
+</ul>
+<h3>G2. [熱點分片與壓測] ~5M QPS 與資源受限下以 ~50% 擴容扛住 2x 流量壓測</h3>
+<ul>
+<li><strong>追問</strong>: "單 DC 流量翻倍 (2x) 為什麼只擴容 ~50% 就能扛住並守住 <code>99.99%</code> SLO? 錢包資料層的熱點分片是怎麼取捨的?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>擴容先解結構瓶頸而非線性堆機器: 調整分片策略 (常態依 <code>user_id</code> 分片保單用戶交易本地化, 遇特殊熱點場景切換依 <code>order_id</code> 分片散打鎖競爭), 消除 Go 熱路徑多餘 RPC 與記憶體逃逸配置, 精準校準連線池與背壓限流防止 Retry Storm.</li>
+<li>誠實補充 SLO 邊界: <code>99.99%</code> 可用性涵蓋正常與單組件故障, 僅單個資料中心基礎設施全毀除外.</li>
+</ul>
+<h3>G3. [資金安全與自動化對帳] 面對 Read Timeout 重試風暴與對帳 Diff 的實戰處置</h3>
+<ul>
+<li><strong>追問</strong>: "你在履歷提到錢包交易一致性與對帳. 當下游發生 Read Timeout 或 MQ 重複投遞時, 系統怎麼防止誤解凍或雙重出款?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>講架構機制形狀 (不洩漏內部系統名): 寫入路徑採顯式狀態機 CAS + 唯一冪等鍵; 遇到 Read Timeout 未知態嚴禁直判失敗解凍, 停在中間態交由補償 Worker 採回調為主 + 有限退避查詢收斂; 下游 <code>100k QPS</code> MQ 依業務鍵保序並作 Consumer 去重; 最終由自動化對帳兜底, 發現 Diff 優先掛起異常單與出金止損, 僅對安全可驗證中間態補償.</li>
+</ul>
+<h3>G4. [技術領導與共用框架] Change Healthcare 5 人 Tech Lead 與共用安全框架設計</h3>
+<ul>
+<li><strong>追問</strong>: "你在 Change Healthcare 開發了共用 EventBus, Secret Manager plugin 和 AWS Lambda 框架. 在金流或企業平台團隊裡, 如何避免共用框架變成阻礙迭代的過度封裝?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>觸發動機是消滅重複膠水碼與 Fortify / KMS 安全漏洞. 設計守「薄抽象 (Thin Abstraction)」與「逃生門」, 把 JWT unsubscribe 與 KMS 密鑰管理內建進框架預設值, 並透過團隊 Code Review 共識 (<code>30+</code> 場面試與審查標準) 讓大家用得比自己寫更安全省事.</li>
+</ul>
+<h3>G5. [誠實邊界] 面試 Payment Gateway / Staff 角色時, 如何定位 PCI-DSS 與卡組織直連經驗?</h3>
+<ul>
+<li><strong>追問</strong>: "我們這個 Payment Platform 職缺涉及全球多 PSP 整合與 PCI 合規, 你過去在 ByteDance 主要是錢包資料層, 對 Payment Gateway 與 PCI-DSS 實務有多深?"</li>
+<li><strong>強答結構 (誠實不誇大)</strong>:</li>
+<li><strong>直接對位核心共通點</strong>: 錢包資料層與 Payment Gateway 在「<code>int64</code> 精度、冪等狀態機 CAS、Read Timeout 未知態補償、熱點分片、Multi-Region 容錯與 T+0/T+1 對帳」上是完全共通的真戰經驗 (<code>~5M QPS</code> / <code>99.99%</code> SLO).</li>
+<li><strong>守住誠實邊界</strong>: 明確說明過去未主導過 PCI-DSS QSA 官方外部稽核簽證, 也未直接寫過 Visa/Mastercard ISO 8583 收單直連; 因此在 Gateway 架構設計上會採「Tokenization Vault 隔離 CDE 縮小稽核範圍 + 統一 ACL 編排持牌 PSP」務實落地.</li>
+</ul>
+<h3>G6. [雙語技術選型] 建置新世代 Wallet Ledger 與 Payment Gateway 時, 選 Go 還是 Java?</h3>
+<ul>
+<li><strong>追問</strong>: "你有 12+ 年 Go (<code>Kitex/gRPC</code>) 與 Java (<code>Spring Boot/Batch/Data</code>) 雙語經驗. 如果要從零建置新支付平台, 你怎麼選語言?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>依子系統性質與團隊結構務實拆分, 不陷入語言宗教:<ul>
+<li><strong>Payment Gateway / 高併發 Router / Webhook Dispatcher</strong>: 傾向 <strong>Go</strong> — 冷啟動快、記憶體佔用低、顯式錯誤與輕量 Goroutine 極適合大量外部 PSP HTTP/gRPC IO 與背壓熔斷.</li>
+<li><strong>複雜清結算引擎 / T+1 對帳 Batch / 多維計費</strong>: 傾向 <strong>Java (Spring Boot / Spring Batch)</strong> — 事務邊界框架與團隊生態成熟, 長期維護複雜商業與會計規則穩健.</li>
+</ul>
+</li>
+<li>跨語言不變的核心永遠是狀態機 CAS、複式分錄恆等式、Timeout 邊界與全鏈路可觀測性.</li>
+</ul>
+  </main>
+</body>
+</html>

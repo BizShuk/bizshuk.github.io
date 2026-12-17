@@ -32,10 +32,10 @@ context: fork
     - 記下正式名稱與唯一來源 URL 或本機路徑.
 2. 決定 category, sub-category 與檔名:
     - 先 `ls /Users/shuk/projects/product/bizshuk.github.io/pkg/notes/tech/` 或 `ls /Users/shuk/projects/product/bizshuk.github.io/pkg/notes/` 沿用既有 category (技術類既有 `anti-slop`, `app`, `claude-code`, `llm`, `memory`, `service`, `skill`, `tool`, `usage`, `video`, `web`; 非技術類既有 `movies`).
-    - 既有 category 都不合適才新建 kebab-case 目錄, 並在對應索引 (`pkg/notes/tech/README.html` 或 `pkg/notes/README.html`) 與 `pkg/notes/index.html` 的 `cat-meta` 新增一筆.
-    - 對照 `pkg/notes/tech/README.html` 的 sub-category 列 (`anti-slop/coding/`, `anti-slop/design/`, `anti-slop/writing/`, `memory/session/`, `service/generative-media/`, `service/workspace/`, `skill/animation/`, `skill/google-workspace/`, `web/water/`): 屬於某 sub-category 領域就放進該子目錄; 只有一份筆記的領域留在 category 根層.
-    - 放進 `anti-slop/` 的筆記, 同步在 `pkg/notes/tech/anti-slop/README.html` 的工具對照表補一列, 標出 `AI output` / `Human output` 是否適用與依據.
-    - 同 category 內有 2 份以上筆記共享更窄的領域 -> 新建 kebab-case sub-category, 把它們一起搬入, 修正搬移檔與其他筆記指向它們的相對連結 (`.html`), 並在對應 `README.html` 補上 `<category>/<sub-category>/` 一列.
+    - 既有 category 都不合適才新建 kebab-case 目錄, 並在對應索引 (`pkg/notes/tech/index.html` 或 `pkg/notes/index.html`) 的 `cat-meta` 新增一筆.
+    - 對照 `pkg/notes/tech/index.html` 的 sub-category 列 (`anti-slop/coding/`, `anti-slop/design/`, `anti-slop/writing/`, `memory/session/`, `service/generative-media/`, `service/workspace/`, `skill/animation/`, `skill/google-workspace/`, `web/water/`): 屬於某 sub-category 領域就放進該子目錄; 只有一份筆記的領域留在 category 根層.
+    - 放進 `anti-slop/` 的筆記, 同步在 `pkg/notes/tech/anti-slop/index.html` 的工具對照表補一列, 標出 `AI output` / `Human output` 是否適用與依據.
+    - 同 category 內有 2 份以上筆記共享更窄的領域 -> 新建 kebab-case sub-category, 把它們一起搬入, 修正搬移檔與其他筆記指向它們的相對連結 (`.html`), 並在對應 `index.html` 補上 `<category>/<sub-category>/` 一列.
     - 檔名: 專案 / 工具 / skill 用 `<repo-name>.html` (保留原始大小寫); 文章 / 貼文 / 清單可用 `<標題（作者或來源）>.html` 或 `<entity>.html`. 先執行 `find /Users/shuk/projects/product/bizshuk.github.io/pkg/notes -iname '*<entity>*'` 查重; 同名或同來源筆記已存在時直接更新該檔, 不另建.
 3. 蒐集基本 metadata 與原始內容 (見下方取證方式).
 4. 撰寫 HTML 筆記:
@@ -152,4 +152,4 @@ context: fork
 | Stats 沒寫日期 | 補上取得日期與方法 |
 | 視角太泛 (例如「品質」) | 換成可驗證的具體視角 (例如「檢索命中率」「每幀 draw call」) |
 | 在 repo 內 clone 或執行下載的程式 | clone 到 `/tmp/` 或 scratchpad 的獨立空目錄, 只讀 |
-| 新建 category 卻沒更新索引 | 在 `pkg/notes/tech/README.html` (或 `pkg/notes/README.html`) 與 `pkg/notes/index.html` 補一筆 |
+| 新建 category 卻沒更新索引 | 在 `pkg/notes/tech/index.html` 或 `pkg/notes/index.html` 補一筆 |

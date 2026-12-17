@@ -27,8 +27,8 @@ schedule.json  ──展開──▶  README.todo 受管區塊  ──▶  資�
 - `待辦即帳本 (The TODO is the Ledger)` — 狀態`只存在` [README.todo](../../README.todo)
   的受管區塊, 沒有第二份檔案. 勾選框與散文給人看, 行尾 HTML 註解給腳本讀, 兩者同時寫入.
   區塊外的手寫待辦一律原樣保留.
-- `配對 (The Pair)` — 一筆紀錄是兩個同幹名檔案: `.json` 放數值, `.md` 放口徑散文.
-  規範由資料集的 [README.md](../../README.md) 單一擁有.
+- `配對 (The Pair)` — 一筆紀錄是兩個同幹名檔案: `.json` 放數值, `.html` 放口徑散文.
+  規範由資料集的 [index.html](../../../pkg/resume/index.html) 單一擁有.
 
 ## 執行方式 (Usage)
 
@@ -79,12 +79,12 @@ python3 .agents/skills/employment-research/scripts/extract.py data/ --out outcom
 
 `verify` 必須在`乾淨的 context` 下執行, 且不得由寫出該檔的同一次 session 執行 —
 同 context 自我複查基本上只會自我確認. 稽核報告寫到
-`docs/audits/<period>__<CC>-audit.md`, 對帳器會據此自動結案.
+`docs/audits/<period>__<CC>-audit.html`, 對帳器會據此自動結案.
 
 ### 步驟 3 — 驗證
 
 `collect` 產出後一定要跑 `validate.py`, 修到通過為止. 它擋四層: 配對完整性,
-JSON Schema, 跨欄位不變式, 以及`每個有值的欄位都必須在 .md 的 Metric definitions
+JSON Schema, 跨欄位不變式, 以及`每個有值的欄位都必須在 .html 的 Metric definitions
 說明口徑`. 最後一層是這個資料集的核心契約, 不可繞過.
 
 ### 步驟 4 — 回報
@@ -118,7 +118,7 @@ JSON Schema, 跨欄位不變式, 以及`每個有值的欄位都必須在 .md �
 
 - `誠實的 null 勝過合理的猜測`. 沒有出版者, 發布日期, 可解析網址三者齊全的數字, 不進資料集.
 - `不跨市場比較`. 七個市場的畢業生就業率不是同一個量, 本資料集不提供換算. 詳見
-  [docs/scope.md](../../docs/scope.md).
+  [docs/scope.html](../../../pkg/resume/docs/scope.html).
 - `不外插, 不內插, 不沿用上期數值`. 該期沒有新發布就設 `stale: true`.
 - `不改他人期別的檔案`. 一次 collect 只寫一組配對.
 - `record 過的歷史不覆寫`. 要重開已結案任務用 `--reopen`, 會留下軌跡.
@@ -130,7 +130,7 @@ JSON Schema, 跨欄位不變式, 以及`每個有值的欄位都必須在 .md �
 | `schedule.json` | 事件排程. 新增市場或改發布月份就改這裡 |
 | `README.todo` | 手寫待辦 + 受管的任務帳本區塊. 區塊由腳本維護 |
 | `data/<period>/<period>__<CC>.{json,md}` | 資料配對 |
-| `docs/audits/<period>__<CC>-audit.md` | 稽核報告 |
+| `docs/audits/<period>__<CC>-audit.html` | 稽核報告 |
 | `.agents/skills/employment-research/schema/` | 資料 schema, 排程 schema, 控制詞彙 |
 | `.agents/skills/employment-research/prompts/` | collect 與 verify 提示詞 |
 | `.agents/skills/employment-research/scripts/` | `plan.py`, `validate.py`, `extract.py` |

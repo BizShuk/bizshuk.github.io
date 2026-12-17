@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>AI 推論服務與執行期 (AI Serving and Runtimes)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1.25rem 1rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      line-height: 1.3;
+      margin-top: 1.6em;
+      margin-bottom: 0.6em;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 3px solid var(--link);
+      background: #f9f8f4;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    details.frontmatter {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      background: #faf9f6;
+      font-size: 0.85rem;
+    }
+    details.frontmatter summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.frontmatter pre {
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+<h1>AI 推論服務與執行期 (AI Serving and Runtimes)</h1>
+<p>本文是為 <a href="../../jd/redhat/ai_specialist_solution_architect.apac_technology_sales.html">Red Hat AI Specialist Solution Architect</a>
+一類職缺所需的<code>推論層 (inference layer)</code> 知識整理, 目標是能在客戶白板前把
+<code>為什麼慢</code>, <code>旋鈕在哪</code>, <code>跨加速器怎麼一致</code> 三件事講清楚, 而不只是背產品名.</p>
+<p><code>適用對象</code>: 已熟 Kubernetes 與分散式系統, 但沒有自架過 LLM 推論服務的架構師.</p>
+<p><code>前置條件</code>:</p>
+<ul>
+<li>熟悉 Kubernetes Deployment, Operator, HPA 與 GitOps.</li>
+<li>知道 Transformer 的 attention 大致在算什麼, 不需要會推導.</li>
+</ul>
+<p><code>版本提醒</code>: 推論生態 2024 - 2026 年變動極快, 產品行為與 deprecation 狀態
+請在對客戶說明前以當期官方文件複核, 本文負責的是<code>不隨版本改變的判斷框架</code>.</p>
+<h2>術語 (Terminology)</h2>
+<table>
+<thead>
+<tr>
+<th>名詞</th>
+<th>定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Prefill</code></td>
+<td>一次把整段 prompt 餵進模型, 產生第一個 token 前的階段. 平行度高, 屬 <code>compute-bound</code></td>
+</tr>
+<tr>
+<td><code>Decode</code></td>
+<td>逐 token 自迴歸生成的階段. 每步只算一個 token, 屬 <code>memory-bandwidth-bound</code></td>
+</tr>
+<tr>
+<td><code>KV cache</code></td>
+<td>已算過的 token 之 Key / Value 張量快取, 避免每步重算整段歷史. 佔用視訊記憶體, 是容量瓶頸主角</td>
+</tr>
+<tr>
+<td><code>TTFT</code></td>
+<td>Time To First Token, 首 token 延遲. 由 prefill 長度與排隊決定, 對話式體驗的關鍵</td>
+</tr>
+<tr>
+<td><code>TPOT</code> / <code>ITL</code></td>
+<td>Time Per Output Token / Inter-Token Latency, 生成期每 token 間隔. 決定<code>打字速度</code>感受</td>
+</tr>
+<tr>
+<td><code>Throughput</code></td>
+<td>單位時間輸出 token 數 (整體吞吐), 決定每百萬 token 成本</td>
+</tr>
+<tr>
+<td><code>Goodput</code></td>
+<td>只計算<code>滿足 SLO 的請求</code>所貢獻的吞吐. 這才是容量規劃該用的指標</td>
+</tr>
+<tr>
+<td><code>Batching</code></td>
+<td>把多個請求合併成一次 GPU 運算, 是把 memory-bound 的 decode 拉回高使用率的唯一手段</td>
+</tr>
+</tbody>
+</table>
+<p><code>一句話的核心矛盾</code>: 加大 batch 提升 throughput, 但拉長 TTFT 與 TPOT.
+推論調校的全部工作, 就是在這條 <code>latency - throughput 帕累托曲線 (Pareto curve)</code> 上,
+挑一個符合客戶 SLO 的點.</p>
+<h2>第一部分 (Part 1): vLLM 的推論最佳化</h2>
+<p>vLLM 是目前開源推論引擎的事實標準, 也是 <code>Red Hat AI Inference Server</code> 的產品核心
+(Red Hat 於 2024 年併購 Neural Magic 後, 把 vLLM 加上 LLM Compressor 與驗證過的
+量化模型庫包裝成商用產品).</p>
+<h3>1.1 PagedAttention: 把 KV cache 當虛擬記憶體管</h3>
+<p><code>問題</code>: 傳統作法為每個請求預留<code>最大長度</code>的連續 KV 記憶體. 一個 max_model_len = 8192
+的請求就算只生成 100 token, 也佔住 8192 token 的空間, 實測浪費常達 <code>60% - 80%</code>.</p>
+<p><code>解法</code>: 借作業系統的分頁 (paging) 概念, 把 KV cache 切成固定大小的 <code>block</code> (預設 16 token),
+以 <code>block table</code> 做邏輯到實體的映射. 記憶體按需配置, 外部碎片趨近零,
+相同 prefix 的請求還能直接<code>共享同一批 block</code> (copy-on-write).</p>
+<p><code>架構師怎麼用這件事</code>: 這是 vLLM 相對於樸素實作能多塞 <code>2 - 4 倍</code> 併發的根因,
+也是 <code>prefix caching</code> 與 <code>KV cache 卸載</code> 得以成立的前提.</p>
+<h3>1.2 Continuous batching: 迭代級排程</h3>
+<p>靜態批次要等整批中最慢的請求生成完才能換下一批, GPU 在尾端大量閒置.
+<code>continuous batching</code> 改為<code>每一個 decode 迭代</code>都重新排程: 完成的請求立刻離開,
+排隊中的請求立刻補位. 這是吞吐提升最大的單一機制.</p>
+<p><code>副作用</code>: 記憶體吃緊時會發生 <code>preemption</code> (搶佔). vLLM 兩種策略是
+<code>recompute</code> (丟棄 KV 重算, 短序列較划算) 與 <code>swap</code> (換出到主機記憶體).
+日誌出現大量 preemption 就是 <code>gpu_memory_utilization</code> 或併發設定過激的訊號.</p>
+<h3>1.3 Chunked prefill: 讓長 prompt 不阻塞生成</h3>
+<p>一個 32k token 的 prefill 會佔住 GPU 數百毫秒, 期間所有正在生成的請求都卡住,
+表現為 <code>TPOT 抖動</code>. <code>chunked prefill</code> 把長 prefill 切片, 與 decode 交錯執行,
+以<code>略微拉長該請求的 TTFT</code>換取<code>全體 TPOT 穩定</code>.</p>
+<p><code>取捨說法</code>: RAG 類負載 (長 context, 短輸出) 幾乎一定要開; 純聊天短 prompt 則收益有限.</p>
+<h3>1.4 Prefix caching: 重複的開頭不要算兩次</h3>
+<p>系統提示詞, few-shot 範例, RAG 的固定指令模板, 多輪對話的歷史,
+這些在請求之間高度重複. <code>automatic prefix caching</code> 以 block 的雜湊比對命中,
+命中部分直接跳過 prefill.</p>
+<p><code>業務語言</code>: 一個 2000 token 的系統提示詞, 在高命中率下等於<code>每個請求省下 2000 token 的 prefill 成本</code>,
+這是 agentic 與 RAG 場景最容易拿到的一次性勝利.</p>
+<h3>1.5 Speculative decoding: 用小模型賭大模型的答案</h3>
+<p>由 <code>draft model</code> (小模型), n-gram 比對, 或 <code>EAGLE</code> / <code>Medusa</code> 這類額外預測頭,
+一次猜測數個 token, 再由目標模型<code>一次平行驗證</code>. 猜對就直接採用, 猜錯就回退.</p>
+<p><code>關鍵取捨</code>: 它降低的是 <code>TPOT</code>, 代價是額外算力. 在<code>低併發, 延遲敏感</code>場景收益顯著;
+在<code>高併發, 吞吐優先</code>場景, GPU 本來就吃滿, 投機解碼反而會拖慢整體. 這題是面試常考的分辨點.</p>
+<h3>1.6 Quantization: 用精度換記憶體與頻寬</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>位元</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FP8 (W8A8)</code></td>
+<td>權重 8 / 啟動 8</td>
+<td>Hopper, MI300 以上原生支援, 品質損失極小, 首選</td>
+</tr>
+<tr>
+<td><code>INT8 (W8A8)</code></td>
+<td>8 / 8</td>
+<td>較舊硬體的等價選項</td>
+</tr>
+<tr>
+<td><code>INT4 (AWQ, GPTQ, W4A16)</code></td>
+<td>權重 4</td>
+<td>記憶體受限或單卡塞大模型, 低併發下延遲最好</td>
+</tr>
+<tr>
+<td><code>KV cache FP8</code></td>
+<td>-</td>
+<td>直接把 KV cache 減半, 等於加倍併發, 對長 context 效益最大</td>
+</tr>
+</tbody>
+</table>
+<p><code>架構師的正確講法</code>: 量化不是<code>免費加速</code>, 而是<code>用可量測的品質損失換取容量</code>.
+正確流程是先以 <code>lm-evaluation-harness</code> 之類工具測基準任務分數,
+確認退化在客戶可接受範圍, 再談吞吐. Red Hat 的賣點正是<code>已驗證過的量化模型庫</code>,
+把這段驗證成本吸收掉.</p>
+<h3>1.7 平行化 (Parallelism)</h3>
+<ul>
+<li><code>Tensor Parallel (TP)</code>: 單層切開跨 GPU, 每步都要 all-reduce, 需高速互連 (NVLink).
+  單機內擴大模型的預設手段.</li>
+<li><code>Pipeline Parallel (PP)</code>: 按層切開跨節點, 通訊量小但有 bubble, 用於跨節點.</li>
+<li><code>Expert Parallel (EP)</code>: MoE 模型的專家分散.</li>
+<li><code>Data Parallel (DP)</code>: 整份模型複製多份, 純粹擴吞吐, 由上層路由分流.</li>
+</ul>
+<p><code>經驗法則</code>: 能單卡就單卡 (量化優先), 放不下才 TP, TP 不要跨節點, 跨節點用 PP 或直接複製多副本.</p>
+<h3>1.8 關鍵旋鈕 (Key Knobs)</h3>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th>影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gpu_memory_utilization</code></td>
+<td>給 KV cache 的顯存比例, 調高增加併發, 過高導致 OOM 與 preemption</td>
+</tr>
+<tr>
+<td><code>max_model_len</code></td>
+<td>單請求最大 context, 直接決定最壞情況的 KV 佔用</td>
+</tr>
+<tr>
+<td><code>max_num_seqs</code></td>
+<td>併發序列數上限, 控 batch 寬度</td>
+</tr>
+<tr>
+<td><code>max_num_batched_tokens</code></td>
+<td>單次迭代 token 預算, 與 chunked prefill 共同決定 TTFT / TPOT 平衡</td>
+</tr>
+<tr>
+<td><code>enable_prefix_caching</code></td>
+<td>開啟前綴快取</td>
+</tr>
+<tr>
+<td><code>tensor_parallel_size</code></td>
+<td>TP 度數</td>
+</tr>
+<tr>
+<td><code>quantization</code> / <code>kv_cache_dtype</code></td>
+<td>權重與 KV 的精度</td>
+</tr>
+</tbody>
+</table>
+<h3>1.9 容量計算 (Capacity Math)</h3>
+<p>這段是白板上最有說服力的內容, 因為它把<code>要幾張卡</code>變成算術而非猜測.</p>
+<pre><code class="language-text">每 token 的 KV cache 位元組數
+  = 2 (K 與 V) x 層數 x KV head 數 x head 維度 x 每元素位元組數
+</code></pre>
+<p>以 <code>Llama 3.1 8B</code> (32 層, GQA 8 個 KV head, head_dim 128, FP16) 為例:</p>
+<pre><code class="language-text">2 x 32 x 8 x 128 x 2 = 131,072 bytes = 128 KiB / token
+</code></pre>
+<p>一張 80 GB 的卡, 權重 FP16 約 16 GB, 保留活化與框架開銷後約剩 60 GB 給 KV:</p>
+<pre><code class="language-text">60 GiB / 128 KiB = 約 491,520 tokens
+若平均 context 8k, 併發上限約 60 個序列
+若 KV cache 走 FP8, 併發上限約 120 個序列
+</code></pre>
+<p><code>這個算式的三個用途</code>: 回答<code>一張卡能服務多少人</code>, 說明<code>為什麼長 context 這麼貴</code>,
+以及論證<code>KV cache 量化與卸載的商業價值</code>.</p>
+<h2>第二部分 (Part 2): llm-d 與跨加速器的分散式推論</h2>
+<h3>2.1 單機 vLLM 會撞到的三面牆</h3>
+<ol>
+<li><code>路由無知</code>: 一般 Kubernetes Service 做 round-robin, 完全不知道哪個副本已經快取了這個
+   對話的前綴, 也不知道誰的佇列比較長. 結果是 prefix cache 命中率崩潰, 尾延遲爆炸.</li>
+<li><code>prefill 與 decode 互相干擾</code>: 兩者的資源特性相反 (前者吃算力, 後者吃頻寬),
+   混在同一副本上必然互相拖累.</li>
+<li><code>擴縮盲目</code>: 以 CPU 使用率做 HPA 對 GPU 推論毫無意義.</li>
+</ol>
+<h3>2.2 llm-d 是什麼</h3>
+<p><code>llm-d</code> 是 Red Hat 主導, 與 Google, IBM, NVIDIA 等共同發起的
+<code>Kubernetes 原生分散式推論框架</code>, 定位是<code>把單機 vLLM 變成叢集級服務</code>.
+它不取代 vLLM, 而是在其上補齊路由, 拆分與擴縮.</p>
+<p>核心組件:</p>
+<ul>
+<li><code>推論感知路由 (Inference-aware routing)</code>: 建立在 Kubernetes <code>Gateway API Inference Extension</code>
+  之上, 以 <code>Endpoint Picker (EPP)</code> 依照 <code>KV cache 命中率</code>, <code>佇列深度</code>, <code>負載</code> 與 <code>SLO</code>
+  選擇端點, 而非盲目輪詢.</li>
+<li><code>P/D 拆分 (Prefill / Decode Disaggregation)</code>: 把 prefill 與 decode 部署成獨立可各自擴縮的池,
+  中間以 <code>NIXL</code> 這類傳輸層透過 RDMA / InfiniBand / NVLink 搬移 KV cache.
+  好處是兩種工作各自跑在最適合的硬體與批次策略上.</li>
+<li><code>KV cache 分層與卸載</code>: 搭配 <code>LMCache</code> 把 KV 卸載到主機記憶體或遠端儲存,
+  讓快取容量脫離單卡顯存限制, 跨請求與跨副本重用.</li>
+<li><code>變體自動擴縮 (Variant Autoscaling)</code>: 依 SLO 與實際流量形狀, 對不同硬體上的不同模型變體
+  做差異化擴縮.</li>
+<li><code>Well-lit paths</code>: 官方預先驗證過的參考部署路徑, 讓客戶不必從零調參.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    U[&quot;客戶端&quot;] --&gt; G[&quot;Gateway (GIE)&quot;]
+    G --&gt;|&quot;依 KV 命中與佇列選端點&quot;| E[&quot;Endpoint Picker&quot;]
+    E --&gt;|&quot;prefill 請求&quot;| P[&quot;Prefill 池 (vLLM)&quot;]
+    E --&gt;|&quot;decode 請求&quot;| D[&quot;Decode 池 (vLLM)&quot;]
+    P --&gt;|&quot;KV cache 傳輸 (NIXL)&quot;| D
+    P --&gt; K[&quot;KV cache 分層 (LMCache)&quot;]
+    D --&gt; K
+</code></pre>
+<h3>2.3 跨加速器的一致性 (NVIDIA, AMD, Intel, TPU)</h3>
+<p>vLLM 以<code>硬體平台外掛 (platform plugin)</code> 架構把裝置相關邏輯隔離,
+上層 API, 排程器與 OpenAI 相容端點維持不變:</p>
+<table>
+<thead>
+<tr>
+<th>加速器</th>
+<th>後端</th>
+<th>實務注意事項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NVIDIA</td>
+<td>CUDA</td>
+<td>功能最完整, FlashAttention / FlashInfer, CUDA graph, FP8 (Hopper 起)</td>
+</tr>
+<tr>
+<td>AMD</td>
+<td>ROCm</td>
+<td>MI300X / MI355X 記憶體大, 適合單卡塞大模型; 部分 kernel 與量化格式支援落後</td>
+</tr>
+<tr>
+<td>Intel</td>
+<td>Gaudi (HPU), XPU</td>
+<td>需對應 operator 與執行期, 量化路徑較窄</td>
+</tr>
+<tr>
+<td>Google TPU</td>
+<td>PyTorch/XLA</td>
+<td>編譯式執行, 形狀變動會觸發重編譯, 需注意 bucket 設定</td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>Neuron</td>
+<td>Inferentia / Trainium, 需 Neuron 編譯器</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>-</td>
+<td>開發與極小模型可用, 生產不建議</td>
+</tr>
+</tbody>
+</table>
+<p><code>Open Hybrid Cloud 的價值主張怎麼講</code>: 不是<code>到處都跑得一樣快</code>,
+而是<code>到處都用同一套 API, 同一套 Kubernetes 營運模型, 同一套可觀測性</code>.
+硬體換了, 換的只是節點池與量化格式, 應用層與 MLOps 流程零改動.
+這正是客戶用來<code>避免單一加速器供應商鎖定</code>與<code>吃下不同雲的 GPU 配額</code>的槓桿.</p>
+<p><code>誠實的但書</code>: 跨加速器的功能矩陣並不對齊 (量化格式, 投機解碼, attention kernel 都有差異).
+負責任的 SSA 會在 PoC 前先確認<code>客戶要用的功能組合在目標硬體上是否已支援</code>.</p>
+<h3>2.4 Bake-off 該怎麼做才公平</h3>
+<p>客戶叫你去跟競品比效能時, 常見陷阱是拿到一個沒有可比性的數字. 正確作法:</p>
+<ol>
+<li>固定<code>資料集</code>與請求形狀 (輸入 / 輸出長度分布), 用真實流量取樣勝過合成資料.</li>
+<li>固定<code>模型與量化格式</code>, 不要一邊 FP8 一邊 FP16.</li>
+<li>固定 <code>max_model_len</code> 與 SLO 定義 (例: TTFT p95 &lt; 500ms, TPOT p95 &lt; 50ms).</li>
+<li>掃描<code>併發度</code>, 畫出完整的 latency - throughput 曲線, 不要只報單點峰值.</li>
+<li>報告 <code>goodput</code> 與 <code>每百萬 token 成本</code>, 這兩個才是客戶簽字的依據.</li>
+<li>工具用 <code>vllm bench serve</code>, <code>guidellm</code> 或 <code>inference-perf</code>, 並公開設定檔.</li>
+</ol>
+<h2>第三部分 (Part 3): KServe 與 ModelMesh 的定位差異</h2>
+<p>這兩者常被並列, 但解的其實是<code>兩個不同的問題</code>, 說清楚差異本身就是專業度的展示.</p>
+<h3>3.1 KServe: 一個模型一個服務</h3>
+<p><code>KServe</code> 是 Kubernetes 上的模型服務標準 (已進入 CNCF), 也是 OpenShift AI 的
+<code>單模型服務平台 (single-model serving)</code>. 核心抽象:</p>
+<ul>
+<li><code>InferenceService (ISVC)</code>: 使用者面對的 CRD, 描述<code>要服務哪個模型</code>,
+  可含 <code>predictor</code> (推論), <code>transformer</code> (前後處理), <code>explainer</code> (可解釋性).</li>
+<li><code>ServingRuntime</code> / <code>ClusterServingRuntime</code>: 描述<code>用什麼容器來跑</code>,
+  vLLM 就是以一個 ServingRuntime 的形式掛進來的. 這是 RHOAI 把 vLLM 產品化的接點.</li>
+<li><code>Storage initializer</code>: 從 S3, PVC, OCI artifact 或模型登錄拉取權重的 init container.</li>
+<li><code>Open Inference Protocol (v2)</code>: 統一的推論 API 契約; LLM 場景則另外提供 OpenAI 相容端點.</li>
+<li><code>Canary rollout</code>: 以流量百分比做模型版本灰度.</li>
+</ul>
+<p><code>兩種部署模式的選擇</code>, 這題在 LLM 場景幾乎必問:</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>機制</th>
+<th>適用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Serverless</code></td>
+<td>Knative + Service Mesh, 可 scale-to-zero, 依請求數擴縮</td>
+<td>流量稀疏的傳統模型; LLM 冷啟動 (拉數十 GB 權重) 太慢, 通常不適用</td>
+</tr>
+<tr>
+<td><code>RawDeployment</code></td>
+<td>原生 Deployment + HPA / KEDA</td>
+<td>LLM 的預設選擇, 少一層網路, 便於用自訂 GPU 指標擴縮</td>
+</tr>
+</tbody>
+</table>
+<p><code>LLM 的正確擴縮指標</code>不是 CPU, 而是 vLLM 匯出的佇列與快取指標
+(例如等待中的請求數與 KV cache 使用率), 以 KEDA 接 Prometheus 觸發.</p>
+<h3>3.2 ModelMesh: 很多模型擠一組 Pod</h3>
+<p><code>ModelMesh</code> 解的是完全不同的題目: <code>高密度多模型服務 (multi-model serving)</code>.
+場景是客戶有<code>幾百到幾千個小模型</code> (每客戶一個詐欺偵測模型, 每商品一個推薦模型),
+若一個模型開一個 Deployment, 光是閒置 Pod 就吃光叢集.</p>
+<p>作法是一組共用的服務 Pod, 內部維護模型的<code>記憶體快取與 LRU 淘汰</code>,
+請求進來時由 mesh 路由到<code>已載入該模型</code>的 Pod, 未載入則即時拉取並淘汰冷模型.
+本質是<code>用載入延遲換取密度</code>.</p>
+<p><code>現況判斷</code>: ModelMesh 適合傳統 ML 的小模型 (scikit-learn, XGBoost, 小型 ONNX),
+<code>完全不適合 LLM</code> (權重太大, 換入換出成本無法接受).
+在 Red Hat OpenShift AI 中, 基於 ModelMesh 的多模型服務平台已被標記為
+<code>deprecated</code>, 方向是收斂到 KServe. 對客戶的說法應該是
+<code>既有的傳統模型可續用, 新建案一律走 KServe</code>, 並在具體版本上以當期文件為準.</p>
+<h3>3.3 選型決策</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;要服務什麼&quot;] --&gt; B{&quot;是 LLM 嗎&quot;}
+    B --&gt;|&quot;是&quot;| C{&quot;單副本裝得下嗎&quot;}
+    C --&gt;|&quot;是&quot;| D[&quot;KServe RawDeployment + vLLM Runtime&quot;]
+    C --&gt;|&quot;否, 需跨節點與高併發&quot;| E[&quot;llm-d (P/D 拆分 + KV 感知路由)&quot;]
+    B --&gt;|&quot;否, 傳統 ML 模型&quot;| F{&quot;模型數量&quot;}
+    F --&gt;|&quot;少數幾個&quot;| G[&quot;KServe 單模型服務&quot;]
+    F --&gt;|&quot;數百至數千個小模型&quot;| H[&quot;高密度多模型服務 (ModelMesh 類方案)&quot;]
+</code></pre>
+<h2>第四部分 (Part 4): 部署生成式 AI 服務</h2>
+<p>把上面的零件組成一個可以交付給企業客戶的服務, 需要的不只是模型端點.</p>
+<h3>4.1 參考架構 (Reference Architecture)</h3>
+<pre><code class="language-mermaid">flowchart TD
+    C[&quot;應用 / Agent&quot;] --&gt; GW[&quot;AI Gateway (認證, 配額, 路由, 稽核)&quot;]
+    GW --&gt; GR[&quot;護欄 (輸入輸出過濾, PII, 越獄偵測)&quot;]
+    GR --&gt; R[&quot;推論路由 (llm-d EPP)&quot;]
+    R --&gt; V[&quot;vLLM 副本群 (prefill / decode)&quot;]
+    C --&gt; RAG[&quot;檢索管線&quot;]
+    RAG --&gt; VDB[&quot;向量資料庫&quot;]
+    RAG --&gt; EMB[&quot;Embedding 模型服務&quot;]
+    V --&gt; OBS[&quot;可觀測性 (Prometheus, OTel, token 計費)&quot;]
+    MR[&quot;模型登錄 (Model Registry)&quot;] --&gt;|&quot;GitOps 發布&quot;| V
+    DP[&quot;資料 / 微調管線&quot;] --&gt; MR
+</code></pre>
+<h3>4.2 上線檢查清單 (Production Checklist)</h3>
+<p><code>容量與效能</code>:</p>
+<ul>
+<li>以第 1.9 節的算式推得卡數, 再以 bake-off 方法驗證, 不要只信算式.</li>
+<li>定義 SLO (TTFT, TPOT, 錯誤率), 以 goodput 而非峰值吞吐做容量基準.</li>
+<li>預留 <code>20% - 30%</code> 的餘裕給流量尖峰, 因為推論的延遲曲線在飽和點附近是<code>懸崖式</code>惡化.</li>
+</ul>
+<p><code>擴縮與排程</code>:</p>
+<ul>
+<li>以 KEDA 依 vLLM 佇列指標擴縮, 不要用 CPU.</li>
+<li>節點層以 GPU Operator, Node Feature Discovery 與 taint / toleration 管理加速器節點池.</li>
+<li>小模型可用 MIG 或 time-slicing 提升利用率, 大模型不要共享.</li>
+<li>預熱: 權重拉取與 CUDA graph 編譯讓冷啟動達分鐘級, 用<code>最小副本數大於零</code>避開.</li>
+</ul>
+<p><code>資料與檢索</code>:</p>
+<ul>
+<li>RAG 的品質瓶頸幾乎都在<code>切塊與檢索</code>, 不在模型. 先做檢索評估再換模型.</li>
+<li>向量庫選型看<code>更新頻率</code>與<code>過濾需求</code>, 而非只看 ANN 效能.</li>
+</ul>
+<p><code>治理與安全</code>:</p>
+<ul>
+<li>模型供應鏈: 來源可信, 簽章驗證, 以 OCI artifact 或模型登錄集中版本, 走 GitOps 發布.</li>
+<li>護欄: 輸入輸出過濾, PII 遮罩, 越獄偵測; 公共部門客戶通常另有資料落地與稽核要求.</li>
+<li>租戶隔離: namespace, network policy, 以及<code>不同客戶不共用 prefix cache</code> 的隱私考量,
+  這是前綴共享機制常被忽略的側信道風險.</li>
+</ul>
+<p><code>可觀測性與成本</code>:</p>
+<ul>
+<li>必收指標: TTFT, TPOT, 佇列深度, KV cache 使用率, preemption 次數, 每請求 token 數.</li>
+<li>以 token 計量做<code>成本歸屬 (chargeback)</code>, 這通常是客戶內部推廣 AI 平台的關鍵.</li>
+<li>分流分級: 互動式流量走低延遲設定, 批次流量走高吞吐設定, 兩者用不同副本池.</li>
+</ul>
+<p><code>模型演進</code>:</p>
+<ul>
+<li>先 prompt, 再 RAG, 最後才 fine-tune. 這個順序是成本與維運複雜度的順序.</li>
+<li>若要微調, <code>InstructLab</code> 的路徑是<code>taxonomy 貢獻知識與技能, 合成資料生成 (SDG),
+  多階段訓練, 再自動評估</code>, 賣點在於<code>不需要資料科學家也能持續灌入企業知識</code>.</li>
+<li>上線一律灰度: KServe canary 或 llm-d 的流量分配, 搭配線上評估.</li>
+</ul>
+<h3>4.3 面試會被問到的兩個取捨題</h3>
+<p><code>為什麼今天講 LLM 還要問 CNN / RNN / LSTM</code>:
+因為它們是解釋 Transformer 存在理由的對照組. 可用的答法是
+<code>CNN 的歸納偏置是局部性與平移不變, 參數共享讓它在影像與短序列上樣本效率高;
+RNN / LSTM 以隱藏狀態順序處理, 記憶體隨序列長度常數, 但無法平行化訓練, 且長程依賴仍衰減;
+Transformer 用注意力換來全域依賴與完全平行的訓練, 代價是序列長度的平方複雜度,
+而這個代價正是今天推論層所有工程 (KV cache, paged attention, 前綴快取) 要解的問題</code>.
+把歷史講成<code>今日瓶頸的來源</code>, 比背架構圖有說服力.</p>
+<p><code>RAG, fine-tune 還是換 prompt</code>:</p>
+<table>
+<thead>
+<tr>
+<th>客戶症狀</th>
+<th>該做的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>答案事實錯誤, 或需要最新 / 私有資料</td>
+<td>RAG</td>
+</tr>
+<tr>
+<td>格式, 語氣, 領域術語不對</td>
+<td>fine-tune (或先試 few-shot)</td>
+</tr>
+<tr>
+<td>只是指令不清</td>
+<td>prompt 工程</td>
+</tr>
+<tr>
+<td>太貴或太慢</td>
+<td>量化, 前綴快取, 換小模型, 而非微調</td>
+</tr>
+</tbody>
+</table>
+<h2>動手路徑 (Hands-on Path)</h2>
+<p>補這塊缺口的最短路徑, 每一步都會產出可展示的成果:</p>
+<ol>
+<li>單機跑通 vLLM 的 OpenAI 相容端點, 用 <code>vllm bench serve</code> 掃併發, 畫出自己的
+   latency - throughput 曲線.</li>
+<li>開關 <code>prefix caching</code> 與 <code>chunked prefill</code>, 量測 TTFT 與 TPOT 的變化, 記錄下來,
+   這份數據本身就是面試材料.</li>
+<li>以 KServe RawDeployment 加 vLLM ServingRuntime 部署同一個模型, 接上 Prometheus 指標,
+   用 KEDA 依佇列深度擴縮.</li>
+<li>用 OpenShift 開發者沙箱體驗 RHOAI 的 workbench 與模型服務介面, 對照上面的原生元件.</li>
+<li>讀 llm-d 的 well-lit paths 文件, 至少把 P/D 拆分的資料流講得出來.</li>
+<li>本機裝 InstructLab, 跑一次 taxonomy 到合成資料的流程, 理解 LAB 方法論.</li>
+</ol>
+  </main>
+</body>
+</html>

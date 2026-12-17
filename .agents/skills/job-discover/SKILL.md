@@ -1,6 +1,6 @@
 ---
 name: job-discover
-description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-discover/references/job.site, the company careers pages in job-discover/references/company.site, and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.md, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
+description: Use when the user wants to find new job openings that match the resume, not analyze one they already have - triggers on "find jobs", "explore jobs", "discover jobs", "search job sites", "有什麼新職缺", "幫我找職缺", "找符合的職缺", "掃一輪職缺網站", "job-discover", "sweep the job boards", "update the JD library with new postings", and on a periodic request to refresh pkg/resume/jd/. Searches the sites in job-discover/references/job.site, the company careers pages in job-discover/references/company.site, and the user's Gmail label Work/job, drops what the library already has, scores the rest against Resume.html, and writes matches into pkg/resume/jd/ through job-analyze. Also triggers on 'scan my job emails', 'Gmail job alerts', '掃工作信', '看 job mail'.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-從 [job.site](references/job.site) 列出的職缺網站, [company.site](references/company.site) 列出的目標公司職缺站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.md](../../../pkg/resume/Resume.md) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
+從 [job.site](references/job.site) 列出的職缺網站, [company.site](references/company.site) 列出的目標公司職缺站, 以及使用者 Gmail 的 `Work/job` 標籤 (職缺通知與招募信) 找新職缺, 與庫內比對去重, 用 [Resume.html](../../../pkg/resume/Resume.html) 評分, 達門檻者`交給 job-analyze 建檔`. 本 skill 只負責`找與篩`, 建檔格式, 評分尺度, 索引同步, 封存都屬 [job-analyze](../job-analyze/SKILL.md), 不在這裡重寫.
 
 | 做什麼 | 誰負責 |
 | --- | --- |
@@ -21,9 +21,9 @@ metadata:
 
 ## Non-Negotiables
 
-- `repo 根目錄` = 本檔往上三層 (`.agents/skills/job-discover/` 的 `../../..`). `pkg/resume/jd/` 與 `Resume.md` 不存在就回報 `ERROR: repo not found: <path>` 並停止, 不建檔, 不改寫到其他位置.
-- `先讀 [jd/README.md](../../../pkg/resume/jd/README.md)` 與 [_coverage_notes.md](../../../pkg/resume/jd/_coverage_notes.md). 前者是 schema, 評分區間, 排序總表的單一事實來源; 後者記錄各公司已知阻擋與管道. 不憑本檔記憶的欄位值硬寫, 不新增欄位.
-- `不得杜撰`: JD 只寫原文有的內容; 匹配判斷只引用 `Resume.md` 有的事實. 抓不到全文的職缺不建檔, 只列在回報的`未建檔`清單, 不用搜尋摘要補齊要求.
+- `repo 根目錄` = 本檔往上三層 (`.agents/skills/job-discover/` 的 `../../..`). `pkg/resume/jd/` 與 `Resume.html` 不存在就回報 `ERROR: repo not found: <path>` 並停止, 不建檔, 不改寫到其他位置.
+- `先讀 [jd/index.html](../../../pkg/resume/jd/index.html)` 與 [_coverage_notes.html](../../../pkg/resume/jd/_coverage_notes.html). 前者是 schema, 評分區間, 排序總表的單一事實來源; 後者記錄各公司已知阻擋與管道. 不憑本檔記憶的欄位值硬寫, 不新增欄位.
+- `不得杜撰`: JD 只寫原文有的內容; 匹配判斷只引用 `Resume.html` 有的事實. 抓不到全文的職缺不建檔, 只列在回報的`未建檔`清單, 不用搜尋摘要補齊要求.
 - `不繞過`: 網站回 403, bot check, 要求登入時, 記錄為阻擋並換下一個來源. 不偽造登入, 不用站內非公開 API, 不代填帳密. 需要使用者登入的網站交給 `job-analyze` 的桌面操作層, 由使用者處理登入.
 - `不碰投遞`: 本 skill 不送出任何申請, 不寄訊息. 建檔時 `status: not_applied`.
 - `Gmail 只讀`: 搜尋與讀信只用 `list_labels`, `search_emails`, `read_email`, `get_thread`. 不寄信, 不建草稿, 不改標籤, 不刪, 不標記垃圾信.
@@ -42,11 +42,11 @@ metadata:
 | 履歷未列的語言 | 履歷已列的語言 (Golang, Java, JavaScript, Bash, SQL, Node.js, PHP, Perl, Lua) 完整給分. 履歷未列的語言 (Rust, Kotlin, Scala, C#, TypeScript, Ruby, C++ 等), 只要 JD 沒設為硬性限制, 也沒綁定特定領域或用法, 該語言條目給 `80%` 覆蓋; 只列在加分項同樣 `80%`. 例外: 量化或交易公司 (Squarepoint, Jump, Optiver, Citadel, HRT 等) 的加分項 C++ 或 Rust 只給 `60%` (必要項不適用). `strong` / `expert` / `精通`, 以及語言出現在職稱裡, 都不算硬性限制, 仍依上述規則給 `80%` (或交易公司加分項 C++ / Rust 的 `60%`). 硬性限制只在有明示門檻時成立, 例如 `4+ years C++`; 綁定特定領域或用法仍算缺口, 例如低延遲 C++, kdb+/q, 具名函式庫或框架. Kubernetes 與 Terraform 維持 deploy-only, 不適用 80%. 只改評分, 不改敘事, 不得宣稱沒有的經驗. (2026-12-07 修訂) |
 | 不得宣稱的領域 | Crossplane, X509, payment scheme / APM, card issuing, clearing, Temporal / DBOS, core banking. JD 硬性要求這些時, 在`不符合的部分`明寫為缺口, 不用相鄰經驗頂替成`命中` |
 | 主力 | Go (Kitex/gRPC), Java (Spring), 錢包與支付資料層, 資料中心遷移與合規, 分片與高併發 (萬至百萬 QPS), 99.99% SLO, 容量規劃, 技術面試與團隊管理 |
-| 數字 | 只用 `Resume.md` 內已有的數字 (12+ 年, 約 100 位面試, 5M QPS, 99.99%, 2x 壓測, 50% 擴容, 管 5 人) |
+| 數字 | 只用 `Resume.html` 內已有的數字 (12+ 年, 約 100 位面試, 5M QPS, 99.99%, 2x 壓測, 50% 擴容, 管 5 人) |
 
 ## Workflow
 
-1. `前置檢查`: 確認 repo 路徑, 讀 `job.site`, `company.site`, `Resume.md`, `jd/README.md`, `_coverage_notes.md`. `job.site` 是職缺網站來源清單的單一事實來源, `company.site` 是目標公司職缺站清單的單一事實來源, 清單變動時以它們為準, 並分別更新 [references/sites.md](references/sites.md) 與 [references/companies.md](references/companies.md) 的狀態表. 若這次要掃 Gmail, 一併讀下節 `Gmail source`.
+1. `前置檢查`: 確認 repo 路徑, 讀 `job.site`, `company.site`, `Resume.html`, `jd/index.html`, `_coverage_notes.html`. `job.site` 是職缺網站來源清單的單一事實來源, `company.site` 是目標公司職缺站清單的單一事實來源, 清單變動時以它們為準, 並分別更新 [references/sites.md](references/sites.md) 與 [references/companies.md](references/companies.md) 的狀態表. 若這次要掃 Gmail, 一併讀下節 `Gmail source`.
 2. `建搜尋詞`: 預設詞組在 `scripts/discover.py` 的 `DEFAULT_QUERIES` (senior backend engineer, tech lead, engineering manager, staff engineer, software architect, payments engineer, platform engineer, distributed systems, golang 等). 使用者給了方向 (如 `只看支付`, `只看 EM`) 就用 `--query` 覆蓋. 地點固定新加坡, 遠端職缺只收 Worldwide / APAC / Singapore 可應徵者.
 3. `搜尋 + 去重 + 初篩`: 跑腳本掃 `job.site` 裡已接上的來源, 並依 [references/companies.md](references/companies.md) 掃 `company.site` 的公司職缺站, 見下節. 要做的事: 各來源搜尋, 標題初篩 (資深以上且領域相關, 排除初階, 前端, 行動端, QA, .NET, C++/嵌入式 等), 排除仲介代貼, 與庫內 (含 `archived/`) 以 URL, `job_post_id`, 同公司近似標題去重, 依標題算 `pre_score` 排序. `pre_score` 只是讀全文的優先序, `不是`匹配分數.
 4. `讀全文`: 取 `pre_score` 前 15-25 筆, 用 `discover.py fetch <url>` 取全文. 取不到全文的記入 `未建檔`. 發佈超過 `30 天` 或已過 `expiry` 的略過.
@@ -61,14 +61,14 @@ metadata:
 
     每次最多建 `10` 檔, 超過的依分數取高者, 其餘列在回報. 同公司多職級時依 jd/README `同一份 JD 的多職級版本` 處理.
 7. `建檔`: 對每個達標職缺依 job-analyze 的 Workflow 步驟 3-4, 8 執行 (即 `只建檔評分` 模式; 使用者說要完整分析的才跑 5-7). 要點:
-    - 路徑 `pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.md`, 全小寫加底線.
+    - 路徑 `pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.html`, 全小寫加底線.
     - front matter: `status: not_applied`, `status_updated`, `fetched`, `created` 都是今天; `url` 填原始連結; `job_post_id` 用來源的 ID (MCF 的 `MCF-...`, LinkedIn 數字 ID, Built In 數字 ID); 沒有的欄位寫 `null`.
     - `source`: MyCareersFuture 寫 `mycareersfuture`; Greenhouse / Ashby 寫 `greenhouse` / `ashby`; Built In 沿用庫內既有的 `builtin`; LinkedIn, Remotive 與其他寫 `direct`. 列舉值以 README Schema 為準.
     - `posted`, `expiry`, `min_years`, `education` 以原文為準, 沒有就 `null`.
     - 公司資料夾已存在就放進去; 不存在才建.
     - 本文區塊順序與樣板見 [template](../job-analyze/template.md).
-8. `同步索引`: 排序總表依分數降冪插入 (狀態圖示 ⬜), 更新檔數與 `最近一次蒐集` 日期; 有缺口分析的加 `+缺口分析`. 執行 `python3 pkg/resume/scripts/build_jd_index.py` 重新生成 `pkg/resume/jd/index.html` (暖紙色卡片表格, 含地點 / 職級 `Staff`/`Senior`/`Junior` / 狀態 `已投遞`/`已關閉`/`面試中`/`面試結果` / 公司篩選與狀態切換; 若有公司子頁 `pkg/resume/jd/<company>/index.html` 亦需維持同款表格樣式與四維篩選器). 在 `_coverage_notes.md` 記下本次掃過的來源, 阻擋狀況與新增檔數. 最後跑 job-analyze 的 `Archive Sweep`.
-9. `提交`: 使用者偏好直接提交到 master, 不開 PR. commit 只含本次新增或修改的 JD 檔, README, `_coverage_notes.md`. 訊息格式: `jd: discover YYYY-MM-DD add N postings (sources: ...)`.
+8. `同步索引`: 排序總表依分數降冪插入 (狀態圖示 ⬜), 更新檔數與 `最近一次蒐集` 日期; 有缺口分析的加 `+缺口分析`. 執行 `python3 pkg/resume/scripts/build_jd_index.py` 重新生成 `pkg/resume/jd/index.html` (暖紙色卡片表格, 含地點 / 職級 `Staff`/`Senior`/`Junior` / 狀態 `已投遞`/`已關閉`/`面試中`/`面試結果` / 公司篩選與狀態切換; 若有公司子頁 `pkg/resume/jd/<company>/index.html` 亦需維持同款表格樣式與四維篩選器). 在 `_coverage_notes.html` 記下本次掃過的來源, 阻擋狀況與新增檔數. 最後跑 job-analyze 的 `Archive Sweep`.
+9. `提交`: 使用者偏好直接提交到 master, 不開 PR. commit 只含本次新增或修改的 JD 檔, README, `_coverage_notes.html`. 訊息格式: `jd: discover YYYY-MM-DD add N postings (sources: ...)`.
 10. `回報`: 見下節.
 
 ## Running the search
@@ -103,7 +103,6 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 5. 只收 Worldwide / APAC / Singapore 可應徵者. 之後與網站搜尋走同一條路: 去重, 標題初篩, `fetch` 全文, 評分, 門檻. 建檔時 `source` 仍依職缺所在平台, 不要自創 `company-site` 欄位.
 
 `discover.py` 目前只接上 `job.site` 裡的 `mcf`, `linkedin`, `builtin`, `remotive`. 掃公司站時依本節與 `companies.md` 直接查各 ATS, 新的穩定來源再補進腳本.
-
 
 ## Gmail source (`Work/job`)
 
@@ -146,7 +145,7 @@ python3 $S extract-urls < email.html              # 從信件 HTML 或內文抽�
 - `只靠標題去重`: LinkedIn 與 MCF 的標題會和庫內不同, 同一份職缺要用公司加內容判斷, `same_company_in_library` 有提示就開檔比對.
 - `收仲介代貼`: 庫的慣例不收. 腳本已排除常見仲介, 沒擋到的 (公司名看不出仲介) 讀全文時補擋.
 - `海外職缺當成不需簽證`: PR 只涵蓋新加坡.
-- `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `pkg/resume/jd/index.html` (`build_jd_index.py`), 與 `_coverage_notes.md` 都要同步.
+- `只建檔不同步索引`: 排序總表, 檔數, 蒐集日期, `pkg/resume/jd/index.html` (`build_jd_index.py`), 與 `_coverage_notes.html` 都要同步.
 - `把通用 Python 要求當成缺口`: `strong Python` 或 `3+ years Python` 算命中, 不得因此壓分. 高效能或優化 Python 只給 `60%`, 不能整條當缺口, 也不能當成已滿足; `FastAPI` / `Django`, pandas / NumPy, ML 函式庫仍是缺口.
 - `把非硬性的非履歷語言整條當缺口`: 履歷未列的語言若只在加分項, 或硬性要求寫成或條件 / `such as`, 給 `80%` 覆蓋 (量化或交易公司的加分項 C++ / Rust 給 `60%`). `strong` / `expert` / `精通` 或職稱裡的語言都不算硬性限制. 反過來, 只有明示門檻 (`4+ years C++`), 或綁定領域或用法 (低延遲 C++, kdb+/q, 具名函式庫或框架) 才是缺口, Kubernetes 與 Terraform 不適用.
 - `把相鄰經驗寫成命中`: payment scheme, card issuing, clearing 這類只能寫缺口.

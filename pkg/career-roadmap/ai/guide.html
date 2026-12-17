@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>AI Engineer 深度技術, 架構與系統設計實戰指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1.25rem 1rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      line-height: 1.3;
+      margin-top: 1.6em;
+      margin-bottom: 0.6em;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 3px solid var(--link);
+      background: #f9f8f4;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    details.frontmatter {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      background: #faf9f6;
+      font-size: 0.85rem;
+    }
+    details.frontmatter summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.frontmatter pre {
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+<h1>AI Engineer 深度技術, 架構與系統設計實戰指南</h1>
+<p>本指南為 <a href="README.html">README.md</a> 的完整技術展開, 涵蓋 <strong>LLM 推理與 GPU 排程、Hybrid RAG 與上下文工程、Multi-Provider Agent SDK 與 System 1/2 分流、自動化 Evals 與 AI 安全護欄</strong>, 並附 <strong>Go vs. Python</strong> 核心實作範本、12 題跨職級系統設計與組織決策題庫, 以及對位 <a href="../../resume/Resume.html">Resume.md</a> 的 6 題 Grill-Me 深挖題庫.</p>
+<blockquote>
+<p>配合閱讀: <a href="README.html">路線圖總覽與 JD 矩陣 (README.md)</a> · <a href="index.html">互動式網頁版 (index.html)</a> · <a href="docs/index.html">621 題企業題庫 (docs/index.html)</a></p>
+</blockquote>
+<hr />
+<h2>目錄</h2>
+<ol>
+<li><a href="#1-inference-serving--gpu-排程底層實戰">Inference, Serving &amp; GPU 排程底層實戰</a></li>
+<li><a href="#2-rag-context-engineering-與語音多模態架構">RAG, Context Engineering 與語音/多模態架構</a></li>
+<li><a href="#3-multi-provider-agent-sdk-system-12-分流與安全護欄">Multi-Provider Agent SDK、System 1/2 分流與安全護欄</a></li>
+<li><a href="#4-go-vs-python-生產級實作範本">Go vs. Python 生產級實作範本</a></li>
+<li><a href="#5-跨職級-ai-系統設計與組織決策題庫-q1--q12-含評分準則">跨職級 AI 系統設計與組織決策題庫 (Q1 – Q12, 含評分準則)</a></li>
+<li><a href="#6-resume-錨點grill-me自我深挖題庫-g1--g6">Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)</a></li>
+</ol>
+<hr />
+<h2>1. Inference, Serving &amp; GPU 排程底層實戰</h2>
+<h3>1.1 Prefill vs. Decode 兩階段瓶頸</h3>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>運算特性</th>
+<th>核心瓶頸</th>
+<th>關鍵指標</th>
+<th>優化手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prefill</strong> (處理輸入 Prompt)</td>
+<td>所有 Input Token 平行矩陣乘法</td>
+<td><strong>Compute-bound</strong> (Tensor Core FLOPS)</td>
+<td><strong>TTFT</strong> (Time to First Token)</td>
+<td>Chunked Prefill (避免長 Prompt 卡住正在 Decode 的請求)、Prefix Caching (共用 System Prompt KV)</td>
+</tr>
+<tr>
+<td><strong>Decode</strong> (逐個 Token 生成)</td>
+<td>每步只算 1 個新 Token, 須讀取全歷史 KV-Cache</td>
+<td><strong>Memory-Bandwidth-bound</strong> (HBM 頻寬與容量)</td>
+<td><strong>TPOT / ITL</strong> (Time per Output Token)</td>
+<td>Continuous Batching、PagedAttention (消除記憶體碎片)、Speculative Decoding、Quantization (<code>FP8</code>/<code>AWQ</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 KV-Cache 記憶體估算與固定 GPU 池排程 (對位 TSMC MLOps)</h3>
+<ul>
+<li><strong>KV-Cache 計算公式</strong>:
+  $$\text{KV Bytes per Token} = 2 \times n_{\text{layers}} \times n_{\text{kv_heads}} \times d_{\text{head}} \times \text{bytes_per_elem}$$</li>
+<li>使用 GQA (Grouped-Query Attention) 可將 KV 體積大幅縮小 (<code>n_kv_heads &lt;&lt; n_heads</code>).</li>
+<li><strong>固定預算下飽和排程 (TSMC <code>n</code> tasks -&gt; <code>m</code> GPUs)</strong>:</li>
+<li>當推理請求或離線批次任務佇列數 <code>n</code> 遠大於可用 GPU 卡數 <code>m</code> 時, 靜態批次會因「長尾任務 (Straggler)」導致其餘 GPU 空等閒置.</li>
+<li>解法: 採 <strong>Work-Stealing / Immediate Admission Queue</strong> — 每張 GPU 釋放槽位 (或單一推理任務完成) 的瞬間立即從優先佇列補入下一個就緒任務, 配合 VRAM 水位背壓 (防止 OOM 驅逐) 與 Preemption 降級保護高優線上流量.</li>
+</ul>
+<h3>1.3 自託管 Open-Weight vs. 商業 API TCO 邊界</h3>
+<ul>
+<li><strong>低流量或波峰尖刺極高 (&lt; 20-30% GPU 平均利用率)</strong>: 買商業 API (按 Token 計費) 幾乎必勝, 因為無 GPU 閒置折舊與 On-call 維運成本.</li>
+<li><strong>高穩定基載流量 / 嚴格資料落地不出網 / 低延遲 SLA</strong>: 自託管 <code>vLLM</code> / <code>SGLang</code> (Disaggregated Prefill/Decode + Prefix Cache + <code>FP8</code>), 在固定負載下單位百萬 Token 邊際成本顯著低於商業 API, 但必須計入多 AZ GPU 冗餘、模型滾動升級與 SRE 人力成本.</li>
+</ul>
+<hr />
+<h2>2. RAG, Context Engineering 與語音/多模態架構</h2>
+<h3>2.1 Production Hybrid RAG 管線</h3>
+<ol>
+<li><strong>Ingestion &amp; Chunking</strong>:
+   - 依文件結構 (Markdown/HTML 標題、程式碼 AST、表格邊界) 做語意切分而非死切固定字元; 每塊攜帶 <code>tenant_id</code>, <code>acl_groups</code>, <code>source_doc_id</code>, <code>updated_at</code> 供<strong>檢索前權限過濾 (Pre-filtering)</strong>, 嚴防跨租戶越權洩漏.</li>
+<li><strong>雙路召回 + RRF + Rerank</strong>:
+   - <strong>Dense Embedding</strong> (語意相似) + <strong>BM25 / Sparse</strong> (專有名詞、錯誤碼、產品 SKU 精確匹配) 雙路並行召回 Top-50 -&gt; <strong>Reciprocal Rank Fusion (RRF)</strong> 融合 -&gt; 輕量 <strong>Cross-Encoder Reranker</strong> 精排取 Top-5~8 進 Context.</li>
+<li><strong>指標切分 (Retrieval vs. Generation)</strong>:
+   - 永遠先測 Retrieval (<code>Recall@K</code>, <code>MRR</code>, <code>NDCG</code>), 再測 Generation (<code>Faithfulness / Groundedness</code>, <code>Answer Relevance</code>). 召回不到正確段落時, 再怎麼改寫 System Prompt 都是徒勞.</li>
+</ol>
+<h3>2.2 Voice &amp; Real-Time Streaming Agent 架構 (對位雙語音原型經驗)</h3>
+<ul>
+<li><strong>語音延遲預算 (<code>&lt; 500-800 ms</code> 端到端體感門檻)</strong>:</li>
+<li>串行鏈路: <code>VAD (語音端點偵測) -&gt; Streaming ASR -&gt; LLM First Token -&gt; Streaming TTS -&gt; WebRTC/WebSocket Audio Playback</code>.</li>
+<li>必須用 <strong>Sentence-Boundary Chunking</strong> 將 LLM 剛吐出的第一個完整短句立即送入 Streaming TTS (如 ElevenLabs / Cartesia), 不可等整段文字生成完才轉語音.</li>
+<li>支援 <strong>Barge-in (打斷機制)</strong>: 當 VAD 偵測到用戶在系統說話期間插話, 立即透過 Context Cancel 切斷當前 TTS 音訊流與未完成生成, 保持對話自然.</li>
+</ul>
+<hr />
+<h2>3. Multi-Provider Agent SDK、System 1/2 分流與安全護欄</h2>
+<h3>3.1 統一 Multi-Provider Agent SDK 與 Gateway 設計</h3>
+<ul>
+<li><strong>單一介面隔離多供應商差異</strong>: 統一抽象 <code>Complete</code> / <code>Stream</code> / <code>ToolCall</code> 契約接管 Gemini, Claude, GPT, Grok, MiniMax, DeepSeek, Qwen 等模型, 在底層轉譯各家差異 (System Role 位置、Tool Schema 限制、Thinking/Reasoning 參數、Rate Limit Header).</li>
+<li><strong>韌性與成本治理</strong>:</li>
+<li>每個 Provider 配獨立 <strong>Circuit Breaker</strong> 與 Token Bucket 限流; 遇 <code>429</code>/<code>529</code> 依 <code>Retry-After</code> 退避或安全降級至備援等價模型.</li>
+<li><strong>Semantic / Prefix Cache</strong>: 穩定系統提示與高重複問題命中快取, 同時為多租戶設定每日 Token / USD 硬上限防止失控迴圈帳單爆炸.</li>
+</ul>
+<h3>3.2 System 1 / System 2 混合分流架構</h3>
+<table>
+<thead>
+<tr>
+<th>層級</th>
+<th>適用任務</th>
+<th>技術載體</th>
+<th>成本與延遲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>System 0 (確定性程式碼)</strong></td>
+<td>格式驗證、權限檢查、路由查表、數學計算</td>
+<td>Go / Python 規則引擎, Regex, JSON Schema</td>
+<td><code>&lt; 1 ms</code>, <code>$0</code></td>
+</tr>
+<tr>
+<td><strong>System 1 (快思小模型/分類器)</strong></td>
+<td>意圖分類、安全/合規 Yes-No Guardrail、工單分派、評分</td>
+<td>輕量微調分類器 / 小型模型 (如 Laya / Qwen-7B)</td>
+<td><code>10–80 ms</code>, 極低</td>
+</tr>
+<tr>
+<td><strong>System 2 (慢想大模型)</strong></td>
+<td>開放式複雜推理、多步驟 Tool Planning、長文綜合生成</td>
+<td>Frontier LLM (Claude / GPT / Gemini)</td>
+<td><code>1–15 s</code>, 高</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 自動化 Evals 與 AI 安全防線</h3>
+<ol>
+<li><strong>三層 Eval 金字塔</strong>:
+   - <strong>確定性斷言 (CI 每次必跑)</strong>: JSON Schema 合法、必含關鍵引用、禁止關鍵字、Tool 參數型別正確.
+   - <strong>LLM-as-a-Judge (校準一致性)</strong>: 以領域專家標註的黃金子集計算 Judge 與人類一致率 (<code>Cohen's Kappa</code> / F1), 避免 Judge 偏愛長文 (Length Bias) 或偏袒同家族模型 (Self-Preference).
+   - <strong>線上 Shadow / Canary A/B</strong>: 監測用戶再生率 (Regeneration Rate)、Thumb-down 率、Tool 失敗率與 TTFT P95.</li>
+<li><strong>AI 安全四條紅線</strong>:
+   - <strong>Prompt Injection 邊界</strong>: 嚴格隔離 <code>System Instructions</code> 與不可信的外部文件/網頁/Tool 回傳 (<code>Untrusted Data</code>), 不讓模型直接依外部文件文字執行無授權寫入 Tool.
+   - <strong>Least Privilege Tool Execution</strong>: 高風險 Tool (刪資料、轉帳、發外部信) 必須走服務端權限校驗 + 確定性參數檢查 + Human-in-the-Loop 二次確認.
+   - <strong>PII Redaction</strong>: 請求送往外部 LLM API 前於閘道層脫敏 PII (<code>email</code>, <code>phone</code>, <code>PAN</code>, <code>token</code>), 回應後再局部還原, 守住資料合規底線.</li>
+</ol>
+<hr />
+<h2>4. Go vs. Python 生產級實作範本</h2>
+<h3>4.1 Golang: Multi-Provider AI Gateway 統一介面 + Circuit Breaker Fallback</h3>
+<pre><code class="language-go">package aisdk
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;time&quot;
+)
+
+type Message struct {
+    Role    string `json:&quot;role&quot;`
+    Content string `json:&quot;content&quot;`
+}
+
+type CompletionReq struct {
+    Model       string
+    Messages    []Message
+    MaxTokens   int
+    Temperature float64
+    Timeout     time.Duration
+}
+
+type CompletionResp struct {
+    Provider     string
+    Model        string
+    Content      string
+    InputTokens  int
+    OutputTokens int
+}
+
+type Provider interface {
+    Name() string
+    Complete(ctx context.Context, req CompletionReq) (CompletionResp, error)
+}
+
+type Router struct {
+    primary  Provider
+    fallback Provider
+    breaker  Breaker // 追蹤滑動視窗 5xx / 429 錯誤率
+}
+
+func (r *Router) CompleteWithFallback(ctx context.Context, req CompletionReq) (CompletionResp, error) {
+    if req.Timeout &lt;= 0 {
+        req.Timeout = 15 * time.Second
+    }
+    if r.breaker.Allow(r.primary.Name()) {
+        cctx, cancel := context.WithTimeout(ctx, req.Timeout)
+        resp, err := r.primary.Complete(cctx, req)
+        cancel()
+        if err == nil {
+            r.breaker.RecordSuccess(r.primary.Name())
+            return resp, nil
+        }
+        r.breaker.RecordFailure(r.primary.Name())
+        if errors.Is(err, context.Canceled) {
+            return CompletionResp{}, err // 用戶主動取消 (如語音 Barge-in) 不應重試備援
+        }
+    }
+    if r.fallback != nil &amp;&amp; r.breaker.Allow(r.fallback.Name()) {
+        cctx, cancel := context.WithTimeout(ctx, req.Timeout)
+        defer cancel()
+        return r.fallback.Complete(cctx, req)
+    }
+    return CompletionResp{}, errors.New(&quot;all AI providers unavailable&quot;)
+}
+</code></pre>
+<h3>4.2 Python: GPU Inference Pool 飽和排程器 (對位 TSMC MLOps)</h3>
+<pre><code class="language-python">from __future__ import annotations
+import heapq
+import threading
+from dataclasses import dataclass, field
+
+
+@dataclass(order=True)
+class InferenceJob:
+    priority: int
+    seq: int
+    job_id: str = field(compare=False)
+    est_kv_mb: int = field(compare=False)
+
+
+class GpuPoolScheduler:
+    &quot;&quot;&quot;固定 m 張 GPU 預算下, n 個排隊推理任務採立即遞補 + VRAM 水位準入控制.&quot;&quot;&quot;
+
+    def __init__(self, gpu_free_mb: dict[int, int]) -&gt; None:
+        self._lock = threading.Lock()
+        self._gpu_free_mb = dict(gpu_free_mb)
+        self._queue: list[InferenceJob] = []
+        self._seq = 0
+
+    def submit(self, job_id: str, priority: int, est_kv_mb: int) -&gt; list[tuple[str, int]]:
+        with self._lock:
+            self._seq += 1
+            heapq.heappush(self._queue, InferenceJob(priority, self._seq, job_id, est_kv_mb))
+            return self._admit_locked()
+
+    def release(self, gpu_id: int, freed_mb: int) -&gt; list[tuple[str, int]]:
+        with self._lock:
+            self._gpu_free_mb[gpu_id] += freed_mb
+            return self._admit_locked()
+
+    def _admit_locked(self) -&gt; list[tuple[str, int]]:
+        dispatched: list[tuple[str, int]] = []
+        deferred: list[InferenceJob] = []
+        while self._queue:
+            job = heapq.heappop(self._queue)
+            # Best-fit 挑選剩餘 VRAM 足夠且浪費最少的 GPU, 保持整個池飽和
+            candidates = [(free, gid) for gid, free in self._gpu_free_mb.items() if free &gt;= job.est_kv_mb]
+            if not candidates:
+                deferred.append(job)
+                continue
+            _, best_gid = min(candidates)
+            self._gpu_free_mb[best_gid] -= job.est_kv_mb
+            dispatched.append((job.job_id, best_gid))
+        for j in deferred:
+            heapq.heappush(self._queue, j)
+        return dispatched
+</code></pre>
+<hr />
+<h2>5. 跨職級 AI 系統設計與組織決策題庫 (Q1 – Q12, 含評分準則)</h2>
+<h3>Q1 [Junior] Structured Output 失敗、Streaming 逾時與 Token 預算控制</h3>
+<p><strong>問題</strong>: 生產環境呼叫 LLM 要求回傳 JSON 卻偶發 Markdown 包裹或欄位型別錯誤, 且 SSE 串流偶爾卡死 60 秒. 怎麼工程化根治?
+- <strong>參考答案</strong>: 啟用原生 Structured Outputs / JSON Schema 嚴格模式 + 後端反序列化驗證, 失敗僅允許帶入精確錯誤訊息有限重試 1-2 次; SSE 必須同時設 <strong>TTFT Timeout (如 5s)</strong> 與 <strong>Total Stream Timeout</strong>, 並以 Tokenizer 預先計算 Input + <code>max_tokens</code> 總預算截斷超長上下文.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 區分 TTFT 與 Total Timeout, 用 Schema 強制約束而非事後 regex 硬切. <strong>Red Flag</strong>: 無限重試或完全不設 Token 上限.</p>
+<h3>Q2 [Mid] Hybrid RAG 召回率低落與跨租戶權限隔離</h3>
+<p><strong>問題</strong>: 企業知識庫問答常常找不到包含精確錯誤碼 <code>ERR_4092</code> 的文件, 且擔心 B 公司用戶問出 A 公司機密. 怎麼設計檢索管線?
+- <strong>參考答案</strong>: 向量嵌入對精確 ID/錯誤碼弱, 須改用 <strong>Dense Embedding + BM25 Hybrid Search</strong> 搭配 RRF 融合與 Cross-Encoder Reranker. 權限隔離必須在向量/倒排檢索層執行 <strong>Pre-filtering (<code>WHERE tenant_id = ? AND acl_group IN (...)</code>)</strong>, 不可查出 Top-50 後才在應用層過濾 (Post-filtering 會造成該租戶可用文件被排擠歸零).
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 講明 Pre-filtering 權限與 Hybrid 召回原因. <strong>Red Flag</strong>: 只用純向量或 Post-filtering 權限.</p>
+<h3>Q3 [Mid] Agent Tool Calling 失控迴圈與寫入操作安全性</h3>
+<p><strong>問題</strong>: ReAct Agent 遇到工具連續報錯時不斷重試燒掉 $200 Token, 或被網頁內容誘導誤觸發 <code>delete_record</code> Tool. 如何防禦?
+- <strong>參考答案</strong>: 設定硬性 <code>max_steps</code> (如 8 步) 與單次請求 Token 預算上限, 連續相同參數失敗直接終止迴圈並降級回應. 將 Tool 嚴格分級為 Read-Only vs Mutating; Mutating Tool 須通過服務端使用者權限校驗、確定性白名單參數驗證及 Human-in-the-Loop 確認, 隔離外部不可信資料中的指令文字.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 同時解決預算上限與越權/Injection 寫入風險. <strong>Red Flag</strong>: 讓 LLM 自由決定迴圈次數或無權限校驗直通 DB.</p>
+<h3>Q4 [Senior] KV-Cache 爆炸與 Prefill/Decode 干擾造成的尾延遲尖峰</h3>
+<p><strong>問題</strong>: 自託管 <code>vLLM</code> 服務在同時出現幾個 32k 長文摘要請求時, 短問答請求的 TTFT 與 TPOT 全部飆升甚至 OOM. 怎麼系統性治理?
+- <strong>參考答案</strong>: 長 Prompt 的 Prefill 屬於 Compute-bound, 會佔住整個 Batch 讓 Decode 請求餓死. 解法: (1) 啟用 <strong>Chunked Prefill</strong> 將長輸入切片與 Decode 交錯執行; (2) 啟用 <strong>PagedAttention + Prefix Caching</strong> 重用共用 System Prompt KV 消滅重複計算; (3) 高規模場景導入 <strong>Prefill-Decode Disaggregation</strong>, 分離算力型 Prefill 池與頻寬型 Decode 池, 並依估算 KV 容量做準入背壓.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 精準剖析 Prefill Compute-bound vs Decode Memory-bandwidth-bound 衝突與 Chunked Prefill / Disaggregation 解法. <strong>Red Flag</strong>: 只會盲目加大 <code>max_num_seqs</code>.</p>
+<h3>Q5 [Senior] 設計 Multi-Provider AI Gateway (OpenAI / Anthropic / Gemini / Self-hosted)</h3>
+<p><strong>問題</strong>: 產品需要同時串接多家 LLM Provider, 並要求單一供應商發生 429/529 宕機時無感切換且能對多租戶精準計費限流. 如何架構?
+- <strong>參考答案</strong>: 建置統一 AI Gateway (ACL 層轉換 Messages/Tools/Streaming 格式), 每個 Provider 配獨立 Circuit Breaker 與 Token Bucket; 注意 <strong>Streaming 一旦已吐出首字給前端不可中途切換不同模型拼接</strong>, 僅限首字前失敗執行 Fallback. 計費層從最終 Usage Chunk 記錄 <code>(tenant_id, model, input_tokens, output_tokens)</code> 並搭配 Redis 配額預扣與非同步帳務彙總.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 點出 Streaming 中斷不可無感縫合他家模型, 以及精準的 Token 計費歸因. <strong>Red Flag</strong>: 吐到一半換模型接續輸出.</p>
+<h3>Q6 [Senior] 建置可阻斷上線的自動化 LLM Eval 管線</h3>
+<p><strong>問題</strong>: 團隊每次改一行 System Prompt 都靠「試問 3 題覺得不錯」就部署, 結果上線後別的場景大退化. 如何打造工程化 Eval 系統?
+- <strong>參考答案</strong>: 建立分層黃金資料集 (涵蓋常見流、邊界對抗與歷史線上事故個案): (1) CI 跑確定性結構與必含工具呼叫檢查; (2) 用經過與人類專家校準 (算過 Kappa/Recall) 的 LLM-as-a-Judge 評分 Groundedness 與準確率 (採 Pairwise swap 防 Position Bias); (3) 設相對基準線的退化門檻 (Regression Gate) 阻斷不合格 PR.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 解決 Judge 自身偏差校準與明確把事故案例沉澱進回歸集. <strong>Red Flag</strong>: 只用單一 LLM 隨意打 1-5 分或無確定性斷言.</p>
+<h3>Q7 [Staff] System 1 / System 2 分流架構將 AI 推理成本壓降一個數量級</h3>
+<p><strong>問題</strong>: 客服與風控分類全面呼叫高階大模型導致月帳單暴漲且延遲過高, 身為 Staff Engineer 如何重構架構?
+- <strong>參考答案</strong>: 依任務難度做三層分流: 先以確定性規則與快取 (System 0) 處理 20-30% 固定流程; 再將高頻有界決策 (意圖路由、Policy Guardrail、情感/緊急度打分) 蒸餾或訓練為低延遲的輕量分類器/小模型 (System 1, <code>&lt;50 ms</code>) 並設 <strong>Confidence Calibration (信心度校準)</strong>; 只有低信心度或開放式複雜生成才升級送進大模型 (System 2).
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 提出基於校準信心度的 Abstention / Escalation 門檻, 不只硬切規則. <strong>Red Flag</strong>: 把所有簡單分類全部交給大模型, 或無信心度兜底直接放行小模型錯誤.</p>
+<h3>Q8 [Staff] 企業 AI 平台的 PII 合規、Data SDLC 與 Prompt Injection 防禦縱深</h3>
+<p><strong>問題</strong>: 金融/醫療企業要求接入 LLM 輔助內部與客戶工作流, 但嚴禁客戶 PII 流出與模型越權讀取文件. 如何設計平台級防線?
+- <strong>參考答案</strong>: 結合 <strong>Data SDLC</strong> 與護欄網關: 入口閘道執行 PII 識別與可逆假名化 (<code>email</code>/<code>phone</code>/<code>PAN</code> 替換為佔位符), 嚴禁模型端訓練留存 (Zero Data Retention 合約); 檢索強制租戶 ACL Pre-filtering; 外部內容進 Context 明確標記不可信區段; 執行層由確定性權限系統把關而非相信模型的自我約束.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 權限與合規全部落在確定性平台層, 不依賴模型「乖乖聽話」. <strong>Red Flag</strong>: 在 System Prompt 寫「請不要洩漏機密」當作安全機制.</p>
+<h3>Q9 [Staff] 設計低延遲即時語音 AI Agent (&lt; 600 ms 端到端與打斷處理)</h3>
+<p><strong>問題</strong>: 語音客服或家教 Agent 若延遲超過 1.5 秒體驗即崩潰, 且用戶常在系統講到一半時打斷. 架構上怎麼實現流暢對話?
+- <strong>參考答案</strong>: 全鏈路串流化 (WebRTC/WebSocket + Streaming ASR + LLM Stream + Sentence-level Chunked Streaming TTS), 消除整段等待; 同時在音訊流加入本地/邊緣 <strong>VAD (語音活動偵測)</strong>, 一旦偵測用戶發聲立即發送 Cancel Signal 清空下游 TTS 播放佇列並截斷當前 Turn 上下文 (標記已被打斷位置), 確保模型狀態與用戶實際聽到的進度一致.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 考慮句級切分送 TTS 與 Barge-in 後上下文狀態同步. <strong>Red Flag</strong>: 等 LLM 全部生成完才送 TTS, 或打斷後上下文仍以為整段都唸完了.</p>
+<h3>Q10 [Principal] Build vs. Fine-Tune vs. RAG vs. Commercial API 技術賭注</h3>
+<p><strong>問題</strong>: 業務希望模型「學會公司十年專業領域知識且說話像資深顧問」, 團隊有人主張馬上做全參數 Pre-training/SFT, 有人主張只做 RAG. 你如何拍板?
+- <strong>參考答案</strong>: 依<strong>問題本質</strong>切分: 「記住動態事實與私有知識」永遠交給 <strong>RAG</strong> (更新只需幾秒, 成本低且可追溯引用來源); 「改變輸出格式、語氣風格、領域工具使用準確率或把 System 2 蒸餾成 System 1 小模型」才用 <strong>Fine-Tuning (LoRA/SFT/DPO)</strong>. 絕大多數應用公司應禁止從零 Pre-training, 保留 Model Portability 隨上游基礎模型每季迭代免費升級.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 精準切分知識注入 (RAG) vs 行為/格式/蒸餾塑形 (Fine-tuning), 避免重資產鎖死舊基座模型. <strong>Red Flag</strong>: 用 Fine-tuning 灌靜態事實知識或盲目啟動 Pre-training.</p>
+<h3>Q11 [Engineering Manager] 管理高不確定性 AI 研發團隊而不淪為 Demo 工廠</h3>
+<p><strong>問題</strong>: AI 團隊常出現「PM 看見漂亮 Demo 就要下週上線, 但邊界案例失敗率高達 30%」的衝突. 身為 EM 如何建立交付節奏?
+- <strong>參考答案</strong>: 將 AI 開發明確拆為兩階段門檻: <strong>Phase 1 Timeboxed Spike (1-2 週)</strong>: 驗證可行性並同時產出最低可測的 Golden Dataset 與失敗分類矩陣; <strong>Phase 2 Productionization Gate</strong>: 通過 Eval 準確率/安全紅線、P95 延遲與單次成本預算後才放行灰度發布 (Canary + Feature Flag + Human Fallback), 透明化讓 PM 參與定義「可接受品質門檻」而非各自憑感覺吵架.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 用客觀 Eval 門檻與灰度機制把「技術品質」轉化為 PM 看得懂的風險契約. <strong>Red Flag</strong>: 屈服壓力把無監控 POC 直接推給全量用戶.</p>
+<h3>Q12 [Director] 制定公司級 AI 單位經濟 (Token COGS) 與組織拓撲藍圖</h3>
+<p><strong>問題</strong>: AI 功能上線後雖拉高使用率, 但大模型 API 費用吃掉 40% 毛利, 且 4 個產品線都在重複造自己的 RAG 與 Prompt 管線. 如何從組織與資本配置出手?
+- <strong>參考答案</strong>: (1) <strong>財務與算力治理</strong>: 建立每個產品功能的 Token COGS / Gross Margin 儀表板, 推動 System 1/2 分流、Prefix Cache 與高基載場景切向自託管開源模型壓低毛利侵蝕; (2) <strong>Team Topologies 重構</strong>: 設單一精實的 <strong>AI Platform Team</strong> 提供自助式 Model Gateway、Eval Harness、RAG 元件與 PII Guardrail (Golden Path), 讓 4 條 Stream-aligned 產品隊專注業務場景與領域 Eval 資料集, 消滅重複造輪子.
+- <strong>評分準則</strong>: <strong>Strong Hire</strong>: 連結 Token COGS 與產品毛利, 並明確 AI Platform Team 只做賦能自助平台不變審批瓶頸. <strong>Red Flag</strong>: 只會喊叫工程師省著用或各隊繼續各自採購 API.</p>
+<hr />
+<h2>6. Resume 錨點「Grill-Me」自我深挖題庫 (G1 – G6)</h2>
+<h3>G1. [MLOps GPU 排程] TSMC GPU 推理排程器在固定資源下的飽和調度</h3>
+<ul>
+<li><strong>追問</strong>: "你在 TSMC 做了一個把 <code>n</code> 個推理任務排到 <code>m</code> 個 GPU 的排程器. 當時為什麼不直接用現成 K8s 預設排程或靜態 Batch? 遇到長尾任務或 OOM 怎麼處理?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>背景是固定有限的 GPU 預算下要最大化吞吐與排空佇列: 靜態批次會被最慢的單一長尾任務拖住整組 GPU 閒置; 我們的設計是在任一 GPU 釋放槽位時立即準入下一個就緒任務, 並配合顯存水位檢查與任務拆解, 搭配 GitOps (Argo CD / Terraform) 確保環境可重現.</li>
+<li>誠實補充: 屬於 5 個月 MLOps 推理排程實戰, 不誇大為手寫 CUDA 核心.</li>
+</ul>
+<h3>G2. [AI Agent SDK] 同時支援 8 家 AI 模型與 2 款語音 Agent 原型的抽象邊界</h3>
+<ul>
+<li><strong>追問</strong>: "你自建了一個支援 Gemini, Claude, GPT, Grok, MiniMax, DeepSeek, Qwen 與 ElevenLabs 的 Agent SDK. 各家 API 語意與 Tool Calling 差那麼多, 你怎麼抽象才不會變成最低公倍數?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>核心介面守住共同骨架: 統一 Message/Role、Tool Definition (JSON Schema)、Streaming Event (<code>TextDelta</code> / <code>ToolCallDelta</code> / <code>Usage</code> / <code>Done</code>) 與統一錯誤分類 (<code>RetryableRateLimit</code> vs <code>InvalidRequest</code> vs <code>Canceled</code>), 把 Provider 專屬調優參數留在可選 <code>ExtraOptions</code> 逃生門, 維持薄抽象.</li>
+<li>實戰驗證: 直接支撐了家教與客服兩款語音 Agent 原型、多款 iOS 工具與產品服務的快速切換驗證.</li>
+</ul>
+<h3>G3. [語音 Agent] 雙語音原型 (Tutor / Customer Service) 的延遲與狀態一致性難點</h3>
+<ul>
+<li><strong>追問</strong>: "做語音 Agent 時, 真實對話最容易壞掉的地方是什麼? 你怎麼處理模型延遲與對話狀態?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>兩大核心難點: 第一是延遲 (必須串流化 ASR -&gt; LLM 句級切分 -&gt; Streaming TTS, 壓縮體感首字時間); 第二是打斷 (Barge-in) 與工具調用期間的狀態同步 — 透過 Context Cancel 立即止音, 並把實際已播放部分而非未說完的全文寫回對話歷史.</li>
+</ul>
+<h3>G4. [工程品質移植] 傳統軟體的 <code>&lt;30</code> 行函式與 <code>&gt;90%</code> 測試覆蓋率, 如何用在充滿不確定性的 AI 系統?</h3>
+<ul>
+<li><strong>追問</strong>: "LLM 輸出本身是非確定性的, 你在 TSMC 要求 <code>&gt;90%</code> 測試覆蓋率與嚴格 Code Review 的紀律怎麼搬到 AI 系統?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>AI 系統裡只有約 20% 是模型生成本身, 其餘 80% (Gateway 路由、Tool Schema 驗證、權限 Pre-filtering、配額扣減、Retry/Circuit Breaker、Streaming 取消) 都是<strong>100% 確定性軟體工程</strong>, 完全適用單元/整合測試與 <code>&gt;90%</code> 覆蓋率護欄; 而那 20% 的模型輸出則透過黃金資料集自動化 Evals 補齊確定性回歸門檻.</li>
+</ul>
+<h3>G5. [高併發與 Data SDLC 遷移] ByteDance <code>~5M QPS</code> 與 Data SDLC 經驗對大型企業 AI 平台的價值</h3>
+<ul>
+<li><strong>追問</strong>: "我們在找 Staff AI Platform Engineer, 你過去大廠主要是錢包資料層, 這段經驗對企業 AI 平台有什麼不可替代的價值?"</li>
+<li><strong>強答結構</strong>:</li>
+<li>企業從 AI POC 走向全公司生產上線時, 真正卡關的往往不是 Prompt 怎麼寫, 而是<strong>多租戶限流與 Noisy Neighbor 隔離、高併發非同步任務與背壓、PII 合規與 Data SDLC 治理, 以及讓跨業務線自願採用共用平台的技術說服力</strong> — 這正是我在 ByteDance 透過 6 階段跨區路線圖與 Change Healthcare 共用框架已反覆驗證的 Staff IC 核心能力.</li>
+</ul>
+<h3>G6. [誠實邊界] 面試 AI 職缺時, 如何應對「是否做過大語言模型預訓練或大規模企業 RAG」追問?</h3>
+<ul>
+<li><strong>追問</strong>: "你有沒有從零訓練過 LLM, 或是維護過千萬文件級的企業級 RAG 與大型 Eval 平台?"</li>
+<li><strong>強答結構 (誠實不誇大)</strong>:</li>
+<li>正面坦承邊界: 沒有從零預訓練千億參數模型 (Megatron/DeepSpeed 千卡叢集) 的經驗, 且企業級 AI 平台經驗主要來自我自建的多 Provider Agent SDK、語音原型與 TSMC GPU 推理排程器, 因此不捏造未掌握的企業級 RAG 指標數字.</li>
+<li>清楚展示強項落點: 在 AI Infra (GPU 排程、K8s/GitOps、高併發 Gateway、多模型 SDK 抽象、安全合規 Data SDLC 與 Go/Java/Python 多棧交付) 能立即貢獻 Senior / Staff 級生產工程戰力.</li>
+</ul>
+  </main>
+</body>
+</html>

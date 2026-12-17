@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>strata — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>app</span>
+        <span class="sep">/</span>
+        <span>strata</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>Strata</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/Niko1221/Strata</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>app</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Niko Veit (<code>Niko1221</code>) / <code>MIT</code>（內含 ggml 等第三方元件沿用原授權）</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>64,400 stars (<code>64.4k</code>), 7,200 forks (<code>7.2k</code>), 276 watching, 11,789 commits, 86 releases (Latest: <code>0.2.31</code>, 2026-12-16 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-16</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>支援全消費級硬體（Intel / AMD / Nvidia / Apple Silicon）的一鍵安裝本機大型 AI 模型推論引擎與桌面／終端應用，提供 OpenAI 與 Anthropic 相容 API 直連 Claude Code、Codex CLI 等工具</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>摘要 (Summary)</h2>
+<p><code>Niko1221/Strata</code> (<code>64.4k</code> stars, MIT, <code>v0.2.31</code>) 是一款主打「在任何消費級硬體上執行大型 AI 模型」的開源本機推論引擎與桌面／終端應用，無需帳號即可離線對話、寫程式與處理圖像。它同時提供跨平台桌面端（Windows <code>.exe</code>、Linux <code>.AppImage</code>、macOS Apple Silicon <code>.dmg</code>，首次啟動自動偵測顯卡並下載對應推論引擎）與終端機 UI（<code>strata launch</code>），涵蓋 NVIDIA RTX 20–50 系列、AMD Radeon RX 6800–9070、AMD Ryzen AI Max（Strix Halo）、Intel Arc（Linux SYCL）、Apple Silicon（M1+）及 NVIDIA DGX Spark。最大亮點在於內建針對消費級 VRAM 調校好的量化模型包（Strata Packs，亦整合 ISTA-DASLab 與 Unsloth），並同時暴露 <strong>OpenAI 與 Anthropic 相容 API</strong>，可直接透過 <code>strata connect</code> 接給 Claude Code、Codex CLI、OpenCode、Hermes Agent 與 OpenClaw 使用。</p>
+
+<h2>它是什麼 (What is it)</h2>
+<p>整合底層推論引擎、模型量化打包與開發者介面的全套本機 AI 執行環境（核心以 C++ 44.5%、Python 25.2%、CUDA 15.5% 與 Metal 2.2% 建構）：</p>
+<ul>
+<li><strong>桌面端（Desktop App）</strong>：單一視窗整合 Chat、檔案操作與即時程式碼預覽（Live Code Preview），開箱即用，免手動編譯 llama.cpp 或調整環境變數。</li>
+<li><strong>終端端（Terminal App）</strong>：執行 <code>strata launch</code> 即可下載並啟動模型，並於終端介面即時監控模型活動、生成速度、記憶體用量、近期請求與圖片生成／檢視畫面。</li>
+<li><strong>硬體全覆蓋推論引擎</strong>：針對 Nvidia CUDA、AMD ROCm / Strix Halo、Intel Arc SYCL 與 Apple Silicon Metal 自動分發對應引擎與最佳化量化包（如 <code>Qwen4-35B-A3B</code>、<code>Qwen3.8-Flash-Next</code>、<code>Tencent Hy4-Flash</code>、<code>Ornith-1.5-35B-A3B</code>、<code>Inkling 2 Mini</code>）。</li>
+<li><strong>Agent API 橋接（<code>strata connect</code>）</strong>：同時提供 OpenAI 與 Anthropic 相容端點，讓本機模型無痛作為 Coding Agent（Claude Code、Codex CLI、OpenCode、oh-my-pi、pi.dev、Hermes Agent、OpenClaw）的推論後端。</li>
+</ul>
+
+<h2>支援硬體與代表性模型配置 (Hardware &amp; Models)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型系列</th>
+<th>Strata / 社群量化配置</th>
+<th>建議硬體門檻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Qwen4-35B-A3B</code></td>
+<td>Strata Compact (11.49 GB) / Balanced (22.64 GB) / Ultra (28.08 GB)；Unsloth <code>UD-Q4_K_XL</code> 等</td>
+<td>最低 6 GiB 顯卡或 16 GiB Mac 可啟動；12 / 24 / 32 GiB 顯卡對應各級 Pack</td>
+</tr>
+<tr>
+<td><code>Qwen3.8-Flash-Next</code></td>
+<td>ISTA-DASLab（<code>Q2_0</code>–<code>IQ3_S</code>, Coder <code>IQ1_M</code>）、Unsloth、Gyro（省記憶體但較慢）、NVFP4</td>
+<td>依量化等級彈性適配</td>
+</tr>
+<tr>
+<td><code>Tencent Hy4-Flash</code></td>
+<td><code>SQ-64</code> / <code>SQ-96</code> / <code>SQ-128</code>（依系統 RAM 容量設計）</td>
+<td>64 / 96 / 128 GiB 系統 RAM + 8–16 GiB 顯卡</td>
+</tr>
+<tr>
+<td><code>Thinking Machines Inkling 2 Mini</code></td>
+<td>Strata <code>SQ-10</code> (10.47 GB) / <code>SQ-15</code> (14.35 GB) / <code>SQ-20</code> (19.37 GB)</td>
+<td>最低 4 GiB 顯卡可啟動；12 / 16 / 24 GiB 顯卡推薦</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬體相容與安裝門檻</td>
+<td>一鍵安裝、自動配對 Nvidia/AMD/Intel/Apple Silicon 引擎；支援 Strix Halo 與大 RAM + 小顯卡混合卸載（<code>SQ-64/96/128</code>）</td>
+<td>Repo 活躍度極高同時伴隨 <code>1.6k</code> Open Issues，跨四大硬體驅動的邊緣相容性仍可能遇坑（<code>推論</code>）</td>
+<td>目前對消費級異質硬體（尤其 AMD / Intel / Mac）最友善的一鍵方案之一</td>
+</tr>
+<tr>
+<td>Agent 整合度</td>
+<td>原生雙相容 OpenAI 與 Anthropic API，<code>strata connect</code> 直接輸出 Claude Code / Codex CLI / OpenClaw 設定指引</td>
+<td><code>未 clone 原始碼逐行檢視</code> Anthropic Tool-Calling 與 Prompt Caching 還原度，複雜 Agent 迴圈穩定性待實測</td>
+<td>適合想用本機模型跑 Claude Code 或 Hermes Agent 的測試與離線開發</td>
+</tr>
+<tr>
+<td>生態與維護</td>
+<td>MIT 授權、完全本機免帳號、488 位貢獻者、緊跟 Qwen4 等最新開源模型</td>
+<td>部分最佳化依賴官方預先調校的 Strata Packs，冷門模型仍需靠標準 GGUF（<code>推論</code>）</td>
+<td>作為 LM Studio / Ollama 的開源替代品極具競爭力</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3>硬體與量化生態</h3>
+<ul>
+<li><strong>證據</strong>：README 明確針對「大系統記憶體 + 中小顯卡」（如 64–128 GiB RAM 搭配 8–12 GiB 顯卡）提供 <code>Hy4-Flash SQ-64/96/128</code> 專屬包，並為 Apple Silicon (M1+)、AMD Ryzen AI Max (Strix Halo) 與 Intel Arc Linux SYCL 提供獨立安裝指南。</li>
+<li><strong>優勢</strong>：大幅降低「我有 64GB RAM 或 AMD 內顯工作站，卻不知道哪個量化檔能順跑」的試錯成本。</li>
+<li><strong>劣勢</strong>：<code>未 clone 原始碼逐行檢視</code> 其 <code>engine/</code> 層在 CPU/GPU 混合卸載上的效能調度細節。</li>
+</ul>
+
+<h3>Coding Agent 後端串接</h3>
+<ul>
+<li><strong>證據</strong>：README <code>Tools</code> 區段明列支援 Claude Code、Codex CLI、OpenCode、oh-my-pi、pi.dev、Hermes Agent 與 OpenClaw，並可執行 <code>strata connect</code> 取得對應連線設定。</li>
+<li><strong>優勢</strong>：同時支援 Anthropic API 格式對接 Claude Code 相當實用，不需額外架設 LiteLLM 等協定轉換層。</li>
+</ul>
+
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>桌面版下載（v0.2.31）</strong>：
+  <ul>
+    <li>macOS Apple Silicon：<code>Strata-0.2.31-macos-arm64.dmg</code></li>
+    <li>Windows x64：<code>Strata-0.2.31-windows-x64-setup.exe</code></li>
+    <li>Linux x86_64：<code>Strata-0.2.31-linux-x86_64.AppImage</code></li>
+  </ul>
+</li>
+<li><strong>終端版一鍵安裝（Linux / macOS）</strong>：
+<pre><code class="language-sh">curl -fsSL --connect-timeout 15 --max-time 120 https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh &amp;&amp; sh install.sh
+strata launch
+</code></pre>
+</li>
+<li><strong>Windows PowerShell 安裝</strong>：
+<pre><code class="language-powershell">irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex
+strata launch
+</code></pre>
+</li>
+<li><strong>串接外部 Coding Tools</strong>：
+<pre><code class="language-sh">strata connect
+</code></pre>
+</li>
+<li><strong>本機現況</strong>：尚未安裝於本機（<code>未 clone 原始碼逐行檢視</code>）。</li>
+</ul>
+
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="../tool/llmfit.html">llmfit</a> — 檢測本機 CPU/RAM/VRAM 並推薦可順跑開源 LLM 的終端工具</li>
+<li><a href="orca.html">Orca</a> — 整合 Claude Code / Codex / Grok 的桌面 Agent 工作區</li>
+<li><a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">GitHub Repository: Niko1221/Strata</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/app/strata.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

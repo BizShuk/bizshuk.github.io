@@ -1,6 +1,6 @@
 ---
 name: job-analyze
-description: Use when a job URL or job description is pasted, linked, or fetched and should be recorded, scored against the resume, and analyzed for role value, opportunities, and roadmap - triggers on "note this JD", "evaluate this job", "analyze this job", "job-analyze", "這個職缺適合嗎", "這個職缺值得嗎", "匹配度", "幫我評估這份 JD", "分析這個角色", "職涯路線圖", "roadmap for this role", on re-scoring existing JD files after Resume.md changes, and on any write into pkg/resume/jd/.
+description: Use when a job URL or job description is pasted, linked, or fetched and should be recorded, scored against the resume, and analyzed for role value, opportunities, and roadmap - triggers on "note this JD", "evaluate this job", "analyze this job", "job-analyze", "這個職缺適合嗎", "這個職缺值得嗎", "匹配度", "幫我評估這份 JD", "分析這個角色", "職涯路線圖", "roadmap for this role", on re-scoring existing JD files after Resume.html changes, and on any write into pkg/resume/jd/.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -26,15 +26,15 @@ metadata:
 | 模式 | 觸發 | 執行步驟 |
 | --- | --- | --- |
 | `完整分析` (預設) | 貼上 URL 或 JD, 問值不值得, 要機會或路線圖 | 全部 |
-| `只建檔評分` | 明說只記錄, 或 `Resume.md` 更新後重算既有檔案分數 | 跳過步驟 5-7 |
+| `只建檔評分` | 明說只記錄, 或 `Resume.html` 更新後重算既有檔案分數 | 跳過步驟 5-7 |
 | `只分析不建檔` | 明說不要寫入職缺庫 | 跳過步驟 2-4, 8, 9; 三個分析區塊直接輸出在對話 |
 
-`不適用`: 撰寫求職信 (屬 `coverletter`), 面試題庫, 履歷改寫本身 (那些屬 `docs/interview/` 與 `Resume.md` 的職責).
+`不適用`: 撰寫求職信 (屬 `coverletter`), 面試題庫, 履歷改寫本身 (那些屬 `docs/interview/` 與 `Resume.html` 的職責).
 
 ## Non-Negotiables
 
 - `輸出根目錄固定`: `~/projects/product/bizshuk.github.io/pkg/resume/jd/<company>/`. 動手前先檢查 `~/projects/product/bizshuk.github.io` 存在; 不存在就回報 `ERROR: repo not found: <path>` 並`立即停止`, 不建檔, 不改寫到其他位置, 不自行建立目錄.
-- `先讀 [jd/README.md](../../../pkg/resume/jd/README.md)` 再動筆. 它是 schema, 評分基準與特例規則的單一事實來源, 且會演進; 不要憑本檔記憶的欄位值硬寫.
+- `先讀 [jd/index.html](../../../pkg/resume/jd/index.html)` 再動筆. 它是 schema, 評分基準與特例規則的單一事實來源, 且會演進; 不要憑本檔記憶的欄位值硬寫.
 - `建立時間`: 每份 JD 的 front matter 必有 `created: YYYY-MM-DD`, 建檔當天寫入, 之後重抓或重評分`不得改動`. 舊檔缺 `created` 時以 `fetched` 值補上.
 - `不得杜撰要求`. 只寫 JD 原文有的內容. 抓取被阻擋而使用者只給了片段時, 標明來源為人工貼入, 不要用搜尋引擎摘要補齊要求條目.
 - `必寫不符合的部分`. 只列符合項的評估等於沒有評估; 缺口是這個庫的核心產出.
@@ -42,24 +42,24 @@ metadata:
 - `證據分級`: 每個角色判斷標注來源 - `原文` (JD 明寫), `推論` (由 JD 用詞, 職級, 團隊位置推得), `外部` (公司公告, 財報, 新聞, 需附連結). 不得把推論寫成事實.
 - `必寫風險`: 只講機會的分析是廣告. `角色評估` 一定要有 `風險與紅旗` 一項, 即使結論是`未發現`.
 - `路線圖要可執行`: 每一步有動作與時間窗, 不寫`提升領導力`這類無法驗收的句子.
-- `重複職缺合併 (Merge on Duplicate)`: 若職缺已在庫內 (相同 URL, job_post_id, 或同公司同職務), 不得建立重複檔案; 一律就地合併更新 (merge in-place), 保留原始 `created` 日期, 更新 `status`, `status_updated`, `fetched`, 補齊分析區塊並同步 `README.md` 索引.
+- `重複職缺合併 (Merge on Duplicate)`: 若職缺已在庫內 (相同 URL, job_post_id, 或同公司同職務), 不得建立重複檔案; 一律就地合併更新 (merge in-place), 保留原始 `created` 日期, 更新 `status`, `status_updated`, `fetched`, 補齊分析區塊並同步 `index.html` 索引.
 - `格式`: 不使用粗體, 一律 backtick 強調; 半形標點; Mermaid 邊線文字加雙引號.
 
 ## Workflow
 
 1. `前置檢查`: `test -d ~/projects/product/bizshuk.github.io`, 失敗即報錯停止. 職缺已在庫內則進入合併模式 (merge in-place), 不另立新檔.
-2. `取得全文`: 先查 [_coverage_notes.md](../../../pkg/resume/jd/_coverage_notes.md) 該公司已知的可行管道, 再依下列三層由上往下, 前一層失敗才換. 各層的端點, 指令與操作細節見 [references/access.md](references/access.md).
+2. `取得全文`: 先查 [_coverage_notes.html](../../../pkg/resume/jd/_coverage_notes.html) 該公司已知的可行管道, 再依下列三層由上往下, 前一層失敗才換. 各層的端點, 指令與操作細節見 [references/access.md](references/access.md).
     1. `公開抓取`: 雇主 ATS 或職缺平台的公開 API, 或直接抓頁面.
     2. `桌面操作`: 被擋 (bot check, 4xx) 時, 以桌面操作在使用者的真實瀏覽器開啟頁面, 處理登入, 驗證或彈窗, 以截圖讀取內文.
     3. `人工貼入`: 以上皆失敗才請使用者貼全文, 來源標明人工貼入.
 
-    任一層被阻擋時, 於 `_coverage_notes.md` 記下該公司的阻擋狀況, 可行管道與已補檔數.
-3. `建檔 / 合併`: 路徑 `~/projects/product/bizshuk.github.io/pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.md`, 全小寫加底線. 既有檔案保留原始 `created` 日期並就地覆蓋合併; 新檔寫入今日 `created`. front matter 欄位與列舉值以 README 的 `資料欄位 (Schema)` 表為準, 未載明一律 `null`, 不要以 `0` 或空字串冒充. 本文區塊順序固定, 見 [template.md](template.md).
+    任一層被阻擋時, 於 `_coverage_notes.html` 記下該公司的阻擋狀況, 可行管道與已補檔數.
+3. `建檔 / 合併`: 路徑 `~/projects/product/bizshuk.github.io/pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.html`, 全小寫加底線. 既有檔案保留原始 `created` 日期並就地覆蓋合併; 新檔寫入今日 `created`. front matter 欄位與列舉值以 README 的 `資料欄位 (Schema)` 表為準, 未載明一律 `null`, 不要以 `0` 或空字串冒充. 本文區塊順序固定, 見 [template.md](template.md).
 4. `評分`: 逐條比對硬性要求, 再以加分要求與領域相鄰度調整, 對照 README 的 `分數的意義` 區間表. 觸發條件成立時寫 `缺口分析`.
 5. `角色評估`: 依 `Role Assessment` 六個面向逐項判斷.
 6. `機會`: 依 `Opportunities` 四類找出這個角色能打開的東西.
 7. `路線圖`: 依 `Roadmap` 四個階段寫行動. 對位敘事若因分析結果改變主軸, 一併修訂.
-8. `更新索引`: 排序總表插入到正確分數位置 (降冪), 首欄放 `status` 對應的狀態圖示 (圖例見 jd/README.md); `status` 變更時同步該列圖示與`投遞追蹤`表, 更新檔數與`最近一次蒐集`日期; 有寫缺口分析則加入缺口分析清單並在總表列標記 `+缺口分析`.
+8. `更新索引`: 排序總表插入到正確分數位置 (降冪), 首欄放 `status` 對應的狀態圖示 (圖例見 jd/index.html); `status` 變更時同步該列圖示與`投遞追蹤`表, 更新檔數與`最近一次蒐集`日期; 有寫缺口分析則加入缺口分析清單並在總表列標記 `+缺口分析`.
 9. `封存過期職缺`: 見 `Archive Sweep`.
 10. `回覆使用者`: 給三行結論 - `值不值得投` (含分數), `最大機會`, `最優先的一個動作`; 接著`一定要列出檔案路徑`: 本次建立或更新的 JD 檔絕對路徑, 以及本次封存的檔案 (`原路徑 -> 新路徑`, 沒有則寫 `封存: 無`). `只分析不建檔` 模式路徑一行寫 `未建檔`. 細節留在檔案.
 
@@ -107,7 +107,7 @@ metadata:
 四類各找最多兩點, 找不到就寫`無`, 不湊數:
 
 - `能力資產`: 做完這份工作後, 履歷上會多出什麼`可舉證`的東西 (規模, 領域, 職級).
-- `軌道轉換`: 是否打開新軌道 (客戶面向, 管理, AI 平台, 特定產業), 對照 [jd/README.md](../../../pkg/resume/jd/README.md) 的軌道與庫內相鄰職缺.
+- `軌道轉換`: 是否打開新軌道 (客戶面向, 管理, AI 平台, 特定產業), 對照 [jd/index.html](../../../pkg/resume/jd/index.html) 的軌道與庫內相鄰職缺.
 - `市場訊號`: 這類職缺在庫內與市場上是變多還是變少, 可附上庫內同類檔數.
 - `槓桿與網絡`: 雇主品牌, 內部轉調機會, 接觸的人脈層級.
 
@@ -137,10 +137,10 @@ python3 ~/projects/product/bizshuk.github.io/.agents/skills/job-analyze/scripts/
   1. `status` 為非成功終態 (`rejected`, `withdrawn`, `closed`), 立即封存 (不受 `3 個月` 限制)
   2. `created` (缺則 `fetched`) 早於今天往前推 `3 個月`, 且 `status` 非進行中 (`applied`, `screening`, `interviewing`, `offer`)
 - `SKIP no-date`: 沒有 front matter 日期的檔案 (且非終態) 不動, 在回覆中列出請使用者處理.
-- `伴隨檔 (companion)`: 與 JD 同 stem 的 `.coverletter.md` / `.coverletter.pdf` 屬 `coverletter` skill, 不是 JD, 不計入檔數與排序總表; 腳本會讓它們隨 JD 一起移動.
+- `伴隨檔 (companion)`: 與 JD 同 stem 的 `.coverletter.html` / `.coverletter.pdf` 屬 `coverletter` skill, 不是 JD, 不計入檔數與排序總表; 腳本會讓它們隨 JD 一起移動.
 - `進行中不封存`: `status` 為 `applied`, `screening`, `interviewing`, `offer` 的檔案由腳本跳過 (`SKIP active`), 因為進行中的流程仍需要它留在主表.
 - `移動後同步`:
-  - [jd/README.md](../../../pkg/resume/jd/README.md): 從 `排序總表` 與 `投遞追蹤` 移除該列, 加到 `已封存` 清單, 更新總檔數. 已封存的檔案之後`不得`再加回排序總表.
+  - [jd/index.html](../../../pkg/resume/jd/index.html): 從 `排序總表` 與 `投遞追蹤` 移除該列, 加到 `已封存` 清單, 更新總檔數. 已封存的檔案之後`不得`再加回排序總表.
   - `相對連結`: `grep -rn '<檔名>' pkg/resume/jd/ pkg/resume/docs/` 找出其他檔案指向它的連結, 改成 `archived/<company>/` 下的新路徑.
 
 ## Common Mistakes

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>N 台伺服器請求分派最小耗時 (Server Request Scheduling)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1.25rem 1rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      line-height: 1.3;
+      margin-top: 1.6em;
+      margin-bottom: 0.6em;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 3px solid var(--link);
+      background: #f9f8f4;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    details.frontmatter {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      background: #faf9f6;
+      font-size: 0.85rem;
+    }
+    details.frontmatter summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.frontmatter pre {
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+<h1>N 台伺服器請求分派最小耗時 (Server Request Scheduling)</h1>
+<h2>1. 問題描述 (Problem Statement)</h2>
+<p>有 $N$ 台伺服器（編號 $0$ 至 $N-1$）並行處理一系列請求（Requests）。
+每個請求有一個目標值，代表該請求專屬的伺服器 ID（Preferred Server ID）。</p>
+<ul>
+<li><strong>專屬伺服器處理 (Native Processing)</strong>：若由該請求指定的專屬伺服器處理，耗時 <strong>1 單位時間</strong> (1 time unit)。</li>
+<li><strong>其他伺服器處理 (Foreign Processing)</strong>：若由非指定的其他任意伺服器處理，耗時 <strong>2 單位時間</strong> (2 time units)。</li>
+<li><strong>並行處理 (Parallel Execution)</strong>：所有伺服器在同一時間可各自並行處理請求，同一時間單一台伺服器僅能處理一個請求。</li>
+</ul>
+<blockquote>
+<p><strong>題源關聯 (Reference)</strong>：本題同 Codeforces 1701C (Schedule Management) 以及 Visa OA 考題。在 repo 中已有生產級完整題解與驗證模組：<a href="file:///Users/shuk/projects/research/coding/medium/visa/minimum_server_processing_time/README.md"><code>coding/medium/visa/minimum_server_processing_time</code></a>。</p>
+</blockquote>
+<p><strong>目標</strong>：計算完成所有請求所需的<strong>最小總時間 (Minimum Total Time)</strong>。</p>
+<hr />
+<h2>2. 範例與直覺拆解 (Example Walkthrough)</h2>
+<h3>範例情境</h3>
+<ul>
+<li>伺服器數量 $N = 2$</li>
+<li>請求佇列 <code>requests = [0, 0, 0, 0]</code>（共 4 個專屬伺服器 0 的請求）</li>
+</ul>
+<h3>方案對比</h3>
+<ol>
+<li>
+<p><strong>完全不轉發</strong>：</p>
+<ul>
+<li>伺服器 0 處理全部 4 個專屬請求：耗時 $4 \times 1 = 4$</li>
+<li>伺服器 1 閒置：耗時 $0$</li>
+<li>總完成時間：$\max(4, 0) = 4$</li>
+</ul>
+</li>
+<li>
+<p><strong>轉發 1 個請求至伺服器 1</strong>：</p>
+<ul>
+<li>伺服器 0 處理 3 個專屬請求：耗時 $3 \times 1 = 3$</li>
+<li>伺服器 1 處理 1 個外來請求：耗時 $1 \times 2 = 2$</li>
+<li>總完成時間：$\max(3, 2) = 3$</li>
+</ul>
+</li>
+<li>
+<p><strong>轉發 2 個請求至伺服器 1</strong>：</p>
+<ul>
+<li>伺服器 0 處理 2 個專屬請求：耗時 $2 \times 1 = 2$</li>
+<li>伺服器 1 處理 2 個外來請求：耗時 $2 \times 2 = 4$</li>
+<li>總完成時間：$\max(2, 4) = 4$</li>
+</ul>
+</li>
+</ol>
+<p>最佳最小時間為 <strong>3 單位時間</strong>。</p>
+<pre><code class="language-mermaid">gantt
+    title 最佳排程甘特圖 (總耗時 = 3)
+    dateFormat X
+    axisFormat %s
+    section Server 0
+    專屬請求 #1 :0, 1
+    專屬請求 #2 :1, 2
+    專屬請求 #3 :2, 3
+    section Server 1
+    外來請求 #4 :0, 2
+    閒置 :2, 3
+</code></pre>
+<hr />
+<h2>3. 核心演算法：二分搜尋答案 (Binary Search on Answer)</h2>
+<h3>3.1 單調性 (Monotonicity)</h3>
+<p>設判定函式 $f(T)$ 代表：「在上限時間 $T$ 內，是否足以處理完全部請求？」</p>
+<ul>
+<li>若給定時間 $T$ 可以完成所有請求，則對於任何 $T' &gt; T$ 也必定可以完成。</li>
+<li>若時間 $T$ 無法完成所有請求，則對於任何 $T'' &lt; T$ 更不可能完成。</li>
+</ul>
+<p>此函數具備嚴格的<strong>單調遞增性</strong>，因此問題可透過<strong>二分搜尋 (Binary Search)</strong> 在解答空間內迅速收斂。</p>
+<h3>3.2 搜尋範圍 (Search Space)</h3>
+<ul>
+<li><strong>下界 (Lower Bound)</strong>：$\text{low} = 1$（若請求總數 $M &gt; 0$）</li>
+<li><strong>上界 (Upper Bound)</strong>：$\text{high} = M$（完全不轉發時，最大負載為 $\max(\text{freq}[i]) \le M$，因此 $T = M$ 必定可行）</li>
+</ul>
+<h3>3.3 判定函式邏輯 (Feasibility Check)</h3>
+<p>給定候選時間 $T$，統計每台伺服器 $i$（原本專屬請求數為 $\text{freq}[i]$）的處理能力：</p>
+<ol>
+<li>
+<p><strong>若 $\text{freq}[i] \le T$（伺服器負載較輕）</strong>：</p>
+<ul>
+<li>該伺服器具備充裕時間處理完自身所有專屬請求，耗時 $\text{freq}[i]$。</li>
+<li>剩餘可用時間：$T - \text{freq}[i]$。</li>
+<li>每處理 1 個外來請求需消耗 2 單位時間，因此該伺服器最多可額外分擔：
+  $$\text{extra}[i] = \left\lfloor \frac{T - \text{freq}[i]}{2} \right\rfloor$$</li>
+</ul>
+</li>
+<li>
+<p><strong>若 $\text{freq}[i] &gt; T$（伺服器負載超載）</strong>：</p>
+<ul>
+<li>該伺服器在時間 $T$ 內最多只能處理 $T$ 個自身專屬請求。</li>
+<li>剩餘無法在時間內完成的專屬請求必須交由其他伺服器處理：
+  $$\text{deficit}[i] = \text{freq}[i] - T$$</li>
+</ul>
+</li>
+<li>
+<p><strong>可行性判斷準則</strong>：
+   只要所有空閒伺服器的<strong>額外承載總量</strong>大於等於超載伺服器的<strong>溢出請求總量</strong>，即判定時間 $T$ 合法：
+   $$\sum_{i=0}^{N-1} \text{extra}[i] \ge \sum_{i=0}^{N-1} \text{deficit}[i]$$</p>
+</li>
+</ol>
+<p>也可以直接計算所有伺服器在時間 $T$ 內能夠完成的最大請求總量：
+$$\text{TotalProcessed}(T) = \sum_{i=0}^{N-1} \left( \min(\text{freq}[i], T) + \left\lfloor \frac{\max(0, T - \text{freq}[i])}{2} \right\rfloor \right)$$
+若 $\text{TotalProcessed}(T) \ge M$，則時間 $T$ 可行。</p>
+<pre><code class="language-mermaid">flowchart TD
+    Start[&quot;開始二分搜尋 [low = 1, high = M]&quot;] --&gt; CalcMid[&quot;mid = low + (high - low) / 2&quot;]
+    CalcMid --&gt; Check[&quot;計算每台伺服器處理上限總和 TotalProcessed(mid)&quot;]
+    Check --&gt; Condition{&quot;TotalProcessed(mid) &gt;= M ?&quot;}
+    Condition -- 是 (可行) --&gt; UpdateAns[&quot;記錄 ans = mid, high = mid - 1 (嘗試更小時間)&quot;]
+    Condition -- 否 (超時) --&gt; ShiftRight[&quot;low = mid + 1 (需更多時間)&quot;]
+    UpdateAns --&gt; CheckRange{&quot;low &lt;= high ?&quot;}
+    ShiftRight --&gt; CheckRange
+    CheckRange -- 是 --&gt; CalcMid
+    CheckRange -- 否 --&gt; End[&quot;返回 ans (最小耗時)&quot;]
+</code></pre>
+<hr />
+<h2>4. 雙 Heap 貪心平衡 (Heap Balancing Approach)</h2>
+<p>實作於 <code>server_process_heap.go</code>（<code>MinTimeHeap</code>），堆積型別於 <code>server_load_heap.go</code>（<code>loadHeap</code>）。</p>
+<h3>4.1 轉移機制</h3>
+<ul>
+<li>從負載最高的伺服器移走 1 個專屬請求：該伺服器負載減少 1。</li>
+<li>將該請求指派給負載最低的伺服器：該伺服器負載增加 2。</li>
+<li>僅當 $\text{load}<em>{\max} - \text{load}</em>{\min} &gt; 2$ 時，轉移才會降低最大耗時；否則回傳目前最大負載。</li>
+<li>同負載時，最大堆優先選擇仍有專屬請求可轉出的伺服器；若最高負載伺服器已無專屬請求，停止轉移（防護條件，隨機驗證中從未觸發）。</li>
+</ul>
+<h3>4.2 狀態一致性 (Lazy Deletion)</h3>
+<p>最大堆與最小堆必須描述<code>同一組</code>伺服器負載，否則一邊看得到扣減、另一邊看得到增加，兩者各自偏離真實狀態。</p>
+<ul>
+<li>唯一真實狀態為 <code>loads[]</code>、<code>natives[]</code> 與每台伺服器的 <code>versions[]</code>。</li>
+<li>每次轉移後，兩台伺服器的 version 遞增，並把新快照同時推入兩個堆積。</li>
+<li>彈出時若快照 version 落後於該伺服器目前 version，即為過期快照並略過。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    Init[&quot;每台伺服器推入快照 (version = 1) 至 maxH 與 minH&quot;] --&gt; Pop[&quot;彈出 maxH 與 minH 中 version 最新的快照: busiest / idlest&quot;]
+    Pop --&gt; Gap{&quot;busiest.load - idlest.load &gt; 2 且 busiest 仍有專屬請求?&quot;}
+    Gap -- 否 --&gt; Done[&quot;回傳 busiest.load&quot;]
+    Gap -- 是 --&gt; Move[&quot;loads[busiest] -= 1, natives[busiest] -= 1, loads[idlest] += 2&quot;]
+    Move --&gt; Push[&quot;兩台 version 遞增, 新快照推入兩個堆積&quot;]
+    Push --&gt; Pop
+</code></pre>
+<h3>4.3 與二分搜尋的比較</h3>
+<ol>
+<li><strong>正確性依據</strong>：二分搜尋有單調性證明；貪心轉移的最佳性沒有形式證明，以 <code>server_process_test.go</code> 的窮舉（3 台、每台 0–15 個請求）與隨機測試（1–10 台、0–79 個請求、10 萬組）比對二分搜尋結果作為驗證。</li>
+<li><strong>時間複雜度較高</strong>：每次僅轉移 1 個請求，最壞需 $O(M)$ 次轉移，每次堆積操作 $O(\log N)$（含過期快照共 $O(N + M)$ 筆），總計 $O((N + M) \log (N + M))$。$M$ 達 $10^5 \sim 10^9$ 時容易超時。</li>
+<li><strong>二分搜尋優勢</strong>：只依賴頻率統計，單次判定 $O(N)$，總計 $O(N \log M)$。</li>
+</ol>
+<hr />
+<h2>5. Go 程式碼實作 (Implementation)</h2>
+<p>程式碼以 repo 內檔案為準，本文不重複貼上以避免漂移：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">檔案</th>
+<th style="text-align: left;">內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>server_process.go</code></td>
+<td style="text-align: left;"><code>NewServerProcess(serverCount, requests) (ServerProcess, error)</code>：統計頻率；<code>serverCount &lt; 0</code> 或請求 ID 不在 $[0, N)$ 時回傳 error</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>server_process_binary_search.go</code></td>
+<td style="text-align: left;"><code>(*ServerProcess).MinTime()</code>：二分搜尋答案，範圍 $[1, M]$</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>server_process_heap.go</code></td>
+<td style="text-align: left;"><code>(*ServerProcess).MinTimeHeap()</code>：雙堆積貪心平衡</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>server_load_heap.go</code></td>
+<td style="text-align: left;"><code>loadHeap</code>：注入比較函式的快照堆積，供最大堆與最小堆共用</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>server_process_test.go</code></td>
+<td style="text-align: left;">table-driven 案例、非法輸入、窮舉與隨機一致性測試</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. 複雜度分析 (Complexity Analysis)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">演算法</th>
+<th style="text-align: left;">時間複雜度 (Time)</th>
+<th style="text-align: left;">空間複雜度 (Space)</th>
+<th style="text-align: left;">說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>二分搜尋 (Binary Search)</strong></td>
+<td style="text-align: left;">$O(N \log M)$</td>
+<td style="text-align: left;">$O(N)$</td>
+<td style="text-align: left;">推薦解法，有單調性證明，效率最佳</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Heap 貪心轉移 (Greedy Simulation)</strong></td>
+<td style="text-align: left;">$O((N + M) \log (N + M))$</td>
+<td style="text-align: left;">$O(N + M)$</td>
+<td style="text-align: left;">逐步模擬，正確性以對照二分搜尋測試驗證</td>
+</tr>
+</tbody>
+</table>
+  </main>
+</body>
+</html>

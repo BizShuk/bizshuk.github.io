@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>openui — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--muted);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>openui</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/thesysdev/openui" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>openui</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/thesysdev/openui</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>tool</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Thesys (<code>thesysdev</code>) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>24,100 stars (<code>24.1k</code>), 1,700 forks (<code>1.7k</code>), 73 watching, 1,322 commits, 182 releases (2026-12-16 via GitHub web)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-16</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>Generative UI 開放標準與全端框架，透過串流優先的緊湊語言 <code>OpenUI Lang</code>（較 JSON 省高達 67% Token）在 Web、原生行動端與五大即時通訊平台即時渲染結構化互動介面</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>摘要 (Summary)</h2>
+<p><code>thesysdev/openui</code> (<code>24.1k</code> stars, MIT, <a href="https://www.openui.com" target="_blank" rel="noopener noreferrer">openui.com</a>) 是專為 AI Agent 與 LLM 對話介面打造的全端、跨框架 <strong>Generative UI（生成式介面）</strong> 開放標準與執行期套件庫。核心以無前端框架依賴的 <code>@openuidev/lang-core</code> 與串流優先 DSL <strong><code>OpenUI Lang</code></strong> 運作：開發者先以 Zod Schema 定義允許渲染的元件庫，系統自動從元件庫生成 System Prompt 給 LLM，並在模型串流輸出 <code>OpenUI Lang</code> 時漸進式渲染為真實互動 UI，較等效 JSON 格式節省高達 <strong>67% Token</strong>（7 種實測場景平均省 52.8%，延遲從 14.2s 降至 4.9s）。它同時提供 React（含預建 Chat UI 與元件庫）、Vue 3、Svelte 5、Angular、iOS/macOS SwiftUI、Android Jetpack Compose，以及直接編譯為 Slack / Microsoft Teams / Discord / Telegram / WhatsApp 原生互動卡片的 <code>@openuidev/channels</code>，並附帶 Agent Skill (<code>thesysdev/skills</code>)。適合<code>想把 AI 輸出從純文字 Markdown 升級為即時圖表、表單與跨平台互動卡片的開發團隊</code>（<code>建議評估採用</code>）。</p>
+
+<h2>它是什麼 (What is it)</h2>
+<p>將「元件庫定義 → System Prompt 生成 → LLM 串流輸出 → 跨平台漸進式渲染」標準化的全端架構：</p>
+<ul>
+<li><strong>核心資料流</strong>：<code>Component Library (Zod)</code> → <code>System Prompt</code> → <code>LLM</code> → <code>OpenUI Lang Stream</code> → <code>Renderer</code> → <code>Live UI</code>。</li>
+<li><strong><code>OpenUI Lang</code> 與可控渲染</strong>：不同於讓模型自由生成任意 HTML/JSX 的高風險做法，OpenUI 透過強型別元件契約把輸出嚴格限制在開發者註冊的元件集內，同時支援內建資料抓取（Built-in data fetching）與漸進式串流解析。</li>
+<li><strong>跨平台 Runtime 覆蓋</strong>：
+  <ul>
+    <li><strong>Web 前端</strong>：<code>@openuidev/react-lang</code>、<code>@openuidev/react-ui</code>（開箱即用 Chat UI）、<code>@openuidev/react-headless</code>、<code>@openuidev/react-email</code>、<code>@openuidev/vue-lang</code>、<code>@openuidev/svelte-lang</code>、<code>@openuidev/angular-lang</code>、<code>@openuidev/browser-bundle</code>（CDN / iframe 免建置）。</li>
+    <li><strong>原生行動端</strong>：<code>OpenUI</code>（SwiftUI Macro 驅動）與 <code>com.openui:openui-compose</code>（Jetpack Compose + KSP 處理器）。</li>
+    <li><strong>通訊軟體機器人（<code>@openuidev/channels</code>）</strong>：同一份 <code>OpenUI Lang</code> 輸出可編譯為 Slack Block Kit、Teams Adaptive Cards、Discord Components V2、Telegram 富訊息與 WhatsApp 互動訊息，且點擊後可原地更新（update in place）。</li>
+    <li><strong>後端與生態整合</strong>：<code>@openuidev/langchain</code>（整合 LangChain / LangGraph 與 AG-UI）、<code>@openuidev/assistant-ui</code>、<code>@openuidev/a2ui</code>（支援 Google A2UI v1.0 協定）、<code>@openuidev/server</code> / <code>openui-server</code>（PyPI Python 版）、<code>@openuidev/cli</code> 與 <code>@openuidev/openclaw-os-plugin</code>。</li>
+  </ul>
+</li>
+</ul>
+
+<h2>Token 效率與競品比較 (Benchmarks &amp; Comparison)</h2>
+<p>官方使用 <code>tiktoken</code>（GPT-5 encoder）針對 7 種常見 UI 場景進行 Token 消耗基準測試（以 60 tok/s 推算延遲）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>比較維度</th>
+<th>OpenUI</th>
+<th>json-render (Vercel)</th>
+<th>A2UI (Google)</th>
+<th>CopilotKit OpenGenUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token 用量倍率</td>
+<td><strong>1x</strong>（基準 4,800 tokens）</td>
+<td>3x（10,180 tokens）</td>
+<td>3x</td>
+<td>4x</td>
+</tr>
+<tr>
+<td>預估延遲 (60 tok/s)</td>
+<td><strong>4.9s</strong></td>
+<td>14.2s</td>
+<td>14.2s</td>
+<td>~20s</td>
+</tr>
+<tr>
+<td>串流漸進渲染</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>元件契約</td>
+<td>內建元件庫 + 自訂</td>
+<td>內建元件庫 + 自訂</td>
+<td>僅自訂元件</td>
+<td>無</td>
+</tr>
+<tr>
+<td>多平台支援</td>
+<td>Web、iOS、Android、Chat Apps、Email</td>
+<td>Web、Mobile、PDF、Email、Video</td>
+<td>Web、iOS、Android</td>
+<td>僅 Web</td>
+</tr>
+<tr>
+<td>內建資料抓取 / Chat UI</td>
+<td>Yes / Yes</td>
+<td>No / No</td>
+<td>No / No</td>
+<td>No / Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>細項場景節省幅度：<code>contact-form</code> 省 <strong>67.1%</strong>（294 vs 893 tokens）、<code>settings-panel</code> 省 <strong>56.6%</strong>、<code>simple-table</code> 省 <strong>56.5%</strong>、<code>chart-with-data</code> 省 <strong>55.6%</strong>、<code>dashboard</code> 省 <strong>45.4%</strong>。</p>
+
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token 成本與首屏延遲</td>
+<td>專屬緊湊 DSL 較 JSON 平均省逾 52% Token，延遲縮短至 ~1/3</td>
+<td>非標準 JSON 語法，小模型或未經微調模型在複雜巢狀結構的語法穩定度需實測（<code>推論</code>）</td>
+<td>高頻、複雜 Dashboard 或表單場景的性價比極高</td>
+</tr>
+<tr>
+<td>跨端整合與標準相容</td>
+<td>單一語言覆蓋 Web 四大框架、雙原生行動端與五大聊天平台，並相容 AG-UI 與 A2UI</td>
+<td>橫跨 TypeScript / Swift / Kotlin / Python 多語言維護，各端特性進度可能不一（<code>推論</code>）</td>
+<td>適合多端產品或 Slack/Teams Bot 升級互動體驗</td>
+</tr>
+<tr>
+<td>開發體驗與 Agent 協作</td>
+<td>CLI 一鍵開專案 + Zod 強型別 + 官方提供 Coding Agent Skill</td>
+<td>若產品僅需純文字或輕量 Markdown 回覆則屬過度設計（<code>推論</code>）</td>
+<td>導入門檻低，生態工具鏈完整</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3>Token 成本與串流效能</h3>
+<ul>
+<li><strong>證據</strong>：README 公布的 7 項基準測試中，<code>OpenUI Lang</code> 總計僅 <code>4,800</code> tokens，對比 Vercel <code>json-render</code> 的 <code>10,180</code> tokens（-52.8%）與 Thesys C1 JSON 的 <code>9,948</code> tokens（-51.7%）。</li>
+<li><strong>優勢</strong>：在實時對話介面中，減少一半以上輸出 Token 等同直接砍半等待時間與推論帳單，且串流過程中 UI 即可逐步成形。</li>
+<li><strong>劣勢</strong>：因為採用自訂語法而非 LLM 最熟悉的 JSON，遇上極端複雜的巢狀元件時仍需依賴容錯解析器與 Prompt 調校（<code>未 clone 原始碼逐行檢視</code> Parser 容錯實作）。</li>
+</ul>
+
+<h3>跨平台與通道（Channels）能力</h3>
+<ul>
+<li><strong>證據</strong>：Repo 內含 <code>packages/channels</code>、<code>packages/swift-lang</code>、<code>packages/kotlin-lang</code> 與 <code>packages/py-server</code>，並相容 Google A2UI v1.0（<code>@openuidev/a2ui</code>）與 LangGraph AG-UI（<code>@openuidev/langchain</code>）。</li>
+<li><strong>優勢</strong>：對於需要同時在 Web 控制台與 Slack / Teams / Telegram 提供互動卡片（按鈕、表單、圖表）的 AI 助理，能避免為每個通訊平台重寫獨立的 Block Kit / Adaptive Card 組裝邏輯。</li>
+<li><strong>注意</strong>：專案特別註記 OpenUI 沒有任何官方加密貨幣或代幣，任何同名幣種皆與本專案無關。</li>
+</ul>
+
+<h2>細節 (Details)</h2>
+<ul>
+<li><strong>官方文件與 Playground</strong>：<a href="https://www.openui.com" target="_blank" rel="noopener noreferrer">https://www.openui.com</a></li>
+<li><strong>快速建立全端範例專案</strong>：
+<pre><code class="language-sh">npx @openuidev/cli@latest create --name genui-chat-app
+</code></pre>
+</li>
+<li><strong>常見套件安裝</strong>：
+<pre><code class="language-sh"># React + 預建聊天介面與元件庫
+npm install @openuidev/react-lang @openuidev/react-ui
+
+# 無框架依賴核心（邊緣運算或後端 Prompt 生成）
+npm install @openuidev/lang-core
+
+# Slack / Teams / Discord / Telegram / WhatsApp 機器人通道
+npm install @openuidev/channels
+
+# Python 後端工具
+pip install openui-server
+</code></pre>
+</li>
+<li><strong>安裝官方 Agent Skill</strong>（輔助 Coding Agent 設計元件庫與除錯 OpenUI Lang）：
+<pre><code class="language-sh">npx skills add thesysdev/skills --skill openui
+</code></pre>
+</li>
+<li><strong>本機現況</strong>：尚未安裝於本機（<code>未 clone 原始碼逐行檢視</code>）。</li>
+</ul>
+
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="../skill/astryx.html">astryx</a> — Meta 推出的 Agent-Ready React 19+ 設計系統</li>
+<li><a href="../skill/stitch-skills.html">stitch-skills</a> — Google Labs Stitch AI UI 設計工具的官方 Agent Skills</li>
+<li><a href="agent-browser.html">agent-browser</a> — Vercel Labs 為 AI Agent 設計的瀏覽器自動化引擎</li>
+<li><a href="https://github.com/thesysdev/openui" target="_blank" rel="noopener noreferrer">GitHub Repository: thesysdev/openui</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/openui.html</code></span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

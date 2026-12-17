@@ -26,7 +26,6 @@ pkg/copyright/
     ├── index.html          # App 介紹頁
     ├── privacy.html        # 隱私權政策 HTML
     ├── copyright.html      # 版權與第三方歸屬 HTML
-    ├── privacy.md          # 隱私權政策原稿
     ├── app-icon.png        # App icon (供 index.html 卡片顯示)
     └── preview/            # App Store 截圖預覽
 ```

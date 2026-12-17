@@ -9,7 +9,7 @@ description: >
     peels). Keeps one HTML file per product, procedure, ingredient,
     concept, or treatment plan under pkg/skincare/ (products/<category>/,
     medical-aesthetics/, ingredients/, concepts/, plans/) with an overall
-    summary + comparison in pkg/skincare/README.html and searchable index
+    summary + comparison in pkg/skincare/index.html and searchable index
     in pkg/skincare/index.html. Triggers on: "skincare", "makeup", "medical
     aesthetics", "保養品", "護膚", "彩妝", "化妝品", "醫美", "雷射", "皮秒",
     "洗面乳", "精華液", "防曬", "乳液", "成分", "ingredient", "推薦保養品",
@@ -31,7 +31,7 @@ description: >
 
 pkg/skincare/
 ├── index.html                       # 分類索引與搜尋篩選首頁 (含 inline docs JSON 與計數)
-├── README.html                      # 膚況檔案, routine, 產品總覽, 類別比較, 成分對照, 衝突規則
+├── index.html                       # 膚況檔案, routine, 產品總覽, 類別比較, 成分對照, 衝突規則與搜尋索引
 ├── assets/
 │   ├── products/                    # 產品實拍圖 (產品頁以 ../../assets/products/ 引用)
 │   └── <plan>/                      # 診所諮詢/報價圖 (計劃頁以 ../assets/<plan>/ 引用)
@@ -135,7 +135,7 @@ pkg/skincare/
 | 機制與技巧知識 (皮膚生理, 光生物學, 療程邏輯, 彩妝選購與上妝手法) | `pkg/skincare/concepts/<concept>.html` |
 | 診所治療計劃, 報價對照與交叉驗證 | `pkg/skincare/plans/<plan>.html` |
 | 保養流程框架 (步驟類型, 一週輪替) | `pkg/skincare/concepts/routine.html` |
-| 膚況, 現行 routine 的具體產品, 跨產品比較, 成分對照, 衝突規則 | `pkg/skincare/README.html` |
+| 膚況, 現行 routine 的具體產品, 跨產品比較, 成分對照, 衝突規則 | `pkg/skincare/index.html` |
 | 分類索引, 搜尋篩選與數量統計 | `pkg/skincare/index.html` |
 
 README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同一輪更新 README 對應的列與 `index.html`.
@@ -167,7 +167,7 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 2. 使用者只給品名時, 可用 `WebSearch` 查官方成分表與宣稱功能; 查到的內容在產品檔標註 `來源: <URL> (<查詢日期>)`. 查不到就留 `待補`.
 3. 先用 `ls pkg/skincare/products/<category>/` 確認沒有同產品檔; 已存在就更新, 不另建.
 4. 以 [assets/template/product.html](assets/template/product.html) 建立或更新產品 HTML 檔; 若有實拍照片, 存進 `pkg/skincare/assets/products/` 並取消註解 `.photo-grid` (`../../assets/products/<filename>`).
-5. 更新 [pkg/skincare/README.html](../../../pkg/skincare/README.html) (產品總覽列, 類別比較表, 成分對照表; 若使用狀態為 `使用中`, 同步調整 routine) 與 [pkg/skincare/index.html](../../../pkg/skincare/index.html) (`docs` 陣列, 篩選計數與 `<footer>`).
+5. 更新 [pkg/skincare/index.html](../../../pkg/skincare/index.html) (產品總覽列, 類別比較表, 成分對照表, `docs` 陣列, 篩選計數與 `<footer>`; 若使用狀態為 `使用中`, 同步調整 routine).
 
 ### B. 記錄使用心得 (Log Experience)
 
@@ -179,7 +179,7 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 1. 以 [assets/template/procedure.html](assets/template/procedure.html) 建立或更新療程 HTML 檔; 每做一次在 `療程紀錄` 追加一列 (日期, 診所, 醫師, 參數, 價格, 恢復狀況).
 2. 術前術後禁忌 (例如停用 Retinoids 或酸類的天數) 以醫師或診所指示為準, 寫在療程檔並註明出處; 使用者沒給就留 `待補`, 不自行填天數.
-3. 更新 [pkg/skincare/README.html](../../../pkg/skincare/README.html) 的 `醫美紀錄` 表與 [pkg/skincare/index.html](../../../pkg/skincare/index.html) (`docs` 陣列, 篩選計數與 `<footer>`); 療程期間需要暫停的產品同步標在 `現行 Routine` 下方.
+3. 更新 [pkg/skincare/index.html](../../../pkg/skincare/index.html) 的 `醫美紀錄` 表, `docs` 陣列, 篩選計數與 `<footer>`; 療程期間需要暫停的產品同步標在 `現行 Routine` 下方.
 
 ### B2. 記錄成分知識 (Record Ingredient)
 
@@ -197,7 +197,7 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 - 診所諮詢方案, 分期計畫, 報價單與交叉驗證寫入 `pkg/skincare/plans/<plan>.html` (若有獨立驗證檔可設 `<plan>-verification.html`).
 - 諮詢筆記或報價單圖片存進 `pkg/skincare/assets/<plan>/`, 在計劃頁以 `../assets/<plan>/<filename>` (`.single-photo` 或 `.photo-grid`) 引用.
-- 同步更新 `pkg/skincare/index.html` 的 `Treatment Plans` 表格與 `<footer>` 計數, 以及 `pkg/skincare/README.html` 的 `醫美紀錄` 表 (標註 `consultation-plan`).
+- 同步更新 `pkg/skincare/index.html` 的 `Treatment Plans` 表格, `醫美紀錄` 表 (標註 `consultation-plan`) 與 `<footer>` 計數.
 
 ### C. 比較與查詢 (Compare)
 

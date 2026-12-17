@@ -16,17 +16,16 @@ description: >
 
 - 根目錄：`/Users/shuk/projects/product/bizshuk.github.io/pkg/notes/`
 - 總覽頁：[pkg/notes/index.html](../../../pkg/notes/index.html)
-- 分類索引：[pkg/notes/README.html](../../../pkg/notes/README.html) · [pkg/notes/tech/README.html](../../../pkg/notes/tech/README.html)
+- 分類索引：[pkg/notes/index.html](../../../pkg/notes/index.html) · [pkg/notes/tech/index.html](../../../pkg/notes/tech/index.html)
 
 ## 資料夾與檔案格式 (Folder & File Format)
 
 ```tree
 pkg/notes/
 ├── index.html                 # 筆記總覽與篩選首頁
-├── README.html                # 頂層分類說明
 ├── movies/                    # 非技術類筆記 / 片單 (<entity>.html)
 └── tech/                      # 技術類筆記
-    ├── README.html            # 技術分類與 sub-category 索引
+    ├── index.html             # 技術分類與 sub-category 索引
     └── <category>/[<sub-category>/]<entity>.html
 ```
 
@@ -39,5 +38,5 @@ pkg/notes/
 ## 建立與更新流程 (Create / Update)
 
 1. 確認目標屬於 `pkg/notes/tech/<category>/`（技術）或 `pkg/notes/<category>/`（非技術）；先查重避免重複建檔。
-2. 新建 category 或 sub-category（同 category 達 2 份以上同領域筆記）時，同步更新 `pkg/notes/tech/README.html` 或 `pkg/notes/README.html`（若在 `anti-slop/` 另同步 `pkg/notes/tech/anti-slop/README.html`）。
+2. 新建 category 或 sub-category（同 category 達 2 份以上同領域筆記）時，同步更新 `pkg/notes/tech/index.html` 或 `pkg/notes/index.html`（若在 `anti-slop/` 另同步 `pkg/notes/tech/anti-slop/index.html`）。
 3. 新增、搬移或更新筆記後，同步更新 [pkg/notes/index.html](../../../pkg/notes/index.html) 使其總覽與連結保持最新。

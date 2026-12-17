@@ -14,13 +14,11 @@ description: >
 
 - 根目錄：`/Users/shuk/projects/product/bizshuk.github.io/pkg/surf/`
 - 衝浪頁：[pkg/surf/index.html](../../../pkg/surf/index.html)
-- 說明：[pkg/surf/README.md](../../../pkg/surf/README.md)
 
 ## 資料夾與檔案格式 (Folder & File Format)
 
 ```tree
 pkg/surf/
-├── README.md           # 頁面與相關資源說明
 └── index.html          # 頁面本體 (ocean editorial，樣式與捲動顯影腳本 inline)
 ```
 

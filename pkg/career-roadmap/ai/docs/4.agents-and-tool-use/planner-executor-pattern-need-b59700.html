@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>What&#x27;s the planner-executor pattern, and when do you need it</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1.25rem 1rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      line-height: 1.3;
+      margin-top: 1.6em;
+      margin-bottom: 0.6em;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 3px solid var(--link);
+      background: #f9f8f4;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 1.75rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    details.frontmatter {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      background: #faf9f6;
+      font-size: 0.85rem;
+    }
+    details.frontmatter summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.frontmatter pre {
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <details class="frontmatter">
+      <summary>Metadata</summary>
+      <pre><code>id: 4.agents-and-tool-use-planner-executor-pattern-need-b59700
+topic: 4.agents-and-tool-use
+title: &quot;What&#x27;s the planner-executor pattern, and when do you need it&quot;
+asked_at: []
+source_section: &quot;Agents and Tool Use&quot;
+source_url: &quot;https://www.linkedin.com/feed/update/urn:li:activity:7440257380707364864&quot;
+source_line: &quot;1-1&quot;
+source_commit: 14c0106e2794bd4d355e6a9145b375a19b912bac
+source_sha256: 9fb83ee5872eaaf1fd76a749bccb22a64ed2e07a7ee828b5dedb8ba00fdb5f32
+source_synced_at: 2026-09-22</code></pre>
+    </details>
+<h1>What's the planner-executor pattern, and when do you need it</h1>
+<h2>Question</h2>
+<p>What's the planner-executor pattern, and when do you need it</p>
+<h2>Answer</h2>
+<h3>1. 架構模式解構 (Architectural Anatomy)</h3>
+<ul>
+<li><strong>Planner (規劃者)</strong>：</li>
+<li>職責：專注於宏觀戰略。接收高階目標，分析現狀，將複雜任務分解為具備相依性與驗收標準的子步驟清單 (DAG / Plan)。</li>
+<li>運作：通常<strong>不直接掛載大量操作型工具</strong>，僅使用強推理模型進行架構性推論，產出乾淨結構化的執行計畫。</li>
+<li><strong>Executor (執行者)</strong>：</li>
+<li>職責：專注於微觀戰術。接收 Planner 分派的單一具體子任務，掛載該任務所需的具體工具，在受約束的局部 Context 中執行工具呼叫並產出結果。</li>
+<li>運作：通常採用更快、更經濟的模型，迅速完成單步執行並回傳狀態。</li>
+<li><strong>Re-planner / Orchestrator (反思協調器)</strong>：</li>
+<li>收集 Executor 的執行成果與失敗反饋，更新總體計畫，決定下一步是否繼續派發或重新規劃。</li>
+</ul>
+<h3>2. 何時真正需要 Planner-Executor (When Do You Need It)</h3>
+<ul>
+<li><strong>長程跨步驟任務 (Long-Horizon Tasks)</strong>：單一 ReAct Agent 在進行超過 10 步的操作時，極易發生「目標漂移 (Goal Drift)」，在探索中間細節時遺忘原始大目標。</li>
+<li><strong>高成本工具執行前置審查</strong>：在觸發不可逆或高運算成本的操作前，需要讓使用者或審核模組看見完整計畫並進行審批。</li>
+<li><strong>計算與 Token 成本分層</strong>：避免在每一步微小的終端機指令執行時都使用昂貴的旗艦模型，將思考 (Thinking) 與動作 (Acting) 在模型等級解耦。</li>
+</ul>
+<h2>Sources</h2>
+<ul>
+<li>LinkedIn: Surinder B. (Gen AI Developer) — <em>The Most Repeated AI Agent Questions in AI Engineer Interviews</em> (<code>pkg/ai/assets/IMG_4206.PNG</code>, <code>pkg/ai/assets/IMG_4207.PNG</code>)</li>
+</ul>
+<h2>Source</h2>
+<ul>
+<li>Local assets: <code>pkg/ai/assets/IMG_4206.PNG</code>, <code>pkg/ai/assets/IMG_4207.PNG</code></li>
+<li>Reference post: https://www.linkedin.com/feed/update/urn:li:activity:7440257380707364864</li>
+</ul>
+  </main>
+</body>
+</html>
