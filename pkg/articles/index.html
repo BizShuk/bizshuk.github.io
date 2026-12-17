@@ -443,8 +443,8 @@
                         />
                         <span id="count-label" class="count-label">2 篇</span>
                         <label class="read-toggle">
-                            <input id="read-all" type="checkbox" />
-                            全部已讀
+                            已讀
+                            <input id="filter-read" type="checkbox" />
                         </label>
                     </div>
                 </div>
@@ -1489,8 +1489,7 @@
                 // Per-article read checkbox, persisted in localStorage keyed by article href
                 var READ_KEY = "articles-read";
                 var readMap = {};
-                var readBoxes = [];
-                var readAll = document.getElementById("read-all");
+                var filterRead = document.getElementById("filter-read");
                 try {
                     readMap = JSON.parse(
                         localStorage.getItem(READ_KEY) || "{}"
@@ -1513,9 +1512,8 @@
                     box.addEventListener("change", function () {
                         setRead(card, box, id, box.checked);
                         localStorage.setItem(READ_KEY, JSON.stringify(readMap));
-                        syncReadAll();
+                        if (filterRead.checked) applyFilters();
                     });
-                    readBoxes.push({ card: card, box: box, id: id });
                 });
 
                 function setRead(card, box, id, on) {
@@ -1525,33 +1523,14 @@
                     card.classList.toggle("is-read", on);
                 }
 
-                // Superset checkbox: reflects and toggles the read state of currently visible cards
-                function visibleBoxes() {
-                    return readBoxes.filter(function (r) {
-                        return !r.card.classList.contains("hidden");
-                    });
-                }
-                function syncReadAll() {
-                    var vis = visibleBoxes();
-                    var n = vis.filter(function (r) {
-                        return r.box.checked;
-                    }).length;
-                    readAll.checked = vis.length > 0 && n === vis.length;
-                    readAll.indeterminate = n > 0 && n < vis.length;
-                }
-                readAll.addEventListener("change", function () {
-                    visibleBoxes().forEach(function (r) {
-                        setRead(r.card, r.box, r.id, readAll.checked);
-                    });
-                    localStorage.setItem(READ_KEY, JSON.stringify(readMap));
-                    syncReadAll();
-                });
+                filterRead.addEventListener("change", applyFilters);
 
                 var activeType = "all";
                 var activePerspective = "all";
 
                 function applyFilters() {
                     var q = (searchInput.value || "").trim().toLowerCase();
+                    var onlyRead = filterRead.checked;
                     var visible = 0;
 
                     cards.forEach(function (card) {
@@ -1576,15 +1555,20 @@
                             perspectives.indexOf(activePerspective) !== -1;
                         var matchQuery =
                             !q || hay.toLowerCase().indexOf(q) !== -1;
+                        var matchRead =
+                            !onlyRead || card.classList.contains("is-read");
 
-                        var show = matchType && matchPerspective && matchQuery;
+                        var show =
+                            matchType &&
+                            matchPerspective &&
+                            matchQuery &&
+                            matchRead;
                         card.classList.toggle("hidden", !show);
                         if (show) visible += 1;
                     });
 
                     countLabel.textContent = visible + " 篇";
                     emptyState.style.display = visible === 0 ? "block" : "none";
-                    syncReadAll();
                 }
 
                 typePillsWrap.addEventListener("click", function (e) {

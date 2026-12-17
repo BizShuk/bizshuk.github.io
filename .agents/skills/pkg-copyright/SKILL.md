@@ -9,6 +9,8 @@ description: >
 
 # Copyright & App Policies (`pkg/copyright/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 維護 BizShuk Apple 平台 App 的 App Store 介紹頁、隱私權政策與版權歸屬頁。
 
 ## 位置與概覽 (Where to Find)

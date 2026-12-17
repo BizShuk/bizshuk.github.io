@@ -13,6 +13,8 @@ description: >
 
 # Architecture (`pkg/architecture/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 管理系統架構圖, 互動式 SVG / HTML 檢視器, 以及由輸入需求或分析產出的獨立 HTML 頁面 (`Explainer` / 分析報告).
 
 ## 位置與概覽 (Where to Find)

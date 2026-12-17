@@ -10,6 +10,8 @@ description: >
 
 # Notes (`pkg/notes/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 個人閱讀筆記、技術摘要、外部工具評估與片單分類歸檔。
 
 ## 位置與概覽 (Where to Find)

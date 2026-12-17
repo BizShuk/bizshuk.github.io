@@ -18,6 +18,8 @@ description: >
 
 # 保養, 彩妝, 醫美 (Skincare, Makeup, Medical Aesthetics)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 記住 shuk 用過與正在用的保養品, 彩妝 (makeup), 醫美療程 (medical aesthetic procedures) 和成分, 並依膚況與現有庫存給建議. 以臉部為主, 身體與頭皮只在使用者明確提到時才記錄.
 
 ## 資料結構 (Data Layout)

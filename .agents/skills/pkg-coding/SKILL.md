@@ -10,6 +10,8 @@ description: >
 
 # Coding (`pkg/coding/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 Go 1.22+ 演算法與資料結構練習庫（零外部依賴）。
 
 ## 位置與概覽 (Where to Find)

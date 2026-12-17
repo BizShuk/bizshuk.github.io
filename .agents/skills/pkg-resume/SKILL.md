@@ -11,6 +11,8 @@ description: >
 
 # Resume & Job Hiring Workbench (`pkg/resume/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 個人履歷產出與 E2E job hiring 工作台，涵蓋公開履歷展示、職缺庫、就業結果資料集與招募隱私法遵。
 
 ## 位置與概覽 (Where to Find)

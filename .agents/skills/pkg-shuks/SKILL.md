@@ -9,6 +9,8 @@ description: >
 
 # shuks.dev (`pkg/shuks/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 `https://shuks.dev` 根網域專屬靜態目錄（`inf nginx` 將 `shuks.dev` 直接轉至本資料夾）。
 
 ## 位置與概覽 (Where to Find)

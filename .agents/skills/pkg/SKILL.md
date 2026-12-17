@@ -1,0 +1,70 @@
+---
+name: pkg
+description: Use when creating, updating, or reviewing any static HTML page under pkg/*/, defining shared HTML5/CSS conventions, local assets, index syncing, or line-by-line bilingual switching (data-lang / lang-both).
+---
+
+# Shared `pkg/*/` Format Contract
+
+所有 `pkg/<domain>/` 子目錄共用的靜態頁面規範。各領域的 `pkg-<domain>` skill 只寫領域專屬規則，通用結構與雙語切換一律依本文件。
+
+## 1. 靜態 HTML 與樣式規範 (HTML & CSS Contract)
+
+- **純靜態自足頁面**：HTML5 + inline CSS/JS，無前端框架與 bundler，可直接以 `file://` 與 GitHub Pages 開啟。
+- **必要 `<head>` 標籤**：
+    - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
+    - `<meta name="referrer" content="no-referrer" />`
+- **獨立 CSS tokens**：各頁面於 `:root` 各自維護 CSS variables（無共用全域樣式檔），`<style>` 首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬。
+    - 標準暖紙色系參考：`--bg: #f7f6f2`、`--card: #ffffff`、`--ink: #1f2933`、`--muted: #5c6b76`、`--line: #e6e2d8`、`--link: #1a5f8a`、`--accent: #c45c26`。
+- **字型**：Google Fonts（如 `Montserrat`、`Noto Sans TC`、`Noto Serif TC`、`Cormorant Garamond`）。
+- **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
+
+## 2. 命名、圖片與索引同步 (Naming, Assets & Index Sync)
+
+- **檔名慣例**：小寫 `kebab-case`（領域另有慣例者除外，如 `pkg/coding/` 的 `snake_case` 或 `pkg/architecture/` 的 `<topic>_architecture_viewer.html`）。
+- **圖片政策**：一律存放於本地 `assets/images/` 或領域 `assets/` 目錄，禁止熱連結第三方圖床；若必須引用外部圖片，須加上 `referrerpolicy="no-referrer"`。
+- **索引同步**：每個 `pkg/<domain>/` 以 `index.html` 作為入口；新增、刪除或更名子頁面時，必須同步更新該目錄 `index.html` 的卡片、連結與計數，並保留返回上層與 `Portfolio`（`../../index.html` 或 `../../../index.html`）的導覽連結。
+
+## 3. 逐行雙語切換規範 (Line-by-Line Bilingual Contract)
+
+適用於提供中英雙語切換的頁面（如 `pkg/articles/`、`pkg/projects/`）：
+
+- **預設語系**：`<body>` 預設帶 `class="lang-zh"`（中文為主，如 `pkg/articles/`）或 `class="lang-en"`（英文為主，如 `pkg/projects/`），確保無 JS 時仍可正常閱讀主語系。
+- **CSS 開關規則**（以主要語系 `primary` 與次要語系 `secondary` 區分；以下以 `en` 為主、`zh` 為輔為例，若 `zh` 為主則對調 `en`/`zh`）：
+
+    ```css
+    body.lang-zh [data-lang="en"] {
+        display: none;
+    }
+    body.lang-en [data-lang="zh"] {
+        display: none;
+    }
+    body.lang-both [data-lang="en"] {
+        display: block;
+    }
+    body.lang-both [data-lang="zh"] {
+        display: block;
+        margin-top: 0.25rem;
+        padding-left: 0.75rem;
+        border-left: 2px solid var(--line);
+        color: var(--muted);
+        font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="zh"],
+    body.lang-both h2 [data-lang="zh"],
+    body.lang-both h3 [data-lang="zh"] {
+        font-size: 0.78em;
+        font-weight: 500;
+    }
+    ```
+
+- **HTML 逐行配對**：
+    - 每個標題（`h1`–`h3`）、段落（`<p>`）、清單項目（`<li>`）、表格儲存格（`<th>`/`<td>`）與引言內，成對放置 `<span data-lang="en">...</span>` 與 `<span data-lang="zh">...</span>`。
+    - **禁止**將整篇內文拆成兩大塊 `<div data-lang="en">` 與 `<div data-lang="zh">`（僅結構不同的摘要區如 `#summary` 例外）。
+    - 語言中立區塊（`<pre><code>`、`<figure>`、純數字或代碼儲存格）保持單一共享元素，不重複撰寫。
+- **切換按鈕**：`.lang-switch` 內放 `data-set-lang="en|zh|both"` 按鈕，點擊時切換 `document.body` 的 `lang-*` class 與按鈕 `.active`。
+
+## 4. 交付前驗證 (Verification)
+
+1. 確認 HTML 標籤成對、無殘留未封閉元素，且不含 `<meta name="referrer" content="no-referrer">` 遺漏。
+2. 若含 inline `<script>`，執行 `node -e 'const fs=require("fs"); new Function(fs.readFileSync("<file>","utf8").match(/<script>([\s\S]*)<\/script>/)[1])'` 確認語法無誤。
+3. 瀏覽器開啟確認圖片 / SVG 載入、導覽連結可達，雙語頁需確認 `en` / `zh` / `both` 三模式顯示正常。

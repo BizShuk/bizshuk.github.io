@@ -9,6 +9,8 @@ description: >
 
 # Projects (`pkg/projects/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 履歷專案細節頁：依公司分組，每個專案一頁架構深度說明 (背景, 設計, 流程, 收益)，由履歷頁連入。
 
 ## 位置與概覽 (Where to Find)
@@ -31,7 +33,7 @@ pkg/projects/
 - **細節頁結構**：
   - `<title>` 為 `<Project Title> | Resume Projects`，含 `<meta name="referrer" content="no-referrer">`。
   - Breadcrumb `<nav class="nav-links">`：`← Resume` (`../../resume/`)，相關專案頁，`Portfolio` (`../../../index.html`)。
-  - 語言切換：`data-set-lang` 按鈕 (`en` / `zh` / `both`) 切換 `body.lang-*`；內文分成 `<div data-lang="en">` 與 `<div data-lang="zh">` 兩份對應段落，標題同樣成對 `<span data-lang>`。
+  - 語言切換：`data-set-lang` 按鈕 (`en` / `zh` / `both`) 切換 `body.lang-*`（預設 `lang-en`），依 [pkg/SKILL.md](../pkg/SKILL.md) 逐行成對包覆 `<span data-lang="en">` 與 `<span data-lang="zh">`。
   - 架構圖：`<figure><img src="<slug>.svg" alt="...">`，`alt` 描述 before / after 重點。
 - **索引項目**：`index.html` 中每家公司一個 `<!-- company: <Name> -->` + `<section class="company">`，每個專案一個 `<li class="project">` (`<h3><a>` 標題 + 一句英文 `<p>` 摘要)。
 

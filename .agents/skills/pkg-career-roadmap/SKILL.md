@@ -9,6 +9,8 @@ description: >
 
 # Career Roadmap (`pkg/career-roadmap/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 以 `pkg/resume/Resume.html` 與 `pkg/resume/jd/` 為事實基準，維護各目標工程與金融領域的職涯路線圖、技術補課指南與面試實戰題庫。
 
 ## 位置與概覽 (Where to Find)

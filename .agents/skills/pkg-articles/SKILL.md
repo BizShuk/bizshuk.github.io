@@ -7,6 +7,8 @@ metadata:
 
 # Articles (`pkg/articles/`)
 
+> **共用規範**：所有 `pkg/*/` 頁面的靜態 HTML、CSS tokens、圖片政策、索引同步與逐行雙語切換格式，一律參照 [pkg/SKILL.md](../pkg/SKILL.md)。
+
 ## Overview
 
 `pkg/articles/` 收錄來自多元視角（行為心理學、系統思維、工程架構、商業與決策等）的深度長文。每篇文章皆為獨立靜態 HTML 閱讀頁，預設以**繁體中文**呈現標題、摘要、完整內容與參考來源，並同步登錄於 [pkg/articles/index.html](../../../pkg/articles/index.html)。
