@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="解析 Andrej Karpathy 的極簡教學專案 microgpt.py：僅用約 200 行純 Python 標準函式庫，從零實現標量級 Autograd、Transformer、RMSNorm、KV Cache、Adam 優化器與自回歸推論。" />
+  <title>microgpt.py：以純淨無依賴 Python 實現最原子化的 GPT 訓練與推論演算法 | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/microgpt-pure-python-gpt.html */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.2rem 0 0.85rem;
+      padding-bottom: 0.42rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.28rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.8rem 0; }
+    .article-content ul, .article-content ol { margin: 0.75rem 0 1.05rem; padding-left: 1.45rem; }
+    .article-content li { margin: 0.38rem 0; }
+    .article-content blockquote {
+      margin: 1.15rem 0;
+      padding: 0.85rem 1.1rem;
+      background: #faf8f3;
+      border-left: 3px solid var(--ink);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+    }
+    .article-content blockquote p { margin: 0; }
+    .article-content blockquote cite {
+      display: block;
+      margin-top: 0.4rem;
+      font-style: normal;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+
+    .table-wrap { overflow-x: auto; margin: 1.1rem 0 1.35rem; }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.6rem 0.78rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th { background: var(--header); font-weight: 700; white-space: nowrap; }
+
+    .references-box {
+      margin-top: 2.5rem;
+      padding-top: 1.4rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.75rem; font-size: 1.14rem; }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.4rem 0; }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="lang-zh">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="index.html">← 文章列表 (Articles)</a>
+        <a href="../../index.html">Portfolio</a>
+        <a href="#references">參考資料</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="zh">繁體中文 (預設)</button>
+        <button type="button" class="lang-btn" data-set-lang="en">EN Key Concepts</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">類型：技術解讀 · Deep Dive</span>
+        <span class="tag accent">LLM 基礎</span>
+        <span class="tag">Transformer</span>
+        <span class="tag">Autograd</span>
+        <span class="tag">Python</span>
+      </div>
+      <h1>
+        <span data-lang="zh">microgpt.py：以純淨無依賴 Python 實現最原子化的 GPT 訓練與推論演算法</span>
+        <span data-lang="en">microgpt.py: The Most Atomic GPT Training &amp; Inference Algorithm in Pure Python</span>
+      </h1>
+      <p class="orig-title">Author: Andrej Karpathy · GitHub Gist</p>
+      <div class="meta-bar">
+        <span><strong>作者：</strong>Andrej Karpathy</span>
+        <span><strong>原始連結：</strong><a href="https://gist.github.com/karpathy/8627fe009c40f57531cb18360106ce95" target="_blank" rel="noopener noreferrer">karpathy/microgpt.py</a></span>
+        <span><strong>收錄日期：</strong>2026-12-17</span>
+        <span><strong>預設語系：</strong>繁體中文</span>
+      </div>
+    </header>
+
+    <section id="summary" class="summary-box" aria-labelledby="summary-heading">
+      <div class="section-kicker">Summary · 核心摘要</div>
+      <h2 id="summary-heading">
+        <span data-lang="zh">「這是完整的演算法，其餘的一切都只是為了效率。」</span>
+        <span data-lang="en">“This file is the complete algorithm. Everything else is just efficiency.”</span>
+      </h2>
+      <div data-lang="zh">
+        <p class="summary-lead">
+          <code>microgpt.py</code> 是 Andrej Karpathy 撰寫的極簡教學專案，僅用約 200 行純 Python 標準函式庫（<code>os</code>、<code>math</code>、<code>random</code>），完全不依賴 PyTorch、NumPy 等任何外部套件，便從零實作出一套完整的 GPT 語言模型訓練與推論管線。
+        </p>
+      </div>
+      <div data-lang="en">
+        <p class="summary-lead">
+          In ~200 lines of dependency-free Python (<code>os</code>, <code>math</code>, <code>random</code>), Karpathy implements dataset loading, character-level tokenization, scalar autograd, a Transformer with RMSNorm and KV cache, Adam with linear LR decay, and temperature-sampled inference.
+        </p>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">文章目錄 · Contents</div>
+      <ol>
+        <li><a href="#sec-1">1. 零外部依賴與資料集準備</a></li>
+        <li><a href="#sec-2">2. 純手工標量級自動微分引擎</a></li>
+        <li><a href="#sec-3">3. 極簡版 GPT 模型架構</a></li>
+        <li><a href="#sec-4">4. 完整訓練迴圈與 Adam 優化器</a></li>
+        <li><a href="#sec-5">5. 自回歸推論與溫度採樣</a></li>
+        <li><a href="#sec-table">關鍵模組與超參數速查</a></li>
+        <li><a href="#references">參考資料 (References)</a></li>
+      </ol>
+    </nav>
+
+    <article id="content" class="article-content">
+      <blockquote>
+        <p data-lang="zh">「這是完整的演算法，其餘的一切都只是為了效率。」</p>
+        <p data-lang="en">“Everything else is just efficiency.”</p>
+        <cite>— Andrej Karpathy, microgpt.py</cite>
+      </blockquote>
+
+      <h2 id="sec-1">
+        <span data-lang="zh">1. 零外部依賴與資料集準備（Dataset &amp; Tokenizer）</span>
+        <span data-lang="en">1. Zero-Dependency Dataset &amp; Tokenizer</span>
+      </h2>
+      <ul>
+        <li><span data-lang="zh">僅使用 Python 內建模組（<code>os</code>、<code>math</code>、<code>random</code>），自動下載 <code>makemore</code> 專案中的英文人名資料集（<code>names.txt</code>）。</span><span data-lang="en">Uses only Python built-in modules to automatically download the <code>makemore</code> <code>names.txt</code> dataset.</span></li>
+        <li><span data-lang="zh">建立字元級（Character-level）Tokenizer，將不重複字元映射為整數 Token ID，並加入特殊的序列起始／結束標記 <code>BOS</code>（Beginning of Sequence）。</span><span data-lang="en">Builds a character-level tokenizer mapping unique characters to integer IDs plus a special <code>BOS</code> token for sequence start/end.</span></li>
+      </ul>
+
+      <h2 id="sec-2">
+        <span data-lang="zh">2. 純手工標量級自動微分引擎（Scalar Autograd Engine）</span>
+        <span data-lang="en">2. Hand-Rolled Scalar Autograd Engine</span>
+      </h2>
+      <ul>
+        <li><span data-lang="zh">定義 <code>Value</code> 類別（使用 <code>__slots__</code> 優化記憶體），支援加減乘除、次方、<code>log</code>、<code>exp</code>、<code>relu</code> 等基礎數學運算，並在每次前向傳播（Forward Pass）時動態建立計算圖（Computation Graph）與局部梯度（<code>_local_grads</code>）。</span><span data-lang="en">Defines a memory-compact <code>Value</code> class (via <code>__slots__</code>) supporting basic arithmetic, <code>log</code>, <code>exp</code>, and <code>relu</code>, dynamically recording computation graphs and <code>_local_grads</code>.</span></li>
+        <li><span data-lang="zh">透過 <code>backward()</code> 方法進行拓撲排序（Topological Sort）並套用連鎖律（Chain Rule），以反向傳播計算所有模型參數的梯度。</span><span data-lang="en">Implements <code>backward()</code> using topological sort and the chain rule to compute gradients for all parameters.</span></li>
+      </ul>
+
+      <h2 id="sec-3">
+        <span data-lang="zh">3. 極簡版 GPT 模型架構（Transformer Architecture）</span>
+        <span data-lang="en">3. Minimal GPT Transformer Architecture</span>
+      </h2>
+      <ul>
+        <li><span data-lang="zh">預設超參數為 1 層 Transformer（<code>n_layer = 1</code>）、嵌入維度 <code>n_embd = 16</code>、上下文長度 <code>block_size = 16</code>、4 個注意力頭（<code>n_head = 4</code>）。</span><span data-lang="en">Defaults: <code>n_layer = 1</code>, <code>n_embd = 16</code>, <code>block_size = 16</code>, <code>n_head = 4</code>.</span></li>
+        <li><span data-lang="zh">整體架構沿襲 GPT-2 設計並融入現代簡化改良：使用 <strong>RMSNorm</strong> 取代 LayerNorm、移除線性層的 Bias 項、以 <strong>ReLU</strong> 取代 GeLU，並完整實作包含 <strong>KV 快取（keys, values）</strong>的多頭自注意力機制（Multi-Head Self-Attention）與前饋神經網路（MLP Block）。</span><span data-lang="en">Follows GPT-2 with modern simplifications: <strong>RMSNorm</strong> instead of LayerNorm, bias-free linear layers, <strong>ReLU</strong> instead of GeLU, Multi-Head Self-Attention with <strong>KV cache</strong>, and an MLP block.</span></li>
+      </ul>
+
+      <h2 id="sec-4">
+        <span data-lang="zh">4. 完整訓練迴圈與 Adam 優化器（Training Loop &amp; Adam Optimizer）</span>
+        <span data-lang="en">4. Training Loop &amp; Adam Optimizer</span>
+      </h2>
+      <ul>
+        <li><span data-lang="zh">手寫實作帶有偏差修正（Bias Correction <code>m_hat</code>、<code>v_hat</code>）與線性學習率衰減（Linear Learning Rate Decay）的 Adam 優化器。</span><span data-lang="en">Implements Adam from scratch with bias correction (<code>m_hat</code>, <code>v_hat</code>) and linear learning rate decay.</span></li>
+        <li><span data-lang="zh">執行 1,000 步（<code>num_steps = 1000</code>）自回歸（Autoregressive）訓練，逐 Token 計算 Softmax 交叉熵損失（Cross-Entropy Loss）並更新所有權重參數。</span><span data-lang="en">Runs <code>num_steps = 1000</code> of autoregressive training using token-level softmax cross-entropy loss.</span></li>
+      </ul>
+
+      <h2 id="sec-5">
+        <span data-lang="zh">5. 自回歸推論與溫度採樣（Autoregressive Inference &amp; Temperature Sampling）</span>
+        <span data-lang="en">5. Autoregressive Inference &amp; Temperature Sampling</span>
+      </h2>
+      <ul>
+        <li><span data-lang="zh">訓練完成後以 <code>BOS</code> 作為起始 Token 進行 20 次取樣生成（<code>temperature = 0.5</code>），透過調整 Logits 溫度控制生成結果的隨機性與創造力，逐字生成全新的合成人名直到再次遇到 <code>BOS</code> 或達到最大長度。</span><span data-lang="en">Generates 20 synthetic names starting from <code>BOS</code> with <code>temperature = 0.5</code>, sampling character by character until hitting <code>BOS</code> or max sequence length.</span></li>
+      </ul>
+
+      <h2 id="sec-table">
+        <span data-lang="zh">關鍵模組與超參數速查</span>
+        <span data-lang="en">Component &amp; Hyperparameter Overview</span>
+      </h2>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>模組 / 參數</th>
+              <th>設定 / 實作</th>
+              <th>教育價值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>依賴套件</td>
+              <td><code>os</code>, <code>math</code>, <code>random</code></td>
+              <td>完全透明，零框架黑盒</td>
+            </tr>
+            <tr>
+              <td>Tokenizer</td>
+              <td>字元級 + <code>BOS</code> 標記</td>
+              <td>最簡化序列邊界與詞彙映射</td>
+            </tr>
+            <tr>
+              <td>Autograd</td>
+              <td><code>Value</code>（<code>__slots__</code>）+ <code>backward()</code></td>
+              <td>直觀理解計算圖與連鎖律</td>
+            </tr>
+            <tr>
+              <td>Transformer</td>
+              <td><code>n_layer=1</code>, <code>n_embd=16</code>, <code>block_size=16</code>, <code>n_head=4</code></td>
+              <td>涵蓋 RMSNorm、無 Bias、ReLU、KV Cache</td>
+            </tr>
+            <tr>
+              <td>訓練與優化</td>
+              <td>Adam（偏差修正 + 線性衰減）, <code>num_steps=1000</code></td>
+              <td>完整展示現代 LLM 最佳化步驟</td>
+            </tr>
+            <tr>
+              <td>推論採樣</td>
+              <td>20 筆生成, <code>temperature=0.5</code></td>
+              <td>示範 Logits 溫度縮放與自回歸解碼</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <section id="references" class="references-box" aria-labelledby="ref-heading">
+      <div class="section-kicker">References · 參考資料</div>
+      <h2 id="ref-heading">參考資料與相關專案</h2>
+      <ul class="ref-list">
+        <li>原始程式碼 Gist：<a href="https://gist.github.com/karpathy/8627fe009c40f57531cb18360106ce95" target="_blank" rel="noopener noreferrer">karpathy/microgpt.py (GitHub Gist)</a></li>
+        <li>程式碼內引用之訓練資料集：<a href="https://github.com/karpathy/makemore" target="_blank" rel="noopener noreferrer">Andrej Karpathy makemore names.txt (GitHub)</a></li>
+        <li>相關基礎自動微分教學專案：<a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener noreferrer">karpathy/micrograd (GitHub)</a></li>
+        <li>相關字元級語言模型系列專案：<a href="https://github.com/karpathy/makemore" target="_blank" rel="noopener noreferrer">karpathy/makemore (GitHub)</a></li>
+        <li>站內精簡筆記：<a href="../notes/tech/llm/microgpt.py — 以純淨無依賴 Python 實現最原子化的 GPT 訓練與推論演算法（作者：Andrej Karpathy）.html">pkg/notes/tech/llm/microgpt.py</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>整理收錄於 <code>pkg/articles/</code> · 預設繁體中文顯示</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="從簡單的目標加權損失函數出發，逐步疊加時間衰減、資源約束、群體協同、不確定性、博弈對抗與通訊限制，提煉出多智能體強化學習（MARL）與系統設計通用的 7 大決策維度。" />
+  <title>防空系統優化與 7 大決策維度：從目標權重到 GNN + MARL 實戰架構 | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/decision-dimensions-air-defense-optimization.html */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    body.lang-zh [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="zh"] { display: none; }
+    body.lang-both [data-lang="zh"] { display: block; }
+    body.lang-both [data-lang="en"] {
+      display: block;
+      margin-top: 0.45rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+    body.lang-both h1 [data-lang="en"],
+    body.lang-both h2 [data-lang="en"] {
+      font-size: 0.76em;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2.25rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--header);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active { background: var(--ink); color: #ffffff; }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.75rem; padding: 0; border: 0; font-size: 1.18rem; }
+    .summary-lead { margin: 0 0 0.85rem; font-weight: 500; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+    .summary-mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+    .summary-mini h3 { margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--ink); }
+    .summary-mini ul { margin: 0; padding-left: 1.1rem; }
+    .summary-mini li { margin: 0.25rem 0; }
+
+    .toc {
+      margin: 0 0 2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 0.88rem;
+    }
+    .toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ink); }
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+
+    .article-content h2 {
+      margin: 2.3rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.3rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .article-content h3 {
+      margin: 1.4rem 0 0.5rem;
+      font-size: 1.04rem;
+      color: var(--ink);
+    }
+    .article-content p { margin: 0.85rem 0; }
+    .article-content ul, .article-content ol { margin: 0.85rem 0 1.1rem; padding-left: 1.5rem; }
+    .article-content li { margin: 0.4rem 0; }
+
+    .math-block {
+      margin: 1rem 0 1.25rem;
+      padding: 0.9rem 1.1rem;
+      background: #182026;
+      color: #edf2f7;
+      border-radius: 10px;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: #f1efe9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #20303c;
+    }
+
+    .callout {
+      margin: 1.1rem 0 1.35rem;
+      padding: 0.9rem 1.1rem;
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.93rem;
+    }
+    .callout strong { color: var(--ok); }
+
+    .note-box {
+      margin: 1.1rem 0 1.35rem;
+      padding: 0.9rem 1.1rem;
+      background: #faf8f3;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.93rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.15rem 0 1.4rem;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.62rem 0.78rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th {
+      background: var(--header);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .references-box {
+      margin-top: 2.5rem;
+      padding-top: 1.4rem;
+      border-top: 2px solid var(--line);
+    }
+    .references-box h2 { margin: 0 0 0.75rem; font-size: 1.14rem; }
+    .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.9rem; }
+    .ref-list li { margin: 0.35rem 0; }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="lang-zh">
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="index.html">← 文章列表 (Articles)</a>
+        <a href="../../index.html">Portfolio</a>
+        <a href="#references">參考資料</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-set-lang="zh">繁體中文 (預設)</button>
+        <button type="button" class="lang-btn" data-set-lang="en">EN Key Concepts</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語對照</button>
+      </div>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">類型：深度長文 · Deep Dive</span>
+        <span class="tag accent">系統設計</span>
+        <span class="tag">強化學習</span>
+        <span class="tag">賽局理論</span>
+        <span class="tag">決策框架</span>
+      </div>
+      <h1>
+        <span data-lang="zh">防空系統優化與 7 大決策維度：從目標權重到 GNN + MARL 實戰架構</span>
+        <span data-lang="en">Air Defense Optimization &amp; 7 Decision Dimensions: From Weighted Objectives to GNN + MARL</span>
+      </h1>
+      <p class="orig-title">Decision Dimensions — Air Defense Optimization (Weighted Set Coverage → MARL + Robust Control + Game Theory)</p>
+      <div class="meta-bar">
+        <span><strong>文章類型：</strong>深度長文 (Deep Dive)</span>
+        <span><strong>領域：</strong>Multi-Agent RL、GNN、最佳化與系統設計</span>
+        <span><strong>整理日期：</strong>2026-12-17</span>
+        <span><strong>預設語系：</strong>繁體中文 (支援切換英文重點)</span>
+      </div>
+    </header>
+
+    <section id="summary" class="summary-box" aria-labelledby="summary-heading">
+      <div class="section-kicker">TL;DR · 核心摘要</div>
+      <h2 id="summary-heading">
+        <span data-lang="zh">從「怎麼殺最多」升級到「在多重限制下保住最有價值的目標」</span>
+        <span data-lang="en">From maximizing raw count to protecting the highest-value assets under real-world constraints</span>
+      </h2>
+      <div data-lang="zh">
+        <p class="summary-lead">
+          真實的防空／無人機蜂群調度（例如 Anduril 類系統）遠比單純的「目標最大化」複雜。當你依序疊加 <strong>權重 → 時間動態 → 資源限制 → 群體協同 → 不確定性 → 對抗博弈 → 通訊限制</strong> 這 7 個維度時，問題就從理想的課堂最佳化題，演變成必須仰賴 <strong>GNN（圖神經網路）+ MARL（多智能體強化學習）</strong> 逼近解法的複雜系統。
+        </p>
+        <div class="summary-grid">
+          <div class="summary-mini">
+            <h3>模型演進路線</h3>
+            <ul>
+              <li><strong>V0（理想版）</strong>：單純最大化攔截數量，乾淨且凸優化。</li>
+              <li><strong>V1.0（加權版）</strong>：乘上資產重要性權重 <code>w_j</code>，轉為傷害最小化。</li>
+              <li><strong>V2（實戰版）</strong>：非凸、非線性、隨機、多目標的綜合函數 <code>C_real</code>。</li>
+            </ul>
+          </div>
+          <div class="summary-mini">
+            <h3>系統設計啟發</h3>
+            <ul>
+              <li>GNN 的職責不是即時暴力求解，而是學習近似策略（policy）。</li>
+              <li>這 7 大維度是通用架構思維，面試談系統設計時能直接套用。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div data-lang="en">
+        <p class="summary-lead">
+          Production air-defense optimization stacks <strong>weights → time dynamics → resource limits → cooperation → uncertainty → adversarial behavior → communication limits</strong>. At that point, explicit solvers break down and Graph Neural Networks + Multi-Agent Reinforcement Learning (MARL) take over to approximate the optimal policy in real time.
+        </p>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">文章目錄 · Contents</div>
+      <ol>
+        <li><a href="#sec-1">1. 基礎模型 V1.0：加權目標函數</a></li>
+        <li><a href="#sec-2">2. 實戰進階：疊加 5 層現實複雜度</a></li>
+        <li><a href="#sec-3">3. 7 大決策維度抽象框架</a></li>
+        <li><a href="#sec-4">4. 為什麼需要 GNN + MARL？</a></li>
+        <li><a href="#references">整理說明與來源</a></li>
+      </ol>
+    </nav>
+
+    <article id="content" class="article-content">
+      <h2 id="sec-1">
+        <span data-lang="zh">1. 基礎模型 V1.0：把「數量最大化」升級為「傷害最小化」</span>
+        <span data-lang="en">1. Version 1.0: Weighted Set Coverage Objective</span>
+      </h2>
+      <p>
+        <span data-lang="zh">在機器人學與多智能體分配問題中，這類模型稱為 <strong>Weighted Set Coverage</strong> 或 <strong>Importance-Aware Multi-Agent Assignment</strong>。只要在每個目標的擊殺機率前乘上重要性權重 <code>w_j</code>，目標函數就從單純「數數量」轉變為「最小化預期損害」：</span>
+        <span data-lang="en">Known in robotics literature as <strong>Weighted Set Coverage</strong> or <strong>Importance-Aware Multi-Agent Assignment</strong>, multiplying each threat’s kill probability by its importance weight transforms a raw “count” objective into a “damage minimization” objective:</span>
+      </p>
+      <div class="math-block">C_weighted = max Σ_j w_j · [1 - Π_i (1 - p_ij · k_ij)]</div>
+
+      <h3>變數定義</h3>
+      <ul>
+        <li><code>w_j ≥ 0</code>：威脅 <code>j</code> 的權重／重要性（越高越關鍵）。例如飛向市中心的導彈 <code>w_j = 10</code>，飛向空地的導彈 <code>w_j = 1</code>。實務上會綜合目標資產價值、人口密度、彈頭威力與撞擊倒數時間計算。</li>
+        <li><code>p_ij</code>：攔截器 <code>i</code> 接戰威脅 <code>j</code> 的機率（分配決策變數）。</li>
+        <li><code>k_ij</code>：攔截器 <code>i</code> 在接戰前提下成功擊殺威脅 <code>j</code> 的機率。</li>
+        <li><code>1 - p_ij · k_ij</code>：攔截器 <code>i</code> 未能擊殺威脅 <code>j</code> 的機率；連乘 <code>Π_i (1 - p_ij · k_ij)</code> 代表所有攔截器都失手的機率。</li>
+        <li><code>1 - Π_i (1 - p_ij · k_ij)</code>：威脅 <code>j</code> 至少被成功攔截一次的總機率；乘上 <code>w_j</code> 就是該威脅的「預期避免損害」。</li>
+      </ul>
+
+      <h3>直覺數字範例</h3>
+      <p>
+        <span data-lang="zh">假設同時有兩枚來襲導彈：</span>
+        <span data-lang="en">Suppose two incoming missiles arrive simultaneously:</span>
+      </p>
+      <ul>
+        <li><strong>Missile 1（飛向城市）</strong>：權重 <code>w₁ = 10</code>，擊殺機率 <code>0.7</code></li>
+        <li><strong>Missile 2（飛向沙漠）</strong>：權重 <code>w₂ = 1</code>，擊殺機率 <code>0.9</code></li>
+      </ul>
+      <div class="math-block">Unweighted C = 0.7 + 0.9 = 1.6
+Weighted C   = (10 · 0.7) + (1 · 0.9) = 7.0 + 0.9 = 7.9</div>
+      <div class="callout">
+        <strong>重點解讀：</strong>在加權目標下，蜂群會自動把資源優先壓在 Missile 1 上——即使需要派出 3–4 架攔截器才堆到 70% 擊殺率也值得，因為它背後的價值是空地的 10 倍。另外，實務上權重 <code>w_j</code> 是動態變化的（若導彈突然轉向高價值設施，權重會瞬間飆升並觸發重新分配），且每台攔截器必須受單一任務約束 <code>Σ_j p_ij ≤ 1</code>。
+      </div>
+
+      <h2 id="sec-2">
+        <span data-lang="zh">2. 實戰進階：在 V1.0 上疊加 5 層現實複雜度</span>
+        <span data-lang="en">2. Production-Level Layers Stacked on Top of V1.0</span>
+      </h2>
+      <p>
+        <span data-lang="zh">加權版只是「1.0」。真實防空系統面對的是動態、受限且會反擊的戰場，因此必須在損失函數中再疊加以下五層約束與項次：</span>
+        <span data-lang="en">Real combat isn’t just “kill everything.” A production-level objective stacks time dynamics, hard resource budgets, non-linear synergy, uncertainty, adversarial games, and mesh-network limits:</span>
+      </p>
+
+      <h3>(1) 時間動態與擊殺率衰減（Time-to-Impact &amp; Dynamics）</h3>
+      <p>
+        <span data-lang="zh">擊殺率 <code>k_ij</code> 不是靜態常數，而是取決於距離、相對速度與剩餘燃料；且 2 秒後就要落地的導彈遠比 30 秒後的緊迫，因此需要引入時間折扣因子 <code>γ ∈ [0.9, 0.99]</code>（越晚擊殺價值越低）。</span>
+        <span data-lang="en">Static kill rates break down under motion. Kill probability becomes time-dependent, and a discount factor <code>γ ∈ [0.9, 0.99]</code> penalizes delayed intercepts.</span>
+      </p>
+      <div class="math-block">k_ij(t) = f(distance_ij(t), relative_velocity_ij(t), interceptor_fuel_i(t))
+Time-discounted term: γ^t · w_j(t) · [1 - Π_i (1 - p_ij · k_ij(t))]</div>
+
+      <h3>(2) 資源與燃料約束（Resource Constraints &amp; Lagrangian）</h3>
+      <p>
+        <span data-lang="zh">每台攔截器的燃料與彈藥有限，且不能分身同時打多個目標。這會把原本的無約束最大化，轉成帶有拉格朗日乘數（Lagrange multiplier）<code>λ</code> 的約束優化問題：</span>
+        <span data-lang="en">With limited fuel and single-assignment limits, the objective becomes a constrained optimization formulated as a Lagrangian:</span>
+      </p>
+      <div class="math-block">Constraints:
+  Σ_j p_ij ≤ 1                 (單一攔截器分配上限)
+  Σ_j cost_ij · p_ij ≤ Fuel_i  (燃料 / 預算上限)
+
+L = Σ_j w_j [1 - Π_i (1 - p_ij · k_ij)] - λ · Σ_i (Σ_j cost_ij · p_ij - Fuel_i)</div>
+
+      <h3>(3) 群體協同增益（Cooperative / Coalitional Engagement）</h3>
+      <p>
+        <span data-lang="zh">兩台攔截器協作的效果往往不是線性相加——例如 A 負責雷達鎖定、B 負責動能撞擊，配合後的擊殺率可能是 99%，但單打獨鬥各只有 40%。因此需要用聯盟擊殺函數 <code>Φ(S_j)</code> 取代原本的獨立連乘項：</span>
+        <span data-lang="en">Two interceptors working together (e.g., radar lock + kinetic kill) create non-linear synergy. We replace independent probabilities with a coalitional function <code>Φ(S_j)</code>:</span>
+      </p>
+      <div class="math-block">Φ(S_j) = 1 - Π_{i∈S_j} (1 - k_ij) + α · cooperation_bonus(S_j)</div>
+
+      <h3>(4) 不確定性與部分可觀測性（Uncertainty &amp; Partial Observability）</h3>
+      <p>
+        <span data-lang="zh">雷達有雜訊，系統永遠不可能 100% 精準知道目標權重 <code>w_j</code> 或真實擊殺率 <code>k_ij</code>，只會掌握機率分布。因此目標要從「確定性期望值最大化」切換為「貝氏期望效用」或「最壞情況魯棒優化（Robust Optimization）」：</span>
+        <span data-lang="en">Noisy sensors mean distributions instead of exact scalars. The objective shifts to Bayesian expected utility or worst-case robustness:</span>
+      </p>
+      <div class="math-block">C_robust = max E_{uncertainty}[ Σ_j w_j · [1 - Π_i (1 - p_ij · k_ij)] ]</div>
+
+      <h3>(5) 對抗性行為（Adversarial Behavior）</h3>
+      <p>
+        <span data-lang="zh">敵方導彈不是靜止標靶，會機動規避、釋放誘餌，甚至刻意轉向高價值設施來引開攔截器。此時問題升級為賽局理論中的 <strong>Minimax / Markov Game</strong>：</span>
+        <span data-lang="en">Adaptive threats turn single-sided optimization into a minimax or Markov Game:</span>
+      </p>
+      <div class="math-block">min_{missile policy} max_{interceptor policy} C_weighted</div>
+
+      <h3>(6) 網狀通訊限制（Communication Constraints in Mesh Network）</h3>
+      <p>
+        <span data-lang="zh">現實中的節點不會全部互連，訊息會有延遲與掉包。因此在損失函數中加入軟性的「局部共識懲罰項」，透過 <code>β</code> 權衡全局最優與局部一致性：</span>
+        <span data-lang="en">Latency and packet loss require a soft consensus regularizer balancing global optimality against local agreement:</span>
+      </p>
+      <div class="math-block">C_total = C_weighted + β · Σ_{(i,k)∈links} reliability_ik · ||p_i - p_k||^2</div>
+
+      <h3>實戰綜合目標函數 <code>C_real</code></h3>
+      <p>
+        <span data-lang="zh">把上述所有層次合併起來，實務上（如 Anduril 類系統）的目標函數長得像這樣：</span>
+        <span data-lang="en">Combining all layers yields the production-grade objective:</span>
+      </p>
+      <div class="math-block">C_real = Σ_j w_j(t) · γ^t · Φ(S_j, uncertainty_j)
+         - λ_fuel · Σ_i fuel_cost_i
+         - λ_comm · Σ_{(i,k)} disagreement_ik
+
+Subject to: fuel, comm, and single-assignment constraints.</div>
+
+      <h2 id="sec-3">
+        <span data-lang="zh">3. 抽象化提煉：7 大決策維度思維框架</span>
+        <span data-lang="en">3. Distilled Framework: The 7 Decision Dimensions</span>
+      </h2>
+      <p>
+        <span data-lang="zh">這 7 個維度正是 <strong>MARL（多智能體強化學習）+ 魯棒控制 + 賽局理論</strong> 的核心，也是系統設計面試中用來跳脫「只會刷題」的高維度答題骨架：</span>
+        <span data-lang="en">These 7 dimensions capture the core of MARL, robust control, and game theory—and double as a structured systems-design thinking template:</span>
+      </p>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>維度</th>
+              <th>核心問題</th>
+              <th>抽象方向</th>
+              <th>關鍵詞</th>
+              <th>核心思考</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 價值維度</strong></td>
+              <td>打什麼更重要？</td>
+              <td>數量最大化 → 價值最大化</td>
+              <td>優先級、資產權重、風險評估</td>
+              <td>保護最有價值的目標：醫院 &gt; 發電站 &gt; 空地。</td>
+            </tr>
+            <tr>
+              <td><strong>2. 時間維度</strong></td>
+              <td>什麼時候打最划算？</td>
+              <td>靜態決策 → 時序決策</td>
+              <td>時間窗口、折扣因子、機會成本</td>
+              <td>2 秒後必中的目標比 30 秒後的緊急，資源砸在臨界窗口。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 資源維度</strong></td>
+              <td>我有多少子彈和油？</td>
+              <td>無約束優化 → 帶約束優化</td>
+              <td>預算約束、資源分配、機會成本</td>
+              <td>不能把所有攔截器派去打同一個目標，否則其他地方空防。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 協同維度</strong></td>
+              <td>1+1 &gt; 2 嗎？</td>
+              <td>個體最優 → 群體協同最優</td>
+              <td>協同增益、分工、角色分配</td>
+              <td>A 鎖定雷達、B 動能撞擊，合力擊殺率遠大於各自相加。</td>
+            </tr>
+            <tr>
+              <td><strong>5. 不確定維度</strong></td>
+              <td>我看到的是真的嗎？</td>
+              <td>確定性最優 → 魯棒最優</td>
+              <td>不確定性、容錯、風險規避、最壞情況</td>
+              <td>不賭紙面 90% 擊殺率，即使雷達誤差 20% 也不全線崩盤。</td>
+            </tr>
+            <tr>
+              <td><strong>6. 對抗維度</strong></td>
+              <td>敵人不是木樁</td>
+              <td>單方優化 → 博弈對抗</td>
+              <td>對抗策略、賽局論、Minimax、適應性</td>
+              <td>預測對手是否刻意機動攻擊高價值目標來引開防線。</td>
+            </tr>
+            <tr>
+              <td><strong>7. 通訊維度</strong></td>
+              <td>隊友聽得到我嗎？</td>
+              <td>集中式指揮 → 分散式共識</td>
+              <td>通訊延遲、局部共識、資訊不對稱、拓撲</td>
+              <td>在延遲、掉包與局部資訊不全下，仍能達成全局近似最優。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-4">
+        <span data-lang="zh">4. 為什麼最終需要 GNN + MARL？</span>
+        <span data-lang="en">4. Why Production Systems Use GNN + MARL</span>
+      </h2>
+      <div class="note-box">
+        <strong>一句話對比：</strong><br />
+        • 理想課堂版 <code>C</code>：乾淨、凸函數（convex）、容易推導與解釋。<br />
+        • 實戰版本 <code>C_real</code>：非凸（non-convex）、非線性（non-linear）、隨機（stochastic）、多目標（multi-objective）。
+      </div>
+      <p>
+        <span data-lang="zh">當目標函數與約束堆疊到這個程度，傳統手寫規則或即時顯式求解器（explicit optimization）根本算不完，也無法適應動態變化的戰場拓撲。這正是工程上改用 <strong>Graph Neural Networks（圖神經網路）+ Reinforcement Learning（強化學習）</strong> 的原因：</span>
+        <span data-lang="en">Because <code>C_real</code> is non-convex, non-linear, stochastic, and multi-objective, hand-written rules and real-time exact solvers fail. GNN + RL solves this by learning an approximate policy over the dynamic engagement graph:</span>
+      </p>
+      <ul>
+        <li><strong>圖結構建模</strong>：把攔截器、來襲目標與通訊連結直接視為節點與邊，天然適應數量動態增減的蜂群場景。</li>
+        <li><strong>近似求解</strong>：GNN 的工作不是當下解完一整道數學規劃題，而是學習一個策略函數（policy），在毫秒級內直接輸出近似最佳的協同分配決策。</li>
+      </ul>
+    </article>
+
+    <section id="references" class="references-box" aria-labelledby="ref-heading">
+      <div class="section-kicker">Source · 整理說明</div>
+      <h2 id="ref-heading">整理說明與來源</h2>
+      <ul class="ref-list">
+        <li>內容整理自使用者提供的 <em>Decision Dimensions / Air Defense Optimization</em> 筆記與雙語討論稿（2026-12-17），已去重並統一排版為繁體中文預設、支援英文關鍵概念與雙語對照閱讀模式。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>整理收錄於 <code>pkg/articles/</code> · 預設繁體中文顯示</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      function setLang(mode) {
+        document.body.classList.remove('lang-zh', 'lang-en', 'lang-both');
+        document.body.classList.add('lang-' + mode);
+        buttons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === mode);
+        });
+      }
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-set-lang'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
