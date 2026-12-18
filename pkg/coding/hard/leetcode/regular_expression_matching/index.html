@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Regular Expression Matching — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --code-bg: #f3f1eb;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    h1, h2, h3, h4 { font-family: "Noto Serif TC", "Noto Sans TC", serif; }
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.75rem 2rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.7rem;
+    }
+    .q-header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .breadcrumb span.sep { color: #b0b8c0; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+    .nav-links {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.82rem;
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .badge-easy { background: var(--ok-bg); color: var(--ok); border-color: #c5e3cd; }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); border-color: #f2dfa3; }
+    .badge-hard { background: var(--accent-bg); color: var(--accent); border-color: #f3cbb8; }
+    .badge-num { background: #eef4f8; color: var(--link); border-color: #cde0ec; }
+    .badge-company { background: #f3f1eb; color: #3d4852; }
+    .complexity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.9rem;
+      font-size: 0.84rem;
+    }
+    .cx-item { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .cx-label { font-weight: 600; color: var(--muted); }
+    .cx-item code {
+      background: var(--warn-bg);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    article h2 {
+      margin: 1.75rem 0 0.65rem;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      font-weight: 700;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--line);
+    }
+    article h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    article p { margin: 0.65rem 0; }
+    article ul, article ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+    article li { margin: 0.3rem 0; }
+    article mark {
+      background: var(--warn-bg);
+      color: var(--ink);
+      padding: 0.05rem 0.28rem;
+      border-radius: 4px;
+    }
+    article p strong,
+    article li strong,
+    article td strong {
+      font-weight: 700;
+    }
+    article .mnemonic-section p strong {
+      background: transparent;
+      padding: 0;
+      font-weight: 700;
+    }
+    article .mnemonic-section code {
+      background: rgba(255, 255, 255, 0.6);
+      font-weight: 700;
+    }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      margin: 0.75rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+      display: block;
+      overflow-x: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--header); font-weight: 600; }
+    blockquote {
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .mnemonic-section {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.2rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    article .mnemonic-section h2 {
+      margin: 0 0 0.45rem;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    article .mnemonic-section blockquote {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    article .mnemonic-section p {
+      margin: 0.35rem 0 0;
+    }
+    .mermaid-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .mermaid-wrap pre.mermaid {
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .svg-wrap {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-wrap svg, article img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .source-section {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--line);
+    }
+    .source-section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .code-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #faf8f3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .code-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-panel.active { display: block; }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--header);
+      border-bottom: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #faf8f3; }
+    .code-body .highlight { margin: 0; }
+    .code-body pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: #faf8f3;
+    }
+    .sig-studio {
+      margin: 1.5rem 0;
+      padding: 1rem 1.1rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .sig-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .sig-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    .sig-func-select {
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+    }
+    .lang-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .lang-pill {
+      padding: 0.26rem 0.68rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .lang-pill.on {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .func-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .field-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .field-actions { display: flex; gap: 0.4rem; }
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .func-field textarea, .io-field textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    .func-field textarea { min-height: 36rem; }
+    .io-field textarea { min-height: 3.6rem; }
+    .func-field textarea:focus, .io-field textarea:focus { border-color: var(--link); }
+    .io-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }
+    .io-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .muted-note { color: var(--ink); font-size: 0.82rem; }
+    pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+      .q-header h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>Regular Expression Matching</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">hard</a>
+        <span class="sep">/</span>
+        <span>leetcode</span>
+        <span class="sep">/</span>
+        <strong>regular_expression_matching</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges"><span class="badge badge-level badge-hard">HARD</span><span class="badge badge-num">LC-10</span><span class="badge badge-meta">leetcode</span></div>
+      <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(2^(T+P)) -&gt; medium O(T x P) -&gt; hard O(T x P)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>easy O(T+P) -&gt; medium O(T x P) -&gt; hard O(T x P)</code></div></div>
+    </div>
+
+    <article id="readme-content">
+      <p>LeetCode 10, hard, String + Dynamic Programming. <a href="https://leetcode.com/problems/regular-expression-matching/">https://leetcode.com/problems/regular-expression-matching/</a>. <strong>Business analogy:</strong> 路由規則比對引擎 (Route Rule Matcher) - API gateway 用含萬用字元的規則 (<code>/v1/.*/orders</code>) 判斷一條請求路徑是否被規則完整涵蓋; 規則必須吃完整條路徑, 只比對到前綴不算命中.</p>
+      <h2>Problem</h2>
+      <p><strong>Conditions:</strong></p>
+      <ul>
+        <li><code>text</code> 只含小寫字母 <code>a-z</code>; <code>pattern</code> 含小寫字母, <code>.</code> 與 <code>*</code>.</li>
+        <li><code>.</code> 比對任意 <strong>一個</strong> 字元.</li>
+        <li><code>*</code> 不單獨存在, 永遠與前一個元素綁成一組 <code>x*</code>, 代表 <code>x</code> 出現 <strong>零次或多次</strong> (<code>.*</code> 代表任意長度任意字元).</li>
+        <li>題目保證每個 <code>*</code> 前面都有合法字元.</li>
+      </ul>
+      <p><strong>Flow:</strong> 由左到右同時消耗 <code>text</code> 與 <code>pattern</code>. 一般字元或 <code>.</code> 一次各消耗一格; 遇到 <code>x*</code> 時有兩個分支: 跳過整組 (零次), 或在 <code>x</code> 比對成功時吃掉一個 text 字元並停留在同一組 (再一次).</p>
+      <p><strong>What It Looks For:</strong> 回傳 <code>bool</code>, 判斷 <code>pattern</code> 是否 <strong>完整</strong> 比對 <code>text</code> (兩邊都必須剛好消耗完畢, 不是子字串搜尋).</p>
+
+      
+
+      <p><strong>Constraints:</strong></p>
+      <ul>
+        <li><code>1 &lt;= len(text) &lt;= 20</code>, <code>1 &lt;= len(pattern) &lt;= 20</code></li>
+        <li>每個 <code>*</code> 前面一定有一個字母或 <code>.</code></li>
+      </ul>
+
+      <p><strong>Worked Example:</strong> <code>text = "aab"</code>, <code>pattern = "c*a*b"</code>. 定義 <code>dp[row][col]</code> = <code>text[:row]</code> 是否被 <code>pattern[:col]</code> 完整比對.</p>
+      <ol>
+        <li>Base: <code>dp[0][0] = true</code>; 空 text 只能被 <code>x*</code> 組合吃掉, 所以 <code>dp[0][2]</code> (<code>c*</code>) 與 <code>dp[0][4]</code> (<code>c*a*</code>) 為 <code>true</code>.</li>
+        <li><code>row=1 ('a')</code>: <code>col=3 ('a')</code> 字元相符, 繼承 <code>dp[0][2]=true</code>; <code>col=4 ('*')</code> 前一個 <code>a</code> 相符且 <code>dp[0][4]=true</code>, 得 <code>true</code>.</li>
+        <li><code>row=2 ('a')</code>: <code>col=4 ('*')</code> 再吃一個 <code>a</code>, 繼承 <code>dp[1][4]=true</code>.</li>
+        <li><code>row=3 ('b')</code>: <code>col=5 ('b')</code> 相符, 繼承 <code>dp[2][4]=true</code>. 答案 <code>dp[3][5] = true</code>.</li>
+      </ol>
+      <table>
+        <thead>
+          <tr><th>row \ col</th><th>"" (0)</th><th>c (1)</th><th>* (2)</th><th>a (3)</th><th>* (4)</th><th>b (5)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>"" (0)</td><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td></tr>
+          <tr><td>a (1)</td><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+          <tr><td>a (2)</td><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+          <tr><td>b (3)</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td></tr>
+        </tbody>
+      </table>
+      <div class="mermaid-wrap"><pre class="mermaid">stateDiagram-v2
+    direction LR
+    s00: dp[0][0] = T (empty vs empty)
+    s04: dp[0][4] = T (c*a* eats empty)
+    s14: dp[1][4] = T (a* eats 1st a)
+    s24: dp[2][4] = T (a* eats 2nd a)
+    s35: dp[3][5] = T (b matches b)
+    s00 --&gt; s04: skip c* (zero copies)
+    s04 --&gt; s14: a* repeat
+    s14 --&gt; s24: a* repeat
+    s24 --&gt; s35: literal b
+</pre></div>
+      <img alt="Problem Diagram" src="problem.svg" />
+
+      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <blockquote><p><strong>口訣:</strong> 星號看前一格, 要嘛整組跳過 (左兩格), 要嘛字元相符就吃一個 text 留在原組 (上一格); 一般字元相符就走對角.</p></blockquote>
+
+      </section><section class="sig-studio" id="sig-studio">
+      <div class="sig-header">
+        <div class="sig-title-row">
+          <strong>Function &amp; Parameters</strong>
+          
+        </div>
+        <div class="lang-pills" id="lang-pills">
+          <button type="button" class="lang-pill on" data-lang="go">Go</button>
+          <button type="button" class="lang-pill" data-lang="python">Python</button>
+          <button type="button" class="lang-pill" data-lang="js">JS</button>
+          <button type="button" class="lang-pill" data-lang="java">Java</button>
+        </div>
+      </div>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
+      </div>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
+      </div>
+    </section><h2>Data Structures</h2>
+      <table>
+        <thead>
+          <tr><th>Structure</th><th>Stores</th><th>Why it fits</th><th>Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dp [][]bool</code> (<code>(T+1) x (P+1)</code>)</td><td><code>text[:row]</code> 是否被 <code>pattern[:col]</code> 完整比對</td><td>每個 prefix 對的答案只依賴左兩格, 上一格, 左上一格, 重疊子問題可一次填表</td><td><code>O(1)</code> per cell, <code>O(T x P)</code> total</td></tr>
+          <tr><td><code>charMatches</code> (pure function)</td><td>單一字元與 pattern 字元 (含 <code>.</code>) 是否相符</td><td>把 <code>.</code> 萬用規則收斂到一處, 一般字元與 <code>x*</code> 分支共用</td><td><code>O(1)</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Solving Direction</h2>
+      <ul>
+        <li><strong>Invariant</strong>: <code>dp[row][col]</code> 只描述兩個 prefix 是否 <strong>完整</strong> 相符, 答案就是 <code>dp[T][P]</code>.</li>
+        <li><strong>一般字元或 <code>.</code></strong>: 相符時走對角 <code>dp[row-1][col-1]</code>, 否則 <code>false</code>.</li>
+        <li><strong><code>x*</code> 零次</strong>: 跳過整組, 取 <code>dp[row][col-2]</code>; <strong><code>x*</code> 一次以上</strong>: <code>x</code> 與 <code>text[row-1]</code> 相符時取 <code>dp[row-1][col]</code>, 吃掉一個字元後仍停在同一組, 自然涵蓋任意次數.</li>
+        <li><strong>Base row</strong>: 空 text 只能被連續的 <code>x*</code> 組合吃掉, <code>dp[0][col] = dp[0][col-2]</code>.</li>
+        <li><strong>Naive</strong>: 純遞迴每遇到 <code>*</code> 就分叉, 最壞 <code>O(2^(T+P))</code>; 同一組 <code>(row, col)</code> 被重複求解, 加 memo 或改 bottom-up 表格降到 <code>O(T x P)</code>.</li>
+      </ul>
+
+      <h2>Sub-problems</h2>
+      <ol>
+        <li>單一字元相符判斷 (含 <code>.</code> 萬用) -&gt; <a href="regular_expression_matching.go">regular_expression_matching.go</a> <code>charMatches</code>, <code>O(1)</code>.</li>
+        <li>空 text 與 pattern prefix 的 base row -&gt; <a href="regular_expression_matching.go">regular_expression_matching.go</a> <code>IsMatch</code> <code>[Base Case: Empty Text]</code>, <code>O(P)</code>.</li>
+        <li>逐格填表: 一般字元走對角, <code>x*</code> 取零次或一次以上 -&gt; <a href="regular_expression_matching.go">regular_expression_matching.go</a> <code>IsMatch</code> <code>[State Transitions]</code>, <code>O(T x P)</code>.</li>
+        <li>整合示例與可執行入口 -&gt; <a href="main.go">main.go</a> <code>Example_integration</code>.</li>
+      </ol>
+
+      <h2>Composition</h2>
+      <p><code>main</code> 呼叫 <code>IsMatch</code>; <code>IsMatch</code> 先建 base row, 再逐格依 pattern 字元種類選轉移, 每次比對字元都交給 <code>charMatches</code>.</p>
+      <div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go (Example_integration)&quot;] --&gt; IsMatch[&quot;IsMatch(text, pattern)&quot;]
+    IsMatch --&gt; Base[&quot;[Base Case: Empty Text] dp[0][col]&quot;]
+    IsMatch --&gt; Trans[&quot;[State Transitions] dp[row][col]&quot;]
+    Trans --&gt; Star{&quot;pattern[col-1] == '*' ?&quot;}
+    Star -- yes --&gt; Zero[&quot;zero: dp[row][col-2]&quot;]
+    Star -- yes --&gt; More[&quot;more: dp[row-1][col]&quot;]
+    Star -- no --&gt; Diag[&quot;diagonal: dp[row-1][col-1]&quot;]
+    More --&gt; Match[&quot;charMatches(textChar, patternChar)&quot;]
+    Diag --&gt; Match
+</pre></div>
+      <p>Variants:</p>
+      <ul>
+        <li><strong>Wildcard Matching (LeetCode 44)</strong>: <code>*</code> 變成獨立的任意長度萬用字元, 只需改 <code>*</code> 分支為 <code>dp[row][col-1] || dp[row-1][col]</code>.</li>
+        <li><strong>降空間</strong>: 每列只依賴上一列, 可改成兩列滾動陣列, Space 降到 <code>O(P)</code>.</li>
+        <li><strong>支援 <code>+</code> / <code>?</code></strong>: 在 <code>[State Transitions]</code> 新增對應分支, <code>charMatches</code> 不變.</li>
+      </ul>
+
+      <h2>Edge Cases</h2>
+      <ul>
+        <li><strong>Platform examples:</strong> <code>("aa", "a") -&gt; false</code>, <code>("aa", "a*") -&gt; true</code>, <code>("ab", ".*") -&gt; true</code></li>
+        <li>前綴相符但沒吃完: <code>("aa", "a") -&gt; false</code>, <code>("ab", ".*c") -&gt; false</code></li>
+        <li>開頭整組零次: <code>("aab", "c*a*b") -&gt; true</code></li>
+        <li>空 text 對全為 <code>x*</code> 的 pattern: <code>("", "a*b*") -&gt; true</code>; 對字面字元: <code>("", "a") -&gt; false</code></li>
+        <li>多組星號交錯: <code>("mississippi", "mis*is*ip*.") -&gt; true</code>, <code>("mississippi", "mis*is*p*.") -&gt; false</code></li>
+        <li><code>.*</code> 吃掉後面需要的字元: DP 同時保留零次分支, 不會因貪婪吃光而誤判</li>
+      </ul>
+
+      <h2>Related Problems</h2>
+      <ul>
+        <li>Wildcard Matching (LeetCode 44): 同樣的 2D DP 骨架, <code>*</code> 語意不同.</li>
+        <li>Edit Distance (LeetCode 72): 兩字串 prefix 對 prefix 的表格 DP.</li>
+      </ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">regular_expression_matching.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button><button type="button" class="code-tab" data-tab="file-2">regular_expression_matching_test.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">regular_expression_matching.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// IsMatch [2D Bottom-Up DP] returns true if pattern p matches the entire string s.</span>
+<span class="c1">// Supports &#39;.&#39; (matches any single character) and &#39;*&#39; (matches zero or more of the preceding element).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="nx">text</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">pattern</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">textLen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">patternLen</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">pattern</span><span class="p">)</span>
+
+<span class="w">	</span><span class="c1">// dp[i][j] reports whether text[:i] matches pattern[:j].</span>
+<span class="w">	</span><span class="nx">dp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="nx">textLen</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="nx">patternLen</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Base Case: Empty Text]</span>
+<span class="w">	</span><span class="nx">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">patternLen</span><span class="p">;</span><span class="w"> </span><span class="nx">col</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">pattern</span><span class="p">[</span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;*&#39;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="nx">col</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="nx">col</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [State Transitions]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">textLen</span><span class="p">;</span><span class="w"> </span><span class="nx">row</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">col</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">patternLen</span><span class="p">;</span><span class="w"> </span><span class="nx">col</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">patternChar</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pattern</span><span class="p">[</span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">patternChar</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;*&#39;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="c1">// Option 1: match zero occurrences of preceding element (skip &quot;x*&quot;).</span>
+<span class="w">				</span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="p">][</span><span class="nx">col</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="p">][</span><span class="nx">col</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+
+<span class="w">				</span><span class="c1">// Option 2: match one or more occurrences if preceding element matches text[row-1].</span>
+<span class="w">				</span><span class="nx">precedingChar</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pattern</span><span class="p">[</span><span class="nx">col</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="nx">charMatches</span><span class="p">(</span><span class="nx">text</span><span class="p">[</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nx">precedingChar</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">col</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="p">][</span><span class="nx">col</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">				</span><span class="p">}</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">charMatches</span><span class="p">(</span><span class="nx">text</span><span class="p">[</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nx">patternChar</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="p">][</span><span class="nx">col</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">row</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">col</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">textLen</span><span class="p">][</span><span class="nx">patternLen</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">charMatches</span><span class="p">(</span><span class="nx">textChar</span><span class="w"> </span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="nx">patternChar</span><span class="w"> </span><span class="kt">byte</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">patternChar</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">&#39;.&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">textChar</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">patternChar</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates 2D bottom-up DP matching for Regular Expression Matching.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;aa vs a:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="s">&quot;aa&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;a&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;aa vs a*:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="s">&quot;aa&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;a*&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;ab vs .*:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="s">&quot;ab&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;.*&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;aab vs c*a*b:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="s">&quot;aab&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;c*a*b&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;ab vs .*c:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="s">&quot;ab&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;.*c&quot;</span><span class="p">))</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// aa vs a: false</span>
+<span class="w">	</span><span class="c1">// aa vs a*: true</span>
+<span class="w">	</span><span class="c1">// ab vs .*: true</span>
+<span class="w">	</span><span class="c1">// aab vs c*a*b: true</span>
+<span class="w">	</span><span class="c1">// ab vs .*c: false</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">regular_expression_matching_test.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;testing&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestIsMatch</span><span class="p">(</span><span class="nx">testRunner</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">testCases</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">name</span><span class="w">     </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">text</span><span class="w">     </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">pattern</span><span class="w">  </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">expected</span><span class="w"> </span><span class="kt">bool</span>
+<span class="w">	</span><span class="p">}{</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;LeetCode Example 1: partial match is false&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;aa&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;a&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;LeetCode Example 2: Kleene star repeats preceding char&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;aa&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;a*&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;LeetCode Example 3: dot-star matches any string&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;ab&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;.*&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;Zero-occurrence skip with leading star pair&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;aab&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;c*a*b&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;Dot-star cannot satisfy unmatched trailing literal&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;ab&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;.*c&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;Empty text matches repeating star pairs&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;a*b*&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;Empty text does not match literal pattern&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;a&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;Classic mississippi mismatch&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;mississippi&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;mis*is*p*.&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;Classic mississippi full match&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">text</span><span class="p">:</span><span class="w">     </span><span class="s">&quot;mississippi&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">pattern</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;mis*is*ip*.&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">expected</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">testCase</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">testCases</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">testRunner</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">testCase</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">subTest</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">actual</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">IsMatch</span><span class="p">(</span><span class="nx">testCase</span><span class="p">.</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">testCase</span><span class="p">.</span><span class="nx">pattern</span><span class="p">)</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">actual</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">testCase</span><span class="p">.</span><span class="nx">expected</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">subTest</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;IsMatch(%q, %q) = %v, want %v&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">testCase</span><span class="p">.</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">testCase</span><span class="p">.</span><span class="nx">pattern</span><span class="p">,</span><span class="w"> </span><span class="nx">actual</span><span class="p">,</span><span class="w"> </span><span class="nx">testCase</span><span class="p">.</span><span class="nx">expected</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">})</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const SIGS = [{"name": "IsMatch", "pyName": "is_match", "jsName": "isMatch", "javaName": "isMatch", "recv": "", "params": [{"name": "text", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}, {"name": "pattern", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}], "typeDefs": {}, "signatures": {"go": "func IsMatch(text string, pattern string) bool", "python": "def is_match(text: str, pattern: str) -> bool:", "js": "function isMatch(text, pattern)", "java": "public boolean isMatch(String text, String pattern)"}}];
+      let lang = 'go';
+      let funcIdx = 0;
+      const codeDrafts = {};
+
+      const langPills = document.getElementById('lang-pills');
+      const funcSel = document.getElementById('sig-func-select');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
+
+      function toSnake(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      }
+      function toCamel(s) {
+        return s ? s[0].toLowerCase() + s.slice(1) : s;
+      }
+      function paramNameForLang(p) {
+        if (lang === 'python') return toSnake(p.name);
+        if (lang === 'js' || lang === 'java') return toCamel(p.name);
+        return p.name;
+      }
+      function defaultStub(sig, l) {
+        const header = sig.signatures[l] || sig.signatures.go;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
+      }
+
+      function renderStudio() {
+        const sig = SIGS[funcIdx];
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
+          : 'No parameters';
+      }
+
+      funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      funcEditor.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const start = funcEditor.selectionStart;
+        const end = funcEditor.selectionEnd;
+        const val = funcEditor.value;
+        funcEditor.value = val.slice(0, start) + '    ' + val.slice(end);
+        funcEditor.selectionStart = funcEditor.selectionEnd = start + 4;
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      langPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        lang = btn.dataset.lang;
+        langPills.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        renderStudio();
+      });
+
+      if (funcSel) {
+        funcSel.addEventListener('change', () => {
+          funcIdx = Number(funcSel.value) || 0;
+          renderStudio();
+        });
+      }
+
+      resetFuncBtn.addEventListener('click', () => {
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      });
+
+      copyFuncBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => { copyFuncBtn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+
+      renderStudio();
+    })();
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</body>
+</html>
