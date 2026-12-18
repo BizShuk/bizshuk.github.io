@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="單純貝氏（Naive Bayes）核心原理、使用場景、優缺點與選型建議。" />
+  <title>單純貝氏（Naive Bayes）| Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes/tech/ml/naive-bayes.html - ML Classification Algorithm Note */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.15rem 2.35rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 500; }
+    .breadcrumb .sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    .meta-table { width: 100%; border-collapse: collapse; margin: 0.9rem 0 1.25rem; font-size: 0.9rem; }
+    .meta-table th, .meta-table td { border: 1px solid var(--line); padding: 0.55rem 0.78rem; text-align: left; vertical-align: top; }
+    .meta-table th { background: var(--header); font-weight: 600; width: 140px; white-space: nowrap; }
+    .note-content h1 {
+      margin: 0 0 0.75rem;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.65rem 0 0.65rem;
+      padding-bottom: 0.32rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.26rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul { margin: 0.55rem 0 0.95rem; padding-left: 1.45rem; }
+    .note-content li { margin: 0.38rem 0; }
+    .example-box {
+      margin: 1rem 0 1.2rem;
+      padding: 0.85rem 1.05rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.94rem;
+    }
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0 1.2rem;
+    }
+    .pc-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      font-size: 0.9rem;
+    }
+    .pc-card.pros { background: var(--ok-bg); border-color: #c6e2cc; }
+    .pc-card.cons { background: var(--warn-bg); border-color: #edd79a; }
+    .pc-card h3 { margin: 0 0 0.4rem; font-size: 0.98rem; }
+    .pc-card.pros h3 { color: var(--ok); }
+    .pc-card.cons h3 { color: var(--warn); }
+    .pc-card ul { margin: 0; padding-left: 1.25rem; }
+    .pc-card li { margin: 0.3rem 0; }
+    .fit-box {
+      margin: 1rem 0;
+      padding: 0.85rem 1.05rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>ml</span>
+        <span class="sep">/</span>
+        <span>Naive Bayes</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../articles/8-ml-classification-algorithms.html">← 8 大演算法總覽文章</a>
+        <a class="pill-link" href="../../index.html">Notes 目錄</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+      <h1>單純貝氏（Naive Bayes）</h1>
+      <table class="meta-table">
+        <tr><th>英文名稱</th><td>Naive Bayes</td></tr>
+        <tr><th>決策邊界特性</th><td>機率密度分界（基於條件獨立假設的貝氏後驗機率）</td></tr>
+        <tr><th>分類</th><td>Machine Learning · 分類演算法（Classification）</td></tr>
+        <tr><th>整理日期</th><td>2026-12-18</td></tr>
+      </table>
+
+      <h2>核心概念</h2>
+      <p>加入「睡眠時數」作為第二特徵，根據貝氏定理分別計算「通過」與「不通過」群組的條件機率並選較高者。因假設各特徵彼此獨立而得名「Naive（單純）」。</p>
+      <div class="example-box">
+        <strong>「讀書時數＋睡眠時數 → 通過／不通過」範例：</strong>同時考量讀書時數與睡眠時數兩個特徵：分別估計在「通過」與「不通過」兩群中出現該組合的機率，挑選機率較高的類別。它假設讀書與睡眠彼此獨立（Naive 假設）。
+      </div>
+
+      <h2>主要使用場景（Use Cases）</h2>
+      <ul>
+        <li><strong>垃圾郵件過濾與釣魚偵測（Spam Filtering）：</strong>經典且極為高效的文本分類場景，透過詞頻機率即可快速區分正常信件與垃圾信。</li>
+        <li><strong>情緒分析與新聞主題分類：</strong>在數萬維詞彙的 Bag-of-Words / TF-IDF 特徵上，即使訓練樣本很少也能快速收斂。</li>
+        <li><strong>即時推薦與多分類系統：</strong>推論只需查表與乘法（對數相加），毫秒級即可處理大量類別。</li>
+        <li><strong>極小樣本與串流增量學習（Online Learning）：</strong>每新增一筆資料只需更新計數與統計量，無需從頭重訓整個模型。</li>
+      </ul>
+
+      <h2>優點與限制</h2>
+      <div class="pros-cons">
+        <div class="pc-card pros">
+          <h3>優勢（Strengths）</h3>
+          <ul>
+            <li>訓練與預測速度極快，幾乎不吃記憶體。</li>
+            <li>在小樣本與極高維度（如文本詞彙）場景下不易過擬合。</li>
+            <li>天然支援增量更新，對無關雜訊特徵有一定容忍度。</li>
+          </ul>
+        </div>
+        <div class="pc-card cons">
+          <h3>限制與注意事項（Trade-offs）</h3>
+          <ul>
+            <li>「特徵獨立」假設在真實世界常被打破（例如讀書多的人睡眠可能較少），導致機率估計偏極端（校準差）。</li>
+            <li>遇到訓練集沒見過的特徵值會出現零機率問題，需搭配 Laplace Smoothing（平滑處理）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>選型建議</h2>
+      <div class="fit-box">
+        <p style="margin: 0 0 0.45rem;"><strong>最適合：</strong>小樣本、高維文字／類別資料、即時增量更新系統。</p>
+        <p style="margin: 0;"><strong>建議避開：</strong>特徵高度相關且你需要精準校準的機率值（例如金融定價或精細風控門檻）時。</p>
+      </div>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/ml/naive-bayes.html</code> · created time: 2026-12-18</span>
+      <a href="../../../articles/8-ml-classification-algorithms.html">回到 8 大分類演算法總覽 →</a>
+    </footer>
+  </main>
+</body>
+</html>

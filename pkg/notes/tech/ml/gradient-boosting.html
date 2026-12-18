@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="梯度提升（Gradient Boosting）核心原理、使用場景、優缺點與選型建議。" />
+  <title>梯度提升（Gradient Boosting）| Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes/tech/ml/gradient-boosting.html - ML Classification Algorithm Note */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.15rem 2.35rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 500; }
+    .breadcrumb .sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    .meta-table { width: 100%; border-collapse: collapse; margin: 0.9rem 0 1.25rem; font-size: 0.9rem; }
+    .meta-table th, .meta-table td { border: 1px solid var(--line); padding: 0.55rem 0.78rem; text-align: left; vertical-align: top; }
+    .meta-table th { background: var(--header); font-weight: 600; width: 140px; white-space: nowrap; }
+    .note-content h1 {
+      margin: 0 0 0.75rem;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.65rem 0 0.65rem;
+      padding-bottom: 0.32rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.26rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul { margin: 0.55rem 0 0.95rem; padding-left: 1.45rem; }
+    .note-content li { margin: 0.38rem 0; }
+    .example-box {
+      margin: 1rem 0 1.2rem;
+      padding: 0.85rem 1.05rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.94rem;
+    }
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0 1.2rem;
+    }
+    .pc-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      font-size: 0.9rem;
+    }
+    .pc-card.pros { background: var(--ok-bg); border-color: #c6e2cc; }
+    .pc-card.cons { background: var(--warn-bg); border-color: #edd79a; }
+    .pc-card h3 { margin: 0 0 0.4rem; font-size: 0.98rem; }
+    .pc-card.pros h3 { color: var(--ok); }
+    .pc-card.cons h3 { color: var(--warn); }
+    .pc-card ul { margin: 0; padding-left: 1.25rem; }
+    .pc-card li { margin: 0.3rem 0; }
+    .fit-box {
+      margin: 1rem 0;
+      padding: 0.85rem 1.05rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>ml</span>
+        <span class="sep">/</span>
+        <span>Gradient Boosting</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../articles/8-ml-classification-algorithms.html">← 8 大演算法總覽文章</a>
+        <a class="pill-link" href="../../index.html">Notes 目錄</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+      <h1>梯度提升（Gradient Boosting）</h1>
+      <table class="meta-table">
+        <tr><th>英文名稱</th><td>Gradient Boosting</td></tr>
+        <tr><th>決策邊界特性</th><td>序列誤差修正的複合邊界（Sequential Boosting: XGBoost / LightGBM / CatBoost）</td></tr>
+        <tr><th>分類</th><td>Machine Learning · 分類演算法（Classification）</td></tr>
+        <tr><th>整理日期</th><td>2026-12-18</td></tr>
+      </table>
+
+      <h2>核心概念</h2>
+      <p>一棵接一棵依序訓練決策樹，每一棵新樹都專注於修正前面所有樹犯下的殘差與錯誤，把所有微小的修正疊加起來。在結構化表格資料上通常是最強悍的模型家族。</p>
+      <div class="example-box">
+        <strong>「讀書時數＋睡眠時數 → 通過／不通過」範例：</strong>第一棵樹先做出粗略判斷；第二棵樹專門針對第一棵判錯的學生補強；接著不斷迭代疊加數百棵小樹的修正量，組出極高精度的 pass/fail 預測。
+      </div>
+
+      <h2>主要使用場景（Use Cases）</h2>
+      <ul>
+        <li><strong>金融信用評分與反詐欺系統：</strong>XGBoost / LightGBM 在風控表格資料上長年是業界黃金標準，能精準捕捉細微的特徵交叉。</li>
+        <li><strong>電商排序、廣告轉換率（CVR）與推薦重排：</strong>結合用戶、商品與情境特徵，在低延遲線上推論下兼顧極高準確率。</li>
+        <li><strong>營運需求預測、定價與流失預警：</strong>混合數值、類別與時間衍伸特徵的企業級表格預測首選。</li>
+        <li><strong>Kaggle 與機器學習競賽表格題目：</strong>在結構化資料集上，調校得當的 GBDT（XGBoost / LightGBM / CatBoost）往往優於深度神經網路。</li>
+      </ul>
+
+      <h2>優點與限制</h2>
+      <div class="pros-cons">
+        <div class="pc-card pros">
+          <h3>優勢（Strengths）</h3>
+          <ul>
+            <li>在結構化／表格資料上的預測精度幾乎無敵（SOTA）。</li>
+            <li>支援自訂損失函數、類別特徵原生處理（CatBoost / LightGBM）與內建缺值路由。</li>
+            <li>搭配 SHAP 可進行精準的單筆與全域特徵歸因分析。</li>
+          </ul>
+        </div>
+        <div class="pc-card cons">
+          <h3>限制與注意事項（Trade-offs）</h3>
+          <ul>
+            <li>序列訓練特性使其比 Random Forest 難平行化（但現代實作已大幅優化）。</li>
+            <li>較容易過擬合，必須小心調整 learning_rate、max_depth、n_estimators 與 early stopping。</li>
+            <li>對標籤雜訊（Label Noise）較敏感，因為模型會執著於修正那些標錯的樣本。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>選型建議</h2>
+      <div class="fit-box">
+        <p style="margin: 0 0 0.45rem;"><strong>最適合：</strong>中至超大型結構化表格資料，追求最高預測效能與業務 KPI 提升。</p>
+        <p style="margin: 0;"><strong>建議避開：</strong>資料主要是未結構化的影像、音訊或長文本（此時應使用神經網路／Transformer），或資料極小且雜訊很高時。</p>
+      </div>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/ml/gradient-boosting.html</code> · created time: 2026-12-18</span>
+      <a href="../../../articles/8-ml-classification-algorithms.html">回到 8 大分類演算法總覽 →</a>
+    </footer>
+  </main>
+</body>
+</html>

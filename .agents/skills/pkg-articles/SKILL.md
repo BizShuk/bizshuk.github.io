@@ -61,7 +61,7 @@ metadata:
 | 5 | `.toc` | 繁體中文 | 跳轉各章節 `#sec-1`..`#sec-N` 與 `#references` 的目錄清單 |
 | 6 | `#content.article-content` | 繁體中文 | 原文完整譯文（含 `<h2>`、`<blockquote>` + `<cite>`、`<ol>`/`<ul>`、`.article-figure`、`<hr class="section-break">`） |
 | 7 | `#references.references-box` | 繁體中文 + 原文出處 | 1) 原始來源（`PRIMARY`） 2) 作者文內連結之延伸閱讀 3) 文內引用學者、著作與模型 |
-| 8 | `footer` | 繁體中文 | 標註收錄於 `pkg/articles/` 並附返回 `index.html` 連結 |
+| 8 | `footer` | 繁體中文 | 標註收錄於 `pkg/articles/`、`created time: YYYY-MM-DD`（依檔案建立日）並附返回 `index.html` 連結 |
 
 ## Bilingual Switch Spec
 
@@ -73,13 +73,14 @@ metadata:
 1. **確認路徑與取得原文**：確認目標為 `pkg/articles/<slug>.html`；抓取原始來源全文、作者、發布日、文內連結與媒體圖片（X 貼文可先透過 `api.fxtwitter.com/<user>/status/<id>` 取得完整結構化 `article` JSON）。
 2. **選定文章類型與視角標籤**：從上表擇一設定 `文章類型`（如 `深度長文`），並歸納 2–4 個視角標籤（第一個為主視角 `.tag.accent`，其餘 `.tag`），撰寫繁體中文 `Summary`（核心命題、三大洞察、結構速覽）。
 3. **產出文章 HTML**：以 [references/article-template.html](references/article-template.html) 為骨架填入所有區塊，確保所有原文段落與清單編號完整對應、外部連結皆設 `target="_blank" rel="noopener noreferrer"`、圖片設 `referrerpolicy="no-referrer"`。
-4. **同步更新 `pkg/articles/index.html`**：在 `#article-list` 新增或更新 `<article class="article-card">`，正確填寫 `data-type`（文章類型）、`data-perspectives`（逗號分隔）與 `data-search`（小寫檢索關鍵字）。`index.html` 會自動依所有卡片生成類型與視角篩選膠囊。
+4. **同步更新 `pkg/articles/index.html`**：在 `#article-list` 新增或更新 `<article class="article-card" data-created="YYYY-MM-DD">`，依建立日期由新到舊排序（`.card-meta` 不顯示日期），並正確填寫 `data-type`、`data-perspectives` 與 `data-search`。`index.html` 會自動依所有卡片生成類型與視角篩選膠囊。
 5. **驗證交付**：執行 HTML 標籤成對檢查、相對路徑檢查（`../../assets/images/profile/shuk-profile.jpg`、`index.html`、`<slug>.html`）、inline JS 語法檢查（`node --check`），以及確認 `body` 預設具備 `lang-zh` 與 `#summary` / `#content` / `#references` 皆存在。
 
 ## Index Card Snippet (`pkg/articles/index.html`)
 
 ```html
 <article class="article-card"
+  data-created="YYYY-MM-DD"
   data-type="深度長文"
   data-perspectives="主視角,次視角1,次視角2"
   data-search="深度長文 中文標題 english title author @handle 關鍵字">
@@ -90,7 +91,7 @@ metadata:
       <span class="badge">次視角1</span>
       <span class="badge">次視角2</span>
     </div>
-    <span class="card-meta">Author (@handle) · YYYY-MM-DD</span>
+    <span class="card-meta">Author (@handle)</span>
   </div>
   <h2 class="card-title">
     <a class="card-link" href="<slug>.html">中文標題</a>

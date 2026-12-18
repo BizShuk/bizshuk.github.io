@@ -144,13 +144,13 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 ### HTML 版型與索引慣例 (HTML Format & Index Conventions)
 
-- 所有頁面皆為獨立靜態 HTML (`lang="zh-Hant"`, `<meta name="referrer" content="no-referrer">`), 使用相同的 warm-paper editorial CSS 與圖片燈箱 (`lightbox`) 腳本.
+- 所有頁面皆為獨立靜態 HTML (`lang="zh-Hant"`, `<meta name="referrer" content="no-referrer">`), 使用相同的 warm-paper editorial CSS 與圖片燈箱 (`lightbox`) 腳本; 非 `index.html` 子頁的 `<footer>` 標註 `created time: YYYY-MM-DD`.
 - `products/<category>/` 使用 [assets/template/product.html](assets/template/product.html); `medical-aesthetics/` 使用 [assets/template/procedure.html](assets/template/procedure.html).
 - `ingredients/`, `concepts/`, `plans/` 沿用同套 HTML 外殼 (層級較 `products/` 少一層, favicon 與 `Portfolio` 連結為 `../../../`, `Skincare` 連結為 `../index.html`, 頂列只放 breadcrumb 不放右側 pill 連結, `.doc-meta` badge 分別為 `Ingredients (成分百科)`, `Concepts (皮膚與實戰觀念)`, `Plans (診所治療計劃)`).
-- 更新 `pkg/skincare/index.html` 時同步維護:
-  - 產品 / 成分 / 療程: inline `<script>` 內的 `docs` JSON 陣列 (`rel_html`, `cat`, `title`, `status`, `summary`, `thumb`), `#cat-filters` 按鈕數量, `#status-filters` 按鈕數量, 以及 `<footer>` 總數.
-  - 觀念 (`concepts/`): `Concepts & Guides` 的 `.doc-grid` 卡片與標題徽章數量, 以及 `<footer>`.
-  - 治療計劃 (`plans/`): `Treatment Plans` 表格列與標題徽章數量, 以及 `<footer>`.
+- 更新 `pkg/skincare/index.html` 時同步維護（各區依建立日期由新到舊排序，不在 `index.html` 頁面上顯示日期）:
+  - 產品 / 成分 / 療程: inline `<script>` 內的 `docs` JSON 陣列 (`rel_html`, `cat`, `title`, `status`, `summary`, `thumb`, `created`), `#cat-filters` 按鈕數量, `#status-filters` 按鈕數量, 以及 `<footer>` 總數.
+  - 觀念 (`concepts/`): `Concepts & Guides` 的 `.doc-grid` 卡片（附 `data-created="YYYY-MM-DD"`）與標題徽章數量, 以及 `<footer>`.
+  - 治療計劃 (`plans/`): `Treatment Plans` 表格列（附 `data-created="YYYY-MM-DD"`）與標題徽章數量, 以及 `<footer>`.
 
 ## 個人資訊檢查 (Profile Gate)
 

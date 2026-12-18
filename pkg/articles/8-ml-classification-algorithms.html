@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="8 大經典機器學習分類演算法總覽：用同一個「讀書時數＋睡眠時數 → 通過／不通過」案例對比決策邊界、適用場景、小／大資料集選型，並連結至每種演算法的詳細筆記。" />
+  <title>8 大機器學習分類演算法總覽：決策邊界、使用場景與選型指南 | Articles</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/articles/8-ml-classification-algorithms.html - Hub Overview */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.82;
+      font-size: 16px;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.35rem 2.75rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .article-header { margin-bottom: 1.5rem; }
+    .perspectives {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 0.65rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .meta-bar strong { color: var(--ink); }
+
+    .summary-box {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.35rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .summary-box h2 { margin: 0 0 0.55rem; padding: 0; border: 0; font-size: 1.15rem; }
+    .summary-box p { margin: 0; font-size: 0.96rem; }
+
+    .article-content h2 {
+      margin: 2.3rem 0 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 2px solid var(--line);
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .algo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.95rem;
+      margin: 1.1rem 0 1.6rem;
+    }
+    .algo-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 1.05rem 1.15rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .algo-card:hover {
+      border-color: var(--link);
+      box-shadow: 0 6px 16px rgba(26, 95, 138, 0.08);
+    }
+    .algo-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .algo-card h3 {
+      margin: 0;
+      font-family: "Noto Serif TC", "Montserrat", serif;
+      font-size: 1.1rem;
+      line-height: 1.35;
+    }
+    .algo-card p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .algo-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .algo-link {
+      margin-top: auto;
+      padding-top: 0.35rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; margin: 1.05rem 0 1.45rem; }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--line);
+      padding: 0.62rem 0.78rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .matrix-table th { background: var(--header); font-weight: 700; white-space: nowrap; }
+
+    .conclusion-box {
+      margin: 2rem 0 0;
+      padding: 1.25rem 1.4rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--ink);
+      border-radius: 10px;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <nav class="nav-links" aria-label="Breadcrumb">
+        <a href="index.html">← 文章列表 (Articles)</a>
+        <a href="../notes/index.html">Notes 目錄</a>
+        <a href="../../index.html">Portfolio</a>
+      </nav>
+    </div>
+
+    <header class="article-header">
+      <div class="perspectives">
+        <span class="tag type-tag">類型：總覽指南 · Hub Guide</span>
+        <span class="tag accent">Machine Learning</span>
+        <span class="tag">分類演算法</span>
+        <span class="tag">模型選型</span>
+        <span class="tag">資料科學</span>
+      </div>
+      <h1>8 大機器學習分類演算法總覽：決策邊界、使用場景與選型指南</h1>
+      <p class="orig-title">Same Dataset (“study hours + sleep hours → pass/fail”), 8 Different Decision Boundaries</p>
+      <div class="meta-bar">
+        <span><strong>收錄日期：</strong>2026-12-18</span>
+        <span><strong>筆記分類：</strong><code>pkg/notes/tech/ml/</code>（共 8 篇獨立詳解）</span>
+      </div>
+    </header>
+
+    <section class="summary-box" aria-labelledby="takeaway-heading">
+      <div class="section-kicker">Core Takeaway · 核心觀點</div>
+      <h2 id="takeaway-heading">同一份資料，換個演算法，就會畫出完全不同的決策邊界</h2>
+      <p>
+        用同一個「<strong>讀書時數＋睡眠時數 → 通過／不通過</strong>」問題來看：KNN 看鄰居、Decision Tree 切規則、SVM 畫最寬安全線、Neural Network 把邊界彎成曲線。這也是為什麼對同一位學生，不同模型可能會給出相反的預測。本篇整理 8 大演算法的簡介與比較，並直接連結到各篇獨立的使用場景筆記。
+      </p>
+    </section>
+
+    <article class="article-content">
+      <h2>8 大演算法卡片導覽（點擊進入詳細筆記）</h2>
+      <div class="algo-grid">
+        <div class="algo-card">
+          <span class="algo-num">01 · Linear / Probability</span>
+          <h3><a href="../notes/tech/ml/logistic-regression.html">Logistic Regression（羅吉斯迴歸）</a></h3>
+          <p>將讀書時數映射為 0–1 的 S 曲線通過機率，通常以 0.5 為門檻。適合線性邊界、高可解釋性與快速基線。</p>
+          <span class="algo-meta">代表場景：信用評分、CTR、疾病篩檢、Baseline</span>
+          <a class="algo-link" href="../notes/tech/ml/logistic-regression.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">02 · Probabilistic</span>
+          <h3><a href="../notes/tech/ml/naive-bayes.html">Naive Bayes（單純貝氏）</a></h3>
+          <p>同時納入讀書與睡眠特徵，計算兩組群體的條件機率並假設特徵彼此獨立，極快且適合高維小樣本。</p>
+          <span class="algo-meta">代表場景：垃圾信過濾、情緒分析、主題分類</span>
+          <a class="algo-link" href="../notes/tech/ml/naive-bayes.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">03 · Instance-Based</span>
+          <h3><a href="../notes/tech/ml/knn.html">K-Nearest Neighbors（KNN）</a></h3>
+          <p>沒有訓練階段，直接找出圖上距離最近的 5 位學生多數決，適合局部不規則邊界與相似搜尋。</p>
+          <span class="algo-meta">代表場景：相似推薦、異常偵測、遺失值填補</span>
+          <a class="algo-link" href="../notes/tech/ml/knn.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">04 · Maximum Margin</span>
+          <h3><a href="../notes/tech/ml/svm.html">Support Vector Machine（SVM）</a></h3>
+          <p>尋找能切開 pass 與 fail 且「間隔最寬」的分界線（搭配 Kernel 可處理非線性），提升泛化能力。</p>
+          <span class="algo-meta">代表場景：生醫高維小樣本、傳統文本／影像分類</span>
+          <a class="algo-link" href="../notes/tech/ml/svm.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">05 · Rule-Based Tree</span>
+          <h3><a href="../notes/tech/ml/decision-tree.html">Decision Tree（決策樹）</a></h3>
+          <p>透過一連串是非題（「讀書 &gt; 4h？」→「睡眠 &gt; 6h？」）切分資料。好懂易解釋，但長太深易過擬合。</p>
+          <span class="algo-meta">代表場景：法遵審批規則、客服分流、EDA</span>
+          <a class="algo-link" href="../notes/tech/ml/decision-tree.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">06 · Ensemble (Bagging)</span>
+          <h3><a href="../notes/tech/ml/random-forest.html">Random Forest（隨機森林）</a></h3>
+          <p>同時建立 100+ 棵隨機抽樣資料與特徵的決策樹，以多數決大幅提升穩定度與準確率。</p>
+          <span class="algo-meta">代表場景：通用表格基線、流失預測、設備維護</span>
+          <a class="algo-link" href="../notes/tech/ml/random-forest.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">07 · Ensemble (Boosting)</span>
+          <h3><a href="../notes/tech/ml/gradient-boosting.html">Gradient Boosting（梯度提升）</a></h3>
+          <p>一棵接一棵訓練決策樹，每棵新樹專注修正前面樹的殘差錯誤，結構化表格資料的效能王者。</p>
+          <span class="algo-meta">代表場景：XGBoost/LightGBM 風控、廣告 CVR、排序</span>
+          <a class="algo-link" href="../notes/tech/ml/gradient-boosting.html">閱讀使用場景詳解 →</a>
+        </div>
+
+        <div class="algo-card">
+          <span class="algo-num">08 · Deep Learning</span>
+          <h3><a href="../notes/tech/ml/neural-network.html">Neural Network（神經網路）</a></h3>
+          <p>堆疊多層類似 Logistic Regression 的 S 曲線單元，能學出高度彎曲的複雜邊界與高層表徵。</p>
+          <span class="algo-meta">代表場景：視覺辨識、NLP/LLM、語音、多模態</span>
+          <a class="algo-link" href="../notes/tech/ml/neural-network.html">閱讀使用場景詳解 →</a>
+        </div>
+      </div>
+
+      <h2>快速對照表：決策邊界與資料量適配</h2>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>演算法</th>
+              <th>決策邊界風格</th>
+              <th>可解釋性</th>
+              <th>適合資料規模</th>
+              <th>一句話選型口訣</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="../notes/tech/ml/logistic-regression.html">Logistic Regression</a></td><td>線性直線 + S 曲線</td><td>極高</td><td>小～超大</td><td>先跑它當基準線</td></tr>
+            <tr><td><a href="../notes/tech/ml/naive-bayes.html">Naive Bayes</a></td><td>機率分佈切界</td><td>高</td><td>極小～大</td><td>文字分類與小樣本首選</td></tr>
+            <tr><td><a href="../notes/tech/ml/knn.html">KNN</a></td><td>局部鄰居多數決</td><td>中</td><td>小～中（低維）</td><td>找最像的鄰居就用它</td></tr>
+            <tr><td><a href="../notes/tech/ml/svm.html">SVM</a></td><td>最寬間隔線／Kernel</td><td>低～中</td><td>小～中（高維）</td><td>高維小樣本追求安全邊際</td></tr>
+            <tr><td><a href="../notes/tech/ml/decision-tree.html">Decision Tree</a></td><td>軸對齊階梯規則</td><td>極高</td><td>小～中</td><td>需要人類直接讀懂規則</td></tr>
+            <tr><td><a href="../notes/tech/ml/random-forest.html">Random Forest</a></td><td>多樹平滑投票</td><td>中</td><td>中～大</td><td>表格資料最省心不踩雷</td></tr>
+            <tr><td><a href="../notes/tech/ml/gradient-boosting.html">Gradient Boosting</a></td><td>序列誤差修正</td><td>中（可搭 SHAP）</td><td>中～超大</td><td>結構化表格精度冠軍</td></tr>
+            <tr><td><a href="../notes/tech/ml/neural-network.html">Neural Network</a></td><td>多層彎曲曲面</td><td>低</td><td>大～極大</td><td>影像／文字／音訊主戰場</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="conclusion-box">
+        <div class="section-kicker">Practical Rule of Thumb · 實務建議</div>
+        <p style="margin: 0;">
+          實務專案不需要一次試完 8 種演算法：<strong>表格資料</strong>先跑 <code>Logistic Regression</code> 確認基準，再上 <code>Random Forest</code> 或 <code>Gradient Boosting</code>（XGBoost / LightGBM / CatBoost）；<strong>文本小樣本</strong>試 <code>Naive Bayes</code> 或 Linear SVM；<strong>影像、音訊與長文本</strong>則直接進入 <code>Neural Network</code>／預訓練 Transformer。
+        </p>
+      </div>
+    </article>
+
+    <footer>
+      <span>整理收錄於 <code>pkg/articles/</code> · 連結至 <code>pkg/notes/tech/ml/</code> · created time: 2026-12-18</span>
+      <a href="index.html">返回文章列表 →</a>
+    </footer>
+  </main>
+</body>
+</html>

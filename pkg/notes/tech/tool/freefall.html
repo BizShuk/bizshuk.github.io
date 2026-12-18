@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>freefall — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .note-content h4 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+    .note-content hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1.4rem 0;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>tool</span>
+        <span class="sep">/</span>
+        <span>freefall</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>freefall</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/walidboulanouar/freefall</td>
+</tr>
+<tr>
+<td>Website</td>
+<td>https://freefall.run / https://walidboulanouar.github.io/freefall/</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>tool</code></td>
+</tr>
+<tr>
+<td>Author / License</td>
+<td>Walid Boulanouar (<code>walidboulanouar</code>) / <code>MIT</code></td>
+</tr>
+<tr>
+<td>Stats</td>
+<td>26,600 stars (<code>26.6k</code>), 4,700 forks (<code>4.7k</code>), 97 watching, 263 issues, 1.4k PRs, 55 commits (2026-12-18 via GitHub)</td>
+</tr>
+<tr>
+<td>Noted</td>
+<td>2026-12-18</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>OpenAI Skydive 頭號開源平替：支援任意模型（OpenAI / Anthropic / Gemini / OpenRouter / 本地 Ollama）的 macOS 語音與螢幕操作 Agent（Windows / Linux preview），內建 Background / Guide / Drive / Dry-run 四模式與 MCP Server</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>摘要 (Summary)</h2>
+<p><code>walidboulanouar/freefall</code>（<code>26.6k</code> stars，MIT 授權）是在 OpenAI Skydive 發布當晚（2026-12-14）爆紅的開源語音 + 螢幕控制 Agent，主打「<strong>Talk, it clicks</strong>」。它採用 <strong>Swift 原生 macOS Menu Bar App（ScreenCaptureKit 畫面串流 + Accessibility 控制）+ Python Brain Server（<code>freefall serve</code> / WebSocket）</strong> 的雙層架構，完全模型中立：可透過 <code>vendor:model</code> 字串接入 OpenAI、Anthropic、Google Gemini、OpenRouter、Ollama / LM Studio / vLLM，甚至直接透過 Codex CLI 使用現有 ChatGPT 方案。</p>
+<p>相較於只綁定 OpenAI 模型與 macOS 且需付費訂閱（ChatGPT Pro $100+ / Business Premium）的 Skydive，Freefall 不僅免費開源，還支援「邊講邊執行」的串流命令解析、快速決策模型分流（Decider）、本機 <code>whisper.cpp</code> 語音辨識、<code>freefall mcp</code> 供 Claude Code / Codex / Cursor 呼叫，以及寫死在程式碼中的安全確認閘門（Safety Gate）。</p>
+<blockquote><p><strong>版本備註</strong>：GitHub 主頁與 README 瀏覽內容主要反映 <code>0.2.0</code>（含三步驟引導、per-app notes、Live mode preview）；而官網 <code>walidboulanouar.github.io/freefall/</code>（2026-12-17 更新）已公布 <code>v0.3.0</code>（約 200 項更新，新增 <code>gemini-live-duplex-1</code> 全雙工可打斷語音、首次啟動自動選用公開基準最佳模型、Mac 單鍵登入 ChatGPT，以及 Windows/Linux 首次截圖前同意確認）。</p></blockquote>
+
+<h2>它是什麼 (What is it)</h2>
+<p>Freefall 是一套「螢幕感知 → 語音/文字意圖 → 規劃執行 → 安全攔截 → 鍵鼠/無障礙注入」的桌面 Agent 系統，核心由五個模組組成：</p>
+<ol>
+<li><strong>Screen Stream（螢幕串流）</strong>：透過 Apple <code>ScreenCaptureKit</code> 只傳送有變動的畫面幀（change-gated、縮放、時間戳），支援 Retina 與多螢幕；可用 <code>--exclude-app &lt;bundle id&gt;</code> 隱藏密碼管理器等視窗，或在 Private mode 只擷取單一目標 App 並遮蔽其他視窗。</li>
+<li><strong>Voice &amp; Instant Commands（語音與即時指令）</strong>：預設按住 <code>⌃Space</code>（多輸入法環境為 <code>⌃⇧Space</code>）Push-to-talk，也可搭配 <code>--stt whisper-local</code>（只連 <code>127.0.0.1</code> / <code>::1</code>，拒絕轉址與 proxy）讓語音不離開本機；像 <code>scroll down</code>、<code>next tab</code>、<code>press cmd+t</code>、<code>open Safari</code> 等指令完全不走 LLM，約 <code>1 ms</code> 直接執行。</li>
+<li><strong>Planner + Fast Decision Model（規劃與快決策分流）</strong>：<code>Planner</code> 每行輸出一條指令（<code>click</code>、<code>type</code>、<code>press</code>、<code>drag</code>、<code>scroll</code>），<code>LineParser</code> 串流到完整一行即刻交給執行器；同時由輕量的 <code>Decider</code>（OpenAI Decisions、任一供應商 structured output、TypeSafe 或離線啟發式）判斷「是否對我說話 / 步驟完成否 / 是否高風險 / 計畫是否過期」，避免大模型重複浪費延遲。</li>
+<li><strong>Safety Gate（程式碼層安全閘門）</strong>：寄送、刪除、付款、輸入密碼、關閉視窗/結束 App 均強制在本機跳出確認；連續按兩次 <code>Esc</code> 立即中止，滑鼠或鍵盤被使用者碰觸即自動暫停。</li>
+<li><strong>MCP &amp; Brain Server（跨 Agent 擴充）</strong>：<code>freefall mcp</code> 讓 Claude Code、Codex、Cursor 透過同一套安全閘門觀看螢幕、啟動任務並送出指令；<code>freefall serve</code> 則以本機 WebSocket（<code>ws://127.0.0.1:8765/v1/session</code>）提供後端大腦服務。</li>
+</ol>
+
+<h2>四種操作模式 (Operating Modes)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行為說明</th>
+<th>使用者滑鼠指標</th>
+<th>碰觸滑鼠/鍵盤時</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dry-run</strong></td>
+<td>規劃步驟並在螢幕上顯示伴隨游標位置，<strong>不實際點擊或輸入</strong>（CLI 預設）</td>
+<td>不受影響</td>
+<td>中止當前指令</td>
+</tr>
+<tr>
+<td><strong>Background</strong>（App 預設）</td>
+<td>優先透過 Accessibility API 在目標 App 內按按鈕、聚焦欄位、插入文字</td>
+<td>指標保持不動，可繼續在別的 App 工作</td>
+<td>中止/暫停</td>
+</tr>
+<tr>
+<td><strong>Drive</strong></td>
+<td>模擬真人操控真實滑鼠與鍵盤（需在 Settings 額外 opt-in）</td>
+<td>會被 Agent 移動</td>
+<td>立即交還控制權</td>
+</tr>
+<tr>
+<td><strong>Guide</strong></td>
+<td>不代勞操作，在螢幕上畫箭頭、圈選元件並搭配說明文字/語音引導你自己點</td>
+<td>不受影響</td>
+<td>支援連續追問</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視角</th>
+<th>優勢 (Advantage)</th>
+<th>劣勢 (Disadvantage)</th>
+<th>結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>架構與延遲設計</td>
+<td>Change-gated 擷取 + <code>1 ms</code> 即時指令 + 行級串流執行 + <code>Decider</code> 分流，六個時鐘（Six clocks）全寫入 JSONL 方便 <code>replay</code> / <code>bench</code> 追蹤瓶頸</td>
+<td>核心後端是 Python + ad-hoc 簽章 Swift App；每次 <code>make app</code> 重建會因簽章變動讓 macOS 權限失效（需改用 <code>make app-stable</code>）</td>
+<td>架構乾淨透明，非常適合拿來研究與二次開發桌面 Agent</td>
+</tr>
+<tr>
+<td>模型中立與成本</td>
+<td>MIT 開源，無供應商 SDK 綁定（薄 HTTP adapter），可接 OpenAI / Claude / Gemini / OpenRouter / 本地 Ollama，也支援無 Key 的 <code>fake:demo</code> 演練</td>
+<td>雲端視覺模型 API 費用仍自付；Live mode（OpenAI Realtime / Gemini Live）仍在 preview 階段，OpenAI Realtime 尚未完成 live API 實測</td>
+<td>自由度與性價比完勝 Skydive</td>
+</tr>
+<tr>
+<td>安全與成熟度風險</td>
+<td>Safety Gate 寫在本地程式碼、密碼欄不讀取、支援 Private mode 與 <code>--exclude-app</code>、無遙測</td>
+<td>極年輕專案（3 天 26.6k stars、1.4k PRs），macOS DMG 尚未 Apple Developer ID 簽章、Windows MSI 未簽章；資安研究員（Cybernews）提醒 approval 仍無法根除視覺/網頁 Prompt Injection 風險（<code>未 clone 原始碼逐行檢視</code>）</td>
+<td>建議先用 Dry-run / Background 與 Private mode 測試，避免直接授權敏感金融或通訊 App</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3>Freefall vs. OpenAI Skydive</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>比較項目</th>
+<th>Freefall</th>
+<th>OpenAI Skydive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>授權與費用</td>
+<td>MIT 開源免費（僅付自選模型 API 費，本地模型 $0）</td>
+<td>閉源；需 ChatGPT Pro（$100+/月）或 Business Premium</td>
+</tr>
+<tr>
+<td>模型支援</td>
+<td>任意模型：OpenAI / Anthropic / Gemini / OpenRouter / Ollama / Codex CLI</td>
+<td>僅綁定 OpenAI 模型</td>
+</tr>
+<tr>
+<td>作業系統</td>
+<td>macOS 14+（Apple silicon）；Windows MSI / Linux AppImage 為 preview</td>
+<td>首發僅支援 macOS</td>
+</tr>
+<tr>
+<td>隱私與資料外流</td>
+<td>明示送出對象、支援 Private mode 與 <code>--exclude-app</code>、支援本機 Whisper STT、無遙測</td>
+<td>資料經 OpenAI 雲端服務處理</td>
+</tr>
+<tr>
+<td>跨 Agent 整合</td>
+<td>內建 <code>freefall mcp</code>（Claude Code / Codex / Cursor）</td>
+<td>封閉生態</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>細節與快速上手 (Details)</h2>
+<ul>
+<li><strong>環境需求</strong>：macOS 14+（<strong>僅限 Apple silicon，不支援 Intel Mac</strong>）、Python 3.11+ 或 <code>uv</code>、Command Line Tools（<code>xcode-select --install</code>，不需完整 Xcode）。Windows（未簽章 MSI）與 Linux（<code>x86_64</code> AppImage）為 preview。</li>
+<li><strong>一鍵安裝（自動驗證 SHA-256，免 sudo）</strong>：
+<pre><code class="language-sh">curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh</code></pre>
+</li>
+<li><strong>從原始碼建置 macOS App</strong>：
+<pre><code class="language-sh">git clone https://github.com/walidboulanouar/freefall && cd freefall
+make app        # Python brain (.venv) + Freefall.app (ad-hoc signed)
+# 若經常重建，改用 make app-stable 保留 macOS 權限
+open app/build/Freefall.app</code></pre>
+</li>
+<li><strong>CLI 演練、診斷與實跑</strong>：
+<pre><code class="language-sh"># 檢查權限、API Key（只顯示名稱不印值）與設定修復建議
+freefall doctor
+freefall doctor --ping --ping-spec gemini:YOUR_MODEL_ID
+
+# 離線假模型乾跑（不需 API Key）
+freefall run --provider fake:demo --decider local --text hi
+
+# 真實螢幕乾跑與語音實跑
+freefall run --dry-run --text "search for Jev in the browser" \
+  --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
+freefall run --voice --provider gemini:gemini-3.1-flash-lite
+freefall run --voice-file hola.wav --stt whisper-local --stt-language es
+
+# 查看最近一次六時鐘延遲分析表
+freefall replay runs/</code></pre>
+</li>
+<li><strong>Per-app notes（單一 App 專屬提示，最多 10 個 App / 各 5 條）</strong>：
+<pre><code class="language-sh">freefall notes add Mail "Sign emails with 'Best, Sam'"
+freefall notes</code></pre>
+</li>
+<li><strong>中文 / 多語語音辨識設定</strong>：於 <code>~/.config/freefall/config.toml</code> 最頂層加入 <code>stt_language = "zh"</code>（或環境變數 <code>FREEFALL_STT_LANGUAGE=zh</code>），重啟 brain 後生效。</li>
+<li><strong>本機 Whisper STT（語音不離機）</strong>：搭配 <code>whisper.cpp</code> <code>v1.9.5</code> 啟動 <code>whisper-server --host 127.0.0.1 --port 8178 --inference-path /v1/audio/transcriptions -l auto -m whisper.cpp/models/ggml-base.bin</code>（多語模型，勿用 <code>.en</code>）。</li>
+<li><strong>本機現況</strong>：尚未安裝於本機（<code>未 clone 原始碼逐行檢視</code>）。</li>
+</ul>
+
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="agent-browser.html">agent-browser</a> — Agent 專用的瀏覽器自動化 CLI</li>
+<li><a href="chrome-devtools-mcp.html">chrome-devtools-mcp</a> — Chrome DevTools 的 MCP Server</li>
+<li><a href="CLI-Anything.html">CLI-Anything</a> — 將 GUI/桌面軟體轉為 CLI 介面的 Agent 工具</li>
+<li><a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener noreferrer">GitHub Repository: walidboulanouar/freefall</a></li>
+<li><a href="https://walidboulanouar.github.io/freefall/" target="_blank" rel="noopener noreferrer">Official Site &amp; v0.3.0 Release Notes</a></li>
+<li><a href="https://flaviocopes.com/freefall/" target="_blank" rel="noopener noreferrer">Flavio Copes: How to control your Mac by voice with Freefall</a></li>
+<li><a href="https://cybernews.com/ai-news/skydive-alternative-freefall/" target="_blank" rel="noopener noreferrer">Cybernews: Freefall AI agent security commentary</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/tool/freefall.html</code> · created time: 2026-12-18</span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

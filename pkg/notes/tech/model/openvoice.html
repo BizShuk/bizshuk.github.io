@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>OpenVoice — Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes - Standalone Note Page */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --code-bg: #f3f1eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.1rem 2.25rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+
+    .note-content h1 {
+      margin: 0 0 1rem;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.75rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .note-content h3 {
+      margin: 1.35rem 0 0.55rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul, .note-content ol {
+      margin: 0.55rem 0 0.85rem;
+      padding-left: 1.45rem;
+    }
+    .note-content li { margin: 0.3rem 0; }
+    .note-content code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    .note-content pre {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.1rem;
+      background: #1f2933;
+      color: #f7f6f2;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .note-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+    }
+    .note-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .note-content th, .note-content td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.72rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .note-content th {
+      background: var(--header);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note-content blockquote {
+      margin: 0.85rem 0;
+      padding: 0.55rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .note-content blockquote p { margin: 0.3rem 0; }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>model</span>
+        <span class="sep">/</span>
+        <span>OpenVoice</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="https://github.com/myshell-ai/openvoice" target="_blank" rel="noopener noreferrer">來源 ↗</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>OpenVoice</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>欄位</th><th>值</th></tr>
+</thead>
+<tbody>
+<tr><td>Source</td><td>https://github.com/myshell-ai/openvoice</td></tr>
+<tr><td>Website</td><td>https://research.myshell.ai/open-voice</td></tr>
+<tr><td>Type</td><td><code>model</code></td></tr>
+<tr><td>Author / License</td><td>MIT &amp; MyShell.ai (<code>myshell-ai</code>) / <code>MIT</code>（V1 與 V2 自 2024 年 4 月起皆免費商用）</td></tr>
+<tr><td>Stats</td><td><code>38.5k</code> stars, <code>4.3k</code> forks, <code>265</code> watching, <code>295</code> open issues, <code>28</code> PRs（2026-12-18 via GitHub）</td></tr>
+<tr><td>Activity</td><td>無正式 Releases（<code>0 Tags</code>）；最新 commit <code>74a1d14</code>（2025-04-19，修復 Apple Silicon 支援，共 126 commits）</td></tr>
+<tr><td>Languages</td><td><code>Python</code> (86.5%), <code>Jupyter Notebook</code> (13.5%)</td></tr>
+<tr><td>Noted</td><td>2026-12-18</td></tr>
+<tr><td>Brief</td><td>由 MIT 與 MyShell.ai 開源的即時語音複製（Instant Voice Cloning）基礎模型，將音色與風格完全解耦，支援細粒度風格控制與零樣本跨語言語音合成</td></tr>
+</tbody>
+</table></div>
+
+<h2>摘要 (Summary)</h2>
+<p>傳統 Zero-shot TTS 與語音複製模型（如 autoregressive 架構的 VALL-E、XTTS）常將「音色（tone color）」與「說話風格（style）」耦合在一起，導致複製音色後難以自由調整情緒、口音、節奏與停頓，且推論速度偏慢。<code>myshell-ai/OpenVoice</code> 提出<strong>解耦架構（Decoupled Framework）</strong>：把語音風格與語言控制交給可替換的 Base Speaker TTS，再由獨立的 Tone Color Converter 專責音色轉換，藉此實現高自由度風格控制與極低推論延遲。</p>
+<p><strong>OpenVoice V1</strong>（2023-12 發表）的全前饋（feed-forward）架構在單張 A10G GPU 上可達 <code>12x</code> 即時推論速度；<strong>OpenVoice V2</strong>（2024-04 釋出）則改用 <strong>MeloTTS</strong> 作為基礎說話人模型，原生支援英（美/英/印度/澳洲口音）、西、法、中、日、韓等 6 種語言，並將 V1 與 V2 全面改為 <strong>MIT License</strong> 開放免費商用。</p>
+
+<h2>它是什麼 (What is it)</h2>
+<ol>
+<li><strong>Base Speaker TTS（基礎語音合成模型）</strong>：根據文字與風格參數生成含目標語言、口音、情緒（如 <code>friendly</code>、<code>cheerful</code>、<code>sad</code>、<code>whispering</code>）與語速的初始語音；V1 使用修改版 VITS，V2 改採 <strong>MeloTTS</strong>。</li>
+<li><strong>Tone Color Extractor（<code>se_extractor</code> 音色特徵提取器）</strong>：搭配 Silero VAD 切分參考音訊有效片段，提取維度為 <code>(1, 256, 1)</code> 的目標說話者（<code>target_se</code>）與基礎說話者（<code>source_se</code>）音色嵌入向量。</li>
+<li><strong>Tone Color Converter（音色轉換器）</strong>：核心創新，採用可逆 <strong>Normalizing Flow</strong> 搭配 <strong>HiFi-GAN</strong> 聲碼器；前向傳遞去除基礎說話者音色、僅保留風格與語言特徵，反向傳遞再注入目標音色重構波形。</li>
+<li><strong>Audio Watermark（<code>wavmark</code> 音訊浮水印）</strong>：輸出階段內建可選的不可聽浮水印編碼（預設 <code>encode_message="@MyShell"</code>），供追蹤與偵測 AI 生成音訊。</li>
+</ol>
+
+<h2>視角評估 (Perspectives)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>視角</th><th>優勢 (Advantage)</th><th>劣勢 (Disadvantage)</th><th>結論</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>技術能力與音質</td>
+<td>音色與風格完全解耦；全前饋架構於 A10G GPU 達 <code>12x</code> 即時速度（1 秒音訊約 85ms）；V2 原生支援 6 國語言並可串接任意外部 TTS。</td>
+<td>無法複製參考音訊自身的口音與情緒（完全由 Base Speaker 決定）；音質上限與穩定度仍遜於 ElevenLabs 等頂級商業服務，且對底噪敏感。</td>
+<td>適合低延遲、可程式化控管風格的跨語言配音；極致擬真或方言保留仍建議商業/新一代端到端模型。</td>
+</tr>
+<tr>
+<td>授權與成本</td>
+<td>MIT License 免費商用；模型輕量（<code>4GB+ VRAM</code> 可跑），推論成本遠低於商業 API。</td>
+<td>僅為底層技術元件（非完整 SaaS 產品），需自行處理權重託管、GPU 封裝與聲紋合規審核。</td>
+<td>商業授權極友善，適合新創、內部工具與大批次語音生成。</td>
+</tr>
+<tr>
+<td>維護狀態與風險</td>
+<td>社群龐大（<code>38.5k</code> stars / <code>4.3k</code> forks），Hugging Face、OpenVINO、Docker 生態豐富；推論 API 介面簡潔穩定。</td>
+<td>官方維護明顯趨緩（2025-04 後無新 commit、累積 295 個 Open Issues、0 Release tags）；依賴套件老化（鎖定 <code>python=3.9</code>、<code>faster-whisper==0.9.0</code>、<code>librosa==0.9.1</code> 等）。</td>
+<td>已進入維護凍結狀態；短期宜容器化鎖定環境，長期需自行承擔依賴升級與安全修補。</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>細節與快速上手 (Details)</h2>
+<ul>
+<li><strong>環境需求</strong>：官方建議 <code>Python 3.9</code>；NVIDIA GPU（最低 <code>4GB+</code> VRAM，建議 <code>12GB+</code>）與 <code>15GB+</code> 磁碟空間，亦支援 CPU 與 Apple Silicon（PR #383 修復 MPS 支援）；Linux 需先安裝 <code>ffmpeg</code>。</li>
+<li><strong>安裝與 OpenVoice V2 範例</strong>：
+<pre><code class="language-sh">conda create -n openvoice python=3.9 && conda activate openvoice
+git clone git@github.com:myshell-ai/OpenVoice.git && cd OpenVoice
+pip install -e .
+
+# 下載 checkpoints_v2_0417.zip 解壓至 checkpoints_v2/
+pip install git+https://github.com/myshell-ai/MeloTTS.git
+python -m unidic download</code></pre>
+<pre><code class="language-python">from openvoice import se_extractor
+from openvoice.api import ToneColorConverter
+from melo.api import TTS
+
+tone_color_converter = ToneColorConverter('checkpoints_v2/converter/config.json', device='cuda:0')
+tone_color_converter.load_ckpt('checkpoints_v2/converter/checkpoint.pth')
+target_se, _ = se_extractor.get_se('resources/example_reference.mp3', tone_color_converter, vad=True)
+
+model = TTS(language='ZH', device='cuda:0')
+model.tts_to_file("今天天氣真好", speaker_id=0, output_path='outputs_v2/tmp.wav', speed=1.0)
+tone_color_converter.convert(
+    audio_src_path='outputs_v2/tmp.wav', src_se=source_se, tgt_se=target_se,
+    output_path='outputs_v2/output.wav', message="@MyShell"
+)</code></pre>
+</li>
+<li><strong>常見地雷（Caveats）</strong>：
+  <ul>
+    <li><code>faster-whisper==0.9.0</code> 連帶依賴 <code>av==10.*</code>，在較新 FFmpeg 6.x/7.x 環境常編譯失敗，社群建議升級至 <code>1.2.1</code>。</li>
+    <li>離線環境需手動將 <code>snakers4/silero-vad</code> 放入 <code>~/.cache/torch/hub/snakers4_silero-vad_master</code>。</li>
+    <li>更換同名參考音訊前，須先刪除 <code>processed/</code> 快取資料夾以免沿用舊音色。</li>
+    <li>無法直接替換自行微調的 MeloTTS checkpoint 進 OpenVoice V2。</li>
+  </ul>
+</li>
+</ul>
+
+<h2>相關參考 (References)</h2>
+<ul>
+<li><a href="https://github.com/myshell-ai/OpenVoice" target="_blank" rel="noopener noreferrer">GitHub Repository: myshell-ai/OpenVoice</a></li>
+<li><a href="https://research.myshell.ai/open-voice" target="_blank" rel="noopener noreferrer">Official Research &amp; Demo Website</a></li>
+<li><a href="https://arxiv.org/abs/2312.01479" target="_blank" rel="noopener noreferrer">Paper: OpenVoice: Versatile Instant Voice Cloning (arXiv:2312.01479)</a></li>
+<li><a href="https://huggingface.co/myshell-ai/OpenVoiceV2" target="_blank" rel="noopener noreferrer">Hugging Face: myshell-ai/OpenVoiceV2</a></li>
+<li><a href="https://github.com/myshell-ai/OpenVoice/blob/main/docs/USAGE.md" target="_blank" rel="noopener noreferrer">Official USAGE.md</a> / <a href="https://github.com/myshell-ai/OpenVoice/blob/main/docs/QA.md" target="_blank" rel="noopener noreferrer">QA.md</a></li>
+</ul>
+
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/model/openvoice.html</code> · created time: 2026-12-18</span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

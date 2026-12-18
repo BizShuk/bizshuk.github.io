@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="羅吉斯迴歸（Logistic Regression）核心原理、使用場景、優缺點與選型建議。" />
+  <title>羅吉斯迴歸（Logistic Regression）| Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/notes/tech/ml/logistic-regression.html - ML Classification Algorithm Note */
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+      --warn: #8a5a00;
+      --warn-bg: #fef6dc;
+      --code-bg: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 1.75rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.85rem 2.15rem 2.35rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.9rem 2.25rem; }
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 500; }
+    .breadcrumb .sep { color: #b0b8c0; }
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .pill-link {
+      display: inline-block;
+      padding: 0.25rem 0.72rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover { background: var(--header); text-decoration: none; }
+    .meta-table { width: 100%; border-collapse: collapse; margin: 0.9rem 0 1.25rem; font-size: 0.9rem; }
+    .meta-table th, .meta-table td { border: 1px solid var(--line); padding: 0.55rem 0.78rem; text-align: left; vertical-align: top; }
+    .meta-table th { background: var(--header); font-weight: 600; width: 140px; white-space: nowrap; }
+    .note-content h1 {
+      margin: 0 0 0.75rem;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+    .note-content h2 {
+      margin: 1.65rem 0 0.65rem;
+      padding-bottom: 0.32rem;
+      border-bottom: 1px solid var(--line);
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.26rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .note-content p { margin: 0.65rem 0; }
+    .note-content ul { margin: 0.55rem 0 0.95rem; padding-left: 1.45rem; }
+    .note-content li { margin: 0.38rem 0; }
+    .example-box {
+      margin: 1rem 0 1.2rem;
+      padding: 0.85rem 1.05rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.94rem;
+    }
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0 1.2rem;
+    }
+    .pc-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      font-size: 0.9rem;
+    }
+    .pc-card.pros { background: var(--ok-bg); border-color: #c6e2cc; }
+    .pc-card.cons { background: var(--warn-bg); border-color: #edd79a; }
+    .pc-card h3 { margin: 0 0 0.4rem; font-size: 0.98rem; }
+    .pc-card.pros h3 { color: var(--ok); }
+    .pc-card.cons h3 { color: var(--warn); }
+    .pc-card ul { margin: 0; padding-left: 1.25rem; }
+    .pc-card li { margin: 0.3rem 0; }
+    .fit-box {
+      margin: 1rem 0;
+      padding: 0.85rem 1.05rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>ml</span>
+        <span class="sep">/</span>
+        <span>Logistic Regression</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../articles/8-ml-classification-algorithms.html">← 8 大演算法總覽文章</a>
+        <a class="pill-link" href="../../index.html">Notes 目錄</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+      <h1>羅吉斯迴歸（Logistic Regression）</h1>
+      <table class="meta-table">
+        <tr><th>英文名稱</th><td>Logistic Regression</td></tr>
+        <tr><th>決策邊界特性</th><td>線性超平面（Linear Boundary）＋ S 曲線（Sigmoid）機率映射</td></tr>
+        <tr><th>分類</th><td>Machine Learning · 分類演算法（Classification）</td></tr>
+        <tr><th>整理日期</th><td>2026-12-18</td></tr>
+      </table>
+
+      <h2>核心概念</h2>
+      <p>以 Sigmoid 函數將「讀書時數」等線性組合映射為 0–1 之間的通過機率（通常以 0.5 為門檻），速度快、可解釋性高，是二元分類最可靠的基準線模型。</p>
+      <div class="example-box">
+        <strong>「讀書時數＋睡眠時數 → 通過／不通過」範例：</strong>將學生的讀書時數畫在橫軸、通過機率畫在縱軸，擬合一條 S 曲線。輸出值介於 0 到 1 之間；大於 0.5 預測「通過（pass）」，小於 0.5 預測「不通過（fail）」。
+      </div>
+
+      <h2>主要使用場景（Use Cases）</h2>
+      <ul>
+        <li><strong>信用卡詐欺與違約預警（Credit Scoring / Fraud）：</strong>金融機構需要明確的風險機率與可向監管解釋的權重係數（Odds Ratio），羅吉斯迴歸是標準基線。</li>
+        <li><strong>醫療疾病風險篩檢：</strong>根據年齡、血壓、膽固醇等線性風險因子估算發病機率，便於醫師解讀每個指標的正負貢獻。</li>
+        <li><strong>廣告點擊率（CTR）與用戶流失預測（Churn）：</strong>在高維稀疏特徵（如 One-Hot 編碼）或需要極低延遲推論的線上服務中，訓練與部署成本極低。</li>
+        <li><strong>A/B 測試與模型基準線（Baseline）：</strong>任何複雜分類專案的第一步：先跑一個羅吉斯迴歸確定可達到的基準分數，再決定是否需要更重的模型。</li>
+      </ul>
+
+      <h2>優點與限制</h2>
+      <div class="pros-cons">
+        <div class="pc-card pros">
+          <h3>優勢（Strengths）</h3>
+          <ul>
+            <li>輸出為經過校準的機率（0–1），可直接調整決策門檻（Threshold）。</li>
+            <li>係數直觀反映特徵影響方向與強度，可解釋性極高。</li>
+            <li>訓練與推論速度極快，對記憶體與算力要求低，適合大規模高維稀疏資料。</li>
+          </ul>
+        </div>
+        <div class="pc-card cons">
+          <h3>限制與注意事項（Trade-offs）</h3>
+          <ul>
+            <li>假設特徵與 log-odds 呈線性關係，無法直接捕捉複雜非線性邊界（除非手動做特徵交叉）。</li>
+            <li>對多重共線性（Multicollinearity）與極端離群值較敏感，通常需要特徵縮放與正則化（L1/L2）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>選型建議</h2>
+      <div class="fit-box">
+        <p style="margin: 0 0 0.45rem;"><strong>最適合：</strong>中小至超大規模皆適用；在線性可分或高維稀疏特徵上表現極佳。</p>
+        <p style="margin: 0;"><strong>建議避開：</strong>特徵之間有強非線性交互作用（例如影像、複雜表格交叉規則），且你不想花時間做大量特徵工程時。</p>
+      </div>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/ml/logistic-regression.html</code> · created time: 2026-12-18</span>
+      <a href="../../../articles/8-ml-classification-algorithms.html">回到 8 大分類演算法總覽 →</a>
+    </footer>
+  </main>
+</body>
+</html>
