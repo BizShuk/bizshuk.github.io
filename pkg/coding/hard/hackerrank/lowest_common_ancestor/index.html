@@ -534,11 +534,89 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </div>
 
     <article id="readme-content">
-      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <h2>Problem</h2>
+<h3>1. 題目背景與 HackerRank 來源</h3>
+<ul>
+<li><strong>HackerRank 類別</strong>：Trees / Graph Theory / Binary Lifting / Online Queries</li>
+<li><strong>難度分級</strong>：Medium-Hard / Advanced</li>
+<li><strong>業務場景</strong>：組織架構上下級權責歸屬（尋找兩位員工的最近共同主管）、Git 版本控制分支分叉點檢索、通訊網路骨幹樹節點間最短跳數 (Hop Count) 計算。</li>
+</ul>
+<hr />
+
+<h3>2. 題目完整描述 (Problem Statement)</h3>
+<p>給定一棵具有 <span class="math-inline">$n$</span> 個節點的無向無環樹（節點編號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$n - 1$</span>），指定一個根節點 <span class="math-inline">$root$</span>。
+面對大規模的線上高頻查詢（Online Queries），系統必須在 <span class="math-inline">$O(\log n)$</span> 內支援以下三大操作：</p>
+<ol>
+<li><code>LCA(nodeA, nodeB)</code>：回傳節點 <span class="math-inline">$nodeA$</span> 與節點 <span class="math-inline">$nodeB$</span> 的<strong>最近公共祖先 (Lowest Common Ancestor)</strong>。</li>
+<li><code>Distance(nodeA, nodeB)</code>：計算節點 <span class="math-inline">$nodeA$</span> 與節點 <span class="math-inline">$nodeB$</span> 之間的最短路徑距離（邊數）。</li>
+<li><code>KthAncestor(targetNode, stepCount)</code>：回傳節點 <span class="math-inline">$targetNode$</span> 往根方向移動 <span class="math-inline">$stepCount$</span> 步的第 <span class="math-inline">$stepCount$</span> 代祖先節點。若該祖先超出樹的範圍（即深度不足 <span class="math-inline">$stepCount$</span>），則回傳 <code>-1</code>。</li>
+</ol>
+<hr />
+
+<h3>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h3>
+<ul>
+<li><strong>輸入參數</strong>：<ul>
+<li><code>nodeCount</code> (<code>int</code>)：節點數量。</li>
+<li><code>edges</code> (<code>[][]int</code>)：無向邊清單，每項為 <code>[fromNode, toNode]</code>。</li>
+<li><code>rootNode</code> (<code>int</code>)：樹的根節點標號。</li>
+<li><code>nodeA</code>, <code>nodeB</code> (<code>int</code>)：欲查詢 LCA 或距離的目標節點。</li>
+<li><code>targetNode</code>, <code>stepCount</code> (<code>int</code>)：欲查詢祖先之節點與往上移動的步數。</li>
+</ul>
+</li>
+<li><strong>回傳值</strong>：<ul>
+<li>各查詢分別回傳對應的節點標號或整數路徑長度。</li>
+</ul>
+</li>
+</ul>
+<hr />
+
+<h3>4. 範例演示與圖解 (Example Walkthrough)</h3>
+<h4>樹狀拓撲結構</h4>
+<div class="mermaid-wrap"><pre class="mermaid">graph TD
+    N0[&quot;Node 0&lt;br/&gt;(root, depth=0)&quot;]
+    N1[&quot;Node 1&lt;br/&gt;(depth=1)&quot;]
+    N2[&quot;Node 2&lt;br/&gt;(depth=1)&quot;]
+    N3[&quot;Node 3&lt;br/&gt;(depth=2)&quot;]
+    N4[&quot;Node 4&lt;br/&gt;(depth=2)&quot;]
+    N5[&quot;Node 5&lt;br/&gt;(depth=2)&quot;]
+    N6[&quot;Node 6&lt;br/&gt;(depth=3)&quot;]
+
+    N0 --- N1
+    N0 --- N2
+    N1 --- N3
+    N1 --- N4
+    N2 --- N5
+    N4 --- N6</pre></div>
+<h4>查詢演練</h4>
+<ol>
+<li><code>LCA(3, 6)</code>：<ul>
+<li>節點 6 的深度為 3，節點 3 的深度為 2。</li>
+<li>先將 6 往上提升 1 步到達節點 4（深度變為 2）。</li>
+<li>此時節點 3 與 4 深度相同，兩者的父節點皆為 1。</li>
+<li>故 <code>LCA(3, 6) = 1</code>。</li>
+</ul>
+</li>
+<li><code>Distance(3, 6)</code>：<ul>
+<li><strong>公式：</strong> <span class="math-inline">$depth[3] + depth[6] - 2 \times depth[LCA(3, 6)]$</span></li>
+<li><strong>數值：</strong> <span class="math-inline">$2 + 3 - 2 \times 1 = 3$</span>（路徑：<span class="math-inline">$3 \to 1 \to 4 \to 6$</span>）。</li>
+</ul>
+</li>
+<li><code>KthAncestor(6, 2)</code>：<ul>
+<li>節點 6 往上 2 步（<span class="math-inline">$2^1 = 2$</span>）：<span class="math-inline">$up[6][1] = 1$</span>。</li>
+<li>故回傳節點 <code>1</code>。</li>
+</ul>
+</li>
+</ol>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
+<section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 預處理倍增表 up[u][i] 存第 2^i 代祖先, 查詢先依深度差二進位跳齊, 再由大冪次往下同時逼近到 LCA 正下方.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -574,82 +652,23 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>1. 題目背景與 HackerRank 來源</h2>
+    </section><h2>Data Structures</h2>
+<table><thead><tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Binary lifting table <code>up[node][k]</code></td><td>The <code>2^k</code>-th ancestor of each node</td><td>Allows jumping upward in powers of two to answer LCA in logarithmic time</td><td><code>O(N log N)</code> space</td></tr>
+<tr><td><code>depth []int</code></td><td>Distance of each node from the root</td><td>Equalizes depths before lifting both pointers together</td><td><code>O(N)</code> space</td></tr>
+</tbody></table>
+<h2>Solving Direction</h2>
 <ul>
-<li><strong>HackerRank 類別</strong>：Trees / Graph Theory / Binary Lifting / Online Queries</li>
-<li><strong>難度分級</strong>：Medium-Hard / Advanced</li>
-<li><strong>業務場景</strong>：組織架構上下級權責歸屬（尋找兩位員工的最近共同主管）、Git 版本控制分支分叉點檢索、通訊網路骨幹樹節點間最短跳數 (Hop Count) 計算。</li>
+<li>Naive upward walking takes <strong><code>O(N)</code></strong> per query on skewed trees.</li>
+<li>Precompute <strong>power-of-two ancestors</strong>: <code>up[v][k] = up[up[v][k-1]][k-1]</code>.</li>
+<li>For each query, lift the deeper node to the same depth, then lift both nodes from high bit to low bit until their parents match.</li>
 </ul>
-<hr />
-<h2>2. 題目完整描述 (Problem Statement)</h2>
-<p>給定一棵具有 <span class="math-inline">$n$</span> 個節點的無向無環樹（節點編號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$n - 1$</span>），指定一個根節點 <span class="math-inline">$root$</span>。
-面對大規模的線上高頻查詢（Online Queries），系統必須在 <span class="math-inline">$O(\log n)$</span> 內支援以下三大操作：</p>
-<ol>
-<li><code>LCA(nodeA, nodeB)</code>：回傳節點 <span class="math-inline">$nodeA$</span> 與節點 <span class="math-inline">$nodeB$</span> 的<strong>最近公共祖先 (Lowest Common Ancestor)</strong>。</li>
-<li><code>Distance(nodeA, nodeB)</code>：計算節點 <span class="math-inline">$nodeA$</span> 與節點 <span class="math-inline">$nodeB$</span> 之間的最短路徑距離（邊數）。</li>
-<li><code>KthAncestor(targetNode, stepCount)</code>：回傳節點 <span class="math-inline">$targetNode$</span> 往根方向移動 <span class="math-inline">$stepCount$</span> 步的第 <span class="math-inline">$stepCount$</span> 代祖先節點。若該祖先超出樹的範圍（即深度不足 <span class="math-inline">$stepCount$</span>），則回傳 <code>-1</code>。</li>
-</ol>
-<hr />
-<h2>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h2>
-<ul>
-<li><strong>輸入參數</strong>：<ul>
-<li><code>nodeCount</code> (<code>int</code>)：節點數量。</li>
-<li><code>edges</code> (<code>[][]int</code>)：無向邊清單，每項為 <code>[fromNode, toNode]</code>。</li>
-<li><code>rootNode</code> (<code>int</code>)：樹的根節點標號。</li>
-<li><code>nodeA</code>, <code>nodeB</code> (<code>int</code>)：欲查詢 LCA 或距離的目標節點。</li>
-<li><code>targetNode</code>, <code>stepCount</code> (<code>int</code>)：欲查詢祖先之節點與往上移動的步數。</li>
-</ul>
-</li>
-<li><strong>回傳值</strong>：<ul>
-<li>各查詢分別回傳對應的節點標號或整數路徑長度。</li>
-</ul>
-</li>
-</ul>
-<hr />
-<h2>4. 範例演示與圖解 (Example Walkthrough)</h2>
-<h3>樹狀拓撲結構</h3>
-<div class="mermaid-wrap"><pre class="mermaid">graph TD
-    N0[&quot;Node 0&lt;br/&gt;(root, depth=0)&quot;]
-    N1[&quot;Node 1&lt;br/&gt;(depth=1)&quot;]
-    N2[&quot;Node 2&lt;br/&gt;(depth=1)&quot;]
-    N3[&quot;Node 3&lt;br/&gt;(depth=2)&quot;]
-    N4[&quot;Node 4&lt;br/&gt;(depth=2)&quot;]
-    N5[&quot;Node 5&lt;br/&gt;(depth=2)&quot;]
-    N6[&quot;Node 6&lt;br/&gt;(depth=3)&quot;]
-
-    N0 --- N1
-    N0 --- N2
-    N1 --- N3
-    N1 --- N4
-    N2 --- N5
-    N4 --- N6</pre></div>
-<h3>查詢演練</h3>
-<ol>
-<li><code>LCA(3, 6)</code>：<ul>
-<li>節點 6 的深度為 3，節點 3 的深度為 2。</li>
-<li>先將 6 往上提升 1 步到達節點 4（深度變為 2）。</li>
-<li>此時節點 3 與 4 深度相同，兩者的父節點皆為 1。</li>
-<li>故 <code>LCA(3, 6) = 1</code>。</li>
-</ul>
-</li>
-<li><code>Distance(3, 6)</code>：<ul>
-<li><strong>公式：</strong> <span class="math-inline">$depth[3] + depth[6] - 2 \times depth[LCA(3, 6)]$</span></li>
-<li><strong>數值：</strong> <span class="math-inline">$2 + 3 - 2 \times 1 = 3$</span>（路徑：<span class="math-inline">$3 \to 1 \to 4 \to 6$</span>）。</li>
-</ul>
-</li>
-<li><code>KthAncestor(6, 2)</code>：<ul>
-<li>節點 6 往上 2 步（<span class="math-inline">$2^1 = 2$</span>）：<span class="math-inline">$up[6][1] = 1$</span>。</li>
-<li>故回傳節點 <code>1</code>。</li>
-</ul>
-</li>
-</ol>
-<hr />
-<h2>5. 倍增法核心數學推導 (Binary Lifting Mathematical Foundation)</h2>
-<h3>二進位分解跳躍</h3>
+<h3>5. 倍增法核心數學推導 (Binary Lifting Mathematical Foundation)</h3>
+<h4>二進位分解跳躍</h4>
 <p>任意正整數距離 <span class="math-inline">$k$</span> 皆可唯一拆解為 2 的冪次總和：
 <div class="math-display">$$k = 2^{b_0} + 2^{b_1} + \dots + 2^{b_m} \quad (b_0 &lt; b_1 &lt; \dots)$$</div>
 因此，移動 <span class="math-inline">$k$</span> 步不需要連續走 <span class="math-inline">$k$</span> 次，而是根據 <span class="math-inline">$k$</span> 的二進位位元為 1 的位置進行大步跳躍！</p>
-<h3>狀態轉移與預處理</h3>
+<h4>狀態轉移與預處理</h4>
 <p>定義 <code>up[u][i]</code> 為節點 <span class="math-inline">$u$</span> 的第 <span class="math-inline">$2^i$</span> 代祖先（<span class="math-inline">$2^i$</span> steps above <span class="math-inline">$u$</span>）：
 <div class="math-display">$$up[u][0] = \text{parent}[u]$$</div>
 <div class="math-display">$$up[u][i] = up[\, up[u][i-1] \,][i-1] \quad (\forall i \ge 1)$$</div></p>
@@ -658,7 +677,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>表格維度：</strong> 最大節點數 <span class="math-inline">$N = 2 \times 10^5 &lt; 2^{18}$</span>，取 <span class="math-inline">$maxLog = 20$</span> 足以覆蓋任何鏈狀退化樹。</li>
 </ul>
 <hr />
-<h2>6. 線上查詢流程與防禦設計 (Online Query Steps)</h2>
+
+<h3>6. 線上查詢流程與防禦設計 (Online Query Steps)</h3>
 <ol>
 <li><strong>等深對齊 (Equalizing Depths)</strong>：<ul>
 <li>設 <span class="math-inline">$depth[u] \ge depth[v]$</span>，差距為 <span class="math-inline">$\Delta = depth[u] - depth[v]$</span>。</li>
@@ -677,7 +697,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ol>
 <hr />
-<h2>7. 複雜度深入分析 (Complexity Analysis)</h2>
+
+<h3>7. 複雜度深入分析 (Complexity Analysis)</h3>
 <ul>
 <li><strong>預處理時間複雜度</strong>：<span class="math-inline">$O(n \log n)$</span><ul>
 <li>單次 DFS 遍歷所有節點，為每個節點填充長度為 <span class="math-inline">$\log n$</span> 的 <code>up</code> 陣列。</li>
@@ -695,13 +716,27 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ul>
 <hr />
-<h2>8. 面試常見陷阱與 Corner Cases</h2>
+
+<h2>Sub-problems</h2>
+<ol>
+<li><strong>Depth &amp; Ancestor Precomputation</strong> (<code>main.go</code>): populate <code>depth</code> and binary-lifting table <code>up</code> via DFS/BFS. Time <code>O(N log N)</code>.</li>
+<li><strong>Online LCA Query</strong> (<code>main.go</code>): equalize depths and binary-jump both nodes to locate their lowest common ancestor. Time <code>O(log N)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> combines tree preprocessing with the binary-lifting query helper in a self-contained runnable example.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Pre[&quot;Build depth[] &amp; up[node][k]&quot;]
+    Pre --&gt; Query[&quot;LCA(nodeA, nodeB) in O(log N)&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<h3>8. 面試常見陷阱與 Corner Cases</h3>
 <ul>
 <li><strong>⚠️ <strong>鏈狀退化樹 (Degenerate Bamboo Tree)</strong>：</strong> 若樹退化為一條直線，樸素的向上爬樹求 LCA 在單次查詢會退化為 <span class="math-inline">$O(n)$</span>，總查詢時間退化為 <span class="math-inline">$O(q \times n) \approx 4 \times 10^{10}$</span> 導致超時。倍增法嚴格保證最壞情況下單次仍為 <span class="math-inline">$O(\log n)$</span>。</li>
 <li><strong>⚠️ <strong>根節點的祖先越界</strong>：</strong> 在實作中，根節點 <span class="math-inline">$root$</span> 的父節點應定義為自身（<span class="math-inline">$up[root][0] = root$</span>），使超出根部的跳躍安全停留在根節點，防止陣列索引越界。</li>
 </ul>
 <hr />
-<h2>9. 相關演算法與題目關聯 (Related Problems)</h2>
+
+<h2>Related Problems</h2>
+
 <ul>
 <li><a href="../../../medium/meta/lowest_common_ancestor_binary_tree/index.html">Lowest Common Ancestor of a Binary Tree (LC-236)</a>：探討在一般二元樹上單次查詢情境下的後序走訪分治法 (<span class="math-inline">$O(N)$</span> 時間、<span class="math-inline">$O(H)$</span> 空間) 與父指標走訪法，對比本題針對大規模線上高頻查詢所採用的倍增法 (<span class="math-inline">$O(N \log N)$</span> 預處理、<span class="math-inline">$O(\log N)$</span> 查詢)。</li>
 </ul>

@@ -570,10 +570,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>Pair <code>(100, 1000)</code>:</strong> common prefix is <code>"100"</code>, length = 3.</li>
 <li>Longest common prefix length across all pairs = 3.</li>
 </ul>
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 先把 <code>arr1</code> 每個數字從高位到低位拆成十進位字元建入 Digit Trie, 再拿 <code>arr2</code> 逐字走訪 Trie 比對最大深度, 即為最長共同前綴長度.</p>
-</blockquote></section><section class="sig-studio" id="sig-studio">
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -608,7 +611,44 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>DigitTrieNode</code> (<code>children [10]*DigitTrieNode</code>)</td><td>Fixed-size base-10 child pointers for digits <code>'0'</code>–<code>'9'</code></td><td>Decimal integers have alphabet size 10, so fixed arrays give direct indexing with zero hashing overhead</td><td><code>O(1)</code> per digit</td></tr>
+    <tr><td><code>DigitTrie</code></td><td>Root pointer storing all prefixes of <code>arr1</code></td><td>Shares common digit prefixes across numbers and answers each query in time proportional to digit length</td><td><code>O(D)</code> insert / lookup (<code>D = log₁₀ V</code>)</td></tr>
+  </tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+  <li>A brute-force scan compares every pair <code>(x, y)</code> across <code>arr1 × arr2</code>, costing <code>O(M × N × D)</code> and timing out for <code>5 × 10⁴</code> inputs.</li>
+  <li><strong>Insert every number in <code>arr1</code></strong> into a decimal <code>DigitTrie</code> from most-significant digit to least-significant digit.</li>
+  <li>For each number in <code>arr2</code>, <strong>walk the Trie from the root</strong> and count consecutive matching digits until a child is <code>nil</code> or the number ends.</li>
+  <li>Track the <strong>global maximum matched depth</strong> across all queries in <code>arr2</code>.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Decimal Digit Trie Insertion</strong> (<code>digit_trie.go</code>, <code>DigitTrie.Insert</code>): convert positive integer to decimal digits and allocate missing child nodes. Time <code>O(D)</code>, Space <code>O(D)</code>.</li>
+  <li><strong>Decimal Prefix Trie Lookup</strong> (<code>digit_trie.go</code>, <code>DigitTrie.LongestPrefixLength</code>): traverse matching digits from the root and return matched depth. Time <code>O(D)</code>, Space <code>O(1)</code>.</li>
+  <li><strong>Cross-Array Maximum Aggregation</strong> (<code>main.go</code>): insert <code>arr1</code>, query <code>arr2</code>, and maintain the maximum prefix length. Time <code>O((M + N) × D)</code>, Space <code>O(M × D)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> builds a <code>DigitTrie</code> via <code>NewDigitTrie()</code>, inserts every element of <code>arr1</code>, and queries every element of <code>arr2</code> via <code>LongestPrefixLength</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; NewTrie[&quot;NewDigitTrie()&quot;]
+    Main --&gt; Insert[&quot;trie.Insert(num) for num in arr1&quot;]
+    Main --&gt; Query[&quot;trie.LongestPrefixLength(num) for num in arr2&quot;]
+    Insert --&gt; Nodes[&quot;DigitTrieNode [10]*DigitTrieNode&quot;]
+    Query --&gt; Nodes</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+  <li><strong>No shared leading digit</strong>: root lookup misses immediately and returns <code>0</code>.</li>
+  <li><strong>Duplicate values</strong>: Trie insertion is idempotent; no double counting or extra nodes.</li>
+  <li><strong>Varying digit lengths</strong> (e.g., <code>1</code> vs <code>1000</code>): stops at the shorter number's end and returns its full length.</li>
+  <li><strong>Non-positive inputs</strong>: guarded to return safely without inserting or matching invalid digits.</li>
+</ul>
     </article>
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">digit_trie.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button><button type="button" class="code-tab" data-tab="file-2">example.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">digit_trie.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>

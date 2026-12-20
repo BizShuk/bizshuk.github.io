@@ -597,10 +597,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ol>
 <p>Minimum operations = <span class="math-inline">$\min(1, 5) = 1$</span>.</p>
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 交替奇偶只有 "偶奇偶..." 與 "奇偶奇..." 兩種目標模板, 分別計算各元素不斷除以 2 直到翻轉成目標奇偶的步數並取兩模板總和最小值.</p>
-</blockquote></section><section class="sig-studio" id="sig-studio">
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -635,7 +638,43 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>int</code> accumulators (<code>cost0</code>, <code>cost1</code>, <code>totalOps</code>)</td><td>Total division-by-2 operations for the even-first and odd-first templates</td><td>Each index's target parity is fully determined by <code>(startParity + index) % 2</code>, so no auxiliary array is needed</td><td><code>O(1)</code> space</td></tr>
+    <tr><td>Local scalar <code>current</code></td><td>Repeatedly halved copy of <code>arr[i]</code></td><td>Computes steps until parity matches without mutating input</td><td><code>O(log M)</code> time per element</td></tr>
+  </tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+  <li>There are only <strong>two valid alternating parity templates</strong>: starting with even (<code>[0, 1, 0, 1, ...]</code>) or starting with odd (<code>[1, 0, 1, 0, ...]</code>).</li>
+  <li>Because integer division by 2 affects only one element, the <strong>cost at every index is independent</strong> of every other index once the template is fixed.</li>
+  <li>Evaluate both templates with <code>evaluatePattern</code> and return the <strong>minimum valid total cost</strong> (or <code>-1</code> if neither template is reachable).</li>
+  <li><strong>Zero trap</strong>: <code>0 / 2 = 0</code> stays even forever, so any template requiring an odd value at a <code>0</code> element is immediately impossible.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Parity Division Count</strong> (<code>parity_transformer.go</code>, <code>CountDivisionsToParity</code>): count integer divisions by 2 to reach <code>targetParity</code>, returning <code>(0, false)</code> when impossible. Time <code>O(log M)</code>, Space <code>O(1)</code>.</li>
+  <li><strong>Alternating Template Evaluation</strong> (<code>alternating_parity.go</code>, <code>CalculateMinParityOperations</code> &amp; <code>evaluatePattern</code>): score both even-first and odd-first templates with overflow guarding and choose the minimum valid cost. Time <code>O(N log M)</code>, Space <code>O(1)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> calls <code>CalculateMinParityOperations</code>, which evaluates both templates via <code>evaluatePattern</code> and delegates each element's step count to <code>CountDivisionsToParity</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Calc[&quot;CalculateMinParityOperations(arr)&quot;]
+    Calc --&gt; Eval0[&quot;evaluatePattern(arr, 0)&quot;]
+    Calc --&gt; Eval1[&quot;evaluatePattern(arr, 1)&quot;]
+    Eval0 --&gt; Count[&quot;CountDivisionsToParity(val, target)&quot;]
+    Eval1 --&gt; Count</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+  <li><strong>Empty or single-element slice</strong> (<code>len(arr) &lt;= 1</code>): already alternating, return <code>0</code>.</li>
+  <li><strong>Zero at an odd-required index</strong>: cannot become odd via division by 2, so that template fails; if zeros appear at both even and odd indices, return <code>-1</code>.</li>
+  <li><strong>Already alternating input</strong>: one template returns <code>0</code> immediately.</li>
+  <li><strong>Large element values</strong> (up to <code>10^9</code>): at most ~30 divisions per element; guard total sum against integer overflow.</li>
+</ul>
     </article>
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">alternating_parity.go</button><button type="button" class="code-tab" data-tab="file-1">parity_transformer.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button><button type="button" class="code-tab" data-tab="file-3">example.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">alternating_parity.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>

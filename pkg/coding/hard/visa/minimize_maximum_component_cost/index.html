@@ -538,6 +538,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>Company:</strong> visa (Visa OA / Technical Screening), platform: leetcode (3613), level: medium</li>
 <li><strong>Business analogy:</strong> In Visa's global transaction routing mesh, data centers and clearing relays communicate across terrestrial and trans-continental fiber links with varying transmission latencies. To meet sub-second authorization SLAs, the network topology can be partitioned into at most <span class="math-inline">$k$</span> autonomous regional clusters. Cutting high-latency cross-border links lowers internal communication overhead, but graph partitioning cannot exceed the <span class="math-inline">$k$</span> regional boundary quota. The goal is to determine the optimal cuts such that the maximum edge latency within any remaining region is minimized.</li>
 </ul>
+
 <h2>Problem</h2>
 <p>You are given an undirected graph with <code>nodeCount</code> nodes (indexed from <code>0</code> to <code>nodeCount - 1</code>) and a 2D integer array <code>networkEdges</code>, where each edge is represented as <code>[source, destination, latency]</code>. You are also given an integer <code>maxRegions</code> (<span class="math-inline">$k$</span>).</p>
 <p>You can remove any number of edges such that the resulting graph contains <strong>at most <code>maxRegions</code> connected components (regions)</strong>.</p>
@@ -551,11 +552,137 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><span class="math-inline">$0 \le \text{latency} \le 10^9$</span></li>
 </ul>
 <hr />
+
+<h3>Worked Example: Step-by-Step State Walkthrough</h3>
+<p>Consider a 5-node network (<span class="math-inline">$V=5$</span>) with 6 candidate links:</p>
+<ul>
+<li><code>(0, 1)</code> with latency <code>10</code></li>
+<li><code>(2, 3)</code> with latency <code>15</code></li>
+<li><code>(1, 3)</code> with latency <code>20</code></li>
+<li><code>(1, 2)</code> with latency <code>25</code></li>
+<li><code>(3, 4)</code> with latency <code>30</code></li>
+<li><code>(0, 4)</code> with latency <code>40</code></li>
+</ul>
+<h4>Step Trace Table</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Step</th>
+<th style="text-align: center;">Candidate Edge</th>
+<th style="text-align: center;">Latency</th>
+<th style="text-align: center;">Endpoints in Same Component?</th>
+<th style="text-align: center;">Action</th>
+<th style="text-align: center;">Remaining Components</th>
+<th style="text-align: center;">Max Latency So Far</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Init</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">5 singleton components <code>{0}, {1}, {2}, {3}, {4}</code></td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;"><code>(0, 1)</code></td>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;"><code>Union(0, 1)</code> <span class="math-inline">$\to$</span> <code>{0, 1}, {2}, {3}, {4}</code></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">10</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;"><code>(2, 3)</code></td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;"><code>Union(2, 3)</code> <span class="math-inline">$\to$</span> <code>{0, 1}, {2, 3}, {4}</code></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">15</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;"><code>(1, 3)</code></td>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;"><code>Union(1, 3)</code> <span class="math-inline">$\to$</span> <code>{0, 1, 2, 3}, {4}</code></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">20</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;"><code>(1, 2)</code></td>
+<td style="text-align: center;">25</td>
+<td style="text-align: center;"><strong>Yes</strong> (Cycle)</td>
+<td style="text-align: center;">Redundant link skipped <span class="math-inline">$\to$</span> <code>{0, 1, 2, 3}, {4}</code></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">20</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;"><code>(3, 4)</code></td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;"><code>Union(3, 4)</code> <span class="math-inline">$\to$</span> <code>{0, 1, 2, 3, 4}</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;"><code>(0, 4)</code></td>
+<td style="text-align: center;">40</td>
+<td style="text-align: center;"><strong>Yes</strong> (Cycle)</td>
+<td style="text-align: center;">Redundant link skipped</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">30</td>
+</tr>
+</tbody>
+</table>
+<h4>Outcome Across Different Regional Quotas (<span class="math-inline">$k$</span>)</h4>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    subgraph K5[&quot;k = 5 Regions&quot;]
+        direction TB
+        N0[&quot;{0}&quot;] ~~~ N1[&quot;{1}&quot;] ~~~ N2[&quot;{2}&quot;] ~~~ N3[&quot;{3}&quot;] ~~~ N4[&quot;{4}&quot;]
+        L5[&quot;Max Latency = 0&quot;]
+    end
+    subgraph K3[&quot;k = 3 Regions&quot;]
+        direction TB
+        C3_1[&quot;{0, 1} (edge: 10)&quot;]
+        C3_2[&quot;{2, 3} (edge: 15)&quot;]
+        C3_3[&quot;{4} (isolated)&quot;]
+        L3[&quot;Max Latency = 15&quot;]
+    end
+    subgraph K2[&quot;k = 2 Regions&quot;]
+        direction TB
+        C2_1[&quot;{0, 1, 2, 3} (max edge: 20)&quot;]
+        C2_2[&quot;{4} (isolated)&quot;]
+        L2[&quot;Max Latency = 20&quot;]
+    end
+    subgraph K1[&quot;k = 1 Region&quot;]
+        direction TB
+        C1[&quot;{0, 1, 2, 3, 4} (max edge: 30)&quot;]
+        L1[&quot;Max Latency = 30&quot;]
+    end</pre></div>
+<ul>
+<li>When <span class="math-inline">$k = 5$</span>: Initial components <span class="math-inline">$= 5 \le 5$</span>, cost is <code>0</code>.</li>
+<li>When <span class="math-inline">$k = 3$</span>: Halts after processing <code>(2, 3, 15)</code>. Cost is <code>15</code>.</li>
+<li>When <span class="math-inline">$k = 2$</span>: Halts after processing <code>(1, 3, 20)</code>. Cost is <code>20</code>.</li>
+<li>When <span class="math-inline">$k = 1$</span>: Halts after processing <code>(3, 4, 30)</code>. Cost is <code>30</code>.</li>
+</ul>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 邊依延遲升序排序後用 DSU 逐一合併 (Kruskal), 當連通分量降到 k 個時, 當前加入的那條邊權就是最小化後的最大延遲.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -591,9 +718,30 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>Major Differences Between Algorithms</h2>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>RegionPartitioner</code> (<code>SortedEdges</code>, <code>UniqueLatencies</code>, adjacency list)</td><td>Shared graph, pre-sorted edges, and unique edge weights</td><td>Reused across all 5 solver strategies implementing <code>RegionPartitionSolver</code></td><td><code>O(E log E)</code> setup</td></tr>
+    <tr><td>Disjoint Set Union (DSU)</td><td>Connected components under a latency cap or during Kruskal merging</td><td>Tracks component count in near-constant amortized time</td><td><code>O(α(V))</code> per union/find</td></tr>
+    <tr><td>Min-Heap (<code>primCutCandidate</code>)</td><td>Minimum-weight edges crossing the Prim cut</td><td>Extracts MST edges to keep the <code>V - k</code> smallest weights</td><td><code>O(E log V)</code></td></tr>
+    <tr><td>BFS Queue &amp; Visited Slice</td><td>Reachable nodes with edge weight <code>&lt;= cap</code></td><td>Counts connected components without DSU during binary search</td><td><code>O(V + E)</code> per check</td></tr>
+  </tbody>
+</table>
+
+<h2>Solving Direction</h2>
+<ul>
+  <li>Minimizing the maximum edge weight across at most <code>k</code> connected components is equivalent to building a <strong>Minimum Spanning Forest (MSF)</strong> with <code>k</code> trees (stopping after <code>V - k</code> merges).</li>
+  <li><strong>Kruskal Greedy</strong> sorts edges ascending and stops the moment component count drops to <code>k</code>; the last merged edge weight is the exact bottleneck answer.</li>
+  <li><strong>Prim MST</strong> computes all MST edge weights, sorts them, and takes the <code>(V - k)</code>-th smallest edge.</li>
+  <li><strong>Binary Search + Connectivity</strong> (DSU, Discrete weights, or BFS) searches the smallest cap <code>C</code> such that keeping edges with weight <code>&lt;= C</code> leaves <code>&lt;= k</code> components.</li>
+</ul>
+<h3>Major Differences Between Algorithms</h3>
+
 <p>The five solvers under this package attack the minimax latency problem with fundamentally different directions, search spaces, and connectivity subsystems:</p>
-<h3>Detailed Comparison Matrix</h3>
+<h4>Detailed Comparison Matrix</h4>
 <table>
 <thead>
 <tr>
@@ -680,7 +828,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tr>
 </tbody>
 </table>
-<h3>Key Algorithmic Trade-offs</h3>
+<h4>Key Algorithmic Trade-offs</h4>
 <ol>
 <li><strong>Bottom-Up Greedy (Kruskal) vs. Top-Down Pruning (Prim)</strong>:
    - <strong>Kruskal</strong>: Begins at <span class="math-inline">$V$</span> isolated nodes (cost 0) and contract edges incrementally. If <span class="math-inline">$k$</span> is close to <span class="math-inline">$V$</span>, it reaches the quota after examining only a few light edges, achieving instant sub-millisecond exits.
@@ -697,167 +845,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
    - Reaches exact bottleneck edge without boundary approximation.</li>
 </ol>
 <hr />
-<h2>Architecture &amp; Mathematical Equivalence</h2>
-<p>The problem can be modeled from two symmetric viewpoints that yield identical optimal bounds:</p>
-<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
-    subgraph TopDown[&quot;Top-Down View (Cutting Heavy Edges)&quot;]
-        MST[&quot;Compute Minimum Spanning Tree (MST)&quot;] --&gt; DropCycle[&quot;Drop cycle non-tree edges (zero partition impact)&quot;]
-        DropCycle --&gt; CutEdges[&quot;Remove (k - 1) heaviest edges from MST&quot;]
-        LeavesK[&quot;Yields k trees (regions)&quot;]
-        LeavesK --&gt; Bottleneck[&quot;Remaining max latency = (n - k)-th edge&quot;]
-    end</pre></div>
-<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
-    subgraph BottomUp[&quot;Bottom-Up View (Kruskal Greedy Contraction)&quot;]
-        StartSingles[&quot;Start with n isolated nodes (cost 0)&quot;] --&gt; SortEdges[&quot;Sort edges by latency ascending&quot;]
-        SortEdges --&gt; UnionFind[&quot;Add edge into DSU if endpoints in different sets&quot;]
-        UnionFind --&gt; CheckK{&quot;Active components &lt;= k?&quot;}
-        CheckK -- No --&gt; UnionFind
-        CheckK -- Yes --&gt; StopGreedy[&quot;Current edge weight is optimal bottleneck&quot;]
-    end</pre></div>
-<h3>Algorithm Implementations Mapping</h3>
-<ol>
-<li><strong>Top-Down Spanning Forest Cut</strong> (<code>MinimizeMaximumLatencyPrimMST</code> / <code>PrimMSTPartitioner</code>):
-   Computes the Minimum Spanning Forest (MSF) with <span class="math-inline">$C$</span> initial components via Prim's algorithm with a priority queue. To reach <span class="math-inline">$\le k$</span> regions, removes the heaviest <span class="math-inline">$k - C$</span> edges from the forest, leaving <span class="math-inline">$n - k$</span> edges where the largest remaining edge latency is optimal.</li>
-<li><strong>Bottom-Up Greedy Contraction</strong> (<code>MinimizeMaximumComponentCost</code> / <code>KruskalGreedyPartitioner</code>):
-   Sorts all candidate edges and greedily contracts components using Disjoint Set Union (DSU) until active components <span class="math-inline">$\le k$</span>.</li>
-<li><strong>Threshold Binary Search with DSU</strong> (<code>MinimizeMaximumLatencyBinarySearchDSU</code> / <code>BinarySearchDSUPartitioner</code>):
-   Binary searches continuous latency interval <span class="math-inline">$[0, \max W]$</span> using DSU connectivity counting.</li>
-<li><strong>Threshold Binary Search with Graph Traversal</strong> (<code>MinimizeMaximumLatencyBinarySearchBFS</code> / <code>BinarySearchBFSPartitioner</code>):
-   Binary searches latency interval <span class="math-inline">$[0, \max W]$</span> using pure BFS graph traversal without Disjoint Set allocations.</li>
-<li><strong>Discrete Binary Search on Unique Edge Latencies</strong> (<code>MinimizeMaximumLatencyDiscreteBinarySearch</code> / <code>DiscreteBinarySearchPartitioner</code>):
-   Restricts the search range to the sorted unique edge latencies in the input, reducing binary search iterations to <span class="math-inline">$\log_2(|E|)$</span>.</li>
-</ol>
-<h3>Why Kruskal's Greedy Stopping is Optimal</h3>
-<p>Let edges be ordered such that <span class="math-inline">$w(e_1) \le w(e_2) \le \dots \le w(e_m)$</span>.
-Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span class="math-inline">$W^*$</span> reduces the number of connected components from <span class="math-inline">$k + 1$</span> to <span class="math-inline">$k$</span>.</p>
-<ol>
-<li><strong>Lower Bound</strong>: Prior to considering <span class="math-inline">$e^*$</span>, all edges with latency <span class="math-inline">$&lt; W^*$</span> were available. Using all edges with weight <span class="math-inline">$&lt; W^*$</span> still resulted in <span class="math-inline">$&gt; k$</span> components. Therefore, any subgraph with <span class="math-inline">$\le k$</span> regions must include at least one edge with latency <span class="math-inline">$\ge W^*$</span>. The optimal answer is at least <span class="math-inline">$W^*$</span>.</li>
-<li><strong>Upper Bound</strong>: The greedy selection reaches <span class="math-inline">$\le k$</span> regions using only edges with weight <span class="math-inline">$\le W^*$</span>. Thus, the maximum latency within any region is at most <span class="math-inline">$W^*$</span>.</li>
-<li><strong>Conclusion</strong>: The minimum possible maximum latency is exactly <span class="math-inline">$W^*$</span>.</li>
-</ol>
-<hr />
-<h2>Worked Example: Step-by-Step State Walkthrough</h2>
-<p>Consider a 5-node network (<span class="math-inline">$V=5$</span>) with 6 candidate links:</p>
-<ul>
-<li><code>(0, 1)</code> with latency <code>10</code></li>
-<li><code>(2, 3)</code> with latency <code>15</code></li>
-<li><code>(1, 3)</code> with latency <code>20</code></li>
-<li><code>(1, 2)</code> with latency <code>25</code></li>
-<li><code>(3, 4)</code> with latency <code>30</code></li>
-<li><code>(0, 4)</code> with latency <code>40</code></li>
-</ul>
-<h3>Step Trace Table</h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: center;">Step</th>
-<th style="text-align: center;">Candidate Edge</th>
-<th style="text-align: center;">Latency</th>
-<th style="text-align: center;">Endpoints in Same Component?</th>
-<th style="text-align: center;">Action</th>
-<th style="text-align: center;">Remaining Components</th>
-<th style="text-align: center;">Max Latency So Far</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: center;">Init</td>
-<td style="text-align: center;">-</td>
-<td style="text-align: center;">-</td>
-<td style="text-align: center;">-</td>
-<td style="text-align: center;">5 singleton components <code>{0}, {1}, {2}, {3}, {4}</code></td>
-<td style="text-align: center;">5</td>
-<td style="text-align: center;">0</td>
-</tr>
-<tr>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;"><code>(0, 1)</code></td>
-<td style="text-align: center;">10</td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;"><code>Union(0, 1)</code> <span class="math-inline">$\to$</span> <code>{0, 1}, {2}, {3}, {4}</code></td>
-<td style="text-align: center;">4</td>
-<td style="text-align: center;">10</td>
-</tr>
-<tr>
-<td style="text-align: center;">2</td>
-<td style="text-align: center;"><code>(2, 3)</code></td>
-<td style="text-align: center;">15</td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;"><code>Union(2, 3)</code> <span class="math-inline">$\to$</span> <code>{0, 1}, {2, 3}, {4}</code></td>
-<td style="text-align: center;">3</td>
-<td style="text-align: center;">15</td>
-</tr>
-<tr>
-<td style="text-align: center;">3</td>
-<td style="text-align: center;"><code>(1, 3)</code></td>
-<td style="text-align: center;">20</td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;"><code>Union(1, 3)</code> <span class="math-inline">$\to$</span> <code>{0, 1, 2, 3}, {4}</code></td>
-<td style="text-align: center;">2</td>
-<td style="text-align: center;">20</td>
-</tr>
-<tr>
-<td style="text-align: center;">4</td>
-<td style="text-align: center;"><code>(1, 2)</code></td>
-<td style="text-align: center;">25</td>
-<td style="text-align: center;"><strong>Yes</strong> (Cycle)</td>
-<td style="text-align: center;">Redundant link skipped <span class="math-inline">$\to$</span> <code>{0, 1, 2, 3}, {4}</code></td>
-<td style="text-align: center;">2</td>
-<td style="text-align: center;">20</td>
-</tr>
-<tr>
-<td style="text-align: center;">5</td>
-<td style="text-align: center;"><code>(3, 4)</code></td>
-<td style="text-align: center;">30</td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;"><code>Union(3, 4)</code> <span class="math-inline">$\to$</span> <code>{0, 1, 2, 3, 4}</code></td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">30</td>
-</tr>
-<tr>
-<td style="text-align: center;">6</td>
-<td style="text-align: center;"><code>(0, 4)</code></td>
-<td style="text-align: center;">40</td>
-<td style="text-align: center;"><strong>Yes</strong> (Cycle)</td>
-<td style="text-align: center;">Redundant link skipped</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">30</td>
-</tr>
-</tbody>
-</table>
-<h3>Outcome Across Different Regional Quotas (<span class="math-inline">$k$</span>)</h3>
-<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
-    subgraph K5[&quot;k = 5 Regions&quot;]
-        direction TB
-        N0[&quot;{0}&quot;] ~~~ N1[&quot;{1}&quot;] ~~~ N2[&quot;{2}&quot;] ~~~ N3[&quot;{3}&quot;] ~~~ N4[&quot;{4}&quot;]
-        L5[&quot;Max Latency = 0&quot;]
-    end
-    subgraph K3[&quot;k = 3 Regions&quot;]
-        direction TB
-        C3_1[&quot;{0, 1} (edge: 10)&quot;]
-        C3_2[&quot;{2, 3} (edge: 15)&quot;]
-        C3_3[&quot;{4} (isolated)&quot;]
-        L3[&quot;Max Latency = 15&quot;]
-    end
-    subgraph K2[&quot;k = 2 Regions&quot;]
-        direction TB
-        C2_1[&quot;{0, 1, 2, 3} (max edge: 20)&quot;]
-        C2_2[&quot;{4} (isolated)&quot;]
-        L2[&quot;Max Latency = 20&quot;]
-    end
-    subgraph K1[&quot;k = 1 Region&quot;]
-        direction TB
-        C1[&quot;{0, 1, 2, 3, 4} (max edge: 30)&quot;]
-        L1[&quot;Max Latency = 30&quot;]
-    end</pre></div>
-<ul>
-<li>When <span class="math-inline">$k = 5$</span>: Initial components <span class="math-inline">$= 5 \le 5$</span>, cost is <code>0</code>.</li>
-<li>When <span class="math-inline">$k = 3$</span>: Halts after processing <code>(2, 3, 15)</code>. Cost is <code>15</code>.</li>
-<li>When <span class="math-inline">$k = 2$</span>: Halts after processing <code>(1, 3, 20)</code>. Cost is <code>20</code>.</li>
-<li>When <span class="math-inline">$k = 1$</span>: Halts after processing <code>(3, 4, 30)</code>. Cost is <code>30</code>.</li>
-</ul>
-<hr />
-<h2>Complexity Comparison</h2>
+
+<h3>Complexity Comparison</h3>
+
 <table>
 <thead>
 <tr>
@@ -899,7 +889,75 @@ Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span cla
 <td style="text-align: left;">Bounded search space to distinct latencies in input; skips empty latency search intervals</td>
 </tr>
 </tbody>
-</table><h2>Edge Case Matrix</h2>
+</table>
+
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Shared Graph &amp; Connectivity Engine</strong> (<code>region_partitioner.go</code>, <code>RegionPartitioner</code> &amp; <code>RegionPartitionSolver</code>): store sorted edges, unique weights, adjacency list, DSU/BFS component counting, and Prim MSF extraction.</li>
+  <li><strong>Kruskal Greedy Stopping</strong> (<code>kruskal_greedy_partitioner.go</code>, <code>KruskalGreedyPartitioner</code>): merge ascending edges until <code>components == maxRegions</code>. Time <code>O(E log E)</code>.</li>
+  <li><strong>Prim Minimum Spanning Forest</strong> (<code>prim_mst_partitioner.go</code>, <code>PrimMSTPartitioner</code>): build MSF edges and select the bottleneck edge weight. Time <code>O(E log V)</code>.</li>
+  <li><strong>Binary Search + DSU</strong> (<code>binary_search_dsu_partitioner.go</code>, <code>BinarySearchDSUPartitioner</code>): binary search over latency range <code>[0, maxWeight]</code> using DSU feasibility. Time <code>O(E log W × α(V))</code>.</li>
+  <li><strong>Discrete Binary Search + DSU</strong> (<code>discrete_binary_search_partitioner.go</code>, <code>DiscreteBinarySearchPartitioner</code>): binary search over sorted unique edge weights. Time <code>O(E log U × α(V))</code>.</li>
+  <li><strong>Binary Search + BFS</strong> (<code>binary_search_bfs_partitioner.go</code>, <code>BinarySearchBFSPartitioner</code>): binary search over weights using BFS component counting. Time <code>O((V + E) log W)</code>.</li>
+</ol>
+
+<h2>Composition</h2>
+<p><code>main.go</code> exercises all five strategy implementations through the shared <code>RegionPartitionSolver</code> interface backed by <code>RegionPartitioner</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Iface[&quot;RegionPartitionSolver interface&quot;]
+    Iface --&gt; Kruskal[&quot;KruskalGreedyPartitioner&quot;]
+    Iface --&gt; Prim[&quot;PrimMSTPartitioner&quot;]
+    Iface --&gt; BSDSU[&quot;BinarySearchDSUPartitioner&quot;]
+    Iface --&gt; DiscDSU[&quot;DiscreteBinarySearchPartitioner&quot;]
+    Iface --&gt; BSBFS[&quot;BinarySearchBFSPartitioner&quot;]
+    Kruskal --&gt; Core[&quot;RegionPartitioner&quot;]
+    Prim --&gt; Core
+    BSDSU --&gt; Core
+    DiscDSU --&gt; Core
+    BSBFS --&gt; Core</pre></div>
+<h3>Architecture &amp; Mathematical Equivalence</h3>
+
+<p>The problem can be modeled from two symmetric viewpoints that yield identical optimal bounds:</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    subgraph TopDown[&quot;Top-Down View (Cutting Heavy Edges)&quot;]
+        MST[&quot;Compute Minimum Spanning Tree (MST)&quot;] --&gt; DropCycle[&quot;Drop cycle non-tree edges (zero partition impact)&quot;]
+        DropCycle --&gt; CutEdges[&quot;Remove (k - 1) heaviest edges from MST&quot;]
+        LeavesK[&quot;Yields k trees (regions)&quot;]
+        LeavesK --&gt; Bottleneck[&quot;Remaining max latency = (n - k)-th edge&quot;]
+    end</pre></div>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+    subgraph BottomUp[&quot;Bottom-Up View (Kruskal Greedy Contraction)&quot;]
+        StartSingles[&quot;Start with n isolated nodes (cost 0)&quot;] --&gt; SortEdges[&quot;Sort edges by latency ascending&quot;]
+        SortEdges --&gt; UnionFind[&quot;Add edge into DSU if endpoints in different sets&quot;]
+        UnionFind --&gt; CheckK{&quot;Active components &lt;= k?&quot;}
+        CheckK -- No --&gt; UnionFind
+        CheckK -- Yes --&gt; StopGreedy[&quot;Current edge weight is optimal bottleneck&quot;]
+    end</pre></div>
+<h4>Algorithm Implementations Mapping</h4>
+<ol>
+<li><strong>Top-Down Spanning Forest Cut</strong> (<code>MinimizeMaximumLatencyPrimMST</code> / <code>PrimMSTPartitioner</code>):
+   Computes the Minimum Spanning Forest (MSF) with <span class="math-inline">$C$</span> initial components via Prim's algorithm with a priority queue. To reach <span class="math-inline">$\le k$</span> regions, removes the heaviest <span class="math-inline">$k - C$</span> edges from the forest, leaving <span class="math-inline">$n - k$</span> edges where the largest remaining edge latency is optimal.</li>
+<li><strong>Bottom-Up Greedy Contraction</strong> (<code>MinimizeMaximumComponentCost</code> / <code>KruskalGreedyPartitioner</code>):
+   Sorts all candidate edges and greedily contracts components using Disjoint Set Union (DSU) until active components <span class="math-inline">$\le k$</span>.</li>
+<li><strong>Threshold Binary Search with DSU</strong> (<code>MinimizeMaximumLatencyBinarySearchDSU</code> / <code>BinarySearchDSUPartitioner</code>):
+   Binary searches continuous latency interval <span class="math-inline">$[0, \max W]$</span> using DSU connectivity counting.</li>
+<li><strong>Threshold Binary Search with Graph Traversal</strong> (<code>MinimizeMaximumLatencyBinarySearchBFS</code> / <code>BinarySearchBFSPartitioner</code>):
+   Binary searches latency interval <span class="math-inline">$[0, \max W]$</span> using pure BFS graph traversal without Disjoint Set allocations.</li>
+<li><strong>Discrete Binary Search on Unique Edge Latencies</strong> (<code>MinimizeMaximumLatencyDiscreteBinarySearch</code> / <code>DiscreteBinarySearchPartitioner</code>):
+   Restricts the search range to the sorted unique edge latencies in the input, reducing binary search iterations to <span class="math-inline">$\log_2(|E|)$</span>.</li>
+</ol>
+<h4>Why Kruskal's Greedy Stopping is Optimal</h4>
+<p>Let edges be ordered such that <span class="math-inline">$w(e_1) \le w(e_2) \le \dots \le w(e_m)$</span>.
+Suppose adding edge <span class="math-inline">$e^*$</span> with weight <span class="math-inline">$W^*$</span> reduces the number of connected components from <span class="math-inline">$k + 1$</span> to <span class="math-inline">$k$</span>.</p>
+<ol>
+<li><strong>Lower Bound</strong>: Prior to considering <span class="math-inline">$e^*$</span>, all edges with latency <span class="math-inline">$&lt; W^*$</span> were available. Using all edges with weight <span class="math-inline">$&lt; W^*$</span> still resulted in <span class="math-inline">$&gt; k$</span> components. Therefore, any subgraph with <span class="math-inline">$\le k$</span> regions must include at least one edge with latency <span class="math-inline">$\ge W^*$</span>. The optimal answer is at least <span class="math-inline">$W^*$</span>.</li>
+<li><strong>Upper Bound</strong>: The greedy selection reaches <span class="math-inline">$\le k$</span> regions using only edges with weight <span class="math-inline">$\le W^*$</span>. Thus, the maximum latency within any region is at most <span class="math-inline">$W^*$</span>.</li>
+<li><strong>Conclusion</strong>: The minimum possible maximum latency is exactly <span class="math-inline">$W^*$</span>.</li>
+</ol>
+<hr />
+
+
+<h2>Edge Cases</h2>
 <table>
 <thead>
 <tr>

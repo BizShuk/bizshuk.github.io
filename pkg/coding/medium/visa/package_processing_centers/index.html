@@ -601,10 +601,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     Note over R: Reset open centers: C1-&gt;2, C2-&gt;1
     R-&gt;&gt;C2: accepted (rem: 0, count: 2)
     Note over R: Final counts: C0: 1, C1: 2, C2: 2. Tie-break -&gt; Index 2</pre></div>
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 以循環指標 <code>currentPointer</code> 依序掃描未關閉節點並扣減剩餘容量; 若繞行一圈仍無人可收且尚有開啟節點, 則全體開啟節點重置容量後立刻重掃, 同分取最大索引.</p>
-</blockquote></section><section class="sig-studio" id="sig-studio">
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -639,7 +642,45 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ProcessingCenter</code></td><td><code>centerID</code>, <code>maxCapacity</code>, <code>remainingCapacity</code>, <code>processedCount</code>, and <code>isClosed</code> flag</td><td>Isolates per-node burst state, acceptance, reset, and permanent closure</td><td><code>O(1)</code> per operation</td></tr>
+    <tr><td><code>CycleRouter</code></td><td>Slice of <code>*ProcessingCenter</code> plus round-robin <code>currentIndex</code></td><td>Cycles through operational nodes and performs synchronized cluster resets when all open nodes saturate</td><td><code>O(N)</code> worst-case per event</td></tr>
+  </tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+  <li>Simulate the daily event stream in strict order using a <strong>cyclic round-robin pointer</strong> across <code>N</code> centers.</li>
+  <li>On <code>"PACKAGE"</code>, scan up to <code>N</code> slots starting at <code>currentIndex</code> for the first open center with <code>remainingCapacity &gt; 0</code>.</li>
+  <li>If a full cycle finds <strong>no available open center</strong>, trigger a synchronized <strong>cluster reset</strong> on all open centers (<code>ResetAllOpenCenters</code>) and retry the allocation.</li>
+  <li>On <code>"CLOSURE j"</code>, permanently deactivate center <code>j</code> so future scans and resets skip it.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Center State Lifecycle</strong> (<code>center_node.go</code>, <code>ProcessingCenter</code>): manage capacity depletion, reset, processed counter, and closure status. Time <code>O(1)</code>, Space <code>O(1)</code>.</li>
+  <li><strong>Round-Robin Routing &amp; Reset</strong> (<code>cycle_router.go</code>, <code>CycleRouter.RoutePackage</code> &amp; <code>ResetAllOpenCenters</code>): allocate packages cyclically, detect saturation, reset open nodes, and return the busiest center index. Time <code>O(N)</code> per event, Space <code>O(N)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> constructs a <code>CycleRouter</code> with <code>NewCycleRouter(capacities)</code>, feeds each log string to <code>ProcessEvent</code>, and queries <code>BusiestCenterIndex()</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Router[&quot;NewCycleRouter(capacities)&quot;]
+    Main --&gt; Process[&quot;router.ProcessEvent(eventLog)&quot;]
+    Process --&gt; Route[&quot;RoutePackage()&quot;]
+    Process --&gt; Close[&quot;CloseCenterByID(id)&quot;]
+    Route --&gt; Reset[&quot;ResetAllOpenCenters()&quot;]
+    Route --&gt; Node[&quot;ProcessingCenter&quot;]
+    Main --&gt; Result[&quot;router.BusiestCenterIndex()&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+  <li><strong>All centers closed</strong>: <code>HasOperationalCenters()</code> returns <code>false</code>; subsequent packages are rejected without infinite reset loops.</li>
+  <li><strong>Zero-capacity center</strong>: never accepts packages and is skipped even right after a reset.</li>
+  <li><strong>Tie-breaking for busiest center</strong>: check the exact rule implemented in <code>BusiestCenterIndex()</code> (e.g., returning the highest index or lowest index consistently).</li>
+  <li><strong>Repeated closure event</strong>: closing an already-closed center is idempotent.</li>
+</ul>
     </article>
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">center_node.go</button><button type="button" class="code-tab" data-tab="file-1">cycle_router.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">center_node.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>

@@ -596,10 +596,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         R2_3[&quot;1 1 2 2&quot;]
     end
     T0 --&gt; T1 --&gt; T2 --&gt; T3</pre></div>
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 模擬同步多源 BFS 擴散: 每回合讓所有已著色格子對四鄰空格投出顏色主張, 僅當空格只被唯一顏色主張時才著色, 兩色以上碰撞則維持 <code>0</code> 直到全域穩定.</p>
-</blockquote></section><section class="sig-studio" id="sig-studio">
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -634,7 +637,43 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>GridBoundary</code> &amp; <code>GridCoordinate</code></td><td>Grid dimensions (<code>rowCount</code>, <code>columnCount</code>) and bounds-checked 4-directional neighbors</td><td>Encapsulates orthogonal adjacency and eliminates repeated boundary checks</td><td><code>O(1)</code> per neighbor</td></tr>
+    <tr><td><code>claimColor [][]int</code> / next-step grid snapshot</td><td>Candidate color claiming each vacant cell during the current tick (<code>0</code> = unclaimed, <code>&gt;0</code> = single color, <code>-1</code> = collision)</td><td>Separates simultaneous read phase from write phase so updates inside one tick never cascade early</td><td><code>O(R × C)</code> per step</td></tr>
+  </tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+  <li>Because all colored cells expand <strong>simultaneously</strong>, mutating the grid in place during a scan would cause wave-front bias and wrong collisions.</li>
+  <li>Use <strong>double buffering</strong> (<code>CloneGrid</code> + <code>StepExpansion</code>) so every tick reads strictly from <code>currentGrid</code> and writes transitions to the next grid.</li>
+  <li>Track claims on each vacant cell (<code>0</code>): a single distinct color wins; <strong>two or more distinct colors collide</strong> and leave the cell neutral (<code>0</code>).</li>
+  <li>Terminate as soon as a tick produces <strong>zero changes</strong> (<code>changed == false</code>).</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Grid Boundary &amp; Adjacency</strong> (<code>grid_boundary.go</code>, <code>GridBoundary.IsInside</code> &amp; <code>FourDirectionalNeighbors</code>): validate bounds and generate up/down/left/right neighbor coordinates. Time <code>O(1)</code>, Space <code>O(1)</code>.</li>
+  <li><strong>Simultaneous Step Expansion</strong> (<code>color_expander.go</code>, <code>ColorExpander.StepExpansion</code> &amp; <code>CloneGrid</code>): execute one collision-aware expansion round and report whether any cell changed. Time <code>O(R × C)</code>, Space <code>O(R × C)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> constructs a <code>GridBoundary</code> and <code>ColorExpander</code>, then loops <code>StepExpansion</code> until the grid stabilizes.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Bound[&quot;NewGridBoundary(R, C)&quot;]
+    Main --&gt; Exp[&quot;NewColorExpander(boundary)&quot;]
+    Exp --&gt; Clone[&quot;CloneGrid(currentGrid)&quot;]
+    Exp --&gt; Neighbors[&quot;boundary.FourDirectionalNeighbors(coord)&quot;]
+    Exp --&gt; Loop[&quot;Repeat until !changed&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+  <li><strong>Empty matrix</strong> (<code>R == 0</code> or <code>C == 0</code>): return immediately with no expansion.</li>
+  <li><strong>All cells neutral (<code>0</code>)</strong>: first step produces no changes and halts.</li>
+  <li><strong>Single color seed</strong>: expands outward until the entire grid is filled with that color.</li>
+  <li><strong>Permanent collision wall</strong>: cells equidistant from two different colors remain <code>0</code> on every subsequent tick because both colors keep claiming them simultaneously.</li>
+</ul>
     </article>
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">color_expander.go</button><button type="button" class="code-tab" data-tab="file-1">grid_boundary.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">color_expander.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>

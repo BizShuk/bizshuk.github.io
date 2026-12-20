@@ -579,10 +579,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     Note over C: Max reach: 10 + 60 = 70. Target is 100!
     H--&gt;&gt;C: Pop max fuel (40) -&gt; stops = 2, current fuel = 70 + 40 = 110 &gt;= 100
     Note over C: Successfully reached target 100 with 2 stops!</pre></div>
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 一路開到底, 把經過的加油站油量全推進 Max-Heap; 沒油走不動時就從堆頂補最大桶油, 直到抵達終點或無油可補.</p>
-</blockquote></section><section class="sig-studio" id="sig-studio">
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -617,7 +620,43 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>IntMaxHeap</code> (implements <code>container/heap.Interface</code>)</td><td>Fuel reserves of all reachable stations passed so far</td><td>Greedy retroactive refueling always picks the largest reserve among already-passed stations</td><td><code>O(log N)</code> push / pop</td></tr>
+    <tr><td><code>RelayHeap</code></td><td>Domain wrapper around <code>IntMaxHeap</code> exposing <code>Push</code>, <code>Pop</code>, <code>Len</code></td><td>Keeps the sweep loop readable and isolated from <code>container/heap</code> boilerplate</td><td><code>O(N log N)</code> total</td></tr>
+  </tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+  <li>Do <strong>not decide whether to stop</strong> at a station when passing it; instead, treat every passed station as an option deposited into a <strong>max-heap</strong>.</li>
+  <li>Advance along the route by tracking <code>currentFuel</code> (total reachable distance from origin when counting retroactive refills).</li>
+  <li>Whenever <code>currentFuel &lt; nextStop</code> (either the next station or <code>target</code>), <strong>greedily pop the largest passed reserve</strong> from <code>RelayHeap</code> and increment <code>stops</code>.</li>
+  <li>If the heap becomes empty while still short of the target, the destination is <strong>unreachable</strong>; return <code>-1</code>.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Passed-Station Reserve Pool</strong> (<code>relay_heap.go</code>, <code>RelayHeap</code> &amp; <code>IntMaxHeap</code>): store reserves of reachable relays and extract the largest on demand. Time <code>O(log N)</code> per op, Space <code>O(N)</code>.</li>
+  <li><strong>Retroactive Greedy Sweep</strong> (<code>cross_border_refueling_relay.go</code>, <code>MinRefuelingRelays</code>): sweep stations in order (plus virtual target), refuel only when deficit occurs, return stop count or <code>-1</code>. Time <code>O(N log N)</code>, Space <code>O(N)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> invokes <code>MinRefuelingRelays(target, startFuel, stations)</code>, which orchestrates the linear sweep and delegates reserve storage/selection to <code>RelayHeap</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Solve[&quot;MinRefuelingRelays(target, startFuel, stations)&quot;]
+    Solve --&gt; Push[&quot;Push reachable station fuel&quot;]
+    Solve --&gt; Pop[&quot;Pop max reserve when short&quot;]
+    Push --&gt; Heap[&quot;RelayHeap (IntMaxHeap)&quot;]
+    Pop --&gt; Heap</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+  <li><strong><code>startFuel &gt;= target</code></strong>: destination reached immediately with <code>0</code> stops, even with zero stations.</li>
+  <li><strong>Empty <code>stations</code> with <code>startFuel &lt; target</code></strong>: returns <code>-1</code>.</li>
+  <li><strong>Arriving with exactly <code>0</code> fuel</strong>: allowed both at intermediate stations (can still refuel) and at <code>target</code> (counts as reached).</li>
+  <li><strong>Multiple consecutive refills needed</strong>: <code>for currentFuel &lt; distance</code> loop pops repeatedly until reachable or heap empties.</li>
+</ul>
     </article>
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">cross_border_refueling_relay.go</button><button type="button" class="code-tab" data-tab="file-1">relay_heap.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button><button type="button" class="code-tab" data-tab="file-3">example.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">cross_border_refueling_relay.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>

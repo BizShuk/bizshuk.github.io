@@ -534,11 +534,108 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </div>
 
     <article id="readme-content">
-      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <h2>Problem</h2>
+<h3>1. 題目背景與 HackerRank 來源</h3>
+<ul>
+<li><strong>HackerRank 類別</strong>：Data Structures / Trie (Prefix Tree) / String Search</li>
+<li><strong>難度分級</strong>：Medium / Intermediate</li>
+<li><strong>業務場景</strong>：通訊錄即時聯想輸入 (Autocomplete / Typeahead)、搜尋引擎熱門關鍵字前綴提示、程式碼編輯器符號補全 (IntelliSense)。</li>
+</ul>
+<hr />
+
+<h3>2. 題目完整描述 (Problem Statement)</h3>
+<p>我們要實作一個高效能的聯絡人應用程式，系統必須支援按時間序列逐步執行的兩種操作指令：</p>
+<ol>
+<li><code>add name</code>：在通訊錄中新增一位聯絡人。給定小寫英文字串 <code>name</code>。</li>
+<li><code>find partial</code>：查詢目前通訊錄中，以字串 <code>partial</code> 作為<strong>前綴 (Prefix)</strong> 的聯絡人姓名數量。</li>
+</ol>
+<p>請依序回傳所有 <code>find</code> 查詢操作對應的計數結果。</p>
+<hr />
+
+<h3>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h3>
+<ul>
+<li><strong>輸入參數</strong>：<ul>
+<li><code>queries</code> (<code>[][]string</code>)：操作指令清單，每項為長度為 2 的字串切片 <code>[operation, argument]</code>。<ul>
+<li><code>operation</code> 為 <code>"add"</code> 或 <code>"find"</code>。</li>
+<li><code>argument</code> 為對應的 <code>name</code> 或 <code>partial</code> 字串。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>回傳值</strong>：<ul>
+<li><code>[]int</code>：所有 <code>"find"</code> 操作的查詢結果列表。</li>
+</ul>
+</li>
+</ul>
+<hr />
+
+<h3>4. 範例演示與圖解 (Example Walkthrough)</h3>
+<h4>範例輸入</h4>
+<div class="highlight"><pre><span></span><code>queries = [
+  [&quot;add&quot;, &quot;hack&quot;],
+  [&quot;add&quot;, &quot;hackerrank&quot;],
+  [&quot;find&quot;, &quot;hac&quot;],
+  [&quot;find&quot;, &quot;hak&quot;]
+]
+</code></pre></div>
+
+<h4>Trie 結構演進</h4>
+<ol>
+<li><strong>執行 <code>add hack</code>：</strong> <ul>
+<li><strong>沿途節點：</strong> <code>h(1) -&gt; a(1) -&gt; c(1) -&gt; k(1)</code></li>
+</ul>
+</li>
+<li><strong>執行 <code>add hackerrank</code>：</strong> <ul>
+<li><strong>沿途節點：</strong> <code>h(2) -&gt; a(2) -&gt; c(2) -&gt; k(2) -&gt; e(1) -&gt; r(1) -&gt; r(1) -&gt; a(1) -&gt; n(1) -&gt; k(1)</code></li>
+</ul>
+</li>
+<li><strong>執行 <code>find hac</code>：</strong> <ul>
+<li><strong>走訪路徑：</strong> <code>h -&gt; a -&gt; c</code></li>
+<li>到達節點 <code>c</code>，其記錄的通過次數為 <code>count = 2</code>。直接回傳 <code>2</code>。</li>
+</ul>
+</li>
+<li><strong>執行 <code>find hak</code>：</strong> <ul>
+<li><strong>走訪路徑：</strong> <code>h -&gt; a -&gt; k</code></li>
+<li>節點 <code>a</code> 之下不存在字元 <code>k</code> 的子節點。中斷搜尋，回傳 <code>0</code>。</li>
+</ul>
+</li>
+</ol>
+<h4>結構樹示意圖</h4>
+<div class="mermaid-wrap"><pre class="mermaid">graph TD
+    Root[&quot;Root&quot;]
+    H[&quot;h&lt;br/&gt;(count = 2)&quot;]
+    A[&quot;a&lt;br/&gt;(count = 2)&quot;]
+    C[&quot;c&lt;br/&gt;(count = 2)&quot;]
+    K[&quot;k&lt;br/&gt;(count = 2)&quot;]
+    E[&quot;e&lt;br/&gt;(count = 1)&quot;]
+    Rest[&quot;... (rrank)&quot;]
+
+    Root --&gt;|&#x27;h&#x27;| H
+    H --&gt;|&#x27;a&#x27;| A
+    A --&gt;|&#x27;c&#x27;| C
+    C --&gt;|&#x27;k&#x27;| K
+    K --&gt;|&#x27;e&#x27;| E
+    E --&gt; Rest</pre></div>
+<hr />
+
+<h3>5. 資料規模與極端邊界條件 (Constraints &amp; Edge Cases)</h3>
+<p>| 參數                 | 數值範圍                       | 備註與考量                                             |
+| -------------------- | ------------------------------ | ------------------------------------------------------ | --- | ------- | ------- | -------------------- |
+| 總操作數 <span class="math-inline">$n$</span>         | <span class="math-inline">$1 \le n \le 10^5$</span>             | 查詢與新增次數均可達十萬次                             |
+| 字串長度 <span class="math-inline">$L$</span>         | <span class="math-inline">$1 \le                         | name                                                   | ,   | partial | \le 21$</span> | 字串短但查詢密度極高 |
+| 字元集 <span class="math-inline">$\Sigma$</span>      | 僅包含英文字母小寫 <code>a-z</code>       | 固定大小 26，適合靜態陣列索引                          |
+| 重複單詞插入         | 可能多次新增完全相同的名字     | 依題目定義，相同名字重複插入仍視為不同實例（累加計數） |
+| 前綴長度等於單詞長度 | <code>partial</code> 與某 <code>name</code> 完全相同 | 仍屬合法前綴，需正確計入                               |</p>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
+<section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> Trie 每個節點直接存通過字數 <code>count</code>; 新增沿路加一, 查詢走到前綴尾端即 O(L) 取值.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -574,86 +671,17 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>1. 題目背景與 HackerRank 來源</h2>
+    </section><h2>Data Structures</h2>
+<table><thead><tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr></thead><tbody>
+<tr><td><code>ContactsTrie</code> node tree</td><td>Character edges and per-node <code>prefixCount</code></td><td>Aggregates counts on insertion so prefix queries return in O(L) without subtree scans</td><td><code>O(L)</code> add / find</td></tr>
+</tbody></table>
+<h2>Solving Direction</h2>
 <ul>
-<li><strong>HackerRank 類別</strong>：Data Structures / Trie (Prefix Tree) / String Search</li>
-<li><strong>難度分級</strong>：Medium / Intermediate</li>
-<li><strong>業務場景</strong>：通訊錄即時聯想輸入 (Autocomplete / Typeahead)、搜尋引擎熱門關鍵字前綴提示、程式碼編輯器符號補全 (IntelliSense)。</li>
+<li>A linear scan over stored strings takes <strong><code>O(N × L)</code></strong> per query and times out on large workloads.</li>
+<li>Store a <strong>running prefix count</strong> inside every Trie node visited during <code>Add</code>.</li>
+<li><code>FindCount(prefix)</code> simply walks the prefix characters and returns the terminal node's count in <strong><code>O(L)</code></strong>.</li>
 </ul>
-<hr />
-<h2>2. 題目完整描述 (Problem Statement)</h2>
-<p>我們要實作一個高效能的聯絡人應用程式，系統必須支援按時間序列逐步執行的兩種操作指令：</p>
-<ol>
-<li><code>add name</code>：在通訊錄中新增一位聯絡人。給定小寫英文字串 <code>name</code>。</li>
-<li><code>find partial</code>：查詢目前通訊錄中，以字串 <code>partial</code> 作為<strong>前綴 (Prefix)</strong> 的聯絡人姓名數量。</li>
-</ol>
-<p>請依序回傳所有 <code>find</code> 查詢操作對應的計數結果。</p>
-<hr />
-<h2>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h2>
-<ul>
-<li><strong>輸入參數</strong>：<ul>
-<li><code>queries</code> (<code>[][]string</code>)：操作指令清單，每項為長度為 2 的字串切片 <code>[operation, argument]</code>。<ul>
-<li><code>operation</code> 為 <code>"add"</code> 或 <code>"find"</code>。</li>
-<li><code>argument</code> 為對應的 <code>name</code> 或 <code>partial</code> 字串。</li>
-</ul>
-</li>
-</ul>
-</li>
-<li><strong>回傳值</strong>：<ul>
-<li><code>[]int</code>：所有 <code>"find"</code> 操作的查詢結果列表。</li>
-</ul>
-</li>
-</ul>
-<hr />
-<h2>4. 範例演示與圖解 (Example Walkthrough)</h2>
-<h3>範例輸入</h3>
-<div class="highlight"><pre><span></span><code>queries = [
-  [&quot;add&quot;, &quot;hack&quot;],
-  [&quot;add&quot;, &quot;hackerrank&quot;],
-  [&quot;find&quot;, &quot;hac&quot;],
-  [&quot;find&quot;, &quot;hak&quot;]
-]
-</code></pre></div>
-
-<h3>Trie 結構演進</h3>
-<ol>
-<li><strong>執行 <code>add hack</code>：</strong> <ul>
-<li><strong>沿途節點：</strong> <code>h(1) -&gt; a(1) -&gt; c(1) -&gt; k(1)</code></li>
-</ul>
-</li>
-<li><strong>執行 <code>add hackerrank</code>：</strong> <ul>
-<li><strong>沿途節點：</strong> <code>h(2) -&gt; a(2) -&gt; c(2) -&gt; k(2) -&gt; e(1) -&gt; r(1) -&gt; r(1) -&gt; a(1) -&gt; n(1) -&gt; k(1)</code></li>
-</ul>
-</li>
-<li><strong>執行 <code>find hac</code>：</strong> <ul>
-<li><strong>走訪路徑：</strong> <code>h -&gt; a -&gt; c</code></li>
-<li>到達節點 <code>c</code>，其記錄的通過次數為 <code>count = 2</code>。直接回傳 <code>2</code>。</li>
-</ul>
-</li>
-<li><strong>執行 <code>find hak</code>：</strong> <ul>
-<li><strong>走訪路徑：</strong> <code>h -&gt; a -&gt; k</code></li>
-<li>節點 <code>a</code> 之下不存在字元 <code>k</code> 的子節點。中斷搜尋，回傳 <code>0</code>。</li>
-</ul>
-</li>
-</ol>
-<h3>結構樹示意圖</h3>
-<div class="mermaid-wrap"><pre class="mermaid">graph TD
-    Root[&quot;Root&quot;]
-    H[&quot;h&lt;br/&gt;(count = 2)&quot;]
-    A[&quot;a&lt;br/&gt;(count = 2)&quot;]
-    C[&quot;c&lt;br/&gt;(count = 2)&quot;]
-    K[&quot;k&lt;br/&gt;(count = 2)&quot;]
-    E[&quot;e&lt;br/&gt;(count = 1)&quot;]
-    Rest[&quot;... (rrank)&quot;]
-
-    Root --&gt;|&#x27;h&#x27;| H
-    H --&gt;|&#x27;a&#x27;| A
-    A --&gt;|&#x27;c&#x27;| C
-    C --&gt;|&#x27;k&#x27;| K
-    K --&gt;|&#x27;e&#x27;| E
-    E --&gt; Rest</pre></div>
-<hr />
-<h2>6. 為什麼單純字串清單與線性搜尋會 TLE？</h2>
+<h3>6. 為什麼單純字串清單與線性搜尋會 TLE？</h3>
 <ul>
 <li><strong>Naive Approach (Slice Linear Scan)</strong>：<ul>
 <li>維護一個 <code>names []string</code> 切片，每次 <code>add</code> 耗費 <span class="math-inline">$O(1)$</span> 追加。</li>
@@ -669,7 +697,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ul>
 <hr />
-<h2>7. 複雜度深入分析 (Complexity Analysis)</h2>
+
+<h3>7. 複雜度深入分析 (Complexity Analysis)</h3>
 <ul>
 <li><strong>時間複雜度</strong>：<ul>
 <li><code>Add(name)</code>：<span class="math-inline">$O(L)$</span>，走訪 <span class="math-inline">$L$</span> 個字元，每步常數時間 <span class="math-inline">$O(1)$</span>。</li>
@@ -685,22 +714,28 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ul>
 <hr />
-<h2>8. 面試常見陷阱與 Corner Cases</h2>
+
+<h2>Sub-problems</h2>
+<ol>
+<li><strong>Prefix Insertion</strong> (<code>contacts.go</code>, <code>ContactsTrie.Add</code>): insert characters and increment node counters along the path. Time <code>O(L)</code>.</li>
+<li><strong>Prefix Count Query</strong> (<code>contacts.go</code>, <code>ContactsTrie.FindCount</code>): walk prefix edges and return the stored counter (<code>0</code> on miss). Time <code>O(L)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> creates a <code>ContactsTrie</code> via <code>NewContactsTrie()</code> and processes <code>Add</code> / <code>FindCount</code> operations.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Trie[&quot;ContactsTrie&quot;]
+    Trie --&gt; Add[&quot;Add(word) -&gt; increment prefixCount&quot;]
+    Trie --&gt; Find[&quot;FindCount(prefix) -&gt; return prefixCount&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<h3>8. 面試常見陷阱與 Corner Cases</h3>
 <ul>
 <li><strong>⚠️ <strong>單詞結束標記 vs 前綴計數</strong>：</strong> 一般 Trie 題目常需要 <code>isEnd bool</code>，但在本題中，即便字串沒有在該節點結束，只要有任何單詞路過該節點，它就是合法前綴；因此維護 <code>count</code> 遠比 <code>isEnd</code> 關鍵。</li>
 <li><strong>⚠️ <strong>陣列索引越界</strong>：</strong> 確保輸入字元僅有 <code>a-z</code>，索引公式 <code>char - 'a'</code> 範圍嚴格在 <span class="math-inline">$[0, 25]$</span>。</li>
 </ul>
 <hr />
-<h2>5. 資料規模與極端邊界條件 (Constraints &amp; Edge Cases)</h2>
-<p>| 參數                 | 數值範圍                       | 備註與考量                                             |
-| -------------------- | ------------------------------ | ------------------------------------------------------ | --- | ------- | ------- | -------------------- |
-| 總操作數 <span class="math-inline">$n$</span>         | <span class="math-inline">$1 \le n \le 10^5$</span>             | 查詢與新增次數均可達十萬次                             |
-| 字串長度 <span class="math-inline">$L$</span>         | <span class="math-inline">$1 \le                         | name                                                   | ,   | partial | \le 21$</span> | 字串短但查詢密度極高 |
-| 字元集 <span class="math-inline">$\Sigma$</span>      | 僅包含英文字母小寫 <code>a-z</code>       | 固定大小 26，適合靜態陣列索引                          |
-| 重複單詞插入         | 可能多次新增完全相同的名字     | 依題目定義，相同名字重複插入仍視為不同實例（累加計數） |
-| 前綴長度等於單詞長度 | <code>partial</code> 與某 <code>name</code> 完全相同 | 仍屬合法前綴，需正確計入                               |</p>
-<hr />
-<h2>9. 相關演算法與題目關聯 (Related Problems)</h2>
+
+<h2>Related Problems</h2>
+
 <ul>
 <li><a href="../../../hard/hackerrank/maximum_xor/index.html">Maximum XOR (Binary Trie &amp; Bitwise Greedy Search)</a>：探討基於 0-1 二元字典樹 (Binary Trie) 的數值位元貪婪搜尋，對比本題以 26 叉字元字典樹動態追蹤前綴覆蓋度。</li>
 </ul>

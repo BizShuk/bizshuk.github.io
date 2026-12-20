@@ -534,11 +534,37 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </div>
 
     <article id="readme-content">
-      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <h2>Problem</h2>
+<h3>1. 題目背景與來源</h3>
+<ul>
+<li><strong>類別</strong>：Graph Theory / Tarjan's Algorithm / Topological Sort / Critical Path Method (CPM)</li>
+<li><strong>難度分級</strong>：Hard</li>
+<li><strong>業務場景</strong>：<ul>
+<li><strong>Monorepo 與 CI/CD 構建排程</strong>：大型微服務專案中，模組間常因介面或型別定義引發循環依賴（Circular Dependencies）。傳統拓撲排程因循環報錯中斷，需先透過 Tarjan 縮點將循環組聚合為單一構建批次，再以 BFS 算出最大平行構建層級與最長工期關鍵路徑。</li>
+<li><strong>金融交易反洗錢 (AML)</strong>：偵測多帳戶之間的閉環循環洗錢交易（洗盤環），並以 BFS 廣度傳播分析資金向下游正常帳戶的污染程度。</li>
+</ul>
+</li>
+</ul>
+<hr />
+
+<h3>2. 題目完整描述 (Problem Statement)</h3>
+<p>給定一個包含 <span class="math-inline">$N$</span> 個任務（編號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$N-1$</span>）與有向依賴邊清單 <code>dependencies</code>（每條邊 <code>[u, v]</code> 表示任務 <span class="math-inline">$u$</span> 必須在任務 <span class="math-inline">$v$</span> 開始前完成，即 <span class="math-inline">$u \to v$</span>）。每個任務具有一個耗時 <code>taskDurations[i]</code>。</p>
+<p>圖中可能存在<strong>循環依賴（Cycles）</strong>。請設計一個排程解析器：</p>
+<ol>
+<li>使用 <strong>Tarjan DFS</strong> 找出圖中所有<strong>強連通分量 (Strongly Connected Components, SCC)</strong>。</li>
+<li>將相互循環依賴的任務縮點為超級節點，生成無環依賴圖（Component DAG）。同一 SCC 內的所有任務視為共同編譯/執行單元，其耗時為該 SCC 內各任務耗時之總和。</li>
+<li>在縮點後的 DAG 上，利用 <strong>BFS 拓撲分層（Kahn's Algorithm）</strong> 輸出各批次可平行執行的任務組（<code>BatchLayers</code>），並計算完成所有任務的最長關鍵路徑總耗時（<code>TotalDuration</code>）。</li>
+</ol>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
+<section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 先用 Tarjan DFS 依時間戳與 low 值將有環依賴縮點成無環 Component DAG, 再在 DAG 上用 Kahn BFS 依入度為 0 分層平行排程並遞推關鍵路徑總耗時.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -574,28 +600,20 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>1. 題目背景與來源</h2>
+    </section><h2>Data Structures</h2>
+<table><thead><tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Discovery/low-link slices &amp; Tarjan stack</td><td>DFS timestamps and active recursion stack</td><td>Identifies every strongly connected component in one linear pass</td><td><code>O(V + E)</code></td></tr>
+<tr><td><code>ComponentDAG</code></td><td>Condensed super-nodes, directed edges, and in-degrees</td><td>Collapses cycles into an acyclic graph suitable for topological scheduling</td><td><code>O(V + E)</code></td></tr>
+<tr><td>BFS queue</td><td>Zero-indegree super-nodes during Kahn's algorithm</td><td>Computes critical-path completion times on the condensed DAG</td><td><code>O(V + E)</code></td></tr>
+</tbody></table>
+<h2>Solving Direction</h2>
 <ul>
-<li><strong>類別</strong>：Graph Theory / Tarjan's Algorithm / Topological Sort / Critical Path Method (CPM)</li>
-<li><strong>難度分級</strong>：Hard</li>
-<li><strong>業務場景</strong>：<ul>
-<li><strong>Monorepo 與 CI/CD 構建排程</strong>：大型微服務專案中，模組間常因介面或型別定義引發循環依賴（Circular Dependencies）。傳統拓撲排程因循環報錯中斷，需先透過 Tarjan 縮點將循環組聚合為單一構建批次，再以 BFS 算出最大平行構建層級與最長工期關鍵路徑。</li>
-<li><strong>金融交易反洗錢 (AML)</strong>：偵測多帳戶之間的閉環循環洗錢交易（洗盤環），並以 BFS 廣度傳播分析資金向下游正常帳戶的污染程度。</li>
+<li>Run <strong>Tarjan's SCC</strong> to collapse every directed cycle into a single super-node.</li>
+<li>Build the <strong>condensed <code>ComponentDAG</code></strong> where each super-node carries aggregated task duration.</li>
+<li>Run <strong>Kahn's topological BFS</strong> over the DAG to compute earliest finish times and total schedule span.</li>
 </ul>
-</li>
-</ul>
-<hr />
-<h2>2. 題目完整描述 (Problem Statement)</h2>
-<p>給定一個包含 <span class="math-inline">$N$</span> 個任務（編號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$N-1$</span>）與有向依賴邊清單 <code>dependencies</code>（每條邊 <code>[u, v]</code> 表示任務 <span class="math-inline">$u$</span> 必須在任務 <span class="math-inline">$v$</span> 開始前完成，即 <span class="math-inline">$u \to v$</span>）。每個任務具有一個耗時 <code>taskDurations[i]</code>。</p>
-<p>圖中可能存在<strong>循環依賴（Cycles）</strong>。請設計一個排程解析器：</p>
-<ol>
-<li>使用 <strong>Tarjan DFS</strong> 找出圖中所有<strong>強連通分量 (Strongly Connected Components, SCC)</strong>。</li>
-<li>將相互循環依賴的任務縮點為超級節點，生成無環依賴圖（Component DAG）。同一 SCC 內的所有任務視為共同編譯/執行單元，其耗時為該 SCC 內各任務耗時之總和。</li>
-<li>在縮點後的 DAG 上，利用 <strong>BFS 拓撲分層（Kahn's Algorithm）</strong> 輸出各批次可平行執行的任務組（<code>BatchLayers</code>），並計算完成所有任務的最長關鍵路徑總耗時（<code>TotalDuration</code>）。</li>
-</ol>
-<hr />
-<h2>3. 架構設計：為什麼是 DFS + BFS？</h2>
-<h3>職責分工</h3>
+<h3>3. 架構設計：為什麼是 DFS + BFS？</h3>
+<h4>職責分工</h4>
 <ol>
 <li><strong>Phase 1 (DFS - 拓撲降維與連通分解)</strong>：<ul>
 <li>有向圖若含有環，則不存在全域拓撲序，一般的 BFS 或動態規劃直接失效。</li>
@@ -631,7 +649,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
     OriginalGraph ==&gt; CondensedDAG ==&gt; BFSSchedule</pre></div>
 <hr />
-<h2>4. 複雜度分析 (Complexity Analysis)</h2>
+
+<h3>4. 複雜度分析 (Complexity Analysis)</h3>
 <ul>
 <li><strong>時間複雜度</strong>：<ul>
 <li>Tarjan DFS 走訪：<span class="math-inline">$O(V + E)$</span>，每條邊與節點各被訪問常數次。</li>
@@ -644,7 +663,22 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>空間複雜度</strong>：<span class="math-inline">$O(V + E)$</span>，用於鄰接表、走訪堆疊、時間戳陣列與縮點後 DAG。</li>
 </ul>
 <hr />
-<h2>5. 常見邊界與 Corner Cases</h2>
+
+<h2>Sub-problems</h2>
+<ol>
+<li><strong>Tarjan SCC Decomposition</strong> (<code>strongly_connected_components.go</code>, <code>FindSCCsTarjan</code>): find all strongly connected components. Time <code>O(V + E)</code>.</li>
+<li><strong>DAG Condensation</strong> (<code>strongly_connected_components.go</code>, <code>BuildCondensedDAG</code>): map SCCs to super-nodes and deduplicate inter-component edges. Time <code>O(V + E)</code>.</li>
+<li><strong>Topological Schedule</strong> (<code>strongly_connected_components.go</code>, <code>ScheduleTasksWithCycles</code>): propagate durations across the condensed DAG using BFS. Time <code>O(V + E)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> invokes <code>ScheduleTasksWithCycles</code>, which chains <code>FindSCCsTarjan</code>, <code>BuildCondensedDAG</code>, and topological DP.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Sched[&quot;ScheduleTasksWithCycles&quot;]
+    Sched --&gt; Tarjan[&quot;FindSCCsTarjan&quot;]
+    Tarjan --&gt; Condense[&quot;BuildCondensedDAG&quot;]
+    Condense --&gt; Kahn[&quot;Topological BFS DP&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<h3>5. 常見邊界與 Corner Cases</h3>
 <ol>
 <li><strong>圖中無任何環（本身即為 DAG）</strong>：每個節點自成一個大小為 1 的 SCC，正常進行 BFS 拓撲排程。</li>
 <li><strong>全圖單一大環</strong>：所有節點收縮為單一超級節點，批次層數為 1，耗時為所有節點耗時總和。</li>

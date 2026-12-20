@@ -534,11 +534,40 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </div>
 
     <article id="readme-content">
-      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <h2>Problem</h2>
+<h3>1. 題目背景與 LeetCode 來源</h3>
+<ul>
+<li><strong>LeetCode 題號</strong>：126. Word Ladder II</li>
+<li><strong>難度分級</strong>：Hard</li>
+<li><strong>業務場景</strong>：</li>
+<li><strong>生物資訊學</strong>：DNA/RNA 密碼子最小突變鏈條全路徑追蹤，尋找演化分支中的所有關鍵中間過渡態。</li>
+<li><strong>狀態機合約審計</strong>：在分散式狀態機或智慧合約升級中，枚舉由起始合法狀態變更至目標狀態的所有最短安全遷移步驟。</li>
+</ul>
+<hr />
+
+<h3>2. 題目完整描述 (Problem Statement)</h3>
+<p>給定兩個單字 <code>beginWord</code> 和 <code>endWord</code>，以及一個字典清單 <code>wordList</code>。
+每次轉換只能改變一個字母，且轉換過程中的每一個中間單字都必須存在於 <code>wordList</code> 中（<code>beginWord</code> 本身不需要在 <code>wordList</code> 中）。</p>
+<p>請找出所有從 <code>beginWord</code> 到 <code>endWord</code> 的<strong>最短轉換序列 (Shortest Transformation Sequences)</strong>。
+若不存在任何可達轉換序列，則回傳空陣列。</p>
+<ul>
+<li><strong>輸入參數</strong>：</li>
+<li><code>beginWord</code> (<code>string</code>)：起始單字。</li>
+<li><code>endWord</code> (<code>string</code>)：目標單字。</li>
+<li><code>wordList</code> (<code>[]string</code>)：合法單字字典。</li>
+<li><strong>回傳值</strong>：</li>
+<li><code>[][]string</code>：所有長度均為最短距離的轉換序列清單。</li>
+</ul>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
+<section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 先用 BFS 逐層擴展並記錄前驅節點建出最短路徑 DAG, 再從 endWord 沿 DAG 反向 DFS 回溯枚舉所有最短序列.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -574,32 +603,20 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>1. 題目背景與 LeetCode 來源</h2>
+    </section><h2>Data Structures</h2>
+<table><thead><tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Word set (<code>map[string]bool</code>) &amp; BFS queue</td><td>Remaining unvisited dictionary words and current level frontier</td><td>Finds the exact shortest transformation depth while pruning longer paths</td><td><code>O(N × L)</code></td></tr>
+<tr><td>Predecessor DAG (<code>map[string][]string</code>)</td><td>All valid shortest-path parent transitions</td><td>Lets DFS reconstruct every shortest ladder without re-searching dead ends</td><td><code>O(N × L)</code></td></tr>
+</tbody></table>
+<h2>Solving Direction</h2>
 <ul>
-<li><strong>LeetCode 題號</strong>：126. Word Ladder II</li>
-<li><strong>難度分級</strong>：Hard</li>
-<li><strong>業務場景</strong>：</li>
-<li><strong>生物資訊學</strong>：DNA/RNA 密碼子最小突變鏈條全路徑追蹤，尋找演化分支中的所有關鍵中間過渡態。</li>
-<li><strong>狀態機合約審計</strong>：在分散式狀態機或智慧合約升級中，枚舉由起始合法狀態變更至目標狀態的所有最短安全遷移步驟。</li>
+<li>Run <strong>level-by-level BFS</strong> first to discover the minimum depth and build a shortest-path DAG of parent edges.</li>
+<li>Only mark words visited <strong>after finishing the entire level</strong> so multiple shortest paths converging on the same word are preserved.</li>
+<li>Backtrack via <strong>DFS from <code>endWord</code> to <code>beginWord</code></strong> on the DAG to enumerate every shortest sequence.</li>
 </ul>
-<hr />
-<h2>2. 題目完整描述 (Problem Statement)</h2>
-<p>給定兩個單字 <code>beginWord</code> 和 <code>endWord</code>，以及一個字典清單 <code>wordList</code>。
-每次轉換只能改變一個字母，且轉換過程中的每一個中間單字都必須存在於 <code>wordList</code> 中（<code>beginWord</code> 本身不需要在 <code>wordList</code> 中）。</p>
-<p>請找出所有從 <code>beginWord</code> 到 <code>endWord</code> 的<strong>最短轉換序列 (Shortest Transformation Sequences)</strong>。
-若不存在任何可達轉換序列，則回傳空陣列。</p>
-<ul>
-<li><strong>輸入參數</strong>：</li>
-<li><code>beginWord</code> (<code>string</code>)：起始單字。</li>
-<li><code>endWord</code> (<code>string</code>)：目標單字。</li>
-<li><code>wordList</code> (<code>[]string</code>)：合法單字字典。</li>
-<li><strong>回傳值</strong>：</li>
-<li><code>[][]string</code>：所有長度均為最短距離的轉換序列清單。</li>
-</ul>
-<hr />
-<h2>3. 架構設計：為什麼是 BFS + DFS？</h2>
+<h3>3. 架構設計：為什麼是 BFS + DFS？</h3>
 <p>此題若單純使用 DFS 回溯，搜尋樹極為龐大（最壞情況 <span class="math-inline">$O(N!)$</span>），必然超時（TLE）；若單純使用 BFS 佇列儲存整條路徑，每一層佇列中會複製龐大的字串陣列，引發記憶體爆炸（MLE）。</p>
-<h3>最佳實踐：職責嚴格分離</h3>
+<h4>最佳實踐：職責嚴格分離</h4>
 <ol>
 <li><strong>Phase 1 (BFS 廣度定界與前驅 DAG 建構)</strong>：
    - 透過通配符索引（Wildcard Pattern Indexing，如 <code>h*t</code>）將單字相鄰圖建構複雜度降至 <span class="math-inline">$O(N \cdot L^2)$</span>。
@@ -628,7 +645,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
         hot -.-&gt; hit
     end</pre></div>
 <hr />
-<h2>4. 複雜度分析 (Complexity Analysis)</h2>
+
+<h3>4. 複雜度分析 (Complexity Analysis)</h3>
 <ul>
 <li><strong>時間複雜度</strong>：</li>
 <li><strong>字典圖索引建構：</strong> <span class="math-inline">$O(N \cdot L^2)$</span>，其中 <span class="math-inline">$N$</span> 為字典單字數，<span class="math-inline">$L$</span> 為單字長度。</li>
@@ -638,7 +656,20 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>空間複雜度</strong>：<span class="math-inline">$O(N \cdot L)$</span>，用於存儲字典圖模式索引、距離陣列與前驅節點鄰接表。</li>
 </ul>
 <hr />
-<h2>5. 常見邊界與 Corner Cases</h2>
+
+<h2>Sub-problems</h2>
+<ol>
+<li><strong>Shortest-Path DAG Construction</strong> (<code>word_ladder_ii.go</code>, <code>FindLadders</code>): level-order BFS collecting valid predecessor edges.</li>
+<li><strong>Path Reconstruction</strong> (<code>word_ladder_ii.go</code>, <code>FindLadders</code>): DFS backtracking along the DAG to emit all shortest word ladders.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> invokes <code>Example_wordLadderII()</code> calling <code>FindLadders(beginWord, endWord, wordList)</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Solve[&quot;FindLadders&quot;]
+    Solve --&gt; BFS[&quot;Level BFS -&gt; predecessor DAG&quot;]
+    BFS --&gt; DFS[&quot;DFS backtrack -&gt; all shortest paths&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<h3>5. 常見邊界與 Corner Cases</h3>
 <ol>
 <li><strong>目標單字不存在</strong>：<code>endWord</code> 不在 <code>wordList</code> 內，直接返回空陣列。</li>
 <li><strong>起點即終點</strong>：<code>beginWord == endWord</code>，返回包含單一元素的路徑 <code>[[beginWord]]</code>。</li>
@@ -646,7 +677,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>多個等長最短路徑</strong>：同一個前驅節點會有多個合法的下一個單字（如 <code>dot</code> 與 <code>lot</code> 皆通向 <code>cog</code>），必須保證所有等長路徑皆被完整輸出且不遺漏。</li>
 </ol>
 <hr />
-<h2>6. 相關演算法與題目關聯 (Related Problems)</h2>
+
+<h2>Related Problems</h2>
+
 <ul>
 <li><a href="../../general/edit_distance/index.html">Edit Distance in a Word Ladder</a>：同樣使用通配符圖索引與 BFS 求最短轉換距離（單純求最小轉換步數 <span class="math-inline">$O(V+E)$</span>），可作為本題 Phase 1 單字相鄰圖與最短距離搜尋的基礎原型。</li>
 </ul>

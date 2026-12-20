@@ -534,11 +534,83 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </div>
 
     <article id="readme-content">
-      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <h2>Problem</h2>
+<h3>1. 題目背景與 HackerRank 來源</h3>
+<ul>
+<li><strong>HackerRank 類別</strong>：Dynamic Programming / Bit Manipulation / NP-Hard Optimizations</li>
+<li><strong>難度分級</strong>：Hard / Advanced</li>
+<li><strong>業務場景</strong>：外送車隊多點配送最短路徑路徑規劃、專案人力資源與任務指派最佳化 (Hungarian Algorithm 替代方案)、電路板打孔機最佳鑽孔移動軌跡。</li>
+</ul>
+<hr />
+
+<h3>2. 題目完整描述 (Problem Statement)</h3>
+<p>本模組收錄狀態壓縮動態規劃 (Bitmask DP) 最具代表性的兩大經典難題：</p>
+<h4>問題一：旅行推銷員問題 (Traveling Salesperson Problem, TSP)</h4>
+<p>給定 <span class="math-inline">$n$</span> 座城市（編號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$n - 1$</span>）以及城市間的距離矩陣 <span class="math-inline">$dist$</span>，其中 <span class="math-inline">$dist[i][j]$</span> 代表從城市 <span class="math-inline">$i$</span> 直達城市 <span class="math-inline">$j$</span> 的花費或距離。
+請尋找一條旅行路徑，滿足：</p>
+<ol>
+<li>從城市 <span class="math-inline">$0$</span> 出發。</li>
+<li>恰好經過其他所有城市各一次。</li>
+<li>最終返回起點城市 <span class="math-inline">$0$</span>。
+   計算出完成整趟旅程的<strong>最小總花費（最短漢米爾頓迴路）</strong>。</li>
+</ol>
+<h4>問題二：最小成本任務指派 (Min-Cost Assignment)</h4>
+<p>給定 <span class="math-inline">$n$</span> 位工人與 <span class="math-inline">$n$</span> 項工作，已知矩陣 <span class="math-inline">$cost[i][j]$</span> 表示指派工人 <span class="math-inline">$i$</span> 執行工作 <span class="math-inline">$j$</span> 的成本。
+每位工人必須恰好負責一項工作，且每項工作只能由一位工人執行。求將所有工作指派完畢的<strong>最小總成本</strong>。</p>
+<hr />
+
+<h3>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h3>
+<ul>
+<li><strong>輸入參數</strong>：<ul>
+<li><code>dist</code> (<code>[][]int</code>)：<span class="math-inline">$n \times n$</span> 的非負距離矩陣。</li>
+<li><code>cost</code> (<code>[][]int</code>)：<span class="math-inline">$n \times n$</span> 的工作指派花費矩陣。</li>
+</ul>
+</li>
+<li><strong>回傳值</strong>：<ul>
+<li><code>int</code>：最小花費。若無法連通或形成合法迴路，則回傳 <code>-1</code>。</li>
+</ul>
+</li>
+</ul>
+<hr />
+
+<h3>4. 範例演示與圖解 (Example Walkthrough)</h3>
+<h4>TSP 4 城市範例</h4>
+<p>距離矩陣：</p>
+<div class="highlight"><pre><span></span><code>       0   1   2   3
+  0 [  0, 10, 15, 20 ]
+  1 [ 10,  0, 35, 25 ]
+  2 [ 15, 35,  0, 30 ]
+  3 [ 20, 25, 30,  0 ]
+</code></pre></div>
+
+<h4>最佳路徑分析</h4>
+<ul>
+<li>嘗試路徑 <span class="math-inline">$0 \to 1 \to 3 \to 2 \to 0$</span>：
+  <div class="math-display">$$\text{Cost} = dist[0][1] + dist[1][3] + dist[3][2] + dist[2][0] = 10 + 25 + 30 + 15 = 80$$</div></li>
+<li>嘗試路徑 <span class="math-inline">$0 \to 2 \to 1 \to 3 \to 0$</span>：
+  <div class="math-display">$$\text{Cost} = 15 + 35 + 25 + 20 = 95$$</div></li>
+<li>窮舉驗證可知，最小可能迴路成本為 <strong>80</strong>。</li>
+</ul>
+<div class="mermaid-wrap"><pre class="mermaid">graph LR
+    C0[&quot;City 0 (Start/End)&quot;]
+    C1[&quot;City 1&quot;]
+    C2[&quot;City 2&quot;]
+    C3[&quot;City 3&quot;]
+
+    C0 --&gt;|10| C1
+    C1 --&gt;|25| C3
+    C3 --&gt;|30| C2
+    C2 --&gt;|15| C0</pre></div>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
+<section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 用二進位 mask 壓縮已訪集合, TSP 以 dp[mask][u] 枚舉下一城最後補回起點邊, 任務指派靠 OnesCount(mask) 對應工人壓成一維.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -574,71 +646,17 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>1. 題目背景與 HackerRank 來源</h2>
+    </section><h2>Data Structures</h2>
+<table><thead><tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr></thead><tbody>
+<tr><td>DP table <code>dp[mask][last]</code> (TSP) / <code>dp[mask]</code> (Assignment)</td><td>Minimum cost over visited subset <code>mask</code></td><td>Encodes permutations as subsets, reducing <code>O(N!)</code> to <code>O(2^N × N^2)</code> or <code>O(2^N × N)</code></td><td><code>O(2^N × N)</code> space</td></tr>
+</tbody></table>
+<h2>Solving Direction</h2>
 <ul>
-<li><strong>HackerRank 類別</strong>：Dynamic Programming / Bit Manipulation / NP-Hard Optimizations</li>
-<li><strong>難度分級</strong>：Hard / Advanced</li>
-<li><strong>業務場景</strong>：外送車隊多點配送最短路徑路徑規劃、專案人力資源與任務指派最佳化 (Hungarian Algorithm 替代方案)、電路板打孔機最佳鑽孔移動軌跡。</li>
+<li>Brute-force permutation enumeration explodes factorially (<strong><code>O(N!)</code></strong>).</li>
+<li>Encode the visited/assigned set as an integer <strong>bitmask</strong> of length <code>N</code>.</li>
+<li>Transition by turning on one unset bit at a time: <code>nextMask = mask | (1 &lt;&lt; next)</code>.</li>
 </ul>
-<hr />
-<h2>2. 題目完整描述 (Problem Statement)</h2>
-<p>本模組收錄狀態壓縮動態規劃 (Bitmask DP) 最具代表性的兩大經典難題：</p>
-<h3>問題一：旅行推銷員問題 (Traveling Salesperson Problem, TSP)</h3>
-<p>給定 <span class="math-inline">$n$</span> 座城市（編號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$n - 1$</span>）以及城市間的距離矩陣 <span class="math-inline">$dist$</span>，其中 <span class="math-inline">$dist[i][j]$</span> 代表從城市 <span class="math-inline">$i$</span> 直達城市 <span class="math-inline">$j$</span> 的花費或距離。
-請尋找一條旅行路徑，滿足：</p>
-<ol>
-<li>從城市 <span class="math-inline">$0$</span> 出發。</li>
-<li>恰好經過其他所有城市各一次。</li>
-<li>最終返回起點城市 <span class="math-inline">$0$</span>。
-   計算出完成整趟旅程的<strong>最小總花費（最短漢米爾頓迴路）</strong>。</li>
-</ol>
-<h3>問題二：最小成本任務指派 (Min-Cost Assignment)</h3>
-<p>給定 <span class="math-inline">$n$</span> 位工人與 <span class="math-inline">$n$</span> 項工作，已知矩陣 <span class="math-inline">$cost[i][j]$</span> 表示指派工人 <span class="math-inline">$i$</span> 執行工作 <span class="math-inline">$j$</span> 的成本。
-每位工人必須恰好負責一項工作，且每項工作只能由一位工人執行。求將所有工作指派完畢的<strong>最小總成本</strong>。</p>
-<hr />
-<h2>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h2>
-<ul>
-<li><strong>輸入參數</strong>：<ul>
-<li><code>dist</code> (<code>[][]int</code>)：<span class="math-inline">$n \times n$</span> 的非負距離矩陣。</li>
-<li><code>cost</code> (<code>[][]int</code>)：<span class="math-inline">$n \times n$</span> 的工作指派花費矩陣。</li>
-</ul>
-</li>
-<li><strong>回傳值</strong>：<ul>
-<li><code>int</code>：最小花費。若無法連通或形成合法迴路，則回傳 <code>-1</code>。</li>
-</ul>
-</li>
-</ul>
-<hr />
-<h2>4. 範例演示與圖解 (Example Walkthrough)</h2>
-<h3>TSP 4 城市範例</h3>
-<p>距離矩陣：</p>
-<div class="highlight"><pre><span></span><code>       0   1   2   3
-  0 [  0, 10, 15, 20 ]
-  1 [ 10,  0, 35, 25 ]
-  2 [ 15, 35,  0, 30 ]
-  3 [ 20, 25, 30,  0 ]
-</code></pre></div>
-
-<h3>最佳路徑分析</h3>
-<ul>
-<li>嘗試路徑 <span class="math-inline">$0 \to 1 \to 3 \to 2 \to 0$</span>：
-  <div class="math-display">$$\text{Cost} = dist[0][1] + dist[1][3] + dist[3][2] + dist[2][0] = 10 + 25 + 30 + 15 = 80$$</div></li>
-<li>嘗試路徑 <span class="math-inline">$0 \to 2 \to 1 \to 3 \to 0$</span>：
-  <div class="math-display">$$\text{Cost} = 15 + 35 + 25 + 20 = 95$$</div></li>
-<li>窮舉驗證可知，最小可能迴路成本為 <strong>80</strong>。</li>
-</ul>
-<div class="mermaid-wrap"><pre class="mermaid">graph LR
-    C0[&quot;City 0 (Start/End)&quot;]
-    C1[&quot;City 1&quot;]
-    C2[&quot;City 2&quot;]
-    C3[&quot;City 3&quot;]
-
-    C0 --&gt;|10| C1
-    C1 --&gt;|25| C3
-    C3 --&gt;|30| C2
-    C2 --&gt;|15| C0</pre></div>
-<hr />
-<h2>5. 為什麼暴力排列會引發宇宙級運算崩潰？(Factorial Explosion)</h2>
+<h3>5. 為什麼暴力排列會引發宇宙級運算崩潰？(Factorial Explosion)</h3>
 <ul>
 <li><strong>暴力枚舉全排列 (<span class="math-inline">$O(n!)$</span>)</strong>：<ul>
 <li>城市間拜訪順序的全排列為 <span class="math-inline">$n!$</span>。</li>
@@ -657,8 +675,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ul>
 <hr />
-<h2>6. 狀態設計與位元運算轉移 (Bitmask State Transitions)</h2>
-<h3>TSP 轉移方程式</h3>
+
+<h3>6. 狀態設計與位元運算轉移 (Bitmask State Transitions)</h3>
+<h4>TSP 轉移方程式</h4>
 <ul>
 <li><strong>狀態定義</strong>：<span class="math-inline">$dp[mask][u]$</span><ul>
 <li><code>mask</code>：一個 <span class="math-inline">$n$</span> 位元的二進位數，若第 <span class="math-inline">$i$</span> 位為 1，表示城市 <span class="math-inline">$i$</span> 已經被拜訪過。</li>
@@ -671,14 +690,15 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>迴路閉合 (Closing the Cycle)</strong>：遍歷最後停留在所有 <span class="math-inline">$u &gt; 0$</span> 的全滿狀態 <span class="math-inline">$mask = (1 \ll n) - 1$</span>，加上返回起點 <span class="math-inline">$0$</span> 的邊：
   <div class="math-display">$$Answer = \min_{1 \le u &lt; n} (\, dp[(1 \ll n) - 1][u] + dist[u][0] \,)$$</div></li>
 </ul>
-<h3>任務指派轉移方程式</h3>
+<h4>任務指派轉移方程式</h4>
 <ul>
 <li><strong>利用 <code>worker = bits.OnesCount(mask)</code>：</strong> 目前已分配的工作數量恰好等於下一位待分配工人的索引。</li>
 <li>狀態維度直接降為<strong>一維</strong> <span class="math-inline">$dp[mask]$</span>（大小為 <span class="math-inline">$2^n$</span>）：
   <div class="math-display">$$dp[mask \mid (1 \ll j)] = \min(\, dp[mask \mid (1 \ll j)],\; dp[mask] + cost[worker][j] \,)$$</div></li>
 </ul>
 <hr />
-<h2>7. 複雜度深入分析 (Complexity Analysis)</h2>
+
+<h3>7. 複雜度深入分析 (Complexity Analysis)</h3>
 <ul>
 <li><strong>TSP 複雜度</strong>：<ul>
 <li><strong>狀態總數：</strong> <span class="math-inline">$2^n \times n$</span>。</li>
@@ -696,7 +716,21 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ul>
 <hr />
-<h2>8. 面試常見陷阱與 Corner Cases</h2>
+
+<h2>Sub-problems</h2>
+<ol>
+<li><strong>Traveling Salesperson DP</strong> (<code>bitmask_dp.go</code>, <code>TSP</code>): track <code>dp[mask][city]</code> and close the tour back to start. Time <code>O(2^N × N^2)</code>.</li>
+<li><strong>Minimum-Cost Assignment DP</strong> (<code>bitmask_dp.go</code>, <code>MinCostAssignment</code>): assign task <code>popcount(mask)</code> to each unassigned worker. Time <code>O(2^N × N)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> runs both <code>Example_tsp()</code> and <code>Example_assignment()</code>, delegating to <code>TSP</code> and <code>MinCostAssignment</code> in <code>bitmask_dp.go</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; TSP[&quot;TSP(dist)&quot;]
+    Main --&gt; Assign[&quot;MinCostAssignment(cost)&quot;]
+    TSP --&gt; Mask1[&quot;dp[mask][last]&quot;]
+    Assign --&gt; Mask2[&quot;dp[mask]&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<h3>8. 面試常見陷阱與 Corner Cases</h3>
 <ul>
 <li><strong>⚠️ <strong>非連通圖或無合法迴路</strong>：</strong> 若某些城市間不可達（邊權為無窮大），可能無法訪問所有城市。必須使用防溢位無窮大（如 <code>math.MaxInt32 / 2</code>）並在最終檢查是否大於等於無窮大，回傳 <code>-1</code>。</li>
 <li><strong>⚠️ <strong>起點位元強制固定</strong>：</strong> 推銷員固定由城市 0 出發，因此外層迴圈中所有合法的 <code>mask</code> 其第 0 位必須為 1（即 <code>(mask &amp; 1) != 0</code>），忽略不含城市 0 的無效狀態，節省一半常數時間。</li>

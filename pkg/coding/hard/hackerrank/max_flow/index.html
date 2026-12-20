@@ -534,11 +534,92 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </div>
 
     <article id="readme-content">
-      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <h2>Problem</h2>
+<h3>1. 題目背景與 HackerRank 來源</h3>
+<ul>
+<li><strong>HackerRank 類別</strong>：Graph Theory / Network Flow / Bipartite Matching</li>
+<li><strong>難度分級</strong>：Hard / Advanced</li>
+<li><strong>業務場景</strong>：資料中心跨主機網路頻寬排程、航班機組人員最佳化排班分配、供應鏈物流管線最大吞吐量計算。</li>
+</ul>
+<hr />
+
+<h3>2. 題目完整描述 (Problem Statement)</h3>
+<p>給定一個具有 <span class="math-inline">$n$</span> 個頂點（標號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$n - 1$</span>）的有向圖，每條邊具有一個最大傳輸容量 <span class="math-inline">$c(u, v) \ge 0$</span>。
+指定源點 (Source) <span class="math-inline">$s$</span> 與匯點 (Sink) <span class="math-inline">$t$</span>。在滿足下列兩項物理限制下，請計算從 <span class="math-inline">$s$</span> 輸送至 <span class="math-inline">$t$</span> 的<strong>最大網絡流量 (Maximum Flow)</strong>：</p>
+<ol>
+<li><strong>容量限制 (Capacity Constraint)</strong>：每條邊上的流量不得超過該邊容量，即 <span class="math-inline">$0 \le f(u, v) \le c(u, v)$</span>。</li>
+<li><strong>流量守恆 (Flow Conservation)</strong>：除源點 <span class="math-inline">$s$</span> 與匯點 <span class="math-inline">$t$</span> 外，任何中間節點的流入總量必須嚴格等於流出總量：
+   <div class="math-display">$$\sum_{u} f(u, v) = \sum_{w} f(v, w) \quad (\forall v \neq s, t)$$</div></li>
+</ol>
+<p>此外，模組支援將<strong>最大二分圖匹配 (Maximum Bipartite Matching)</strong> 問題正規化為最大流問題並求解。</p>
+<hr />
+
+<h3>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h3>
+<ul>
+<li><strong>輸入參數</strong>：<ul>
+<li><code>MaxFlowDinic</code>：節點數 <code>vertexCount</code>、邊資訊 <code>[fromNode, toNode, capacity]</code>、源點 <code>sourceNode</code>、匯點 <code>sinkNode</code>。</li>
+<li><code>MaxBipartiteMatching</code>：左側集合大小 <code>leftSize</code>、右側集合大小 <code>rightSize</code>、匹配對 <code>[leftNode, rightNode]</code>（其中 <span class="math-inline">$leftNode \in [0, leftSize-1], rightNode \in [0, rightSize-1]$</span>）。</li>
+</ul>
+</li>
+<li><strong>回傳值</strong>：<ul>
+<li><code>int</code>：最大可輸送流量或最大匹配數對。</li>
+</ul>
+</li>
+</ul>
+<hr />
+
+<h3>4. 範例演示與圖解 (Example Walkthrough)</h3>
+<h4>範例輸入：經典 4 節點菱形網絡</h4>
+<ul>
+<li>節點數 <span class="math-inline">$n = 4$</span>，源點 <span class="math-inline">$s = 0$</span>，匯點 <span class="math-inline">$t = 3$</span></li>
+<li><strong>邊容量：</strong> <code>(0 -&gt; 1, cap: 10)
+    (0 -&gt; 2, cap: 10)
+    (1 -&gt; 2, cap: 2)
+    (1 -&gt; 3, cap: 4)
+    (2 -&gt; 3, cap: 9)</code></li>
+</ul>
+<div class="mermaid-wrap"><pre class="mermaid">graph LR
+    N0[&quot;Node 0 (Source)&quot;]
+    N1[&quot;Node 1&quot;]
+    N2[&quot;Node 2&quot;]
+    N3[&quot;Node 3 (Sink)&quot;]
+
+    N0 --&gt;|cap: 10| N1
+    N0 --&gt;|cap: 10| N2
+    N1 --&gt;|cap: 2| N2
+    N1 --&gt;|cap: 4| N3
+    N2 --&gt;|cap: 9| N3</pre></div>
+<h4>逐步增廣演練</h4>
+<ol>
+<li><strong>BFS 建立分層圖</strong>：<ul>
+<li><span class="math-inline">$level[0] = 0$</span></li>
+<li><span class="math-inline">$level[1] = 1, level[2] = 1$</span></li>
+<li><span class="math-inline">$level[3] = 2$</span></li>
+</ul>
+</li>
+<li><strong>DFS 尋找阻塞流 (Blocking Flow)</strong>：<ul>
+<li><strong>路徑 1：</strong> <span class="math-inline">$0 \to 1 \to 3$</span>（瓶頸為邊 <span class="math-inline">$1 \to 3$</span>，容量 4）<span class="math-inline">$\implies$</span> 推送流量 4。</li>
+<li><strong>路徑 2：</strong> <span class="math-inline">$0 \to 2 \to 3$</span>（瓶頸為邊 <span class="math-inline">$2 \to 3$</span>，容量 9）<span class="math-inline">$\implies$</span> 推送流量 9。</li>
+<li>此時 <span class="math-inline">$level[3] = 2$</span> 的增廣路徑全滿，本輪分層圖阻塞流總和為 <span class="math-inline">$4 + 9 = 13$</span>。</li>
+</ul>
+</li>
+<li><strong>第二輪 BFS</strong>：<ul>
+<li>邊 <span class="math-inline">$1 \to 3$</span> 已滿（剩餘容量 0），邊 <span class="math-inline">$2 \to 3$</span> 已滿。</li>
+<li>匯點 3 不可達！BFS 回傳 <code>false</code>。演算法結束。</li>
+</ul>
+</li>
+<li><strong>最大流結果</strong>：<span class="math-inline">$13$</span>。</li>
+</ol>
+<hr />
+
+
+<img alt="Problem Diagram" src="problem.svg" />
+<section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> Dinic 先用 BFS 建分層圖確認可達匯點, 再用 DFS 搭配當前弧優化與反向邊一次推完阻塞流.</p>
 </blockquote>
 <hr />
+
 </section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
@@ -574,7 +655,18 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section><h2>6. 演算法對比與 Dinic 優勢 (Why Dinic's Algorithm?)</h2>
+    </section><h2>Data Structures</h2>
+<table><thead><tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr></thead><tbody>
+<tr><td><code>FlowEdge</code> residual graph</td><td><code>to</code>, <code>rev</code> index, and remaining <code>cap</code></td><td>Supports O(1) residual updates for both forward and reverse edges</td><td><code>O(V + E)</code> space</td></tr>
+<tr><td><code>level []int</code> &amp; <code>ptr []int</code></td><td>BFS shortest-path level graph and current-arc pointers</td><td>Prevents re-scanning saturated edges in Dinic's blocking-flow phase</td><td><code>O(V)</code> space</td></tr>
+</tbody></table>
+<h2>Solving Direction</h2>
+<ul>
+<li>Reduce bipartite matching or capacity routing to a <strong>directed flow network</strong> with source and sink.</li>
+<li>Use <strong>Dinic's algorithm</strong>: build a level graph with BFS, then push blocking flow with DFS and current-arc optimization.</li>
+<li>Repeat until BFS can no longer reach the sink; accumulated pushed flow is the <strong>maximum flow</strong>.</li>
+</ul>
+<h3>6. 演算法對比與 Dinic 優勢 (Why Dinic's Algorithm?)</h3>
 <table>
 <thead>
 <tr>
@@ -606,80 +698,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tbody>
 </table>
 <hr />
-<h2>1. 題目背景與 HackerRank 來源</h2>
-<ul>
-<li><strong>HackerRank 類別</strong>：Graph Theory / Network Flow / Bipartite Matching</li>
-<li><strong>難度分級</strong>：Hard / Advanced</li>
-<li><strong>業務場景</strong>：資料中心跨主機網路頻寬排程、航班機組人員最佳化排班分配、供應鏈物流管線最大吞吐量計算。</li>
-</ul>
-<hr />
-<h2>2. 題目完整描述 (Problem Statement)</h2>
-<p>給定一個具有 <span class="math-inline">$n$</span> 個頂點（標號 <span class="math-inline">$0$</span> 至 <span class="math-inline">$n - 1$</span>）的有向圖，每條邊具有一個最大傳輸容量 <span class="math-inline">$c(u, v) \ge 0$</span>。
-指定源點 (Source) <span class="math-inline">$s$</span> 與匯點 (Sink) <span class="math-inline">$t$</span>。在滿足下列兩項物理限制下，請計算從 <span class="math-inline">$s$</span> 輸送至 <span class="math-inline">$t$</span> 的<strong>最大網絡流量 (Maximum Flow)</strong>：</p>
-<ol>
-<li><strong>容量限制 (Capacity Constraint)</strong>：每條邊上的流量不得超過該邊容量，即 <span class="math-inline">$0 \le f(u, v) \le c(u, v)$</span>。</li>
-<li><strong>流量守恆 (Flow Conservation)</strong>：除源點 <span class="math-inline">$s$</span> 與匯點 <span class="math-inline">$t$</span> 外，任何中間節點的流入總量必須嚴格等於流出總量：
-   <div class="math-display">$$\sum_{u} f(u, v) = \sum_{w} f(v, w) \quad (\forall v \neq s, t)$$</div></li>
-</ol>
-<p>此外，模組支援將<strong>最大二分圖匹配 (Maximum Bipartite Matching)</strong> 問題正規化為最大流問題並求解。</p>
-<hr />
-<h2>3. 函式簽名與參數規格 (Function Signature &amp; Parameters)</h2>
-<ul>
-<li><strong>輸入參數</strong>：<ul>
-<li><code>MaxFlowDinic</code>：節點數 <code>vertexCount</code>、邊資訊 <code>[fromNode, toNode, capacity]</code>、源點 <code>sourceNode</code>、匯點 <code>sinkNode</code>。</li>
-<li><code>MaxBipartiteMatching</code>：左側集合大小 <code>leftSize</code>、右側集合大小 <code>rightSize</code>、匹配對 <code>[leftNode, rightNode]</code>（其中 <span class="math-inline">$leftNode \in [0, leftSize-1], rightNode \in [0, rightSize-1]$</span>）。</li>
-</ul>
-</li>
-<li><strong>回傳值</strong>：<ul>
-<li><code>int</code>：最大可輸送流量或最大匹配數對。</li>
-</ul>
-</li>
-</ul>
-<hr />
-<h2>4. 範例演示與圖解 (Example Walkthrough)</h2>
-<h3>範例輸入：經典 4 節點菱形網絡</h3>
-<ul>
-<li>節點數 <span class="math-inline">$n = 4$</span>，源點 <span class="math-inline">$s = 0$</span>，匯點 <span class="math-inline">$t = 3$</span></li>
-<li><strong>邊容量：</strong> <code>(0 -&gt; 1, cap: 10)
-    (0 -&gt; 2, cap: 10)
-    (1 -&gt; 2, cap: 2)
-    (1 -&gt; 3, cap: 4)
-    (2 -&gt; 3, cap: 9)</code></li>
-</ul>
-<div class="mermaid-wrap"><pre class="mermaid">graph LR
-    N0[&quot;Node 0 (Source)&quot;]
-    N1[&quot;Node 1&quot;]
-    N2[&quot;Node 2&quot;]
-    N3[&quot;Node 3 (Sink)&quot;]
 
-    N0 --&gt;|cap: 10| N1
-    N0 --&gt;|cap: 10| N2
-    N1 --&gt;|cap: 2| N2
-    N1 --&gt;|cap: 4| N3
-    N2 --&gt;|cap: 9| N3</pre></div>
-<h3>逐步增廣演練</h3>
-<ol>
-<li><strong>BFS 建立分層圖</strong>：<ul>
-<li><span class="math-inline">$level[0] = 0$</span></li>
-<li><span class="math-inline">$level[1] = 1, level[2] = 1$</span></li>
-<li><span class="math-inline">$level[3] = 2$</span></li>
-</ul>
-</li>
-<li><strong>DFS 尋找阻塞流 (Blocking Flow)</strong>：<ul>
-<li><strong>路徑 1：</strong> <span class="math-inline">$0 \to 1 \to 3$</span>（瓶頸為邊 <span class="math-inline">$1 \to 3$</span>，容量 4）<span class="math-inline">$\implies$</span> 推送流量 4。</li>
-<li><strong>路徑 2：</strong> <span class="math-inline">$0 \to 2 \to 3$</span>（瓶頸為邊 <span class="math-inline">$2 \to 3$</span>，容量 9）<span class="math-inline">$\implies$</span> 推送流量 9。</li>
-<li>此時 <span class="math-inline">$level[3] = 2$</span> 的增廣路徑全滿，本輪分層圖阻塞流總和為 <span class="math-inline">$4 + 9 = 13$</span>。</li>
-</ul>
-</li>
-<li><strong>第二輪 BFS</strong>：<ul>
-<li>邊 <span class="math-inline">$1 \to 3$</span> 已滿（剩餘容量 0），邊 <span class="math-inline">$2 \to 3$</span> 已滿。</li>
-<li>匯點 3 不可達！BFS 回傳 <code>false</code>。演算法結束。</li>
-</ul>
-</li>
-<li><strong>最大流結果</strong>：<span class="math-inline">$13$</span>。</li>
-</ol>
-<hr />
-<h2>5. 二分圖匹配歸約為最大流 (Reduction to Flow Network)</h2>
+<h3>5. 二分圖匹配歸約為最大流 (Reduction to Flow Network)</h3>
 <p>若要求解左側集合 <span class="math-inline">$L$</span> 與右側集合 <span class="math-inline">$R$</span> 的最大二分圖匹配：</p>
 <ol>
 <li>建立虛擬源點 <span class="math-inline">$S$</span> 與虛擬匯點 <span class="math-inline">$T$</span>。</li>
@@ -689,7 +709,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>計算 <span class="math-inline">$S \to T$</span> 的最大流即為<strong>最大匹配數</strong>。</li>
 </ol>
 <hr />
-<h2>7. 複雜度深入分析 (Complexity Analysis)</h2>
+
+<h3>7. 複雜度深入分析 (Complexity Analysis)</h3>
 <ul>
 <li><strong>一般網絡</strong>：<ul>
 <li>分層圖至多重建 <span class="math-inline">$V$</span> 次（每次至少使 <span class="math-inline">$level[t]$</span> 增加 1）。</li>
@@ -708,7 +729,22 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 </ul>
 <hr />
-<h2>8. 面試常見陷阱與 Corner Cases</h2>
+
+<h2>Sub-problems</h2>
+<ol>
+<li><strong>Residual Network Construction</strong> (<code>max_flow.go</code>, <code>Dinic.AddEdge</code>): add paired forward/reverse edges. Time <code>O(1)</code>.</li>
+<li><strong>Level Graph BFS</strong> (<code>max_flow.go</code>, <code>Dinic.bfs</code>): compute shortest edge distance from source to sink. Time <code>O(V + E)</code>.</li>
+<li><strong>Blocking Flow DFS</strong> (<code>max_flow.go</code>, <code>Dinic.dfs</code>): push augmenting flow strictly along <code>level[to] == level[curr] + 1</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>main.go</code> invokes <code>Example_maxFlow()</code> and <code>Example_bipartiteMatching()</code> backed by <code>Dinic</code> in <code>max_flow.go</code>.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Dinic[&quot;NewDinic(vertexCount)&quot;]
+    Dinic --&gt; BFS[&quot;bfs() level graph&quot;]
+    BFS --&gt; DFS[&quot;dfs() blocking flow&quot;]
+    DFS --&gt; Edges[&quot;FlowEdge residual graph&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<h3>8. 面試常見陷阱與 Corner Cases</h3>
 <ul>
 <li><strong>⚠️ <strong>殘量網絡反向邊 (Reverse Edges)</strong>：</strong> 每加入一條容量為 <span class="math-inline">$C$</span> 的正向邊 <span class="math-inline">$u \to v$</span>，必須同步加入一條容量為 <span class="math-inline">$0$</span> 的反向邊 <span class="math-inline">$v \to u$</span>。反向邊的流量必須與正向邊相反（<span class="math-inline">$flow_{rev} = -flow$</span>），否則將失去「反悔增廣」的能力。</li>
 <li><strong>⚠️ <strong>當前弧優化 (Current-arc Optimization)</strong>：</strong> DFS 中若未維護 <code>ptr[u]</code>，會導致大量遍歷已滿容量的死路邊，使時間複雜度退化回 <span class="math-inline">$O(V E^2)$</span>。</li>

@@ -571,10 +571,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>Operation 5:</strong> Pop <code>10</code>, <code>score = 50</code>, reinsert <span class="math-inline">$\lceil 10/3 \rceil = 4$</span>. Heap: <code>[4, 4, 4, 4, 4]</code></li>
 <li><strong>Final Score:</strong> <code>50</code>.</li>
 </ul>
+
+<img alt="Problem Diagram" src="problem.svg" />
 <section class="mnemonic-section"><h2>解題口訣</h2>
 <blockquote>
 <p><strong>口訣:</strong> 先將陣列建成 Max-Heap, 連續 <code>k</code> 次彈出當前最大值 <code>x</code> 累加至 <code>int64</code> 總分, 再把 <code>ceil(x / 3)</code> (即 <code>(x + 2) / 3</code>) 推回 Heap.</p>
-</blockquote></section><section class="sig-studio" id="sig-studio">
+</blockquote>
+</section><section class="sig-studio" id="sig-studio">
       <div class="sig-header">
         <div class="sig-title-row">
           <strong>Function &amp; Parameters</strong>
@@ -609,7 +612,43 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
           <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
         </label>
       </div>
-    </section>
+    </section><h2>Data Structures</h2>
+<table>
+  <thead>
+    <tr><th>Structure</th><th>What it stores</th><th>Why it fits</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>MaxIntHeap</code> (implements <code>container/heap.Interface</code>)</td><td>All merchant credit line values ordered with largest at root</td><td>Re-inserting <code>ceil(val / 3)</code> changes the maximum dynamically; a max-heap keeps retrieval and replenishment logarithmic</td><td><code>O(log N)</code> push / pop</td></tr>
+    <tr><td><code>CreditPool</code></td><td>Encapsulates <code>MaxIntHeap</code> with domain methods <code>ExtractMax</code> and <code>Replenish</code></td><td>Separates heap mechanics from the greedy loop and keeps score accumulation clean</td><td><code>O(N)</code> build, <code>O(K log N)</code> queries</td></tr>
+  </tbody>
+</table>
+<h2>Solving Direction</h2>
+<ul>
+  <li>Because each operation adds the chosen value and replaces it with a strictly smaller (or equal for <code>1</code>) value <code>ceil(x / 3)</code>, the <strong>greedy choice of always picking the current maximum</strong> is globally optimal.</li>
+  <li>Sorting once fails because replenished values must be reconsidered among remaining candidates.</li>
+  <li>Maintain a <strong>max-heap</strong> (<code>CreditPool</code>): repeat <code>k</code> times — pop the maximum, add it to an <code>int64</code> score, compute <code>(val + 2) / 3</code>, and push it back.</li>
+  <li>Use <strong><code>int64</code> for the total score</strong> to avoid 32-bit overflow when summing up to <code>10⁵</code> large values.</li>
+</ul>
+<h2>Sub-problems</h2>
+<ol>
+  <li><strong>Priority Pool Management</strong> (<code>credit_pool.go</code>, <code>CreditPool</code> &amp; <code>MaxIntHeap</code>): heapify initial values and support <code>ExtractMax</code> / <code>Replenish</code>. Build <code>O(N)</code>, op <code>O(log N)</code>.</li>
+  <li><strong>Greedy K-Step Accumulation</strong> (<code>maximal_score_k_operations.go</code>, <code>MaxScoreKOperations</code>): extract max <code>k</code> times, accumulate <code>int64</code> sum, replenish ceiling third. Time <code>O(N + K log N)</code>, Space <code>O(N)</code>.</li>
+</ol>
+<h2>Composition</h2>
+<p><code>MaxScoreKOperations</code> initializes a <code>CreditPool</code> via <code>NewCreditPool(nums)</code> and executes <code>k</code> extract-and-replenish cycles without exposing heap internals.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Main[&quot;main.go&quot;] --&gt; Solve[&quot;MaxScoreKOperations(nums, k)&quot;]
+    Solve --&gt; Pool[&quot;NewCreditPool(nums)&quot;]
+    Pool --&gt; Heap[&quot;MaxIntHeap (container/heap)&quot;]
+    Solve --&gt; Extract[&quot;pool.ExtractMax()&quot;]
+    Solve --&gt; Replenish[&quot;pool.Replenish((val + 2) / 3)&quot;]</pre></div>
+<h2>Edge Cases</h2>
+<ul>
+  <li><strong><code>k == 0</code> or empty <code>nums</code></strong>: return <code>0</code> immediately.</li>
+  <li><strong>Value reaches <code>1</code></strong>: <code>ceil(1 / 3) = 1</code>, so it keeps contributing <code>1</code> if repeatedly popped (do not discard it).</li>
+  <li><strong>Integer overflow</strong>: total score must use <code>int64</code> even though individual elements fit in <code>int</code>.</li>
+  <li><strong>Input immutability</strong>: <code>NewCreditPool</code> copies values so the caller's slice is not mutated.</li>
+</ul>
     </article>
 
     <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">credit_pool.go</button><button type="button" class="code-tab" data-tab="file-1">maximal_score_k_operations.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button><button type="button" class="code-tab" data-tab="file-3">example.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">credit_pool.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
