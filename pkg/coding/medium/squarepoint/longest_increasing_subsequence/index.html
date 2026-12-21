@@ -374,6 +374,18 @@
       main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
       .q-header h1 { font-size: 1.35rem; }
     }
+      /* go-syntax:start */
+    .go-hl .c, .go-hl .c1, .go-hl .cm { color: #6e7781; font-style: italic; } /* comment */
+    .go-hl .k, .go-hl .kd, .go-hl .kn, .go-hl .kp, .go-hl .kr { color: #c45c26; font-weight: 600; } /* keyword */
+    .go-hl .kt { color: #1a5f8a; font-weight: 600; } /* type */
+    .go-hl .nf, .go-hl .fm { color: #0f3f5c; font-weight: 600; } /* func name */
+    .go-hl .s, .go-hl .s1, .go-hl .s2, .go-hl .sb, .go-hl .sc { color: #256d4f; } /* string / rune */
+    .go-hl .m, .go-hl .mi, .go-hl .mf, .go-hl .mh, .go-hl .mo { color: #8a5a00; } /* number */
+    .go-hl .nb, .go-hl .bp { color: #1a5f8a; } /* builtin */
+    .go-hl .o, .go-hl .ow { color: #5c6b76; } /* operator */
+    .go-hl .p { color: #1f2933; } /* punctuation */
+    .go-hl .kc { color: #c45c26; font-weight: 600; } /* true/false/nil */
+/* go-syntax:end */
   </style>
 </head>
 <body>
@@ -543,170 +555,170 @@
             <span class="code-filename">longest_increasing_subsequence.go</span>
             <button type="button" class="copy-btn" data-copy-target="file-0">Copy</button>
           </div>
-          <div class="code-body"><pre><code>package main
+          <div class="code-body"><pre class="go-hl"><code><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-// LengthOfLIS [Patience Sorting + Binary Search] returns the length of the
-// longest strictly increasing subsequence in nums.
-//
-// Invariant for tails:
-//   - tails[k] is the smallest possible ending value of a strictly increasing
-//     subsequence of length k+1 seen so far.
-//   - Because tails is strictly increasing, binary search (lower_bound) finds
-//     the first index where tails[idx] >= x.
-//   - Note: overwriting tails[idx] keeps previously achieved lengths intact
-//     while creating smaller tails for future numbers; len(tails) is always
-//     the exact LIS length, even though the slice elements themselves may not
-//     form a valid subsequence from nums.
-//
-// Binary search loop invariant over half-open range [lo, hi):
-//   - [0, lo)  are strictly &lt; x
-//   - [hi, n)  are &gt;= x
-//   - When lo == hi, lo is the first index with tails[lo] &gt;= x (or len(tails)).
-//
-// Binary search gotcha (lower_bound / sort.SearchInts):
-//   - Unlike exact search, it NEVER returns -1 when x is absent.
-//   - If x exists: returns the first index where tails[idx] == x.
-//   - If x is not found: returns the insertion index of the first element &gt; x
-//     (or len(tails) if x is greater than all elements).
-//
-// Time: O(n log n), Space: O(n).
-func LengthOfLIS(nums []int) int {
-	tails := make([]int, 0, len(nums))
+<span class="c1">// LengthOfLIS [Patience Sorting + Binary Search] returns the length of the</span>
+<span class="c1">// longest strictly increasing subsequence in nums.</span>
+<span class="c1">//</span>
+<span class="c1">// Invariant for tails:</span>
+<span class="c1">//   - tails[k] is the smallest possible ending value of a strictly increasing</span>
+<span class="c1">//     subsequence of length k+1 seen so far.</span>
+<span class="c1">//   - Because tails is strictly increasing, binary search (lower_bound) finds</span>
+<span class="c1">//     the first index where tails[idx] &gt;= x.</span>
+<span class="c1">//   - Note: overwriting tails[idx] keeps previously achieved lengths intact</span>
+<span class="c1">//     while creating smaller tails for future numbers; len(tails) is always</span>
+<span class="c1">//     the exact LIS length, even though the slice elements themselves may not</span>
+<span class="c1">//     form a valid subsequence from nums.</span>
+<span class="c1">//</span>
+<span class="c1">// Binary search loop invariant over half-open range [lo, hi):</span>
+<span class="c1">//   - [0, lo)  are strictly &lt; x</span>
+<span class="c1">//   - [hi, n)  are &gt;= x</span>
+<span class="c1">//   - When lo == hi, lo is the first index with tails[lo] &gt;= x (or len(tails)).</span>
+<span class="c1">//</span>
+<span class="c1">// Binary search gotcha (lower_bound / sort.SearchInts):</span>
+<span class="c1">//   - Unlike exact search, it NEVER returns -1 when x is absent.</span>
+<span class="c1">//   - If x exists: returns the first index where tails[idx] == x.</span>
+<span class="c1">//   - If x is not found: returns the insertion index of the first element &gt; x</span>
+<span class="c1">//     (or len(tails) if x is greater than all elements).</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(n log n), Space: O(n).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">LengthOfLIS</span><span class="p">(</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">tails</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">nums</span><span class="p">))</span>
 
-	for _, x := range nums {
-		lo, hi := 0, len(tails)
-		for lo &lt; hi {
-			mid := lo + (hi-lo)/2
-			if tails[mid] &lt; x {
-				lo = mid + 1
-			} else {
-				// Use mid (not mid-1) because mid could be the first element &gt;= x.
-				// For non-decreasing LIS (&lt;=), change condition above to tails[mid] &lt;= x.
-				hi = mid
-			}
-		}
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">nums</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">lo</span><span class="p">,</span><span class="w"> </span><span class="nx">hi</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">lo</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">hi</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">mid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lo</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nx">hi</span><span class="o">-</span><span class="nx">lo</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">tails</span><span class="p">[</span><span class="nx">mid</span><span class="p">]</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">lo</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="c1">// Use mid (not mid-1) because mid could be the first element &gt;= x.</span>
+<span class="w">				</span><span class="c1">// For non-decreasing LIS (&lt;=), change condition above to tails[mid] &lt;= x.</span>
+<span class="w">				</span><span class="nx">hi</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">mid</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
 
-		if lo == len(tails) {
-			tails = append(tails, x)
-		} else {
-			tails[lo] = x
-		}
-	}
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">lo</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">tails</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">tails</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">tails</span><span class="p">[</span><span class="nx">lo</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">x</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
 
-	return len(tails)
-}
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">tails</span><span class="p">)</span>
+<span class="p">}</span>
 
-// LengthOfLISDP [Dynamic Programming] defines dp[i] as the length of the
-// longest strictly increasing subsequence ending at index i.
-//
-// Time: O(n^2), Space: O(n).
-func LengthOfLISDP(nums []int) int {
-	if len(nums) == 0 {
-		return 0
-	}
+<span class="c1">// LengthOfLISDP [Dynamic Programming] defines dp[i] as the length of the</span>
+<span class="c1">// longest strictly increasing subsequence ending at index i.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(n^2), Space: O(n).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">LengthOfLISDP</span><span class="p">(</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
 
-	n := len(nums)
-	dp := make([]int, n)
-	best := 1
+<span class="w">	</span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">dp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">best</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span>
 
-	for i := 0; i &lt; n; i++ {
-		dp[i] = 1
-		for j := 0; j &lt; i; j++ {
-			if nums[j] &lt; nums[i] {
-				dp[i] = max(dp[i], dp[j]+1)
-			}
-		}
-		best = max(best, dp[i])
-	}
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">n</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">i</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">nums</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">nums</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="nx">best</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nx">best</span><span class="p">,</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
+<span class="w">	</span><span class="p">}</span>
 
-	return best
-}</code></pre></div>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">best</span>
+<span class="p">}</span></code></pre></div>
         </div>
         <div class="code-panel" id="file-1">
           <div class="code-toolbar">
             <span class="code-filename">main.go</span>
             <button type="button" class="copy-btn" data-copy-target="file-1">Copy</button>
           </div>
-          <div class="code-body"><pre><code>package main
+          <div class="code-body"><pre class="go-hl"><code><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-import "fmt"
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
-func main() {
-	Example_integration()
-}
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
 
-// Example_integration demonstrates Patience Sorting + Binary Search and DP on Longest Increasing Subsequence.
-func Example_integration() {
-	fmt.Println("[10,9,2,5,3,7,101,18]:", LengthOfLIS([]int{10, 9, 2, 5, 3, 7, 101, 18}))
-	fmt.Println("[0,1,0,3,2,3]:", LengthOfLIS([]int{0, 1, 0, 3, 2, 3}))
-	fmt.Println("[7,7,7,7,7,7,7]:", LengthOfLIS([]int{7, 7, 7, 7, 7, 7, 7}))
-	fmt.Println("[2,3,4,1,5] (DP):", LengthOfLISDP([]int{2, 3, 4, 1, 5}))
+<span class="c1">// Example_integration demonstrates Patience Sorting + Binary Search and DP on Longest Increasing Subsequence.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[10,9,2,5,3,7,101,18]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">LengthOfLIS</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="mi">18</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[0,1,0,3,2,3]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">LengthOfLIS</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[7,7,7,7,7,7,7]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">LengthOfLIS</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[2,3,4,1,5] (DP):&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">LengthOfLISDP</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">}))</span>
 
-	// Output:
-	// [10,9,2,5,3,7,101,18]: 4
-	// [0,1,0,3,2,3]: 4
-	// [7,7,7,7,7,7,7]: 1
-	// [2,3,4,1,5] (DP): 4
-}</code></pre></div>
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// [10,9,2,5,3,7,101,18]: 4</span>
+<span class="w">	</span><span class="c1">// [0,1,0,3,2,3]: 4</span>
+<span class="w">	</span><span class="c1">// [7,7,7,7,7,7,7]: 1</span>
+<span class="w">	</span><span class="c1">// [2,3,4,1,5] (DP): 4</span>
+<span class="p">}</span></code></pre></div>
         </div>
         <div class="code-panel" id="file-2">
           <div class="code-toolbar">
             <span class="code-filename">longest_increasing_subsequence_test.go</span>
             <button type="button" class="copy-btn" data-copy-target="file-2">Copy</button>
           </div>
-          <div class="code-body"><pre><code>package main
+          <div class="code-body"><pre class="go-hl"><code><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
-import "testing"
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;testing&quot;</span>
 
-func TestLengthOfLIS(t *testing.T) {
-	tests := []struct {
-		name string
-		nums []int
-		want int
-	}{
-		{
-			name: "example 1",
-			nums: []int{10, 9, 2, 5, 3, 7, 101, 18},
-			want: 4,
-		},
-		{
-			name: "example 2",
-			nums: []int{0, 1, 0, 3, 2, 3},
-			want: 4,
-		},
-		{
-			name: "example 3 all equal",
-			nums: []int{7, 7, 7, 7, 7, 7, 7},
-			want: 1,
-		},
-		{
-			name: "monotonic stack counterexample",
-			nums: []int{2, 3, 4, 1, 5},
-			want: 4,
-		},
-		{
-			name: "single element",
-			nums: []int{42},
-			want: 1,
-		},
-		{
-			name: "strictly decreasing",
-			nums: []int{9, 7, 5, 3, 1},
-			want: 1,
-		},
-	}
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestLengthOfLIS</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">tests</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">name</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">nums</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="w">		</span><span class="nx">want</span><span class="w"> </span><span class="kt">int</span>
+<span class="w">	</span><span class="p">}{</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;example 1&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">nums</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="mi">18</span><span class="p">},</span>
+<span class="w">			</span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;example 2&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">nums</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span>
+<span class="w">			</span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;example 3 all equal&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">nums</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">},</span>
+<span class="w">			</span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;monotonic stack counterexample&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">nums</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span>
+<span class="w">			</span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;single element&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">nums</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">42</span><span class="p">},</span>
+<span class="w">			</span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;strictly decreasing&quot;</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">nums</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">			</span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">		</span><span class="p">},</span>
+<span class="w">	</span><span class="p">}</span>
 
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := LengthOfLIS(tc.nums); got != tc.want {
-				t.Fatalf("LengthOfLIS(%v) = %d, want %d", tc.nums, got, tc.want)
-			}
-			if got := LengthOfLISDP(tc.nums); got != tc.want {
-				t.Fatalf("LengthOfLISDP(%v) = %d, want %d", tc.nums, got, tc.want)
-			}
-		})
-	}
-}</code></pre></div>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">tests</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">LengthOfLIS</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">nums</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;LengthOfLIS(%v) = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">LengthOfLISDP</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">nums</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;LengthOfLISDP(%v) = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">})</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
         </div>
       </div>
     </section>

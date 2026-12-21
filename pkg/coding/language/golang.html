@@ -751,6 +751,18 @@
       .concept-pane, .practice-pane { padding: 1rem; }
       textarea.code-editor { min-height: 210px; }
     }
+      /* go-syntax:start */
+    .go-hl .c, .go-hl .c1, .go-hl .cm { color: #6e7781; font-style: italic; } /* comment */
+    .go-hl .k, .go-hl .kd, .go-hl .kn, .go-hl .kp, .go-hl .kr { color: #c45c26; font-weight: 600; } /* keyword */
+    .go-hl .kt { color: #1a5f8a; font-weight: 600; } /* type */
+    .go-hl .nf, .go-hl .fm { color: #0f3f5c; font-weight: 600; } /* func name */
+    .go-hl .s, .go-hl .s1, .go-hl .s2, .go-hl .sb, .go-hl .sc { color: #256d4f; } /* string / rune */
+    .go-hl .m, .go-hl .mi, .go-hl .mf, .go-hl .mh, .go-hl .mo { color: #8a5a00; } /* number */
+    .go-hl .nb, .go-hl .bp { color: #1a5f8a; } /* builtin */
+    .go-hl .o, .go-hl .ow { color: #5c6b76; } /* operator */
+    .go-hl .p { color: #1f2933; } /* punctuation */
+    .go-hl .kc { color: #c45c26; font-weight: 600; } /* true/false/nil */
+/* go-syntax:end */
   </style>
 </head>
 <body>
@@ -914,25 +926,25 @@
               <span>delete_patterns.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-del-1">Copy</button>
             </div>
-            <pre id="code-del-1"><code>// 1. 保留順序 (Go 1.22+ slices.Delete 會自動 clear 尾巴)
-s = slices.Delete(s, i, i+1)
+            <pre id="code-del-1" class="go-hl"><code><span class="c1">// 1. 保留順序 (Go 1.22+ slices.Delete 會自動 clear 尾巴)</span>
+<span class="nx">s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">Delete</span><span class="p">(</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
 
-// 2. 保留順序 (手動零值化, 避免 GC leak)
-copy(s[i:], s[i+1:])
-var zero T
-s[len(s)-1] = zero // 或 clear(s[len(s)-1:])
-s = s[:len(s)-1]
+<span class="c1">// 2. 保留順序 (手動零值化, 避免 GC leak)</span>
+<span class="nb">copy</span><span class="p">(</span><span class="nx">s</span><span class="p">[</span><span class="nx">i</span><span class="p">:],</span><span class="w"> </span><span class="nx">s</span><span class="p">[</span><span class="nx">i</span><span class="o">+</span><span class="mi">1</span><span class="p">:])</span>
+<span class="kd">var</span><span class="w"> </span><span class="nx">zero</span><span class="w"> </span><span class="nx">T</span>
+<span class="nx">s</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nx">s</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">zero</span><span class="w"> </span><span class="c1">// 或 clear(s[len(s)-1:])</span>
+<span class="nx">s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">s</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="nx">s</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
-// 3. 不保留順序 O(1) swap-delete (務必 zero 最後一格)
-last := len(s) - 1
-s[i] = s[last]
-clear(s[last:]) // 若為 []*Node, 沒清會漏記憶體
-s = s[:last]
+<span class="c1">// 3. 不保留順序 O(1) swap-delete (務必 zero 最後一格)</span>
+<span class="nx">last</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="nx">s</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">s</span><span class="p">[</span><span class="nx">last</span><span class="p">]</span>
+<span class="nb">clear</span><span class="p">(</span><span class="nx">s</span><span class="p">[</span><span class="nx">last</span><span class="p">:])</span><span class="w"> </span><span class="c1">// 若為 []*Node, 沒清會漏記憶體</span>
+<span class="nx">s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">s</span><span class="p">[:</span><span class="nx">last</span><span class="p">]</span>
 
-// 4. 依條件刪除 (in-place filter, 保留偶數)
-s = slices.DeleteFunc(s, func(v int) bool {
-    return v%2 != 0
-})</code></pre>
+<span class="c1">// 4. 依條件刪除 (in-place filter, 保留偶數)</span>
+<span class="nx">s</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">DeleteFunc</span><span class="p">(</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">v</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">v</span><span class="o">%</span><span class="mi">2</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span>
+<span class="p">})</span></code></pre>
           </div>
         </section>
 
@@ -999,38 +1011,38 @@ s = slices.DeleteFunc(s, func(v int) bool {
               <span>sort_patterns.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-sort-1">Copy</button>
             </div>
-            <pre id="code-sort-1"><code>import (
-    "cmp"
-    "slices"
-)
+            <pre id="code-sort-1" class="go-hl"><code><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;cmp&quot;</span>
+<span class="w">    </span><span class="s">&quot;slices&quot;</span>
+<span class="p">)</span>
 
-// 1. 基本遞增
-slices.Sort(nums)
+<span class="c1">// 1. 基本遞增</span>
+<span class="nx">slices</span><span class="p">.</span><span class="nx">Sort</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span>
 
-// 2. 遞減排序 (交換 b, a)
-slices.SortFunc(nums, func(a, b int) int {
-    return cmp.Compare(b, a)
-})
+<span class="c1">// 2. 遞減排序 (交換 b, a)</span>
+<span class="nx">slices</span><span class="p">.</span><span class="nx">SortFunc</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Compare</span><span class="p">(</span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="nx">a</span><span class="p">)</span>
+<span class="p">})</span>
 
-// 3. Struct 多欄位: score 降序, 同分則 name 升序 (Go 1.22+ cmp.Or)
-slices.SortFunc(users, func(a, b User) int {
-    return cmp.Or(
-        cmp.Compare(b.Score, a.Score),
-        cmp.Compare(a.Name, b.Name),
-    )
-})
+<span class="c1">// 3. Struct 多欄位: score 降序, 同分則 name 升序 (Go 1.22+ cmp.Or)</span>
+<span class="nx">slices</span><span class="p">.</span><span class="nx">SortFunc</span><span class="p">(</span><span class="nx">users</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><span class="nx">User</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Or</span><span class="p">(</span>
+<span class="w">        </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Compare</span><span class="p">(</span><span class="nx">b</span><span class="p">.</span><span class="nx">Score</span><span class="p">,</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Score</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">cmp</span><span class="p">.</span><span class="nx">Compare</span><span class="p">(</span><span class="nx">a</span><span class="p">.</span><span class="nx">Name</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Name</span><span class="p">),</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="p">})</span>
 
-// 4. 傳統 sort.Slice (面試環境若為 Go 1.20 以前)
-sort.Slice(intervals, func(i, j int) bool {
-    if intervals[i][0] != intervals[j][0] {
-        return intervals[i][0] &lt; intervals[j][0]
-    }
-    return intervals[i][1] &lt; intervals[j][1]
-})
+<span class="c1">// 4. 傳統 sort.Slice (面試環境若為 Go 1.20 以前)</span>
+<span class="nx">sort</span><span class="p">.</span><span class="nx">Slice</span><span class="p">(</span><span class="nx">intervals</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">intervals</span><span class="p">[</span><span class="nx">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">intervals</span><span class="p">[</span><span class="nx">j</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">intervals</span><span class="p">[</span><span class="nx">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">intervals</span><span class="p">[</span><span class="nx">j</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">intervals</span><span class="p">[</span><span class="nx">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">intervals</span><span class="p">[</span><span class="nx">j</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<span class="p">})</span>
 
-// 5. Binary Search on sorted slice
-idx, found := slices.BinarySearch(nums, target)
-// 若 found == false, idx 就是應該插入的位置</code></pre>
+<span class="c1">// 5. Binary Search on sorted slice</span>
+<span class="nx">idx</span><span class="p">,</span><span class="w"> </span><span class="nx">found</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">BinarySearch</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="nx">target</span><span class="p">)</span>
+<span class="c1">// 若 found == false, idx 就是應該插入的位置</span></code></pre>
           </div>
 
           <blockquote class="callout">
@@ -1070,38 +1082,38 @@ idx, found := slices.BinarySearch(nums, target)
               <span>slice_basics.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-basic-1">Copy</button>
             </div>
-            <pre id="code-basic-1"><code>// 1. 宣告與預先配置 capacity (減少 reallocation)
-var nilSlice []int           // len=0, cap=0, nilSlice == nil
-empty := []int{}             // len=0, cap=0, empty != nil
-buf := make([]int, 0, 100)   // len=0, cap=100 (常用於收集結果)
-grid := make([][]int, rows)  // 2D slice 需逐列 make
-for r := range grid {
-    grid[r] = make([]int, cols)
-}
+            <pre id="code-basic-1" class="go-hl"><code><span class="c1">// 1. 宣告與預先配置 capacity (減少 reallocation)</span>
+<span class="kd">var</span><span class="w"> </span><span class="nx">nilSlice</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="w">           </span><span class="c1">// len=0, cap=0, nilSlice == nil</span>
+<span class="nx">empty</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{}</span><span class="w">             </span><span class="c1">// len=0, cap=0, empty != nil</span>
+<span class="nx">buf</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w">   </span><span class="c1">// len=0, cap=100 (常用於收集結果)</span>
+<span class="nx">grid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="p">)</span><span class="w">  </span><span class="c1">// 2D slice 需逐列 make</span>
+<span class="k">for</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">grid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">grid</span><span class="p">[</span><span class="nx">r</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">cols</span><span class="p">)</span>
+<span class="p">}</span>
 
-// 2. Append 與合併
-buf = append(buf, 1, 2, 3)
-buf = append(buf, other...)  // 展開另一個 slice
+<span class="c1">// 2. Append 與合併</span>
+<span class="nx">buf</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">buf</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+<span class="nx">buf</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">buf</span><span class="p">,</span><span class="w"> </span><span class="nx">other</span><span class="o">...</span><span class="p">)</span><span class="w">  </span><span class="c1">// 展開另一個 slice</span>
 
-// 3. 安全複製 (避免共用 backing array)
-dst := make([]int, len(src))
-copy(dst, src)               // 回傳實際複製數量 min(len(dst), len(src))
-// Go 1.21+:
-cloned := slices.Clone(src)  // 等價於複製一份新 slice
+<span class="c1">// 3. 安全複製 (避免共用 backing array)</span>
+<span class="nx">dst</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">src</span><span class="p">))</span>
+<span class="nb">copy</span><span class="p">(</span><span class="nx">dst</span><span class="p">,</span><span class="w"> </span><span class="nx">src</span><span class="p">)</span><span class="w">               </span><span class="c1">// 回傳實際複製數量 min(len(dst), len(src))</span>
+<span class="c1">// Go 1.21+:</span>
+<span class="nx">cloned</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">Clone</span><span class="p">(</span><span class="nx">src</span><span class="p">)</span><span class="w">  </span><span class="c1">// 等價於複製一份新 slice</span>
 
-// 4. 3-index slicing: s[low:high:max]
-// 限制 cap = max - low, append 時強制配置新陣列, 不污染原 slice
-sub := src[1:3:3]
-sub = append(sub, 99) // src 不會被改到!
+<span class="c1">// 4. 3-index slicing: s[low:high:max]</span>
+<span class="c1">// 限制 cap = max - low, append 時強制配置新陣列, 不污染原 slice</span>
+<span class="nx">sub</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">src</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+<span class="nx">sub</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">sub</span><span class="p">,</span><span class="w"> </span><span class="mi">99</span><span class="p">)</span><span class="w"> </span><span class="c1">// src 不會被改到!</span>
 
-// 5. Go 1.21+ / 1.22+ 常用工具
-slices.Contains(nums, 42)    // bool
-idx := slices.Index(nums, 42)// 找不到回 -1
-slices.Equal(a, b)           // bool
-slices.Reverse(nums)         // in-place 反轉
-hi := slices.Max(nums)       // slice 空會 panic
-merged := slices.Concat(a, b)// Go 1.22+ 合併成新 slice
-clear(buf)                   // Go 1.21+ 將 [0:len] 全設為零值</code></pre>
+<span class="c1">// 5. Go 1.21+ / 1.22+ 常用工具</span>
+<span class="nx">slices</span><span class="p">.</span><span class="nx">Contains</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">)</span><span class="w">    </span><span class="c1">// bool</span>
+<span class="nx">idx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">Index</span><span class="p">(</span><span class="nx">nums</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">)</span><span class="c1">// 找不到回 -1</span>
+<span class="nx">slices</span><span class="p">.</span><span class="nx">Equal</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w">           </span><span class="c1">// bool</span>
+<span class="nx">slices</span><span class="p">.</span><span class="nx">Reverse</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span><span class="w">         </span><span class="c1">// in-place 反轉</span>
+<span class="nx">hi</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">Max</span><span class="p">(</span><span class="nx">nums</span><span class="p">)</span><span class="w">       </span><span class="c1">// slice 空會 panic</span>
+<span class="nx">merged</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">slices</span><span class="p">.</span><span class="nx">Concat</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="c1">// Go 1.22+ 合併成新 slice</span>
+<span class="nb">clear</span><span class="p">(</span><span class="nx">buf</span><span class="p">)</span><span class="w">                   </span><span class="c1">// Go 1.21+ 將 [0:len] 全設為零值</span></code></pre>
           </div>
 
           <h3>快速記憶: Slice 傳進函式後會發生什麼?</h3>
@@ -1179,29 +1191,29 @@ clear(buf)                   // Go 1.21+ 將 [0:len] 全設為零值</code></pre
               <span>int_heap.go (Min Heap; flip &lt; to &gt; for Max Heap)</span>
               <button type="button" class="copy-btn" data-copy-target="code-heap-1">Copy</button>
             </div>
-            <pre id="code-heap-1"><code>import "container/heap"
+            <pre id="code-heap-1" class="go-hl"><code><span class="kn">import</span><span class="w"> </span><span class="s">&quot;container/heap&quot;</span>
 
-type MinHeap []int
+<span class="kd">type</span><span class="w"> </span><span class="nx">MinHeap</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
 
-func (h MinHeap) Len() int           { return len(h) }
-func (h MinHeap) Less(i, j int) bool { return h[i] &lt; h[j] } // MaxHeap: h[i] &gt; h[j]
-func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">MinHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w">           </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">MinHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Less</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// MaxHeap: h[i] &gt; h[j]</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">MinHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Swap</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 
-func (h *MinHeap) Push(x any) { *h = append(*h, x.(int)) }
-func (h *MinHeap) Pop() any {
-    old := *h
-    last := len(old) - 1
-    item := old[last]
-    *h = old[:last]
-    return item
-}
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">MinHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">.(</span><span class="kt">int</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">MinHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Pop</span><span class="p">()</span><span class="w"> </span><span class="kt">any</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">old</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span>
+<span class="w">    </span><span class="nx">last</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">old</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="nx">last</span><span class="p">]</span>
+<span class="w">    </span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">old</span><span class="p">[:</span><span class="nx">last</span><span class="p">]</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">item</span>
+<span class="p">}</span>
 
-// Usage
-h := &amp;MinHeap{5, 1, 8}
-heap.Init(h)           // O(n) 建堆
-heap.Push(h, 3)        // O(log n)
-top := (*h)[0]         // O(1) peek, 不移除
-minVal := heap.Pop(h).(int) // O(log n)</code></pre>
+<span class="c1">// Usage</span>
+<span class="nx">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">MinHeap</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">}</span>
+<span class="nx">heap</span><span class="p">.</span><span class="nx">Init</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span><span class="w">           </span><span class="c1">// O(n) 建堆</span>
+<span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w">        </span><span class="c1">// O(log n)</span>
+<span class="nx">top</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="w">         </span><span class="c1">// O(1) peek, 不移除</span>
+<span class="nx">minVal</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="nx">h</span><span class="p">).(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="c1">// O(log n)</span></code></pre>
           </div>
 
           <h3><code>container/heap</code> 函式庫怎麼用 (API Cheatsheet)</h3>
@@ -1254,25 +1266,25 @@ minVal := heap.Pop(h).(int) // O(log n)</code></pre>
               <span>heap_lib_usage.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-heap-lib">Copy</button>
             </div>
-            <pre id="code-heap-lib"><code>// 1. 從已有元素的 slice 建堆
-h := &amp;MinHeap{5, 1, 8}
-heap.Init(h) // 必須先 Init, 否則順序不保證
+            <pre id="code-heap-lib" class="go-hl"><code><span class="c1">// 1. 從已有元素的 slice 建堆</span>
+<span class="nx">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">MinHeap</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">}</span>
+<span class="nx">heap</span><span class="p">.</span><span class="nx">Init</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span><span class="w"> </span><span class="c1">// 必須先 Init, 否則順序不保證</span>
 
-// 2. Push / Pop / Peek (永遠透過 heap.* 呼叫!)
-heap.Push(h, 3)
-if h.Len() &gt; 0 {
-    top := (*h)[0] // 1 (MinHeap 最小值)
-    _ = top
-}
-minVal := heap.Pop(h).(int) // 回傳 1, 型別是 any 需要 type assertion
+<span class="c1">// 2. Push / Pop / Peek (永遠透過 heap.* 呼叫!)</span>
+<span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">top</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="c1">// 1 (MinHeap 最小值)</span>
+<span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">top</span>
+<span class="p">}</span>
+<span class="nx">minVal</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="nx">h</span><span class="p">).(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="c1">// 回傳 1, 型別是 any 需要 type assertion</span>
 
-// 3. 修改 index i 後重排 (比 Remove + Push 更快)
-(*h)[0] = 99
-heap.Fix(h, 0)
+<span class="c1">// 3. 修改 index i 後重排 (比 Remove + Push 更快)</span>
+<span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">99</span>
+<span class="nx">heap</span><span class="p">.</span><span class="nx">Fix</span><span class="p">(</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
 
-// 4. 移除任意 index i
-removed := heap.Remove(h, 1).(int)
-_ = removed</code></pre>
+<span class="c1">// 4. 移除任意 index i</span>
+<span class="nx">removed</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">Remove</span><span class="p">(</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">).(</span><span class="kt">int</span><span class="p">)</span>
+<span class="nx">_</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">removed</span></code></pre>
           </div>
 
           <h3>Struct Priority Queue (含 Fix / Remove)</h3>
@@ -1281,29 +1293,29 @@ _ = removed</code></pre>
               <span>task_pq.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-heap-2">Copy</button>
             </div>
-            <pre id="code-heap-2"><code>type Task struct {
-    id       int
-    priority int
-}
-type TaskPQ []Task
+            <pre id="code-heap-2" class="go-hl"><code><span class="kd">type</span><span class="w"> </span><span class="nx">Task</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">id</span><span class="w">       </span><span class="kt">int</span>
+<span class="w">    </span><span class="nx">priority</span><span class="w"> </span><span class="kt">int</span>
+<span class="p">}</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">TaskPQ</span><span class="w"> </span><span class="p">[]</span><span class="nx">Task</span>
 
-func (p TaskPQ) Len() int { return len(p) }
-func (p TaskPQ) Less(i, j int) bool {
-    if p[i].priority != p[j].priority {
-        return p[i].priority &lt; p[j].priority // min priority first
-    }
-    return p[i].id &lt; p[j].id // tie-breaker
-}
-func (p TaskPQ) Swap(i, j int) { p[i], p[j] = p[j], p[i] }
-func (p *TaskPQ) Push(x any)   { *p = append(*p, x.(Task)) }
-func (p *TaskPQ) Pop() any {
-    old := *p
-    n := len(old)
-    item := old[n-1]
-    old[n-1] = Task{} // avoid pointer leak if Task has refs
-    *p = old[:n-1]
-    return item
-}</code></pre>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="nx">TaskPQ</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">p</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="nx">TaskPQ</span><span class="p">)</span><span class="w"> </span><span class="nx">Less</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">priority</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">j</span><span class="p">].</span><span class="nx">priority</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">priority</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">j</span><span class="p">].</span><span class="nx">priority</span><span class="w"> </span><span class="c1">// min priority first</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">id</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">j</span><span class="p">].</span><span class="nx">id</span><span class="w"> </span><span class="c1">// tie-breaker</span>
+<span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="nx">TaskPQ</span><span class="p">)</span><span class="w"> </span><span class="nx">Swap</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">p</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">TaskPQ</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="nx">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="o">*</span><span class="nx">p</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">.(</span><span class="nx">Task</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">TaskPQ</span><span class="p">)</span><span class="w"> </span><span class="nx">Pop</span><span class="p">()</span><span class="w"> </span><span class="kt">any</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">old</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">*</span><span class="nx">p</span>
+<span class="w">    </span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">old</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">    </span><span class="nx">old</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">Task</span><span class="p">{}</span><span class="w"> </span><span class="c1">// avoid pointer leak if Task has refs</span>
+<span class="w">    </span><span class="o">*</span><span class="nx">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">old</span><span class="p">[:</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">item</span>
+<span class="p">}</span></code></pre>
           </div>
 
           <blockquote class="callout">
@@ -1383,26 +1395,26 @@ func (p *TaskPQ) Pop() any {
                   <span>channel_select.go</span>
                   <button type="button" class="copy-btn" data-copy-target="code-ch-1">Copy</button>
                 </div>
-                <pre id="code-ch-1"><code>// 1. 判斷 channel 是否已關閉
-v, ok := &lt;-ch
-if !ok {
-    // channel 已關閉且 buffer 已空
-}
+                <pre id="code-ch-1" class="go-hl"><code><span class="c1">// 1. 判斷 channel 是否已關閉</span>
+<span class="nx">v</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&lt;-</span><span class="nx">ch</span>
+<span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">ok</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// channel 已關閉且 buffer 已空</span>
+<span class="p">}</span>
 
-// 2. Non-blocking send / receive (select + default)
-select {
-case ch &lt;- item:
-    // sent
-default:
-    // buffer 滿了, 不阻塞直接走這裡
-}
+<span class="c1">// 2. Non-blocking send / receive (select + default)</span>
+<span class="k">select</span><span class="w"> </span><span class="p">{</span>
+<span class="k">case</span><span class="w"> </span><span class="nx">ch</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nx">item</span><span class="p">:</span>
+<span class="w">    </span><span class="c1">// sent</span>
+<span class="k">default</span><span class="p">:</span>
+<span class="w">    </span><span class="c1">// buffer 滿了, 不阻塞直接走這裡</span>
+<span class="p">}</span>
 
-// 3. 搭配 context.Done() 避免 goroutine leak
-select {
-case out &lt;- result:
-case &lt;-ctx.Done():
-    return ctx.Err()
-}</code></pre>
+<span class="c1">// 3. 搭配 context.Done() 避免 goroutine leak</span>
+<span class="k">select</span><span class="w"> </span><span class="p">{</span>
+<span class="k">case</span><span class="w"> </span><span class="nx">out</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nx">result</span><span class="p">:</span>
+<span class="k">case</span><span class="w"> </span><span class="o">&lt;-</span><span class="nx">ctx</span><span class="p">.</span><span class="nx">Done</span><span class="p">():</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">ctx</span><span class="p">.</span><span class="nx">Err</span><span class="p">()</span>
+<span class="p">}</span></code></pre>
               </div>
 
               <blockquote class="callout">
@@ -1439,32 +1451,32 @@ case &lt;-ctx.Done():
                   <span>sync_patterns.go</span>
                   <button type="button" class="copy-btn" data-copy-target="code-sync-1">Copy</button>
                 </div>
-                <pre id="code-sync-1"><code>// 1. WaitGroup: Add() 必須在 go func() 之前呼叫
-var wg sync.WaitGroup
-for _, job := range jobs {
-    wg.Add(1)
-    go func(j Job) {
-        defer wg.Done()
-        process(j)
-    }(job)
-}
-wg.Wait()
+                <pre id="code-sync-1" class="go-hl"><code><span class="c1">// 1. WaitGroup: Add() 必須在 go func() 之前呼叫</span>
+<span class="kd">var</span><span class="w"> </span><span class="nx">wg</span><span class="w"> </span><span class="nx">sync</span><span class="p">.</span><span class="nx">WaitGroup</span>
+<span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">job</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">jobs</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">wg</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">    </span><span class="k">go</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">j</span><span class="w"> </span><span class="nx">Job</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">defer</span><span class="w"> </span><span class="nx">wg</span><span class="p">.</span><span class="nx">Done</span><span class="p">()</span>
+<span class="w">        </span><span class="nx">process</span><span class="p">(</span><span class="nx">j</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}(</span><span class="nx">job</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="nx">wg</span><span class="p">.</span><span class="nx">Wait</span><span class="p">()</span>
 
-// 2. Mutex 保護 shared map (避免 concurrent map read/write panic)
-type SafeCounter struct {
-    mu sync.RWMutex
-    m  map[string]int
-}
-func (c *SafeCounter) Inc(k string) {
-    c.mu.Lock()
-    defer c.mu.Unlock()
-    c.m[k]++
-}
-func (c *SafeCounter) Get(k string) int {
-    c.mu.RLock()
-    defer c.mu.RUnlock()
-    return c.m[k]
-}</code></pre>
+<span class="c1">// 2. Mutex 保護 shared map (避免 concurrent map read/write panic)</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">SafeCounter</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">mu</span><span class="w"> </span><span class="nx">sync</span><span class="p">.</span><span class="nx">RWMutex</span>
+<span class="w">    </span><span class="nx">m</span><span class="w">  </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">int</span>
+<span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><span class="nx">SafeCounter</span><span class="p">)</span><span class="w"> </span><span class="nx">Inc</span><span class="p">(</span><span class="nx">k</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">c</span><span class="p">.</span><span class="nx">mu</span><span class="p">.</span><span class="nx">Lock</span><span class="p">()</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">mu</span><span class="p">.</span><span class="nx">Unlock</span><span class="p">()</span>
+<span class="w">    </span><span class="nx">c</span><span class="p">.</span><span class="nx">m</span><span class="p">[</span><span class="nx">k</span><span class="p">]</span><span class="o">++</span>
+<span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><span class="nx">SafeCounter</span><span class="p">)</span><span class="w"> </span><span class="nx">Get</span><span class="p">(</span><span class="nx">k</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">c</span><span class="p">.</span><span class="nx">mu</span><span class="p">.</span><span class="nx">RLock</span><span class="p">()</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">mu</span><span class="p">.</span><span class="nx">RUnlock</span><span class="p">()</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">m</span><span class="p">[</span><span class="nx">k</span><span class="p">]</span>
+<span class="p">}</span></code></pre>
               </div>
 
               <blockquote class="callout">
@@ -1504,31 +1516,31 @@ func (c *SafeCounter) Get(k string) int {
               <span>error_patterns.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-err-1">Copy</button>
             </div>
-            <pre id="code-err-1"><code>// 1. 包裝並保留原始錯誤鏈
-if err := readFile(); err != nil {
-    return fmt.Errorf("load config: %w", err)
-}
+            <pre id="code-err-1" class="go-hl"><code><span class="c1">// 1. 包裝並保留原始錯誤鏈</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">readFile</span><span class="p">();</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Errorf</span><span class="p">(</span><span class="s">&quot;load config: %w&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
+<span class="p">}</span>
 
-// 2. errors.Is vs errors.As
-if errors.Is(err, os.ErrNotExist) {
-    // 即使包了好幾層 %w 仍可比對到
-}
-var pathErr *os.PathError
-if errors.As(err, &amp;pathErr) {
-    fmt.Println(pathErr.Path)
-}
+<span class="c1">// 2. errors.Is vs errors.As</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">Is</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">os</span><span class="p">.</span><span class="nx">ErrNotExist</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 即使包了好幾層 %w 仍可比對到</span>
+<span class="p">}</span>
+<span class="kd">var</span><span class="w"> </span><span class="nx">pathErr</span><span class="w"> </span><span class="o">*</span><span class="nx">os</span><span class="p">.</span><span class="nx">PathError</span>
+<span class="k">if</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">As</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">pathErr</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="nx">pathErr</span><span class="p">.</span><span class="nx">Path</span><span class="p">)</span>
+<span class="p">}</span>
 
-// 3. 合併多個錯誤 (Go 1.20+)
-combined := errors.Join(err1, err2) // 若全為 nil 則回傳 nil
+<span class="c1">// 3. 合併多個錯誤 (Go 1.20+)</span>
+<span class="nx">combined</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">Join</span><span class="p">(</span><span class="nx">err1</span><span class="p">,</span><span class="w"> </span><span class="nx">err2</span><span class="p">)</span><span class="w"> </span><span class="c1">// 若全為 nil 則回傳 nil</span>
 
-// 4. Nil Interface 陷阱 (反例)
-func bad() error {
-    var p *MyErr = nil
-    return p // type=*MyErr, value=nil =&gt; err != nil !!
-}
-func good() error {
-    return nil // type=nil, value=nil =&gt; err == nil
-}</code></pre>
+<span class="c1">// 4. Nil Interface 陷阱 (反例)</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">bad</span><span class="p">()</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">MyErr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">nil</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">p</span><span class="w"> </span><span class="c1">// type=*MyErr, value=nil =&gt; err != nil !!</span>
+<span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">good</span><span class="p">()</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="c1">// type=nil, value=nil =&gt; err == nil</span>
+<span class="p">}</span></code></pre>
           </div>
 
           <blockquote class="callout">
@@ -1566,32 +1578,32 @@ func good() error {
               <span>struct_and_range.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-sr-1">Copy</button>
             </div>
-            <pre id="code-sr-1"><code>// 1. 可當 map key 的 struct (常用於 2D 座標或 Set)
-type Point struct{ X, Y int }
-visited := make(map[Point]struct{}) // struct{} 佔 0 byte
-visited[Point{1, 2}] = struct{}{}
+            <pre id="code-sr-1" class="go-hl"><code><span class="c1">// 1. 可當 map key 的 struct (常用於 2D 座標或 Set)</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">Point</span><span class="w"> </span><span class="kd">struct</span><span class="p">{</span><span class="w"> </span><span class="nx">X</span><span class="p">,</span><span class="w"> </span><span class="nx">Y</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">}</span>
+<span class="nx">visited</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="nx">Point</span><span class="p">]</span><span class="kd">struct</span><span class="p">{})</span><span class="w"> </span><span class="c1">// struct{} 佔 0 byte</span>
+<span class="nx">visited</span><span class="p">[</span><span class="nx">Point</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kd">struct</span><span class="p">{}{}</span>
 
-// 2. 不可比較的 struct (含 slice / map / func)
-type BadKey struct {
-    ID   int
-    Tags []string // 編譯錯誤: invalid map key type BadKey
-}
+<span class="c1">// 2. 不可比較的 struct (含 slice / map / func)</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">BadKey</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">ID</span><span class="w">   </span><span class="kt">int</span>
+<span class="w">    </span><span class="nx">Tags</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="c1">// 編譯錯誤: invalid map key type BadKey</span>
+<span class="p">}</span>
 
-// 3. range 會複製元素 value
-users := []User{{Score: 10}, {Score: 20}}
-for _, u := range users {
-    u.Score = 99 // 無效! 只改到副本 u
-}
-for i := range users {
-    users[i].Score = 99 // 正確: 透過 index 原地修改
-}
+<span class="c1">// 3. range 會複製元素 value</span>
+<span class="nx">users</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">User</span><span class="p">{{</span><span class="nx">Score</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nx">Score</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">}}</span>
+<span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">u</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">users</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">u</span><span class="p">.</span><span class="nx">Score</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">99</span><span class="w"> </span><span class="c1">// 無效! 只改到副本 u</span>
+<span class="p">}</span>
+<span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">users</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">users</span><span class="p">[</span><span class="nx">i</span><span class="p">].</span><span class="nx">Score</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">99</span><span class="w"> </span><span class="c1">// 正確: 透過 index 原地修改</span>
+<span class="p">}</span>
 
-// 4. 在 range 迴圈中刪除 map key 是安全的 (Go 保證)
-for k, v := range counts {
-    if v == 0 {
-        delete(counts, k)
-    }
-}</code></pre>
+<span class="c1">// 4. 在 range 迴圈中刪除 map key 是安全的 (Go 保證)</span>
+<span class="k">for</span><span class="w"> </span><span class="nx">k</span><span class="p">,</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">counts</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nb">delete</span><span class="p">(</span><span class="nx">counts</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
           </div>
 
           <blockquote class="callout">
@@ -1625,25 +1637,25 @@ for k, v := range counts {
               <span>advanced_go.go</span>
               <button type="button" class="copy-btn" data-copy-target="code-adv-1">Copy</button>
             </div>
-            <pre id="code-adv-1"><code>// 1. defer 修改 named return value (LIFO 執行順序)
-func double(x int) (res int) {
-    defer func() { res *= 2 }()
-    return x + 1 // 先賦值 res = x+1, 再執行 defer, 最後回傳 (x+1)*2
-}
+            <pre id="code-adv-1" class="go-hl"><code><span class="c1">// 1. defer 修改 named return value (LIFO 執行順序)</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">double</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">res</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="kd">func</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}()</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="c1">// 先賦值 res = x+1, 再執行 defer, 最後回傳 (x+1)*2</span>
+<span class="p">}</span>
 
-// 2. defer 參數在「註冊當下」求值
-x := 1
-defer fmt.Println(x) // 會印 1, 不是 2
-x = 2
-// 若要讀最新值, 必須包成 closure: defer func() { fmt.Println(x) }()
+<span class="c1">// 2. defer 參數在「註冊當下」求值</span>
+<span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">defer</span><span class="w"> </span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="nx">x</span><span class="p">)</span><span class="w"> </span><span class="c1">// 會印 1, 不是 2</span>
+<span class="nx">x</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">2</span>
+<span class="c1">// 若要讀最新值, 必須包成 closure: defer func() { fmt.Println(x) }()</span>
 
-// 3. context.WithTimeout 一定要 defer cancel() 防止 timer/context leak
-ctx, cancel := context.WithTimeout(parentCtx, 2*time.Second)
-defer cancel()
+<span class="c1">// 3. context.WithTimeout 一定要 defer cancel() 防止 timer/context leak</span>
+<span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">cancel</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">WithTimeout</span><span class="p">(</span><span class="nx">parentCtx</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">*</span><span class="nx">time</span><span class="p">.</span><span class="nx">Second</span><span class="p">)</span>
+<span class="k">defer</span><span class="w"> </span><span class="nx">cancel</span><span class="p">()</span>
 
-// 4. Value vs Pointer receiver 滿足 interface 的差異
-// - Value receiver (func (u User) String()) =&gt; User 與 *User 都滿足
-// - Pointer receiver (func (u *User) Save()) =&gt; 只有 *User 滿足</code></pre>
+<span class="c1">// 4. Value vs Pointer receiver 滿足 interface 的差異</span>
+<span class="c1">// - Value receiver (func (u User) String()) =&gt; User 與 *User 都滿足</span>
+<span class="c1">// - Pointer receiver (func (u *User) Save()) =&gt; 只有 *User 滿足</span></code></pre>
           </div>
 
           <blockquote class="callout">

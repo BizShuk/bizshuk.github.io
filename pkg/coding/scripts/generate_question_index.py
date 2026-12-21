@@ -921,6 +921,8 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       border: none;
       border-radius: 0;
       background: #faf8f3;
+      line-height: 1;
+      padding: 0.65rem 0.85rem;
     }}
     .sig-studio {{
       margin: 1.5rem 0;
