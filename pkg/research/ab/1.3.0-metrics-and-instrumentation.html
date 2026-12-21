@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.3.0 — 指標與遙測：先證明量得到，才判斷有沒有效" />
+  <title>1.3.0 — 指標與遙測：先證明量得到，才判斷有沒有效 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.3.0-metrics-and-instrumentation.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.3.0 — 指標與遙測：先證明量得到，才判斷有沒有效</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章定位</a></li><li><a href="#_2">本章成果</a></li><li><a href="#orbitnote-starter-map">統一案例：OrbitNote Starter Map</a></li><li><a href="#_3">先看全圖</a></li><li><a href="#1">步驟 1：從產品價值建立指標角色</a><ul><li><a href="#_4">執行目的</a></li><li><a href="#_5">操作</a></li><li><a href="#_6">預期結果</a></li></ul></li><li><a href="#2-metric-contract">步驟 2：把主要結果寫成 metric contract</a><ul><li><a href="#_7">執行目的</a></li><li><a href="#_8">操作</a></li><li><a href="#_9">預期結果</a></li></ul></li><li><a href="#3-assignmentexposureoutcome-logging">步驟 3：設計 assignment、exposure、outcome logging</a><ul><li><a href="#_10">執行目的</a></li><li><a href="#_11">操作</a></li><li><a href="#_13">預期結果</a></li></ul></li><li><a href="#4-attributionmissing-outlier">步驟 4：處理 attribution、missing 與 outlier</a><ul><li><a href="#_14">執行目的</a></li><li><a href="#_15">操作</a></li><li><a href="#_16">預期結果</a></li></ul></li><li><a href="#5-mde-nim">步驟 5：分開 MDE、實用門檻與 NIM</a><ul><li><a href="#_17">執行目的</a></li><li><a href="#_18">操作</a></li><li><a href="#_19">預期結果</a></li></ul></li><li><a href="#6-telemetry-breaking-change">步驟 6：辨識 telemetry-breaking change</a><ul><li><a href="#_20">執行目的</a></li><li><a href="#_21">操作</a></li><li><a href="#_22">預期結果</a></li></ul></li><li><a href="#7-quality-checks">步驟 7：以 quality checks 建立可信度閘門</a><ul><li><a href="#_23">執行目的</a></li><li><a href="#_24">操作</a></li><li><a href="#_28">預期結果</a></li></ul></li><li><a href="#8">步驟 8：組成最小決策卡</a><ul><li><a href="#_29">執行目的</a></li><li><a href="#_30">操作</a></li><li><a href="#_31">預期結果</a></li></ul></li><li><a href="#_32">常見錯誤</a></li><li><a href="#_33">自我檢核</a><ul><li><a href="#_34">題目</a></li><li><a href="#_35">答案</a></li></ul></li><li><a href="#_36">退出條件</a></li><li><a href="#2x">2.x 深入方向</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_37">參考來源</a></li></ul>
+      </details>
+<h1 id="130">1.3.0 — 指標與遙測：先證明量得到，才判斷有沒有效</h1>
+<p>版本：<code>1.3.0</code></p>
+<p>層級：<code>1.x 基礎廣度層</code></p>
+<p>前置章節：<code>1.2.0</code>；能把產品問題寫成可反駁假設，並辨識母體、treatment、randomization unit 與 outcome。</p>
+<p>進入條件：能說明 A/B 隨機比較的目的；不要求會計算 p-value 或樣本量。</p>
+<p>下一步：<code>1.4.0</code> 效果、不確定性與實驗規模全景；只有通過全部 1.x 退出條件後，才可進入 2.x 的統計與因果深度。</p>
+<h2 id="_1">本章定位</h2>
+<p>本章建立 A/B 實驗的<code>廣度判斷力</code>：能把產品目標轉成有角色、有契約、可歸因且可驗證的指標系統。重點不是背誦統計公式，而是先判斷一個數字能否支持產品決策。</p>
+<p>完成本章前，不進入 2.x 的估計量、檢定力推導、序列檢定、多重檢定、觸發分析或因果異質性。</p>
+<h2 id="_2">本章成果</h2>
+<p>完成本章後，應能：</p>
+<ol>
+<li>區分 <code>North Star</code>、<code>OEC</code>、<code>primary</code>、<code>secondary</code>、<code>mechanism</code>、<code>diagnostic</code>、<code>guardrail</code>、<code>data-quality</code>、<code>operational</code> 與 <code>invariant</code> 指標。</li>
+<li>為一個指標寫出可重算的 <code>metric contract</code>。</li>
+<li>判斷 denominator、unit、window、attribution、missing、outlier 與 direction 是否合理。</li>
+<li>區分 <code>MDE</code>、產品實用門檻與 <code>NIM</code>。</li>
+<li>設計 assignment、exposure、outcome 三層 logging。</li>
+<li>為匿名到登入、跨裝置、帳號合併／拆分與成員資格建立可追溯的<code>身分生命週期 (identity lifecycle)</code>契約。</li>
+<li>辨識會讓實驗失效的 telemetry-breaking change。</li>
+<li>用 quality checks 判斷實驗是可解讀、需警告，還是必須停止。</li>
+</ol>
+<h2 id="orbitnote-starter-map">統一案例：OrbitNote Starter Map</h2>
+<p><code>OrbitNote</code> 是個人 Web 筆記產品。本章只使用以下固定案例：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>實驗母體</td>
+<td>新個人 Web user</td>
+</tr>
+<tr>
+<td>隨機化單位</td>
+<td><code>user_id</code>，固定 50/50 分流</td>
+</tr>
+<tr>
+<td>A / Control</td>
+<td>首次進入 editor 時看到空白筆記</td>
+</tr>
+<tr>
+<td>B / Treatment</td>
+<td>首次進入 editor 時看到含三個寫作提示的 <code>Starter Map</code></td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>A 的空白筆記或 B 的 Starter Map 成功 render；只作診斷，不改 primary ITT 分母</td>
+</tr>
+<tr>
+<td>Primary</td>
+<td>D7 activation：assignment 後 168 小時內建立至少 3 篇非範本筆記，且寫作跨至少 2 日</td>
+</tr>
+<tr>
+<td>Primary 決策門檻</td>
+<td>雙側 (p&lt;0.05)，且主要效果點估計 <code>≥ +1.00pp</code></td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td>首次 session 產出、D14 retained author</td>
+</tr>
+<tr>
+<td>Mechanism</td>
+<td>三個寫作提示是否降低首次 session 的空白頁起步摩擦</td>
+</tr>
+<tr>
+<td>Guardrails</td>
+<td>D7 帳號刪除、首次 session editor error user rate、D7 客服聯絡</td>
+</tr>
+</tbody>
+</table></div>
+<p>本章出現的數值門檻皆為<code>教材示意值</code>，不代表 OrbitNote 已完成商業校準。</p>
+<h2 id="_3">先看全圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    NS[&quot;North Star：長期產品價值&quot;] --&gt;|&quot;轉譯成可反覆評估的準則&quot;| OEC[&quot;OEC：整體成功準則&quot;]
+    OEC --&gt;|&quot;本次實驗預先指定&quot;| P[&quot;Primary：主要決策指標&quot;]
+    P --&gt;|&quot;補充結果範圍&quot;| S[&quot;Secondary&quot;]
+    P --&gt;|&quot;檢查因果路徑&quot;| M[&quot;Mechanism&quot;]
+    M --&gt;|&quot;定位流程與實作問題&quot;| D[&quot;Diagnostic&quot;]
+    P --&gt;|&quot;限制不可接受的傷害&quot;| G[&quot;Guardrail&quot;]
+    Q[&quot;Data-quality / Invariant&quot;] --&gt;|&quot;先證明資料可相信&quot;| P
+    OP[&quot;Operational&quot;] --&gt;|&quot;監看系統承載與使用者體驗&quot;| G
+    A[&quot;Assignment log&quot;] --&gt;|&quot;固定分組&quot;| E[&quot;Exposure log&quot;]
+    E --&gt;|&quot;連接受影響體驗&quot;| Y[&quot;Outcome log&quot;]
+    Y --&gt;|&quot;依 metric contract 聚合&quot;| P
+</code></pre>
+<p>這不是「所有數字平等投票」。<code>quality</code>先決定資料是否有效，<code>primary</code>回答主要假設，<code>guardrail</code>限制傷害，其他指標協助解釋。</p>
+<h2 id="1">步驟 1：從產品價值建立指標角色</h2>
+<h3 id="_4">執行目的</h3>
+<p>避免把容易移動的 local metric 誤當成產品成功，也避免同時觀察大量數字後才挑出「贏家」。</p>
+<h3 id="_5">操作</h3>
+<p>先為 OrbitNote 建立角色表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>OrbitNote 教材定義</th>
+<th>回答的問題</th>
+<th>可否單獨決定上線</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>North Star Metric</code></td>
+<td>每週持續寫作並形成可復用筆記的 retained author 數</td>
+<td>產品是否持續創造個人寫作價值</td>
+<td>否；它是跨團隊、長期方向</td>
+</tr>
+<tr>
+<td><code>OEC</code></td>
+<td>D7 activated user rate</td>
+<td>onboarding treatment 整體是否更接近核心價值</td>
+<td>可作為同類實驗的共同準則</td>
+</tr>
+<tr>
+<td><code>Primary</code></td>
+<td>本次實驗的 7 日 activation rate</td>
+<td>Starter Map 是否改善主要結果</td>
+<td>是，但必須先通過 quality 與 guardrail</td>
+</tr>
+<tr>
+<td><code>Secondary</code></td>
+<td>首次 session 產出、D14 retained author</td>
+<td>primary 之外還發生什麼</td>
+<td>不可事後取代 primary</td>
+</tr>
+<tr>
+<td><code>Mechanism</code></td>
+<td>首次 session 是否產出至少 1 篇非範本筆記</td>
+<td>「寫作提示降低空白頁起步摩擦」是否發生</td>
+<td>否；支持或反駁機制，也可同時是 secondary</td>
+</tr>
+<tr>
+<td><code>Diagnostic</code></td>
+<td>Starter Map render、提示互動、editor ready、first keystroke、note save funnel</td>
+<td>卡在哪一步，或 logging 是否異常</td>
+<td>否；用來除錯與形成下一個假設</td>
+</tr>
+<tr>
+<td><code>Guardrail</code></td>
+<td>D7 帳號刪除、首次 session editor error user rate、D7 客服聯絡</td>
+<td>是否造成不可接受的使用者或系統傷害</td>
+<td>可否決上線</td>
+</tr>
+<tr>
+<td><code>Data-quality</code></td>
+<td>SRM、assignment-to-outcome<code>連接率 (join rate)</code>、重複事件率、late event rate</td>
+<td>目前數字是否可信</td>
+<td>可宣告實驗無效</td>
+</tr>
+<tr>
+<td><code>Operational</code></td>
+<td>render success、editor error、事件處理延遲</td>
+<td>treatment 與量測管線是否正常運作</td>
+<td>嚴重退化可停止實驗；editor error 也同時是正式 guardrail</td>
+</tr>
+<tr>
+<td><code>Invariant</code></td>
+<td>assignment 前 locale、browser、註冊來源分布</td>
+<td>理論上不應被 treatment 改變的量是否意外移動</td>
+<td>顯著異常時調查隨機化或 joining</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一個 metric 可以有兩個層級角色。OrbitNote 的 <code>D7 activation rate</code>在 onboarding 計畫中是 OEC，在這次 Starter Map 實驗中也是 primary；<code>首次 session 產出</code>同時是 secondary 與 mechanism。角色回答的是「它在哪一層決策中被使用」，不是數字的永久分類。<a href="https://exp-platform.com/Documents/IEEEComputer2007OnlineExperiments.pdf" target="_blank" rel="noopener noreferrer">Kohavi 等人的可信線上實驗總結</a>以 OEC 連接假設與整體產品判斷；<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft 的 during-experiment taxonomy</a>則明列 data-quality、OEC、local feature／diagnostic 與 guardrail 四類角色。這些來源支持「角色互補且不可事後互換」，不代表每個產品必須採用 OrbitNote 的特定指標。</p>
+<p>使用下列最小關係檢查：</p>
+<pre><code class="language-text">North Star
+└── 使用者長期獲得什麼價值？
+    └── OEC
+        └── 短期實驗如何代理長期價值？
+            └── Primary
+                └── 這一次實驗以什麼成敗？
+
+安全與可信度
+├── Guardrail：什麼不能壞？
+├── Operational：系統是否正常？
+├── Data-quality：資料是否可信？
+└── Invariant：不該動的東西是否動了？
+
+解釋
+├── Mechanism：為什麼應有效？
+├── Diagnostic：在哪一步發生？
+└── Secondary：還有哪些預先關心的結果？
+</code></pre>
+<h3 id="_6">預期結果</h3>
+<p>能為每個展示在 scorecard 的指標說出唯一主要角色，並說明它是<code>決策證據</code>、<code>安全限制</code>、<code>有效性檢查</code>還是<code>解釋工具</code>。</p>
+<h2 id="2-metric-contract">步驟 2：把主要結果寫成 metric contract</h2>
+<h3 id="_7">執行目的</h3>
+<p>讓不同分析者、不同時間與不同查詢引擎，都能從相同原始事件重算出同一個 metric。沒有 contract 的 metric 只是名稱相似的數字。</p>
+<h3 id="_8">操作</h3>
+<p>這個契約必須固定 numerator、denominator 與聚合單位；Dmitriev 等人的<a href="https://www.microsoft.com/en-us/research/uploads/prod/2020/08/2017-08-KDDMetricInterpretationPitfalls.pdf" target="_blank" rel="noopener noreferrer">線上實驗指標陷阱研究</a>顯示，ratio 與 denominator 定義錯置足以改變實驗解讀。</p>
+<p>每個正式 metric 至少要有以下 contract：</p>
+<pre><code class="language-yaml">metric_id: user_activation_d7_v1
+owner: growth_analytics
+role: primary_and_onboarding_oec
+description: &gt;
+  新個人 Web user 在 assignment 後 168 小時內，
+  建立至少 3 篇非範本筆記，且筆記寫作發生於至少 2 個不同 local dates 的比例。
+population: new_personal_web_user
+randomization_unit: user_id
+analysis_unit: user_id
+numerator: activated eligible assigned users
+denominator: all eligible assigned users
+window_start: assignment_at
+window_end: assignment_at + 168h
+attribution: intention_to_treat
+direction: higher_is_better
+missing_policy: do_not_convert_unknown_telemetry_to_zero
+outlier_policy: not_applicable_for_binary_user_outcome
+late_event_policy: recompute_after_48h_watermark
+day_boundary: account_timezone_snapshot_at_assignment_fallback_utc
+exclusions:
+  - internal_test_account
+  - known_bot_or_automation
+  - non_personal_or_non_web_signup
+dependencies:
+  - experiment_assignment_v1
+  - note_saved_server_v2
+quality_gates:
+  - no_assignment_srm
+  - assignment_outcome_join_rate_gte_99_5_percent
+  - duplicate_server_event_rate_lte_0_1_percent
+</code></pre>
+<p>逐欄檢查：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contract 欄位</th>
+<th>應回答的問題</th>
+<th>OrbitNote 判斷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Denominator</code></td>
+<td>誰有機會被計為成功或失敗？</td>
+<td>所有 eligible assigned users；不能只保留成功 exposure、寫過字或回訪者</td>
+</tr>
+<tr>
+<td><code>Numerator</code></td>
+<td>何種狀態算成功？</td>
+<td>同一 user 在 168h 內同時滿足 <code>non-template notes ≥ 3</code>、<code>distinct writing dates ≥ 2</code></td>
+</tr>
+<tr>
+<td><code>Unit</code></td>
+<td>每一筆獨立分析資料代表誰？</td>
+<td>user；不是 note event、session 或 prompt click</td>
+</tr>
+<tr>
+<td><code>Window</code></td>
+<td>從何時開始、何時結束？</td>
+<td>assignment 後 168 小時；跨日依 assignment 時擷取的 account timezone，缺值 fallback UTC</td>
+</tr>
+<tr>
+<td><code>Attribution</code></td>
+<td>依 assignment、exposure 還是實際使用分析？</td>
+<td>primary 使用 <code>intention-to-treat</code>；未 render 或未互動者仍留在 denominator</td>
+</tr>
+<tr>
+<td><code>Missing</code></td>
+<td>沒看到事件時是零、未知還是排除？</td>
+<td>只有 server telemetry 完整時才可將無非範本筆記視為零；管線遺失是未知</td>
+</tr>
+<tr>
+<td><code>Outlier</code></td>
+<td>極端值如何處理？</td>
+<td>binary primary 無 outlier trimming；note count secondary 需預先定 cap 或 robust estimator</td>
+</tr>
+<tr>
+<td><code>Direction</code></td>
+<td>增加代表更好還是更差？</td>
+<td>activation、D14 retained author 越高越好；帳號刪除、editor error、客服聯絡越低越好</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Denominator</code>是最常被忽略、也最容易改變結論的欄位：</p>
+<pre><code class="language-text">正確 primary denominator
+└── 所有 eligible assigned users
+    ├── exposed
+    ├── 未 exposure 或 render failed
+    ├── 從未寫作或回來
+    └── 成功 activation
+
+錯誤 denominator
+└── 只留下 exposed、returning 或至少存過一篇 note 的 users
+</code></pre>
+<p>錯誤 denominator 會把 treatment 造成的 render failure、放棄或不回訪從結果中刪除，形成 treatment 後選擇偏誤。帳號刪除也不可從 primary denominator 排除，因為它是 assignment 後 outcome，同時是 guardrail。</p>
+<h3 id="_9">預期結果</h3>
+<p>拿到 metric 名稱時，不直接接受 dashboard 數字；能先要求完整 contract，並能指出 denominator、unit、window 與 missing policy 的決策後果。</p>
+<h2 id="3-assignmentexposureoutcome-logging">步驟 3：設計 assignment、exposure、outcome logging</h2>
+<h3 id="_10">執行目的</h3>
+<p>將「被分到哪組」、「實際看到哪個體驗」與「之後做了什麼」分開記錄，避免用 outcome 倒推 treatment，或把 render 嘗試誤當成功曝露。</p>
+<h3 id="_11">操作</h3>
+<p>OrbitNote 的最小 event chain：</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant R as Randomization Service
+    participant W as Web Editor
+    participant L as Telemetry
+    participant N as Note Service
+
+    R-&gt;&gt;L: experiment_assignment(user_id, variant, assigned_at)
+    R-&gt;&gt;W: immutable 50/50 assignment A/B
+    W-&gt;&gt;W: render blank note or three-prompt Starter Map
+    W-&gt;&gt;L: experience_exposure(render_success=true, experience_version)
+    W-&gt;&gt;N: save user-authored note
+    N-&gt;&gt;L: note_saved_server(user_id, note_id, is_template=false)
+    W-&gt;&gt;L: first-session editor errors and prompt diagnostics
+</code></pre>
+<p>三層 logging contract：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>最小必要欄位</th>
+<th>OrbitNote 語意</th>
+<th>禁止做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Assignment</code></td>
+<td>experiment_id、user_id、variant、assigned_at、allocator_version</td>
+<td>新個人 Web user 第一次且不可變地 50/50 分到 A 或 B</td>
+<td>每次開頁重抽、只在 exposure 後才補 assignment</td>
+</tr>
+<tr>
+<td><code>Exposure</code></td>
+<td>user_id、variant、experience_version、render_completed_at、render_status</td>
+<td>A 空白筆記或 B 三提示 Starter Map 已成功 render</td>
+<td>component mount 前就記 exposure、A/B 使用不同成功定義、拿 exposure 篩 primary</td>
+</tr>
+<tr>
+<td><code>Outcome</code></td>
+<td>user_id、event_id、server_at、actor_type、schema_version、is_template</td>
+<td>真實 user 儲存非範本筆記、跨日寫作、刪除帳號或聯絡客服</td>
+<td>只用 client event、缺 user_id、把三個範本提示算成 user 筆記</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="_12">補上身分生命週期契約</h4>
+<p><code>user_id</code>不是永遠不變的「自然人真相」，而是本案選定的個人帳號隨機化單位。事件可能先帶匿名瀏覽器或裝置識別碼，之後才登入；同一帳號也可能跨裝置、合併、拆分或改變 workspace membership。若只用最新 identity table 回填歷史，原本的一對一 assignment 可能被重寫成一對多、多對一或跨 variant。因此每次量測都要保存<code>有效時間連接 (effective-time join)</code>、<code>基數約束 (cardinality constraint)</code>，並把跨 variant 的<code>身分衝突 (identity collision)</code>視為 hard gate。Microsoft ExP 的<a href="https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/articles/data-quality-fundamental-building-blocks-for-trustworthy-a-b-testing-analysis" target="_blank" rel="noopener noreferrer">資料品質指南</a>也把 completeness、uniqueness、integrity、consistent assignment format 與 join rate 都列為 A/B 分析的基本檢查。</p>
+<p>以下 versioned mapping、merge／split 與 backfill 規則是教材的<code>平台綜合契約</code>：本章借用 <a href="https://www.w3.org/TR/prov-o/" target="_blank" rel="noopener noreferrer">W3C PROV-O</a> 的 entity／activity／agent 與 derivation 關係保存來源，借用 <a href="https://doi.org/10.6028/NIST.SP.800-63-4" target="_blank" rel="noopener noreferrer">NIST SP 800-63-4</a> 對 identity proofing、authentication、federation 與持續評估的生命週期邊界，再以 <a href="https://database.ich.org/sites/default/files/E9_Guideline.pdf" target="_blank" rel="noopener noreferrer">ICH E9</a>「盡量保留原隨機化比較」的原則限制 backfill 不得改寫 assignment。這三份來源都不直接規定 A/B 分桶、effective-time join 或 backfill；因此下表是把 provenance、digital identity 與 ITT 原則轉譯為 OrbitNote 契約，不是宣稱遵循標準便能證明一人一鍵、歷史完整或實驗有效。</p>
+<p>OrbitNote 固定案例採以下廣度契約：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>生命週期情境</th>
+<th>必須預先固定的規則</th>
+<th>不可默默修補的失敗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>匿名 → 登入</td>
+<td>只有完成登入並取得 durable <code>user_id</code>後才進入本案 eligibility 與 assignment；<code>anonymous_id → user_id</code>只保存事件 provenance、<code>effective_at</code>與 <code>mapping_version</code></td>
+<td>不得把先前匿名裝置當成已被 user-level 隨機化，也不得在登入後替過去事件事後挑選較有利的 variant</td>
+</tr>
+<tr>
+<td>跨裝置</td>
+<td>所有裝置向 server 讀取同一 <code>user_id</code> assignment；device_id、cookie 與 session_id 不是本案隨機化單位</td>
+<td>同一 <code>user_id</code>在不同裝置取得不同 variant 時，視為 cross-over／allocator incident，不以最後一次裝置覆蓋</td>
+</tr>
+<tr>
+<td>帳號合併</td>
+<td>Assignment log 保持不可變；identity mapping 以生效時間新增版本，不把兩個既有實驗單位追溯改寫成一個</td>
+<td>若兩個來源帳號原本屬不同 variants，標記 identity collision 並啟動 hard gate；不可刪掉其中一組 outcome 來恢復表面一致</td>
+</tr>
+<tr>
+<td>帳號拆分</td>
+<td>原帳號歷史不複製成兩個獨立樣本；新帳號只依事前 eligibility 與 allocator 規則取得未來 assignment</td>
+<td>不得把同一 outcome 同時計入 parent 與 child，也不得把 split 後的新 ID 假裝成新的獨立舊樣本</td>
+</tr>
+<tr>
+<td>Shared／service account</td>
+<td>個人 user 實驗在 assignment 前，以版本化且 treatment-blind 的 eligibility 規則排除 shared、service、bot 與 automation accounts</td>
+<td>Assignment 後才發現時，記為 incident 並套用預先 gate；不可只從結果較差的一組事後刪除</td>
+</tr>
+<tr>
+<td>Membership 生效時間</td>
+<td>若 eligibility 或 outcome 依 workspace membership，使用 <code>effective_from ≤ event_at &lt; effective_to</code>的歷史狀態；assignment 時另存 membership snapshot</td>
+<td>不得用今天的 membership snapshot 覆寫 assignment 當時狀態；缺完整歷史時是 unknown，不是「非成員」</td>
+</tr>
+</tbody>
+</table></div>
+<p>最小 versioned mapping record：</p>
+<pre><code class="language-yaml">mapping_version: identity_map_v3
+source_id_type: anonymous_id_or_device_id_or_account_id
+source_id: opaque_source_key
+canonical_user_id: durable_personal_account_key
+effective_from: event_time_lower_bound
+effective_to: event_time_upper_bound_or_null
+transition_type: login_or_merge_or_split_or_membership_change
+source_event_id: immutable_audit_event
+recorded_at: ingestion_time
+</code></pre>
+<p>Backfill 只能在 source history 完整、規則 deterministic、A/B 兩組使用相同 mapping version，且可重建完整實驗期間時進行；它只能修復 join，不可改寫原 assignment、把未知事件發明成零，或讓一個 outcome 複製到多個實驗單位。若無法 treatment-blind 地恢復，保留 incident 並重跑新 iteration。</p>
+<p>以 cardinality 與 join gates 將契約變成可驗證條件：</p>
+<pre><code class="language-text">Assignment cardinality
+└── 每個 experiment_id × user_id 恰有一個 variant
+
+Effective-time mapping cardinality
+└── 每個 source_id × event_at 最多對應一個 canonical user_id
+
+Formal outcome join cardinality
+└── 每筆符合正式 outcome schema 的 event 恰好 join 一個 assigned user
+
+Cross-device stickiness
+└── 同一 user_id 在所有裝置只能讀到同一 variant
+
+Per-arm outcome-to-assignment join gate
+└── A 與 B 的正式 outcome events 各自皆有 ≥ 99.5% 恰好 join 一個 assignment
+</code></pre>
+<p>對正式 outcome event 而言，<code>0</code>個 assignment match 是 unknown，<code>&gt;1</code>個是 ambiguous；兩者都不能轉成 outcome zero。對沒有 outcome event 的 assigned user，仍須先由 source coverage、watermark 與 pipeline health 證明「真實沒有事件」，才能依 metric contract 計為零。Cardinality conflict、跨裝置 variant collision 或 overlapping effective intervals 應先阻止新 assignment 並隔離受影響事件；只有能以相同規則全期間重算兩組時才建立新 mapping version。若錯誤不可恢復、只影響其中一組或已改變分析單位，quality 狀態是 <code>invalid</code>，不是「加一個 covariate 修正」。平台級 schema、API、audit trail、backfill workflow 與 SLO 深度留到 <a href="2.4.0-platform-governance-and-learning-system.html">2.4.0</a>。</p>
+<p>關係規則：</p>
+<pre><code class="language-text">Assignment
+├── 用於 primary 的 ITT denominator
+└── 必須先於或等於任何 exposure
+
+Exposure
+├── 證明體驗真正成功呈現
+├── 用於 exposure rate 與 mechanism 診斷
+└── 不可為了讓結果變漂亮而取代 ITT denominator
+
+Outcome
+├── 必須可 join 回唯一 user assignment
+├── Activation 優先使用 server-authoritative note save
+└── 必須區分 user-authored、template seed、automation 與 internal actor
+</code></pre>
+<p>對 B 而言，「API 回傳三個提示」不等於 exposure；必須等 Starter Map 成功 render。對 A 而言也要記「空白筆記成功 render」，否則兩組 exposure 語意不對稱。Exposure 只用來診斷 delivery 與 mechanism；main primary 的 ITT denominator 永遠是全部 eligible assigned users。</p>
+<h3 id="_13">預期結果</h3>
+<p>能畫出 assignment → exposure → outcome 與 identity mapping 的資料流，並解釋為何三者不能合併成單一 <code>experiment_seen</code> event；也能對匿名登入、跨裝置、merge／split 與 membership transition 指定生效時間、cardinality、join gate 與失敗動作。</p>
+<h2 id="4-attributionmissing-outlier">步驟 4：處理 attribution、missing 與 outlier</h2>
+<h3 id="_14">執行目的</h3>
+<p>避免把分析規則留到看完結果後才決定，也避免把 telemetry 問題誤當成使用者行為。</p>
+<h3 id="_15">操作</h3>
+<h4 id="attribution">Attribution</h4>
+<p>Primary 採 <code>intention-to-treat (ITT)</code>：</p>
+<p>[
+\text{Activation Rate}
+=
+\frac{\text{168h 內完成至少 3 篇非範本筆記且跨至少 2 日的 eligible assigned users}}
+{\text{所有 eligible assigned users}}
+]</p>
+<p>這回答「若將 B 指派給新個人 Web users，產品整體會怎樣」。Exposure-only 分析回答的是不同問題，且 treatment 若影響 render success，排除未 exposure 者會造成偏誤。Main ITT 不因 exposure 狀態改分母。<a href="https://database.ich.org/sites/default/files/E9_Guideline.pdf" target="_blank" rel="noopener noreferrer">ICH E9</a>要求主要 full analysis set 盡量保留隨機化比較；<a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a>則要求事前指定如何處理 treatment 後的 intercurrent events。兩者是臨床試驗指南；本章只把「不以處置後狀態任意重建主要比較」的推論原則轉用到線上實驗，不把它們當成產品遙測規格。</p>
+<p>Mechanism 可以另外看：</p>
+<ul>
+<li><code>首次 session 產出至少 1 篇非範本筆記 / eligible assigned users</code></li>
+<li><code>first keystroke、first save 與 prompt interaction</code>的 diagnostic funnel</li>
+<li>Exposure-conditioned funnel 只作 delivery/mechanism 診斷，必須明確標示不同 denominator</li>
+</ul>
+<p><code>首次 session 產出</code>可同時是 secondary 與 mechanism，但不可冒充 primary。</p>
+<h4 id="missing">Missing</h4>
+<p>分清三種「沒有事件」：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>語意</th>
+<th>處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>server 正常、window 完整、沒有足夠非範本筆記或只在一日寫作</td>
+<td>真實零</td>
+<td>可計為未 activation</td>
+</tr>
+<tr>
+<td>outcome pipeline 中斷或 join key 遺失</td>
+<td>未知</td>
+<td>不可當零；觸發 quality failure</td>
+</tr>
+<tr>
+<td>event 尚未超過 late-arrival watermark</td>
+<td>尚未完整</td>
+<td>等待 watermark 後重算</td>
+</tr>
+</tbody>
+</table></div>
+<p>若 B 的新 client bundle 讓 <code>note_saved_server</code>無法正確帶入 <code>user_id</code>或 <code>is_template</code>，dashboard 會顯示 B activation 改變；這是 telemetry regression，不是產品效果。</p>
+<h4 id="outlier">Outlier</h4>
+<ul>
+<li>Binary activation 不刪 outlier。</li>
+<li>Note count 等重尾 secondary metric，須在實驗前選擇 user aggregation、winsorization、cap 或 robust estimator。</li>
+<li>不可在看到 treatment 有大量高產 users 後，才把他們稱為 bot 並刪除。</li>
+<li>bot、internal test、migration actor 的規則必須 treatment-blind，並寫入 contract。</li>
+</ul>
+<h4 id="direction">Direction</h4>
+<p>每個 metric 明定：</p>
+<pre><code class="language-text">higher_is_better
+├── activation
+├── 首次 session 產出
+└── D14 retained author
+
+lower_is_better
+├── D7 帳號刪除
+├── 首次 session editor error user rate
+└── D7 客服聯絡
+</code></pre>
+<p>Scorecard 若統一以「正值是改善」呈現，必須保留 raw delta 與原始單位。例如帳號刪除的 treatment-minus-control raw delta 為正時是惡化，不能因視覺轉號而遺失原始語意。</p>
+<h3 id="_16">預期結果</h3>
+<p>能把「真實零」、「未知」與「尚未完整」分開；也能說明 ITT 與 exposure-only 分析回答的不是同一個問題。</p>
+<h2 id="5-mde-nim">步驟 5：分開 MDE、實用門檻與 NIM</h2>
+<h3 id="_17">執行目的</h3>
+<p>避免把「統計上看得到」、「產品上值得做」與「最多可接受多少傷害」混成一個門檻。</p>
+<h3 id="_18">操作</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>問題</th>
+<th>OrbitNote 教材示意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>實用門檻 (practical threshold)</code></td>
+<td>多大改善才值得上線與維護？</td>
+<td>D7 activation 效果點估計 <code>≥ +1.00pp</code></td>
+</tr>
+<tr>
+<td><code>MDE</code></td>
+<td>在既定 α、power、樣本與變異下，設計能可靠偵測多小的真實效果？</td>
+<td>Baseline 20%、MDE <code>+2.0pp</code>、雙尾 α <code>0.05</code>、power <code>80%</code></td>
+</tr>
+<tr>
+<td><code>NIM</code></td>
+<td>Guardrail 最多允許惡化多少，仍可視為 non-inferior？</td>
+<td>D7 帳號刪除 <code>+0.50pp</code>、首次 session editor error user rate <code>+0.40pp</code>、D7 客服聯絡 <code>+0.60pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc242.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH 的樣本量指南</a>直接連結 effect size、alpha、power 與樣本數；<a href="https://engineering.atspotify.com/2020/11/spotifys-new-experimentation-platform-part-2" target="_blank" rel="noopener noreferrer">Spotify 實驗平台 Part 2</a>則把 success metric、guardrail、MDE 與 non-inferiority 放在平台決策脈絡中。兩者共同支持 MDE 是設計敏感度、NIM 是安全界線；產品<code>實用門檻 (practical threshold)</code>仍須由使用者價值、成本與策略另行校準，來源不替 OrbitNote 決定 <code>+1.00pp</code>。</p>
+<p>核心關係：</p>
+<pre><code class="language-text">0
+└── 統計上的零效果
+
+Practical threshold
+└── 商業與使用者價值上的最小值得改善
+
+MDE
+└── 實驗設計的可偵測能力
+
+NIM
+└── 指定 guardrail 的最大容忍傷害
+</code></pre>
+<p>好的設計通常要求：</p>
+<p>[
+\text{MDE} \le \text{practical threshold}
+]</p>
+<p>OrbitNote 的固定設計以 baseline <code>20%</code>、MDE <code>+2pp</code>、雙尾 α <code>0.05</code>、power <code>80%</code>規劃，目標為每組 <code>6,510</code>名 assigned users；產品 gate 另要求主要效果點估計 <code>≥ +1.00pp</code>。兩者不可合併。此處 <code>MDE &gt; practical threshold</code>，表示設計並未以 80% power 保證偵測剛好 <code>+1.00pp</code> 的真實效果；若結果不顯著，也不能排除仍具商業價值的效果。若改用「95% CI 下界 &gt; +1.00pp」作 gate，樣本規劃必須針對該界線重算，不能沿用 6,510。</p>
+<p>Guardrail 也必須有足夠 power。<code>帳號刪除、editor error 或客服聯絡沒有顯著上升</code>不等於已證明安全；應以各自預先指定 NIM 的 non-inferiority 問題判斷。</p>
+<p>本章只要求辨識三個門檻。樣本量公式、CI、non-inferiority test、simultaneous power 與多重檢定進入 2.x 再推導。</p>
+<h3 id="_19">預期結果</h3>
+<p>看到 <code>p &gt; 0.05</code>時不會說「沒有影響」；會先問 MDE 是否小於實用門檻，以及 guardrail 是否真的按 NIM 設計。</p>
+<h2 id="6-telemetry-breaking-change">步驟 6：辨識 telemetry-breaking change</h2>
+<h3 id="_20">執行目的</h3>
+<p>防止實驗期間的事件或 schema 改動，使 A/B 差異同時混入產品效果與量測差異。</p>
+<h3 id="_21">操作</h3>
+<p><code>Telemetry-breaking change</code>是任何會改變 metric 語意、事件覆蓋、joining、時間或兩組可比性的變更。<a href="https://engineering.atspotify.com/2020/10/spotifys-new-experimentation-platform-part-1" target="_blank" rel="noopener noreferrer">Spotify 實驗平台 Part 1</a>把 assignment、applied configuration、exposure 與 metric catalog 分開；<a href="https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/articles/data-quality-fundamental-building-blocks-for-trustworthy-a-b-testing-analysis" target="_blank" rel="noopener noreferrer">Microsoft 的資料品質指南</a>要求檢查 completeness、uniqueness、integrity 與 join rate。這些來源支持分層與驗證原則；下列 breaking-change 判定仍以 OrbitNote 自己凍結的 metric contract 為準。</p>
+<p>OrbitNote 例子：</p>
+<ul>
+<li>B 將 <code>note_saved_server</code>改名成 <code>document_saved</code>，但 metric query 只讀舊 event。</li>
+<li>Starter Map 預先建立三篇 prompt seed，卻遺失 <code>is_template=true</code>，使範本被算入 activation。</li>
+<li>exposure 從「render 完成」改成「component mount」。</li>
+<li>A 記一次 exposure，B 因 rerender 重複記三次。</li>
+<li>outcome event 移除 user_id，只剩匿名 session_id，無法回連 assignment。</li>
+<li>client timestamp 改成 local time，window 邊界依裝置時區漂移。</li>
+<li>Auto-save 改版後每次保存都產生新 note_id，把一篇筆記算成多篇。</li>
+<li>offline sync 讓 B 的 event 比 A 晚到，但分析在 watermark 前封版。</li>
+<li>metric query、exclusion list 或 bot classifier 在實驗中途更新，只重算其中一組或部分日期。</li>
+</ul>
+<p>預防與處理：</p>
+<ol>
+<li>對 assignment、exposure、outcome schema 做 versioning。</li>
+<li>event producer 與 metric contract 建立 contract test。</li>
+<li>重大遷移先 dual-write、shadow compute，確認新舊 metric 差異。</li>
+<li>實驗期間凍結正式 metric version；若必須變更，建立新版本並全期間重算。</li>
+<li>監控 schema coverage、unknown version、duplicate、join 與 late-event rate。</li>
+<li>treatment-specific telemetry failure 時，停止並修復；不可用事後手動排除把結果「修好」。</li>
+<li>修復後重新確認 assignment 不變、污染範圍與可用分析起點；必要時重跑實驗。</li>
+</ol>
+<pre><code class="language-mermaid">flowchart LR
+    C[&quot;Telemetry change&quot;] --&gt;|&quot;是否改變語意、覆蓋或 joining？&quot;| B{&quot;Breaking?&quot;}
+    B --&gt;|&quot;否&quot;| M[&quot;持續監控&quot;]
+    B --&gt;|&quot;是，且可全期一致重算&quot;| V[&quot;建立新 metric version 並全期驗證&quot;]
+    B --&gt;|&quot;是，且 A/B 不對稱或資料不可恢復&quot;| X[&quot;宣告失效、停止並重跑&quot;]
+</code></pre>
+<h3 id="_22">預期結果</h3>
+<p>能判斷一次 schema、client、pipeline 或 query 變更是否只是實作細節，還是已改變 estimand 或 A/B 可比性。</p>
+<h2 id="7-quality-checks">步驟 7：以 quality checks 建立可信度閘門</h2>
+<h3 id="_23">執行目的</h3>
+<p>先判斷「結果能不能相信」，再判斷「結果是正是負」。Quality metric 不是裝飾性 dashboard。</p>
+<h3 id="_24">操作</h3>
+<h4 id="_25">實驗前</h4>
+<ul>
+<li>驗證 <code>user_id</code> assignment deterministic、sticky、唯一且為 50/50。</li>
+<li>以 replay、shadow split 或 A/A 驗證 metric pipeline false-positive 行為。</li>
+<li>測試 A/B 都能成功 render 並依相同 exposure contract 記錄。</li>
+<li>驗證 note server events 可回 join 唯一 assigned user。</li>
+<li>確認 Starter Map 三個 prompt seed 不會被誤算成 user-authored note。</li>
+<li>固定 metric version、exclusion、watermark 與 bot policy。</li>
+<li>用 20% baseline、<code>+2pp</code> MDE、雙尾 α <code>0.05</code>、power <code>80%</code>驗證每組 <code>6,510</code>人的目標。</li>
+</ul>
+<h4 id="_26">實驗中</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>問題</th>
+<th>可能動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assignment SRM</td>
+<td>觀察到的 A/B users 是否符合 50/50？</td>
+<td>顯著且無合理設計原因時停止解讀</td>
+</tr>
+<tr>
+<td>Duplicate assignment</td>
+<td>同 user_id 是否收到多個 variant？</td>
+<td>立即停止、查 allocator</td>
+</tr>
+<tr>
+<td>Exposure before assignment</td>
+<td>是否有無 assignment 的 exposure？</td>
+<td>telemetry invalid</td>
+</tr>
+<tr>
+<td>Exposure symmetry</td>
+<td>A/B 是否使用同一 render-success 語意？</td>
+<td>contract 不一致則停止</td>
+</tr>
+<tr>
+<td>Assignment-to-outcome join</td>
+<td>outcome 是否可回連 assigned user？</td>
+<td>低於門檻則 invalid</td>
+</tr>
+<tr>
+<td>Event volume / schema coverage</td>
+<td>某 variant、app version 是否漏 event？</td>
+<td>調查 telemetry-breaking</td>
+</tr>
+<tr>
+<td>Late-event rate</td>
+<td>結果是否尚未完整？</td>
+<td>等 watermark，不提早封版</td>
+</tr>
+<tr>
+<td>Invariant balance</td>
+<td>assignment 前 locale、platform、來源是否異常失衡？</td>
+<td>查 randomization、filter、join</td>
+</tr>
+<tr>
+<td>Operational health</td>
+<td>render success、editor error、事件處理延遲是否越界？</td>
+<td>依 safety rule 降流量或停止</td>
+</tr>
+<tr>
+<td>Pre-exposure outcome</td>
+<td>treatment effect 是否在 exposure 前就出現？</td>
+<td>查污染、時間或 joining</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>SRM</code>只回答 sample counts 是否符合隨機配置，不證明所有資料都正確；沒有 SRM 仍可能有 outcome logging failure。反過來，某些 exposure rate 差異可能是真實 treatment render failure，不能為了平衡而刪除。<a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/" target="_blank" rel="noopener noreferrer">Fabijan 等人的 SRM taxonomy</a>把 SRM 定位為需要沿資料生成流程追查的異常症狀；<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft during-experiment 指南</a>也將 SRM alert 與其他 data-quality、OEC、diagnostic、guardrail 監控並列。因此 SRM pass 不是整體品質證明，SRM fail 也不能只靠重算 p-value 修復。</p>
+<h4 id="_27">實驗後</h4>
+<ul>
+<li>等待 late-arrival watermark，再鎖定分析資料版本。</li>
+<li>從 raw assignment 重算 denominator，從 server outcome 重算 numerator。</li>
+<li>確認 quality、invariant、operational checks 的最終狀態。</li>
+<li>以預先指定 primary 與三個 guardrails 作決策；首次 session 產出、D14 retained author 與 diagnostics 不可救回失敗 primary。</li>
+<li>對 metric version、查詢 commit、資料 snapshot、實驗設定與 decision 留存 audit trail。</li>
+</ul>
+<p>使用三級閘門：</p>
+<pre><code class="language-text">Valid
+└── 所有 hard quality gates 通過，可解讀效果
+
+Warning
+└── 問題不改變 A/B 可比性，但限制精度或外推；結果需附限制
+
+Invalid
+└── assignment、exposure 語意、outcome coverage 或 joining 已破壞比較
+    └── 不做 ship/no-ship 的因果結論
+</code></pre>
+<h3 id="_28">預期結果</h3>
+<p>能在看到 primary lift 前先完成可信度判斷，也能解釋為何「沒有發現品質問題」不等於「實驗一定正確」。</p>
+<h2 id="8">步驟 8：組成最小決策卡</h2>
+<h3 id="_29">執行目的</h3>
+<p>把產品價值、主要效果、安全、系統健康與資料可信度放進同一個預先承諾的判斷順序。</p>
+<h3 id="_30">操作</h3>
+<p>OrbitNote Starter Map 的最小決策卡：</p>
+<pre><code class="language-text">1. Quality gate
+   ├── Assignment SRM pass
+   ├── Assignment/exposure/outcome contract pass
+   ├── Join、duplicate、late-event thresholds pass
+   └── Invariant 無未解釋異常
+
+2. Primary
+   └── D7 activation 是否雙側 p &lt; 0.05，且點估計是否 ≥ +1.00pp practical threshold？
+       （+2pp 是 MDE，只描述設計敏感度）
+
+3. Guardrails
+   ├── D7 帳號刪除對 +0.50pp NIM non-inferior
+   ├── 首次 session editor error user rate 對 +0.40pp NIM non-inferior
+   └── D7 客服聯絡對 +0.60pp NIM non-inferior
+
+4. Mechanism / Diagnostic
+   ├── 首次 session 產出是否支持降低起步摩擦？
+   ├── D14 retained author 是否支持效果持續？
+   ├── Starter Map 三提示與 editor funnel 卡在哪一步？
+   └── 若 primary 未改善，funnel 告訴下一版改什麼？
+
+5. Decision
+   ├── Quality fail → 無效，不作因果決策
+   ├── Primary 達門檻 + guardrails pass → 可考慮 ship
+   ├── Primary 未拒絕零效果或點估計低於實用門檻 → inconclusive
+   ├── Primary pass + 任一 guardrail fail → 不 ship
+   └── Primary fail + diagnostic 漂亮 → 不算成功，形成下一個假設
+</code></pre>
+<p>固定資料的 primary scorecard：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align: right;">Assigned users</th>
+<th style="text-align: right;">Activated users</th>
+<th style="text-align: right;">Activation rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A：空白筆記</td>
+<td style="text-align: right;">6,635</td>
+<td style="text-align: right;">1,327</td>
+<td style="text-align: right;">20.00%</td>
+</tr>
+<tr>
+<td>B：三提示 Starter Map</td>
+<td style="text-align: right;">6,565</td>
+<td style="text-align: right;">1,477</td>
+<td style="text-align: right;">22.50%</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">Treatment effect     = +2.50pp
+95% CI               = [+1.10pp, +3.89pp]
+p-value              = 0.00045
+Assignment SRM p     = 0.5423
+Planned sample/arm   = 6,510
+Observed sample/arm  = A 6,635 / B 6,565
+</code></pre>
+<p>其餘固定資料：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色／指標</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">B−A</th>
+<th style="text-align: right;">95% CI</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diagnostic：成功曝露</td>
+<td style="text-align: right;">96.609%</td>
+<td style="text-align: right;">96.512%</td>
+<td style="text-align: right;"><code>−0.097pp</code></td>
+<td style="text-align: right;"><code>[−0.719,+0.525]pp</code></td>
+<td>只診斷交付，不改 ITT 分母</td>
+</tr>
+<tr>
+<td>Secondary：首次 session 產出</td>
+<td style="text-align: right;">37.995%</td>
+<td style="text-align: right;">44.996%</td>
+<td style="text-align: right;"><code>+7.001pp</code></td>
+<td style="text-align: right;"><code>[+5.324,+8.678]pp</code></td>
+<td>支持起步機制</td>
+</tr>
+<tr>
+<td>Secondary：D14 retained author</td>
+<td style="text-align: right;">14.996%</td>
+<td style="text-align: right;">16.207%</td>
+<td style="text-align: right;"><code>+1.211pp</code></td>
+<td style="text-align: right;"><code>[−0.027,+2.449]pp</code></td>
+<td>方向正向但仍不確定</td>
+</tr>
+<tr>
+<td>Guardrail：D7 帳號刪除</td>
+<td style="text-align: right;">1.206%</td>
+<td style="text-align: right;">1.249%</td>
+<td style="text-align: right;"><code>+0.043pp</code></td>
+<td style="text-align: right;">90% Newcombe <code>[−0.274,+0.362]pp</code></td>
+<td>上界 <code>&lt; +0.50pp</code></td>
+</tr>
+<tr>
+<td>Guardrail：editor error user</td>
+<td style="text-align: right;">0.497%</td>
+<td style="text-align: right;">0.533%</td>
+<td style="text-align: right;"><code>+0.036pp</code></td>
+<td style="text-align: right;">90% Newcombe <code>[−0.172,+0.245]pp</code></td>
+<td>上界 <code>&lt; +0.40pp</code></td>
+</tr>
+<tr>
+<td>Guardrail：D7 客服聯絡</td>
+<td style="text-align: right;">1.507%</td>
+<td style="text-align: right;">1.569%</td>
+<td style="text-align: right;"><code>+0.062pp</code></td>
+<td style="text-align: right;">90% Newcombe <code>[−0.292,+0.417]pp</code></td>
+<td>上界 <code>&lt; +0.60pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>可安全下的結論：</p>
+<ol>
+<li>兩組皆超過每組 <code>6,510</code>人的規劃樣本。</li>
+<li><code>SRM p = 0.5423</code>沒有提供 assignment ratio mismatch 的證據，但不能單獨證明所有 telemetry 正確。</li>
+<li>Primary 對零效果有明確正向證據，且點估計 <code>+2.50pp</code>高於預先 practical threshold <code>+1.00pp</code>，因此 primary gate pass。</li>
+<li>CI 下界 <code>+1.10pp</code>低於 <code>MDE=+2pp</code>不構成失敗，也不能說「已證明真實效果至少為 +2pp」。MDE 是設計檢出能力，不是產品成功線。</li>
+<li>Exposure 只診斷 delivery；不得改成 exposed-only denominator 重算 primary。</li>
+<li>完整固定資料中，三個 guardrail 的 90% Newcombe CI 上界分別為 <code>+0.362pp</code>、<code>+0.245pp</code>、<code>+0.417pp</code>，均低於各自 <code>+0.50pp</code>、<code>+0.40pp</code>、<code>+0.60pp</code> margin；這對應事前 one-sided (\alpha=0.05)。本案例使用的 score-based interval 直接依據 <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Newcombe 對兩獨立比例差之 11 種區間的比較</a>，但教材數值仍只適用於固定二元聚合資料與預定 margin。簡化 capstone 的 <code>sample_size</code>、<code>srm</code>、<code>primary</code> 與 <code>guardrails</code> 四個 statistical gates 全部 pass，只產生 <code>statistical_recommendation=SHIP_B</code>；最終 worked-case <code>decision=SHIP_B</code> 還需要 evidence manifest 的十項 <code>CASE_ASSERTION</code> <code>data_quality_premises</code> 與 <code>governance_gate</code> 全部 pass，且所有治理 veto 為 <code>NONE</code>。</li>
+</ol>
+<p>固定數字可由 <a href="data/capstone-experiment.csv">capstone 聚合資料</a> 與 <a href="scripts/reproduce_capstone.py">復現腳本</a> 重算；<a href="data/capstone-evidence-manifest.json">Capstone evidence manifest</a> 另列案例前提與治理紀錄。Aggregate reproduction 不證明 production unit-level QA、source truth 或 completeness。</p>
+<h3 id="_31">預期結果</h3>
+<p>能在實驗開始前寫下結果到行動的映射，也能對固定 scorecard 給出不超過證據的結論，避免依利益關係人偏好改規則。</p>
+<h2 id="_32">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯法</th>
+<th>為何錯</th>
+<th>可執行修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把<code>北極星指標 (North Star metric)</code>、<code>整體評估準則 (Overall Evaluation Criterion, OEC)</code>與<code>主要指標 (primary metric)</code>當同義詞</td>
+<td>三者分別服務長期產品方向、跨實驗整體判斷與單次實驗決策；混用會讓成功標準在不同層級間漂移</td>
+<td>在契約中分列三者的角色與時間範圍，並只讓事前指定的主要指標控制本次主要假設</td>
+</tr>
+<tr>
+<td>同時列十個主要指標，最後挑顯著的一個</td>
+<td>事後挑選會放大偽陽性，讀者也無法知道原始決策規則</td>
+<td>啟動前只指定一個主要指標；若確實需要共同主要指標，先界定檢定 family、錯誤率控制與全數／任一通過規則</td>
+</tr>
+<tr>
+<td>以 Starter Map click-through 當成功，忽略 7 日 activation</td>
+<td>點擊是近端互動代理，未必代表使用者完成欲改善的價值行為</td>
+<td>將 D7 activation 保留為主要指標，把 click-through 降為次要或診斷指標，並預先說明它只檢查哪段機制</td>
+</tr>
+<tr>
+<td>只分析成功<code>曝露 (exposure)</code>的使用者，刪除 B 的 render failure</td>
+<td>是否成功曝露是指派後狀態；依它篩選會破壞隨機比較並隱藏處置造成的交付失敗</td>
+<td>以所有合格且已指派使用者計算<code>意向處置效果 (intention-to-treat effect, ITT)</code>，另把曝露率與 render failure 放入診斷漏斗</td>
+</tr>
+<tr>
+<td>分母只含 returning 或曾寫作使用者，讓處置造成的不回訪消失</td>
+<td>回訪與寫作可能被處置影響，事後限制分母會排除真正的零結果並改變估計目標</td>
+<td>在指派前鎖定合格母體、index time、歸因期間與分母；期末依原始 assigned cohort 補齊零值或標記未知</td>
+</tr>
+<tr>
+<td>以 <code>user_id</code> 隨機化，卻把每個 note event 當成獨立樣本</td>
+<td>同一使用者的事件相依；把事件當獨立樣本會低估標準誤並製造虛假精確度</td>
+<td>依使用者聚合結果或使用能處理使用者內相依性的估計量，且標準誤至少對隨機化單位聚類</td>
+</tr>
+<tr>
+<td>曝露在 render 前送出，或 A/B 使用不同曝露語意</td>
+<td>事件可能記到從未看見處置的人，分支間定義不同又會把 instrumentation 差異誤當行為差異</td>
+<td>固定共同的「受控內容已實際呈現」語意與版本，在兩分支以同一觸發點送出，並用強制分支與正常分桶 QA 驗證</td>
+</tr>
+<tr>
+<td>client 沒送 outcome 就直接當使用者沒有行動</td>
+<td>事件缺失也可能來自離線、延遲、SDK 失效或資料管線遺失；直接補零會把未知誤寫成結果</td>
+<td>只有在 eligibility、觀察窗、server-side 完整性與去重契約均通過時補零；其他情況標為未知並觸發<code>品質閘門 (quality gate)</code></td>
+</tr>
+<tr>
+<td>看到極端高產使用者後才修改 outlier 規則</td>
+<td>結果導向的截尾或排除可任意改變效果，增加分析者自由度</td>
+<td>事前固定 winsorization／cap、門檻與適用指標；期末同時報主分析與預先指定的敏感度分析</td>
+</tr>
+<tr>
+<td>把 <code>p &gt; 0.05</code> 解釋成「護欄沒有退化」</td>
+<td>未拒絕零假設只是證據不足，並未證明傷害小於可接受界值</td>
+<td>事前指定<code>非劣效界線 (non-inferiority margin, NIM)</code>，以符合單側 alpha 的信賴區間上界判斷是否通過</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code>大於<code>實用門檻 (practical threshold)</code>，仍宣稱不顯著結果足以否定功能</td>
+<td>設計可能連值得採取行動的效果也缺乏足夠檢定力，故不顯著無法排除實用效果</td>
+<td>啟動前增加樣本、降低變異或調整設計，直到能辨識實用門檻；期末直接比較信賴區間與該門檻並保留不確定結論</td>
+</tr>
+<tr>
+<td>沒有預先指定 NIM，就說帳號刪除、editor error 或客服聯絡增加「還可接受」</td>
+<td>事後發明容忍度會讓不利結果依商業偏好被合理化</td>
+<td>在看資料前由產品、統計與風險 owner 對每個必要護欄鎖定方向、NIM、alpha、樣本量與通過規則</td>
+</tr>
+<tr>
+<td>schema 或 query 在實驗中途改版，卻不 version 或全期重算</td>
+<td>同名指標在不同日期可能代表不同資料契約，時間與處置效果因而混在一起</td>
+<td>對事件 schema、metric SQL 與 identity rule 版本化；若變更影響語意，使用同一版本全期重算，否則停止並建立新 iteration</td>
+</tr>
+<tr>
+<td><code>樣本比例不符 (sample ratio mismatch, SRM)</code>通過就認為所有 telemetry 都可信</td>
+<td>SRM 只檢查指派計數是否符合預期，無法證明曝露、結果、去重、版本或 join 正確</td>
+<td>另跑 assignment-to-delivery-to-exposure 漏斗、結果缺失率、<code>不變指標 (invariant metric)</code>、跨分支 schema 與 identity collision 檢查</td>
+</tr>
+<tr>
+<td>主要指標失敗後，以次要或診斷指標宣布勝利</td>
+<td>這會繞過事前決策規則，且探索性訊號沒有原主要檢定的錯誤控制</td>
+<td>依原規則判為 hold／no-ship；把次要訊號標為 hypothesis-generating，另立契約與新實驗驗證</td>
+</tr>
+<tr>
+<td>把不變指標的異常當成有趣 segment，而不是先查隨機化與 joining</td>
+<td>理論上不受處置影響的欄位出現差異，通常指向分桶、資料遺失、去重或 join 故障</td>
+<td>先凍結效果解讀，沿 assignment、delivery、exposure、outcome 逐層定位最早分歧，修復後重跑完整品質閘門</td>
+</tr>
+<tr>
+<td>把 cookie、device、session、account 與自然人當成可任意互換的同一個身分單位</td>
+<td>不同識別子有不同基數、持久性與共用風險；互換會造成換組、重複計數與估計目標漂移</td>
+<td>在契約中分列隨機化單位、曝露單位、分析單位與目標母體，並用事前穩定鍵與 cardinality 測試證明映射可用</td>
+</tr>
+<tr>
+<td>登入、merge、split 或 membership 改變後，用最新 identity snapshot 覆寫整段歷史</td>
+<td>最新快照會把未來資訊回填到過去，改寫當時可觀察的指派與歸因關係</td>
+<td>保存帶生效時間與版本的 identity mapping，所有重算使用 as-of join；不確定期間隔離而不覆寫</td>
+</tr>
+<tr>
+<td>同一使用者跨裝置取得不同 variants，卻以最後一次 assignment 覆蓋<code>身分衝突 (identity collision)</code></td>
+<td>保留最後分支無法恢復隨機化，且會抹去交叉曝露與資料歧義</td>
+<td>以事前穩定且一人一鍵的識別子分桶；一旦 collision 發生就隔離受影響單位、量化範圍並依事故規則 hold／重跑</td>
+</tr>
+<tr>
+<td>Backfill 只修 treatment，或把 ambiguous join 複製到多個使用者，仍宣稱 ITT 分母未變</td>
+<td>非對稱回填會差異化改寫結果，歧義複製則會製造重複單位與假樣本</td>
+<td>對兩分支套用同一版不可變回填規則，歧義記錄進 quarantine；重跑唯一性、基數、分母與 hash 檢查後才恢復解讀</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_33">自我檢核</h2>
+<h3 id="_34">題目</h3>
+<ol>
+<li>OrbitNote 的 D7 activation 同時是 OEC 與 primary，是否矛盾？為什麼？</li>
+<li>B 有 5% Starter Map render failure。可以只比較成功 exposure 的 A/B users 嗎？</li>
+<li><code>沒有 note_saved_server event</code>何時可視為零，何時必須視為未知？</li>
+<li>固定案例的 practical threshold 是 <code>+1pp</code>，但實驗 MDE 是 <code>+2pp</code>。若結果不顯著，可以判定 Starter Map 不值得做嗎？</li>
+<li>D7 帳號刪除 delta 不顯著，是否足以宣稱 guardrail pass？</li>
+<li>B 將 exposure 從 render completed 改成 component mounted，A 沿用 render completed。這是 UI 實作細節還是 telemetry-breaking？</li>
+<li>Assignment ratio 正常，是否代表 outcome metric 一定可信？</li>
+<li>Primary 沒改善，但首次 session 產出顯著改善。正確決策語言是什麼？</li>
+<li><code>user_id</code>是 randomization unit，note event 是 observation。Primary analysis unit 應是什麼？</li>
+<li>為什麼 treatment 前的 locale 分布可作 invariant，而 D7 客服聯絡不適合？</li>
+<li>匿名訪客登入後，能否把登入前的 device assignment 直接改寫成 user-level assignment？為什麼？</li>
+<li>同一 <code>user_id</code>在兩台裝置讀到不同 variants，或 merge 後一個 outcome 可 join 兩個 assignments，應如何處理？</li>
+</ol>
+<h3 id="_35">答案</h3>
+<ol>
+<li>不矛盾。OEC 是 onboarding 實驗計畫的共同成功準則，primary 是本次實驗預先指定的主要結果；角色作用層級不同。</li>
+<li>不可作為主要 ITT 結論。Render failure 可能是 treatment 的一部分；排除它會 condition on post-assignment behavior。可另做 exposure diagnostic，但不能取代 primary。</li>
+<li>Server telemetry 完整、window 已封閉且 join 正常時，可將沒有足夠非範本筆記視為零；pipeline loss、缺 key 或 watermark 未到時是未知。</li>
+<li>不可。設計對 <code>+1pp</code>至 <code>+2pp</code>的商業有用效果 power 不足，未完整回答決策問題。</li>
+<li>不足。Guardrail 應以預先指定 NIM 的 non-inferiority 證據判斷，而不是用不顯著代表安全。</li>
+<li>是 telemetry-breaking。A/B exposure 語意不再可比，也改變 exposure rate 與後續 attribution。</li>
+<li>不代表。SRM 只檢查 assignment counts；outcome 仍可能漏送、重複、join 失敗或 schema 不一致。</li>
+<li>「主要假設未獲支持，但 treatment 可能改善首次 session 起步；以此形成下一個版本假設。」不能稱為實驗成功。</li>
+<li>User。必須先在 user 內聚合筆記數與 distinct writing dates，再依 user assignment 比較。</li>
+<li>Locale 在 assignment 前已存在，理論上不受 treatment 影響；客服聯絡是 assignment 後 outcome，可能真被 Starter Map 改變。</li>
+<li>不可。本案只在 durable <code>user_id</code>取得後 assignment；匿名事件只能依預先、帶生效時間且版本化的 mapping 保留 provenance。把裝置指派追溯改稱 user 指派會偷換隨機化單位與 estimand。</li>
+<li>先阻止新 assignment、保留不可變 assignment log、隔離 collision 並啟動 hard quality gate；不得以最後一次 assignment 或複製 outcome 修補。只有能以同一 mapping version 全期間重算兩組才恢復，否則宣告 invalid 並重跑。</li>
+</ol>
+<h2 id="_36">退出條件</h2>
+<p>只有全部符合才進入 2.x：</p>
+<ul>
+<li>[ ] 能用一句話區分 North Star、OEC 與 primary。</li>
+<li>[ ] 能為十種 metric role 各給一個 OrbitNote 例子。</li>
+<li>[ ] 能完整寫出 D7 activation metric contract。</li>
+<li>[ ] 能指出 numerator、denominator、unit、window 與 attribution。</li>
+<li>[ ] 能把 missing 分成真實零、未知與尚未完整。</li>
+<li>[ ] 能解釋 binary primary 與重尾 count metric 的 outlier policy 為何不同。</li>
+<li>[ ] 能畫出 assignment → exposure → outcome logging。</li>
+<li>[ ] 能說明為何 primary 採 user-level ITT，且 exposure 只作診斷。</li>
+<li>[ ] 能為匿名 → 登入、跨裝置、merge／split、shared／service account 與 membership transition 寫出有效時間與 mapping 規則。</li>
+<li>[ ] 能驗證 assignment、identity mapping 與 outcome join cardinality，並對 <code>0</code>、<code>1</code>、<code>&gt;1</code> matches 指定不同動作。</li>
+<li>[ ] 能說明 backfill 何時可全期重算、何時必須宣告 invalid。</li>
+<li>[ ] 能區分 MDE、practical threshold 與 NIM。</li>
+<li>[ ] 能列出至少三種 telemetry-breaking change。</li>
+<li>[ ] 能以 quality gate 判斷 valid、warning、invalid。</li>
+<li>[ ] 自我檢核十二題至少答對十一題，且第 2、4、5、6、7、11、12 題不得答錯。</li>
+</ul>
+<p>未通過時，回到對應步驟修正 contract 或資料流，不以增加更多統計術語代替基礎判斷。</p>
+<h2 id="2x">2.x 深入方向</h2>
+<p>本章只建立判斷邊界。通過退出條件後，再進入：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>2.x 主題</th>
+<th>本章留下的問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>估計量與變異</td>
+<td>User-level binary、count、ratio metric 如何估計與建 CI？</td>
+</tr>
+<tr>
+<td>Power 與樣本量</td>
+<td>如何從 baseline、MDE、α、power 與 allocation 算樣本？</td>
+</tr>
+<tr>
+<td>Non-inferiority</td>
+<td>NIM 如何進入 guardrail hypothesis 與 simultaneous power？</td>
+</tr>
+<tr>
+<td>Sequential testing</td>
+<td>實驗中持續查看與提早停止如何保持錯誤率？</td>
+</tr>
+<tr>
+<td>Multiple testing</td>
+<td>多 secondary、guardrails、variants、segments 如何組成 family？</td>
+</tr>
+<tr>
+<td>Triggered analysis</td>
+<td>何時可分析真正有機會被 treatment 影響者，且不破壞隨機化？</td>
+</tr>
+<tr>
+<td>Variance reduction</td>
+<td>如何用 pre-period covariate 提升敏感度？</td>
+</tr>
+<tr>
+<td>Long-term effects</td>
+<td>D7 activation 如何驗證能代理 D14 retained author 與 North Star？</td>
+</tr>
+<tr>
+<td>Telemetry validation</td>
+<td>A/A、simulated A/A、schema evolution 與 metric certification 如何自動化？</td>
+</tr>
+<tr>
+<td>Identity lifecycle</td>
+<td>如何以 versioned mapping、effective-time join、immutable lineage、backfill workflow 與 SLO 管理跨產品 identity？見 <a href="2.4.0-platform-governance-and-learning-system.html">2.4.0</a>。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本節不另立正式定義；各術語的唯一正式定義以<a href="docs/terminology.html">中央術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>北極星指標 (North Star metric)</code></td>
+<td>代表產品長期為使用者創造核心價值的策略指標。</td>
+</tr>
+<tr>
+<td><code>整體評估準則 (Overall Evaluation Criterion, OEC)</code></td>
+<td>跨同類實驗使用、用來整體判斷 treatment 是否讓產品更好的準則；可以是單一 metric 或預先定義 composite。</td>
+</tr>
+<tr>
+<td><code>主要指標 (primary metric)</code></td>
+<td>單次實驗預先指定、直接支持主要假設與決策的指標。</td>
+</tr>
+<tr>
+<td><code>次要指標 (secondary metric)</code></td>
+<td>補充 primary 的結果；若未納入正式 decision rule，只能作探索性解讀。</td>
+</tr>
+<tr>
+<td><code>機制指標 (mechanism metric)</code></td>
+<td>衡量假設中的因果路徑是否按預期發生。</td>
+</tr>
+<tr>
+<td><code>診斷指標 (diagnostic metric)</code></td>
+<td>用來定位 funnel、功能或 telemetry 問題的拆解指標。</td>
+</tr>
+<tr>
+<td><code>護欄指標 (guardrail metric)</code></td>
+<td>不以改善為主要目標，但不得惡化超過預定 margin 的安全或商業限制。</td>
+</tr>
+<tr>
+<td><code>資料品質指標 (data-quality metric)</code></td>
+<td>檢查 assignment、event、joining 與資料完整性，決定結果是否可信的指標。</td>
+</tr>
+<tr>
+<td><code>營運指標 (operational metric)</code></td>
+<td>衡量系統 render、editor error、capacity 或 pipeline health 的指標。</td>
+</tr>
+<tr>
+<td><code>不變指標 (invariant metric)</code></td>
+<td>理論上不會被 treatment 改變，因而可用來偵測 randomization、joining 或 leakage 問題的量。</td>
+</tr>
+<tr>
+<td><code>指標契約 (metric contract)</code></td>
+<td>對 metric 語意、population、unit、公式、window、attribution、missing、outlier、version 與 quality gate 的可執行規格。</td>
+</tr>
+<tr>
+<td><code>分子 (numerator)</code></td>
+<td>符合 metric 成功或事件條件的計數或總量。</td>
+</tr>
+<tr>
+<td><code>分母 (denominator)</code></td>
+<td>有資格被計入 metric 比率的完整母體。</td>
+</tr>
+<tr>
+<td><code>隨機化單位 (randomization unit)</code></td>
+<td>被隨機指派 treatment 的實體；本案為 <code>user_id</code>。</td>
+</tr>
+<tr>
+<td><code>分析單位 (analysis unit)</code></td>
+<td>進入 treatment comparison 的聚合實體；應尊重 randomization 結構。</td>
+</tr>
+<tr>
+<td><code>穩定分桶 (sticky bucketing)</code></td>
+<td>同一 <code>user_id</code>跨 session 與裝置持續讀到同一實驗 variant；identity transition 不得暗中觸發重抽。</td>
+</tr>
+<tr>
+<td><code>身分生命週期 (identity lifecycle)</code></td>
+<td>將匿名、登入、跨裝置、帳號 merge／split 與 membership transition 納入帶版本、有效時間、cardinality 與失敗動作的量測契約。</td>
+</tr>
+<tr>
+<td><code>有效時間連接 (effective-time join)</code></td>
+<td>依事件當時有效的 identity、membership 與契約版本連接，不用分析日最新 snapshot 回寫歷史。</td>
+</tr>
+<tr>
+<td><code>基數約束 (cardinality constraint)</code></td>
+<td>事前固定正式 outcome 對 assignment 等必要記錄允許的對應數量；<code>0</code>與<code>&gt;1</code>都要阻擋或隔離。</td>
+</tr>
+<tr>
+<td><code>連接率 (join rate)</code></td>
+<td>在固定母體、時間窗與基數約束下成功連接必要記錄的比例，需按分支及版本檢查。</td>
+</tr>
+<tr>
+<td><code>身分衝突 (identity collision)</code></td>
+<td>同一實體或映射後來源對應不同實驗分支、重複 outcome 或互斥歷史的品質事故。</td>
+</tr>
+<tr>
+<td><code>歸因期間 (attribution window)</code></td>
+<td>Outcome 被歸入 metric 的明確起訖時間與 watermark 規則。</td>
+</tr>
+<tr>
+<td><code>歸因 (attribution)</code></td>
+<td>Outcome 依 assignment、exposure 或其他條件歸屬 treatment effect 的規則。</td>
+</tr>
+<tr>
+<td><code>缺失 (missing)</code></td>
+<td>應有資料未被觀察；必須與真實零分開。</td>
+</tr>
+<tr>
+<td><code>離群值 (outlier)</code></td>
+<td>對估計有異常高影響的觀測；處理規則必須預先、跨 treatment 一致。</td>
+</tr>
+<tr>
+<td><code>方向 (direction)</code></td>
+<td>Metric 增加或減少何者代表產品改善。</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code></td>
+<td>在指定設計、α、power 與樣本下可可靠偵測的最小真實效果。</td>
+</tr>
+<tr>
+<td><code>實用門檻 (practical threshold)</code></td>
+<td>從使用者價值、成本與策略判斷，值得採取行動的最小效果。</td>
+</tr>
+<tr>
+<td><code>非劣效界線 (non-inferiority margin, NIM)</code></td>
+<td>Guardrail 可容忍的最大惡化幅度。</td>
+</tr>
+<tr>
+<td><code>指派 (assignment)</code></td>
+<td>Randomization service 對單位做出的不可變 variant 指派。</td>
+</tr>
+<tr>
+<td><code>曝露 (exposure)</code></td>
+<td>被指派單位實際成功呈現 treatment/control 體驗。</td>
+</tr>
+<tr>
+<td><code>結果 (outcome)</code></td>
+<td>Assignment 後用來計算結果指標的使用者或系統事件。</td>
+</tr>
+<tr>
+<td><code>意向處置效果 (intention-to-treat effect, ITT)</code></td>
+<td>依原始 assignment 比較所有合格單位，不以實際採用或成功 exposure 篩除。</td>
+</tr>
+<tr>
+<td><code>樣本比例不符 (sample ratio mismatch, SRM)</code></td>
+<td>觀察到的 assignment counts 與預定配置比例不相符，常是實驗管線異常訊號。</td>
+</tr>
+<tr>
+<td><code>遙測破壞變更 (telemetry-breaking change)</code></td>
+<td>改變 metric 語意、coverage、joining、時間或 A/B 可比性的 telemetry 變更。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_37">參考來源</h2>
+<ol>
+<li>Ron Kohavi et al., <a href="https://exp-platform.com/Documents/IEEEComputer2007OnlineExperiments.pdf" target="_blank" rel="noopener noreferrer">Online Experiments: Lessons Learned</a>：OEC、隨機化與多指標決策問題。</li>
+<li>Microsoft Experimentation Platform, <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: Pre-Experiment Stage</a>：可反駁假設、success metrics、power 與 counterfactual logging。</li>
+<li>Microsoft Experimentation Platform, <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: During-Experiment Stage</a>：STEDI、OEC、diagnostic、guardrail、data-quality 與 SRM。</li>
+<li>Microsoft Experimentation Platform, <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: Post-Experiment Stage</a>：trigger、counterfactual exposure、complement checks 與決策 trade-off。</li>
+<li>Pavel Dmitriev et al., <a href="https://www.microsoft.com/en-us/research/uploads/prod/2020/08/2017-08-KDDMetricInterpretationPitfalls.pdf" target="_blank" rel="noopener noreferrer">A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments</a>：denominator、metric sample mismatch、diagnostic 與解讀陷阱。</li>
+<li>Aleksander Fabijan et al., <a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/" target="_blank" rel="noopener noreferrer">Diagnosing Sample Ratio Mismatch in Online Controlled Experiments</a>：SRM 的成因、診斷與實驗可信度。</li>
+<li>Spotify Engineering, <a href="https://engineering.atspotify.com/2020/10/spotifys-new-experimentation-platform-part-1" target="_blank" rel="noopener noreferrer">Spotify’s New Experimentation Platform, Part 1</a>：assignment、applied configuration、exposure 與 metric catalog。</li>
+<li>Spotify Engineering, <a href="https://engineering.atspotify.com/2020/11/spotifys-new-experimentation-platform-part-2" target="_blank" rel="noopener noreferrer">Spotify’s New Experimentation Platform, Part 2</a>：success metric、guardrail、MDE、non-inferiority 與 sequential/fixed-horizon 分界。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc242.htm" target="_blank" rel="noopener noreferrer">Sample Sizes Required</a>：effect size、α、power 與樣本量的關係。</li>
+<li>American Statistical Association, <a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">ASA Statement on Statistical Significance and P-Values</a>：p-value 不應單獨決定科學、商業或政策結論。</li>
+<li>Microsoft Experimentation Platform, <a href="https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/articles/data-quality-fundamental-building-blocks-for-trustworthy-a-b-testing-analysis" target="_blank" rel="noopener noreferrer">Data Quality: Fundamental Building Blocks for Trustworthy A/B Testing Analysis</a>：completeness、uniqueness、integrity、assignment format、join rate 與多聚合層級的資料品質檢查。</li>
+<li>International Council for Harmonisation, <a href="https://database.ich.org/sites/default/files/E9_Guideline.pdf" target="_blank" rel="noopener noreferrer">ICH E9 Statistical Principles</a> 與 <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1) Estimands Addendum</a>：保留隨機化比較、事前指定 treatment 後事件的處理；本章只轉用推論原則，不視為產品 telemetry 規格。</li>
+<li>W3C, <a href="https://www.w3.org/TR/prov-o/" target="_blank" rel="noopener noreferrer">PROV-O</a>；NIST, <a href="https://doi.org/10.6028/NIST.SP.800-63-4" target="_blank" rel="noopener noreferrer">SP 800-63-4 Digital Identity Guidelines</a>：provenance 與 digital-identity lifecycle 的標準來源；本章的 effective-time mapping 與 backfill 是教材綜合應用。</li>
+<li>Robert G. Newcombe, <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Interval estimation for the difference between independent proportions: comparison of eleven methods</a>：兩獨立比例差的 score-based interval 與 coverage 比較。</li>
+</ol>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

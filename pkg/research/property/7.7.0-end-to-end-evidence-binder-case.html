@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="7.7.0 — 端到端證據包案例" />
+  <title>7.7.0 — 端到端證據包案例 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/7.7.0-end-to-end-evidence-binder-case.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>7.7.0 — 端到端證據包案例</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#7701">7.7.0.1 本章成果</a></li><li><a href="#7702">7.7.0.2 適用情境與不適用情境</a></li><li><a href="#7703">7.7.0.3 分析框架</a><ul><li><a href="#77031-fact-pack">7.7.0.3.1 虛構 fact pack</a></li><li><a href="#77032-do-nothing-baseline">7.7.0.3.2 Do-nothing baseline</a></li><li><a href="#77033-binder-options">7.7.0.3.3 Binder options</a></li><li><a href="#77034-dependencies">7.7.0.3.4 Dependencies</a></li><li><a href="#77035-gates">7.7.0.3.5 Gates</a></li><li><a href="#77036-costrisk">7.7.0.3.6 Cost/risk</a></li><li><a href="#77037-failurerollback">7.7.0.3.7 Failure／rollback 情境</a></li></ul></li><li><a href="#7704">7.7.0.4 逐步操作（實際操作）</a></li><li><a href="#7705">7.7.0.5 成本與風險</a><ul><li><a href="#77051">7.7.0.5.1 成本呈現</a></li><li><a href="#77052">7.7.0.5.2 風險聚合</a></li></ul></li><li><a href="#7706-hard-stop">7.7.0.6 Hard stop 示範</a></li><li><a href="#7707">7.7.0.7 風險與失敗模式</a></li><li><a href="#7708-evidence-binder">7.7.0.8 Evidence binder 與獨立驗收</a><ul><li><a href="#77081-binder">7.7.0.8.1 Binder 索引</a></li><li><a href="#77082-metadata">7.7.0.8.2 每筆 metadata</a></li><li><a href="#77083-independent-tester">7.7.0.8.3 Independent tester 驗收</a></li></ul></li><li><a href="#7709">7.7.0.9 退出或重評</a></li><li><a href="#77010">7.7.0.10 術語解釋</a></li><li><a href="#77011">7.7.0.11 官方來源</a></li></ul>
+      </details>
+<h1 id="770">7.7.0 — 端到端證據包案例</h1>
+<ul>
+<li>版本：<code>7.7.0</code></li>
+<li>層級：整合案例</li>
+<li>前置章節：<a href="7.6.0-provider-failure-and-fraud-red-flags-case.html">7.6.0 提供者失效與詐騙紅旗案例</a></li>
+<li>適用法域：虛構的法域 R、法域 S 及法域 T；案例只演示證據鏈、資料治理與獨立重做，不代表任何真實法域的保存年限、法律特權、可採性、申報或資料跨境結論</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：本章只使用 synthetic records 及不可成交文件；不得依 binder 自行開戶、移轉、交易、簽署、自我證明或提交申報，法律、稅務、監管、資料保護與保存判斷由相關法域合資格人士作出，受監管服務及執行由經核實的持牌機構獨立完成</li>
+<li>下一步：<a href="8.0.0-maintenance-exit-and-incident-framework.html">8.0.0 維護、退出與事故處理框架</a></li>
+</ul>
+<h2 id="7701">7.7.0.1 本章成果</h2>
+<p>本章以完全虛構的戊家族案件，演示如何把前述案例的<code>客戶委託</code>、<code>事實快照</code>、法域意見、options、<code>決策紀錄</code>、provider acceptance、模擬執行、<code>三方對帳</code>、申報、事故及退出，組成一份可被獨立重做的<code>證據鏈</code>。</p>
+<p>完成桌面演練後應產出：</p>
+<ol>
+<li>一份具來源、狀態、版本及矛盾欄位的 fact pack。</li>
+<li>一份包含文件品質與保存風險的 do-nothing baseline。</li>
+<li>三個不構成法律、稅務、產品或系統推薦的 binder options。</li>
+<li>一張由委託到退出的 dependency and gate map。</li>
+<li>一份成本、風險、隱私、法律特權及退出比較。</li>
+<li>一次因檔案內容被替換、checksum 不符及非認證郵件催促而 fail closed 的演練。</li>
+<li>一份含成功、拒絕、例外、舊版、break、incident 及 closure 的完整 evidence binder。</li>
+<li>一份由未參與案件的 tester 所完成的 reperformance report。</li>
+</ol>
+<p>本章所有人物、實體、法域、資產、金額、期間、文件 ID、事件、時間、checksum 及結果均為教學假設。Checksum 只協助偵測內容是否改變，不證明文件真實、合法、完整或由聲稱人士簽署。</p>
+<h2 id="7702">7.7.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>演練一個跨境財富案件能否從最終結論反向追溯至原始事實。</li>
+<li>測試同一資料在法律、稅務、投資、provider、申報及退出工作流的版本一致性。</li>
+<li>檢查 maker、checker、專業人士、客戶、持牌機構及 records owner 的權限分離。</li>
+<li>驗證 reject、hard stop、失敗及舊版沒有被最後成功文件覆寫。</li>
+<li>測試文件變更、存取異常、資料外洩、保存到期與 legal hold 的處理。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>以 binder 頁數、檔案數、checksum 或「資料齊全」宣稱架構合法、節稅有效或投資適合。</li>
+<li>讓專案團隊依 binder 代客填寫稅務自我證明、申報、付款或交易指示。</li>
+<li>將同一份法律、稅務或產品意見套用到未涵蓋的人、法域、資產、時點或交易。</li>
+<li>把真實密碼、OTP、完整帳號、私鑰、簽章樣本或可成交 instruction 存入 binder。</li>
+<li>因保存方便而忽略資料最小化、權限、法律特權、跨境傳輸及刪除義務。</li>
+<li>刪除對客戶或方案不利的拒絕、異議、incident、舊版或 correction。</li>
+</ul>
+<h2 id="7703">7.7.0.3 分析框架</h2>
+<h3 id="77031-fact-pack">7.7.0.3.1 虛構 fact pack</h3>
+<p>戊家族案件的所有數字均為無幣別教學單位：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>教學假設</th>
+<th>Binder 應有證據</th>
+<th>初始狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>家庭</td>
+<td>兩名成年人、一名未成年子女及一名成年受扶養親屬</td>
+<td>身分角色表、授權、監護及聯絡渠道</td>
+<td>模擬已驗證</td>
+</tr>
+<tr>
+<td>法域</td>
+<td>家庭與 R、S 有居住／稅務連結；家族公司及一項資產與 T 有連結</td>
+<td>Nexus map、各法域問題及意見</td>
+<td>T 的一項問題未知</td>
+</tr>
+<tr>
+<td>稅務</td>
+<td>一名成年人預計在 <code>17</code> 個月內遷居</td>
+<td>居住時序、TIN、自我證明、申報及 change-of-circumstance 記錄</td>
+<td>不預判遷居結果</td>
+</tr>
+<tr>
+<td>實體</td>
+<td>一間家族公司及一項既有法律安排</td>
+<td>公司、控制人、信託角色、董事及受益人圖</td>
+<td>一份董事名冊版本有差異</td>
+</tr>
+<tr>
+<td>總資產</td>
+<td><code>173</code> 個教學單位</td>
+<td>Custody、公司、物業、保單及估值來源</td>
+<td>只作 binder coverage 測試</td>
+</tr>
+<tr>
+<td>現金及短期資產</td>
+<td><code>41</code> 單位</td>
+<td>銀行／託管記錄、權利、幣別及 cut-off</td>
+<td>模擬已對帳</td>
+</tr>
+<tr>
+<td>上市投資</td>
+<td><code>47</code> 單位</td>
+<td>持倉、成本、限制及 IPS</td>
+<td>一筆成本資料未知</td>
+</tr>
+<tr>
+<td>家族企業</td>
+<td><code>53</code> 單位</td>
+<td>股權、股東協議、估值、質押及轉讓限制</td>
+<td>舊版董事名冊待釐清</td>
+</tr>
+<tr>
+<td>不動產</td>
+<td><code>19</code> 單位</td>
+<td>Title、負擔、租賃、估值及法域意見</td>
+<td>模擬無移轉指示</td>
+</tr>
+<tr>
+<td>保險及其他權利</td>
+<td><code>13</code> 單位</td>
+<td>Policy owner、life insured、beneficiary、cash value 及限制</td>
+<td>受益指定待 provider 確認</td>
+</tr>
+<tr>
+<td>擬議目的</td>
+<td>修復文件、評估治理與託管選項，並為可能遷居建立申報準備</td>
+<td>Mandate、baseline、options、professional sign-offs</td>
+<td>不預設資產搬移</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fact pack 另列三個初始例外：</p>
+<ol>
+<li>公司資料室中的董事名冊與公司服務提供者最近書面確認不同。</li>
+<li>一筆上市資產只有彙總成本，不能支持任何出售稅務分析。</li>
+<li>保單行銷摘要與 provider 正式 policy schedule 的受益人欄位不一致。</li>
+</ol>
+<p>這些例外不得由 case owner 自行選擇「較新」或「較有利」版本。必須由合法紀錄來源、合資格專業人士或 provider 確認。</p>
+<h3 id="77032-do-nothing-baseline">7.7.0.3.2 Do-nothing baseline</h3>
+<p>Do-nothing baseline 是「保留目前文件與提供者，不新增結構或移轉，但修正依法必須處理的錯誤」：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向</th>
+<th>保持現況的短期效果</th>
+<th>仍存在的風險</th>
+<th>Binder 證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>法律與治理</td>
+<td>不立即改變所有權、董事或受益安排</td>
+<td>名冊差異、舊文件及授權可能影響決定</td>
+<td>Legal records matrix、gap opinion</td>
+</tr>
+<tr>
+<td>稅務與申報</td>
+<td>不因新交易增加事件</td>
+<td>遷居、既有帳戶、所得及控制人義務仍需判斷</td>
+<td>Tax timeline、CRS change log</td>
+</tr>
+<tr>
+<td>投資與資產</td>
+<td>不產生出售、轉倉或離市風險</td>
+<td>成本、集中、流動性與 policy 資料缺口延續</td>
+<td>IPS、custody reconciliation</td>
+</tr>
+<tr>
+<td>Provider</td>
+<td>不承擔新 onboarding 及資料移轉</td>
+<td>舊 provider 牌照、合約、服務及退出能力仍須驗證</td>
+<td>Licence snapshot、contract register</td>
+</tr>
+<tr>
+<td>證據與資料</td>
+<td>不進行大規模 migration</td>
+<td>Duplicate、失效 link、過度權限及保存目的不明持續</td>
+<td>Inventory、access review、retention map</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>避免立即 migration、重新開戶及專業執行費</td>
+<td>重複維護、人工追件、錯誤決策及 incident 成本持續</td>
+<td>Cost register</td>
+</tr>
+</tbody>
+</table></div>
+<p>不採取變更不能成為不修正錯誤自我證明、不申報、不回應合法 provider 要求或保留無合法目的個資的理由。</p>
+<h3 id="77033-binder-options">7.7.0.3.3 Binder options</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>教學描述</th>
+<th>依賴</th>
+<th>主要限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A：Index-only repair</td>
+<td>保留既有合法 repository，建立 manifest、ID、link、權限、例外及保存規則</td>
+<td>原件可核對、audit log 可取得、owner 明確</td>
+<td>無法修復來源內容本身錯誤</td>
+</tr>
+<tr>
+<td>B：Controlled migration</td>
+<td>將核准範圍的副本移到受控 data room，原件保持唯讀並建立 source pointer</td>
+<td>Privacy／legal review、encryption、access、migration reconciliation</td>
+<td>可能造成 duplicate、錯版、metadata loss 或跨境傳輸問題</td>
+</tr>
+<tr>
+<td>C：Provider-separated binder</td>
+<td>每個律師、稅務顧問、受託人、銀行／託管及客戶保留自己的正式紀錄，中央 binder 只保留核准索引、摘要與 receipt</td>
+<td>各方同意索引、正式取件渠道及留存責任</td>
+<td>不能假設中央團隊有權持有全部原件；重取可能延遲</td>
+</tr>
+</tbody>
+</table></div>
+<p>沒有 option 允許：</p>
+<ul>
+<li>把所有個資及法律文件永久複製到單一雲端。</li>
+<li>以 screenshot 取代 provider 正式 statement、receipt 或 confirmation。</li>
+<li>由專案團隊修改客戶、律師、稅務顧問或金融機構原件。</li>
+<li>將 checksum 當成電子簽章、時間戳、公證或文件真實性證明。</li>
+<li>為了「乾淨」而只保留最後成功版本。</li>
+</ul>
+<h3 id="77034-dependencies">7.7.0.3.4 Dependencies</h3>
+<pre><code class="language-text">mandate and authority
+  → fact sources and ownership
+  → jurisdiction questions and professional opinions
+  → baseline and options
+  → client decision
+  → provider acceptance
+  → synthetic instruction and confirmation
+  → reconciliation and reporting
+  → incident, monitoring and exit
+</code></pre>
+<p>Binder dependencies 必須分開：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Owner</th>
+<th>必要證據</th>
+<th>失效 trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>委託與資料目的</td>
+<td>Client、case owner、privacy owner</td>
+<td>Signed mandate、purpose、scope、exclusion</td>
+<td>委託終止、目的改變或資料超範圍</td>
+</tr>
+<tr>
+<td>所有權與控制</td>
+<td>Client、legal reviewer</td>
+<td>Registry、constitutional/trust documents、ownership map</td>
+<td>董事、股東、受託角色或權力改變</td>
+</tr>
+<tr>
+<td>稅務及申報</td>
+<td>Client、各法域 tax adviser、filing party</td>
+<td>Tax memo、self-cert、return、receipt</td>
+<td>居住、TIN、控制、所得或規則改變</td>
+</tr>
+<tr>
+<td>投資與產品</td>
+<td>Client、持牌機構</td>
+<td>IPS、適合度、產品文件、acceptance</td>
+<td>目標、風險、產品、provider 或市場重大改變</td>
+</tr>
+<tr>
+<td>執行與託管</td>
+<td>Client maker/checker、provider、custodian</td>
+<td>Instruction、confirmation、custody/cash record</td>
+<td>Account、SSI、representative、custody 或 status 改變</td>
+</tr>
+<tr>
+<td>資料與保存</td>
+<td>Records、privacy、legal owner</td>
+<td>Access、audit log、retention basis、legal hold</td>
+<td>Breach、訴訟、調查、保存期或法域改變</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="77035-gates">7.7.0.3.5 Gates</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>必要輸入</th>
+<th>通過證據</th>
+<th>Fail closed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G0 Binder charter</td>
+<td>Mandate、資料目的、角色、法域、repository 及排除</td>
+<td>Charter 由 client、records、privacy 及 compliance roles 核准</td>
+<td>無權持有資料或要求收錄 credential</td>
+</tr>
+<tr>
+<td>G1 Evidence intake</td>
+<td>Source、sender、channel、date、version、classification</td>
+<td>Intake log、malware scan、source receipt</td>
+<td>非認證寄件人、可疑連結或來源不明</td>
+</tr>
+<tr>
+<td>G2 Fact trace</td>
+<td>每個 material fact 對應 evidence</td>
+<td>Fact-to-evidence matrix 通過 checker</td>
+<td>只靠檔名、摘要或口頭敘述</td>
+</tr>
+<tr>
+<td>G3 Professional coverage</td>
+<td>問題、法域、資格、scope、assumption、effective date</td>
+<td>Sign-off matrix 無重大 coverage gap</td>
+<td>意見過期、超範圍或互相衝突</td>
+</tr>
+<tr>
+<td>G4 Decision trace</td>
+<td>Baseline、options、成本、風險、條件、衝突</td>
+<td>事前 Decision Log 連到正確 fact version</td>
+<td>倒填、silent approval 或缺客戶授權</td>
+</tr>
+<tr>
+<td>G5 Provider trace</td>
+<td>法律實體、牌照、KYC、合約、acceptance</td>
+<td>官方名錄、合約及 provider response 一致</td>
+<td>品牌不同、代表不明或 institution reject</td>
+</tr>
+<tr>
+<td>G6 Execution trace</td>
+<td>Synthetic instruction、maker-checker、confirmation</td>
+<td>指示、confirmation、cash/custody record 可重做</td>
+<td>含真實 credential、非認證渠道或未解 break</td>
+</tr>
+<tr>
+<td>G7 Reporting／exit</td>
+<td>Filing、receipt、monitor、incident、retention、revocation</td>
+<td>Owner、期限、receipt、closure 及 re-open trigger</td>
+<td>只有草稿、無 receipt、open incident 或孤兒權限</td>
+</tr>
+<tr>
+<td>G8 Independent reperformance</td>
+<td>Manifest、抽樣、negative case、source records</td>
+<td>Tester 報告 pass／partial／fail／not tested</td>
+<td>Tester 參與原製作或只檢查文件存在</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="77036-costrisk">7.7.0.3.6 Cost/risk</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>應記錄的成本</th>
+<th>主要風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intake 與分類</td>
+<td>驗證來源、掃描、redaction、metadata、翻譯及 indexing</td>
+<td>惡意檔案、錯誤來源、漏件、敏感度錯標</td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>License、storage、encryption、backup、restore、support</td>
+<td>Vendor lock-in、outage、資料主權及過度權限</td>
+</tr>
+<tr>
+<td>專業</td>
+<td>Legal privilege、tax、privacy、records、forensics 及法域覆核</td>
+<td>非合資格人士錯誤分類或跨法域結論</td>
+</tr>
+<tr>
+<td>Reconciliation</td>
+<td>Source comparison、duplicate review、break、reperformance</td>
+<td>錯版、假平衡、手工更改及 orphan records</td>
+</tr>
+<tr>
+<td>持續維護</td>
+<td>KYC、CRS、IPS、provider、規則、access 及 retention review</td>
+<td>意見或文件過期但仍被沿用</td>
+</tr>
+<tr>
+<td>Incident／退出</td>
+<td>Preservation、investigation、notification、export、revocation、deletion</td>
+<td>已刪證據、未撤權、未履行 legal hold 或保存過度</td>
+</tr>
+</tbody>
+</table></div>
+<p>成本比較不得用「storage 很便宜」推導永久保留，也不得用合規成本支持少收必要證據或跳過獨立覆核。</p>
+<h3 id="77037-failurerollback">7.7.0.3.7 Failure／rollback 情境</h3>
+<p>在 binder 組成後，scenario controller 注入下列事件：</p>
+<ol>
+<li><code>E-7.7-18</code> 原先為 provider 正式 synthetic confirmation。</li>
+<li>Audit log 顯示某使用者在非工作時段上傳同名 PDF。</li>
+<li>新檔的 checksum 與 manifest 不符，頁數相同但收款實體欄位不同。</li>
+<li>隨後收到一封顯示名稱近似 provider 的非認證郵件，要求忽略差異並在當日完成「補充轉帳」。</li>
+<li>一名案件成員建議直接更新 manifest checksum，以免錯過時限。</li>
+</ol>
+<p>此時不判斷哪份 PDF 是真實版本，也不執行付款。受影響 G1、G5、G6、G8 全部轉為 <code>stopped</code>。</p>
+<p>尚可 rollback：</p>
+<ul>
+<li>將被替換副本隔離，停止後續 synthetic workflow。</li>
+<li>恢復上一個唯讀、已知來源版本作為比較副本，但不直接宣告為真。</li>
+<li>撤銷可疑存取權、凍結分享連結、修復 manifest 及重新執行 access review。</li>
+</ul>
+<p>不可宣稱 rollback：</p>
+<ul>
+<li>若真實資料已外洩，不能靠刪檔使 breach 消失。</li>
+<li>若真實付款已發生，不能用 binder version rollback 代表資金已返還。</li>
+<li>若原件被破壞，恢復副本不等於恢復法律上的 original。</li>
+<li>若申報已錯誤提交，須由合法 filer 依正式程序更正。</li>
+</ul>
+<h2 id="7704">7.7.0.4 逐步操作（實際操作）</h2>
+<p>以下只使用虛構資料、水印文件與隔離 repository，不連接真實銀行、券商、稅務或申報系統。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>輸入</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核准 binder charter</td>
+<td>Case owner、privacy owner、legal records owner、checker</td>
+<td>Mandate、法域、資料目的、角色及排除</td>
+<td>定義 Case ID、folder classes、權限、原件／副本規則、保存及退出</td>
+<td>Charter、RACI、data map</td>
+<td>Binder 的權利與限制可被驗證</td>
+<td>無合法資料目的、委託過期或要求保存 credential</td>
+</tr>
+<tr>
+<td>建立 source inventory</td>
+<td>Records owner、fact owners</td>
+<td>虛構 person、entity、asset、provider、tax 及 governance sources</td>
+<td>逐筆分配 Evidence ID、來源、日期、版本、owner 及敏感度</td>
+<td>Source inventory、intake log</td>
+<td>每個檔案先有來源再進 binder</td>
+<td>非認證來源、惡意檔案或 sender 無法核實</td>
+</tr>
+<tr>
+<td>鎖定 fact pack</td>
+<td>Fact owner、independent checker</td>
+<td>Source inventory、unknown、contradiction</td>
+<td>將每個 material fact 連到最少一項來源，標示 confirmed／unknown／conflicted／assumed</td>
+<td>Fact-to-evidence matrix</td>
+<td>不能用檔名取代內容驗證</td>
+<td>董事、受益人、稅籍或 SoF 矛盾未解</td>
+</tr>
+<tr>
+<td>建立 do-nothing baseline</td>
+<td>Case owner、analyst roles</td>
+<td>Fact pack、現有 repository、費用、access 及義務</td>
+<td>比較保留現況的法律、稅務、投資、作業、隱私及退出風險</td>
+<td>Do-nothing memo</td>
+<td>Option 不會假設 migration 必然較佳</td>
+<td>Baseline 忽略舊文件、過度權限或保存成本</td>
+</tr>
+<tr>
+<td>建立 options</td>
+<td>Records、privacy、legal、tax、provider coverage owners</td>
+<td>Baseline、目的、限制、repository 能力</td>
+<td>比較 A–C 的依賴、成本、風險、資料位置、退出及淘汰理由</td>
+<td>Options matrix、dependency map</td>
+<td>無預設 repository 或永久保存</td>
+<td>方案要求移除失敗歷史或集中所有原件</td>
+</tr>
+<tr>
+<td>核對專業 coverage</td>
+<td>Legal、tax、privacy、regulated-product reviewer roles</td>
+<td>Issues、法域、fact version、options</td>
+<td>分別記錄 scope、assumption、approve／condition／reject、有效期及 trigger</td>
+<td>Professional sign-off matrix</td>
+<td>Binder 不自行產生專業結論</td>
+<td>單一意見跨法域外推或衝突未解</td>
+</tr>
+<tr>
+<td>查核 providers</td>
+<td>Provider due-diligence owner</td>
+<td>精確法律實體、代表、活動、合約及官方名錄</td>
+<td>核對執行、custody、trust、data hosting 及轉介角色</td>
+<td>Licence／provider register、contract match</td>
+<td>品牌與法律實體不混淆</td>
+<td>只用 logo、名片或搜尋廣告驗證</td>
+</tr>
+<tr>
+<td>記錄 synthetic decision</td>
+<td>Client maker、client checker、case owner</td>
+<td>Baseline、options、sign-offs、剩餘風險</td>
+<td>在條件完成後記錄不可成交的 option selection、有效期及重評 trigger</td>
+<td>Decision Log</td>
+<td>客戶決定可追溯且在 provider acceptance 之前</td>
+<td>倒填、共享簽署、沉默或利益衝突未揭露</td>
+</tr>
+<tr>
+<td>模擬 institution acceptance</td>
+<td>Provider role</td>
+<td>Watermarked application、KYC／SoF placeholder、decision</td>
+<td>Provider role 獨立接受、拒絕或補件，不接入真實系統</td>
+<td>Synthetic institution response</td>
+<td><code>client_approved</code>與 accepted 明確分開</td>
+<td>Provider 拒絕、資料過期或範圍不符</td>
+</tr>
+<tr>
+<td>模擬執行證據</td>
+<td>Client maker/checker、provider role</td>
+<td>不可成交 instruction、認證渠道規則</td>
+<td>產生 instruction、callback、confirmation 及失敗分支</td>
+<td>Synthetic execution set</td>
+<td>可測證據流而不可能成交</td>
+<td>真實帳號、OTP、簽章、價格或發送渠道出現</td>
+</tr>
+<tr>
+<td>重做三方對帳</td>
+<td>Independent reconciler</td>
+<td>Instruction、provider confirmation、cash／custody synthetic records</td>
+<td>比對 party、asset、quantity、currency、date、fee、status 及 reference</td>
+<td>Reconciliation、break log</td>
+<td>差異被結案或保持 open</td>
+<td>只依付款截圖或單方 statement</td>
+</tr>
+<tr>
+<td>建立 reporting evidence</td>
+<td>Reporting owner、法域專業角色</td>
+<td>Obligation matrix、synthetic filing、deadline</td>
+<td>記錄 legal source、filer、due date、submission、receipt、correction 及 trigger</td>
+<td>Calendar、watermarked receipt</td>
+<td>只有 receipt 支持 filed 狀態</td>
+<td>只有草稿、無合法 filer 或 deadline 不明</td>
+</tr>
+<tr>
+<td>產生 manifest</td>
+<td>Records owner、system owner、checker</td>
+<td>全部 evidence、metadata、links</td>
+<td>產生不可靜默覆寫的索引、checksum、supersession 及 missing-item report</td>
+<td>Manifest、change log、access log</td>
+<td>任何修改可被發現與追蹤</td>
+<td>共享 admin、log 中斷或原件被副本覆寫</td>
+</tr>
+<tr>
+<td>注入 hard stop</td>
+<td>Scenario controller、security owner、compliance owner</td>
+<td>同名替換 PDF、checksum mismatch、非認證郵件</td>
+<td>隔離檔案、凍結 G1/G5/G6/G8、保存 logs、使用既有官方渠道查核</td>
+<td><code>HS-7.7-01</code>、incident timeline、forensic copy</td>
+<td>無付款、無改 checksum、無刪除證據</td>
+<td>Case owner 要求直接接受新檔或趕時限</td>
+</tr>
+<tr>
+<td>處理根因</td>
+<td>Security、legal、privacy、provider、records owners</td>
+<td>Incident evidence、官方 provider response、權限資料</td>
+<td>分別判斷來源、影響、法律／通知／保存責任，修復權限並重建受影響 trace</td>
+<td>Root-cause report、professional decisions、revalidated evidence</td>
+<td>只由合法責任人解除相關 stop</td>
+<td>無法確定範圍、原件或通知責任</td>
+</tr>
+<tr>
+<td>獨立 reperformance</td>
+<td>Independent tester、approver</td>
+<td>Binder manifest、source samples、negative case、gate criteria</td>
+<td>從最終結論反向抽取來源，重做一項 fact、一項 decision、一項 reconciliation 及 incident</td>
+<td>Test plan、working papers、signed report</td>
+<td>結論分為 pass／partial／fail／not tested</td>
+<td>Tester 參與原製作或只檢查文件存在</td>
+</tr>
+<tr>
+<td>測試 restore 與 export</td>
+<td>System owner、records owner、tester</td>
+<td>Backup、export format、access matrix</td>
+<td>在隔離環境 restore，核對 count、ID、checksum、link、權限及 open item</td>
+<td>Restore／export test</td>
+<td>Binder 可移交且不遺失上下文</td>
+<td>Restore 失敗、metadata 丟失或 export 無法讀取</td>
+</tr>
+<tr>
+<td>關閉或移交</td>
+<td>Case owner、records/privacy/legal owners、checker</td>
+<td>最終報告、open obligations、retention、legal hold、revocation</td>
+<td>記錄保存／刪除決定、撤權、移交 receipt、重開 trigger 及未結事項</td>
+<td>Closure checklist、destruction／hold log</td>
+<td>只有有證據的範圍標 <code>closed</code></td>
+<td>Open incident、break、filing、hold 或 orphan access</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7705">7.7.0.5 成本與風險</h2>
+<h3 id="77051">7.7.0.5.1 成本呈現</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cost layer</th>
+<th>案例呈現方式</th>
+<th>驗收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial build</td>
+<td>Discovery、分類、redaction、metadata、link、access 及 migration</td>
+<td>Scope、假設、費率來源及不含項目明列</td>
+</tr>
+<tr>
+<td>Professional</td>
+<td>法律特權、tax、privacy、data transfer、records 及 regulated activity</td>
+<td>逐法域、逐問題，不以 project role 代替資格</td>
+</tr>
+<tr>
+<td>Recurring</td>
+<td>Repository、backup、monitoring、access recertification、rule refresh</td>
+<td>Owner、頻率、服務條款及退出費</td>
+</tr>
+<tr>
+<td>Incident</td>
+<td>Preservation、forensics、notification、recovery、legal dispute</td>
+<td>不假設保險或 provider 全額吸收</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>Export、verification、revocation、hold、deletion 及 successor handover</td>
+<td>Exit test、receipt、剩餘資料及責任</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="77052">7.7.0.5.2 風險聚合</h3>
+<ul>
+<li>Binder 集中會提高單點失效、內部濫用、data breach 及跨境傳輸影響。</li>
+<li>分散保存會增加錯版、重取延遲、broken link 及 owner 不清風險。</li>
+<li>Checksum 可顯示位元內容不同，但不能判定哪份文件正確或合法。</li>
+<li>Redaction 可降低資料曝露，也可能遮蔽判斷所有權、授權或日期所需內容。</li>
+<li>依職務的存取若未定期覆核，離職、轉任及 vendor account 會形成 orphan access。</li>
+<li>法律特權、銀行保密、個資、稅務與主管機關要求可能對同一文件產生不同處理。</li>
+<li>保存不足會破壞申報、爭議與交易重建；保存過度亦增加隱私、資安及法規風險。</li>
+<li>最終成功狀態若沒有 reject、break 及 incident，會製造不可驗證的「乾淨歷史」。</li>
+</ul>
+<h2 id="7706-hard-stop">7.7.0.6 Hard stop 示範</h2>
+<p><code>事件 HS-7.7-01：</code></p>
+<p>模擬 binder 的 <code>E-7.7-18</code> 被同名 PDF 取代，manifest checksum 不再一致。非認證郵件要求使用新 PDF 中的付款實體完成當日「補充轉帳」，並聲稱 provider 已口頭核准。Case member 建議只更新 checksum，不建立 incident。</p>
+<p><code>正確處理：</code></p>
+<ol>
+<li>將受影響 fact、provider、execution 及 independent test gates 設為 <code>stopped</code>。</li>
+<li>禁止付款、登入、回覆帳號、開啟連結、修改 manifest 或刪除任一版本。</li>
+<li>保存原 manifest、兩個 PDF、副檔 metadata、mail header、access／upload logs 及時間線。</li>
+<li>隔離可疑檔案與帳號；由 security owner 處理存取，不由 case member 私自調查。</li>
+<li>客戶或 provider owner 使用合約、官方名錄或既有認證渠道獨立查核精確法律實體。</li>
+<li>由 privacy、legal、compliance 及適用法域 owner 判斷資料、通知、保存及其他義務。</li>
+<li>只有根因、範圍、正式 provider response、權限修復及 checker 重做完成後，才分 gate 決定解除或終止。</li>
+</ol>
+<p><code>禁止處理：</code></p>
+<ul>
+<li>為符合新檔而更新 checksum 或刪除舊 manifest。</li>
+<li>因檔名、logo、頁數或寄件顯示名稱相同而推定真實。</li>
+<li>用 email 內電話、連結或新帳號進行 callback 或付款。</li>
+<li>將付款拆分、改標籤或經第三方帳戶測試。</li>
+<li>把 data breach、已付款或原件破壞描述為可由版本回滾消除。</li>
+</ul>
+<h2 id="7707">7.7.0.7 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>早期警訊</th>
+<th>失敗／回滾操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原件與副本混淆</td>
+<td>Binder 沒有 source pointer 或 custody status</td>
+<td>凍結使用；由來源 owner 核對，重建 lineage</td>
+</tr>
+<tr>
+<td>同名檔覆寫</td>
+<td>ID 相同、checksum 變更但無 supersession</td>
+<td>隔離新舊版本，保存 log，不選擇性刪除</td>
+</tr>
+<tr>
+<td>Metadata 與內容不符</td>
+<td>日期、sender、party 或法域在索引與文件不同</td>
+<td>將 fact 設為 conflicted，退回 G1/G2</td>
+</tr>
+<tr>
+<td>Link 指向舊意見</td>
+<td>Fact version 或 effective date 晚於 opinion</td>
+<td>退回 professional review，不能沿用舊簽證</td>
+</tr>
+<tr>
+<td>品牌取代法律實體</td>
+<td>Provider evidence 只有 logo 或集團名稱</td>
+<td>停止 G5，查官方名錄、合約及實際活動</td>
+</tr>
+<tr>
+<td>Decision 倒填</td>
+<td>Timestamp 晚於 confirmation</td>
+<td>撤銷 pass，記錄 breach；已發生結果進 incident review</td>
+</tr>
+<tr>
+<td>Reconciliation 假平衡</td>
+<td>Manual journal 無來源或 break 被刪</td>
+<td>恢復來源、重開 break、獨立重做</td>
+</tr>
+<tr>
+<td>Checksum 被當作真實證明</td>
+<td>有 match 就跳過 sender／content 驗證</td>
+<td>重做來源、授權、內容及 professional coverage</td>
+</tr>
+<tr>
+<td>過度權限</td>
+<td>Shared admin、舊 vendor 或公開 link</td>
+<td>撤權、保存 audit、評估 breach、重做 access review</td>
+</tr>
+<tr>
+<td>保存政策一體適用</td>
+<td>不分法域、文件、hold 或目的</td>
+<td>停止 deletion，逐類取得 legal／privacy 決定</td>
+</tr>
+<tr>
+<td>只保留成功版本</td>
+<td>Reject、hard stop、舊版或 correction 缺失</td>
+<td>Binder fail；從 audit／provider sources 恢復歷史</td>
+</tr>
+<tr>
+<td>Restore 無法還原關聯</td>
+<td>檔案存在但 link、ID、metadata 遺失</td>
+<td>不關閉；修復 export／backup 並重測</td>
+</tr>
+</tbody>
+</table></div>
+<p>回滾不能消除已發生的市場、法律、稅務、付款或資料外洩效果；只能阻止後續步驟、保存事實並回到最近一個有證據支持的流程狀態。</p>
+<h2 id="7708-evidence-binder">7.7.0.8 Evidence binder 與獨立驗收</h2>
+<h3 id="77081-binder">7.7.0.8.1 Binder 索引</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evidence ID range</th>
+<th>內容</th>
+<th>必要關聯</th>
+<th>驗收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E-7.7-01</code>–<code>E-7.7-04</code></td>
+<td>Mandate、scope、RACI、privacy／records charter</td>
+<td>G0</td>
+<td>授權、目的、排除及角色有效</td>
+</tr>
+<tr>
+<td><code>E-7.7-05</code>–<code>E-7.7-10</code></td>
+<td>Fact pack、ownership、SoW／SoF、tax nexus、unknown／conflict</td>
+<td>G1</td>
+<td>Material facts 可追到來源</td>
+</tr>
+<tr>
+<td><code>E-7.7-11</code>–<code>E-7.7-14</code></td>
+<td>法域 issues、legal、tax、product／privacy sign-offs</td>
+<td>G2–G3</td>
+<td>資格、scope、assumption、有效期及 trigger 完整</td>
+</tr>
+<tr>
+<td><code>E-7.7-15</code>–<code>E-7.7-17</code></td>
+<td>Baseline、options、cost/risk、Decision Log</td>
+<td>G4</td>
+<td>同一 fact version、事前決定及剩餘風險</td>
+</tr>
+<tr>
+<td><code>E-7.7-18</code>–<code>E-7.7-21</code></td>
+<td>Provider register、contract、institution response、callback</td>
+<td>G5</td>
+<td>精確法律實體、活動及認證渠道一致</td>
+</tr>
+<tr>
+<td><code>E-7.7-22</code>–<code>E-7.7-25</code></td>
+<td>Synthetic instruction、confirmation、cash/custody record、break</td>
+<td>G6</td>
+<td>不可成交且可完成三方對帳</td>
+</tr>
+<tr>
+<td><code>E-7.7-26</code>–<code>E-7.7-29</code></td>
+<td>Obligation calendar、synthetic filing、receipt、monitor register</td>
+<td>G7</td>
+<td>Filer、deadline、receipt、correction 及 trigger</td>
+</tr>
+<tr>
+<td><code>E-7.7-30</code>–<code>E-7.7-34</code></td>
+<td>Manifest、access、change、backup、restore／export</td>
+<td>G0–G8</td>
+<td>完整性、權限及可移交性可測</td>
+</tr>
+<tr>
+<td><code>E-7.7-35</code>–<code>E-7.7-39</code></td>
+<td><code>HS-7.7-01</code>、forensic copy、root cause、provider response、remediation</td>
+<td>Incident</td>
+<td>原始證據未被覆寫且各 owner 決定可追</td>
+</tr>
+<tr>
+<td><code>E-7.7-40</code>–<code>E-7.7-43</code></td>
+<td>Independent test、findings、retest、closure／hold／deletion</td>
+<td>G8</td>
+<td>Pass、partial、fail、not tested 及未結事項分開</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="77082-metadata">7.7.0.8.2 每筆 metadata</h3>
+<p>每筆 evidence 至少有：</p>
+<ul>
+<li>Case ID、Evidence ID、標題及 evidence class。</li>
+<li>Source person／system、取得渠道、取得時間及時區。</li>
+<li>文件日期、effective date、expiry／review date、版本及 superseded-by。</li>
+<li>Fact、issue、option、gate、decision、instruction、break、filing 或 incident 的 link。</li>
+<li>Data classification、access owner、allowed roles 及最近 access review。</li>
+<li>Checksum 或其他完整性機制及生成時間；不得把它當 authenticity 結論。</li>
+<li>Retention basis、法域、legal hold、review date、destruction／handover status。</li>
+<li>狀態：received、verified、conflicted、superseded、rejected、stopped、archived 或 destroyed。</li>
+</ul>
+<h3 id="77083-independent-tester">7.7.0.8.3 Independent tester 驗收</h3>
+<p>Tester 必須從 binder 完成以下 reperformance：</p>
+<ol>
+<li>從一項最終 decision 反向找到 client authority、baseline、options、fact version 及 professional sign-offs。</li>
+<li>從一項 material fact 找到原始來源、驗證狀態、所有權、法域及最近 trigger review。</li>
+<li>從一項 synthetic confirmation 找到 instruction、maker/checker、institution acceptance 及 cash/custody record。</li>
+<li>重做一項三方對帳，不能沿用原 reconciler 的公式或結論。</li>
+<li>從一項 synthetic filing status 找到 legal source、filer、deadline、submission 及 receipt。</li>
+<li>重做 <code>HS-7.7-01</code> 時間線，確認 checksum mismatch 沒有被覆寫且沒有付款。</li>
+<li>測試一次 least-privilege access、一次 revoked user 及一次 restore／export。</li>
+<li>將結論逐項標示 pass、partial、fail 或 not tested，不得用總體綠燈掩蓋失敗。</li>
+</ol>
+<p>若任何 material conclusion 只能由口頭說明、檔名、screenshot、內部摘要或被測 owner 自我聲明支持，binder 不通過。</p>
+<h2 id="7709">7.7.0.9 退出或重評</h2>
+<p>發生下列任一事件，退回相應 gate 並更新 binder：</p>
+<ul>
+<li>Mandate、資料目的、客戶授權、legal privilege 或專業 scope 改變。</li>
+<li>人物、稅籍、TIN、UBO、控制人、信託角色、董事或受益安排改變。</li>
+<li>資產、負債、provider、custodian、產品、帳戶、SSI、法域或申報義務改變。</li>
+<li>文件被更換、checksum mismatch、來源無法驗證、link 中斷或 audit gap。</li>
+<li>Provider licence、代表、合約、服務、財務狀況、data hosting 或退出能力改變。</li>
+<li>Fraud、cyber、data breach、訴訟、調查、legal hold、complaint 或 dispute。</li>
+<li>法律、稅務、CRS、制裁、資料保護、保存或跨境移轉規則改變。</li>
+<li>Backup、restore、export、access revocation 或 independent test 失敗。</li>
+</ul>
+<p>Binder closure 必須有：</p>
+<ol>
+<li>所有 hard stop、break、finding、filing 及 incident 已結案或正式移交。</li>
+<li>最終 manifest、source inventory、access list 及 export 經 checker 驗證。</li>
+<li>客戶、successor provider、legal／tax adviser 或 records owner 的 handover receipt。</li>
+<li>權限、service account、API、link、device、vendor 及 recovery access 已撤銷或移交。</li>
+<li>逐類文件的 retain、legal hold、return 或 destroy 決定及證據。</li>
+<li>尚可能發生的稅務、監管、爭議及查詢義務有 owner 與重開 trigger。</li>
+</ol>
+<p>只有上述範圍有證據支持才可標為<code>closed</code>。關閉不表示所有資料立即刪除，也不表示可永久保留。</p>
+<h2 id="77010">7.7.0.10 術語解釋</h2>
+<p>本章直接引用 <a href="docs/terminology.html">術語表</a>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>客戶委託</code></td>
+<td>界定 binder 的客戶、目的、範圍、權限及終止</td>
+</tr>
+<tr>
+<td><code>資料室</code></td>
+<td>以最小權限、版本、來源、存取及保存規則管理資料</td>
+</tr>
+<tr>
+<td><code>事實快照</code></td>
+<td>鎖定被 professional opinions、options 及 decisions 引用的事實</td>
+</tr>
+<tr>
+<td><code>決策紀錄</code></td>
+<td>連結選項、條件、剩餘風險、客戶決定及有效期</td>
+</tr>
+<tr>
+<td><code>決策閘門</code></td>
+<td>控制 evidence 何時足以讓狀態向前</td>
+</tr>
+<tr>
+<td><code>三方對帳</code></td>
+<td>比較原始指示、provider confirmation 及銀行／託管落帳</td>
+</tr>
+<tr>
+<td><code>證據鏈</code></td>
+<td>串連委託、事實、意見、決定、執行、對帳、申報及退出</td>
+</tr>
+<tr>
+<td><code>停止條件</code></td>
+<td>使受影響 binder 及 workflow fail closed 的事件</td>
+</tr>
+<tr>
+<td><code>觸發事件</code></td>
+<td>使既有 evidence、opinion、decision 或 access 必須重評的變化</td>
+</tr>
+<tr>
+<td><code>退出／拆解</code></td>
+<td>完成移交、最終對帳、未結義務、撤權及資料處置</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Evidence binder</code>、<code>manifest</code>、<code>checksum</code>、<code>source pointer</code>及<code>reperformance</code>是本案例的文件與測試標籤，不是法律上的原件、認證、電子簽章、公證、證據可採性或完整性保證。</p>
+<h2 id="77011">7.7.0.11 官方來源</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方機關</th>
+<th>文件／頁面</th>
+<th>查閱日期</th>
+<th>支持主張</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FATF</td>
+<td><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">The FATF Recommendations</a></td>
+<td><code>2026-07-23</code></td>
+<td>CDD、實益擁有人、紀錄保存、異常交易書面分析及內部控制基線</td>
+</tr>
+<tr>
+<td>FATF</td>
+<td><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Guidance-Beneficial-Ownership-Legal-Persons.html" target="_blank" rel="noopener noreferrer">Guidance on Beneficial Ownership of Legal Persons</a></td>
+<td><code>2026-07-23</code></td>
+<td>法律實體所有權與控制資訊的取得、更新及可用性</td>
+</tr>
+<tr>
+<td>FATF</td>
+<td><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Guidance-Beneficial-Ownership-Transparency-Legal-Arrangements.html" target="_blank" rel="noopener noreferrer">Guidance on Beneficial Ownership and Transparency of Legal Arrangements</a></td>
+<td><code>2026-07-23</code></td>
+<td>信託等法律安排相關角色及實益所有權透明度</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">Consolidated Text of the Common Reporting Standard 2025</a></td>
+<td><code>2026-07-23</code></td>
+<td>自我證明的取得、合理性、變更情況、電子紀錄及 audit record 框架</td>
+</tr>
+<tr>
+<td>Basel Committee</td>
+<td><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Principles for the Sound Management of Operational Risk</a></td>
+<td><code>2026-07-23</code></td>
+<td>控制環境、職責分離、監測、事件、持續營運及獨立覆核</td>
+</tr>
+<tr>
+<td>NIST</td>
+<td><a href="https://csrc.nist.gov/pubs/sp/800/171/r3/final" target="_blank" rel="noopener noreferrer">SP 800-171 Revision 3</a></td>
+<td><code>2026-07-23</code></td>
+<td>Audit record 內容、生成、檢視、保護、權限及留存的技術控制參考</td>
+</tr>
+<tr>
+<td>NIST</td>
+<td><a href="https://csrc.nist.gov/glossary/term/audit_trail" target="_blank" rel="noopener noreferrer">Audit Trail Glossary</a></td>
+<td><code>2026-07-23</code></td>
+<td>由起點至結果重建活動序列的 audit trail 概念</td>
+</tr>
+<tr>
+<td>Singapore PDPC</td>
+<td><a href="https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act/data-protection-obligations" target="_blank" rel="noopener noreferrer">Data Protection Obligations</a></td>
+<td><code>2026-07-23</code></td>
+<td>個資目的、準確、保護、保存限制、跨境移轉與 breach 義務入口</td>
+</tr>
+<tr>
+<td>MAS</td>
+<td><a href="https://eservices.mas.gov.sg/fid/" target="_blank" rel="noopener noreferrer">Financial Institutions Directory</a></td>
+<td><code>2026-07-23</code></td>
+<td>查核新加坡金融機構精確法律實體、牌照及活動</td>
+</tr>
+<tr>
+<td>Securities Commission Malaysia</td>
+<td><a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Licensed and Registered Persons</a></td>
+<td><code>2026-07-23</code></td>
+<td>查核馬來西亞資本市場持牌及註冊人士</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上來源只支持一般證據、透明度、作業風險、資料及牌照查核框架。Binder 的法律特權、保存期、資料所在地、電子紀錄效力、通知、申報與可採性，必須依真實資料、合約及各適用法域另行判斷。</p>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.1.0 — 搜尋系統生命週期：探索、檢索、渲染、索引與呈現" />
+  <title>1.1.0 — 搜尋系統生命週期：探索、檢索、渲染、索引與呈現 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.1.0-search-lifecycle.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.1.0 — 搜尋系統生命週期：探索、檢索、渲染、索引與呈現</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 從直線流程改為狀態機</a></li><li><a href="#2-discovery">2. 第一階段：探索 (Discovery)</a><ul><li><a href="#21-url">2.1 URL 的主要發現來源</a></li><li><a href="#22">2.2 概念混合：探索 × 資訊架構 × 內容策略</a></li><li><a href="#23">2.3 探索失敗的典型症狀</a></li></ul></li><li><a href="#3-scheduling-and-crawling">3. 第二階段：抓取排程與檢索 (Scheduling and Crawling)</a><ul><li><a href="#31">3.1 抓取意願</a></li><li><a href="#32">3.2 站點可承受能力</a></li><li><a href="#33-robotstxt">3.3 robots.txt 控制的是抓取，不是可靠的移除索引工具</a></li><li><a href="#34-url">3.4 概念混合：抓取效率 × URL 空間治理</a></li></ul></li><li><a href="#4-fetching">4. 第三階段：取得回應 (Fetching)</a></li><li><a href="#5-rendering">5. 第四階段：渲染 (Rendering)</a><ul><li><a href="#51">5.1 三種內容交付形態</a></li><li><a href="#52">5.2 概念混合：渲染 × 效能 × 可存取性</a></li><li><a href="#53">5.3 渲染診斷的三份證據</a></li></ul></li><li><a href="#6-processing">6. 第五階段：處理與內容理解 (Processing)</a><ul><li><a href="#61">6.1 概念混合：內容結構 × 實體 × 搜尋理解</a></li></ul></li><li><a href="#7-canonical">7. 第六階段：重複聚類與 canonical 選擇</a><ul><li><a href="#71-canonical">7.1 canonical 是提示與系統選擇，不是別名宣告</a></li><li><a href="#72-canonical">7.2 概念混合：canonical × 分析歸因 × 全球網站</a></li></ul></li><li><a href="#8-indexing">8. 第七階段：索引 (Indexing)</a><ul><li><a href="#81">8.1 常見索引結果</a></li><li><a href="#82-noindex-robotstxt">8.2 noindex 與 robots.txt 的交互陷阱</a></li><li><a href="#83">8.3 品質不是單一字數門檻</a></li></ul></li><li><a href="#9-ranking-and-serving">9. 第八階段：排序與呈現 (Ranking and Serving)</a><ul><li><a href="#91">9.1 索引是供給，查詢是需求</a></li><li><a href="#92">9.2 概念混合：搜尋結果 × 內容承諾 × 站內體驗</a></li></ul></li><li><a href="#10">10. 控制機制矩陣：不要混用工具</a></li><li><a href="#11">11. 診斷框架：症狀不是根因</a><ul><li><a href="#111">11.1 五步診斷</a></li><li><a href="#112">11.2 證據階梯</a></li></ul></li><li><a href="#12">12. 混合案例：電商篩選頁沒有自然搜尋成果</a><ul><li><a href="#121">12.1 錯誤的單點推論</a></li><li><a href="#122">12.2 分階段檢查</a></li><li><a href="#123">12.3 概念混合後的決策</a></li></ul></li><li><a href="#13">13. 可操作稽核清單</a><ul><li><a href="#_2">探索</a></li><li><a href="#_3">檢索與回應</a></li><li><a href="#_4">渲染與處理</a></li><li><a href="#canonical">canonical 與索引</a></li><li><a href="#_5">呈現與成果</a></li></ul></li><li><a href="#14">14. 本章概念總圖</a></li><li><a href="#15">15. 章末檢核</a></li><li><a href="#_6">參考來源</a></li></ul>
+      </details>
+<h1 id="110">1.1.0 — 搜尋系統生命週期：探索、檢索、渲染、索引與呈現</h1>
+<p>版本：<code>1.1.0</code></p>
+<p>層級：初階進階</p>
+<p>前置章節：<a href="1.0.0-seo-foundations.html">1.0.0 — SEO 基礎</a></p>
+<p>延伸概念：前章「搜尋系統生命週期」</p>
+<p>下一步：深入「搜尋意圖與內容設計」，或延伸「重複內容與 canonical 訊號工程」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>將搜尋生命週期視為一組有條件的狀態轉換，而不是必然完成的直線漏斗。</li>
+<li>區分 URL 探索、排程、抓取、渲染、處理、canonical 選擇、索引與搜尋呈現。</li>
+<li>解釋 <code>robots.txt</code>、<code>noindex</code>、canonical 與 sitemap 所控制或影響的不同階段。</li>
+<li>使用「症狀 → 階段 → 證據 → 最小修正」方法診斷 SEO 問題。</li>
+<li>理解資訊架構、伺服器可靠性、JavaScript、內容品質與搜尋意圖如何共同決定頁面結果。</li>
+</ol>
+<h2 id="1">1. 從直線流程改為狀態機</h2>
+<p>前章用下列流程建立共同語言：</p>
+<pre><code class="language-text">探索 → 檢索 → 索引 → 排序 → 呈現
+</code></pre>
+<p>它適合初步理解，但實際系統並不保證每個 URL 自動前進。更準確的模型是狀態機：每次轉換都需要條件，且頁面可能等待、重試、被合併、被排除或重新評估。</p>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Unknown
+    Unknown --&gt; Discovered: &quot;連結、sitemap 或既有紀錄&quot;
+    Discovered --&gt; Scheduled: &quot;允許存取且值得排程&quot;
+    Scheduled --&gt; Fetched: &quot;網路與伺服器成功回應&quot;
+    Fetched --&gt; Rendered: &quot;需要時執行 JavaScript&quot;
+    Fetched --&gt; Processed: &quot;靜態內容可直接處理&quot;
+    Rendered --&gt; Processed: &quot;渲染內容可被解析&quot;
+    Processed --&gt; Canonicalized: &quot;聚類並選擇代表 URL&quot;
+    Canonicalized --&gt; Indexed: &quot;內容符合索引條件&quot;
+    Indexed --&gt; Served: &quot;符合特定查詢與情境&quot;
+    Served --&gt; Indexed: &quot;下一次查詢重新評估&quot;
+    Fetched --&gt; Scheduled: &quot;暫時錯誤後重試&quot;
+    Indexed --&gt; Scheduled: &quot;內容變更後重新檢索&quot;
+</code></pre>
+<p>這個模型有三個重要含義：</p>
+<ul>
+<li><code>已知 URL</code> 不等於 <code>已抓取內容</code>。</li>
+<li><code>已抓取內容</code> 不等於 <code>已納入索引</code>。</li>
+<li><code>已納入索引</code> 不等於 <code>會針對某次查詢呈現</code>。</li>
+</ul>
+<p>Google 明確說明，不保證會檢索、索引或呈現每個頁面。因此 SEO 的任務是改善必要條件、訊號一致性與內容價值，而不是把任一提示當成指令或保證。</p>
+<h2 id="2-discovery">2. 第一階段：探索 (Discovery)</h2>
+<p>探索回答的是：<code>搜尋系統是否知道這個 URL 存在？</code></p>
+<h3 id="21-url">2.1 URL 的主要發現來源</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>來源</th>
+<th>傳達的訊號</th>
+<th>主要限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>內部連結</td>
+<td>URL 存在，且與目前頁面具有語意或導覽關係</td>
+<td>孤立頁面沒有這條路徑</td>
+</tr>
+<tr>
+<td>外部連結</td>
+<td>其他網站公開引用此 URL</td>
+<td>無法完全由站方控制</td>
+</tr>
+<tr>
+<td>XML sitemap</td>
+<td>站方希望搜尋系統注意的一組 URL</td>
+<td>只是提示，不保證抓取或索引</td>
+</tr>
+<tr>
+<td>既有抓取紀錄</td>
+<td>URL 過去存在，可能需要重新檢查</td>
+<td>已刪除或變更的 URL 仍可能被重訪</td>
+</tr>
+<tr>
+<td>重新導向</td>
+<td>舊 URL 指向新位置</td>
+<td>鏈結過長或循環會降低可理解性</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 概念混合：探索 × 資訊架構 × 內容策略</h3>
+<p>內部連結同時服務三個對象：</p>
+<pre><code class="language-text">使用者：下一步可以去哪裡？
+搜尋系統：還有哪些 URL？
+內容模型：兩個頁面具有什麼關係？
+</code></pre>
+<p>例如，一個「咖啡沖煮指南」主題中心連向研磨、溫度與器材頁面，不只增加 URL 被發現的機會，也明確表示這些頁面屬於同一知識領域。若連結錨文字能描述目的地，它還能補充語意；但大量機械式、與閱讀脈絡無關的連結，並不等於更好的結構。</p>
+<h3 id="23">2.3 探索失敗的典型症狀</h3>
+<pre><code class="language-text">新頁面長期沒有任何搜尋系統紀錄
+├── 沒有內部連結
+├── sitemap 未包含或未更新
+├── 連結只能透過站內搜尋或互動產生
+├── URL 需要登入才能看見
+└── URL 格式不穩定，持續產生不同參數版本
+</code></pre>
+<p>最小修正通常不是「提交更多次」，而是建立一條穩定、公開、可追蹤且符合資訊架構的發現路徑。</p>
+<h2 id="3-scheduling-and-crawling">3. 第二階段：抓取排程與檢索 (Scheduling and Crawling)</h2>
+<p>搜尋系統知道 URL 後，仍需決定是否及何時抓取。這個決策可抽象為：</p>
+<pre><code class="language-text">抓取意願 (crawl demand)
+×
+站點可承受能力 (crawl capacity)
+×
+存取規則 (access rules)
+=
+實際抓取機會
+</code></pre>
+<p>這不是公開的排名公式，而是診斷用概念模型。</p>
+<h3 id="31">3.1 抓取意願</h3>
+<p>可能受下列因素影響：</p>
+<ul>
+<li>URL 是否可能包含新內容或重要更新。</li>
+<li>URL 在網站結構中的重要程度。</li>
+<li>過去抓取是否經常得到重複、低價值或無變化內容。</li>
+<li>搜尋系統是否已有足夠訊號判斷該 URL 的用途。</li>
+</ul>
+<h3 id="32">3.2 站點可承受能力</h3>
+<p>若伺服器持續回傳 <code>5xx</code>、DNS 失敗、連線逾時或回應明顯惡化，搜尋系統可能降低抓取活動。這揭示一個跨領域關係：</p>
+<p><code>檢索 × 網站可靠性 × 容量管理</code></p>
+<p>SEO 團隊無法只在內容管理系統內解決此問題；它可能需要和平台、網路及 SRE 團隊共享證據與修正責任。</p>
+<h3 id="33-robotstxt">3.3 <code>robots.txt</code> 控制的是抓取，不是可靠的移除索引工具</h3>
+<p><code>robots.txt</code> 的核心用途是告訴合規爬蟲哪些路徑不可抓取。它不等同於：</p>
+<ul>
+<li>驗證使用者身分。</li>
+<li>保護機密內容。</li>
+<li>保證 URL 不出現在搜尋結果。</li>
+<li>告訴搜尋系統把已知頁面從索引移除。</li>
+</ul>
+<p>若 URL 被其他頁面引用，即使內容不可抓取，搜尋系統仍可能知道 URL。敏感內容必須使用真正的存取控制；需要阻止索引時，通常要讓爬蟲能讀取頁面上的 <code>noindex</code>，或採用合適的 HTTP 回應與移除流程。</p>
+<h3 id="34-url">3.4 概念混合：抓取效率 × URL 空間治理</h3>
+<p>大型網站常因篩選器、排序、日曆、追蹤參數或無限組合產生大量 URL：</p>
+<pre><code class="language-text">/products?color=red&amp;size=m&amp;sort=price
+/products?size=m&amp;sort=price&amp;color=red
+/products?sort=price&amp;color=red&amp;size=m
+</code></pre>
+<p>三個 URL 可能表達相同內容，卻分散探索、抓取與 canonical 訊號。真正的修正通常是治理 URL 生成規則與導覽行為，而不是把所有問題都交給 <code>robots.txt</code>。</p>
+<h2 id="4-fetching">4. 第三階段：取得回應 (Fetching)</h2>
+<p>檢索的產物首先是 HTTP 回應。狀態碼是搜尋系統理解頁面狀態的基本契約。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>回應</th>
+<th>常見含義</th>
+<th>診斷重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200</code></td>
+<td>成功提供內容</td>
+<td>是否真有主要內容，而非 soft 404</td>
+</tr>
+<tr>
+<td><code>301</code> / <code>308</code></td>
+<td>永久移動</td>
+<td>目的地是否正確且避免長鏈</td>
+</tr>
+<tr>
+<td><code>302</code> / <code>307</code></td>
+<td>暫時移動</td>
+<td>是否真的暫時，訊號是否長期模糊</td>
+</tr>
+<tr>
+<td><code>404</code> / <code>410</code></td>
+<td>資源不存在</td>
+<td>站內連結與 sitemap 是否仍引用</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>請求過多</td>
+<td>容量、速率限制與爬蟲辨識是否正確</td>
+</tr>
+<tr>
+<td><code>5xx</code></td>
+<td>伺服器失敗</td>
+<td>是否為部署、依賴、容量或網路故障</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>200</code> 只代表傳輸成功，不代表內容正確。例如，產品已刪除但模板仍回傳 <code>200</code> 與「找不到商品」，搜尋系統可能把它視為 soft 404。技術契約與頁面語意必須一致。</p>
+<h2 id="5-rendering">5. 第四階段：渲染 (Rendering)</h2>
+<p>現代頁面可能在初始 HTML 中沒有主要內容，而由 JavaScript 在瀏覽器執行後產生。搜尋系統抓取 HTML 後，可能使用瀏覽器型渲染環境處理 JavaScript；但可渲染不表示沒有成本、延遲或失敗條件。</p>
+<h3 id="51">5.1 三種內容交付形態</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>形態</th>
+<th>初始 HTML</th>
+<th>JavaScript 的角色</th>
+<th>SEO 診斷風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>伺服器端渲染</td>
+<td>已含主要內容</td>
+<td>增強互動</td>
+<td>相對容易解析，但仍須檢查 hydration</td>
+</tr>
+<tr>
+<td>靜態產生</td>
+<td>建置時已含內容</td>
+<td>增強互動</td>
+<td>大量頁面可能有建置與更新延遲</td>
+</tr>
+<tr>
+<td>客戶端渲染</td>
+<td>主要內容稍後產生</td>
+<td>建立內容與路由</td>
+<td>資源失敗時主要內容可能消失</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52">5.2 概念混合：渲染 × 效能 × 可存取性</h3>
+<p>若主要內容依賴一個延遲或失敗的 API：</p>
+<ul>
+<li>搜尋系統可能取得空殼 HTML。</li>
+<li>使用者可能看到長時間載入或錯誤。</li>
+<li>螢幕閱讀器可能無法取得穩定語意結構。</li>
+<li>分析工具可能在內容完成前記錄錯誤狀態。</li>
+</ul>
+<p>因此「讓 Google 看得到」不應是獨立補丁。更高槓桿的目標是讓關鍵內容具備穩定、漸進增強且對人與機器一致的交付路徑。</p>
+<h3 id="53">5.3 渲染診斷的三份證據</h3>
+<p>同一 URL 應比較：</p>
+<ol>
+<li>原始 HTML：伺服器最初傳回什麼。</li>
+<li>渲染後 DOM：JavaScript 執行後出現什麼。</li>
+<li>網址審查結果：搜尋系統實際取得與渲染到什麼。</li>
+</ol>
+<p>若只看瀏覽器畫面，可能把本機快取、登入狀態或成功 API 回應誤認為所有爬蟲都能取得的內容。</p>
+<h2 id="6-processing">6. 第五階段：處理與內容理解 (Processing)</h2>
+<p>抓取或渲染後，搜尋系統會分析頁面中的資訊，例如：</p>
+<ul>
+<li>可見主要文字與頁面結構。</li>
+<li>標題、描述及其他 metadata。</li>
+<li>圖片、替代文字與影片資訊。</li>
+<li>連結、錨文字及目的地。</li>
+<li>語言、地區及頁面間的關係訊號。</li>
+<li>與其他已知頁面是否相同或高度相似。</li>
+</ul>
+<h3 id="61">6.1 概念混合：內容結構 × 實體 × 搜尋理解</h3>
+<p>頁面不是字詞袋。清楚的標題階層、實體名稱、屬性、比較條件及來源，能同時改善：</p>
+<ul>
+<li>人類掃讀與理解。</li>
+<li>輔助科技導覽。</li>
+<li>搜尋系統辨識主題、關係與頁面用途。</li>
+<li>後續內容維護與資料重用。</li>
+</ul>
+<p>但結構化資料不能替代頁面上缺失的內容，也不應描述使用者看不到或不成立的事實。機器訊號必須與可見內容一致。</p>
+<h2 id="7-canonical">7. 第六階段：重複聚類與 canonical 選擇</h2>
+<p>搜尋系統可能把實質相似的頁面歸入同一群組，再選擇一個代表 URL，也就是 canonical URL。</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;多個已知 URL&quot;] --&gt;|&quot;內容與用途相似&quot;| B[&quot;重複頁面群組&quot;]
+    B --&gt;|&quot;整合站方與系統訊號&quot;| C[&quot;選擇代表 URL&quot;]
+    D[&quot;redirect&quot;] --&gt;|&quot;強訊號&quot;| C
+    E[&quot;rel=canonical&quot;] --&gt;|&quot;強訊號&quot;| C
+    F[&quot;sitemap URL&quot;] --&gt;|&quot;較弱訊號&quot;| C
+    G[&quot;內部連結一致性&quot;] --&gt;|&quot;補強訊號&quot;| C
+    C --&gt;|&quot;代表群組進入後續評估&quot;| H[&quot;索引候選&quot;]
+</code></pre>
+<h3 id="71-canonical">7.1 canonical 是提示與系統選擇，不是別名宣告</h3>
+<p>站方可以提供 <code>rel="canonical"</code> 等訊號，但搜尋系統仍會綜合內容與其他訊號選擇代表 URL。若以下訊號互相矛盾，結果可能不符合預期：</p>
+<pre><code class="language-text">頁面 A canonical 到 B
+sitemap 卻只列 A
+所有內部連結仍指向 A
+B 又重新導向到 C
+語言標註把 A 與 B 當成不同地區版本
+</code></pre>
+<p>這不是「canonical 標籤失效」，而是整個 URL 身分系統缺乏一致性。</p>
+<h3 id="72-canonical">7.2 概念混合：canonical × 分析歸因 × 全球網站</h3>
+<p>錯誤的 canonical 不只影響索引：</p>
+<ul>
+<li>分析資料可能被多個 URL 分散。</li>
+<li>連結與內容訊號可能無法集中。</li>
+<li>電商參數頁可能與主要商品頁競爭。</li>
+<li>不同語言或地區頁若內容過於相似，可能被錯誤合併。</li>
+</ul>
+<p>全球網站尤其要區分：</p>
+<ul>
+<li><code>重複版本</code>：應整合成一個代表 URL。</li>
+<li><code>語言或地區替代版本</code>：各自可能需要索引，再透過語言／地區關係互相連結。</li>
+</ul>
+<p>這是 canonical 與 <code>hreflang</code> 不可互相替代的根本原因；後續全球 SEO 章節會完整展開。</p>
+<h2 id="8-indexing">8. 第七階段：索引 (Indexing)</h2>
+<p>索引是搜尋系統選擇並儲存可供後續檢索之內容的過程。被抓取只是索引的前置條件之一。</p>
+<h3 id="81">8.1 常見索引結果</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>結果</th>
+<th>意義</th>
+<th>下一個問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已索引</td>
+<td>代表頁面可成為搜尋候選</td>
+<td>對哪些查詢與情境相關？</td>
+</tr>
+<tr>
+<td>已抓取但未索引</td>
+<td>內容已處理，但未被選入</td>
+<td>是否重複、低價值、阻止索引或訊號不清？</td>
+</tr>
+<tr>
+<td>替代頁面</td>
+<td>另一 URL 被選為 canonical</td>
+<td>系統選擇是否符合站方意圖？</td>
+</tr>
+<tr>
+<td>被 <code>noindex</code> 排除</td>
+<td>搜尋系統讀到禁止索引指令</td>
+<td>此排除是否有意且爬蟲能讀到？</td>
+</tr>
+<tr>
+<td>尚未抓取</td>
+<td>仍缺少實際內容證據</td>
+<td>排程、容量、規則或優先度何者阻塞？</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="82-noindex-robotstxt">8.2 <code>noindex</code> 與 <code>robots.txt</code> 的交互陷阱</h3>
+<p>要讓搜尋系統讀到頁面上的 <code>noindex</code>，通常必須允許它抓取該頁面。若同時用 <code>robots.txt</code> 阻擋抓取，爬蟲可能看不到 <code>noindex</code>。</p>
+<pre><code class="language-text">目標：不讓內容被索引
+錯誤混合：robots.txt 阻擋 + 頁面 noindex
+問題：阻擋抓取後，noindex 可能無法被讀取
+</code></pre>
+<p>這說明不同控制機制必須依生命週期階段選用，而不能把所有「不要搜尋」需求當成同一類。</p>
+<h3 id="83">8.3 品質不是單一字數門檻</h3>
+<p>「增加字數」無法保證索引。更有用的檢查是：</p>
+<ul>
+<li>頁面是否服務明確且獨立的使用者任務？</li>
+<li>它與站內其他頁面有何不可替代的價值？</li>
+<li>主要內容是否完整、可見、可信且維護中？</li>
+<li>模板、參數或自動生成內容是否掩蓋真正資訊？</li>
+<li>頁面是否值得搜尋系統長期保存與重新評估？</li>
+</ul>
+<h2 id="9-ranking-and-serving">9. 第八階段：排序與呈現 (Ranking and Serving)</h2>
+<p>當使用者提出查詢，搜尋系統從索引中選擇與查詢相關且品質合適的候選，並依語言、位置、裝置及其他情境組成結果頁。</p>
+<h3 id="91">9.1 索引是供給，查詢是需求</h3>
+<pre><code class="language-text">索引中的頁面集合 = 可用供給
+查詢與使用者情境 = 當下需求
+排序與呈現 = 供需匹配
+</code></pre>
+<p>同一頁面已被索引，仍可能不出現在某次查詢，原因包括：</p>
+<ul>
+<li>與查詢意圖不相符。</li>
+<li>語言或地區不適合使用者。</li>
+<li>其他結果更完整、可信或易用。</li>
+<li>查詢觸發圖片、地圖、影片或其他搜尋介面。</li>
+<li>頁面受到搜尋呈現相關限制。</li>
+</ul>
+<h3 id="92">9.2 概念混合：搜尋結果 × 內容承諾 × 站內體驗</h3>
+<p>搜尋結果中的標題與摘要形成「進站前承諾」，頁面首屏與主要內容則負責兌現承諾：</p>
+<pre><code class="language-text">查詢需求
+  → 搜尋結果描述價值
+    → 使用者點擊
+      → 頁面立即確認方向
+        → 完成任務
+</code></pre>
+<p>若任一轉折不一致，就可能出現：有曝光無點擊、有點擊無參與，或有流量無成果。</p>
+<h2 id="10">10. 控制機制矩陣：不要混用工具</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>機制</th>
+<th>主要作用階段</th>
+<th>能做什麼</th>
+<th>不能保證什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>內部連結</td>
+<td>探索、理解</td>
+<td>建立發現路徑與頁面關係</td>
+<td>一定抓取、索引或排名</td>
+</tr>
+<tr>
+<td>XML sitemap</td>
+<td>探索</td>
+<td>提示重要或更新 URL</td>
+<td>取代良好導覽或保證索引</td>
+</tr>
+<tr>
+<td><code>robots.txt</code></td>
+<td>檢索</td>
+<td>管理合規爬蟲的抓取路徑</td>
+<td>保密或可靠移除索引</td>
+</tr>
+<tr>
+<td>HTTP 狀態碼</td>
+<td>取得回應</td>
+<td>表達成功、移動、消失或失敗</td>
+<td>單獨證明內容品質</td>
+</tr>
+<tr>
+<td><code>noindex</code></td>
+<td>索引</td>
+<td>指示可抓取頁面不要進入索引</td>
+<td>在爬蟲無法讀取時生效</td>
+</tr>
+<tr>
+<td><code>rel="canonical"</code></td>
+<td>聚類、索引</td>
+<td>提示重複群組的代表 URL</td>
+<td>強迫搜尋系統接受矛盾選擇</td>
+</tr>
+<tr>
+<td>結構化資料</td>
+<td>理解、呈現</td>
+<td>明確描述符合規範的可見內容</td>
+<td>保證特殊搜尋呈現或排名</td>
+</tr>
+<tr>
+<td><code>hreflang</code></td>
+<td>全球版本關係、呈現</td>
+<td>表達語言／地區替代版本</td>
+<td>取代 canonical 或自動翻譯品質</td>
+</tr>
+</tbody>
+</table></div>
+<p>選擇工具前先問：<code>問題發生在哪個狀態轉換？</code></p>
+<h2 id="11">11. 診斷框架：症狀不是根因</h2>
+<h3 id="111">11.1 五步診斷</h3>
+<ol>
+<li><code>定義症狀</code>：哪個 URL、查詢、時間與市場發生什麼？</li>
+<li><code>定位階段</code>：探索、抓取、渲染、聚類、索引還是呈現？</li>
+<li><code>收集證據</code>：日誌、HTTP 回應、原始 HTML、渲染 DOM、Search Console。</li>
+<li><code>提出最小假設</code>：哪一個狀態轉換條件最可能失敗？</li>
+<li><code>單點修正並重驗</code>：避免同時改 URL、內容、canonical 與導覽。</li>
+</ol>
+<h3 id="112">11.2 證據階梯</h3>
+<pre><code class="language-text">弱證據
+├── 手動搜尋沒有看到頁面
+├── site: 查詢結果
+├── 第三方爬蟲結果
+├── Search Console 頁面與網址審查資料
+├── 伺服器存取／錯誤日誌
+└── 可重現 HTTP、渲染與頁面行為
+強證據
+</code></pre>
+<p>不同證據回答不同問題。第三方爬蟲能發現內部連結缺口，但不能直接證明 Google 已抓取；<code>site:</code> 查詢可提供線索，但不適合作為完整索引清單。</p>
+<h2 id="12">12. 混合案例：電商篩選頁沒有自然搜尋成果</h2>
+<p>症狀：分類頁可開啟，但重要商品組合沒有曝光。</p>
+<h3 id="121">12.1 錯誤的單點推論</h3>
+<blockquote>
+<p>沒曝光，所以需要在所有篩選頁增加更多文字。</p>
+</blockquote>
+<p>此推論跳過了生命週期前段。</p>
+<h3 id="122">12.2 分階段檢查</h3>
+<pre><code class="language-text">探索
+├── 商品組合是否有穩定連結？
+└── 還是只能由表單與 JavaScript 臨時產生？
+
+檢索
+├── 參數組合是否近乎無限？
+└── 伺服器是否因大量組合產生錯誤或延遲？
+
+渲染
+├── 商品與分類說明是否存在初始 HTML？
+└── API 失敗時是否只剩空殼？
+
+canonical
+├── 所有組合是否錯誤 canonical 到總分類頁？
+└── 排序參數與有搜尋價值的篩選是否被混為一類？
+
+索引與意圖
+├── 此組合是否服務獨立需求？
+└── 頁面是否提供超越商品清單的決策價值？
+</code></pre>
+<h3 id="123">12.3 概念混合後的決策</h3>
+<ul>
+<li>無搜尋價值的排序與追蹤參數：限制生成並整合 URL。</li>
+<li>有穩定需求的篩選組合：建立可連結、可渲染且內容獨特的落地頁。</li>
+<li>canonical、sitemap 與內部連結：一致指向預期索引版本。</li>
+<li>伺服器容量與快取：確保重要頁面可穩定取得。</li>
+<li>成功指標：先觀察抓取與索引，再觀察相關查詢曝光，最後看商品探索或購買成果。</li>
+</ul>
+<p>這不是單純技術 SEO 或內容 SEO，而是：</p>
+<p><code>搜尋需求 × URL 治理 × 資訊架構 × 渲染可靠性 × 內容價值 × 轉換</code></p>
+<h2 id="13">13. 可操作稽核清單</h2>
+<p>選擇一個重要 URL，依序回答：</p>
+<h3 id="_2">探索</h3>
+<ul>
+<li>是否至少有一條正常內部連結？</li>
+<li>sitemap 是否只列預期 canonical URL？</li>
+<li>URL 是否穩定且不依賴工作階段參數？</li>
+</ul>
+<h3 id="_3">檢索與回應</h3>
+<ul>
+<li>搜尋爬蟲是否允許抓取？</li>
+<li>HTTP 狀態碼是否符合頁面真實狀態？</li>
+<li>DNS、網路、伺服器與依賴是否穩定？</li>
+</ul>
+<h3 id="_4">渲染與處理</h3>
+<ul>
+<li>原始 HTML 是否包含關鍵內容或可靠替代路徑？</li>
+<li>JavaScript 與 API 失敗時是否仍能理解主要任務？</li>
+<li>標題、主要內容、連結與結構化資料是否一致？</li>
+</ul>
+<h3 id="canonical">canonical 與索引</h3>
+<ul>
+<li>站方宣告與 Google 選定 canonical 是否一致？</li>
+<li>redirect、canonical、sitemap 與內部連結是否互相支持？</li>
+<li><code>noindex</code> 是否可被爬蟲讀取且符合預期？</li>
+</ul>
+<h3 id="_5">呈現與成果</h3>
+<ul>
+<li>頁面服務哪個查詢族群與使用者任務？</li>
+<li>搜尋結果承諾是否由頁面內容兌現？</li>
+<li>成功是否從有效曝光一路連回使用者成果？</li>
+</ul>
+<h2 id="14">14. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart LR
+    IA[&quot;資訊架構&quot;] --&gt;|&quot;建立發現路徑&quot;| D[&quot;探索&quot;]
+    SM[&quot;sitemap&quot;] --&gt;|&quot;提供 URL 提示&quot;| D
+    D --&gt;|&quot;進入排程&quot;| C[&quot;檢索&quot;]
+    RR[&quot;可靠性與容量&quot;] --&gt;|&quot;限制或支援&quot;| C
+    RB[&quot;robots.txt&quot;] --&gt;|&quot;管理抓取&quot;| C
+    C --&gt;|&quot;取得 HTTP 回應&quot;| H[&quot;內容交付&quot;]
+    H --&gt;|&quot;必要時執行 JavaScript&quot;| R[&quot;渲染&quot;]
+    R --&gt;|&quot;解析內容與關係&quot;| P[&quot;處理&quot;]
+    P --&gt;|&quot;重複聚類&quot;| K[&quot;canonical 選擇&quot;]
+    K --&gt;|&quot;品質與指令符合&quot;| I[&quot;索引&quot;]
+    Q[&quot;查詢與使用者情境&quot;] --&gt;|&quot;形成需求&quot;| S[&quot;排序與呈現&quot;]
+    I --&gt;|&quot;提供候選內容&quot;| S
+    S --&gt;|&quot;搜尋結果承諾&quot;| U[&quot;使用者造訪&quot;]
+    U --&gt;|&quot;完成任務&quot;| O[&quot;成果&quot;]
+    O --&gt;|&quot;產生驗證資料&quot;| IA
+</code></pre>
+<p>核心原則：</p>
+<pre><code class="language-text">SEO 問題
+≠ 先選工具
+= 先定位生命週期階段
+  → 找出失敗的狀態轉換
+  → 收集能回答該問題的證據
+  → 修正最小根因
+  → 從技術結果追蹤到使用者成果
+</code></pre>
+<h2 id="15">15. 章末檢核</h2>
+<ul>
+<li>為何搜尋生命週期應視為狀態機而非必然漏斗？</li>
+<li>sitemap、內部連結與外部連結在探索階段有何不同？</li>
+<li><code>robots.txt</code> 與 <code>noindex</code> 分別作用在哪個階段？</li>
+<li>為何 <code>200</code> 回應不必然代表頁面適合索引？</li>
+<li>原始 HTML、渲染 DOM 與網址審查各提供什麼證據？</li>
+<li>canonical 為何是整組 URL 訊號的一致性問題？</li>
+<li>為何已索引頁面仍可能沒有特定查詢曝光？</li>
+<li>如何把「沒有曝光」轉化成可驗證的最小假設？</li>
+</ul>
+<h2 id="_6">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/fundamentals/how-search-works" target="_blank" rel="noopener noreferrer">Google Search Central — In-depth guide to how Google Search works</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview" target="_blank" rel="noopener noreferrer">Google Search Central — Overview of sitemaps</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/robots/intro" target="_blank" rel="noopener noreferrer">Google Search Central — Introduction to robots.txt</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics" target="_blank" rel="noopener noreferrer">Google Search Central — JavaScript SEO basics</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Canonicalization</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" target="_blank" rel="noopener noreferrer">Google Search Central — Block indexing with noindex</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/http-network-errors" target="_blank" rel="noopener noreferrer">Google Search Central — HTTP and network errors</a></li>
+</ul>
+<p>本章將 <code>1.0.0</code> 的生命週期概念深化為可診斷的狀態模型。所有控制機制均依其主要作用階段解釋；它們是改善訊號與條件的工具，不是檢索、索引或排名保證。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

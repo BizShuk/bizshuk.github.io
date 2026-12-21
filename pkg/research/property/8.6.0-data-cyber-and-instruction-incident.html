@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="8.6.0 — 資料、資安與指示事故" />
+  <title>8.6.0 — 資料、資安與指示事故 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/8.6.0-data-cyber-and-instruction-incident.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>8.6.0 — 資料、資安與指示事故</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#8601">8.6.0.1 本章成果</a></li><li><a href="#8602">8.6.0.2 適用情境與不適用情境</a></li><li><a href="#8603">8.6.0.3 分析框架</a><ul><li><a href="#86031">8.6.0.3.1 事故範圍</a></li><li><a href="#86032">8.6.0.3.2 固定處理路徑</a></li></ul></li><li><a href="#8604">8.6.0.4 實際操作</a></li><li><a href="#8605">8.6.0.5 風險與失敗模式</a></li><li><a href="#8606">8.6.0.6 成立後檢查</a></li><li><a href="#8607">8.6.0.7 退出或重評</a></li><li><a href="#8608">8.6.0.8 術語解釋</a></li><li><a href="#8609">8.6.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="860">8.6.0 — 資料、資安與指示事故</h1>
+<p>版本：<code>8.6.0</code></p>
+<p>層級：資訊保護、身分可信度與金融指示完整性</p>
+<p>前置章節：<a href="8.5.0-market-liquidity-and-counterparty-incident.html">8.5.0 市場、流動性與交易對手事故</a></p>
+<p>適用法域：資料主體、控制者／處理者、系統、儲存、跨境傳輸、金融帳戶、provider、受害人與通報義務具實質連結的全部法域</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：專案團隊可偵測、凍結、保存、協調及重建證據；入侵處理、法律通報、金融指示接受、資金追回、執法協作與系統正式恢復由資安、隱私、法律、合規、持牌機構及主管機關依權限執行</p>
+<p>下一步：<a href="8.7.0-complaint-dispute-and-legal-hold.html">8.7.0 客訴、爭議與法律保全</a></p>
+<h2 id="8601">8.6.0.1 本章成果</h2>
+<p>本章統一處理：</p>
+<ul>
+<li>未授權存取、資料外洩、誤寄、資料破壞、ransomware、惡意程式與第三方 breach。</li>
+<li>電郵／通訊帳號接管、business email compromise、SIM swap、MFA／金鑰／憑證失竊。</li>
+<li>虛假、重播、篡改、重複、矛盾、超權限或來源不明的金融指示。</li>
+<li>Audit log 中斷、時鐘錯誤、備份損壞、資料完整性或 provenance 失效。</li>
+</ul>
+<p>最低產出為 <code>Data-Incident-ID</code>、受影響資料／身分／帳戶／指示圖、隔離與證據保全、通報判定、可信渠道重建、乾淨復原、完整金融對帳、post-mortem 及 closure。</p>
+<h2 id="8602">8.6.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>登入異常、權限提升、MFA 重設、未知裝置、異常下載、資料誤傳或安全警示。</li>
+<li>銀行／provider 帳戶突然變更、緊急付款、聊天或電郵指示與正式紀錄不一致。</li>
+<li>資料室、CRM、文件簽署、雲端、備份、provider 或第三方供應鏈事故。</li>
+<li>客戶、受託人、董事、checker 或關係經理聲稱帳戶／身分被冒用。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>由未受訓人員自行掃描、清理、重置或刪除可能證據。</li>
+<li>以「熟悉文風」、來電顯示、email thread 或即時訊息證明身分。</li>
+<li>使用被攻陷渠道通知密碼、替代帳戶或事故調查細節。</li>
+<li>在未完成乾淨復原、權限重證與金融對帳前恢復可成交指示。</li>
+</ul>
+<h2 id="8603">8.6.0.3 分析框架</h2>
+<h3 id="86031">8.6.0.3.1 事故範圍</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向</th>
+<th>最低分析</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身分</td>
+<td>哪些人、帳號、裝置、session、MFA、金鑰、簽章與授權可能失信</td>
+</tr>
+<tr>
+<td>資料</td>
+<td>類別、敏感度、資料主體、數量、法域、是否存取／複製／修改／刪除／加密</td>
+</tr>
+<tr>
+<td>指示</td>
+<td>Instruction-ID、原渠道、內容、帳戶、金額、時間、maker/checker、provider 狀態</td>
+</tr>
+<tr>
+<td>金融</td>
+<td>已提交、已接受、已執行、已交收、可撤回、可凍結及可能損失</td>
+</tr>
+<tr>
+<td>系統</td>
+<td>Entry vector、affected assets、persistence、logs、backups、dependencies、time sync</td>
+</tr>
+<tr>
+<td>義務</td>
+<td>合約、保險、資料保護、金融監管、執法、客戶、員工及跨境通報</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="86032">8.6.0.3.2 固定處理路徑</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;偵測資料或指示異常&quot;] --&gt;|&quot;界定可信邊界&quot;| F[&quot;隔離並凍結動作&quot;]
+    F --&gt;|&quot;保存日誌與原始訊息&quot;| P[&quot;保存證據&quot;]
+    P --&gt;|&quot;依法分流&quot;| E[&quot;通報與升級&quot;]
+    E --&gt;|&quot;建立乾淨渠道與替代服務&quot;| A[&quot;替代或復原&quot;]
+    A --&gt;|&quot;核對資料、權限與資金&quot;| R[&quot;對帳&quot;]
+    R --&gt;|&quot;完整性與授權測試通過&quot;| V[&quot;受控恢復&quot;]
+    V --&gt;|&quot;補正根因與控制&quot;| C[&quot;復盤或關閉&quot;]
+</code></pre>
+<p>隔離不得破壞已存在的 legal hold 或事故證據；復原不得使用未驗證備份、舊密碼、舊 session 或被攻陷聯絡資訊。</p>
+<h2 id="8604">8.6.0.4 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段／目的</th>
+<th>Owner／執行者</th>
+<th>Input／輸入</th>
+<th>Action／操作</th>
+<th>Evidence／證據</th>
+<th>Expected／預期結果</th>
+<th>Stop／停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偵測並建案</td>
+<td>Security operations、最先發現者、provider fraud team</td>
+<td>Alerts、客戶報告、異常指示、audit／access／mail logs</td>
+<td>配置 Data-Incident-ID；記錄原始時間、來源、已知行為、可信／不可信渠道及未知範圍</td>
+<td>原始 alert／message、incident timeline、initial scope</td>
+<td>事件可唯一追蹤且未先改寫現場</td>
+<td>系統時鐘不可信、事件仍擴散或原始資料正在覆寫</td>
+</tr>
+<tr>
+<td>隔離與凍結</td>
+<td>Security owner、provider、identity／system owner</td>
+<td>受影響帳號、裝置、session、API key、指示、帳戶與資料集</td>
+<td>隔離系統、撤銷 session／token、停止可疑指示與付款、暫停刪除；保留必要安全與法定工作</td>
+<td>Containment log、revocation receipts、provider hold</td>
+<td>攻擊與未授權金融動作不再擴大</td>
+<td>無法隔離、攻擊者仍有 persistence 或 provider 無法停止指示</td>
+</tr>
+<tr>
+<td>保存證據</td>
+<td>Forensic／data owner、需要時的律師</td>
+<td>Disk／memory、mail headers、logs、messages、voice、instructions、statements、backups</td>
+<td>依計畫建立 forensic／唯讀副本、雜湊、chain of custody、時區與存取限制</td>
+<td>Evidence manifest、hashes、custody log</td>
+<td>行為、範圍與金融影響可重建</td>
+<td>未受訓清理、證據被改動、log 缺口或保管鏈中斷</td>
+</tr>
+<tr>
+<td>合法通報與升級</td>
+<td>DPO／privacy、合規、律師、provider、主管機關聯絡人</td>
+<td>事故分類、資料／受害人／金融影響、法域與時鐘</td>
+<td>判定誰向誰、何時、以何安全渠道通報；協調監管、資料主體、保險、執法與跨境限制</td>
+<td>Notification decision、approved notice、submission receipts</td>
+<td>適用期限與保密由有權者管理</td>
+<td>通報門檻／主體不明、可能 tipping-off 或使用被攻陷渠道</td>
+</tr>
+<tr>
+<td>建立乾淨替代</td>
+<td>Security、BCP、identity owner、provider</td>
+<td>Critical services、clean assets、替代渠道、已驗證離線聯絡資料</td>
+<td>從乾淨環境恢復最小必要服務；重新核身、key／password／MFA 輪替、trusted callback、最小權限與四眼</td>
+<td>Clean-build record、restore test、identity recertification</td>
+<td>必要服務在隔離環境合法恢復</td>
+<td>備份完整性不明、root cause 未處理或替代渠道要求降級認證</td>
+</tr>
+<tr>
+<td>重建指示可信度</td>
+<td>客戶合法授權人、provider checker、fraud／operations</td>
+<td>所有事件期間指示、授權、callback、provider 狀態</td>
+<td>逐筆標記 genuine／rejected／pending investigation；任何重發由客戶使用新認證渠道重新建立 Instruction-ID</td>
+<td>Authenticated confirmation、provider decision、new Instruction-ID</td>
+<td>舊指示不被默認重播或沿用</td>
+<td>身分、授權、帳戶或原指示狀態仍不明</td>
+</tr>
+<tr>
+<td>完整對帳</td>
+<td>Independent reconciler、data owner、provider、客戶財務</td>
+<td>系統紀錄、指示、provider confirmation、bank／custody 落帳、資料版本與權限</td>
+<td>核對金融動作、資料修改、存取、刪除、帳戶與權限；隔離每項 break</td>
+<td>Financial／data reconciliation、break log</td>
+<td>無未知交易、權限或資料完整性差異</td>
+<td>資產缺失、未知第三方、資料被篡改或重大 break</td>
+</tr>
+<tr>
+<td>恢復與復盤</td>
+<td>Incident commander、independent approver、各 remediation owner</td>
+<td>根因、修復、clean tests、對帳、通報及剩餘風險</td>
+<td>分階段恢復；監控 recurrence；完成 after-action、客戶補救、控制改善與 closure</td>
+<td>Recovery approval、post-mortem、action tracker、closure memo</td>
+<td>服務、資料與指示完整性回到核准狀態</td>
+<td>未結通報、受害人補救、legal hold、root cause 或高風險 finding</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8605">8.6.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先重灌再取證</td>
+<td>失去入侵範圍與追責證據</td>
+<td>隔離、記錄、保全後才依核准計畫清除</td>
+</tr>
+<tr>
+<td>回撥使用可疑郵件中的電話</td>
+<td>攻擊者控制驗證</td>
+<td>使用事前登錄或官方獨立取得的聯絡資料</td>
+</tr>
+<tr>
+<td>密碼重設但 session／API key 未撤</td>
+<td>攻擊者保持存取</td>
+<td>完整 credential、token、session、key 與 recovery path 輪替</td>
+</tr>
+<tr>
+<td>備份能讀便直接上線</td>
+<td>惡意程式或篡改被帶回</td>
+<td>驗證完整性、惡意跡象、root cause 與隔離 restore</td>
+</tr>
+<tr>
+<td>所有 breach 都立即公開</td>
+<td>可能錯誤通報、違反保密或傷害調查</td>
+<td>由 privacy／legal 依門檻、順序及內容決定</td>
+</tr>
+<tr>
+<td>只核對資金損失</td>
+<td>資料篡改、殘留權限與未執行指示遺漏</td>
+<td>金融、資料、身分、權限及義務全域對帳</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8606">8.6.0.6 成立後檢查</h2>
+<ul>
+<li>重要帳號、系統、資料、provider 與 instruction channel 有 owner、日誌、MFA、最小權限及替補。</li>
+<li>所有正式金融指示都由 provider 認證渠道、固定帳戶、maker/checker 與可信 callback 支援。</li>
+<li>日誌時鐘同步、不可由一般管理員任意覆寫，且保存期符合事故與 legal hold 需要。</li>
+<li>備份離線／隔離、定期還原，並測試 clean rebuild 而非只測檔案可讀。</li>
+<li>Incident contact、通報矩陣、provider fraud desk 與保險資料有離線副本。</li>
+<li>桌面演練涵蓋 BEC、MFA 接管、data exfiltration、ransomware、虛假帳戶與未交收指示。</li>
+</ul>
+<h2 id="8607">8.6.0.7 退出或重評</h2>
+<p>新 indicator、受害人、資料集、法域、帳戶、指示或 persistence 出現時，立即擴大範圍並重新凍結；不得為恢復服務而縮小已知範圍。只有有權者能決定通報、資金追回、執法合作與 legal hold。</p>
+<p>事件在乾淨復原、所有身分及權限重證、金融與資料對帳、必要通報、受害人補救、root cause 修復與獨立測試完成後才可關閉。未達者維持<code>stopped</code>或<code>monitored</code>。</p>
+<h2 id="8608">8.6.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Data-Incident-ID</code></td>
+<td>單一資料、資安、身分或指示事故的案件識別</td>
+</tr>
+<tr>
+<td><code>Business email compromise</code></td>
+<td>攻擊者冒用或控制商業通訊帳號以誘導付款、資料或授權的攻擊</td>
+</tr>
+<tr>
+<td><code>Chain of custody</code></td>
+<td>記錄證據由取得、複製、保存、存取到移交的保管歷程</td>
+</tr>
+<tr>
+<td><code>Persistence</code></td>
+<td>攻擊者在憑證重設或重啟後仍能維持存取的機制</td>
+</tr>
+<tr>
+<td><code>Clean recovery</code></td>
+<td>從已驗證、無已知惡意跡象的資產與設定恢復服務</td>
+</tr>
+<tr>
+<td><code>Instruction integrity</code></td>
+<td>指示的來源、授權、內容、版本、渠道與時間均可驗證且未被篡改</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8609">8.6.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener noreferrer">NIST — SP 800-61 Rev. 3 Incident Response Recommendations</a>，事故準備、分析、證據完整性、回應、復原與 after-action 基準。</li>
+<li><a href="https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20" target="_blank" rel="noopener noreferrer">NIST — Cybersecurity Framework 2.0</a>，Govern、Identify、Protect、Detect、Respond、Recover 治理框架。</li>
+<li><a href="https://www.pdpc.gov.sg/Help-and-Resources/2021/01/Data-Breach-Management-Guide" target="_blank" rel="noopener noreferrer">PDPC Singapore — Guide on Managing and Notifying Data Breaches</a>，新加坡個資事故評估、控制、證據與通報官方指引。</li>
+<li><a href="https://www.fsb.org/2023/04/recommendations-to-achieve-greater-convergence-in-cyber-incident-reporting-final-report-2/" target="_blank" rel="noopener noreferrer">Financial Stability Board — Recommendations for Cyber Incident Reporting</a>，金融機構跨主管機關 cyber incident reporting 基準。</li>
+<li><a href="https://www.fsb.org/2025/04/format-for-incident-reporting-exchange-fire-final-report/" target="_blank" rel="noopener noreferrer">Financial Stability Board — Format for Incident Reporting Exchange</a>，金融營運與資安事故報告共同欄位框架。</li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

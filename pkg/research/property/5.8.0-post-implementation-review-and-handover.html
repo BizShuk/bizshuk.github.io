@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="5.8.0 — 實作後覆核與營運交接" />
+  <title>5.8.0 — 實作後覆核與營運交接 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/5.8.0-post-implementation-review-and-handover.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>5.8.0 — 實作後覆核與營運交接</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#5801">5.8.0.1 本章成果</a></li><li><a href="#5802">5.8.0.2 適用與不適用</a></li><li><a href="#5803">5.8.0.3 分析框架</a><ul><li><a href="#58031">5.8.0.3.1 七個結案面</a></li><li><a href="#58032">5.8.0.3.2 結案狀態</a></li><li><a href="#58033-closing-binder">5.8.0.3.3 Closing Binder 證據層級</a></li><li><a href="#58034">5.8.0.3.4 交接契約最低欄位</a></li></ul></li><li><a href="#5804">5.8.0.4 逐步操作（實際操作）</a></li><li><a href="#5805">5.8.0.5 風險與失敗模式</a></li><li><a href="#5806">5.8.0.6 成立後檢查</a></li><li><a href="#5807">5.8.0.7 退出或重評</a></li><li><a href="#5808">5.8.0.8 術語解釋</a></li><li><a href="#5809">5.8.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="580">5.8.0 — 實作後覆核與營運交接</h1>
+<ul>
+<li>版本：<code>5.8.0</code></li>
+<li>層級：執行階段結案、例外接受及持續營運交接</li>
+<li>前置章節：<a href="5.7.0-tax-regulatory-and-ownership-filings.html">5.7.0 稅務、監管與實益擁有權申報</a></li>
+<li>適用法域：跨法域通用基線；交接效力、紀錄保存、資料保護、帳戶權限、專業責任、監測、申報及退出要求，以各相關法域、委託、提供者條款與書面專業意見為準</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：客戶、合法治理機關、法定責任人、持牌或合資格提供者承擔持續營運與接受決定；專案團隊只彙整、核對、測試、移交及記錄接受證據，不代替營運 owner、不代報、不代客操作帳戶、不保管資金、資產、帳密、私鑰或 OTP</li>
+<li>下一步：<a href="6.0.0-operating-controls-and-evidence-chain.html">6.0.0 作業控制與證據鏈</a></li>
+</ul>
+<h2 id="5801">5.8.0.1 本章成果</h2>
+<p>本章把「各步驟看似完成」轉換成可由新責任人獨立接手的 <code>Closing Binder</code> 與正式 <code>Handover Acceptance</code>。完成時應有：</p>
+<ul>
+<li>鎖定範圍、cut-off、事實版本、核准方案及最終實際狀態。</li>
+<li>法律文件、資金、交易、結算、保管、稅務、申報與所有權的多方對帳。</li>
+<li>每項未解事項、殘餘風險、期限、owner、臨時控制及接受人。</li>
+<li>持續監測、申報、公司治理、信託管理、投資、稅務與事件升級 runbook。</li>
+<li>已由接手人測試的官方渠道、證據取得、代理與備援安排。</li>
+<li>專案及臨時人員權限撤銷、資料保存、合法刪除與 legal hold 紀錄。</li>
+<li>回滾、退出、移轉提供者、緊急凍結與事件處理的可執行路徑。</li>
+<li>客戶與各持續責任人對交付物、例外、限制及責任的明確接受證據。</li>
+</ul>
+<p>檔案已交付不等於營運已交接；會議出席或沉默不等於接受；表格全部打勾也不能取代官方狀態、多方對帳與接手人實際完成一次取證測試。</p>
+<h2 id="5802">5.8.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>帳戶、投資、信託、公司、基金會、房產或跨境資產安排已完成主要執行。</li>
+<li>由專案期人員移交給客戶家辦、受託人、公司秘書、財務、稅務、合規或提供者營運團隊。</li>
+<li>多個法域、實體、銀行、保管人及顧問各自持有一部分完成證據。</li>
+<li>有非重大例外可在正式接受條件下進入持續監測。</li>
+<li>專案終止、改聘提供者、縮減範圍或架構需要回滾及退出。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>資金、資產、法律所有權、申報或實益擁有人仍存在未解重大差異。</li>
+<li>用內部摘要取代銀行、保管人、官方機關、公司或土地名冊的原始證據。</li>
+<li>把被拒絕、pending、accepted with errors、部分結算或付款失敗標成完成。</li>
+<li>要求接手人接受未知例外、沒有期限的風險或無法執行的責任。</li>
+<li>將共用帳密、OTP、私鑰、未受控試算表或個人電郵當成交接方式。</li>
+<li>由專案團隊在委託結束後繼續代報、代客登入、代為下單或保管資金。</li>
+</ul>
+<h2 id="5803">5.8.0.3 分析框架</h2>
+<h3 id="58031">5.8.0.3.1 七個結案面</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>結案面</th>
+<th>必須閉合的問題</th>
+<th>最低證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>委託與決定</td>
+<td>實際完成範圍是否符合客戶核准及專業簽核</td>
+<td>mandate、Decision Log、變更核准</td>
+</tr>
+<tr>
+<td>法律與所有權</td>
+<td>文件、生效條件、法律 title、BO 與治理角色是否一致</td>
+<td>executed documents、register extracts、BO records</td>
+</tr>
+<tr>
+<td>資金與資產</td>
+<td>匯款、交易、結算、保管、費用、稅與部位是否閉合</td>
+<td>銀行、提供者、custody 與三方對帳</td>
+</tr>
+<tr>
+<td>稅務與申報</td>
+<td>所有義務是否 accepted、paid、registered 或有正式例外</td>
+<td>returns、receipts、acceptance notices、責任日曆</td>
+</tr>
+<tr>
+<td>控制與權限</td>
+<td>正式營運者能否操作，臨時與離任者是否已撤權</td>
+<td>access matrix、provider confirmation、revocation logs</td>
+</tr>
+<tr>
+<td>例外與事件</td>
+<td>每項差異是否分類、控制、定期追蹤並由有權人接受</td>
+<td>Exception Register、risk acceptance、trigger rules</td>
+</tr>
+<tr>
+<td>持續營運與退出</td>
+<td>owner、deputy、deadline、證據、升級及 unwind 是否可執行</td>
+<td>runbook、calendar、演練、Handover Acceptance</td>
+</tr>
+</tbody>
+</table></div>
+<p>任何一面存在重大未知或不可逆風險，狀態維持 <code>not_closed</code>。</p>
+<h3 id="58032">5.8.0.3.2 結案狀態</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>定義</th>
+<th>後續</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>not_closed</code></td>
+<td>必要證據、對帳、接受或責任人缺失</td>
+<td>留在本章並停止撤離必要控制</td>
+</tr>
+<tr>
+<td><code>closed_with_exceptions</code></td>
+<td>非重大例外有 owner、期限、臨時控制及有權接受人</td>
+<td>轉入監測，逾期自動升級</td>
+</tr>
+<tr>
+<td><code>handover_accepted</code></td>
+<td>七面閉合，接手人測試通過並正式接受</td>
+<td>進入第 6 章持續控制</td>
+</tr>
+<tr>
+<td><code>exit_in_progress</code></td>
+<td>客戶決定停止、回滾、拆解或轉換提供者</td>
+<td>依專業意見執行退出並維持必要申報</td>
+</tr>
+</tbody>
+</table></div>
+<p>不得為趕結案日，把 <code>not_closed</code> 改名為 accepted risk。風險接受人須有法律或治理權限，且不能接受違法、虛假、未申報、未授權或可能造成資產錯付的事項。</p>
+<h3 id="58033-closing-binder">5.8.0.3.3 Closing Binder 證據層級</h3>
+<p>優先保存可驗證原始證據及其識別資料：</p>
+<ol>
+<li>客戶正式委託、決議、指示及簽署事件。</li>
+<li>合資格專業人士的正式意見與有效範圍。</li>
+<li>持牌提供者、銀行、保管人及交易對手的正式確認。</li>
+<li>稅務、監管、公司、實益擁有權及土地登記機關的回執與摘錄。</li>
+<li>獨立對帳、例外結案與客戶接受。</li>
+</ol>
+<p>專案摘要是索引，不是原件。Binder manifest 應記錄 Artifact-ID、來源、版本、日期、hash 或等效完整性資料、保管 owner、存取級別、保存依據、銷毀日及 legal hold。</p>
+<h3 id="58034">5.8.0.3.4 交接契約最低欄位</h3>
+<p>每項持續責任至少包含：責任名稱、法域、法律或合約基礎、operational owner、accountable owner、deputy、資料來源、官方渠道、最小所需權限、頻率、觸發事件、內部與外部 deadline、覆核人、完成證據、保存位置、升級時限、服務中斷方案、回滾或退出步驟及下一次測試日。</p>
+<h2 id="5804">5.8.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>輸入</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鎖定結案範圍與 cut-off</td>
+<td>客戶、專案負責人、獨立覆核人</td>
+<td>mandate、核准方案、change log、全部執行與申報狀態</td>
+<td>列明截至何時、哪些實體、帳戶、資產、交易、法域及義務納入；所有後續事件另建版本，不回寫 cut-off</td>
+<td>Closing Scope、Fact Snapshot、客戶確認</td>
+<td>所有人以同一結案邊界工作</td>
+<td>客戶核准範圍與實際操作不一致，或仍有未識別變更</td>
+</tr>
+<tr>
+<td>建立 Closing Binder manifest</td>
+<td>資料管理人、各 artifact owner</td>
+<td>法律、稅務、銀行、保管、交易、申報、登記與治理原件</td>
+<td>為每份原件配置 Artifact-ID、來源、版本、日期、完整性資訊、權限、保存及關聯；摘要只連結原件</td>
+<td>Binder Manifest、hash report、缺件清單</td>
+<td>可從任何結論反向找到當期原始證據</td>
+<td>原件來源不明、檔案被覆寫、版本衝突或敏感資料無合法保存依據</td>
+</tr>
+<tr>
+<td>執行多方總對帳</td>
+<td>未參與原操作的對帳人、銀行、保管人、CSP、顧問</td>
+<td>客戶指示、provider confirmations、bank/custody statements、returns、payments、register extracts</td>
+<td>逐項比對法律主體、帳戶、資產、數量、幣別、金額、日期、所有權、BO、稅務與申報狀態；對每個差異建立 Exception-ID</td>
+<td>Final Multi-party Reconciliation、外部確認、break log</td>
+<td>決定、資金、資產、申報及 title 可相互閉合</td>
+<td>未授權操作、資產或現金短缺、所有權不符、官方 rejected/error 或重大金額差異</td>
+</tr>
+<tr>
+<td>分類並處置例外</td>
+<td>風險 owner、法律／稅務／合規顧問、客戶治理機關</td>
+<td>全部 Exception-ID、影響、期限、可逆性及法律要求</td>
+<td>分為 critical、high、time-bound 或 informational；指定根因、修復、臨時控制、owner、deadline、升級及可接受人</td>
+<td>Exception Register、專業意見、處置核准</td>
+<td>未結事項透明且不被 checklist 隱藏</td>
+<td>涉及違法、虛假、漏報、未授權、錯付、未披露 BO 或無有權接受人</td>
+</tr>
+<tr>
+<td>完成更正、回滾或退出決定</td>
+<td>客戶、合法治理機關、相關專業人士、持牌提供者</td>
+<td>重大例外、可行修復、合約與法律權利、成本與影響</td>
+<td>由專業人士提出 correct、freeze、reverse、transfer、terminate 或 unwind 路徑；客戶正式決定，提供者直接執行；專案只追蹤證據</td>
+<td>Remediation／Rollback Plan、客戶決議、provider outcome</td>
+<td>重大差異在交接前被合法修復或進入受控退出</td>
+<td>回滾會造成更大違法或資產風險、沒有持牌執行者、或要求專案代操作</td>
+</tr>
+<tr>
+<td>建立持續營運 runbook</td>
+<td>每項 operational owner、deputy、顧問</td>
+<td>申報義務日曆、服務條款、治理文件、觸發事件、提供者程序</td>
+<td>按責任逐項寫明資料、deadline、official channel、maker-checker、證據、升級、事故、備援及 exit；禁止把密碼或 OTP 寫入文件</td>
+<td>Operations Runbook、RACI、calendar、contact tree</td>
+<td>新團隊知道何時、由誰、用何證據完成工作</td>
+<td>沒有 owner/deputy、流程依賴個人記憶、官方渠道或必要權限不存在</td>
+</tr>
+<tr>
+<td>驗證接手資格與權限</td>
+<td>客戶治理機關、提供者管理員、資訊安全或合規人員</td>
+<td>角色任命、授權矩陣、牌照或資格、帳戶清單</td>
+<td>從官方或機構渠道核對任命與資格，依 least privilege 建立個人帳戶、maker-checker、限額與恢復程序；不共享憑證</td>
+<td>Authority Matrix、provider setup、access review</td>
+<td>接手人具合法且最小的操作權</td>
+<td>角色未任命、牌照或授權不符、只能共用帳戶或同一人可無限制自批</td>
+</tr>
+<tr>
+<td>執行桌上演練與證據取回</td>
+<td>operational owner、deputy、獨立 checker</td>
+<td>一個近期 deadline、一個 trigger event、一個 provider failure 情境</td>
+<td>模擬取得輸入、準備、覆核、提交前控制、查找官方結果、升級及恢復；不得實際付款或下單</td>
+<td>Tabletop Test、retrieval timestamps、缺口與修復</td>
+<td>owner 與 deputy 能在時限內找到資料並執行控制</td>
+<td>無法登入、找不到原件、聯絡人失效、備援不知流程或測試會觸發真實交易</td>
+</tr>
+<tr>
+<td>取得多方交接接受</td>
+<td>客戶、accountable owner、受託人、董事、CSP、稅務與營運 owner</td>
+<td>Binder、Final Reconciliation、Exception Register、Runbook、測試結果</td>
+<td>各接受人只對自身範圍簽署 received、understood、accepted、exceptions accepted 或 rejected；沉默不視為接受</td>
+<td>Handover Acceptance Matrix、簽署、日期、保留條件</td>
+<td>每項持續責任有明確接手與責任邊界</td>
+<td>接受人不理解、拒絕、無權簽署，或要求專案保證法律、稅務或投資結果</td>
+</tr>
+<tr>
+<td>撤銷臨時與專案權限</td>
+<td>客戶系統 owner、提供者管理員、資料室 owner</td>
+<td>全部人員、帳戶、API、delegation、共享連結、token、裝置與實體媒介清單</td>
+<td>在交接接受後依排序停用不再需要的存取，輪替曾暴露的秘密，回收裝置；由系統 owner 執行，專案不索取密碼</td>
+<td>Revocation Log、system-generated account list、provider confirmations</td>
+<td>離任與臨時人員無殘留控制權</td>
+<td>無法列全帳戶、撤權會中斷法定申報、仍有孤兒帳戶或專案持有客戶秘密</td>
+</tr>
+<tr>
+<td>套用保存、legal hold 與處置</td>
+<td>法律顧問、DPO、record owner</td>
+<td>Binder Manifest、各法域保存義務、訴訟／調查、同意與委託目的</td>
+<td>為每類資料設定最低與最長保存、合法目的、legal hold、存取、加密及安全銷毀；hold 優先於例行刪除</td>
+<td>Retention Schedule、Legal Hold Register、disposal certificate</td>
+<td>必要證據可取回，不必要個資不被無限保留</td>
+<td>保存規則互相衝突、調查或訴訟未解、無法安全銷毀或跨境資料基礎不明</td>
+</tr>
+<tr>
+<td>發出最終狀態並轉入持續控制</td>
+<td>客戶、獨立覆核人、accountable owners</td>
+<td>七面覆核、所有接受、例外、撤權與保存結果</td>
+<td>依證據記錄 <code>not_closed</code>、<code>closed_with_exceptions</code>、<code>handover_accepted</code> 或 <code>exit_in_progress</code>；只有 handover accepted 才進入 6.0</td>
+<td>Closure Certificate、Decision Log、下一次 review date</td>
+<td>結案狀態與事實一致且可稽核</td>
+<td>為行政期限強行綠燈、重大例外未解、接受或撤權證據缺失</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5805">5.8.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binder 只有複製檔，沒有來源與版本</td>
+<td>無法證明哪份是正式原件</td>
+<td>manifest 綁定 Artifact-ID、來源、版本與完整性資料</td>
+</tr>
+<tr>
+<td>把 portal submitted 當 accepted</td>
+<td>退件、錯誤或補件被漏掉</td>
+<td>追到官方 outcome，並由獨立人員對帳</td>
+</tr>
+<tr>
+<td>用會議紀要推定接手人同意</td>
+<td>責任不清、到期無人處理</td>
+<td>逐責任取得明確 Handover Acceptance</td>
+</tr>
+<tr>
+<td>例外沒有 owner、期限或臨時控制</td>
+<td>殘餘風險永久化</td>
+<td>不得關閉；逾期自動升級 accountable owner</td>
+</tr>
+<tr>
+<td>只有一人知道官方渠道與流程</td>
+<td>離職或事故即中斷</td>
+<td>指定 deputy 並完成桌上演練與取證測試</td>
+</tr>
+<tr>
+<td>共用帳密或專案帳戶留存</td>
+<td>未授權存取與不可歸責操作</td>
+<td>個人帳戶、最小權限、撤權清單與系統證據</td>
+</tr>
+<tr>
+<td>交接後立即刪除全部資料</td>
+<td>違反保存、稅務、AML 或 legal hold</td>
+<td>由法律、資料保護與 record owner 核准 retention schedule</td>
+</tr>
+<tr>
+<td>為「以防萬一」永久保存全部個資</td>
+<td>增加外洩與目的外使用風險</td>
+<td>逐類設定合法目的、最長保存及安全處置</td>
+</tr>
+<tr>
+<td>回滾只處理投資，未處理 title、BO 或申報</td>
+<td>架構留下法律與稅務殘件</td>
+<td>rollback plan 必須涵蓋全生命週期與最終申報</td>
+</tr>
+<tr>
+<td>專案期滿後仍代客登入或代報</td>
+<td>角色越界、控制與牌照風險</td>
+<td>正式撤權；新工作需新 mandate 及合法責任人</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5806">5.8.0.6 成立後檢查</h2>
+<ul>
+<li>Closing Scope、Fact Snapshot、Decision Log 與實際執行狀態一致。</li>
+<li>Binder Manifest 能取回每份正式原件、官方回執及當期版本。</li>
+<li>法律 title、BO、銀行、保管、交易、稅務、申報與帳務完成多方總對帳。</li>
+<li>每項例外都有分類、owner、deadline、臨時控制、接受人與升級規則。</li>
+<li>operational owner 與 deputy 已完成至少一次不觸發真實交易的桌上演練。</li>
+<li>申報、監測、治理、投資、分配、事件與退出均進入責任日曆。</li>
+<li>專案與臨時權限已撤銷，正式營運權限符合最小權限及 maker-checker。</li>
+<li>retention、legal hold、跨境資料與安全銷毀責任已書面化。</li>
+<li>客戶及各責任人已明確接受自身範圍；專案未被留作代報、代客操作或資金保管人。</li>
+</ul>
+<h2 id="5807">5.8.0.7 退出或重評</h2>
+<p>交接前發生客戶、BO、控制權、受託人、董事、稅務居民、資產、title、帳戶、提供者、牌照、申報、法律、制裁、資安或重大例外變更時，撤銷受影響的接受狀態，回到相關 <code>5.x</code> 章節重做並更新 Binder。</p>
+<p>交接後若 owner 離任、權限失效、deadline 漏失、官方通知未處理、對帳差異、帳戶入侵、資料外洩或提供者退出，依第 6 章的 trigger 與 incident 流程凍結相關操作。不得沿用離任者帳戶或以專案人員臨時代登入。</p>
+<p>客戶決定退出時，由相關法律、稅務、信託、公司與持牌金融提供者設計及執行 unwind。退出至少涵蓋停止新操作、資產與現金移轉、未結交易、抵押、費用、稅務、BO、<code>CRS／FATCA</code>、<code>FEP</code>、名冊、帳戶關閉、最終對帳、保存及撤權；專案團隊只管理依賴與證據。</p>
+<h2 id="5808">5.8.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Closing Binder</code></td>
+<td>以 manifest 串連正式文件、執行、對帳、申報、例外及接受證據的受控結案集合</td>
+</tr>
+<tr>
+<td><code>Cut-off</code></td>
+<td>結案證據所涵蓋的最後日期與時間邊界</td>
+</tr>
+<tr>
+<td><code>Multi-party reconciliation</code></td>
+<td>比對客戶、專業人士、銀行、提供者、保管人、官方機關與名冊資料的總對帳</td>
+</tr>
+<tr>
+<td><code>Accepted exception</code></td>
+<td>有明確範圍、owner、期限、臨時控制及合法有權人正式接受的非重大未結事項</td>
+</tr>
+<tr>
+<td><code>Handover Acceptance</code></td>
+<td>接手人對指定交付物、責任、限制與例外已收到、理解並接受的明確證據</td>
+</tr>
+<tr>
+<td><code>Operational owner</code></td>
+<td>實際執行、追蹤並保存某項持續責任證據的人</td>
+</tr>
+<tr>
+<td><code>Access revocation evidence</code></td>
+<td>系統或提供者證明帳戶、權限、token、delegation 或裝置已停用或回收的紀錄</td>
+</tr>
+<tr>
+<td><code>Rollback plan</code></td>
+<td>在專業意見及提供者程序下，更正、凍結、逆轉、移轉、終止或拆解實作的受控方案</td>
+</tr>
+<tr>
+<td><code>Retention schedule</code></td>
+<td>依合法目的、最低與最長期間、legal hold、存取及處置規則管理各類紀錄的清單</td>
+</tr>
+<tr>
+<td><code>Legal hold</code></td>
+<td>因訴訟、調查或法律要求而暫停刪除相關資料的控制</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5809">5.8.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></li>
+<li><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Basel Committee — Principles for the Sound Management of Operational Risk</a></li>
+<li><a href="https://www.bis.org/cpmi/publ/d101.htm" target="_blank" rel="noopener noreferrer">CPMI-IOSCO — Principles for Financial Market Infrastructures</a></li>
+<li><a href="https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act/data-protection-obligations" target="_blank" rel="noopener noreferrer">PDPC Singapore — Data Protection Obligations</a></li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/800-171r3/NIST.SP.800-171r3.html" target="_blank" rel="noopener noreferrer">NIST SP 800-171 Revision 3 — Account Management and Personnel Termination</a></li>
+<li><a href="https://www.iras.gov.sg/taxes/international-tax/common-reporting-standard-%28crs%29/crs-filing" target="_blank" rel="noopener noreferrer">IRAS — CRS Filing and Return Status</a></li>
+<li><a href="https://www.acra.gov.sg/resources/guides-forms/downloading-free-company-registers/" target="_blank" rel="noopener noreferrer">ACRA — Downloading Free Company Registers</a></li>
+<li><a href="https://www.acra.gov.sg/manage/companies/filing-notice-of-error/" target="_blank" rel="noopener noreferrer">ACRA — Filing a Notice of Error</a></li>
+<li><a href="https://www.sla.gov.sg/regulatory/property-ownership/sla-land-titles-registry/" target="_blank" rel="noopener noreferrer">Singapore Land Authority — Land Titles Registry</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

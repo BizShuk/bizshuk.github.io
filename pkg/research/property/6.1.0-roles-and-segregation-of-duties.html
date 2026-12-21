@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.1.0 — 角色與職責分離" />
+  <title>6.1.0 — 角色與職責分離 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/6.1.0-roles-and-segregation-of-duties.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.1.0 — 角色與職責分離</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#6101">6.1.0.1 本章成果</a></li><li><a href="#6102">6.1.0.2 適用與不適用</a></li><li><a href="#6103">6.1.0.3 分析框架</a><ul><li><a href="#61031">6.1.0.3.1 角色登錄</a></li><li><a href="#61032">6.1.0.3.2 不可合併的職責</a></li><li><a href="#61033">6.1.0.3.3 資格查核維度</a></li></ul></li><li><a href="#6104">6.1.0.4 逐步操作（實際操作）</a></li><li><a href="#6105">6.1.0.5 風險與失敗模式</a></li><li><a href="#6106">6.1.0.6 成立後檢查</a></li><li><a href="#6107">6.1.0.7 退出或重評</a></li><li><a href="#6108">6.1.0.8 術語解釋</a></li><li><a href="#6109">6.1.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="610">6.1.0 — 角色與職責分離</h1>
+<ul>
+<li>版本：<code>6.1.0</code></li>
+<li>層級：治理與責任控制</li>
+<li>前置章節：<a href="6.0.0-operating-controls-and-evidence-chain.html">6.0.0 作業控制與證據鏈</a></li>
+<li>適用法域：跨法域通用；牌照、執業資格與公司治理要求依各法域確認</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：客戶作決定、專業人士出具意見、持牌機構執行；專案團隊不得兼任未獲授權角色</li>
+<li>下一步：<a href="6.2.0-mandate-fact-find-and-data-room.html">6.2.0 委託、事實盤點與資料室</a></li>
+</ul>
+<h2 id="6101">6.1.0.1 本章成果</h2>
+<p>本章建立：</p>
+<ul>
+<li>一份案件角色登錄表。</li>
+<li>每項角色的權限、禁止事項及替補安排。</li>
+<li><code>maker</code>、<code>checker</code>、對帳人及資料管理人的職責分離。</li>
+<li>專業資格、金融牌照及授權有效性的查核證據。</li>
+<li>角色變更、離職、失能或利益衝突時的撤權與交接流程。</li>
+</ul>
+<p>本章不決定特定人員是否依法具有資格；資格結論須以相應法域的官方名錄、監管資訊及書面專業確認為依據。</p>
+<h2 id="6102">6.1.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>客戶本人、家族成員、公司、信託及其他法律安排的決策角色。</li>
+<li>律師、稅務顧問、會計師、移民顧問、受託人及公司服務提供者。</li>
+<li>銀行、託管人、投資顧問、資產管理人及其他持牌金融機構。</li>
+<li>專案管理、合規、資料治理、操作核准、對帳及申報協調。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>以職稱、名片或自我聲明取代官方資格或牌照查核。</li>
+<li>讓介紹人、關係經理或家族成員在無授權情況下代客指示。</li>
+<li>以客戶同意免除專業人士或持牌機構的法定責任。</li>
+<li>以外包、集團內轉介或第三方 CDD 將最終責任轉移出去。</li>
+</ul>
+<h2 id="6103">6.1.0.3 分析框架</h2>
+<h3 id="61031">6.1.0.3.1 角色登錄</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>可執行事項</th>
+<th>不得執行事項</th>
+<th>核心證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>客戶本人／委託人</td>
+<td>確認目的與事實、選擇方案、接受風險</td>
+<td>要求隱匿、虛假或規避安排</td>
+<td>身分、簽署、事實確認</td>
+</tr>
+<tr>
+<td>授權簽署人</td>
+<td>在公司決議、信託文件或授權書內簽署</td>
+<td>超越或不當轉授權力</td>
+<td>決議、授權書、有效期</td>
+</tr>
+<tr>
+<td>專案負責人</td>
+<td>界定範圍、整合依賴、管理 gate</td>
+<td>出具其不具資格的法律、稅務或投資結論</td>
+<td>委任、工作紀錄</td>
+</tr>
+<tr>
+<td>合規負責人</td>
+<td>客戶風險分類、hard stop、升級與例外治理</td>
+<td>因商業壓力取消不可豁免停止條件</td>
+<td>風險評估、升級紀錄</td>
+</tr>
+<tr>
+<td>資料管理人</td>
+<td>權限、版本、manifest、保存及刪除</td>
+<td>修改原始來源或擴大未授權存取</td>
+<td>權限矩陣、audit log</td>
+</tr>
+<tr>
+<td>法域專業人士</td>
+<td>在其受聘法域與專業範圍內出具意見</td>
+<td>對其他法域或未驗證事實作概括保證</td>
+<td>執業資格、engagement、signed memo</td>
+</tr>
+<tr>
+<td>受託人</td>
+<td>依信託文件、適用法律及受託責任治理</td>
+<td>將委託人口頭要求置於受託責任之上</td>
+<td>信託文件、決議、接受任職</td>
+</tr>
+<tr>
+<td>持牌金融機構</td>
+<td>自行完成 KYC、適合度、產品揭露、執行及保管</td>
+<td>以專案團隊審查取代自身監管責任</td>
+<td>官方牌照、provider confirmation</td>
+</tr>
+<tr>
+<td>maker</td>
+<td>準備操作包或在認證系統輸入</td>
+<td>核准自己的操作</td>
+<td>maker audit trail</td>
+</tr>
+<tr>
+<td>checker</td>
+<td>獨立核對授權、內容、收款方及條件</td>
+<td>預先空白核准或共用 maker 帳號</td>
+<td>checker checklist</td>
+</tr>
+<tr>
+<td>對帳負責人</td>
+<td>核對指示、提供者確認及實際落帳</td>
+<td>修改來源帳單或自行核准差異</td>
+<td>reconciliation working paper</td>
+</tr>
+<tr>
+<td>申報負責人</td>
+<td>維護義務、期限及提交狀態</td>
+<td>將「已準備」標記成「已提交」</td>
+<td>filing receipt、calendar</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="61032">6.1.0.3.2 不可合併的職責</h3>
+<pre><code class="language-text">maker ≠ checker
+checker ≠ sole reconciler
+opinion author ≠ independent coverage reviewer
+data-room admin ≠ unrestricted business approver
+project coordinator ≠ licensed executor
+introducer ≠ authorised signatory
+</code></pre>
+<p>客戶為個人且沒有第二名授權人時，不得虛構客戶端第二簽署人。四眼控制應由持牌機構內部的獨立作業角色完成，客戶簽署仍是授權，而不是提供者內部 checker 的替代。</p>
+<h3 id="61033">6.1.0.3.3 資格查核維度</h3>
+<ul>
+<li>法律實體全名、註冊號及主要營業地。</li>
+<li>監管機構、牌照類別、牌照號碼及當前狀態。</li>
+<li>被允許的受監管活動、客戶類型及地理範圍。</li>
+<li>實際服務人員是否屬於該機構及是否需要個人註冊。</li>
+<li>專業資格、執業證書、利益衝突及受聘範圍。</li>
+<li>停牌、撤銷、限制、紀律處分或停止營業資訊。</li>
+<li>查核日期、官方來源及查核人。</li>
+</ul>
+<h2 id="6104">6.1.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>辨識法律決策人</td>
+<td>專案負責人、法域律師</td>
+<td>依個人能力、公司決議、信託文件或授權書確認誰能決策</td>
+<td>權限 memo、決議、授權文件</td>
+<td>每項決定有合法 owner</td>
+<td>權限不明、過期、受爭議或疑似失能</td>
+</tr>
+<tr>
+<td>建立角色登錄</td>
+<td>專案負責人</td>
+<td>記錄角色、組織、聯絡方式、責任、替補及有效期</td>
+<td>Role register</td>
+<td>所有控制有唯一 owner</td>
+<td>同一控制沒有負責人或有互相衝突的 owner</td>
+</tr>
+<tr>
+<td>檢查資格</td>
+<td>合規負責人</td>
+<td>使用官方名錄查核機構及人員資格，保存日期與查核結果</td>
+<td>官方名錄證據、licence register</td>
+<td>服務與資格相符</td>
+<td>找不到、過期、受限制或活動不涵蓋案件</td>
+</tr>
+<tr>
+<td>檢查利益衝突</td>
+<td>各專業機構、專案負責人</td>
+<td>比對客戶、關係人、交易對手及轉介報酬</td>
+<td>Conflict check、書面揭露</td>
+<td>衝突已排除或可管理</td>
+<td>衝突無法被知情同意或隔離措施管理</td>
+</tr>
+<tr>
+<td>分離 maker/checker</td>
+<td>持牌機構或客戶組織</td>
+<td>指定不同帳號與人員；禁止共享憑證</td>
+<td>系統角色、workflow 設定</td>
+<td>操作無法自批</td>
+<td>同人兼任、共用帳號或空白核准</td>
+</tr>
+<tr>
+<td>指定對帳人</td>
+<td>客戶財務或獨立 operations</td>
+<td>確保對帳人未單獨建立及核准該操作</td>
+<td>RACI、對帳任命</td>
+<td>三方對帳具有獨立性</td>
+<td>對帳人只能依賴自己產生的紀錄</td>
+</tr>
+<tr>
+<td>管理替補與離職</td>
+<td>角色 owner、資料管理人</td>
+<td>撤銷舊權限，重新驗證替補資格並完整交接</td>
+<td>Access revocation、handover log</td>
+<td>無孤兒權限或無主責任</td>
+<td>離職者仍可存取，或替補未通過查核</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6105">6.1.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依名片或品牌聲譽認定資格</td>
+<td>無牌照或超範圍服務</td>
+<td>以官方名錄及 engagement scope 為準</td>
+</tr>
+<tr>
+<td>角色名稱相同但法律責任不同</td>
+<td>誤把 adviser、trustee、custodian 混為一談</td>
+<td>記錄法律實體、法域、活動與責任</td>
+</tr>
+<tr>
+<td>介紹人控制所有資訊</td>
+<td>客戶被隔離、事實遭篩選</td>
+<td>直接驗證客戶及授權人，限制介紹人角色</td>
+</tr>
+<tr>
+<td>客戶同意「免除」法定控制</td>
+<td>控制被不當取消</td>
+<td>客戶同意不得覆蓋法定或不可豁免要求</td>
+</tr>
+<tr>
+<td>集團內共享 CDD 被視為完整</td>
+<td>重要事實或文件不可即時取得</td>
+<td>由依賴方確認取得能力及自身最終責任</td>
+</tr>
+<tr>
+<td>同一主管同時是 maker、checker</td>
+<td>四眼控制形式化</td>
+<td>使用不同系統角色並檢查 audit trail</td>
+</tr>
+<tr>
+<td>離職或角色變更後權限殘留</td>
+<td>未授權操作與資料外洩</td>
+<td>立即撤權、金鑰輪替及交接核對</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6106">6.1.0.6 成立後檢查</h2>
+<ul>
+<li>每次重大操作前重新確認授權簽署人及 provider status。</li>
+<li>高風險或高權限角色依內部政策定期重新查核。</li>
+<li>季度檢查共享帳號、休眠帳號、管理員權限及離職撤權。</li>
+<li>抽查 maker、checker 與對帳人的身分是否確實不同。</li>
+<li>檢查專業人士是否只對其 engagement scope 出具意見。</li>
+<li>檢查轉介費、銷售佣金及其他利益是否完整揭露。</li>
+<li>驗證角色 register 與資料室、交易系統及申報平台權限一致。</li>
+</ul>
+<h2 id="6107">6.1.0.7 退出或重評</h2>
+<p>以下事件立即觸發角色重評：</p>
+<ul>
+<li>授權人死亡、失能、離職、撤任或授權到期。</li>
+<li>公司董事、股東、實益擁有人或控制權變更。</li>
+<li>受託人、保護人、投資管理人或受益安排變更。</li>
+<li>專業人士更換事務所、執業證書或 engagement scope。</li>
+<li>金融機構牌照受限、停牌、撤銷、合併或停止服務。</li>
+<li>發現利益衝突、共用帳號、未授權轉授或角色自批。</li>
+</ul>
+<p>退出角色時應撤銷所有系統與資料權限、確認未決工作、保存必要證據，並由替補角色重新通過資格與衝突查核。</p>
+<h2 id="6108">6.1.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Segregation of duties</code></td>
+<td>將建立、核准、執行及對帳分配給不同角色</td>
+</tr>
+<tr>
+<td><code>Maker</code></td>
+<td>建立、準備或輸入操作的人</td>
+</tr>
+<tr>
+<td><code>Checker</code></td>
+<td>獨立核對 maker 操作並作出核准或拒絕的人</td>
+</tr>
+<tr>
+<td><code>Authorised signatory</code></td>
+<td>依有效法律文件有權代表客戶作出指定行為的人</td>
+</tr>
+<tr>
+<td><code>Regulated activity</code></td>
+<td>依法需要牌照、註冊、豁免或其他監管資格的活動</td>
+</tr>
+<tr>
+<td><code>Engagement scope</code></td>
+<td>專業人士受聘處理的法域、問題、事實與交付範圍</td>
+</tr>
+<tr>
+<td><code>Ultimate responsibility</code></td>
+<td>即使使用第三方資料仍不能轉移的最終審查責任</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6109">6.1.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations 17 and 18</a></li>
+<li><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">Monetary Authority of Singapore Financial Institutions Directory</a></li>
+<li><a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia Licensed and Registered Persons</a></li>
+<li><a href="https://www.lawsociety.org.sg/contact-us/" target="_blank" rel="noopener noreferrer">The Law Society of Singapore — Checking a Practising Lawyer</a></li>
+<li><a href="https://legaldirectory.malaysianbar.org.my/v/v/home" target="_blank" rel="noopener noreferrer">Malaysian Bar Legal Directory</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

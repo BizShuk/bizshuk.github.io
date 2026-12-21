@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.1.0 — 從產品問題到因果問題、假設與估計目標" />
+  <title>1.1.0 — 從產品問題到因果問題、假設與估計目標 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.1.0-causal-question-hypothesis-estimand.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.1.0 — 從產品問題到因果問題、假設與估計目標</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#orbitnote-starter-map">貫穿案例：OrbitNote Starter Map</a></li><li><a href="#_2">概念地圖</a></li><li><a href="#1">步驟 1：先定義產品決策</a><ul><li><a href="#_3">執行目的</a></li><li><a href="#_4">操作或例子</a></li><li><a href="#_5">預期結果</a></li></ul></li><li><a href="#2-ab">步驟 2：判斷問題是否適合 A/B 實驗</a><ul><li><a href="#_6">執行目的</a></li><li><a href="#_7">操作或例子</a></li><li><a href="#_8">預期結果</a></li></ul></li><li><a href="#3">步驟 3：建立反事實比較</a><ul><li><a href="#_9">執行目的</a></li><li><a href="#_10">操作或例子</a></li><li><a href="#_11">預期結果</a></li></ul></li><li><a href="#4">步驟 4：寫可否證的產品假設</a><ul><li><a href="#_12">執行目的</a></li><li><a href="#_13">操作或例子</a></li><li><a href="#_14">預期結果</a></li></ul></li><li><a href="#5">步驟 5：定義估計目標</a><ul><li><a href="#_15">執行目的</a></li><li><a href="#_16">操作或例子</a></li><li><a href="#_17">預期結果</a></li></ul></li><li><a href="#6">步驟 6：對齊五種單位與三個時點</a><ul><li><a href="#_18">執行目的</a></li><li><a href="#_19">操作或例子</a></li><li><a href="#_20">預期結果</a></li></ul></li><li><a href="#7">步驟 7：檢查因果假設與預先承諾</a><ul><li><a href="#_21">執行目的</a></li><li><a href="#_22">操作或例子</a></li><li><a href="#_23">預期結果</a></li></ul></li><li><a href="#orbitnote">OrbitNote 的最小因果契約</a></li><li><a href="#_24">常見錯誤</a></li><li><a href="#_25">自我檢核</a><ul><li><a href="#_26">題目</a></li><li><a href="#_27">答案</a></li></ul></li><li><a href="#_28">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#2x">深度邊界與 2.x 導航</a></li><li><a href="#_29">參考來源</a></li></ul>
+      </details>
+<h1 id="110">1.1.0 — 從產品問題到因果問題、假設與估計目標</h1>
+<pre><code class="language-text">版本：1.1.0
+層級：1.x 廣度地圖
+前置章節：1.0.0 A/B 實驗全貌
+進入條件：能指出一項待決產品改動與其目標使用者
+下一步：1.2.0 隨機化與設計家族
+</code></pre>
+<p>本篇建立 A/B 實驗的第一層判斷力：先說清楚要做哪個產品決策、比較哪兩個世界、要對誰估計什麼效果，再談指標與統計方法。</p>
+<p>這是廣度教材。<code>檢定力 (power)</code>、複雜干擾、群集設計與估計方法的數學推導留到 <code>2.x</code> 深度教材。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成後，你應能：</p>
+<ul>
+<li>把「想試一個功能」改寫成可行動的<code>因果問題 (causal question)</code>。</li>
+<li>分辨描述、預測、可用性問題與適合隨機實驗的因果問題。</li>
+<li>寫出有母體、處置、機制、結果與時間窗的可否證假設。</li>
+<li>分清<code>隨機化單位</code>、<code>曝露</code>、<code>分析單位</code>與<code>估計目標 (estimand)</code>。</li>
+<li>在啟動實驗前識別一致性、干擾、污染與選擇偏誤風險。</li>
+</ul>
+<h2 id="orbitnote-starter-map">貫穿案例：OrbitNote Starter Map</h2>
+<p><code>OrbitNote</code> 是個人筆記 Web 產品。團隊觀察到許多新使用者面對空白筆記後沒有持續寫作，準備測試：</p>
+<ul>
+<li><code>A／對照組 (control)</code>：首次進入編輯器時看到空白筆記。</li>
+<li><code>B／處置組 (treatment)</code>：首次進入編輯器時看到含三個寫作提示的 <code>Starter Map</code>。</li>
+<li><code>母體 (population)</code>：新個人 Web 使用者。</li>
+<li><code>隨機化單位</code>：穩定的 <code>user_id</code>，50/50 固定分組。</li>
+<li><code>主要結果</code>：<code>D7 activation</code>，定義為分組後 168 小時內建立至少 3 篇非範本筆記，且寫作跨至少 2 個不同日曆日。</li>
+<li><code>實用門檻</code>：主要效果點估計至少 <code>+1.00pp</code>；另須以預先雙側 <code>α=.05</code> 拒絕零效果。</li>
+<li><code>設計敏感度</code>：主要指標 baseline 20%，以雙尾 <code>α=.05</code>、80% power、<code>MDE=+2pp</code> 規劃每組 6,510 人。</li>
+</ul>
+<p>每組 6,510 人來自 Fleiss、Tytun 與 Ury 的<a href="https://doi.org/10.2307/2529990" target="_blank" rel="noopener noreferrer">兩個獨立比例 closed-form 樣本量近似</a>向上取整；本案例固定為等配置、雙側檢定且不做 continuity correction。這是規劃近似，不是 exact test 的保證，也不適用於群集、重複量測或不等分流而不另作調整的情況。</p>
+<p><code>MDE=+2pp</code>描述設計能以 80% power 拒絕零效果的規劃效果；<code>實用門檻=+1.00pp</code>描述產品行動要求，兩者不可互換。本案例的 MDE 大於實用門檻，也代表設計並未對剛好 <code>+1.00pp</code> 的效果提供 80% 預定偵測機率。若決策改要求「95% CI 下界高於 +1.00pp」，就必須把 (H_0) 與樣本規劃一併改成對該界線的檢定。</p>
+<h2 id="_2">概念地圖</h2>
+<pre><code class="language-mermaid">flowchart LR
+    P[&quot;產品問題&quot;] --&gt;|&quot;指定將採取的決策&quot;| Q[&quot;因果問題&quot;]
+    Q --&gt;|&quot;描述比較的兩個世界&quot;| H[&quot;可否證假設&quot;]
+    H --&gt;|&quot;指定母體、處置、結果與時間&quot;| E[&quot;估計目標 estimand&quot;]
+    E --&gt;|&quot;選擇可識別的分組方式&quot;| D[&quot;實驗設計&quot;]
+    D --&gt;|&quot;產生可比較群組&quot;| O[&quot;觀察結果&quot;]
+    O --&gt;|&quot;估計處置效果&quot;| C[&quot;產品決策&quot;]
+</code></pre>
+<p>關鍵順序是：</p>
+<pre><code class="language-text">先定義決策
+  → 再定義要估計的效果
+    → 再選擇實驗與分析方法
+</code></pre>
+<h2 id="1">步驟 1：先定義產品決策</h2>
+<h3 id="_3">執行目的</h3>
+<p>確認實驗結果真的會改變行動，避免把 A/B 實驗當成已決定上線後的儀式。</p>
+<h3 id="_4">操作或例子</h3>
+<p>用下列五個欄位寫一張<code>決策卡 (decision card)</code>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>要回答的問題</th>
+<th>OrbitNote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>決策者</td>
+<td>誰對最終行動負責？</td>
+<td>新手體驗產品負責人</td>
+</tr>
+<tr>
+<td>決策</td>
+<td>實驗後可能採取什麼不同動作？</td>
+<td>全量 Starter Map、保留空白筆記、迭代後重測</td>
+</tr>
+<tr>
+<td>目標使用者</td>
+<td>結論要適用於誰？</td>
+<td>新個人 Web 使用者</td>
+</tr>
+<tr>
+<td>現況</td>
+<td>目前有什麼可驗證問題？</td>
+<td>D7 activation baseline 約 20%</td>
+</tr>
+<tr>
+<td>約束</td>
+<td>哪些風險不能用成長換取？</td>
+<td>刪除帳號、編輯器錯誤、客服聯絡不得超出容忍範圍</td>
+</tr>
+</tbody>
+</table></div>
+<p>把模糊問題：</p>
+<pre><code class="language-text">Starter Map 看起來比較有幫助嗎？
+</code></pre>
+<p>改為可行動問題：</p>
+<pre><code class="language-text">對新個人 Web 使用者，OrbitNote 是否應以含三個寫作提示的
+Starter Map 取代空白筆記，以提高 D7 activation，
+同時不超過預先設定的使用者傷害門檻？
+</code></pre>
+<p>再做一項反事實檢查：如果結果為正、負或不確定，團隊是否真的會採取三種不同動作？若答案都相同，實驗尚未對應真實決策。</p>
+<h3 id="_5">預期結果</h3>
+<p>得到一句包含<code>誰</code>、<code>比較什麼</code>、<code>要改善什麼</code>、<code>要做什麼決策</code>的產品問題。</p>
+<h2 id="2-ab">步驟 2：判斷問題是否適合 A/B 實驗</h2>
+<h3 id="_6">執行目的</h3>
+<p>避免用隨機實驗回答它不能回答、無須回答或不應回答的問題。</p>
+<h3 id="_7">操作或例子</h3>
+<p>先分類問題：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題型別</th>
+<th>問法</th>
+<th>優先方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>描述</td>
+<td>新使用者在哪一步離開？</td>
+<td>漏斗分析、事件稽核</td>
+</tr>
+<tr>
+<td>解釋／探索</td>
+<td>為什麼空白頁令人卻步？</td>
+<td>訪談、可用性測試、質性研究</td>
+</tr>
+<tr>
+<td>預測</td>
+<td>哪些人可能在 D7 活化？</td>
+<td>預測模型與離線驗證</td>
+</tr>
+<tr>
+<td>因果</td>
+<td>Starter Map 是否造成 D7 activation 改變？</td>
+<td>可行時使用隨機對照實驗</td>
+</tr>
+</tbody>
+</table></div>
+<p>接著通過 A/B 適用性檢查：</p>
+<ul>
+<li>treatment 可以被清楚、穩定且可逆地交付。</li>
+<li>可以保留合理的 control，不剝奪必要服務。</li>
+<li>有足夠隨機化單位與觀察時間回答決策。</li>
+<li>outcome 可被可信地量測。</li>
+<li>treatment 不會造成不可接受或不可逆的安全、隱私、歧視或法律風險。</li>
+<li>使用者之間的干擾可忽略，或能改用合理的群集／時間／地理設計。</li>
+</ul>
+<p>OrbitNote 的 treatment 是低風險、可關閉的首次編輯器體驗；個人筆記也不預期跨使用者傳播，因此可先考慮 user-level A/B。</p>
+<p>下列情況不應直接套用普通個人 A/B：</p>
+<ul>
+<li>使用者量太小，結論在合理期間內仍會高度不確定。</li>
+<li>價格、醫療、安全或權益變更可能造成不可逆傷害。</li>
+<li>團隊其實只想知道介面是否易懂。</li>
+<li>社交網路、協作 workspace 或 marketplace 存在強烈 spillover。</li>
+<li>treatment 會改變誰能被觀察，且無法建立對稱資料。</li>
+<li>control 在倫理或法規上不可接受。</li>
+</ul>
+<p>這些倫理 no-go 應由正式治理流程判定，而不是把流量小或可回滾誤當成自動豁免。HHS OHRP 的<a href="https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/read-the-belmont-report/index.html" target="_blank" rel="noopener noreferrer">Belmont Report</a>提供尊重個人、受益與正義原則；DHS 的<a href="https://www.dhs.gov/sites/default/files/publications/CSD-MenloPrinciplesCORE-20120803_1.pdf" target="_blank" rel="noopener noreferrer">Menlo Report</a>將相關原則延伸至 ICT 研究。兩者是倫理審查框架，不取代適用法規、IRB 或法律判定。</p>
+<h3 id="_8">預期結果</h3>
+<p>得到明確的<code>採用 A/B</code>或<code>改用其他方法</code>理由，而不是因為平台已有 feature flag 就自動選 A/B。</p>
+<h2 id="3">步驟 3：建立反事實比較</h2>
+<h3 id="_9">執行目的</h3>
+<p>理解 A/B 實驗估計的是「有 B」與「同一情境下若沒有 B」之差，不是 B 組的單一數值或上線前後差異。</p>
+<h3 id="_10">操作或例子</h3>
+<p>對每位使用者 <code>i</code>，想像兩個<code>潛在結果 (potential outcomes)</code>；Rubin 的<a href="https://doi.org/10.1037/h0037350" target="_blank" rel="noopener noreferrer">因果效果論文</a>以各處置狀態下的潛在結果建立這個因果比較框架：</p>
+<pre><code class="language-text">Yᵢ(1) = 使用者 i 被指派 Starter Map 時的 D7 activation
+Yᵢ(0) = 使用者 i 被指派空白筆記時的 D7 activation
+</code></pre>
+<p>個別因果效果是：</p>
+<pre><code class="language-text">Yᵢ(1) - Yᵢ(0)
+</code></pre>
+<p>但同一位使用者在同一次實驗中只能進入其中一個世界，另一個就是無法直接觀察的<code>反事實 (counterfactual)</code>。隨機分組的作用是讓 A、B 兩組在期望上可交換，使 A 組平均結果成為 B 組反事實平均結果的估計。</p>
+<p>這也說明為何不能只做：</p>
+<pre><code class="language-text">Starter Map 上線後 activation - 上線前 activation
+</code></pre>
+<p>前後期間可能同時發生行銷活動、週期變化、流量組成或其他產品更新，無法把差異單獨歸因於 Starter Map。</p>
+<h3 id="_11">預期結果</h3>
+<p>能用一句話說明：<code>同時期隨機 control</code>提供反事實近似，因而比單純前後比較更適合建立因果結論。</p>
+<h2 id="4">步驟 4：寫可否證的產品假設</h2>
+<h3 id="_12">執行目的</h3>
+<p>把產品直覺轉成事前可被資料推翻的因果主張，並讓 treatment、機制與 outcome 對得上。</p>
+<h3 id="_13">操作或例子</h3>
+<p>使用模板：</p>
+<pre><code class="language-text">對 &lt;母體&gt;，
+若把 &lt;control&gt; 改為 &lt;treatment&gt;，
+因為 &lt;預期機制&gt;，
+則在 &lt;時間窗&gt; 內 &lt;主要結果&gt; 應朝 &lt;方向／幅度&gt; 改變，
+同時 &lt;guardrails&gt; 不得惡化超過 &lt;容忍門檻&gt;；
+否則採取 &lt;不發布／迭代／重跑&gt;。
+</code></pre>
+<p>OrbitNote 的產品假設：</p>
+<pre><code class="language-text">對新個人 Web 使用者，
+以含三個寫作提示的 Starter Map 取代空白筆記，
+會因降低空白頁不確定感並促成首次寫作，
+提高分組後 168 小時內的 D7 activation，
+且主要效果點估計至少 +1.00pp、雙側 p-value 低於 0.05；
+同時 D7 帳號刪除、首次工作階段 editor error user rate
+與 D7 客服聯絡不得超過各自預先設定的非劣性門檻。
+</code></pre>
+<p>建立<code>預測鏈 (prediction chain)</code>，讓機制可以被檢查：</p>
+<pre><code class="language-mermaid">flowchart LR
+    T[&quot;三個寫作提示&quot;] --&gt;|&quot;降低第一步的不確定感&quot;| F[&quot;首次 session 產出增加&quot;]
+    F --&gt;|&quot;形成早期寫作動量&quot;| A[&quot;D7 activation 增加&quot;]
+    T --&gt;|&quot;可能增加畫面與邏輯負擔&quot;| G[&quot;editor error 或客服聯絡&quot;]
+</code></pre>
+<p><code>首次 session 產出</code>是機制／次要指標。即使它上升，也不能在主要結果失敗後被改稱為主要成功。</p>
+<h3 id="_14">預期結果</h3>
+<p>得到一個可被主要結果與 guardrails 推翻，且能以次要／診斷指標檢查機制的假設。</p>
+<h2 id="5">步驟 5：定義估計目標</h2>
+<h3 id="_15">執行目的</h3>
+<p>避免團隊使用同一份資料回答不同問題，或在看到結果後更換分母與受眾。</p>
+<h3 id="_16">操作或例子</h3>
+<p>估計目標至少要固定六件事。<a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a>的正式框架要求固定 treatment、population、variable、intercurrent-event strategy 與 population-level summary；本教材再把結果 variable 內的時間窗獨立列出，形成下列六欄，方便產品與資料團隊共同驗證。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元素</th>
+<th>OrbitNote 定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>母體</code></td>
+<td>符合實驗資格的新個人 Web 使用者</td>
+</tr>
+<tr>
+<td><code>處置策略</code></td>
+<td>指派 B 時提供 Starter Map；指派 A 時提供空白筆記</td>
+</tr>
+<tr>
+<td><code>結果</code></td>
+<td>分組後 168 小時內是否達成 D7 activation</td>
+</tr>
+<tr>
+<td><code>時間窗</code></td>
+<td>每位使用者由 assignment 起算 168 小時</td>
+</tr>
+<tr>
+<td><code>摘要方式</code></td>
+<td>每位使用者一個 0/1 結果後比較兩組平均</td>
+</tr>
+<tr>
+<td><code>群體效果</code></td>
+<td>所有符合資格且已分組使用者的平均意向處置效果</td>
+</tr>
+</tbody>
+</table></div>
+<p>主要估計目標寫成：</p>
+<pre><code class="language-text">τITT =
+  P(D7 activation | assigned B)
+  - P(D7 activation | assigned A)
+</code></pre>
+<p>這是<code>意向處置效果 (intention-to-treat effect, ITT)</code>：依原始 assignment 比較所有已分組使用者，不因是否成功 render Starter Map、是否點擊提示或是否持續使用而把人排除。<a href="https://database.ich.org/sites/default/files/E9_Guideline.pdf" target="_blank" rel="noopener noreferrer">ICH E9</a>把盡量保留隨機化所建立比較的 full analysis set 視為核心原則；因此不能用 treatment 後狀態任意重建主要分母。</p>
+<p>OrbitNote 會另外記錄 exposure 來診斷 treatment 是否正常送達，但<code>只分析 exposed users</code>會把 treatment 之後才發生的狀態拿來篩選樣本，可能破壞隨機化；<a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a>也要求事前指定如何處理 treatment 後的 intercurrent events。除非另有可識別設計，exposure analysis 不取代 main ITT。</p>
+<h3 id="_17">預期結果</h3>
+<p>得到一個任何分析者都能從定義重建相同分母、時間窗與效果量的 estimand。</p>
+<h2 id="6">步驟 6：對齊五種單位與三個時點</h2>
+<h3 id="_18">執行目的</h3>
+<p>防止把 assignment、曝露與 outcome 混在一起，或把大量事件誤當成大量獨立使用者。</p>
+<h3 id="_19">操作或例子</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>問題</th>
+<th>OrbitNote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>資格單位</code></td>
+<td>誰能進實驗？</td>
+<td>新個人 Web user</td>
+</tr>
+<tr>
+<td><code>隨機化單位</code></td>
+<td>哪個實體被固定分到 A/B？</td>
+<td><code>user_id</code></td>
+</tr>
+<tr>
+<td><code>交付單位</code></td>
+<td>哪個請求／畫面取得 variant？</td>
+<td>首次編輯器體驗</td>
+</tr>
+<tr>
+<td><code>曝露單位</code></td>
+<td>何時真正遇到所分配體驗？</td>
+<td>空白筆記或 Starter Map 成功 render</td>
+</tr>
+<tr>
+<td><code>分析單位</code></td>
+<td>outcome 以什麼單位聚合？</td>
+<td>每位 assigned user 一筆 D7 0/1</td>
+</tr>
+</tbody>
+</table></div>
+<p>資料流程是：</p>
+<pre><code class="language-mermaid">flowchart LR
+    E[&quot;Eligibility&quot;] --&gt;|&quot;通過事前規則&quot;| A[&quot;Assignment&quot;]
+    A --&gt;|&quot;user_id sticky 50/50&quot;| D[&quot;Delivery&quot;]
+    D --&gt;|&quot;體驗成功 render&quot;| X[&quot;Exposure&quot;]
+    X --&gt;|&quot;後續行為事件&quot;| O[&quot;Outcome&quot;]
+    A --&gt;|&quot;所有 assigned users&quot;| I[&quot;Main ITT&quot;]
+    X --&gt;|&quot;只作交付診斷&quot;| Q[&quot;Exposure QA&quot;]
+</code></pre>
+<p>使用者若產生 20 個 editor events，仍然只有一個隨機化單位。將每個 event 當成獨立樣本會製造過窄的信賴區間；Liang 與 Zeger 的<a href="https://doi.org/10.1093/biomet/73.1.13" target="_blank" rel="noopener noreferrer">縱向資料廣義線性模型論文</a>直接處理同一單位重複觀測的相關性，說明為何不能把這些事件當成彼此獨立。</p>
+<h3 id="_20">預期結果</h3>
+<p>團隊能畫出 eligibility → assignment → delivery → exposure → outcome，並指出 main analysis 的分母是什麼。</p>
+<h2 id="7">步驟 7：檢查因果假設與預先承諾</h2>
+<h3 id="_21">執行目的</h3>
+<p>在 launch 前找出即使統計程式正確，仍會使因果解讀失效的設計問題。</p>
+<h3 id="_22">操作或例子</h3>
+<p>逐項回答：</p>
+<ol>
+<li><code>一致性 (consistency)</code>
+   - A、B 是否各自代表單一、可重現的體驗？
+   - 實驗期間是否可能在同一 variant 名下偷偷更改三個提示？</li>
+<li><code>無干擾 (no interference)</code>
+   - 某位使用者看到 Starter Map，會不會改變另一位使用者的 D7 activation？
+   - OrbitNote 是個人筆記，預期風險低；若改成共享 workspace，需重新選擇 randomization unit。
+   - 若單位結果會隨其他單位的指派而改變，就必須改寫曝露與效果；Hudgens 與 Halloran 的<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2600548/" target="_blank" rel="noopener noreferrer">干擾下因果推論框架</a>展示了 partial interference 下不可再沿用單一個體處置效果的理由。</li>
+<li><code>無交叉曝露</code>
+   - 同一 <code>user_id</code> 是否會因跨裝置、清 cookie 或設定更新在 A、B 間切換？</li>
+<li><code>對稱觀察</code>
+   - B 是否因新增程式而更容易漏記 editor event？
+   - A、B 的 eligibility、outcome 與資料保留規則是否相同？</li>
+<li><code>事前固定</code>
+   - primary、guardrails、分母、時間窗、MDE、樣本、停止與決策規則是否在看 outcome 前鎖定？</li>
+</ol>
+<p>將答案寫入最小<code>實驗簡報 (experiment brief)</code>：</p>
+<pre><code class="language-text">experiment_id:
+owner / approver:
+decision:
+population / eligibility:
+control / treatment:
+causal mechanism:
+randomization unit / allocation:
+assignment time:
+exposure definition:
+primary estimand:
+secondary / mechanism metrics:
+guardrails and margins:
+data-quality checks:
+sample / duration / stopping plan:
+interference and concurrent experiments:
+rollback:
+possible outcomes → actions:
+</code></pre>
+<h3 id="_23">預期結果</h3>
+<p>得到一份在 launch 前可供產品、工程與資料角色共同簽核的因果契約。</p>
+<h2 id="orbitnote">OrbitNote 的最小因果契約</h2>
+<pre><code class="language-text">決策：
+  是否以 Starter Map 取代新個人 Web user 的空白筆記。
+
+比較：
+  A = 空白筆記
+  B = 含三個寫作提示的 Starter Map
+
+分組：
+  user_id，50/50，sticky assignment。
+
+Main estimand：
+  所有 assigned users 的 D7 activation ITT difference。
+
+Primary：
+  assignment 後 168h 內至少 3 篇非範本筆記，且跨至少 2 日。
+  決策門檻為點估計 &gt;= +1.00pp，且雙側 p-value &lt; 0.05。
+  MDE 為 +2.00pp，只作樣本規劃。
+
+機制／secondary：
+  首次 session 產出；D14 retained author。
+
+Guardrails：
+  D7 帳號刪除，容忍惡化 +0.50pp；
+  首次 session editor error user rate，容忍惡化 +0.40pp；
+  D7 客服聯絡，容忍惡化 +0.60pp。
+
+Exposure：
+  所分配的空白筆記或 Starter Map 成功 render；
+  只用於交付與資料品質診斷，不改變 main ITT 分母。
+</code></pre>
+<h2 id="_24">常見錯誤</h2>
+<ul>
+<li>錯法：從已完成的介面倒推一個看似合理的問題。為何錯：解法已固定時，問題與成功條件容易被改寫成支持既有投入。修正：回到步驟 1，先寫可因結果而改變的產品決策，再判斷現有介面是否真是對應處置。</li>
+<li>錯法：不論結果如何都會上線，卻仍把流程稱為決策實驗。為何錯：沒有可改變的行動，實驗只增加儀式與風險，不能支持決策價值。修正：在步驟 1 寫出每種結果對應的上線、暫緩或停止動作；若行動不變，改為監測或探索研究。</li>
+<li>錯法：把「Starter Map 使用者比較活躍」當因果證據。為何錯：主動使用功能者原本就可能更投入，觀察到的是自我選擇與處置效果的混合。修正：回到步驟 2 至步驟 3，以符合資格者的隨機指派建立反事實比較，否則只報關聯。</li>
+<li>錯法：把上線前後差異歸因於處置，忽略同期環境變化。為何錯：季節、行銷、產品版本或母體組成可同時改變結果。修正：回到步驟 3，建立同時期隨機對照；若做不到，明示設計限制並避免宣稱因果效果。</li>
+<li>錯法：假設只寫「提升 engagement」，沒有母體、機制、結果或時間窗。為何錯：主張不可否證，分析者可事後挑選任何有利定義。修正：回到步驟 4，補齊目標母體、處置、機制、可量測結果、方向與固定時間窗。</li>
+<li>錯法：一個處置同時改提示、導航、價格與通知，卻把結果歸因於單一機制。為何錯：套裝內各改動的效果不可分離，失敗時也無法定位原因。修正：回到步驟 4，縮成單一機制；若決策確實是整包上線，明示估計的是套裝效果而非個別元件。</li>
+<li>錯法：看到資料後更換主要指標、時間窗、分母或成功族群。為何錯：結果依賴的分析選擇增加，原先錯誤率與證據強度不再成立。修正：回到步驟 7，分析前預先承諾這些欄位；變更需保留版本與理由，並將新分析標為探索性或另開確認實驗。</li>
+<li>錯法：把<code>最小可偵測效果 (minimum detectable effect, MDE)</code>誤當商業最小價值，或誤以為小於 MDE 的效果不存在。為何錯：MDE 是在指定設計下的檢出能力，不是價值門檻，也不會把較小真實效果變成零。修正：在步驟 5 分開記錄估計目標與實用門檻，並到 1.4 章依樣本、變異與檢定力計算 MDE。</li>
+<li>錯法：隨機化使用者，卻把筆記、session 或事件當獨立樣本。為何錯：同一使用者內觀測相關，會低估標準誤並誇大精確度。修正：回到步驟 6，依使用者聚合，或使用能尊重隨機化層級與相依結構的變異估計。</li>
+<li>錯法：只分析成功曝露、點擊提示或建立第一篇筆記的人。為何錯：這些條件可能受處置影響，造成處置後選擇並改變原估計目標。修正：以所有符合資格且已指派單位做主要<code>意向處置 (intention-to-treat, ITT)</code>分析；若另報觸發分析，回到步驟 5 明示新估計目標與假設。</li>
+<li>錯法：處置影響遙測，卻把事件缺失當成真實零值。為何錯：組間差異可能是記錄機制改變，而非使用者行為改變。修正：回到步驟 6 至步驟 7，檢查事件覆蓋率、版本與 A/A 對稱性；無法排除遙測破壞時停止效果解讀。</li>
+<li>錯法：忽略共享 workspace、朋友、供需或共用資源造成的<code>干擾 (interference)</code>。為何錯：某單位的結果會取決於其他單位的指派，使個體層比較不再識別預定效果。修正：回到步驟 5 至步驟 6，定義干擾邊界並改用群集、網路或時間區塊設計，或縮小估計目標。</li>
+<li>錯法：把「相關機制指標上升」直接解讀為已證明中介機制。為何錯：中介指標與結果可能受共同原因影響，且中介本身是處置後變數。修正：在步驟 4 將機制寫為待檢驗路徑，主讀出只報與假設一致的支持程度；需要因果中介結論時另做具識別假設的研究。</li>
+<li>錯法：認為 feature flag 的百分比 rollout 自動構成可信 A/B 實驗。為何錯：rollout 可能不是隨機、分桶不穩、資格漂移，且未必有固定指標與分析契約。修正：回到步驟 2 與步驟 7，逐項確認隨機機制、穩定指派、母體、遙測、品質閘門與預先承諾後才稱為 A/B 實驗。</li>
+</ul>
+<h2 id="_25">自我檢核</h2>
+<h3 id="_26">題目</h3>
+<ol>
+<li>「使用 Starter Map 的人 D7 activation 較高」為何不是完整因果問題？</li>
+<li>OrbitNote 為何以 <code>user_id</code>而不是 note event 隨機化？</li>
+<li>同一位使用者無法同時觀察 <code>Y(1)</code>與<code>Y(0)</code>，A/B 如何處理？</li>
+<li>B 組只有成功 render Starter Map 的人才能算進 main analysis 嗎？</li>
+<li>如果 OrbitNote 改成多人共享 workspace，哪一項假設最先需要重查？</li>
+<li><code>MDE=+2pp</code>是否表示觀察到 <code>+1.5pp</code>就一定沒有價值？</li>
+<li>如果 primary 沒有改善，但首次 session 產出顯著上升，可以把後者改成 primary 嗎？</li>
+</ol>
+<h3 id="_27">答案</h3>
+<ol>
+<li>它以 treatment 後的自我選擇分組，沒有定義 control、母體、時間窗與反事實比較。</li>
+<li>treatment 會跨多個 note events 影響同一人；<code>user_id</code>能保持體驗一致，也是獨立 assignment 的層級。</li>
+<li>隨機分組讓兩組在期望上可交換，以 control 平均結果估計 treatment 組未接受 treatment 時的反事實平均。</li>
+<li>不可以。main estimand 是所有 assigned users 的 ITT；exposure 只作交付與品質診斷。</li>
+<li><code>無干擾</code>。同 workspace 成員可能互相影響，需要考慮 workspace／cluster randomization。</li>
+<li>不是。MDE 是設計敏感度；本案例的實用門檻是點估計至少 <code>+1.00pp</code>。<code>+1.5pp</code>可能有價值，但仍要看雙側檢定、CI、guardrails 與完整決策規則。</li>
+<li>不可以。它仍是預先定義的 secondary／mechanism metric，只能解釋結果或產生下一個假設。</li>
+</ol>
+<h2 id="_28">退出條件</h2>
+<p>進入 <code>1.2.0 隨機化與設計家族</code>前，應全部能勾選：</p>
+<ul>
+<li>[ ] 有一個會因結果不同而採取不同動作的產品決策。</li>
+<li>[ ] 已判斷問題是因果問題，且 A/B 在流量、倫理、風險與干擾上適用。</li>
+<li>[ ] control 與 treatment 的唯一預期差異可被重現。</li>
+<li>[ ] 假設包含母體、處置、機制、主要結果、時間窗與 guardrails。</li>
+<li>[ ] main estimand 已指定 population、outcome、summary、time window 與 treatment strategy。</li>
+<li>[ ] eligibility、randomization、delivery、exposure、analysis unit 不再混用。</li>
+<li>[ ] main ITT 分母在看資料前固定，沒有 treatment 後篩選。</li>
+<li>[ ] consistency、interference、cross-over 與 telemetry 風險有明確處理方式。</li>
+<li>[ ] primary、MDE、guardrail margins、停止與可能結果對應行動已預先記錄。</li>
+</ul>
+<p>只要有一項未完成，就不應以更深的統計技巧補救設計缺口。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本節不另立正式定義；各術語的唯一正式定義以<a href="docs/terminology.html">中央術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A/B 實驗 (A/B experiment)</code></td>
+<td>將合資格單位隨機分到 control 與 treatment，並以同時期結果比較估計因果效果。</td>
+</tr>
+<tr>
+<td><code>因果問題 (causal question)</code></td>
+<td>詢問某個可介入的 treatment 是否造成 outcome 改變，而非只問兩者是否相關。</td>
+</tr>
+<tr>
+<td><code>反事實 (counterfactual)</code></td>
+<td>同一單位在未接受實際 treatment 的另一種條件下，本來會出現但無法同時觀察的結果。</td>
+</tr>
+<tr>
+<td><code>潛在結果 (potential outcome)</code></td>
+<td>單位在每個可能 treatment 狀態下對應的結果，例如 <code>Y(1)</code>與<code>Y(0)</code>。</td>
+</tr>
+<tr>
+<td><code>目標母體 (target population)</code></td>
+<td>希望實驗結論適用的單位集合。</td>
+</tr>
+<tr>
+<td><code>對照組 (control)</code></td>
+<td>作為反事實基準的既有或明確定義體驗。</td>
+</tr>
+<tr>
+<td><code>處置組 (treatment)</code></td>
+<td>實驗主動改變並要估計其影響的體驗或政策。</td>
+</tr>
+<tr>
+<td><code>可否證假設 (falsifiable hypothesis)</code></td>
+<td>指定可觀察預測，且可能被資料推翻的主張。</td>
+</tr>
+<tr>
+<td><code>估計目標 (estimand)</code></td>
+<td>在指定母體、處置、結果、時間與摘要方式下，真正要估計的因果量。</td>
+</tr>
+<tr>
+<td><code>意向處置效果 (intention-to-treat effect, ITT)</code></td>
+<td>依原始 assignment 比較全部已分組單位的效果，不以 treatment 後的 exposure 或行為排除單位。</td>
+</tr>
+<tr>
+<td><code>隨機化單位 (randomization unit)</code></td>
+<td>被獨立分配到 variant 的實體。</td>
+</tr>
+<tr>
+<td><code>分析單位 (analysis unit)</code></td>
+<td>outcome 被聚合與進入估計的層級；推論必須尊重隨機化結構。</td>
+</tr>
+<tr>
+<td><code>曝露 (exposure)</code></td>
+<td>單位真正遇到所分配體驗的時點或事件。</td>
+</tr>
+<tr>
+<td><code>一致性 (consistency)</code></td>
+<td>每個 treatment 名稱對應明確、可重現的版本，且觀察結果等於實際接受版本的潛在結果。</td>
+</tr>
+<tr>
+<td><code>干擾 (interference)</code></td>
+<td>一個單位的 assignment 影響另一個單位的 outcome。</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code></td>
+<td>在指定 α、power、樣本與模型下，設計有指定機率偵測到的最小效果。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2x">深度邊界與 2.x 導航</h2>
+<p>本篇只要求能正確定義問題。下列內容應在完成 1.x 廣度地圖後再深入：</p>
+<ul>
+<li><code>2.x 潛在結果與識別</code>：ATE、ATT、CATE、compliance 與 principal strata。</li>
+<li><code>2.x 群集與網路實驗</code>：SUTVA、partial interference、spillover estimands。</li>
+<li><code>2.x 樣本設計</code>：MDE、power、群聚變異與不等分流。</li>
+<li><code>2.x Triggered analysis</code>：counterfactual logging 與 post-treatment selection。</li>
+<li><code>2.x 外部效度</code>：跨市場、時間、裝置與全量 rollout 的可推廣性。</li>
+</ul>
+<h2 id="_29">參考來源</h2>
+<ul>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/publication/online-experimentation-at-microsoft/" target="_blank" rel="noopener noreferrer">Online Experimentation at Microsoft</a>：隨機對照實驗與產品因果決策。</li>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: Pre-Experiment Stage</a>：可否證假設、使用者選擇、隨機化單位與前實驗工程檢查。</li>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/articles/deep-dive-into-variance-reduction/" target="_blank" rel="noopener noreferrer">Deep Dive Into Variance Reduction</a>：潛在結果、反事實與隨機指派直覺。</li>
+<li>Imbens 與 Rubin，<a href="https://resolve.cambridge.org/core/services/aop-cambridge-core/content/view/B8CEDDC08F0E0D6C577847F0CBE4E6A3/9781139025751c2_p23-30_CBO.pdf/brief_history_of_the_potential_outcomes_approach_to_causal_inference.pdf" target="_blank" rel="noopener noreferrer">A Brief History of the Potential Outcomes Approach to Causal Inference</a>：潛在結果與隨機化推論的歷史基礎。</li>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/articles/why-tenant-randomized-a-b-test-is-challenging-and-tenant-pairing-may-not-work/" target="_blank" rel="noopener noreferrer">Why Tenant-Randomized A/B Test is Challenging and Tenant-Pairing May Not Work</a>：協作產品的 tenant randomization、分析與檢定力限制。</li>
+<li>Google Research，<a href="https://research.google/pubs/cluster-randomized-designs-for-one-sided-bipartite-experiments/" target="_blank" rel="noopener noreferrer">Cluster Randomized Designs for One-Sided Bipartite Experiments</a>：marketplace 與網路干擾下的 cluster design。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

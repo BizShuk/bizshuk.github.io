@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="3.0.0 — 家族持有架構選擇" />
+  <title>3.0.0 — 家族持有架構選擇 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/3.0.0-family-holding-structure-selection.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>3.0.0 — 家族持有架構選擇</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#3001">3.0.0.1 本章成果</a></li><li><a href="#3002">3.0.0.2 適用情境</a></li><li><a href="#3003">3.0.0.3 不適用情境</a></li><li><a href="#3004">3.0.0.4 分析框架</a><ul><li><a href="#30041">3.0.0.4.1 先回答九個問題</a></li><li><a href="#30042">3.0.0.4.2 候選架構比較</a></li><li><a href="#30043">3.0.0.4.3 法域分軌</a></li><li><a href="#30044">3.0.0.4.4 權利分層</a></li><li><a href="#30045">3.0.0.4.5 全生命週期評分</a></li></ul></li><li><a href="#3005">3.0.0.5 實際操作</a></li><li><a href="#3006">3.0.0.6 執行者與專業簽證</a></li><li><a href="#3007">3.0.0.7 風險與失敗模式</a></li><li><a href="#3008">3.0.0.8 退出或重評</a></li><li><a href="#3009">3.0.0.9 術語解釋</a></li><li><a href="#30010">3.0.0.10 官方來源</a></li></ul>
+      </details>
+<h1 id="300">3.0.0 — 家族持有架構選擇</h1>
+<ul>
+<li>版本：<code>3.0.0</code></li>
+<li>層級：家族持有與傳承／架構入口</li>
+<li>前置章節：<a href="2.12.0-family-enterprise-financing-and-owner-liquidity.html">2.12.0 家族企業融資與所有人流動性</a>及與候選資產相關的 <code>2.x</code> 財務運用章節</li>
+<li>適用法域：跨法域分析基線；分別辨識新加坡、馬來西亞本土及 Labuan，任何其他資產所在地另取當地意見</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：本專案只整理目的、事實、候選架構、依賴、證據與決策閘門；法律成立、稅務判定、受託服務、公司或基金會註冊、投資建議、開戶、資產移轉、申報及分配只能由客戶與相應法域的合資格或持牌執行者完成</li>
+<li>下一步：<a href="3.1.0-trust-roles-and-reserved-powers.html">3.1.0 信託角色與保留權力</a></li>
+</ul>
+<p>本章先決定是否需要架構及需要哪一類架構，不從產品名稱或「離岸」標籤倒推答案。任何安排都不產生匿名、絕對隔離、免稅或規避債權人的保證；法律所有權、實益擁有人、控制人、資金來源、稅務居民與申報義務仍須如實辨識。</p>
+<p>本章沿用<a href="docs/terminology.html">術語表</a>中的<code>家族信託</code>、<code>基金會</code>、<code>委託人</code>、<code>受託人</code>、<code>保護人</code>、<code>受益人</code>、<code>資產注入</code>、<code>家族治理</code>、<code>實益擁有人</code>、<code>法域意見書</code>及<code>專業簽證</code>。</p>
+<h2 id="3001">3.0.0.1 本章成果</h2>
+<ul>
+<li>一份說明家族目的、資產、成員、控制、現金流與傳承時間的<code>架構需求書</code>。</li>
+<li>一份比較直接持有、公司、信託、私人信託公司及 Labuan 基金會的<code>候選架構矩陣</code>。</li>
+<li>一張分開法律所有權、實益利益、投票、投資、分配與否決權的<code>權力地圖</code>。</li>
+<li>一份逐項列出成立地、準據法、管理地、資產所在地、參與人居民地與申報地的<code>法域連結圖</code>。</li>
+<li>一份涵蓋成立、注入、治理、分配、申報、事件管理及退出的<code>全生命週期成本與責任表</code>。</li>
+<li>一份由各責任人簽署、列明未解問題、條件與有效期的<code>架構選擇決策紀錄</code>。</li>
+</ul>
+<h2 id="3002">3.0.0.2 適用情境</h2>
+<ul>
+<li>家族持有跨法域金融資產、企業股權、不動產、保單或其他可依法移轉的財產。</li>
+<li>需要安排未成年、失能、揮霍風險或跨世代受益人的長期照護與分配。</li>
+<li>家族企業希望分開股權持有、董事會經營、家族決策與受益人經濟利益。</li>
+<li>多名家族成員需要一套持續治理、接班、資訊、爭議及退出制度。</li>
+<li>委託人願意真實移轉財產，接受受託人或基金會機關按正式文件履職。</li>
+<li>成立、管理、銀行、稅務、會計、申報及專業費用與架構目的相稱。</li>
+</ul>
+<h2 id="3003">3.0.0.3 不適用情境</h2>
+<ul>
+<li>目的只是隱匿帳戶、所得、資產、實益擁有人、控制人或資金路徑。</li>
+<li>已存在或可合理預見的債權、稅款、法院程序、離婚、破產或追索，卻以快速移轉資產為主要目的。</li>
+<li>委託人要求移轉後仍可像私人帳戶般隨時取回、交易或指示所有財產。</li>
+<li>資產來源、法律所有權、第三人權利、抵押、禁售或估值無法證明。</li>
+<li>只依「節稅、保密、永久、不可挑戰」的口頭宣傳，拒絕取得個案法律與稅務意見。</li>
+<li>架構年度成本、治理工作或申報負擔大於其可證明的家族目的。</li>
+<li>直接持有、遺囑、公司章程、股東協議、保險或授權安排已足以解決需求。</li>
+</ul>
+<h2 id="3004">3.0.0.4 分析框架</h2>
+<h3 id="30041">3.0.0.4.1 先回答九個問題</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>必要輸入</th>
+<th>不可接受的捷徑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>為誰</td>
+<td>家族成員、依賴人、能力、居民地、關係及未來變化</td>
+<td>只寫「家族」而不辨識自然人與類別</td>
+</tr>
+<tr>
+<td>為何</td>
+<td>照護、傳承、企業延續、慈善、投資治理或共同資產管理</td>
+<td>以「避稅／隔離」取代真實目的</td>
+</tr>
+<tr>
+<td>哪些資產</td>
+<td>權利、所在地、登記、估值、收益、負債、流動性及轉讓限制</td>
+<td>把未完成過戶的資產當成已注入</td>
+</tr>
+<tr>
+<td>誰控制</td>
+<td>投資、投票、董事任免、分配、增刪受益人、修改與終止</td>
+<td>只看名義職稱，不看直接與間接權力</td>
+</tr>
+<tr>
+<td>誰承擔責任</td>
+<td>受託人、董事、基金會 officer、protector、投資經理及客戶</td>
+<td>把所有責任交給未持牌介紹人</td>
+</tr>
+<tr>
+<td>適用何法</td>
+<td>成立地、準據法、管理地、資產所在地、當事人住所與稅籍</td>
+<td>假設成立地法律排除其他強制法</td>
+</tr>
+<tr>
+<td>如何運作</td>
+<td>銀行、保管、會計、估值、決議、資訊、分配及申報</td>
+<td>只計設立費，不計年度治理</td>
+</tr>
+<tr>
+<td>如何失敗</td>
+<td>死亡、失能、爭議、受託人退出、制裁、稅籍與法規改變</td>
+<td>契約沒有替補、僵局或緊急條款</td>
+</tr>
+<tr>
+<td>如何退出</td>
+<td>撤銷、變更、遷移、出售、終止、清算與剩餘財產</td>
+<td>假設日後可無成本取回資產</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="30042">3.0.0.4.2 候選架構比較</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>候選架構</th>
+<th>法律與治理特徵</th>
+<th>較適合</th>
+<th>核心限制及證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接持有</td>
+<td>個人同時持有與控制；以遺囑、授權、提名或契約處理事件</td>
+<td>資產簡單、受益人少、無長期共同治理需求</td>
+<td>遺囑、受益提名、授權、資產登記、遺產與稅務意見</td>
+</tr>
+<tr>
+<td>營運／持股公司</td>
+<td>股東持股，董事管理；公司具自身權利義務</td>
+<td>家族企業、共同投資、需要公司治理與有限責任的活動</td>
+<td>公司法、股東協議、董事職責、分紅、實益擁有人、經濟實質及稅務</td>
+</tr>
+<tr>
+<td>專業受託人信託</td>
+<td>受託人持有法律所有權，按契約及受託義務管理</td>
+<td>需要獨立治理、跨代分配、特殊照護或持股延續</td>
+<td>信託成立、有效注入、受託人資格、權力矩陣、帳務、申報及接班</td>
+</tr>
+<tr>
+<td>私人信託公司 (PTC)</td>
+<td>家族相關公司擔任受託人，家族可參與董事會</td>
+<td>需要家族參與且資產與治理複雜</td>
+<td>PTC 法定資格、專業行政、董事衝突、持續性、受託決議及外部監督</td>
+</tr>
+<tr>
+<td>Labuan 基金會</td>
+<td>註冊後為獨立法人、無股東，以 charter／articles 管理自身資產</td>
+<td>偏好法人形式、目的治理、charter 與 council／officer 機制</td>
+<td>Labuan FSA 註冊、持牌 Labuan trust company 作 secretary、endowment、BO、帳務與解散</td>
+</tr>
+<tr>
+<td>混合架構</td>
+<td>信託或基金會持有控股公司，再由公司持有營運或投資資產</td>
+<td>需分開所有權傳承、企業經營與資產保管</td>
+<td>每層都有真實目的；不得用層數取代實質、申報或責任</td>
+</tr>
+</tbody>
+</table></div>
+<p>新加坡沒有可直接套用為本地私人財富工具的一般私人基金會制度。若採 Labuan 基金會，必須明確記錄它是依 <code>Labuan Foundations Act 2010</code> 註冊的 Labuan 法人，不得與新加坡信託或馬來西亞本土 trust company 混稱。</p>
+<h3 id="30043">3.0.0.4.3 法域分軌</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>法域</th>
+<th>主要入口</th>
+<th>選擇前最低確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新加坡</td>
+<td>Trustees Act 1967、Trust Companies Act 2005、exemption regulations、稅務與 CRS 規則</td>
+<td>準據法、受託人居住與牌照／豁免、保留權力、資產所在地、信託稅務與 SGFI 分類</td>
+</tr>
+<tr>
+<td>馬來西亞本土</td>
+<td>Trust Companies Act 1949、適用 trust／equity、公司、物權、遺產及所得稅規則</td>
+<td>受託公司 SSM 登記、資產過戶、信託所得、州／聯邦土地及其他強制法；不能把 Labuan 規則當作本土規則</td>
+</tr>
+<tr>
+<td>Labuan</td>
+<td>Labuan Trusts Act 1996、Labuan Foundations Act 2010、LFSSA、Labuan FSA guidelines、LBATA／ITA</td>
+<td>trust 或 foundation 的法定形態、持牌服務者、馬來西亞境內資產批准、BO、substance、稅務及最新修法</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="30044">3.0.0.4.4 權利分層</h3>
+<pre><code class="language-mermaid">flowchart TD
+    P[&quot;家族目的與事實&quot;] --&gt;|&quot;決定是否需要架構&quot;| S[&quot;信託／基金會／公司／直接持有&quot;]
+    S --&gt;|&quot;持有金融或企業資產&quot;| H[&quot;投資或控股主體&quot;]
+    H --&gt;|&quot;依正式政策產生收益&quot;| C[&quot;現金與可分配資源&quot;]
+    C --&gt;|&quot;依文件及決議分配&quot;| B[&quot;受益人或目的&quot;]
+    S --&gt;|&quot;申報控制與價值&quot;| R[&quot;監管、稅務與會計紀錄&quot;]
+    R --&gt;|&quot;事件觸發重評&quot;| P
+</code></pre>
+<p>每層應回答：</p>
+<ul>
+<li>誰持有法律所有權。</li>
+<li>誰是實益擁有人或控制人。</li>
+<li>誰能任免董事、受託人、protector、officer 或 council member。</li>
+<li>誰決定投資、保管、借款、擔保、分配、修改與終止。</li>
+<li>誰承擔損失、負債、稅款、申報與舉證責任。</li>
+</ul>
+<h3 id="30045">3.0.0.4.5 全生命週期評分</h3>
+<p>每個候選方案以 <code>可行／有條件可行／不可行／待專業意見</code>標示，不以單一總分掩蓋 hard stop。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>評估面</th>
+<th>必查事項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成立</td>
+<td>法定形式、三項確定性或註冊、準據法、能力、目的、文件與提供者資格</td>
+</tr>
+<tr>
+<td>注入</td>
+<td>權利、過戶、批准、估值、償債能力、債權、稅、印花、外匯與第三人同意</td>
+</tr>
+<tr>
+<td>治理</td>
+<td>受託義務、保留權力、衝突、僵局、替補、投資、投票、資訊與資安</td>
+</tr>
+<tr>
+<td>分配</td>
+<td>裁量／既得、需要、稅務、制裁、貸款、付款渠道、流動性與公平性</td>
+</tr>
+<tr>
+<td>申報</td>
+<td>BO、CRS／FATCA、稅務、會計、登記更新、銀行 KYC 與保存期限</td>
+</tr>
+<tr>
+<td>事件</td>
+<td>死亡、失能、離婚、債權、制裁、稅籍、控制人、服務者與法規改變</td>
+</tr>
+<tr>
+<td>退出</td>
+<td>撤銷、變更、遷移、受託人更換、資產出售、清算、剩餘財產與最終申報</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3005">3.0.0.5 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>Owner／執行者</th>
+<th>Input／輸入</th>
+<th>Action／操作</th>
+<th>Evidence／證據</th>
+<th>Expected／預期結果</th>
+<th>Stop／停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 鎖定目的與範圍</td>
+<td>客戶決定；專案負責人記錄</td>
+<td>家族目標、受益需求、期限、排除事項</td>
+<td>把每項目標改寫為可驗證成果及時間，分開治理、投資、照護、傳承與慈善</td>
+<td>客戶委託、目的聲明、會議確認</td>
+<td>能說明為何直接持有不足</td>
+<td>唯一目的為隱匿、免稅、逃債或規避申報</td>
+</tr>
+<tr>
+<td>2. 建立人物與權力圖</td>
+<td>客戶提供；合規人員核實</td>
+<td>家族、實體、董事、受託人、授權與稅籍</td>
+<td>畫出法律所有權、實益利益、任免、投票、投資、分配、否決與終止權</td>
+<td>身分、登記、契約、授權、ownership／control map</td>
+<td>所有自然人控制路徑可追溯</td>
+<td>代名關係、受益人或控制人不願揭露</td>
+</tr>
+<tr>
+<td>3. 建立資產與負債圖</td>
+<td>客戶、會計、律師</td>
+<td>登記、statement、估值、抵押、保證、訴訟、現金流</td>
+<td>逐項確認所有權、所在地、收益、負債、轉讓限制、資金與財富來源</td>
+<td>資產台帳、原始憑證、估值、負債與 claim schedule</td>
+<td>可判斷何者能移轉及何者應留在原持有人</td>
+<td>所有權爭議、資產來源不明、未披露債權或第三人權利</td>
+</tr>
+<tr>
+<td>4. 建立法域矩陣</td>
+<td>各法域律師與稅務顧問</td>
+<td>人、實體、資產、管理、銀行、付款與稅籍所在地</td>
+<td>分開列新加坡、馬來西亞本土、Labuan 及其他法域的成立、物權、稅務、申報與強制法</td>
+<td>Issue list、法域連結圖、意見委託書</td>
+<td>每個結論有指定法域 owner</td>
+<td>以單一法域意見覆蓋其他資產或居民地</td>
+</tr>
+<tr>
+<td>5. 初選架構</td>
+<td>專案團隊整理；專業人士確認</td>
+<td>目的、權力、資產、法域與成本</td>
+<td>比較直接持有、公司、信託、PTC、Labuan foundation 及混合安排</td>
+<td>候選矩陣、淘汰理由、未解問題</td>
+<td>保留一至三個可行候選方案</td>
+<td>只因稅率、保密宣傳或介紹人偏好選定</td>
+</tr>
+<tr>
+<td>6. 驗證執行者</td>
+<td>客戶與合規負責人</td>
+<td>法律實體、牌照、登記、代表、服務範圍及收費</td>
+<td>查 MAS、SSM、Labuan FSA 等官方名錄，核對法律實體、許可活動、利益衝突與替代人</td>
+<td>帶日期名錄結果、engagement letters、conflict disclosure</td>
+<td>每項受監管或專業工作有合法 owner</td>
+<td>無牌、超出資格、提供者拒絕書面界定責任</td>
+</tr>
+<tr>
+<td>7. 取得專業簽證</td>
+<td>新加坡／馬來西亞／Labuan 及資產所在地律師、稅務顧問</td>
+<td>同一事實版本、候選文件與問題清單</td>
+<td>分別確認成立、注入、債權、稅務、CRS、物權、治理、分配及退出</td>
+<td>法域意見書、稅務 memo、受託人 acceptance、條件表</td>
+<td>每個方案的可行性、假設與有效期清楚</td>
+<td>重大問題無人願意確認或意見基於不同事實</td>
+</tr>
+<tr>
+<td>8. 模擬生命週期</td>
+<td>客戶、受託人／foundation officer、投資與稅務專業人士</td>
+<td>候選條款、資產與家庭現金流</td>
+<td>模擬成立、注入、年度治理、分配、死亡、失能、爭議、債權、服務者退出與終止</td>
+<td>Scenario log、壓力測試、成本表、接班表</td>
+<td>架構在基本與壓力情境可運作</td>
+<td>無流動性、無替補、權力僵局或退出不可執行</td>
+</tr>
+<tr>
+<td>9. 決策與文件化</td>
+<td>客戶合法決策人；獨立 checker</td>
+<td>最終矩陣、意見、費用、剩餘風險</td>
+<td>記錄選擇、拒絕方案、條件、責任、預算、有效期與重評事件</td>
+<td>Signed decision log、專業簽證索引、client approval</td>
+<td>選擇可由第三人依證據重建</td>
+<td>口頭核准、條件未滿、客戶誤認結果受保證</td>
+</tr>
+<tr>
+<td>10. 移交成立工作流</td>
+<td>指定律師、受託人、公司／foundation secretary、稅務與銀行提供者</td>
+<td>核准架構與文件清單</td>
+<td>建立成立、注入、治理、分配、申報、事件及退出 owner 與期限</td>
+<td>Implementation plan、RACI、申報日曆、資料室 manifest</td>
+<td>每一後續行動都有直接執行者與證據</td>
+<td>專案團隊被要求代簽、代收付款、代持帳密或代作受監管決定</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3006">3.0.0.6 執行者與專業簽證</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工作</th>
+<th>必要執行者</th>
+<th>最低專業簽證</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信託準據法與契約</td>
+<td>相應法域信託律師、擬任受託人</td>
+<td>成立要件、權力、職責、可執行性、變更、終止及爭議</td>
+</tr>
+<tr>
+<td>公司、PTC 或 foundation 註冊</td>
+<td>合資格公司／trust company／Labuan secretary</td>
+<td>法定資格、申請、BO、registered office、持續申報</td>
+</tr>
+<tr>
+<td>資產注入</td>
+<td>資產所在地律師、登記／保管機構、稅務顧問</td>
+<td>有效過戶、同意、印花／稅、外匯、債權及登記</td>
+</tr>
+<tr>
+<td>投資與金融產品</td>
+<td>具相應牌照的金融機構及代表</td>
+<td>適合度、授權、產品、保管、交易與持續監控</td>
+</tr>
+<tr>
+<td>稅務與申報</td>
+<td>每一居民地、來源地及架構地的稅務顧問</td>
+<td>所得、分配、預扣、申報、CRS／FATCA 與期限</td>
+</tr>
+<tr>
+<td>家族決策</td>
+<td>客戶、合法授權人、受託人／foundation organs</td>
+<td>知情同意、利益衝突、決議、事件與接班</td>
+</tr>
+</tbody>
+</table></div>
+<p>任何簽證只適用於其列明的事實版本、法域、問題、假設與日期；不能轉用於新增資產、不同居民地、不同受益人或後續法規版本。</p>
+<h2 id="3007">3.0.0.7 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>風險與失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先選法域再找目的</td>
+<td>架構沒有實質，成本與申報失控</td>
+<td>目的、人物、資產、權力先行</td>
+</tr>
+<tr>
+<td>把信託當法人或把 foundation 當信託</td>
+<td>權利、責任、文件及稅務分類錯置</td>
+<td>逐法域記錄法律性質與法律所有人</td>
+</tr>
+<tr>
+<td>混用馬來西亞本土與 Labuan</td>
+<td>牌照、法律、資產批准及稅務結論錯誤</td>
+<td>建立三軌法域矩陣，不互相套用</td>
+</tr>
+<tr>
+<td>層數過多</td>
+<td>費用、銀行 KYC、BO、CRS、會計及治理複雜</td>
+<td>每一層必須有獨立目的與 owner</td>
+</tr>
+<tr>
+<td>委託人保留全部實際控制</td>
+<td>受託治理形同虛設，增加稅務、債權與證據風險</td>
+<td>權力矩陣、受託人真實裁量及決議紀錄</td>
+</tr>
+<tr>
+<td>PTC 自我監督</td>
+<td>家族董事利益衝突、無獨立挑戰</td>
+<td>持牌 administrator、獨立董事／checker、衝突回避</td>
+</tr>
+<tr>
+<td>資產與結構錯配</td>
+<td>不動產、營運責任或高槓桿污染其他資產</td>
+<td>依責任、物權、融資與保險分層</td>
+</tr>
+<tr>
+<td>只看成立費</td>
+<td>年費、申報、會計、稅務、治理與退出無預算</td>
+<td>五至十年總成本與壓力預算</td>
+</tr>
+<tr>
+<td>稅務居民或管理地漂移</td>
+<td>架構分類、所得、申報與 treaty 結果改變</td>
+<td>事件驅動重評及實際決策地紀錄</td>
+</tr>
+<tr>
+<td>無退出路徑</td>
+<td>委託人死亡、服務者退出或家族爭議後資產凍結</td>
+<td>替補、遷移、變更、清算及剩餘財產條款</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3008">3.0.0.8 退出或重評</h2>
+<p>下列事件發生前停止新增注入或重大分配，重新取得專業意見：</p>
+<ul>
+<li>委託人、受託人、protector、beneficiary、founder、officer、council、董事或控制人死亡、失能、辭任、被制裁或改變居民地。</li>
+<li>新增重大資產、債務、保證、訴訟、離婚、稅務調查、破產風險或第三人權利。</li>
+<li>實際管理地、銀行、保管、投資經理、受託人、Labuan secretary 或稅務分類改變。</li>
+<li>法規、牌照、準據法、外匯、CRS／FATCA、BO、稅率或 substance 要求改變。</li>
+<li>家族目的已完成、無法完成，受益人需求或家族企業控制發生根本改變。</li>
+</ul>
+<p>退出比較至少包括：</p>
+<ol>
+<li>保留但簡化角色或資產。</li>
+<li>更換受託人、protector、officer、council 或 service provider。</li>
+<li>依法律及文件變更準據法、管理地或 redomiciliation。</li>
+<li>有序出售資產及分配，不先假定分配免稅。</li>
+<li>撤銷、終止或解散，先清償／預留負債並完成最終申報。</li>
+</ol>
+<p>任何退出均須保存客戶決定、法律與稅務意見、權限、資產估值、付款、過戶、對帳、申報回執及權限撤銷證據。</p>
+<h2 id="3009">3.0.0.9 術語解釋</h2>
+<ul>
+<li><code>架構選擇 (Structure Selection)</code>：依目的、人物、資產、法域、權力與全生命週期證據，比較持有方式的決策；不是選擇最低名義稅率。</li>
+<li><code>私人信託公司 (Private Trust Company, PTC)</code>：為指定相連家族信託擔任受託人的公司，其資格、豁免及行政要求依成立法域判定。</li>
+<li><code>基金會機關 (Foundation Organs)</code>：依 foundation 法律及 constituent documents 執行管理、監督與行政的 officer、council、supervisory person 及 secretary。</li>
+<li><code>剩餘財產 (Remaining Property)</code>：架構終止、清算並清償或預留義務後，依正式文件與適用法律處理的財產。</li>
+</ul>
+<p>其他專案術語以<a href="docs/terminology.html">docs/terminology.md</a>為唯一操作性定義。</p>
+<h2 id="30010">3.0.0.10 官方來源</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方機關</th>
+<th>文件／頁面</th>
+<th>URL</th>
+<th>來源資料日期</th>
+<th>查閱日期</th>
+<th>支持主張</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Singapore Attorney-General’s Chambers</td>
+<td>Trustees Act 1967</td>
+<td><a href="https://sso.agc.gov.sg/Act/TA1967" target="_blank" rel="noopener noreferrer">官方法規</a></td>
+<td>current version 截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>新加坡信託、受託人權力、債權風險、期限及有效性入口</td>
+</tr>
+<tr>
+<td>Singapore Attorney-General’s Chambers</td>
+<td>Trust Companies Act 2005</td>
+<td><a href="https://sso.agc.gov.sg/Act/TCA2005" target="_blank" rel="noopener noreferrer">官方法規</a></td>
+<td>current version 截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>新加坡 trust business 及持牌 trust company 法律入口</td>
+</tr>
+<tr>
+<td>Singapore Attorney-General’s Chambers</td>
+<td>Trust Companies (Exemption) Regulations</td>
+<td><a href="https://sso.agc.gov.sg/SL/TCA2005-RG1" target="_blank" rel="noopener noreferrer">官方法規</a></td>
+<td>current version 截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>新加坡 PTC 定義、豁免及持牌 trust company 行政要求</td>
+</tr>
+<tr>
+<td>Companies Commission of Malaysia</td>
+<td>Trust Companies Act 1949, Act 100</td>
+<td><a href="https://www.ssm.com.my/pages/legal_framework/document/act%20100.pdf" target="_blank" rel="noopener noreferrer">官方 PDF</a></td>
+<td>官方 reprint；頁面截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>馬來西亞本土 trust company 登記、職能與資產隔離入口</td>
+</tr>
+<tr>
+<td>Inland Revenue Board of Malaysia</td>
+<td>Public Ruling No. 9/2020, Taxation of Trusts</td>
+<td><a href="https://phl.hasil.gov.my/pdf/pdfam/PR_09_2020.pdf" target="_blank" rel="noopener noreferrer">官方 PDF</a></td>
+<td><code>2020</code></td>
+<td><code>2026-07-23</code></td>
+<td>馬來西亞本土 trust body、受託人與受益所得稅分析入口</td>
+</tr>
+<tr>
+<td>Labuan FSA</td>
+<td>Labuan Trusts Act 1996, Act 554</td>
+<td><a href="https://www.labuanfsa.gov.my/clients/asset_120A5FB8-61B6-45E8-93F0-3F79F86455C8/contentms/img/documents/Legislation_and_Guidelines/Legislation/Principal_Legislation/Labuan-Trusts-Act-1996-Act-554.pdf" target="_blank" rel="noopener noreferrer">官方 PDF</a></td>
+<td>principal text；須與後續修法合讀</td>
+<td><code>2026-07-23</code></td>
+<td>Labuan trust、角色、權力、治理、資產與終止</td>
+</tr>
+<tr>
+<td>Labuan FSA</td>
+<td>Labuan Foundations Act 2010, Act 706</td>
+<td><a href="https://labuanfsa.gov.my/clients/asset_120A5FB8-61B6-45E8-93F0-3F79F86455C8/contentms/img/documents/Legislation_and_Guidelines/Legislation/Principal_Legislation/Labuan-Foundations-Act-2010-Act-706.pdf" target="_blank" rel="noopener noreferrer">官方 PDF</a></td>
+<td>principal text；須與後續修法合讀</td>
+<td><code>2026-07-23</code></td>
+<td>Labuan foundation 法人、charter、endowment、機關、分配及解散</td>
+</tr>
+<tr>
+<td>Labuan FSA</td>
+<td>Act and subsidiary legislation index</td>
+<td><a href="https://www.labuanfsa.gov.my/regulations/legislation/act" target="_blank" rel="noopener noreferrer">官方法規索引</a></td>
+<td>已列 2025 修法及 2026 fee regulations</td>
+<td><code>2026-07-23</code></td>
+<td>確認 principal Act 不能脫離最新 amendments／regulations 使用</td>
+</tr>
+<tr>
+<td>Labuan FSA</td>
+<td>Labuan Foundations</td>
+<td><a href="https://www.labuanfsa.gov.my/areas-of-business/financial-services/wealth-management/labuan-foundations" target="_blank" rel="noopener noreferrer">官方業務頁</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>foundation 法律人格、角色、註冊、endowment 及 dissolution 操作入口</td>
+</tr>
+<tr>
+<td>Labuan FSA</td>
+<td>Labuan Trusts FAQ</td>
+<td><a href="https://www.labuanfsa.gov.my/areas-of-business/financial-services/wealth-management/labuan-trusts/faq" target="_blank" rel="noopener noreferrer">官方 FAQ</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>trust 與 foundation、註冊及資產規則的實務區分</td>
+</tr>
+</tbody>
+</table></div>
+<p>本章為一般研究與作業框架，不構成法律、稅務、信託、基金會、投資或會計意見。</p>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

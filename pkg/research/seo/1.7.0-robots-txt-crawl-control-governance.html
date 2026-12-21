@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.7.0 — robots.txt：抓取規則、規範邊界與營運治理" />
+  <title>1.7.0 — robots.txt：抓取規則、規範邊界與營運治理 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.7.0-robots-txt-crawl-control-governance.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.7.0 — robots.txt：抓取規則、規範邊界與營運治理</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 一句話定義</a></li><li><a href="#2">2. 三層規則來源</a><ul><li><a href="#21">2.1 不可過度推論</a></li></ul></li><li><a href="#3-robotstxt">3. robots.txt 可以做什麼</a><ul><li><a href="#31">3.1 管理合規爬蟲的抓取</a></li><li><a href="#32-sitemap">3.2 提示 sitemap 位置</a></li><li><a href="#33-url">3.3 URL 類別治理的一部分</a></li></ul></li><li><a href="#4-robotstxt">4. robots.txt 不能做什麼</a><ul><li><a href="#41">4.1 不能保護機密</a></li><li><a href="#42-url">4.2 不能保證 URL 不出現在搜尋結果</a></li><li><a href="#43">4.3 不能可靠移除索引</a></li><li><a href="#44-rep">4.4 不能控制不遵守 REP 的爬蟲</a></li></ul></li><li><a href="#5">5. 正確檔案位置與有效範圍</a><ul><li><a href="#51-scopeprotocol-host-port">5.1 Scope：protocol × host × port</a></li></ul></li><li><a href="#6">6. 基本語法</a><ul><li><a href="#61-records">6.1 Records</a></li><li><a href="#62">6.2 行格式</a></li></ul></li><li><a href="#7-user-agent-group">7. User-agent group</a><ul><li><a href="#71-google-group">7.1 Google 的最具體 group</a></li><li><a href="#72-crawler-token-group">7.2 同 crawler token 的重複 group</a></li><li><a href="#73-rfc-google">7.3 RFC 與 Google 實作邊界</a></li></ul></li><li><a href="#8-path-matching">8. Path matching</a><ul><li><a href="#81-fish-fish">8.1 /fish 與 /fish/</a></li><li><a href="#82">8.2 大小寫</a></li><li><a href="#83-query-string">8.3 Query string</a></li><li><a href="#84-fragment">8.4 Fragment</a></li></ul></li><li><a href="#9-allow">9. 最長匹配與 Allow 例外</a><ul><li><a href="#91">9.1 不要依檔案順序猜測</a></li></ul></li><li><a href="#10-wildcard">10. Wildcard * 與結尾 $</a><ul><li><a href="#101">10.1 *</a></li><li><a href="#102">10.2 $</a></li><li><a href="#103">10.3 尾端 *</a></li><li><a href="#104">10.4 全站封鎖</a></li></ul></li><li><a href="#11">11. 編碼、格式與大小</a><ul><li><a href="#111">11.1 基本格式</a></li><li><a href="#112-500-kib">11.2 500 KiB 邊界</a></li><li><a href="#113">11.3 為何檔案會膨脹</a></li></ul></li><li><a href="#12-sitemap-directive">12. Sitemap directive</a><ul><li><a href="#121">12.1 一致性模型</a></li></ul></li><li><a href="#13-http-status">13. HTTP status 與取得失敗</a><ul><li><a href="#131-2xx">13.1 2xx</a></li><li><a href="#132-3xx">13.2 3xx</a></li><li><a href="#133-4xx">13.3 大多數 4xx</a></li><li><a href="#134-429">13.4 429</a></li><li><a href="#135-5xxdnstimeout-connection-failure">13.5 5xx、DNS、timeout 與 connection failure</a></li><li><a href="#135">13.5 故障狀態決策模型</a></li></ul></li><li><a href="#14-cache">14. Cache 與變更延遲</a><ul><li><a href="#141">14.1 營運含義</a></li></ul></li><li><a href="#15-robotstxtnoindex-x-robots-tag">15. robots.txt、noindex 與 X-Robots-Tag</a><ul><li><a href="#151-html-robots-meta">15.1 HTML robots meta</a></li><li><a href="#152-http-response-header">15.2 HTTP response header</a></li><li><a href="#153">15.3 關鍵互動</a></li><li><a href="#154">15.4 決策矩陣</a></li></ul></li><li><a href="#16-canonical-robotstxt">16. Canonical 與 robots.txt</a></li><li><a href="#17-rendering">17. Rendering 與必要資源</a><ul><li><a href="#171">17.1 驗證四層</a></li></ul></li><li><a href="#18-url">18. 大型網站與 URL 空間</a><ul><li><a href="#181-url">18.1 URL 類別</a></li><li><a href="#182">18.2 正確優先序</a></li></ul></li><li><a href="#19-faceted-navigation">19. Faceted navigation</a><ul><li><a href="#191">19.1 先分流</a></li><li><a href="#192-parameter-pattern">19.2 Parameter pattern 風險</a></li></ul></li><li><a href="#20-cdn-waf">20. CDN 與 WAF</a><ul><li><a href="#201-cdn">20.1 CDN 檢查</a></li><li><a href="#202-waf">20.2 WAF 檢查</a></li></ul></li><li><a href="#21-staging-preview">21. Staging 與 Preview 環境</a></li><li><a href="#22">22. 全球、多主機與多語言治理</a></li><li><a href="#23">23. 完整範例</a><ul><li><a href="#231-production-policy">23.1 一般 production policy</a></li><li><a href="#232-google-crawler">23.2 特定 Google crawler</a></li><li><a href="#233-allow">23.3 Allow 例外</a></li><li><a href="#234">23.4 副檔名結尾</a></li><li><a href="#235-production">23.5 Production 危險規則</a></li></ul></li><li><a href="#24">24. 控制機制決策樹</a></li><li><a href="#25-ci">25. CI 靜態驗證</a><ul><li><a href="#251-rule-test-schema">25.1 Rule test schema</a></li><li><a href="#252-url">25.2 最低測試 URL</a></li></ul></li><li><a href="#26-http">26. HTTP 與外部驗證</a></li><li><a href="#27-noindex">27. 渲染與 noindex 互動測試</a><ul><li><a href="#271-rendering-test">27.1 Rendering test</a></li><li><a href="#272-noindex-matrix">27.2 noindex matrix</a></li></ul></li><li><a href="#28">28. 部署流程</a><ul><li><a href="#281">28.1 回滾要求</a></li></ul></li><li><a href="#29">29. 監控與告警</a></li><li><a href="#30">30. 驗證結果而非排名想像</a><ul><li><a href="#301">30.1 可觀察結果</a></li><li><a href="#302">30.2 不可直接歸因</a></li></ul></li><li><a href="#31-facet">31. 混合案例：全球電商 Facet 治理</a><ul><li><a href="#311">31.1 現況</a></li><li><a href="#312">31.2 問題拆解</a></li><li><a href="#313">31.3 整合修正</a></li></ul></li><li><a href="#32">32. 最危險的錯誤與護欄</a></li><li><a href="#33">33. 本章概念總圖</a></li><li><a href="#34">34. 章末檢核</a></li><li><a href="#_2">參考來源</a></li></ul>
+      </details>
+<h1 id="170-robotstxt">1.7.0 — robots.txt：抓取規則、規範邊界與營運治理</h1>
+<p>版本：<code>1.7.0</code></p>
+<p>層級：中階進階</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.1.0-search-lifecycle.html">1.1.0 — 搜尋系統生命週期</a></li>
+<li><a href="1.6.0-content-audit-lifecycle-governance.html">1.6.0 — 內容稽核與生命週期治理</a></li>
+</ul>
+<p>延伸概念：<code>抓取控制 × 索引控制 × URL 治理 × 平台可靠性</code></p>
+<p>下一步：深入「大型網站抓取預算與 URL 空間治理」，或延伸「SEO 衡量、實驗與因果判讀」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>說明 robots.txt 能控制什麼，以及為何它不是安全、索引移除、canonical 或排名工具。</li>
+<li>依 Robots Exclusion Protocol (REP) 與 Google-specific behavior 解析 user-agent group、<code>Allow</code>、<code>Disallow</code>、<code>*</code> 與 <code>$</code>。</li>
+<li>判斷 protocol、host、port、redirect、HTTP status、cache、編碼與檔案大小如何影響 robots.txt。</li>
+<li>正確選擇 robots.txt、robots meta、<code>X-Robots-Tag</code>、canonical、redirect、<code>404/410</code> 或 authentication。</li>
+<li>避免阻擋搜尋系統理解主要內容所需的 CSS、JavaScript、圖片或 API 資源。</li>
+<li>為大型網站、Facet、多主機、多語言、CDN、WAF 與 staging 建立可維護政策。</li>
+<li>使用規則矩陣、HTTP 驗證、渲染檢查、伺服器日誌與 Search Console 驗證部署。</li>
+<li>建立版本控制、審核、監控、告警與回滾護欄。</li>
+</ol>
+<h2 id="1">1. 一句話定義</h2>
+<p>robots.txt 是網站發布在特定服務根路徑的純文字檔案，用來告訴遵守 Robots Exclusion Protocol 的爬蟲，哪些 URL path 可以或不可以抓取。</p>
+<pre><code class="language-text">robots.txt
+= 合規爬蟲的抓取政策 (crawl policy)
+
+robots.txt
+≠ 身分驗證
+≠ 權限控制
+≠ 機密保護
+≠ noindex
+≠ canonical
+≠ redirect
+≠ 排名開關
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    U[&quot;搜尋系統知道 URL&quot;] --&gt;|&quot;取得 robots.txt&quot;| R[&quot;解析抓取政策&quot;]
+    R --&gt;|&quot;允許&quot;| C[&quot;抓取 URL 或資源&quot;]
+    R --&gt;|&quot;禁止&quot;| B[&quot;不抓取內容&quot;]
+    C --&gt;|&quot;讀取頁面指令與內容&quot;| I[&quot;後續處理與索引判斷&quot;]
+    B --&gt;|&quot;內容不可讀&quot;| K[&quot;可能仍知道 URL 存在&quot;]
+    K --&gt;|&quot;不能推論&quot;| N[&quot;已 noindex 或已保密&quot;]
+</code></pre>
+<p>概念混合：<code>robots.txt × 搜尋生命週期</code></p>
+<p>robots.txt 主要介入「已探索 → 抓取」的狀態轉換。它不直接決定頁面是否值得索引、如何 canonicalize、對查詢是否相關或排名多高。</p>
+<h2 id="2">2. 三層規則來源</h2>
+<p>本章區分三種知識，避免把標準、Google 實作與站方建議混為一談。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>定義</th>
+<th>本章用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RFC 9309</td>
+<td>Robots Exclusion Protocol 的標準化規範</td>
+<td>說明通用語法與最低行為要求</td>
+</tr>
+<tr>
+<td>Google-specific</td>
+<td>Google crawler 的文件化實作</td>
+<td>說明 Googlebot 實際支援與故障行為</td>
+</tr>
+<tr>
+<td>站方治理模型</td>
+<td>網站自行制定的部署、監控與責任制度</td>
+<td>提供安全落地方法，不宣稱是排名規則</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="21">2.1 不可過度推論</h3>
+<p>以下都不是官方公開排名公式：</p>
+<ul>
+<li>robots.txt 品質分數。</li>
+<li><code>Allow</code> 規則帶來排名提升。</li>
+<li>減少抓取一定提升索引率。</li>
+<li>Crawl budget 改善一定增加流量。</li>
+<li>放行 CSS 或 JavaScript 一定提升排名。</li>
+</ul>
+<p>可驗證的是抓取政策、實際請求、渲染結果與搜尋處理狀態；排名因果需要另外設計證據。</p>
+<h2 id="3-robotstxt">3. robots.txt 可以做什麼</h2>
+<h3 id="31">3.1 管理合規爬蟲的抓取</h3>
+<p>典型用途：</p>
+<ul>
+<li>阻止抓取低價值搜尋結果頁。</li>
+<li>限制近無限參數組合。</li>
+<li>避免抓取後台或帳戶路徑。</li>
+<li>管理特定 crawler 對媒體或內容區段的存取。</li>
+<li>降低伺服器處理不必要 URL 的負擔。</li>
+</ul>
+<h3 id="32-sitemap">3.2 提示 sitemap 位置</h3>
+<pre><code class="language-text">Sitemap: https://example.com/sitemap-index.xml
+</code></pre>
+<p>這只提供 sitemap 位置；sitemap 本身仍是探索提示，不保證 URL 被抓取、索引或呈現。</p>
+<h3 id="33-url">3.3 URL 類別治理的一部分</h3>
+<p>robots.txt 適合處理「公開存在，但不值得讓合規爬蟲抓取」的 URL 類別。它不應取代停止無價值 URL 生成、正常內部連結、canonical、redirect 與 HTTP status。</p>
+<h2 id="4-robotstxt">4. robots.txt 不能做什麼</h2>
+<h3 id="41">4.1 不能保護機密</h3>
+<p>robots.txt 是公開檔案，任何人都能讀取。它甚至可能暴露敏感路徑名稱：</p>
+<pre><code class="language-text">Disallow: /confidential-acquisition-docs/
+</code></pre>
+<p>真正機密內容必須使用：</p>
+<ul>
+<li>Authentication。</li>
+<li>Authorization。</li>
+<li>VPN 或私有網路。</li>
+<li>IP allowlist。</li>
+<li>儲存及應用層存取控制。</li>
+</ul>
+<h3 id="42-url">4.2 不能保證 URL 不出現在搜尋結果</h3>
+<p>若其他頁面或 sitemap 暴露 URL，搜尋系統可能知道它存在。即使內容被禁止抓取，URL 仍可能以有限資訊出現在結果中。</p>
+<h3 id="43">4.3 不能可靠移除索引</h3>
+<p>要讓 Google 讀到 <code>noindex</code>，通常必須允許抓取。若先用 robots.txt 阻擋，搜尋系統可能讀不到頁面的 meta directive 或 response header。</p>
+<h3 id="44-rep">4.4 不能控制不遵守 REP 的爬蟲</h3>
+<p>惡意 crawler 可忽略 robots.txt。安全及資源保護必須由網路、WAF、rate limiting、身份及應用層執行。</p>
+<h2 id="5">5. 正確檔案位置與有效範圍</h2>
+<p>robots.txt 必須位於服務根目錄：</p>
+<pre><code class="language-text">https://example.com/robots.txt
+</code></pre>
+<p>以下檔案不控制整個網站：</p>
+<pre><code class="language-text">https://example.com/seo/robots.txt
+https://example.com/config/robots.txt
+https://example.com/robots/robots.txt
+</code></pre>
+<h3 id="51-scopeprotocol-host-port">5.1 Scope：protocol × host × port</h3>
+<p>每個組合都有自己的政策：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>被抓取 URL</th>
+<th>對應 robots.txt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>https://example.com/a</code></td>
+<td><code>https://example.com/robots.txt</code></td>
+</tr>
+<tr>
+<td><code>http://example.com/a</code></td>
+<td><code>http://example.com/robots.txt</code></td>
+</tr>
+<tr>
+<td><code>https://www.example.com/a</code></td>
+<td><code>https://www.example.com/robots.txt</code></td>
+</tr>
+<tr>
+<td><code>https://api.example.com/a</code></td>
+<td><code>https://api.example.com/robots.txt</code></td>
+</tr>
+<tr>
+<td><code>https://example.com:8443/a</code></td>
+<td><code>https://example.com:8443/robots.txt</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>因此：</p>
+<ul>
+<li>Subdomain 不自動繼承父網域規則。</li>
+<li>HTTP 與 HTTPS 不自動共享。</li>
+<li><code>www</code> 與 apex domain 是不同 host。</li>
+<li>非標準 port 有自己的 policy。</li>
+<li>每個 locale host 都需獨立驗證。</li>
+</ul>
+<p>概念混合：<code>robots.txt × DNS／TLS／虛擬主機架構</code></p>
+<p>SEO 團隊只檢查主要 HTTPS 網域，無法證明 API、舊 HTTP、區域子網域或非標準 port 安全正確。</p>
+<h2 id="6">6. 基本語法</h2>
+<pre><code class="language-text"># Public production policy
+User-agent: *
+Disallow: /admin/
+Disallow: /account/
+Allow: /account/help/
+
+Sitemap: https://example.com/sitemap-index.xml
+</code></pre>
+<h3 id="61-records">6.1 Records</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>用途</th>
+<th>Google 支援</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User-agent</code></td>
+<td>指定 crawler group</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>Allow</code></td>
+<td>允許符合 path 的抓取</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>Disallow</code></td>
+<td>禁止符合 path 的抓取</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>Sitemap</code></td>
+<td>提供 sitemap 完整 URL</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>Crawl-delay</code></td>
+<td>嘗試指定抓取間隔</td>
+<td>Google 不支援</td>
+</tr>
+<tr>
+<td><code>Request-rate</code></td>
+<td>非標準速率指令</td>
+<td>Google 不支援</td>
+</tr>
+<tr>
+<td><code>Visit-time</code></td>
+<td>非標準時段指令</td>
+<td>Google 不支援</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="62">6.2 行格式</h3>
+<pre><code class="language-text">field: value # optional comment
+</code></pre>
+<p>重要規則：</p>
+<ul>
+<li><code>#</code> 後方是 comment。</li>
+<li>Field name 不分大小寫。</li>
+<li>User-agent token matching 不分大小寫。</li>
+<li>Path matching 通常區分大小寫。</li>
+<li>空 <code>Allow:</code> 或 <code>Disallow:</code> 不形成實質 path restriction。</li>
+<li>不支援的 directive 不應假設有效。</li>
+</ul>
+<h2 id="7-user-agent-group">7. User-agent group</h2>
+<p>一個 group 由一個或多個 <code>User-agent</code> records，以及後續 <code>Allow</code>／<code>Disallow</code> rules 組成；遇到下一個 <code>User-agent</code> group 或檔案結尾為止。</p>
+<pre><code class="language-text">User-agent: Googlebot-News
+Disallow: /internal-news/
+
+User-agent: Googlebot
+Disallow: /internal/
+
+User-agent: *
+Disallow: /private/
+</code></pre>
+<h3 id="71-google-group">7.1 Google 的最具體 group</h3>
+<p>在此例：</p>
+<ul>
+<li><code>Googlebot-News</code> 使用第一組。</li>
+<li>一般 Googlebot 使用第二組。</li>
+<li>其他 crawler 使用 <code>*</code>。</li>
+</ul>
+<p>Google 只採用與 crawler 最具體匹配的一個 group；同一個具體 user-agent 若有多組宣告，Google 會在內部合併它們，但不會把具體 group 與 <code>*</code> global group 合併。因此 <code>Googlebot-News</code> 不會自動承接 <code>/private/</code>。若希望它同時遵守，需在具體 group 明確寫入。這是 Google-specific behavior，不應直接當成所有 REP parser 的通則。</p>
+<h3 id="72-crawler-token-group">7.2 同 crawler token 的重複 group</h3>
+<pre><code class="language-text">User-agent: Googlebot
+Disallow: /a/
+
+User-agent: Googlebot
+Disallow: /b/
+</code></pre>
+<p>Google 可合併同 token 的規則效果，但站方應集中定義，以減少人工審核與生成錯誤。</p>
+<h3 id="73-rfc-google">7.3 RFC 與 Google 實作邊界</h3>
+<p>RFC 9309 的通用 group matching 與個別 crawler 實作可能不同。建立跨 crawler policy 時，應依各 crawler 官方文件測試，不把 Google-specific behavior 當成全網通則。</p>
+<h2 id="8-path-matching">8. Path matching</h2>
+<p>規則從 URL path 起始處比對；沒有任何規則符合時，預設允許。</p>
+<h3 id="81-fish-fish">8.1 <code>/fish</code> 與 <code>/fish/</code></h3>
+<pre><code class="language-text">Disallow: /fish
+</code></pre>
+<p>會匹配：</p>
+<pre><code class="language-text">/fish
+/fish.html
+/fish/salmon
+/fish.php?id=1
+</code></pre>
+<p>通常不匹配：</p>
+<pre><code class="language-text">/Fish
+/catfish
+/desert/fish
+</code></pre>
+<p>若改成：</p>
+<pre><code class="language-text">Disallow: /fish/
+</code></pre>
+<p>它會限制 <code>/fish/</code> 下方路徑，但不等於限制 <code>/fish</code> 或 <code>/fish.html</code>。</p>
+<h3 id="82">8.2 大小寫</h3>
+<p>Path 通常區分大小寫：</p>
+<pre><code class="language-text">/private/
+/Private/
+/PRIVATE/
+</code></pre>
+<p>可能是三個不同路徑。站方不應假設 CDN、應用 router、檔案系統及 crawler 對大小寫都採相同行為，需用實際 URL 驗證。</p>
+<h3 id="83-query-string">8.3 Query string</h3>
+<p>Query string 可能參與 path pattern 的後續匹配：</p>
+<pre><code class="language-text">Disallow: /*?sort=
+</code></pre>
+<p>但參數順序會影響結果：</p>
+<pre><code class="language-text">/products?sort=price&amp;color=red
+/products?color=red&amp;sort=price
+</code></pre>
+<p>兩者不一定被同一簡單 pattern 捕捉。因此首要工作是治理 URL 生成與參數順序，不是持續疊加脆弱規則。</p>
+<h3 id="84-fragment">8.4 Fragment</h3>
+<p><code>#fragment</code> 不會隨 HTTP request 傳到伺服器，不能用 robots.txt 控制：</p>
+<pre><code class="language-text">/page#section-a
+/page#section-b
+</code></pre>
+<p>對伺服器而言通常都是 <code>/page</code>。</p>
+<h2 id="9-allow">9. 最長匹配與 Allow 例外</h2>
+<pre><code class="language-text">User-agent: *
+Disallow: /private/
+Allow: /private/public/
+</code></pre>
+<p>結果：</p>
+<pre><code class="language-text">/private/a.txt
+→ Disallow
+
+/private/public/a.txt
+→ Allow
+</code></pre>
+<p>Google 依最具體、最長的匹配選擇規則；同等匹配長度的 <code>Allow</code> 與 <code>Disallow</code> 衝突時，Google 採 <code>Allow</code>。</p>
+<h3 id="91">9.1 不要依檔案順序猜測</h3>
+<pre><code class="language-text">Allow: /private/public/
+Disallow: /private/
+</code></pre>
+<p>不是「後寫的規則一定覆蓋前面」。真正判斷依 matching specificity。規則 review 應顯示 matched group、matched rules 及 winner，而非只看文字順序。</p>
+<h2 id="10-wildcard">10. Wildcard <code>*</code> 與結尾 <code>$</code></h2>
+<h3 id="101">10.1 <code>*</code></h3>
+<p><code>*</code> 匹配零個或多個字元：</p>
+<pre><code class="language-text">Disallow: /*.php
+</code></pre>
+<p>可能匹配：</p>
+<pre><code class="language-text">/index.php
+/admin/test.php
+/file.php5
+/file.php/
+</code></pre>
+<h3 id="102">10.2 <code>$</code></h3>
+<p><code>$</code> 要求 pattern 在該位置結束：</p>
+<pre><code class="language-text">Disallow: /*.php$
+</code></pre>
+<p>匹配：</p>
+<pre><code class="language-text">/index.php
+</code></pre>
+<p>不匹配：</p>
+<pre><code class="language-text">/index.php5
+/index.php/
+</code></pre>
+<h3 id="103">10.3 尾端 <code>*</code></h3>
+<pre><code class="language-text">Disallow: /fish*
+</code></pre>
+<p>尾端 wildcard 通常沒有比 <code>/fish</code> 增加限制，反而使 review 更困難。</p>
+<h3 id="104">10.4 全站封鎖</h3>
+<pre><code class="language-text">User-agent: *
+Disallow: /
+</code></pre>
+<p>這是 production 高風險政策，必須由 CI、雙人審核、canary 及告警保護。</p>
+<h2 id="11">11. 編碼、格式與大小</h2>
+<h3 id="111">11.1 基本格式</h3>
+<pre><code class="language-text">Encoding：UTF-8
+Media：plain text
+Line ending：CR、LF 或 CRLF
+</code></pre>
+<p>站方不應依賴 parser 對 HTML、錯誤模板、BOM 或無效行的容錯。</p>
+<h3 id="112-500-kib">11.2 500 KiB 邊界</h3>
+<ul>
+<li>RFC 9309 要求 parser 支援至少 <code>500 KiB</code>。</li>
+<li>Google 最多處理 robots.txt 前 <code>500 KiB</code>。</li>
+<li>超出部分可能被忽略。</li>
+</ul>
+<p>安全做法：設定更低的內部上限，例如 <code>400 KiB</code>，並在 CI hard fail。</p>
+<h3 id="113">11.3 為何檔案會膨脹</h3>
+<ul>
+<li>CMS 為每個 URL 生成一條規則。</li>
+<li>大量參數組合逐一列出。</li>
+<li>多團隊重複定義 crawler group。</li>
+<li>自動生成器未去重。</li>
+</ul>
+<p>robots.txt 應治理 URL 類別，而不是成為 URL 資料庫。</p>
+<h2 id="12-sitemap-directive">12. Sitemap directive</h2>
+<pre><code class="language-text">Sitemap: https://example.com/sitemap.xml
+Sitemap: https://cdn.example.net/media-sitemap.xml
+</code></pre>
+<p>重點：</p>
+<ul>
+<li>使用完整 URL。</li>
+<li>可列多個 sitemap。</li>
+<li><code>Sitemap</code> 不隸屬特定 user-agent group。</li>
+<li>Sitemap 可位於不同 host，但需符合 sitemap 規範與所有權情境。</li>
+<li>Sitemap 只是提示，不保證抓取或索引。</li>
+</ul>
+<h3 id="121">12.1 一致性模型</h3>
+<pre><code class="language-text">robots.txt Sitemap
+→ 告知 sitemap 在哪裡
+
+sitemap
+→ 列出預期 canonical 搜尋候選
+
+內部連結
+→ 提供使用者與 crawler 的實際發現路徑
+</code></pre>
+<p>Sitemap 不應列 redirect、<code>404/410</code>、<code>noindex</code>、非 canonical 或已淘汰市場 URL。</p>
+<h2 id="13-http-status">13. HTTP status 與取得失敗</h2>
+<p>robots.txt 本身的 HTTP 行為會改變政策結果。</p>
+<h3 id="131-2xx">13.1 <code>2xx</code></h3>
+<p>成功取得後，crawler 解析內容。但：</p>
+<pre><code class="language-text">200 robots.txt
+≠ 語法正確
+≠ 規則符合意圖
+≠ 頁面會被索引
+≠ 排名會改善
+</code></pre>
+<h3 id="132-3xx">13.2 <code>3xx</code></h3>
+<p>Google 至少跟隨五次 redirect。避免 robots.txt redirect chain；每個 production host 最好直接回傳 <code>200</code> policy。</p>
+<h3 id="133-4xx">13.3 大多數 <code>4xx</code></h3>
+<p>Google 對大多數 <code>4xx</code>（<code>429</code> 除外）可能視為沒有 robots.txt，亦即沒有抓取限制。</p>
+<pre><code class="language-text">robots.txt 誤部署成 403／404
+→ 不等於安全封鎖
+→ 原本限制可能失效
+</code></pre>
+<p>這是最危險的營運誤區之一。</p>
+<h3 id="134-429">13.4 <code>429</code></h3>
+<p><code>429 Too Many Requests</code> 屬於過載／失敗情境，不應用來表達 robots policy。應檢查 rate limiting、WAF、CDN 或容量。</p>
+<h3 id="135-5xxdnstimeout-connection-failure">13.5 <code>5xx</code>、DNS、timeout 與 connection failure</h3>
+<p>Google 具有重試、暫停抓取、使用上一個有效 cache 及長期失敗處理。RFC 的 fail-safe 原則與 Google 的分階段實作不能混寫成單一絕對規則。</p>
+<p>站方不可假設：</p>
+<ul>
+<li><code>5xx</code> 永遠等同全站安全封鎖。</li>
+<li>robots.txt 失敗時新規則立即生效。</li>
+<li>CDN cache 一定和 origin 相同。</li>
+</ul>
+<h3 id="135">13.5 故障狀態決策模型</h3>
+<pre><code class="language-mermaid">flowchart TD
+    F[&quot;取得 robots.txt&quot;] --&gt;|&quot;2xx&quot;| P[&quot;解析目前 policy&quot;]
+    F --&gt;|&quot;3xx&quot;| R[&quot;跟隨有限 redirect&quot;]
+    R --&gt;|&quot;取得 2xx&quot;| P
+    R --&gt;|&quot;超過實作上限&quot;| U[&quot;依 crawler unavailable 行為&quot;]
+    F --&gt;|&quot;大多數 4xx&quot;| A[&quot;Google 可能視為沒有抓取限制&quot;]
+    F --&gt;|&quot;429／5xx／網路錯誤&quot;| E[&quot;重試、暫停或使用有效 cache&quot;]
+    E --&gt;|&quot;恢復&quot;| P
+    E --&gt;|&quot;持續失敗&quot;| L[&quot;依 RFC 與 crawler 實作分階段處理&quot;]
+</code></pre>
+<p>這張圖是診斷模型，不表示所有 crawler 的精確時序相同。必須分別查閱 crawler 文件並監控實際請求。</p>
+<h2 id="14-cache">14. Cache 與變更延遲</h2>
+<p>Google 通常可快取 robots.txt 約 24 小時，HTTP cache headers 可能影響行為；重新取得失敗時，舊版本可能延長使用。</p>
+<h3 id="141">14.1 營運含義</h3>
+<ul>
+<li>robots.txt 不適合承擔秒級安全控制。</li>
+<li>重大變更需 purge CDN 並從外部驗證。</li>
+<li>回滾不代表所有 crawler 立即取得。</li>
+<li>應監控 body hash、<code>Age</code>、<code>ETag</code>、<code>Last-Modified</code> 與 cache headers。</li>
+</ul>
+<p>概念混合：<code>robots.txt × CDN cache × 變更管理</code></p>
+<h2 id="15-robotstxtnoindex-x-robots-tag">15. robots.txt、noindex 與 X-Robots-Tag</h2>
+<h3 id="151-html-robots-meta">15.1 HTML robots meta</h3>
+<pre><code class="language-html">&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;
+</code></pre>
+<h3 id="152-http-response-header">15.2 HTTP response header</h3>
+<pre><code class="language-http">X-Robots-Tag: noindex
+</code></pre>
+<p>適合 PDF、圖片、影片或其他非 HTML 資源。</p>
+<h3 id="153">15.3 關鍵互動</h3>
+<pre><code class="language-text">robots.txt Disallow
+→ crawler 不抓取內容
+→ crawler 可能看不到 noindex
+→ noindex 不一定能生效
+</code></pre>
+<h3 id="154">15.4 決策矩陣</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>主要機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>防止未授權存取</td>
+<td>Authentication／Authorization</td>
+</tr>
+<tr>
+<td>不希望合規 crawler 抓取 URL 類別</td>
+<td>robots.txt</td>
+</tr>
+<tr>
+<td>HTML 可抓但不進索引</td>
+<td>robots meta <code>noindex</code></td>
+</tr>
+<tr>
+<td>PDF／媒體不進索引</td>
+<td><code>X-Robots-Tag: noindex</code></td>
+</tr>
+<tr>
+<td>相似 URL 選代表版本</td>
+<td>canonical</td>
+</tr>
+<tr>
+<td>永久移動</td>
+<td><code>301/308</code></td>
+</tr>
+<tr>
+<td>暫時移動</td>
+<td><code>302/307</code></td>
+</tr>
+<tr>
+<td>永久不存在且無替代</td>
+<td><code>404/410</code></td>
+</tr>
+<tr>
+<td>緊急暫時隱藏搜尋結果</td>
+<td>Removals 加永久策略</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="16-canonical-robotstxt">16. Canonical 與 robots.txt</h2>
+<ul>
+<li>robots.txt 管抓取。</li>
+<li>canonical 提示相似 URL 的代表版本。</li>
+<li>canonical 不阻止抓取。</li>
+<li>robots.txt 不指定代表版本。</li>
+<li>被阻擋頁面的 canonical 可能無法被讀取。</li>
+</ul>
+<p>錯誤組合：</p>
+<pre><code class="language-text">A canonical 到 B
+robots.txt 阻擋 A
+sitemap 列 A
+內部連結大量指向 A
+</code></pre>
+<p>較一致的設計：</p>
+<pre><code class="language-text">預期代表頁 B
+├── 內部連結指向 B
+├── sitemap 列 B
+├── B self-canonical
+├── A 若永久淘汰則 redirect 到 B
+└── robots.txt 處理真正不值得抓取的 URL 類別
+</code></pre>
+<p>概念混合：<code>robots.txt × canonical × URL 身分工程</code></p>
+<h2 id="17-rendering">17. Rendering 與必要資源</h2>
+<p>以下規則可能過度寬廣：</p>
+<pre><code class="language-text">Disallow: /assets/
+</code></pre>
+<p>若主要內容依賴：</p>
+<pre><code class="language-text">/assets/app.js
+/assets/styles.css
+/assets/data.json
+</code></pre>
+<p>可能形成：</p>
+<pre><code class="language-text">HTML 空殼
+→ 重要資源被阻擋
+→ 渲染內容不完整
+→ 搜尋系統難以理解頁面
+</code></pre>
+<h3 id="171">17.1 驗證四層</h3>
+<ol>
+<li>Raw HTML。</li>
+<li>Rendered DOM。</li>
+<li>Network resources 與錯誤。</li>
+<li>URL Inspection 及 server logs。</li>
+</ol>
+<p>不是所有資源都必須放行；應放行理解主要內容所需的資源，並避免把「節省抓取」變成無證據的全面阻擋。</p>
+<p>概念混合：<code>抓取控制 × JavaScript SEO × Web 效能 × 可存取性</code></p>
+<h2 id="18-url">18. 大型網站與 URL 空間</h2>
+<h3 id="181-url">18.1 URL 類別</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>策略方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心內容</td>
+<td>允許抓取、正常連結、列 sitemap</td>
+</tr>
+<tr>
+<td>重複參數</td>
+<td>限制生成並整合 URL</td>
+</tr>
+<tr>
+<td>純排序</td>
+<td>通常不需搜尋抓取</td>
+</tr>
+<tr>
+<td>Session／tracking</td>
+<td>避免產生可搜尋 URL</td>
+</tr>
+<tr>
+<td>空結果／無效組合</td>
+<td>停止生成或回 <code>404</code></td>
+</tr>
+<tr>
+<td>高價值 Facet</td>
+<td>建立穩定 landing page 與獨立契約</td>
+</tr>
+<tr>
+<td>近無限 Facet</td>
+<td>限制組合、連結及抓取</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="182">18.2 正確優先序</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;大量低價值 URL&quot;] --&gt;|&quot;先處理根因&quot;| G[&quot;停止無價值 URL 生成&quot;]
+    G --&gt;|&quot;限制暴露&quot;| L[&quot;清理內部連結&quot;]
+    L --&gt;|&quot;表達資源狀態&quot;| H[&quot;Canonical／Redirect／4xx&quot;]
+    H --&gt;|&quot;仍有公開但不需抓取的類別&quot;| R[&quot;robots.txt&quot;]
+    R --&gt;|&quot;用日誌與搜尋資料驗證&quot;| V[&quot;結果&quot;]
+</code></pre>
+<p>robots.txt 不是 URL 治理替代品。網站持續生成百萬 URL，再用一條 <code>Disallow</code> 掩蓋，只處理 crawler access，沒有解決資訊架構、伺服器、分析及維護成本。</p>
+<h2 id="19-faceted-navigation">19. Faceted navigation</h2>
+<h3 id="191">19.1 先分流</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Facet</th>
+<th>搜尋價值</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>穩定且有獨立需求</td>
+<td>高</td>
+<td>可索引 landing page</td>
+</tr>
+<tr>
+<td>只服務站內互動</td>
+<td>低</td>
+<td>通常限制抓取／索引</td>
+</tr>
+<tr>
+<td>純排序</td>
+<td>很低</td>
+<td>不建立搜尋候選</td>
+</tr>
+<tr>
+<td>空或無效組合</td>
+<td>無</td>
+<td><code>404</code> 或停止生成</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="192-parameter-pattern">19.2 Parameter pattern 風險</h3>
+<pre><code class="language-text">Disallow: /*?sort=
+</code></pre>
+<p>未必涵蓋 <code>?color=red&amp;sort=price</code>。治理需固定參數順序、避免重複 filter、限制內部連結，並建立代表 URL 測試。</p>
+<h2 id="20-cdn-waf">20. CDN 與 WAF</h2>
+<h3 id="201-cdn">20.1 CDN 檢查</h3>
+<ul>
+<li>Edge 是否回傳正確 body。</li>
+<li>Origin 與 edge status 是否一致。</li>
+<li>是否快取舊版。</li>
+<li>Purge 是否成功。</li>
+<li>是否把 HTML error page 當 robots.txt。</li>
+<li>Content-Type、encoding、BOM 是否正確。</li>
+</ul>
+<h3 id="202-waf">20.2 WAF 檢查</h3>
+<p>風險：</p>
+<ul>
+<li>Googlebot 被誤判為攻擊。</li>
+<li>robots.txt 回 <code>403/429</code>。</li>
+<li>Rate limit 只在特定 region 發生。</li>
+<li>只依 User-Agent allowlist，遭到 spoof。</li>
+</ul>
+<p>驗證 Googlebot 時，不能只相信 User-Agent；需要時使用 reverse DNS 加 forward DNS 驗證，並保留最小權限及完整日誌。</p>
+<p>概念混合：<code>robots.txt × WAF × Bot 身分 × 最小權限</code></p>
+<h2 id="21-staging-preview">21. Staging 與 Preview 環境</h2>
+<p>最危險的錯誤：</p>
+<pre><code class="language-text">staging 只靠 robots.txt 保護
+</code></pre>
+<p>原因：</p>
+<ul>
+<li>惡意 crawler 可忽略。</li>
+<li>規則是公開資訊。</li>
+<li>外部連結仍可暴露 URL。</li>
+<li>Cache 造成變更延遲。</li>
+<li>測試資料可能含機密。</li>
+</ul>
+<p>正確防線：</p>
+<pre><code class="language-text">Staging
+→ Authentication
+→ VPN／private network
+→ IP allowlist
+→ 必要時獨立資料與憑證
+
+robots.txt
+→ 只作附加 crawler policy
+</code></pre>
+<p>若環境必須公開測試且不希望索引，可加可抓取的 <code>noindex</code>，但仍不能取代安全控制。</p>
+<h2 id="22">22. 全球、多主機與多語言治理</h2>
+<p>建立 robots matrix：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Host</th>
+<th>Protocol</th>
+<th>Locale</th>
+<th>Owner</th>
+<th>Sitemap</th>
+<th>狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Production</td>
+<td><code>example.com</code></td>
+<td>HTTPS</td>
+<td>default</td>
+<td>SEO platform</td>
+<td>global index</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Production</td>
+<td><code>www.example.com</code></td>
+<td>HTTPS</td>
+<td>default</td>
+<td>Web platform</td>
+<td>index</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Production</td>
+<td><code>fr.example.com</code></td>
+<td>HTTPS</td>
+<td>fr-FR</td>
+<td>France owner</td>
+<td>fr index</td>
+<td>required</td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>api.example.com</code></td>
+<td>HTTPS</td>
+<td>n/a</td>
+<td>API platform</td>
+<td>none</td>
+<td>required</td>
+</tr>
+<tr>
+<td>Staging</td>
+<td><code>staging.example.com</code></td>
+<td>HTTPS</td>
+<td>all</td>
+<td>Platform</td>
+<td>none</td>
+<td>protected</td>
+</tr>
+</tbody>
+</table></div>
+<p>每個市場發布前確認：</p>
+<ul>
+<li>Host 與 protocol。</li>
+<li>Robots policy。</li>
+<li>Sitemap host。</li>
+<li>CSS／JS／媒體資源。</li>
+<li>Canonical 與 hreflang。</li>
+<li>當地產品是否可用。</li>
+<li>Owner 與回滾責任。</li>
+</ul>
+<p>概念混合：<code>全球 SEO × 多主機治理 × 產品可用性</code></p>
+<h2 id="23">23. 完整範例</h2>
+<h3 id="231-production-policy">23.1 一般 production policy</h3>
+<pre><code class="language-text"># Public production policy
+User-agent: *
+
+Disallow: /admin/
+Disallow: /account/
+Disallow: /checkout/
+Disallow: /search
+Disallow: /*?sort=
+Disallow: /*?session=
+
+Allow: /account/help/
+
+Sitemap: https://example.com/sitemap-index.xml
+</code></pre>
+<p>這是教學範例，不應直接複製。部署前必須測試真實 URL、參數順序、應用 routing 及資源依賴。</p>
+<h3 id="232-google-crawler">23.2 特定 Google crawler</h3>
+<pre><code class="language-text">User-agent: Googlebot-News
+Disallow: /internal-news/
+Disallow: /private/
+
+User-agent: Googlebot
+Disallow: /internal/
+Disallow: /private/
+
+User-agent: *
+Disallow: /private/
+</code></pre>
+<p>重複 <code>/private/</code> 是刻意確保具體 Google groups 也採用該政策，因 Google 不把具體 group 自動和 <code>*</code> 合併。</p>
+<h3 id="233-allow">23.3 Allow 例外</h3>
+<pre><code class="language-text">User-agent: *
+Disallow: /private/
+Allow: /private/public-docs/
+</code></pre>
+<h3 id="234">23.4 副檔名結尾</h3>
+<pre><code class="language-text">User-agent: *
+Disallow: /*.pdf$
+</code></pre>
+<p>必須測試 query、大小寫、encoded path 及 trailing slash。</p>
+<h3 id="235-production">23.5 Production 危險規則</h3>
+<pre><code class="language-text">User-agent: *
+Disallow: /
+</code></pre>
+<p>除非有明確、暫時且經核准的營運目的，否則不得發布到 production。</p>
+<h2 id="24">24. 控制機制決策樹</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;想限制 URL 或資源&quot;] --&gt;|&quot;需要防止未授權存取&quot;| B[&quot;Authentication／Authorization&quot;]
+    A --&gt;|&quot;是公開資源&quot;| C[&quot;希望不進索引？&quot;]
+    C --&gt;|&quot;是，HTML&quot;| D[&quot;允許抓取 + robots meta noindex&quot;]
+    C --&gt;|&quot;是，非 HTML&quot;| E[&quot;允許抓取 + X-Robots-Tag noindex&quot;]
+    C --&gt;|&quot;否&quot;| F[&quot;希望合規 crawler 不抓取？&quot;]
+    F --&gt;|&quot;是&quot;| G[&quot;robots.txt&quot;]
+    F --&gt;|&quot;否&quot;| H[&quot;正常抓取&quot;]
+    A --&gt;|&quot;永久移動&quot;| I[&quot;301／308&quot;]
+    A --&gt;|&quot;暫時移動&quot;| J[&quot;302／307&quot;]
+    A --&gt;|&quot;不存在且無替代&quot;| K[&quot;404／410&quot;]
+    A --&gt;|&quot;相似 URL 選代表版本&quot;| L[&quot;Canonical&quot;]
+</code></pre>
+<h2 id="25-ci">25. CI 靜態驗證</h2>
+<p>每次變更檢查：</p>
+<ul>
+<li>檔案位於 <code>/robots.txt</code>。</li>
+<li>UTF-8 plain text。</li>
+<li>無意外 BOM 或 HTML。</li>
+<li>小於內部大小上限。</li>
+<li>僅使用核准 directives。</li>
+<li>Sitemap 是完整 HTTPS URL。</li>
+<li>沒有未核准 <code>Disallow: /</code>。</li>
+<li>沒有 staging sitemap。</li>
+<li>Wildcard 有代表 URL tests。</li>
+<li>重要 CSS、JS、圖片、API 未被誤擋。</li>
+</ul>
+<h3 id="251-rule-test-schema">25.1 Rule test schema</h3>
+<pre><code class="language-text">user_agent
+url
+expected_allow
+matched_group
+matched_rule
+actual_allow
+reason
+</code></pre>
+<h3 id="252-url">25.2 最低測試 URL</h3>
+<pre><code class="language-text">/
+/fish
+/fish/
+/fish.html
+/Fish
+/catfish
+/private/a
+/private/public-docs/a
+/file.php
+/file.php5
+/file.php?x=1
+/products?sort=price
+/products?color=red&amp;sort=price
+重要 JS／CSS／圖片
+locale host
+non-default port
+</code></pre>
+<h2 id="26-http">26. HTTP 與外部驗證</h2>
+<pre><code class="language-bash">curl -i https://example.com/robots.txt
+curl -sS -D /tmp/robots.headers https://example.com/robots.txt -o /tmp/robots.txt
+curl -L --max-redirs 10 -i https://example.com/robots.txt
+wc -c /tmp/robots.txt
+file -I /tmp/robots.txt
+</code></pre>
+<p>檢查：</p>
+<ul>
+<li>HTTP status。</li>
+<li>Redirect hops。</li>
+<li>Content-Type。</li>
+<li>Encoding。</li>
+<li>Body。</li>
+<li>Content length。</li>
+<li>Cache headers。</li>
+<li>Edge 與 origin 差異。</li>
+</ul>
+<p>多 host 矩陣：</p>
+<pre><code class="language-bash">curl -i https://example.com/robots.txt
+curl -i http://example.com/robots.txt
+curl -i https://www.example.com/robots.txt
+curl -i https://api.example.com/robots.txt
+curl -i https://example.com:8443/robots.txt
+</code></pre>
+<h2 id="27-noindex">27. 渲染與 noindex 互動測試</h2>
+<h3 id="271-rendering-test">27.1 Rendering test</h3>
+<p>比較資源允許與被阻擋時的：</p>
+<ul>
+<li>Raw HTML。</li>
+<li>Rendered DOM。</li>
+<li>Network response。</li>
+<li>Console errors。</li>
+<li>URL Inspection。</li>
+<li>Googlebot logs。</li>
+</ul>
+<h3 id="272-noindex-matrix">27.2 noindex matrix</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Fetch</th>
+<th>Directive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Allow</td>
+<td>HTML <code>noindex</code></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Disallow</td>
+<td>HTML <code>noindex</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Allow</td>
+<td><code>X-Robots-Tag: noindex</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td>Disallow</td>
+<td><code>X-Robots-Tag: noindex</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>B 與 D 的 directive 可能無法被 crawler 讀取，不能預期和 A、C 相同。</p>
+<h2 id="28">28. 部署流程</h2>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;Policy diff&quot;] --&gt;|&quot;語法與安全 lint&quot;| C[&quot;CI&quot;]
+    C --&gt;|&quot;代表 URL matrix&quot;| T[&quot;規則測試&quot;]
+    T --&gt;|&quot;受保護環境&quot;| S[&quot;Staging／Canary&quot;]
+    S --&gt;|&quot;人工核准&quot;| P[&quot;Production&quot;]
+    P --&gt;|&quot;CDN purge 與外部 curl&quot;| V[&quot;即時驗證&quot;]
+    V --&gt;|&quot;日誌、WAF、Search Console&quot;| M[&quot;監控&quot;]
+    M --&gt;|&quot;異常&quot;| R[&quot;回滾最後良好版本&quot;]
+    M --&gt;|&quot;符合預期&quot;| K[&quot;保留並記錄&quot;]
+</code></pre>
+<h3 id="281">28.1 回滾要求</h3>
+<ul>
+<li>Robots policy 納入版本控制。</li>
+<li>每次變更保留 reviewer 及原因。</li>
+<li>維持最後良好版本。</li>
+<li>一個部署動作可回復。</li>
+<li>回滾後 purge CDN。</li>
+<li>從外部重新驗證 body hash 及 status。</li>
+</ul>
+<h2 id="29">29. 監控與告警</h2>
+<p>建議指標：</p>
+<pre><code class="language-text">robots_http_status
+robots_body_hash
+robots_content_length
+robots_redirect_hops
+robots_cache_age
+robots_disallow_root_present
+robots_invalid_directive_count
+important_url_expected_access
+important_asset_expected_access
+sitemap_reference_validity
+</code></pre>
+<p>立即告警：</p>
+<ul>
+<li>Production 出現未核准 <code>Disallow: /</code>。</li>
+<li>robots.txt 變成 <code>4xx/5xx</code>。</li>
+<li>Body 變 HTML error page。</li>
+<li>檔案大小異常增加。</li>
+<li>Sitemap 指向 staging。</li>
+<li>重要資源由 Allow 變 Disallow。</li>
+<li>Googlebot 大量收到 <code>403/429</code>。</li>
+<li>Edge 與 origin body hash 不一致。</li>
+</ul>
+<h2 id="30">30. 驗證結果而非排名想像</h2>
+<h3 id="301">30.1 可觀察結果</h3>
+<ul>
+<li>目標 crawler 對代表 URL 的 allow/disallow 判斷。</li>
+<li>Server/CDN/WAF logs 的實際請求。</li>
+<li>Crawl Stats 的抓取變化。</li>
+<li>URL Inspection 的可抓取與渲染結果。</li>
+<li>低價值 URL 請求比例。</li>
+<li>重要 URL 的發現與重新抓取。</li>
+<li>Server load 與錯誤率。</li>
+</ul>
+<h3 id="302">30.2 不可直接歸因</h3>
+<pre><code class="language-text">robots.txt 更新後流量上升
+≠ robots.txt 單獨造成排名提升
+</code></pre>
+<p>同期可能存在內容更新、索引變化、競爭、季節、演算法、內部連結或產品改動。robots.txt 實驗應先驗證抓取與渲染，再謹慎觀察下游搜尋結果。</p>
+<h2 id="31-facet">31. 混合案例：全球電商 Facet 治理</h2>
+<h3 id="311">31.1 現況</h3>
+<ul>
+<li>12 個市場使用不同 subdomain。</li>
+<li>Facet 產生數百萬參數 URL。</li>
+<li>CSS 與產品 API 位於 <code>/assets/</code>，卻被全面阻擋。</li>
+<li>CDN 偶爾把 robots.txt 回成 <code>403</code>。</li>
+<li>Staging 只設 <code>Disallow: /</code>，沒有 authentication。</li>
+<li>所有市場共用同一 sitemap host。</li>
+</ul>
+<h3 id="312">31.2 問題拆解</h3>
+<pre><code class="language-text">URL 生成問題
+├── 無限 Facet
+├── 參數順序不一致
+└── 空結果仍回 200
+
+抓取政策問題
+├── 有價值 Facet 與純排序未分流
+├── 主要渲染資源被阻擋
+└── 各 host policy 未獨立驗證
+
+營運問題
+├── CDN 403 可能讓限制失效
+├── WAF 未驗證 bot 身分
+└── staging 無真正存取控制
+</code></pre>
+<h3 id="313">31.3 整合修正</h3>
+<ol>
+<li>將 Facet 分成搜尋 landing、站內互動與無效組合。</li>
+<li>停止生成重複參數排列，空結果回正確 <code>404</code>。</li>
+<li>只連結有獨立任務的 landing pages。</li>
+<li>放行主要渲染所需資源。</li>
+<li>每個 market host 建立 robots matrix 與 sitemap。</li>
+<li>Robots endpoint 直接回 <code>200</code>，監控 edge/origin。</li>
+<li>Staging 加 authentication 或網路隔離。</li>
+<li>小批次發布並比較 logs、rendering、索引及任務結果。</li>
+</ol>
+<p>概念混合：<code>robots.txt × Facet × 全球 SEO × CDN／WAF × 產品探索</code></p>
+<h2 id="32">32. 最危險的錯誤與護欄</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯誤</th>
+<th>可能結果</th>
+<th>護欄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staging 只靠 robots.txt</td>
+<td>機密暴露</td>
+<td>Authentication／network isolation</td>
+</tr>
+<tr>
+<td>Production <code>Disallow: /</code></td>
+<td>全站停止抓取</td>
+<td>CI hard fail、雙人審核、告警</td>
+</tr>
+<tr>
+<td>robots.txt 回 <code>403/404</code></td>
+<td>Google 可能視為無限制</td>
+<td>Synthetic probe、外部驗證</td>
+</tr>
+<tr>
+<td>Disallow 與 noindex 同用</td>
+<td>noindex 讀不到</td>
+<td>允許抓取後使用 noindex</td>
+</tr>
+<tr>
+<td>阻擋 CSS／JS／API</td>
+<td>渲染不完整</td>
+<td>Resource regression tests</td>
+</tr>
+<tr>
+<td>只檢查 apex host</td>
+<td>其他 host policy 錯誤</td>
+<td>Protocol／host／port matrix</td>
+</tr>
+<tr>
+<td>只信 User-Agent</td>
+<td>Bot spoof</td>
+<td>DNS 驗證與最小權限</td>
+</tr>
+<tr>
+<td>檔案超過 500 KiB</td>
+<td>後段規則忽略</td>
+<td>內部 400 KiB 上限</td>
+</tr>
+<tr>
+<td>依賴 CDN 舊 cache</td>
+<td>Policy 延遲或錯誤</td>
+<td>Purge、hash、Age 監控</td>
+</tr>
+<tr>
+<td>所有 Facet 一律擋</td>
+<td>有價值頁被阻擋</td>
+<td>URL class inventory</td>
+</tr>
+<tr>
+<td>用 <code>crawl-delay</code> 控制 Google</td>
+<td>指令被忽略</td>
+<td>容量、crawl settings 與可靠性治理</td>
+</tr>
+<tr>
+<td>把抓取改善當排名證明</td>
+<td>錯誤決策</td>
+<td>分層指標與因果限制</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="33">33. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    S[&quot;安全與存取需求&quot;] --&gt;|&quot;機密保護&quot;| AUTH[&quot;Authentication／Authorization&quot;]
+    C[&quot;抓取需求&quot;] --&gt;|&quot;合規 crawler policy&quot;| ROB[&quot;robots.txt&quot;]
+    I[&quot;索引需求&quot;] --&gt;|&quot;HTML&quot;| META[&quot;robots meta&quot;]
+    I --&gt;|&quot;非 HTML&quot;| XRT[&quot;X-Robots-Tag&quot;]
+    U[&quot;URL 身分需求&quot;] --&gt;|&quot;相似版本&quot;| CAN[&quot;Canonical&quot;]
+    U --&gt;|&quot;永久移動&quot;| RED[&quot;301／308&quot;]
+    U --&gt;|&quot;不存在&quot;| NF[&quot;404／410&quot;]
+    ROB --&gt;|&quot;依 protocol、host、port&quot;| HOST[&quot;多主機 policy&quot;]
+    ROB --&gt;|&quot;依 user-agent 與 path&quot;| RULE[&quot;Group 與最長匹配&quot;]
+    RULE --&gt;|&quot;控制&quot;| FETCH[&quot;抓取&quot;]
+    FETCH --&gt;|&quot;取得必要資源&quot;| RENDER[&quot;渲染與理解&quot;]
+    URLS[&quot;URL 生成、Facet、分頁&quot;] --&gt;|&quot;先治理根因&quot;| ROB
+    CDN[&quot;CDN／WAF／Cache&quot;] --&gt;|&quot;影響 policy 可用性&quot;| ROB
+    GLOBAL[&quot;全球市場與環境&quot;] --&gt;|&quot;建立 matrix&quot;| HOST
+    FETCH --&gt;|&quot;日誌與 Search Console&quot;| VAL[&quot;驗證&quot;]
+    RENDER --&gt;|&quot;URL Inspection&quot;| VAL
+    VAL --&gt;|&quot;監控、告警與回滾&quot;| GOV[&quot;營運治理&quot;]
+    GOV --&gt;|&quot;修正 policy&quot;| ROB
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">可靠 robots.txt 治理
+= 正確需求分類
+× RFC 與 crawler 實作邊界
+× 精確 group／path matching
+× protocol／host／port 完整覆蓋
+× 正確 HTTP、cache 與檔案格式
+× 渲染資源與 URL 空間治理
+× CDN／WAF／環境安全
+× 規則測試、監控與回滾
+</code></pre>
+<h2 id="34">34. 章末檢核</h2>
+<ul>
+<li>robots.txt 控制搜尋生命週期的哪個轉換？</li>
+<li>為何它不能保護機密或保證 URL 不出現在搜尋結果？</li>
+<li>RFC 9309、Google behavior 與站方治理模型有何差異？</li>
+<li>Protocol、host、port 為何需要各自驗證？</li>
+<li>Google 如何選擇具體 user-agent group？</li>
+<li><code>/fish</code>、<code>/fish/</code>、<code>*</code> 與 <code>$</code> 有何不同？</li>
+<li>最長匹配及同長度 Allow 優先如何運作？</li>
+<li>robots.txt 回 <code>403/404</code> 為何不是安全封鎖？</li>
+<li>Cache 如何影響發布及回滾時間？</li>
+<li><code>Disallow</code> 為何可能讓 <code>noindex</code> 無法生效？</li>
+<li>canonical 與 robots.txt 如何分工？</li>
+<li>阻擋 CSS、JavaScript 或 API 如何影響 rendering？</li>
+<li>robots.txt 為何不能取代 Facet 與 URL 生成治理？</li>
+<li>Staging 應使用哪些真正安全控制？</li>
+<li>CDN、WAF 與 Googlebot 驗證有哪些風險？</li>
+<li>全球網站應如何建立 robots matrix？</li>
+<li>哪些 CI、監控與回滾護欄可防止 production 災難？</li>
+<li>為何抓取改變不能直接證明排名因果？</li>
+</ul>
+<h2 id="_2">參考來源</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9309.html" target="_blank" rel="noopener noreferrer">RFC 9309 — Robots Exclusion Protocol</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/robots/intro" target="_blank" rel="noopener noreferrer">Google Search Central — Introduction to robots.txt</a></li>
+<li><a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — How Google interprets the robots.txt specification</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" target="_blank" rel="noopener noreferrer">Google Search Central — Block indexing with noindex</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag" target="_blank" rel="noopener noreferrer">Google Search Central — Robots meta tag and X-Robots-Tag</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript" target="_blank" rel="noopener noreferrer">Google Search Central — Fix search-related JavaScript problems</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview" target="_blank" rel="noopener noreferrer">Google Search Central — Overview of sitemaps</a></li>
+<li><a href="https://developers.google.com/crawling/docs/troubleshooting/http-status-codes" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — HTTP status codes</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawl-budget" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Optimize your crawl budget</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Verify requests from Google crawlers and fetchers</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9012289" target="_blank" rel="noopener noreferrer">Google Search Console Help — URL Inspection Tool</a></li>
+<li><a href="https://developers.google.com/crawling/docs/faceted-navigation" target="_blank" rel="noopener noreferrer">Google Search Central — Faceted navigation</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Consolidate duplicate URLs</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/remove-information" target="_blank" rel="noopener noreferrer">Google Search Central — Remove information from Google</a></li>
+</ul>
+<p>本章將 <code>robots.txt</code> 定位為可由規範解析、工程測試與平台治理的抓取政策。RFC 9309、Google-specific behavior 與站方營運模型均明確分離；robots.txt 的成功只能由規則匹配、實際抓取、渲染與治理結果驗證，不能被宣稱為索引、排名或流量保證。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

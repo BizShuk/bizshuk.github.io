@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.1.0 — 設計、檢定力與變異縮減" />
+  <title>2.1.0 — 設計、檢定力與變異縮減 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/2.1.0-design-power-and-variance-reduction.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.1.0 — 設計、檢定力與變異縮減</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">進入閘門</a></li><li><a href="#_2">本章成果</a></li><li><a href="#_3">設計關係圖</a></li><li><a href="#_4">逐步流程</a><ul><li><a href="#1">步驟 1：鎖定規劃輸入與分析單位</a></li><li><a href="#2">步驟 2：計算二元指標的近似樣本量</a></li><li><a href="#3-duration">步驟 3：把解析樣本轉成可執行的招募與 duration</a></li><li><a href="#4-icc">步驟 4：以 ICC 修正叢集設計</a></li><li><a href="#5-stratification">步驟 5：在設計端使用 stratification 與配對隨機化</a></li><li><a href="#6-ancova-cuped-covariate-adjustment">步驟 6：使用 ANCOVA 與 CUPED 做線性 covariate adjustment</a></li><li><a href="#7-cuped-cupac">步驟 7：將 CUPED 擴展為 CUPAC</a></li><li><a href="#8-simulation-operating-characteristics">步驟 8：以 simulation 驗證 operating characteristics</a></li><li><a href="#9">步驟 9：建立、分析並確認部分因子設計</a></li><li><a href="#10-power-variance-reduction-plan">步驟 10：鎖定 power 與 variance-reduction plan</a></li></ul></li><li><a href="#_5">方法選擇表</a></li><li><a href="#_6">常見錯誤</a></li><li><a href="#_7">自我檢核</a><ul><li><a href="#_8">問題</a></li><li><a href="#_9">答案</a></li></ul></li><li><a href="#_10">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_11">參考來源</a></li></ul>
+      </details>
+<h1 id="210">2.1.0 — 設計、檢定力與變異縮減</h1>
+<p>版本：<code>2.1.0</code></p>
+<p>層級：深入層</p>
+<p>前置章節：<code>1.8.0</code></p>
+<p>進入條件：完成並通過 <code>1.8.0 廣度整合閘門 (Breadth Integration Gate)</code> 後才可進入本章。</p>
+<p>下一步：<code>2.2.0 估計、檢定與多重性</code></p>
+<p>本章進入第二階段，將實驗設計轉換為可計算的 <code>檢定力 (power)</code>、<code>最小可偵測效果 (MDE)</code>、樣本量與變異縮減計畫。所有方法都必須服務已固定的 estimand；不能為了得到顯著結果而在分析後改變人口、指標或觀察時間。</p>
+<h2 id="_1">進入閘門</h2>
+<p>本章不是第一階段概念的替代品。開始前必須已通過 <code>1.8</code> 全景閘門，並能交付：</p>
+<ul>
+<li>一句可執行的業務決策。</li>
+<li>完整 estimand。</li>
+<li>隨機化、曝露、觀測與分析單位。</li>
+<li>Primary 與 guardrail metrics。</li>
+<li>固定樣本或序列查看策略。</li>
+<li>實用門檻。</li>
+</ul>
+<p>若其中任何項目尚未固定，返回第一階段，不得先用公式反推一個方便的 MDE。</p>
+<h2 id="_2">本章成果</h2>
+<p>完成本章後，讀者能：</p>
+<ul>
+<li>從 alpha、power、MDE、baseline、variance 與 allocation 計算近似樣本量。</li>
+<li>把流失、結果成熟時間、叢集內相關與多重／序列規則納入規劃。</li>
+<li>使用 <code>群內相關係數 (intracluster correlation coefficient, ICC)</code> 與 <code>design effect</code> 判斷有效樣本量。</li>
+<li>建立只使用處置前變數的 <code>配對隨機化 (matched-pair randomization)</code>，並以 pair difference、pair-level uncertainty 與 design-aware simulation 規劃。</li>
+<li>比較 <code>分層隨機化 (stratification)</code>、<code>共變數分析 (ANCOVA)</code>、<code>CUPED</code> 與 <code>CUPAC</code>。</li>
+<li>從 <code>2^(k-p)</code>、<code>生成元 (generator)</code> 與 <code>定義關係 (defining relation)</code> 建立二水準 <code>部分因子設計 (fractional factorial design)</code>，讀出 <code>別名結構 (alias structure)</code> 與 Resolution III／IV／V。</li>
+<li>以 <code>效果稀疏原則 (effect sparsity principle)</code>、<code>效果階層原則 (effect hierarchy principle)</code>與 <code>效果遺傳原則 (effect heredity principle)</code>判斷 fraction 是否可用，並規劃 <code>折疊追加設計 (foldover design)</code> 或獨立確認實驗。</li>
+<li>辨識 pre-treatment covariate、post-treatment leakage 與 estimand drift。</li>
+<li>以只依賴 Python 標準函式庫的 simulation 檢查 Type I error、power、bias 與 CI coverage。</li>
+<li>產出可被審查與重現的 power and variance-reduction plan。</li>
+</ul>
+<h2 id="_3">設計關係圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    E[&quot;固定 estimand&quot;] --&gt;|&quot;給出效果尺度與分析單位&quot;| I[&quot;規劃輸入&quot;]
+    I --&gt;|&quot;alpha / power / MDE / variance&quot;| N[&quot;解析樣本量&quot;]
+    D[&quot;隨機化設計&quot;] --&gt;|&quot;cluster / strata / allocation&quot;| N
+    D --&gt;|&quot;pre-treatment pairing + pair 內指派&quot;| MP[&quot;Matched pairs&quot;]
+    N --&gt;|&quot;ICC 與 attrition 膨脹&quot;| NA[&quot;可招募樣本與 duration&quot;]
+    S[&quot;Stratification&quot;] --&gt;|&quot;設計端平衡與效率&quot;| V[&quot;Estimator variance&quot;]
+    MP --&gt;|&quot;pair difference / pair-level inference&quot;| V
+    A[&quot;ANCOVA / CUPED&quot;] --&gt;|&quot;線性 pre-treatment 調整&quot;| V
+    C[&quot;CUPAC&quot;] --&gt;|&quot;cross-fitted outcome prediction&quot;| V
+    F[&quot;Fractional factorial&quot;] --&gt;|&quot;generator / alias / resolution&quot;| SIM
+    V --&gt;|&quot;決定 standard error&quot;| P[&quot;Power 與 MDE&quot;]
+    NA --&gt;|&quot;完整資料生成流程&quot;| SIM[&quot;Simulation calibration&quot;]
+    SIM --&gt;|&quot;驗證 operating characteristics&quot;| L[&quot;鎖定分析計畫&quot;]
+</code></pre>
+<h2 id="_4">逐步流程</h2>
+<h3 id="1">步驟 1：鎖定規劃輸入與分析單位</h3>
+<p><code>執行目的</code></p>
+<p>確保樣本量公式計算的是實驗真正要回答的問題，而且每個 <code>n</code> 都代表正確的獨立隨機化單位。</p>
+<p><code>操作或例子</code></p>
+<p>先完成下表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>輸入</th>
+<th style="text-align: right;">例子</th>
+<th>必須回答的問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estimand</td>
+<td style="text-align: right;">D7 activation rate ITT 絕對差</td>
+<td>是否包含所有被分派的合格使用者？</td>
+</tr>
+<tr>
+<td>Randomization unit</td>
+<td style="text-align: right;">使用者</td>
+<td>多個事件是否來自同一使用者？</td>
+</tr>
+<tr>
+<td>Primary metric</td>
+<td style="text-align: right;">分派後 168 小時內是否 activation</td>
+<td>分母與成熟時間是否固定？</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td style="text-align: right;"><code>p0 = 0.20</code></td>
+<td>來源期間是否具代表性？</td>
+</tr>
+<tr>
+<td>實用門檻</td>
+<td style="text-align: right;"><code>+0.01</code></td>
+<td>點估計至少 <code>+1</code> percentage point 是否值得決策？</td>
+</tr>
+<tr>
+<td>規劃 MDE</td>
+<td style="text-align: right;"><code>+0.02</code></td>
+<td>設計對 <code>+2</code> percentage points 是否達到目標 power？</td>
+</tr>
+<tr>
+<td>Type I error</td>
+<td style="text-align: right;">two-sided <code>alpha = 0.05</code></td>
+<td>是否還有其他 primary hypotheses？</td>
+</tr>
+<tr>
+<td>Target power</td>
+<td style="text-align: right;"><code>0.80</code></td>
+<td>對哪個 effect 定義？</td>
+</tr>
+<tr>
+<td>Allocation</td>
+<td style="text-align: right;"><code>1:1</code></td>
+<td>是否有容量或成本限制？</td>
+</tr>
+<tr>
+<td>Attrition</td>
+<td style="text-align: right;"><code>5%</code></td>
+<td>是 outcome missing 還是 eligibility loss？</td>
+</tr>
+</tbody>
+</table></div>
+<p>以使用者隨機化時，一位使用者產生 100 個事件仍通常只貢獻一個獨立單位。把 events 當成獨立樣本會錯估 standard error 與 power。</p>
+<p><code>預期結果</code></p>
+<p>每個規劃參數都有資料來源與語義；<code>n</code> 的單位與 randomization unit 一致，metric window 已足以等待 outcome 成熟。</p>
+<h3 id="2">步驟 2：計算二元指標的近似樣本量</h3>
+<p><code>執行目的</code></p>
+<p>建立 alpha、power、MDE、baseline 與樣本量的可計算關係，並保留近似公式的適用範圍。</p>
+<p><code>操作或例子</code></p>
+<p>對兩組等配置的二元指標，令：</p>
+<pre><code class="language-text">p0 = control rate
+p1 = treatment rate
+delta = p1 - p0
+p_bar = (p0 + p1) / 2
+</code></pre>
+<p>以下每組樣本量公式是 <a href="https://doi.org/10.2307/2529990" target="_blank" rel="noopener noreferrer">Fleiss、Tytun 與 Ury 的兩個獨立比例 closed-form approximation</a>，用於等配置、二側且無連續性修正的規劃；它不是單一比例公式，也忽略完整雙側 power equation 中通常很小的反向尾項。<a href="https://www.stata.com/manuals/pss-2powertwoproportions.pdf" target="_blank" rel="noopener noreferrer">Stata <code>power twoproportions</code></a>另列出完整方程與求解方法：</p>
+<pre><code class="language-text">n ≈ [
+    z_(1-alpha/2) × sqrt(2 × p_bar × (1-p_bar))
+    + z_(power) × sqrt(p0×(1-p0) + p1×(1-p1))
+]² / delta²
+</code></pre>
+<p>以下程式只使用 Python 標準函式庫：</p>
+<pre><code class="language-python">from math import ceil, sqrt
+from statistics import NormalDist
+
+
+def per_arm_sample_size(
+    p0: float,
+    p1: float,
+    alpha: float = 0.05,
+    power: float = 0.80,
+) -&gt; int:
+    if not (0 &lt; p0 &lt; 1 and 0 &lt; p1 &lt; 1):
+        raise ValueError(&quot;p0 and p1 must be between 0 and 1&quot;)
+    if p0 == p1:
+        raise ValueError(&quot;p0 and p1 must differ&quot;)
+    if not (0 &lt; alpha &lt; 1 and 0 &lt; power &lt; 1):
+        raise ValueError(&quot;alpha and power must be between 0 and 1&quot;)
+
+    delta = abs(p1 - p0)
+    p_bar = (p0 + p1) / 2
+    z_alpha = NormalDist().inv_cdf(1 - alpha / 2)
+    z_power = NormalDist().inv_cdf(power)
+    numerator = (
+        z_alpha * sqrt(2 * p_bar * (1 - p_bar))
+        + z_power * sqrt(p0 * (1 - p0) + p1 * (1 - p1))
+    )
+    return ceil(pow(numerator / delta, 2))
+
+
+n = per_arm_sample_size(p0=0.20, p1=0.22)
+print(&quot;per arm:&quot;, n)
+print(&quot;total:&quot;, 2 * n)
+</code></pre>
+<p>這個公式假設兩組獨立、等配置、固定樣本、二側檢定與大樣本近似。Ratio metric、稀有事件、叢集設計、序列停止或複雜 estimator 應以 design-aware simulation 補強。</p>
+<p><code>預期結果</code></p>
+<p>讀者能得到可重現的初始樣本量，並能解釋為何 MDE 減半約使樣本需求增加四倍；不把解析結果當成適用所有設計的真值。</p>
+<h3 id="3-duration">步驟 3：把解析樣本轉成可執行的招募與 duration</h3>
+<p><code>執行目的</code></p>
+<p>避免只算出 analyzable sample，卻忽略配置比例、流失、流量週期與 outcome maturation。</p>
+<p><code>操作或例子</code></p>
+<p>若需要 <code>n_analyzable</code> 個完整結果，預期不可分析比例為 <code>r</code>：</p>
+<pre><code class="language-text">n_recruited = ceil(n_analyzable / (1 - r))
+</code></pre>
+<p>若每天約有 <code>eligible_per_day</code> 個新隨機化單位：</p>
+<pre><code class="language-text">accrual_days = ceil(n_recruited / eligible_per_day)
+total_calendar_days = accrual_days + outcome_maturation_days
+</code></pre>
+<p>範例：</p>
+<pre><code class="language-python">from math import ceil
+
+analyzable_total = 13_020
+attrition_rate = 0.05
+eligible_per_day = 1_000
+outcome_maturation_days = 7
+
+recruited = ceil(analyzable_total / (1 - attrition_rate))
+accrual_days = ceil(recruited / eligible_per_day)
+calendar_days = accrual_days + outcome_maturation_days
+
+print(recruited, accrual_days, calendar_days)
+</code></pre>
+<p>還要檢查：</p>
+<ul>
+<li>Calendar duration 是否涵蓋必要的平日／週末或週期。</li>
+<li>Eligibility、bot filtering 與 trigger 定義是否會在 treatment 後改變。</li>
+<li>Delayed outcome 是否對最後一批單位完整觀察。</li>
+<li>若結果缺失可能受 treatment 影響，單純膨脹樣本量不能消除 bias。</li>
+<li>若採序列設計，應使用該 stopping rule 的 maximum 與 expected sample size，而非固定樣本公式。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>規劃同時產出招募量、資料成熟日與最早可決策日；不以「跑滿兩週」代替真正的樣本與成熟度要求，也不以「跑到顯著」決定 duration。</p>
+<h3 id="4-icc">步驟 4：以 ICC 修正叢集設計</h3>
+<p><code>執行目的</code></p>
+<p>在近似等大小、平行群集的 cluster、geo、household 或 team 實驗中，避免把同一叢集內高度相關的單位視為獨立。</p>
+<p><code>操作或例子</code></p>
+<p>若平均每叢集有 <code>m</code> 個單位，群內相關係數為 <code>rho</code>：</p>
+<pre><code class="language-text">design_effect = 1 + (m - 1) × rho
+effective_sample_size ≈ raw_sample_size / design_effect
+</code></pre>
+<p>此等叢集大小近似及「原始個體數不等於獨立資訊量」的限制，直接對應 <a href="https://doi.org/10.1136/bmj.e5661" target="_blank" rel="noopener noreferrer">CONSORT cluster randomised trials extension</a> 所列的 (1+(m-1)\rho) design effect；不等叢集大小須另行處理。</p>
+<p>例如 <code>m = 50</code>、<code>ICC = 0.04</code>：</p>
+<pre><code class="language-text">design_effect = 1 + 49 × 0.04 = 2.96
+</code></pre>
+<p>個體層解析樣本量若為每組 6,510，第一個近似是：</p>
+<pre><code class="language-text">cluster_adjusted_units_per_arm ≈ 6,510 × 2.96 = 19,269.6
+clusters_per_arm = ceil(19,269.6 / 50) = 386
+total_clusters = 2 × 386 = 772
+</code></pre>
+<pre><code class="language-python">from math import ceil
+
+individual_per_arm = 6_510
+mean_cluster_size = 50
+icc = 0.04
+
+design_effect = 1 + (mean_cluster_size - 1) * icc
+adjusted_per_arm = ceil(individual_per_arm * design_effect)
+clusters_per_arm = ceil(adjusted_per_arm / mean_cluster_size)
+total_clusters = 2 * clusters_per_arm
+recruited_units = total_clusters * mean_cluster_size
+
+print(f&quot;design effect: {design_effect:.2f}&quot;)
+print(f&quot;adjusted units per arm: {adjusted_per_arm}&quot;)
+print(f&quot;minimum clusters per arm: {clusters_per_arm}&quot;)
+print(f&quot;total clusters: {total_clusters}&quot;)
+print(f&quot;recruited units after whole-cluster rounding: {recruited_units}&quot;)
+</code></pre>
+<p>這只是等大小、交換型 ICC、兩臂各自向上取整的平行群集近似。叢集大小不均、叢集數很少或 spillover 需要以 cluster-level data-generating process 模擬，分析也須使用 cluster-level estimator、cluster-robust SE 或適當階層模型。Switchback 不能直接套用 (1+(m-1)\rho)：它還要重播實際隨機 schedule、時間自相關、carryover、history 與 estimator。</p>
+<p><code>預期結果</code></p>
+<p>讀者能說明 raw users 與 independent clusters 的差別，並在 power plan 中同時報告叢集數、每叢集大小、ICC 假設與敏感度範圍。</p>
+<h3 id="5-stratification">步驟 5：在設計端使用 stratification 與配對隨機化</h3>
+<p><code>執行目的</code></p>
+<p>利用處置前、強烈預測 outcome 的特徵改善平衡並降低估計變異；同時確保 assignment、estimator、uncertainty 與 power plan 都保留同一 strata 或 pair 結構。</p>
+<p><code>操作或例子</code></p>
+<h4 id="51-strata">5.1 先使用可管理的 strata</h4>
+<p>假設 baseline conversion 在新舊使用者差異很大，可先依 <code>new_user</code> 與市場建立少量 strata，再在各 stratum 內做相同 allocation 的隨機化。</p>
+<pre><code class="language-text">stratum h effect_hat = mean(Y_treatment,h) - mean(Y_control,h)
+overall effect_hat = sum_h weight_h × effect_hat_h
+</code></pre>
+<p>操作原則：</p>
+<ol>
+<li>Strata 只使用 randomization 前已知且不受 treatment 影響的變數。</li>
+<li>數量保持可管理，避免產生大量很小或空的 treatment-by-stratum cells。</li>
+<li>Allocation 與 block size 在每個 stratum 內預先設定。</li>
+<li>分析時保留 stratification 資訊，例如 stratum fixed effects 或 design-consistent weighting。</li>
+<li>Power calculation 或 simulation 重現相同 stratified assignment。</li>
+</ol>
+<p>不能把「分層後看起來很平衡」當成可忽略設計的理由。Bugni、Canay 與 Shaikh 顯示，在固定有限 strata 的 covariate-adaptive randomization 下，ordinary two-sample t inference 可能保守，在部分不等配置下甚至可能超過標稱錯誤率；有效調整須對齊實際分層與分派比例（<a href="https://doi.org/10.1080/01621459.2017.1375934" target="_blank" rel="noopener noreferrer">Bugni, Canay, and Shaikh, 2018</a>）。因此本章要求分析與 power simulation 重播同一 assignment mechanism；該論文的漸近結果不等於所有小 strata 都自動安全。</p>
+<h4 id="52">5.2 建立配對隨機設計</h4>
+<p><code>配對隨機化 (matched-pair randomization)</code> 是 size-two block design：先依處置前資訊把相似單位或群集固定成 pair，再於每對內隨機選一側接受 treatment。它不是先觀察 treatment 或 outcome 後進行的 observational matching。Imai 的<a href="https://doi.org/10.1002/sim.3337" target="_blank" rel="noopener noreferrer">設計式分析</a>直接以處置前 pairing 與 pair 內 randomization 為基礎推導 matched-pair estimator、variance 與相對效率；cluster pair 的設計與分析邊界亦見 Imai、King 與 Nall 的<a href="https://doi.org/10.1214/08-STS274" target="_blank" rel="noopener noreferrer">matched-pair cluster-randomized experiments</a>。</p>
+<p>先鎖定 pairing contract：</p>
+<pre><code class="language-text">eligible population and cutoff timestamp
+pairing unit / assignment unit
+pre-treatment matching variables and transformations
+distance metric / exact-match rules / caliper
+pairing algorithm, seed and version
+unmatched-unit policy
+pair_id and pair membership snapshot
+within-pair assignment mechanism
+estimand, pair weights and broken-pair policy
+</code></pre>
+<p>Pairing 只能使用 assignment 前已存在且不受 treatment 影響的變數。若 pair 的單位是 workspace，可用地區、處置前 seat band、前 28 日 active-member rate 與 note-creation rate；不能用 Starter Map 曝露、render 成功、實驗後活躍度或任何 mediator。若某單位在 randomization 前不再符合資格，可依鎖定規則重新產生尚未指派的 pairs 並升版；第一個 pair 內 assignment 發生後，不得因 balance、outcome 或 missingness 重配。</p>
+<p>對 pair (j=1,\ldots,J) 的兩個單位 (a,b)，先擲一次公平硬幣：</p>
+<pre><code class="language-text">R_j ~ Bernoulli(0.5)
+Z_ja = R_j
+Z_jb = 1 - R_j
+</code></pre>
+<p>因此每對必須恰有一個 treatment、一個 control。Assignment log 至少保存 <code>pair_id</code>、兩個 unit IDs、pairing version、random draw／hash、兩側 variant 與 timestamp；只把所有單位放進全域 50/50 hash，不等於 pair 內 randomization。</p>
+<p>對每個單位各有一個 outcome、pair 兩側等大小，或 estimand 是等權 cluster-average effect 時，令 (Y_{jT}) 與 (Y_{jC}) 為 pair (j) 中 treatment 與 control 的事前定義 outcome，可形成：</p>
+<pre><code class="language-text">D_j = Y_jT - Y_jC
+tau_hat_pair = mean(D_1, ..., D_J)
+</code></pre>
+<p>等權且每對兩個單位時，這也可寫成 pair fixed-effect regression：</p>
+<pre><code class="language-text">Y_ij = alpha_j + tau × Z_ij + error_ij
+</code></pre>
+<p>其中每個 pair 有自己的 (\alpha_j)。這個簡式不能直接泛化為 unequal-size cluster pairs 的 individual-average effect。若 estimand 是所有處置前合格成員的平均效果，令 (N_{jc}) 為 assignment 前固定的 cluster size、(T_{jc}) 為該 cluster 的 observed outcome total、(N=\sum_{j,c}N_{jc})，則可用保留 pair assignment probability (1/2) 的 cluster-total Horvitz–Thompson estimator：</p>
+<pre><code class="language-text">tau_hat_HT = (2 / N) × sum_j(T_jT - T_jC)
+</code></pre>
+<p>或預先指定相應的 Hájek ratio estimator：</p>
+<pre><code class="language-text">mu_hat_T = sum_j(T_jT) / sum_j(N_jT)
+mu_hat_C = sum_j(T_jC) / sum_j(N_jC)
+tau_hat_Hajek = mu_hat_T - mu_hat_C
+</code></pre>
+<p>這裡 <code>T</code>／<code>C</code> 表示 pair 內實際被指派的 cluster；不能用 treatment 改變後的 observed size 取代 (N_{jc})。HT 與 Hájek 的有限樣本性質不同，必須依 estimand、cluster-size informativeness 與 assignment mechanism 事前選定。把 cluster means 的 (D_j) 乘上一個直覺式 scalar weight，並不自動得到 individual-average effect。</p>
+<p>Middleton 與 Aronow 在完全群集隨機化下說明，直接使用常見 difference-in-means 可能無法無偏估計個體平均效果，並建立 cluster-total HT 類 estimator 與對應 variance estimator（<a href="https://doi.org/10.1515/spp-2013-0002" target="_blank" rel="noopener noreferrer">Middleton and Aronow, 2015</a>）。這支持先由 person-average estimand 推導 cluster-total estimator，但不能直接把其 complete-randomization variance 搬到 matched pairs；本章仍須保留每對一處置、一對照的 joint assignment。</p>
+<p>Uncertainty 也以 (J) 個 pairs 為獨立資訊單位。對前述等權 pair-difference estimator，近似為：</p>
+<pre><code class="language-text">D_bar = mean(D_1, ..., D_J)
+s_D² = sum_j((D_j - D_bar)²) / (J - 1)
+SE(D_bar) = s_D / sqrt(J)
+CI = D_bar ± t_(J-1, 1-alpha/2) × SE(D_bar)
+</code></pre>
+<p>不能把 <code>2J</code> 個單位視為完全隨機、互相獨立後套 ordinary two-sample SE。Unequal-size cluster pairs 的 HT／Hájek estimator 必須使用保留 pair assignment covariance 的 design-based variance／pair-level influence contribution，或在每次重播後完整重算同一 ratio estimator；不能沿用上方未加權 (s_D/\sqrt{J})。</p>
+<p>Bai、Liu、Shaikh 與 Tabord-Meehan 對 matched-pair cluster trials 直接區分是否按 cluster size 配對，研究 weighted difference-in-means、相容 variance 與 pair 內 permutation；他們也指出常見 regression t tests 在其框架下通常保守（<a href="https://doi.org/10.1016/j.jeconom.2024.105873" target="_blank" rel="noopener noreferrer">Bai et al., 2024</a>）。因此「使用權重」本身不足，權重、matching-on-size 條件與 variance 必須成套指定；該文的漸近檢定也不能被誤寫成少量 pairs 的 exact t 保證。</p>
+<p>若要採 design-based <code>隨機化推論 (randomization inference)</code>，sharp null 下只重播實際 assignment mechanism：對每個 pair 交換 treatment/control labels，完整枚舉 (2^J) 個 sign flips，或在 (J) 大時用預先固定次數的 Monte Carlo sign flips；每次都重算事前指定的 pair mean、HT 或 Hájek estimator，CI 需反演相應 randomization test。Pair 數很少時，large-sample normal／cluster-robust approximation尤其不可靠；pair permutation 的 finite-sample validity 也只適用於其明示的 null 與 assignment mechanism，不能泛化成任意 composite-null CI。</p>
+<p>Broken pair 必須 fail visibly：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>允許動作</th>
+<th>禁止動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assignment 前一側失去資格</td>
+<td>只對尚未指派單位依版本化規則重建 pairs，並更新 population count</td>
+<td>保留空 pair 或事後假裝仍為 1:1</td>
+</tr>
+<tr>
+<td>Assignment 後一側 outcome 缺失</td>
+<td>保留原 assignment；報告完整／破損 pairs、arm 與原因；依事前 missing-data estimand、敏感度分析與 data-quality gate 處理</td>
+<td>靜默 drop pair、把另一側配給新單位、用 post-treatment 特徵補 match</td>
+</tr>
+<tr>
+<td>Pair 內兩側皆缺失</td>
+<td>依相同事前規則記錄與處理，說明資訊損失</td>
+<td>當作零效果或從分母消失而不揭露</td>
+</tr>
+<tr>
+<td>Cluster 內部分成員缺失</td>
+<td>依鎖定 denominator／missingness 規則形成 cluster outcome，再作 pair contrast</td>
+<td>用 treatment 後 observed cluster size 改權重</td>
+</tr>
+</tbody>
+</table></div>
+<p>刪除一側缺失的整個 pair，通常會改變分析人口，且不自動恢復原 ATE。Bai 等人的<a href="https://doi.org/10.1002/jae.3025" target="_blank" rel="noopener noreferrer">attrition 分析</a>顯示 dropping broken pairs 所得到的 estimand 依賴額外 attrition 假設；因此「complete pairs only」只能是有明確 estimand 與假設的事前策略，不能作為萬用修復。若 outcome 因死亡、帳號刪除或其他 treatment-related 事件甚至未定義，需另做 sensitivity／partial-identification 分析，而不是一般 missing-value imputation。</p>
+<p>Power planning 以 pairs 為單位。下列簡式只適用等大小／等權 pair-difference planning；若兩側 outcome SD 都近似 (\sigma)，matched outcomes 的 pilot correlation 為 (\rho_{pair})：</p>
+<pre><code class="language-text">Var(D_j) = sigma_T² + sigma_C² - 2 × rho_pair × sigma_T × sigma_C
+equal-SD case: Var(D_j) = 2 × sigma² × (1 - rho_pair)
+required pairs J ≈ [
+    (z_(1-alpha/2) + z_(power)) × SD(D_j) / delta
+]²
+</code></pre>
+<p>Pilot correlation 應來自 historical／A/A 資料，使用同一 pairing algorithm、同一 outcome definition 與 held-out 時段估計；不能在同一小樣本反覆挑 matching variables，直到 correlation 最好看。Unequal-size、individual-average estimand 不使用這個簡式取代正式規劃；power simulation 應重播 eligibility、pair formation、pair 內 assignment、cluster sizes、HT／Hájek estimator、pair assignment covariance、broken-pair mechanism 與同一 inference rule，並對較低 (\rho_{pair}) 與較高 missingness 做敏感度情境。</p>
+<p>OrbitNote 要比較 team workspace Starter Map 與原 onboarding。Estimand 明確限定為等權 average workspace effect；以 workspace 為 assignment unit，在 assignment 前依地區、seat band、前 28 日 active-member rate 與 note-creation rate 建立 pairs，primary 是 workspace D7 activation-rate difference，實用門檻為 <code>+0.04</code>。若決策要改成人員平均效果，就必須改用上方 HT／Hájek 契約並重跑 simulation。若 historical held-out pilot 顯示 workspace outcome SD 約 <code>0.10</code>、pair correlation 約 <code>0.60</code>：</p>
+<pre><code class="language-text">SD(D_j) = sqrt(2 × 0.10² × (1 - 0.60)) ≈ 0.0894
+J ≈ ((1.96 + 0.84) × 0.0894 / 0.04)² ≈ 39.2
+</code></pre>
+<p>Normal z approximation 會向上取 <code>40 pairs = 80 workspaces</code>，但本例事前選定的 pair-mean CI 使用 (t_{J-1})，不能在 simulation 改用固定 <code>1.96</code> 而高估 power。NIST 的 Student t 表確認雙側 alpha <code>0.05</code> 應使用 (t_{0.975,\nu})，此處 (\nu=J-1)（<a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH</a>）；它只提供 quantile 定義與數值，不會自行證明 pairs 獨立、pair differences 近似常態或此 t procedure 對任意加權 estimand 有效。以下 quick simulation 以與 pair-mean CI 相同的 two-sided t rule 檢查 planning 方向；<code>student_t_critical_975</code> 是在本範例自由度範圍內使用的 Cornish–Fisher 近似，正式版本可用驗證過的 exact t quantile，並仍須重播實際 pairing 與 pair-level inference：</p>
+<pre><code class="language-python">from math import sqrt
+from random import Random
+from statistics import NormalDist, mean, stdev
+
+
+def student_t_critical_975(degrees_of_freedom):
+    z = NormalDist().inv_cdf(0.975)
+    df = float(degrees_of_freedom)
+    return (
+        z
+        + (z**3 + z) / (4 * df)
+        + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * df**2)
+        + (
+            3 * z**7
+            + 19 * z**5
+            + 17 * z**3
+            - 15 * z
+        ) / (384 * df**3)
+    )
+
+
+def paired_power(
+    pair_count,
+    true_effect=0.04,
+    outcome_sd=0.10,
+    pair_correlation=0.60,
+    repetitions=5_000,
+):
+    rng = Random(20260723 + pair_count)
+    critical_value = student_t_critical_975(pair_count - 1)
+    shared_sd = outcome_sd * sqrt(pair_correlation)
+    residual_sd = outcome_sd * sqrt(1 - pair_correlation)
+    rejections = 0
+
+    for _ in range(repetitions):
+        pair_differences = []
+        for _ in range(pair_count):
+            shared = rng.gauss(0, shared_sd)
+            outcome_a = shared + rng.gauss(0, residual_sd)
+            outcome_b = shared + rng.gauss(0, residual_sd)
+            signed_noise = (
+                outcome_a - outcome_b
+                if rng.random() &lt; 0.5
+                else outcome_b - outcome_a
+            )
+            pair_differences.append(true_effect + signed_noise)
+
+        estimate = mean(pair_differences)
+        standard_error = stdev(pair_differences) / sqrt(pair_count)
+        rejections += abs(estimate / standard_error) &gt; critical_value
+
+    power = rejections / repetitions
+    mcse = sqrt(power * (1 - power) / repetitions)
+    return power, mcse, critical_value
+
+
+for pairs in (40, 42, 47):
+    power, mcse, critical_value = paired_power(pairs)
+    print(
+        f&quot;pairs={pairs}: t-critical={critical_value:.4f}, &quot;
+        f&quot;power={power:.3f}, MCSE={mcse:.3f}&quot;
+    )
+</code></pre>
+<p>固定 seed 的 quick run 應顯示 <code>40</code> 對在 t rule 下只有約 <code>0.79</code> power，而 <code>42</code> 對約 <code>0.81</code>；因此本例把 <code>42 analyzable pairs = 84 workspaces</code> 當成暫定規劃，不把 z approximation 的 40 對誤稱為已達標。正式校準要增加 repetitions，確認 Monte Carlo uncertainty，並使用完全相同的 CI／test rule。若預估 <code>10%</code> pairs 會因純技術性、與 assignment 無關的 loss 無法形成 contrast，可把 <code>42 / 0.90</code> 向上取為 47 對作資訊量緩衝；這個膨脹不能修復 differential 或 treatment-dependent missingness。</p>
+<p>OrbitNote 審查者應能判斷：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>提案</th>
+<th>判斷</th>
+<th>原因／動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依 assignment 前 28 日資料成對，pair 內擲硬幣</td>
+<td>可進入 simulation</td>
+<td>Pairing 與 assignment 都可重播</td>
+</tr>
+<tr>
+<td>依實驗首日 activation 或 render success 重新配對</td>
+<td><code>NO-GO</code></td>
+<td>Post-treatment matching 破壞原 randomization contract</td>
+</tr>
+<tr>
+<td>Pair 內兩個 workspaces 都由全域 hash 進 treatment</td>
+<td><code>FAIL</code></td>
+<td>沒有做到 pair 內一 treatment／一 control</td>
+</tr>
+<tr>
+<td>Treatment workspace telemetry 遺失後，改配另一 control</td>
+<td><code>NO-GO</code></td>
+<td>事後 rematching；保留原 pair 並走 broken-pair gate</td>
+</tr>
+<tr>
+<td>40 對 z approximation 顯示約 80% power</td>
+<td><code>不足以通過</code></td>
+<td>同一 t rule quick run 約為 79%；不得混用 critical value</td>
+</tr>
+<tr>
+<td>42 個可分析 pairs 的 t-rule quick run 約為 81%</td>
+<td>暫定可行</td>
+<td>增加 repetitions，並以較低 pilot correlation、pair loss 與實際 estimator 做正式 simulation</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>預期結果</code></p>
+<p>重要 prognostic subgroups 在設計上具有可預期配置；若採 matched pairs，pairing variables、pair membership、pair 內 assignment、pair-difference estimator、pair-level uncertainty、broken-pair gate 與 simulation 均可重播。讀者不會在設計時配對，分析時卻假裝 simple randomization，也不會用 post-treatment matching 修補結果。</p>
+<h3 id="6-ancova-cuped-covariate-adjustment">步驟 6：使用 ANCOVA 與 CUPED 做線性 covariate adjustment</h3>
+<p><code>執行目的</code></p>
+<p>用 pre-treatment outcome information 降低 residual variance，在不改變目標效果的前提下縮窄 CI。</p>
+<p><code>操作或例子</code></p>
+<p><code>ANCOVA</code> 的基本表示：</p>
+<pre><code class="language-text">Y_i = alpha + tau × Z_i + beta × X_i + error_i
+</code></pre>
+<p>其中 <code>Z</code> 是 treatment assignment，<code>X</code> 是 pre-treatment covariate，<code>tau</code> 是調整後效果。<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products" target="_blank" rel="noopener noreferrer">FDA 完整 covariate-adjustment guidance</a> 將 baseline covariate 限定為 randomization 前資訊，並要求事前指定調整程序。為了對 treatment effect heterogeneity 更穩健，可使用 centered covariate 並允許 treatment interaction，再以 robust、randomization-consistent 或 cluster-consistent standard error 推論；這項設計式論證見 <a href="https://doi.org/10.1214/12-AOAS583" target="_blank" rel="noopener noreferrer">Lin</a>。</p>
+<p><code>CUPED</code> 原始方法以實驗前資料形成控制變量以降低 randomized comparison 的變異；下式是其線性表示（<a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">Deng et al.</a>）：</p>
+<pre><code class="language-text">Y_cuped = Y - theta × (X - E[X])
+theta = Cov(Y, X) / Var(X)
+</code></pre>
+<p>在理想線性條件下，若 <code>rho = Corr(Y, X)</code>：</p>
+<pre><code class="language-text">Var(Y_cuped) / Var(Y) ≈ 1 - rho²
+</code></pre>
+<p>安全檢查：</p>
+<ul>
+<li><code>X</code> 必須在 assignment 前量測，或能證明不受 treatment 影響。</li>
+<li>Covariate、缺失值處理與 transformation 應預先指定。</li>
+<li>若不同 treatment arm 的 covariate relationship 不同，分析應允許 interaction 或用穩健 estimator。</li>
+<li>使用同一 randomization unit 聚合 <code>X</code> 與 <code>Y</code>。</li>
+<li>報告 raw 與 adjusted estimate、SE、CI，以及實際 variance reduction。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>讀者能推導 theta 的角色，知道高度 outcome-predictive 的 pre-period covariate 可提高精度；也知道 adjustment 不應系統性改大 effect estimate。</p>
+<h3 id="7-cuped-cupac">步驟 7：將 CUPED 擴展為 CUPAC</h3>
+<p><code>執行目的</code></p>
+<p>在單一 pre-period metric 線性預測力有限時，使用多個 pre-treatment features 建立 outcome prediction，再把預測值作為調整 covariate。</p>
+<p><code>操作或例子</code></p>
+<p>令：</p>
+<pre><code class="language-text">M_i = f(X_i,pre)
+Y_adjusted,i = Y_i - theta × (M_i - mean(M))
+</code></pre>
+<p><code>CUPAC</code> 的核心不是使用「最強 ML 模型」，而是產生不受 treatment 影響、對 outcome 有 out-of-sample 預測力的 prognostic score。<a href="https://papers.nips.cc/paper/2021/hash/488b084119a1c7a4950f00706ec7ea16-Abstract.html" target="_blank" rel="noopener noreferrer">Guo et al.</a> 對此類 machine-learning adjustment 使用 cross-fitting，目的正是避免 overfitting bias，並在其條件下建立一致性與漸近常態性。</p>
+<p>必要防線：</p>
+<ol>
+<li>Features 在 assignment 前已存在。</li>
+<li>不使用 treatment assignment、post-treatment event、mediator 或由 treatment 改變的缺失旗標。</li>
+<li>模型使用獨立歷史資料訓練，或在 experiment sample 內使用 cross-fitting 產生 out-of-fold prediction。</li>
+<li>每個 fold 的 prediction 只能來自未包含該 observation outcome 的模型。</li>
+<li>模型版本、feature availability 與 scoring time 被鎖定。</li>
+<li>最終 estimator 與 standard error 對 cross-fitting、clustering 與 assignment design 有效。</li>
+<li>以 Type I error、coverage、bias 與 variance reduction 驗證，而非只看 prediction R²。</li>
+</ol>
+<pre><code class="language-mermaid">flowchart LR
+    PRE[&quot;Pre-treatment features&quot;] --&gt;|&quot;train on historical or other folds&quot;| M[&quot;Outcome model&quot;]
+    M --&gt;|&quot;out-of-sample score&quot;| S[&quot;CUPAC covariate&quot;]
+    S --&gt;|&quot;adjust randomized comparison&quot;| E[&quot;Treatment-effect estimator&quot;]
+    POST[&quot;Post-treatment data&quot;] -.-&gt;|&quot;禁止直接洩漏&quot;| M
+</code></pre>
+<p><code>預期結果</code></p>
+<p>讀者能寫出 CUPAC 的資料邊界與 cross-fitting plan，並說明 CUPAC 是 estimator pipeline 的一部分，不是將實驗變成 observational prediction。</p>
+<h3 id="8-simulation-operating-characteristics">步驟 8：以 simulation 驗證 operating characteristics</h3>
+<p><code>執行目的</code></p>
+<p>檢查解析公式未涵蓋的 assignment、outcome distribution、covariate adjustment 與 estimator 行為，特別是 Type I error、power、bias 與 coverage。</p>
+<p><code>操作或例子</code></p>
+<p>以下 quick-run simulation 比較未調整平均差與 CUPED。它只使用 Python 標準函式庫，可直接執行；<code>200</code> 次重複只用來快速驗證方向，正式校準必須增加重複次數並報告 Monte Carlo standard error。<a href="https://doi.org/10.1002/sim.8086" target="_blank" rel="noopener noreferrer">Morris, White, and Crowther</a> 將 estimand、data-generating mechanism、方法與 performance measures 分開規劃，並明確要求以 Monte Carlo error 表達模擬不確定性。</p>
+<pre><code class="language-python">from math import sqrt
+from random import Random
+from statistics import NormalDist, mean, variance
+
+
+def covariance(xs, ys):
+    x_bar = mean(xs)
+    y_bar = mean(ys)
+    return sum(
+        (x - x_bar) * (y - y_bar) for x, y in zip(xs, ys)
+    ) / (len(xs) - 1)
+
+
+def group_effect_and_se(values, assignments):
+    treatment = [y for y, z in zip(values, assignments) if z == 1]
+    control = [y for y, z in zip(values, assignments) if z == 0]
+    effect = mean(treatment) - mean(control)
+    se = sqrt(
+        variance(treatment) / len(treatment)
+        + variance(control) / len(control)
+    )
+    return effect, se
+
+
+def one_experiment(rng, n_per_arm, true_effect):
+    assignments = [0] * n_per_arm + [1] * n_per_arm
+    rng.shuffle(assignments)  # complete randomization
+
+    pre = [rng.gauss(0, 1) for _ in assignments]
+    outcome = [
+        true_effect * z + 0.8 * x + rng.gauss(0, 1)
+        for z, x in zip(assignments, pre)
+    ]
+
+    raw_effect, raw_se = group_effect_and_se(outcome, assignments)
+
+    theta = covariance(pre, outcome) / variance(pre)
+    pre_bar = mean(pre)
+    adjusted = [
+        y - theta * (x - pre_bar)
+        for x, y in zip(pre, outcome)
+    ]
+    cuped_effect, cuped_se = group_effect_and_se(adjusted, assignments)
+    return raw_effect, raw_se, cuped_effect, cuped_se
+
+
+def rejection_rates(true_effect, repetitions=200):
+    rng = Random(20260723)
+    z_critical = NormalDist().inv_cdf(0.975)
+    raw_rejections = 0
+    cuped_rejections = 0
+    raw_ses = []
+    cuped_ses = []
+    raw_effects = []
+    cuped_effects = []
+    raw_covered = 0
+    cuped_covered = 0
+
+    for _ in range(repetitions):
+        raw_effect, raw_se, cuped_effect, cuped_se = one_experiment(
+            rng=rng,
+            n_per_arm=200,
+            true_effect=true_effect,
+        )
+        raw_rejections += abs(raw_effect / raw_se) &gt; z_critical
+        cuped_rejections += abs(cuped_effect / cuped_se) &gt; z_critical
+        raw_covered += (
+            raw_effect - z_critical * raw_se
+            &lt;= true_effect
+            &lt;= raw_effect + z_critical * raw_se
+        )
+        cuped_covered += (
+            cuped_effect - z_critical * cuped_se
+            &lt;= true_effect
+            &lt;= cuped_effect + z_critical * cuped_se
+        )
+        raw_effects.append(raw_effect)
+        cuped_effects.append(cuped_effect)
+        raw_ses.append(raw_se)
+        cuped_ses.append(cuped_se)
+
+    raw_rate = raw_rejections / repetitions
+    cuped_rate = cuped_rejections / repetitions
+    return {
+        &quot;raw_rejection_rate&quot;: raw_rate,
+        &quot;cuped_rejection_rate&quot;: cuped_rate,
+        &quot;raw_rate_mcse&quot;: sqrt(raw_rate * (1 - raw_rate) / repetitions),
+        &quot;cuped_rate_mcse&quot;: sqrt(
+            cuped_rate * (1 - cuped_rate) / repetitions
+        ),
+        &quot;raw_bias&quot;: mean(raw_effects) - true_effect,
+        &quot;cuped_bias&quot;: mean(cuped_effects) - true_effect,
+        &quot;raw_rmse&quot;: sqrt(
+            mean((effect - true_effect) ** 2 for effect in raw_effects)
+        ),
+        &quot;cuped_rmse&quot;: sqrt(
+            mean((effect - true_effect) ** 2 for effect in cuped_effects)
+        ),
+        &quot;raw_coverage&quot;: raw_covered / repetitions,
+        &quot;cuped_coverage&quot;: cuped_covered / repetitions,
+        &quot;raw_mean_se&quot;: mean(raw_ses),
+        &quot;cuped_mean_se&quot;: mean(cuped_ses),
+        &quot;raw_mean_ci_width&quot;: 2 * z_critical * mean(raw_ses),
+        &quot;cuped_mean_ci_width&quot;: 2 * z_critical * mean(cuped_ses),
+    }
+
+
+print(&quot;null / estimated Type I error:&quot;, rejection_rates(0.0))
+print(&quot;alternative / estimated power:&quot;, rejection_rates(0.12))
+</code></pre>
+<p>正式 simulation 應逐次重現：</p>
+<pre><code class="language-text">population generation
+→ eligibility
+→ randomization
+→ compliance / exposure
+→ outcome and missingness
+→ estimator and SE
+→ multiplicity / stopping rule
+→ decision
+</code></pre>
+<p>每個 scenario 至少報告：</p>
+<ul>
+<li>Empirical Type I error。</li>
+<li>Power at practical effect，以及一條 effect-size curve。</li>
+<li>Estimator bias 與 RMSE。</li>
+<li>CI coverage 與平均寬度。</li>
+<li>Expected 與 maximum sample size。</li>
+<li>Monte Carlo standard error：</li>
+</ul>
+<pre><code class="language-text">MCSE(rate_hat) = sqrt(rate_hat × (1-rate_hat) / repetitions)
+</code></pre>
+<p><code>預期結果</code></p>
+<p>Quick run 應顯示 CUPED 的平均標準誤、RMSE 與區間寬度低於未調整估計，並同時輸出 rejection rate 的 MCSE、bias 與 coverage。<code>200</code> 次重複只檢查程式與方向，不能據此宣稱 Type I error、power 或 coverage 已達標；正式校準要增加重複次數、事前設定容許範圍，並在不符合時修正設計或 estimator，而不是選擇最好看的 simulation seed。</p>
+<h3 id="9">步驟 9：建立、分析並確認部分因子設計</h3>
+<p><code>執行目的</code></p>
+<p>當多個可獨立操控的二水準因素形成太多完整組合時，以較少 cells 篩選主效應與事前指定的交互作用，同時把無法分離的 <code>別名混淆 (aliasing)</code>、識別假設與後續確認成本寫進設計契約。</p>
+<p><code>操作或例子</code></p>
+<h4 id="91-fraction">9.1 先確認問題適合 fraction</h4>
+<p>有 <code>k</code> 個二水準因素時，<code>全因子設計 (full factorial design)</code> 需要 <code>2^k</code> 個 treatment combinations。Regular <code>部分因子設計 (fractional factorial design)</code> 只取其中 <code>1 / 2^p</code>：</p>
+<pre><code class="language-text">number_of_cells = 2^(k-p)
+k = 二水準因素數
+p = 獨立生成元 (generator) 數
+fraction = 1 / 2^p
+</code></pre>
+<p><a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH 的構造規則</a>說明 <code>2^(k-p)</code> 設計以 <code>k-p</code> 個基本欄建立全因子矩陣，再以 <code>p</code> 個生成元 (generators) 產生其餘欄；正確選出的二水準 fraction 可維持平衡與正交，但省下的 cells 會轉成 alias，而不是免費資訊。</p>
+<p>只有同時滿足以下條件才繼續：</p>
+<ol>
+<li>每個 factor 都有明確的 low／high 版本，且所有被選 combinations 都可安全、同時交付。</li>
+<li>決策目標是篩選少數活躍因素，或只需估計預先列出的可識別 contrasts。</li>
+<li>團隊能在看資料前列出哪些 interaction 可以合理視為很小，以及判斷錯誤的產品代價。</li>
+<li>每個單位會被共同隨機指派到一個完整 factor vector；assignment log 能重建所有 factor levels、生成元、fraction sign 與版本。</li>
+<li>Primary、guardrails、分析尺度、multiplicity 與確認階段已事前指定。</li>
+</ol>
+<p>若某個組合本身無效或不安全、三個以上水準或曲率是主要問題、關鍵 interaction 必須在第一階段單獨識別，或因素之間有強干擾／時間殘留，fraction 不是合適捷徑。</p>
+<h4 id="92-24-1-cells">9.2 用 <code>2^(4-1)</code> 建立八個 cells</h4>
+<p>假設 OrbitNote 想同時篩選四個二元產品因素：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th><code>-1</code> low</th>
+<th><code>+1</code> high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td>原 onboarding copy</td>
+<td>精簡 onboarding copy</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>Checklist 預設關閉</td>
+<td>Checklist 預設開啟</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>空白 workspace</td>
+<td>Sample workspace</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>不顯示提醒</td>
+<td>顯示一次性提醒</td>
+</tr>
+</tbody>
+</table></div>
+<p>完整設計需要 <code>2^4 = 16</code> cells。先選半 fraction <code>2^(4-1) = 8</code> cells，使用生成元：</p>
+<pre><code class="language-text">D = A × B × C
+</code></pre>
+<p>因為二水準欄的平方皆為 <code>I = +1</code>，兩側乘上 <code>D</code> 得到定義關係：</p>
+<pre><code class="language-text">I = A × B × C × D
+</code></pre>
+<p><code>I</code> 是全為 <code>+1</code> 的 identity column。生成元指定如何由基本欄製造新 factor 欄；定義關係則收集生成元及其乘積所形成的 words。對一般 <code>2^(k-p)</code> regular fraction，共有 <code>p</code> 個獨立生成元，而定義關係含 <code>2^p</code> 個 elements（若不計 <code>I</code>，則有 <code>2^p - 1</code> 個非平凡 words）。這些關係與 alias 的推導規則見 <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">NIST 的 fractional factorial specifications</a>。</p>
+<p>執行以下標準函式庫程式，建立八個 cells 並驗證 alias：</p>
+<pre><code class="language-python">from itertools import product
+
+
+def multiply_columns(row, word):
+    value = 1
+    for letter in word:
+        value *= row[letter]
+    return value
+
+
+runs = []
+for run_id, (a, b, c) in enumerate(product((-1, 1), repeat=3), start=1):
+    row = {&quot;A&quot;: a, &quot;B&quot;: b, &quot;C&quot;: c, &quot;D&quot;: a * b * c}
+    runs.append(row)
+    assert multiply_columns(row, &quot;ABCD&quot;) == 1
+
+aliases = [
+    (&quot;A&quot;, &quot;BCD&quot;),
+    (&quot;B&quot;, &quot;ACD&quot;),
+    (&quot;C&quot;, &quot;ABD&quot;),
+    (&quot;D&quot;, &quot;ABC&quot;),
+    (&quot;AB&quot;, &quot;CD&quot;),
+    (&quot;AC&quot;, &quot;BD&quot;),
+    (&quot;AD&quot;, &quot;BC&quot;),
+]
+
+for left, right in aliases:
+    assert all(
+        multiply_columns(row, left) == multiply_columns(row, right)
+        for row in runs
+    )
+
+print(&quot;run A B C D&quot;)
+for run_id, row in enumerate(runs, start=1):
+    print(run_id, row[&quot;A&quot;], row[&quot;B&quot;], row[&quot;C&quot;], row[&quot;D&quot;])
+print(&quot;verified aliases:&quot;, aliases)
+</code></pre>
+<p>輸出的 design matrix 是：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Run</th>
+<th style="text-align: right;"><code>A</code></th>
+<th style="text-align: right;"><code>B</code></th>
+<th style="text-align: right;"><code>C</code></th>
+<th style="text-align: right;"><code>D=ABC</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-1</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">+1</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">+1</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">-1</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">+1</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">-1</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-1</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">+1</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要照表格順序依時間發布。Online experiment 應在合格使用者進入時，以使用者為單位等機率共同隨機指派到八個 cells；若是實體 runs，則隨機化 run order。需要 blocking 或 stratification 時，必須在每個 block／stratum 內維持同一 fraction 與配置，不能任意刪除不方便的 cells。<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">NIST 構造說明</a>也明確要求實際執行時隨機化 run order。</p>
+<h4 id="93-alias-structure">9.3 在看結果前展開別名結構 (alias structure)</h4>
+<p>從 <code>I = ABCD</code> 兩側乘上任一 effect word，即可得到完整 alias：</p>
+<pre><code class="language-text">A = BCD    B = ACD    C = ABD    D = ABC
+AB = CD    AC = BD    AD = BC
+</code></pre>
+<p>因此此設計是 <code>Resolution IV</code>：定義關係最短 word <code>ABCD</code> 長度為四。<code>解析度 (resolution)</code>是最嚴重 alias 階數的摘要，不是「資料品質分數」。<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">NIST 的 Resolution III／IV／V 定義</a>可轉為：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Resolution</th>
+<th>主效應最嚴重 alias</th>
+<th>二因子 interaction 最嚴重 alias</th>
+<th>可做的有限主張</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>III</code></td>
+<td>二因子 interaction</td>
+<td>主效應或其他二因子 interactions</td>
+<td>只有在二因子 interactions 可忽略時篩選主效應</td>
+</tr>
+<tr>
+<td><code>IV</code></td>
+<td>三因子 interaction</td>
+<td>其他二因子 interaction</td>
+<td>主效應不與二因子 interaction alias；二因子 interactions 仍不能成對分離</td>
+</tr>
+<tr>
+<td><code>V</code></td>
+<td>四因子 interaction</td>
+<td>三因子 interaction</td>
+<td>主效應與二因子 interactions 不互相 alias，但仍依賴更高階 interaction 假設</td>
+</tr>
+</tbody>
+</table></div>
+<p>在這個 <code>2_IV^(4-1)</code> 案例，<code>AB</code> 欄與 <code>CD</code> 欄完全相同。若該欄的 contrast 很大，資料只能識別 <code>AB + CD</code> 的 aliased contrast；不能只因 <code>AB</code> 較符合故事，就宣稱 <code>AB</code> 是原因。同理，<code>A</code> 的欄同時包含 <code>A + BCD</code>；把三因子 interaction 視為可忽略是一項需揭露的識別假設。</p>
+<h4 id="94-sparsityhierarchy-heredity">9.4 把 sparsity、hierarchy 與 heredity 當假設，不當定律</h4>
+<p><a href="https://doi.org/10.1080/01621459.2014.914441" target="_blank" rel="noopener noreferrer">Wu 對 factorial experimentation 的整理</a>將三項經驗原則用於設計與解讀：</p>
+<ul>
+<li><code>效果稀疏原則 (effect sparsity principle)</code>：許多候選 effects 中，只有少數對 outcome 有實質影響。</li>
+<li><code>效果階層原則 (effect hierarchy principle)</code>：低階 effects 通常比高階 effects 更可能重要。</li>
+<li><code>效果遺傳原則 (effect heredity principle)</code>：interaction 較可能伴隨至少一個 parent main effect；strong heredity 更要求兩個 parents 都重要。</li>
+</ul>
+<p>它們是可被領域知識反駁的 working assumptions，不是由 randomization 保證的事實。若通知與 sample workspace 的聯合作用可能很大，即使 <code>C</code>、<code>D</code> 各自主效應很小，heredity 也可能失敗。此時不能用這三項原則替 <code>AB = CD</code> 任選答案；應改用較高 resolution、full factorial 或追加確認。</p>
+<p>在 protocol 中建立 alias ledger：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Estimable column</th>
+<th>Aliased effects</th>
+<th>事前可忽略假設</th>
+<th>假設失敗代價</th>
+<th>確認動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td><code>A + BCD</code></td>
+<td><code>BCD</code> 小於實用門檻</td>
+<td>錯選 onboarding copy</td>
+<td>新流量確認 <code>A</code></td>
+</tr>
+<tr>
+<td><code>AB</code></td>
+<td><code>AB + CD</code></td>
+<td>不假設任一為零</td>
+<td>無法選 interaction 原因</td>
+<td>補跑相反 fraction</td>
+</tr>
+<tr>
+<td><code>AC</code></td>
+<td><code>AC + BD</code></td>
+<td><code>BD</code> 小於實用門檻</td>
+<td>錯判 sample workspace 組合</td>
+<td>先確認再發布</td>
+</tr>
+<tr>
+<td><code>AD</code></td>
+<td><code>AD + BC</code></td>
+<td><code>BC</code> 小於實用門檻</td>
+<td>錯判 reminder 組合</td>
+<td>先確認再發布</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="95-estimator-power-plan">9.5 以設計一致的 estimator 與 power plan 分析</h4>
+<p>每位使用者收到完整 factor vector，並以 <code>-1/+1</code> contrast coding 建立事前指定模型：</p>
+<pre><code class="language-text">Y_i = beta_0
+    + beta_A A_i + beta_B B_i + beta_C C_i + beta_D D_i
+    + gamma_AB AB_i + gamma_AC AC_i + gamma_AD AD_i
+    + error_i
+</code></pre>
+<p>八個 cells 只有八個獨立欄；<code>AB</code> 已代表與 <code>CD</code> 共享的欄，不能再同時加入 <code>CD</code>。在上述 coding 下，<code>A</code> 欄可識別的 high-minus-low contrast 是 <code>2 × fitted beta_A</code>；只有在 <code>BCD</code> 可忽略時才能把它解讀為單獨的 <code>A</code> main effect。<code>gamma_AB</code> 對應的是 <code>AB + CD</code> 的 aliased coefficient，而非可分離的 <code>AB</code>。</p>
+<p>分析契約至少固定：</p>
+<ol>
+<li>ITT population、共同 randomization unit、八個 cells 的 allocation 與 factor-level logging。</li>
+<li>哪些 main effects 或 aliased interaction columns 是 confirmatory，及其 alpha／multiplicity 規則。</li>
+<li>Outcome scale 與 estimator。若 primary estimand 是二元 outcome 的 risk difference，可用 identity-scale marginal contrast 與 heteroskedasticity-robust SE；logistic coefficient 不會自動等於 marginal risk difference。</li>
+<li>Cluster 或 repeated-unit 結構下相符的 assignment、SE 與 simulation。</li>
+<li>每個可識別 contrast 的 MDE、precision 與 decision threshold；不要把「每 cell 人數」直接帶入獨立兩臂公式。</li>
+<li>重播八-cell assignment、可能的 interactions、missingness、guardrails、multiplicity 與決策規則的 simulation。</li>
+</ol>
+<p>Randomization 識別的是設計矩陣允許的 contrasts；它不會解除數學上相同欄位的 alias。</p>
+<h4 id="96-foldover">9.6 追加 foldover 或獨立確認</h4>
+<p><code>D=ABC</code> 的 Resolution IV 半 fraction 若出現 <code>AB=CD</code> 訊號，可用新的隨機流量補跑相反生成元 fraction：</p>
+<pre><code class="language-text">D = -A × B × C
+</code></pre>
+<p>這是 reverse-<code>D</code> 的替代折疊追加設計 (alternative foldover)；與原八個 cells 合併後形成完整 <code>2^4 = 16</code> cells，可分離原本的 alias pairs。<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3382.htm" target="_blank" rel="noopener noreferrer">NIST alternative foldover</a>說明反轉單一 factor 欄可拆解選定 alias pattern，而鏡像折疊 (mirror-image foldover) 主要用於把 Resolution III 的主效應與二因子 interactions 分開，不應誤套為此 Resolution IV 案例的通用解法。</p>
+<p>若兩個 fractions 分期執行，fraction sign 會與實驗時期綁定。合併分析至少要保留 stage／block effect；若 factor effect 可能隨時期改變，則應讓兩個 fraction signs 在同一時期並行，或在確認階段重跑必要的原始 cells。只有加法性的 period shift 可由 block adjustment 處理；不能以「已湊滿 16 cells」忽略 nonstationarity。</p>
+<p>確認策略必須在看第一階段結果前定義觸發條件：</p>
+<pre><code class="language-text">若 aliased contrast 的 CI 跨過實用門檻
+或兩個 alias 成員會導向不同產品決策
+→ 不發布歸因結論
+→ 以新流量執行相反 fraction 或較小的專用確認實驗
+→ 對確認階段套用獨立 alpha / decision rule
+</code></pre>
+<p>若只重測入選 factors，應明確說明其他 factors 固定在哪個 levels；該 follow-up 回答的是該固定情境下的 conditional interaction，不自動等於原 treatment space 的平均 interaction。第一階段的篩選資料只產生候選，不可同時當作未調整的確認證據。</p>
+<h4 id="97-no-go">9.7 寫下適用、失效與 no-go</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>判斷</th>
+<th>條件</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>適用</td>
+<td>多個可獨立操控的二水準因素、完整組合昂貴、screening 為主、alias 假設可信</td>
+<td>選擇滿足目標 contrasts 的最高可行 resolution，鎖定 generator 與確認計畫</td>
+</tr>
+<tr>
+<td>需升級</td>
+<td>少數二因子 interactions 是主要決策，Resolution IV 會把它們互相 alias</td>
+<td>改 Resolution V、full factorial 或先重排 factor columns 保護關鍵 interactions</td>
+</tr>
+<tr>
+<td>需其他設計</td>
+<td>三個以上 levels、曲率、時間 carryover、network interference 或 adaptive policy 是核心</td>
+<td>使用 response-surface、switchback、cluster/network 或 adaptive 專屬設計</td>
+</tr>
+<tr>
+<td>No-go</td>
+<td>組合不安全、assignment tuple 無法完整記錄、cells 會被任意關閉、關鍵 alias 無確認資源</td>
+<td>不啟動 fraction；縮小因素集合或改可識別的固定設計</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>預期結果</code></p>
+<p>讀者可從 <code>2^(k-p)</code> 規格產生 design matrix、由定義關係展開別名結構、正確解讀 Resolution III／IV／V，並交付 factor dictionary、生成元、cell allocation、alias ledger、analysis／power simulation 與事前確認規則。任何 aliased signal 都只被標示為候選，不被誤寫成單一 component 的因果效果。</p>
+<h3 id="10-power-variance-reduction-plan">步驟 10：鎖定 power 與 variance-reduction plan</h3>
+<p><code>執行目的</code></p>
+<p>將計算、假設與模擬變成實驗開始前可審查的契約。</p>
+<p><code>操作或例子</code></p>
+<p>最終計畫至少包含：</p>
+<pre><code class="language-text">estimand and effect scale
+randomization / analysis unit
+primary estimator and standard error
+alpha / target power / practical effect / MDE
+baseline and variance source window
+allocation and analytic sample size
+attrition and outcome maturation
+cluster count / size / ICC scenarios
+pairing variables / algorithm / pair snapshot / within-pair assignment
+pair estimator / pair weights / pair-level uncertainty / broken-pair gate
+stratification variables
+ANCOVA / CUPED / CUPAC specification
+factor dictionary / generator / defining relation / resolution
+alias ledger / estimable contrasts / foldover or confirmation rule
+missing-covariate handling
+simulation code, seed policy, scenarios and repetitions
+Type I error / power / bias / coverage acceptance criteria
+maximum duration and stopping rule
+</code></pre>
+<p>保存解析計算與 simulation 的版本、輸入與輸出。實驗後可比較 planned 與 realized variance，但不得用 realized effect 回頭宣稱原設計「其實有足夠 power」。</p>
+<p><code>預期結果</code></p>
+<p>另一位分析者可只依計畫重現樣本量與 operating characteristics；所有變異縮減步驟都有 pre-treatment 資料邊界與 fallback。</p>
+<h2 id="_5">方法選擇表</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>發生階段</th>
+<th>主要輸入</th>
+<th>適合情境</th>
+<th>核心風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Stratification</code></td>
+<td>Randomization</td>
+<td>少量強 prognostic covariates</td>
+<td>重要子群平衡、分層配置</td>
+<td>Strata 過細、分析忽略設計</td>
+</tr>
+<tr>
+<td><code>Matched-pair randomization</code></td>
+<td>Randomization + analysis</td>
+<td>處置前 pairing variables、pair 內 assignment</td>
+<td>單位／群集數有限且可形成 outcome-predictive pairs</td>
+<td>Post-treatment matching、broken-pair selection、忽略 pair-level inference</td>
+</tr>
+<tr>
+<td><code>ANCOVA</code></td>
+<td>Analysis</td>
+<td>Pre-treatment covariates</td>
+<td>一般 covariate adjustment</td>
+<td>模型、SE 或 interaction 規格錯誤</td>
+</tr>
+<tr>
+<td><code>CUPED</code></td>
+<td>Analysis</td>
+<td>Pre-period metric</td>
+<td>單一或少量穩定歷史 metric</td>
+<td>Post-treatment leakage、缺失處理</td>
+</tr>
+<tr>
+<td><code>CUPAC</code></td>
+<td>Model + analysis</td>
+<td>多個 pre-treatment features</td>
+<td>非線性或高維 outcome prediction</td>
+<td>Overfitting、cross-fitting 錯誤、模型漂移</td>
+</tr>
+<tr>
+<td><code>Fractional factorial</code></td>
+<td>Treatment-space design</td>
+<td>二水準 factors、generator、可接受的 alias 假設</td>
+<td>多因素 screening、完整 cells 成本過高</td>
+<td>將 aliased contrast 誤歸因、組合不安全、無確認資源</td>
+</tr>
+<tr>
+<td><code>Simulation</code></td>
+<td>Design validation</td>
+<td>完整 data-generating process</td>
+<td>Cluster、ratio、sequential、複雜 estimator</td>
+<td>模擬與現實不符、只報有利 scenario</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯法</th>
+<th>為何錯</th>
+<th>可執行修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先看可用流量，再把<code>最小可偵測效果 (minimum detectable effect, MDE)</code>調成剛好達到目標檢定力。</td>
+<td>MDE 是設計能力，不是業務價值；這會把「能測到什麼」誤寫成「什麼值得做」。</td>
+<td>先由使用者價值、成本與風險鎖定<code>實用門檻 (practical threshold)</code>，再以同一效果尺度計算 MDE；若 MDE 大於實用門檻，延長實驗、增加流量、降低變異或停止立項。</td>
+</tr>
+<tr>
+<td>把 events、sessions 或 page views 當成彼此獨立的樣本。</td>
+<td>同一使用者或群集內觀測相關，事件數不等於獨立資訊量；標準誤與檢定力會被高估。</td>
+<td>在計畫中同時寫下<code>隨機化單位 (randomization unit)</code>與<code>分析單位 (analysis unit)</code>；以隨機化單位聚合，或使用與指派層級一致的群集估計量、標準誤與模擬。</td>
+</tr>
+<tr>
+<td>只報原始樣本數，不報獨立群集數與<code>群內相關係數 (intracluster correlation coefficient, ICC)</code>。</td>
+<td>群集內新增單位提供的邊際資訊有限；相同總人數在不同群集數與大小分布下可有完全不同的檢定力。</td>
+<td>報告每臂群集數、群集大小分布、ICC 情境與<code>設計效應 (design effect)</code>；以低、中、高 ICC 及不等群集大小重算樣本需求。</td>
+</tr>
+<tr>
+<td>把<code>切換實驗 (switchback experiment)</code>直接代入 (1+(m-1)\rho)。</td>
+<td>平行群集近似沒有重現時段順序、時間自相關、殘留效應與實際估計量，因此不能代表 switchback 的資訊結構。</td>
+<td>固定 schedule、washout、時間特徵與估計量，依實際隨機切換規則模擬；逐一檢查殘留效應與外部衝擊情境。</td>
+</tr>
+<tr>
+<td>以固定樣本公式規劃會提前停止的序列實驗。</td>
+<td>固定終點臨界值不容許依累積結果停止；照此執行會改變第一類錯誤與檢定力。</td>
+<td>在啟動前選定固定樣本或<code>序列檢定 (sequential testing)</code>；若採序列方法，將查看時點、alpha 支出、停止界線與最終區間程序一起納入模擬。</td>
+</tr>
+<tr>
+<td>用 <code>n / (1-r)</code> 處理依處置或結果而異的 missingness。</td>
+<td>樣本膨脹只能補足在可忽略流失假設下的精確度，不能消除差異性流失造成的偏誤。</td>
+<td>先畫 missingness 機制並設定分支差異 gate；對不可忽略情境做界限或敏感度分析，假設不可信時停止因果解讀。</td>
+</tr>
+<tr>
+<td>完成<code>分層隨機化 (stratified randomization)</code>後，在分析與模擬中忽略 strata。</td>
+<td>指派機制與分析不一致，可能損失精確度，且小層或不同比例配置下會得到錯誤變異。</td>
+<td>保存 strata 與層內分派機率；主要分析納入 strata 或使用設計一致估計量，檢定力模擬重播相同層內指派。</td>
+</tr>
+<tr>
+<td>用處置、<code>曝露</code>、首日結果或 missingness 形成或更換 pairs。</td>
+<td>這些是可能受處置影響的資訊，會造成<code>處置後選擇 (post-treatment selection)</code>並破壞 pair 內隨機比較。</td>
+<td>只用處置前快照形成 pairs，凍結 pairing 演算法、版本與 pair IDs；指派後禁止重配。</td>
+</tr>
+<tr>
+<td>Pair 內只剩一側結果時靜默刪除整對或事後 rematch，卻仍宣稱原 ITT。</td>
+<td>Broken-pair 刪除可能依處置與結果選樣；rematch 也不再是原先隨機化機制。</td>
+<td>事前指定 pair 完整性 gate、缺失處理與 sensitivity analysis；保留原 pair ID，報告遺失方向，未滿足識別假設時將結論降級或停止。</td>
+</tr>
+<tr>
+<td>Pair 內隨機化後使用 ordinary independent two-sample SE。</td>
+<td>它丟棄 pair 內負 covariance 與實際指派機制，通常與 matched-pair estimator 不相容。</td>
+<td>對 (J) 個完整、獨立且等權 pairs 計算 pair differences，以 (s_d/\sqrt{J}) 為 SE，雙側區間使用 (t_{J-1})；若為不等群集大小或加權 person-average estimand，改用事前指定的 HT／Hájek estimator 與保留 pair assignment covariance 的推論，不能套用簡單等權 pair t rule。</td>
+</tr>
+<tr>
+<td><code>CUPED (Controlled-experiment Using Pre-Experiment Data)</code>使用處置後活躍度、曝露量或 mediator。</td>
+<td>共變數已受處置影響，調整可能移除真實處置路徑或引入 collider bias。</td>
+<td>將每個共變數連到帶時間戳的處置前快照，啟動前鎖定缺失規則；任何處置後欄位一律排除於主要調整。</td>
+</tr>
+<tr>
+<td>只因 adjusted estimate 較大就採用某個 adjustment。</td>
+<td>看過結果方向後選規格會產生選擇性推論；變異縮減的目標是提高精確度，不是放大效果。</td>
+<td>事前固定未調整與調整估計量的角色、共變數、interaction 與標準誤；結果後只按既定主分析報告，其餘標為敏感度分析。</td>
+</tr>
+<tr>
+<td><code>CUPAC (Control Using Predictions As Covariates)</code>在全體資料訓練後回頭預測同一批結果。</td>
+<td>In-sample 預測會把 outcome noise 帶回共變數，產生 overfitting 與不誠實的精確度。</td>
+<td>使用純歷史訓練集，或依預先固定 folds 執行<code>交叉擬合 (cross-fitting)</code>；保存 model version、feature cutoff 與每筆資料的 out-of-fold prediction。</td>
+</tr>
+<tr>
+<td>只測檢定力，不檢查第一類錯誤、偏誤與信賴區間覆蓋率。</td>
+<td>高檢定力可與錯誤率膨脹、偏誤或失真的區間同時存在，不能單獨證明程序有效。</td>
+<td>對零效果與多個非零效果情境重跑 simulation，事前設定<code>操作特性 (operating characteristics)</code>的接受範圍：第一類錯誤、檢定力、偏誤、覆蓋率與失敗率。</td>
+</tr>
+<tr>
+<td>Simulation repetitions 太少，卻把抽樣波動當成方法差異。</td>
+<td>有限重複次數本身會使檢定力與錯誤率估計波動；小差異可能只是 Monte Carlo noise。</td>
+<td>同時報告 repetitions、seed policy 與<code>蒙地卡羅標準誤 (Monte Carlo standard error)</code>；增加重複直到 Monte Carlo 不確定性小於決策容忍範圍。</td>
+</tr>
+<tr>
+<td>把 <code>2^(k-p)</code> 當成任意挑選較少 cells。</td>
+<td><code>部分因子設計 (fractional factorial design)</code>依<code>生成元 (generator)</code>形成有結構的 fraction；任意刪 cells 不保證平衡、正交或可知的混疊。</td>
+<td>啟動前保存 factor dictionary、generator、<code>定義關係 (defining relation)</code>與實際 cells，並由它們機械推導完整<code>別名結構 (alias structure)</code>。</td>
+</tr>
+<tr>
+<td>只報<code>解析度 (resolution)</code>數字，未展開決策效果的 alias chain。</td>
+<td>相同解析度的設計仍可讓不同目標 effects 混疊；單一等級不能說明某項主張是否可識別。</td>
+<td>對每個主要 effect 列出完整 alias set、可接受假設、失敗代價與後續確認方式；無法接受任一 alias 時提高解析度或改用全因子設計。</td>
+</tr>
+<tr>
+<td>在 <code>AB=CD</code> 有訊號時依產品故事任選 <code>AB</code>。</td>
+<td><code>AB</code> 與 <code>CD</code> 共用設計欄，原 fraction 只識別 aliased contrast，資料不能判定訊號來自哪一項。</td>
+<td>將讀出標為 <code>AB/CD aliased contrast</code>；以能拆解該 alias 的新增 fraction、完整因子確認或獨立兩臂實驗取得新資料後才歸因。</td>
+</tr>
+<tr>
+<td>把<code>效果稀疏原則</code>、<code>效果階層原則</code>或<code>效果遺傳原則</code>當成隨機化已證明的定律。</td>
+<td>這些只是設計與建模的工作假設；若高階或無 parent 的交互作用真實存在，歸因會失敗。</td>
+<td>在 alias ledger 逐項記錄所依賴原則、領域理由與錯判代價；對高風險效果預留確認設計，不以原則取代識別證據。</td>
+</tr>
+<tr>
+<td>對 Resolution IV 設計盲目追加鏡像<code>折疊追加設計 (foldover design)</code>。</td>
+<td>不同 foldover 拆解的 alias pattern 不同；鏡像 foldover 不必然分離當前目標 contrast。</td>
+<td>追加流量前先從新舊 defining relations 推導合併後 alias structure；只有目標 alias 被實際拆解時才執行，否則選擇性 factor foldover 或完整確認。</td>
+</tr>
+<tr>
+<td>將相反 fraction 延後執行，卻不保存 stage／block 或檢查 factor-by-period nonstationarity。</td>
+<td>時期差異可能與 fraction 共變，將時間漂移誤認為 factor effect，合併後也不再等同同期完整設計。</td>
+<td>保存 stage、calendar block 與分派版本；在模型與 simulation 納入 period effect 及 factor-by-period interaction，漂移超過事前 gate 時不合併歸因。</td>
+</tr>
+<tr>
+<td>用同一批篩選資料選出效果後，又把它當成獨立確認。</td>
+<td>Selection 與 multiplicity 使被挑中的效果向上偏，原資料不能同時充當未受選擇影響的確認證據。</td>
+<td>事前界定篩選 family 與錯誤控制；將選中效果交給新流量、獨立 holdout 或預先保留的確認階段，並明確標示探索與確認。</td>
+</tr>
+<tr>
+<td>將 factorial cell 數當成樣本數，或把每 cell 人數直接代入獨立兩臂公式。</td>
+<td>Factor effect 是跨多個 cells 的 contrast，資訊量取決於 contrast、配置、誤差結構與混疊，不等於 cell 數。</td>
+<td>為每個目標 contrast 建立 design matrix，以實際配置與分析模型計算變異；群集或重複量測時再按相依結構模擬。</td>
+</tr>
+<tr>
+<td>以 observed power 解讀完成後的不顯著結果。</td>
+<td>Observed power 是觀測效果的單調轉換，沒有增加區間以外的新資訊，容易把不確定性誤包裝成設計診斷。</td>
+<td>結果後報告效果估計值、相容信賴區間與事前 MDE；另以 planned 與 realized variance 診斷執行差異，不用 observed power 判定「有沒有作用」。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">自我檢核</h2>
+<h3 id="_8">問題</h3>
+<ol>
+<li>若規劃 MDE 從 2 個百分點降為 1 個百分點，其他條件不變，樣本量近似如何變化？</li>
+<li>50 人一 cluster、ICC 為 0.04 時，design effect 是多少？</li>
+<li>每位使用者有 20 個 events，user-level randomization 的獨立樣本數應以 users 還是 events 計？</li>
+<li>Stratification 與 CUPED 的主要差別是什麼？</li>
+<li>CUPAC 為何需要 historical holdout 或 cross-fitting？</li>
+<li>Simulation 在虛無效果下首先要檢查什麼？</li>
+<li>相關性高的 pre-period metric 是否必然可安全用於 CUPED？</li>
+<li>為何不能只依解析 power formula 決定 cluster switchback 實驗規模？</li>
+<li>四個二水準 factors 的 <code>2^(4-1)</code> 設計需要多少 cells？<code>p=1</code> 表示什麼？</li>
+<li><code>D=ABC</code> 的定義關係與三組二因子 alias pairs 是什麼？</li>
+<li>為何 Resolution IV 不能把 <code>AB=CD</code> 的訊號直接歸因為 <code>AB</code>？</li>
+<li>Effect sparsity、hierarchy 與 heredity 在 fraction 中扮演什麼角色？</li>
+<li>若 <code>AB=CD</code> 兩個成員會導向不同決策，第一階段後應如何處理？</li>
+<li>Matched-pair design 可以用哪些資料形成 pairs？Pair 內如何 assignment？</li>
+<li>等權 matched pairs 的 point estimate 與 standard error 以什麼為獨立資訊單位？</li>
+<li>Assignment 後一側 outcome 缺失時，為何不能把另一側 rematch 或直接把完整 pairs 當原 ATE？</li>
+<li>Matched-pair power planning 應如何使用 pilot correlation，且 simulation 必須重播哪些步驟？</li>
+<li>Unequal-size cluster pairs 若以所有處置前合格成員的平均效果為 estimand，為何不能只替 cluster-mean pair differences 加直覺式權重？</li>
+</ol>
+<h3 id="_9">答案</h3>
+<ol>
+<li>約增加為四倍，因樣本量與 <code>1 / MDE²</code> 成比例。</li>
+<li><code>1 + (50-1)×0.04 = 2.96</code>。</li>
+<li>以 users 計；events 是同一 randomization unit 內的 repeated observations。</li>
+<li>Stratification 發生在 assignment，改善配置；CUPED 發生在 analysis，以 pre-treatment covariate 降低 residual variance。</li>
+<li>避免模型記住同一 observations 的 outcome 而造成 overfitting bias，並取得 out-of-sample prognostic score。</li>
+<li>Empirical Type I error 與 CI coverage 是否達到預設水準。</li>
+<li>不必然。它還必須在 assignment 前可得、不受 treatment 影響，且缺失與計算方式不引入 selection。</li>
+<li>它還包含 cluster-size imbalance、autocorrelation、carryover、有限 cluster 數與 design-specific estimator，解析近似可能不足。</li>
+<li><code>2^(4-1)=8</code> 個 cells；<code>p=1</code> 代表取完整 <code>2^4</code> 設計的二分之一，並需要一個獨立生成元產生第四欄。</li>
+<li><code>I=ABCD</code>；二因子 alias pairs 是 <code>AB=CD</code>、<code>AC=BD</code>、<code>AD=BC</code>。</li>
+<li>兩個 interaction columns 在該 fraction 完全相同，資料只識別共同的 aliased contrast；randomization 不能分離相同欄位。</li>
+<li>它們提供「少數低階 effects 重要、interaction 常伴隨 parent effects」的工作假設，讓 screening 可行；它們不是保證，必須揭露失敗代價並以領域知識反駁。</li>
+<li>不依該 aliased signal 做單一歸因或相應的組合發布決策；依事前規則用新流量補跑相反 fraction、較高 Resolution／full factorial，或執行有明確固定情境的專用確認實驗。</li>
+<li>只能用 assignment 前固定且不受 treatment 影響的資料，例如地區、baseline size 與 pre-period outcome；每對以一次 50/50 random draw 指定一側 treatment、另一側 control，並保存 pair membership 與 assignment version。</li>
+<li>先對每對算 (D_j=Y_{jT}-Y_{jC})，再平均 pair differences；SE 使用 (J) 個 (D_j) 的 sample SD 除以 (\sqrt{J})，或依 pair 內 sign flips 做 randomization inference。</li>
+<li>Rematching 使用 treatment 後資訊並改寫實際 assignment mechanism；dropping broken pairs 會改變分析人口，只有在額外 attrition／missingness 假設下才對特定 estimand 有效。必須保留原 assignment、揭露 broken pairs 並走事前 gate 與敏感度分析。</li>
+<li>用同一 pairing algorithm、outcome definition 與 held-out historical／A/A 資料估 (\rho_{pair})，並對較低 correlation 做敏感度；simulation 重播 eligibility、pairing、pair 內 assignment、cluster size、missingness、事前指定的 pair mean 或 HT／Hájek estimator、pair assignment covariance 與同一 inference rule。</li>
+<li>Cluster size 與 assignment 共同決定 person-average estimand 的權重與 covariance；任意 scalar weight 不保證識別該 estimand。應鎖定處置前 (N_{jc})，使用事前指定的 cluster-total HT 或 Hájek estimator，並以保留 pair assignment covariance 的 SE／randomization simulation 推論。</li>
+</ol>
+<h2 id="_10">退出條件</h2>
+<ul>
+<li>[ ] 已通過 <code>1.8</code> 全景閘門。</li>
+<li>[ ] 已固定 estimand、analysis unit、primary metric 與 practical effect。</li>
+<li>[ ] 解析樣本量計算可重現，並清楚列出公式假設。</li>
+<li>[ ] Allocation、attrition、outcome maturation 與 duration 已納入。</li>
+<li>[ ] 若為 cluster design，已報告 cluster count、size、ICC 與 design effect。</li>
+<li>[ ] 若為 matched-pair design，pairs 只用處置前資料形成，pair snapshot 與 pair 內 assignment 可重播。</li>
+<li>[ ] Matched-pair estimator、weights、pair-level SE／randomization inference、broken-pair gate 與 pilot-correlation power simulation 已預先指定。</li>
+<li>[ ] 若 unequal-size cluster pairs 的 estimand 是 person-average effect，已鎖定處置前 cluster sizes、HT／Hájek estimator 與保留 pair assignment covariance 的推論；未誤用等權 pair-mean SE。</li>
+<li>[ ] Switchback 未使用 (1+(m-1)\rho) 的平行群集近似；power plan 重播實際 schedule、時間相依、carryover 與 estimator。</li>
+<li>[ ] Stratification、ANCOVA、CUPED 或 CUPAC 的選擇及資料邊界已預先指定。</li>
+<li>[ ] 若為 fractional factorial，已保存 factor dictionary、generator、defining relation、resolution、完整 alias ledger 與可識別 contrasts。</li>
+<li>[ ] 每個 alias 假設都有失敗代價；折疊追加／確認觸發條件、獨立流量與決策規則已事前指定。</li>
+<li>[ ] Simulation 同時驗證 Type I error、power、bias 與 CI coverage。</li>
+<li>[ ] 已保存輸入、程式、scenario、repetitions 與 Monte Carlo uncertainty。</li>
+<li>[ ] 最終 power plan 可由另一位分析者重現。</li>
+</ul>
+<p>未達任一條件時，不得把實驗標示為「已具足夠 power」，也不得進入結果解讀。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本章不另建術語定義；正式定義與中英文名稱一律以中央<a href="docs/terminology.html">術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>檢定力 (statistical power)</code></td>
+<td>規劃指定替代效果下正確拒絕虛無假設的機率。</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code></td>
+<td>在指定設計、alpha、檢定力與變異下校準樣本需求。</td>
+</tr>
+<tr>
+<td><code>實用門檻 (practical threshold)</code></td>
+<td>作為產品價值輸入，不由可用樣本量反向決定。</td>
+</tr>
+<tr>
+<td><code>群內相關係數 (intracluster correlation coefficient, ICC)</code></td>
+<td>量化同一群集內觀測相關造成的獨立資訊損失。</td>
+</tr>
+<tr>
+<td><code>設計效應 (design effect)</code></td>
+<td>比較群集等相依設計與同樣原始樣本數的變異膨脹。</td>
+</tr>
+<tr>
+<td><code>分層隨機化 (stratified randomization)</code></td>
+<td>先依處置前特徵分層，再於每層內隨機指派。</td>
+</tr>
+<tr>
+<td><code>配對隨機化 (matched-pair randomization)</code></td>
+<td>先用處置前資料固定 size-two pairs，再於每對內指派一側 treatment、一側 control。</td>
+</tr>
+<tr>
+<td><code>隨機化推論 (randomization inference)</code></td>
+<td>依實際 pair 內 assignment 重播 sign flips，而不是忽略 pairs 任意排列。</td>
+</tr>
+<tr>
+<td><code>共變數分析 (analysis of covariance, ANCOVA)</code></td>
+<td>以結果為應變數，並用處置與處置前共變數調整。</td>
+</tr>
+<tr>
+<td><code>CUPED (Controlled-experiment Using Pre-Experiment Data)</code></td>
+<td>以實驗前共變數作控制變量，降低隨機估計量變異。</td>
+</tr>
+<tr>
+<td><code>CUPAC (Control Using Predictions As Covariates)</code></td>
+<td>用處置前特徵的樣本外結果預測作調整共變數。</td>
+</tr>
+<tr>
+<td><code>交叉擬合 (cross-fitting)</code></td>
+<td>讓每筆觀測的預測來自未使用該筆結果訓練的模型。</td>
+</tr>
+<tr>
+<td><code>因子設計 (factorial design)</code></td>
+<td>以 factors 的交叉組合估計主效應與交互作用。</td>
+</tr>
+<tr>
+<td><code>全因子設計 (full factorial design)</code></td>
+<td>作為 <code>2^k</code> 完整 treatment space 與 fraction 成本的比較基準。</td>
+</tr>
+<tr>
+<td><code>部分因子設計 (fractional factorial design)</code></td>
+<td>以 generator 選取有結構的 <code>2^(k-p)</code> cells，換取明示的 alias 假設。</td>
+</tr>
+<tr>
+<td><code>生成元 (generator)</code></td>
+<td>固定 regular fraction 中由基本因素欄產生其他因素欄的規則。</td>
+</tr>
+<tr>
+<td><code>定義關係 (defining relation)</code></td>
+<td>用來推導 resolution 與所有 alias sets 的 identity-word 關係集合。</td>
+</tr>
+<tr>
+<td><code>別名結構 (alias structure)</code></td>
+<td>列出共用同一設計欄、不能由原 fraction 單獨識別的 effects。</td>
+</tr>
+<tr>
+<td><code>效果稀疏原則 (effect sparsity principle)</code></td>
+<td>作為少數 effects 重要的 screening 工作假設，不當成資料已證明的事實。</td>
+</tr>
+<tr>
+<td><code>效果階層原則 (effect hierarchy principle)</code></td>
+<td>用來評估低階與高階 effects 的優先順序及失敗代價。</td>
+</tr>
+<tr>
+<td><code>效果遺傳原則 (effect heredity principle)</code></td>
+<td>用來檢查 interaction 與 parent main effects 的工作假設是否可信。</td>
+</tr>
+<tr>
+<td><code>折疊追加設計 (foldover design)</code></td>
+<td>以新流量追加選定的相反 fraction，拆解目標 alias pattern。</td>
+</tr>
+<tr>
+<td><code>交互作用 (interaction)</code></td>
+<td>表示某 factor 的效果隨另一 factor level 改變；是否可分離由 alias structure 決定。</td>
+</tr>
+<tr>
+<td><code>別名混淆 (aliasing)</code></td>
+<td>判斷哪些 effects 共用同一 design column，不能由該 fraction 單獨識別。</td>
+</tr>
+<tr>
+<td><code>解析度 (resolution)</code></td>
+<td>以 defining relation 最短 word 長度摘要最嚴重的 alias 階數。</td>
+</tr>
+<tr>
+<td><code>操作特性 (operating characteristics)</code></td>
+<td>以重複實驗檢查第一類錯誤、檢定力、偏誤、覆蓋率與樣本行為。</td>
+</tr>
+<tr>
+<td><code>蒙地卡羅標準誤 (Monte Carlo standard error)</code></td>
+<td>量化有限模擬重複次數對操作特性估計造成的誤差。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_11">參考來源</h2>
+<ul>
+<li>Stata, <a href="https://www.stata.com/manuals/pss-2powertwoproportions.pdf" target="_blank" rel="noopener noreferrer"><code>power twoproportions</code> — Power analysis for a two-sample proportions test</a>：兩個獨立比例的大樣本假設、power equation、allocation 與 sample-size methods。</li>
+<li>Fleiss, Tytun &amp; Ury, <a href="https://doi.org/10.2307/2529990" target="_blank" rel="noopener noreferrer">A Simple Approximation for Calculating Sample Sizes for Comparing Independent Proportions</a>：本章 closed-form planning formula 的直接來源。</li>
+<li>Campbell et al., <a href="https://www.bmj.com/content/345/bmj.e5661" target="_blank" rel="noopener noreferrer">CONSORT 2010 statement: extension to cluster randomised trials</a>：cluster randomization、ICC、樣本量與分析需明確報告。</li>
+<li>Imai, <a href="https://doi.org/10.1002/sim.3337" target="_blank" rel="noopener noreferrer">Variance identification and efficiency analysis in randomized experiments under the matched-pair design</a>：處置前 pairing、pair 內 randomization、matched-pair estimator 與 design-based variance。</li>
+<li>Imai, King, and Nall, <a href="https://doi.org/10.1214/08-STS274" target="_blank" rel="noopener noreferrer">The Essential Role of Pair Matching in Cluster-Randomized Experiments</a>：matched-pair cluster design、效率、power 與相符分析。</li>
+<li>Bai, Hsieh, Liu, and Tabord-Meehan, <a href="https://doi.org/10.1002/jae.3025" target="_blank" rel="noopener noreferrer">Revisiting the analysis of matched-pair and stratified experiments in the presence of attrition</a>：broken pairs、dropping rules、attrition assumptions 與 estimand 邊界。</li>
+<li>Bugni, Canay, and Shaikh, <a href="https://doi.org/10.1080/01621459.2017.1375934" target="_blank" rel="noopener noreferrer">Inference Under Covariate-Adaptive Randomization</a>：分層／covariate-adaptive assignment 下 ordinary inference 的失效邊界與設計相容調整。</li>
+<li>Middleton and Aronow, <a href="https://doi.org/10.1515/spp-2013-0002" target="_blank" rel="noopener noreferrer">Unbiased Estimation of the Average Treatment Effect in Cluster-Randomized Experiments</a>：群集指派、個體平均 estimand、cluster-total HT 類 estimator 與設計式 variance；不是 matched-pair variance 的直接替代。</li>
+<li>Bai, Liu, Shaikh, and Tabord-Meehan, <a href="https://doi.org/10.1016/j.jeconom.2024.105873" target="_blank" rel="noopener noreferrer">Inference in Cluster Randomized Trials with Matched Pairs</a>：cluster-size matching、weighted estimator、相容 variance、常見 regression t test 邊界與 pair 內 randomization test。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm" target="_blank" rel="noopener noreferrer">Critical Values of the Student's t Distribution</a>：one-sided／two-sided t critical values 與自由度查表；不提供 matched-pair 設計有效性的證明。</li>
+<li>Deng, Xu, Kohavi, and Walker, <a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data</a>：CUPED 在 online experiments 的原始方法。</li>
+<li>Lin, <a href="https://doi.org/10.1214/12-AOAS583" target="_blank" rel="noopener noreferrer">Agnostic Notes on Regression Adjustments to Experimental Data</a>：randomized experiments 中 regression adjustment 與 treatment interaction 的設計式論證。</li>
+<li>U.S. FDA, <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products" target="_blank" rel="noopener noreferrer">Adjusting for Covariates in Randomized Clinical Trials for Drugs and Biological Products</a>：pre-randomization covariates、標準誤與 covariate adjustment 的完整官方指南。</li>
+<li>Guo et al., <a href="https://papers.nips.cc/paper/2021/file/488b084119a1c7a4950f00706ec7ea16-Paper.pdf" target="_blank" rel="noopener noreferrer">Machine Learning for Variance Reduction in Online Experiments</a>：outcome prediction、cross-fitting 與機器學習變異縮減。</li>
+<li>Morris, White, and Crowther, <a href="https://doi.org/10.1002/sim.8086" target="_blank" rel="noopener noreferrer">Using simulation studies to evaluate statistical methods</a>：simulation 的 estimand、data-generating mechanism、performance measures 與 Monte Carlo uncertainty。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">Fractional factorial design specifications and design resolution</a>：<code>2^(k-p)</code>、generators、defining relation、alias structure 與 Resolution III／IV／V。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3345.htm" target="_blank" rel="noopener noreferrer">Use of fractional factorial designs</a>：screening 與 higher-resolution interaction investigation 的適用邊界。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3382.htm" target="_blank" rel="noopener noreferrer">Alternative foldover designs</a>：以反轉 factor 欄追加 runs，拆解選定 alias pattern。</li>
+<li>Wu, <a href="https://doi.org/10.1080/01621459.2014.914441" target="_blank" rel="noopener noreferrer">Post-Fisherian Experimentation: From Physical to Virtual</a>：factorial designs 的 effect sparsity、hierarchy、heredity 與 de-aliasing 原則。</li>
+<li>DoorDash, <a href="https://careersatdoordash.com/blog/improving-experimental-power-through-control-using-predictions-as-covariate-cupac/" target="_blank" rel="noopener noreferrer">Improving Experimental Power through Control Using Predictions as Covariate (CUPAC)</a>：CUPAC 名稱、以處置前特徵建立樣本外預測共變數及其變異縮減用途。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

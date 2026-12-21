@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.7.0 — 網站遷移證據實驗室：從 frozen URL map 到 phased recovery gate" />
+  <title>2.7.0 — 網站遷移證據實驗室：從 frozen URL map 到 phased recovery gate | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/2.7.0-site-migration-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.7.0 — 網站遷移證據實驗室：從 frozen URL map 到 phased recovery gate</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1-migration">1. 先定義是哪一種 migration</a></li><li><a href="#2-policy">2. 官方契約與本站 policy 分層</a></li><li><a href="#3-evidence-topology">3. Evidence topology</a></li><li><a href="#4-frozen-denominator">4. Frozen denominator</a><ul><li><a href="#41-mapping-coverage">4.1 Mapping coverage</a></li><li><a href="#42-cohort-freeze">4.2 Cohort freeze</a></li></ul></li><li><a href="#5-mapping-disposition">5. Mapping disposition</a></li><li><a href="#6-redirect-graph">6. Redirect graph</a></li><li><a href="#7-canonicalinternal-links-sitemap">7. Canonical、internal links與 sitemap</a><ul><li><a href="#71-canonical-signal">7.1 Canonical signal</a></li><li><a href="#72-internal-link-absence-scan">7.2 Internal-link absence需要完整 scan</a></li><li><a href="#73-sitemap-roles">7.3 Sitemap roles不能混算</a></li></ul></li><li><a href="#8-crawler-identity-revisit-clock">8. Crawler identity與 revisit clock</a><ul><li><a href="#81-user-agent">8.1 不信任 User-Agent</a></li><li><a href="#82-endpoint-denominator">8.2 Endpoint denominator</a></li></ul></li><li><a href="#9-stage-gate">9. Stage gate</a></li><li><a href="#10-rollback">10. Rollback不是把時鐘倒轉</a></li><li><a href="#11-change-of-address-retention-clocks">11. Change of Address與三個 retention clocks</a></li><li><a href="#12-evidence-bundle-production-boundary">12. Evidence bundle與 production boundary</a></li><li><a href="#hands-on-phased-migration">Hands-on：重播 phased migration</a><ul><li><a href="#1-frozen-inventory-phase-contract">步驟 1：檢查 frozen inventory與 phase contract</a></li><li><a href="#2-redirect-graph">步驟 2：重建 redirect graph</a></li><li><a href="#3-internal-link-scan">步驟 3：重播 internal-link scan</a></li><li><a href="#4-currentold-monitor-sitemaps">步驟 4：分帳 current與old-monitor sitemaps</a></li><li><a href="#5-crawler-identity-endpoint-revisit">步驟 5：驗證 crawler identity與 endpoint revisit</a></li><li><a href="#6-broken-fixture-exact-fail">步驟 6：證明 broken fixture exact fail</a></li><li><a href="#7-semantic-mutations-suite">步驟 7：執行 semantic mutations與完整 suite</a></li><li><a href="#8-rollbackbundle-workspace">步驟 8：驗證 rollback、bundle與全 workspace</a></li></ul></li><li><a href="#_2">章末檢核</a></li><li><a href="#_3">參考來源</a></li></ul>
+      </details>
+<h1 id="270-frozen-url-map-phased-recovery-gate">2.7.0 — 網站遷移證據實驗室：從 frozen URL map 到 phased recovery gate</h1>
+<p>版本：<code>2.7.0</code>
+層級：實作整合
+前置章節：<a href="1.4.0-internal-linking-page-importance.html">1.4.0 — 內部連結與頁面重要性工程</a>、<a href="1.6.0-content-audit-lifecycle-governance.html">1.6.0 — 內容稽核與生命週期治理</a>、<a href="1.8.0-large-site-crawl-budget-url-space.html">1.8.0 — 大型網站抓取預算與 URL 空間治理</a>、<a href="2.2.0-crawl-log-evidence-lab.html">2.2.0 — SEO 抓取日誌證據實驗室</a>
+下一步：從 <a href="README.todo">README.todo</a> 選定一個具一手來源與可重播資料的 vertical SEO module</p>
+<h2 id="_1">本章成果</h2>
+<p>本章把網站遷移 (site migration) 從一份 launch checklist，提升成可重播、可否證且
+fail closed 的 phase gate。完成後，讀者能：</p>
+<ol>
+<li>以 frozen inventory 固定所有 old URLs，不用實際觀察到的 rows反推 denominator。</li>
+<li>分開 <code>MOVE</code>、<code>CONSOLIDATE</code>、<code>REMOVE</code> 與 <code>EXCLUDED</code>，拒絕未核准 many-to-one。</li>
+<li>由逐 hop HTTP observations 重建 redirect graph，抓出 loop、chain、temporary status、
+   wrong target與 unhealthy terminal。</li>
+<li>Reconcile target <code>200</code>／indexability／self-canonical、internal links與兩種 sitemap roles。</li>
+<li>重算 Google crawler identity，不把 User-Agent或手填 label當成 crawl evidence。</li>
+<li>用 active old endpoints加 distinct new endpoints計 crawler revisit coverage；
+   <code>RIGHT_CENSORED</code>／<code>MISSING</code> 不填零、不刪列。</li>
+<li>對 <code>PRECHECK → CANARY → RAMP → FULL → POSTCHECK → ROLLBACK</code> 分別輸出
+   <code>GO／HOLD／ROLLBACK</code>，並保留 production <code>HOLD</code>。</li>
+<li>分開 application rollback、reverse URL migration、Change of Address與 external
+   search recovery，不把本地 parity冒充即時復原。</li>
+<li>重播 broken／fixed／rollback、golden report、semantic mutations、evidence bundle
+   與七檔 byte parity。</li>
+</ol>
+<h2 id="1-migration">1. 先定義是哪一種 migration</h2>
+<p>本 lab只處理使用者可見 URL 改變的 move：</p>
+<pre><code class="language-text">old URL
+→ permanent redirect或明示 removal
+→ new URL identity
+→ Googlebot逐 URL重新抓取與處理
+</code></pre>
+<p>下列情境不可套用同一 contract：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th>使用本 lab</th>
+<th>另行處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain／subdomain改變</td>
+<td>是</td>
+<td>另加 Change of Address live步驟</td>
+</tr>
+<tr>
+<td>HTTP→HTTPS</td>
+<td>是</td>
+<td>Change of Address不適用</td>
+</tr>
+<tr>
+<td>同站 path taxonomy改變</td>
+<td>是</td>
+<td>Change of Address不適用</td>
+</tr>
+<tr>
+<td>www↔non-www</td>
+<td>是</td>
+<td>Change of Address不適用</td>
+</tr>
+<tr>
+<td>Hosting／CDN改變但 URL不變</td>
+<td>否</td>
+<td>使用 no-URL-change hosting move流程</td>
+</tr>
+</tbody>
+</table></div>
+<p>Google current guide要求先準備新站、建立 URL mapping、配置 redirects，再監控 old／new。
+它同時建議一次只改一個主要維度；若同時換 domain、CMS、layout、URL structure與內容，
+就無法辨識問題來自哪一個變更。</p>
+<h2 id="2-policy">2. 官方契約與本站 policy 分層</h2>
+<p>本 lab不把 Google recommendation改寫成不存在的絕對規則：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner</th>
+<th>本 lab的處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL move盡可能使用 server-side permanent redirect</td>
+<td>Google recommendation</td>
+<td>只接受 <code>301/308</code></td>
+</tr>
+<tr>
+<td>Redirect直接到 final target；不可避免時chain ideally不超過3、少於5</td>
+<td>Google recommendation</td>
+<td>本站更嚴格設 <code>max_redirect_hops=1</code></td>
+</tr>
+<tr>
+<td>Googlebot最多可跟10個redirect hops</td>
+<td>Google capability</td>
+<td>不當成本站 release allowance</td>
+</tr>
+<tr>
+<td>大型站可先移穩定 section</td>
+<td>Google</td>
+<td>Fixture明示 <code>SECTIONED_LARGE_SITE</code></td>
+</tr>
+<tr>
+<td>小型／中型站通常一次移全部 URLs</td>
+<td>Google</td>
+<td>不強套本 lab的 canary</td>
+</tr>
+<tr>
+<td>New target self-canonical、links更新、new sitemap</td>
+<td>Google</td>
+<td>全部進 automated reconciliation</td>
+</tr>
+<tr>
+<td>General site-move redirect通常至少保留一年</td>
+<td>Google Site Moves</td>
+<td>使用 <code>MIN_1_YEAR</code>，不擅自換算天數</td>
+</tr>
+<tr>
+<td>CoA redirect至少180天，仍有Google traffic時更久</td>
+<td>Search Console Help</td>
+<td>本站以較嚴格 <code>MIN_1_YEAR</code>涵蓋</td>
+</tr>
+<tr>
+<td>Change of Address notification／effect／cancel window</td>
+<td>Search Console Help</td>
+<td>另存 <code>180d</code>，不當 redirect expiry</td>
+</tr>
+<tr>
+<td>Crawler revisit沒有固定頻率或 recovery SLA</td>
+<td>Google</td>
+<td>Missing／censoring只輸出 <code>HOLD</code></td>
+</tr>
+<tr>
+<td>Index／rank／traffic recovery</td>
+<td>External system</td>
+<td>Synthetic fixture永遠不宣稱完成</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>301</code> 與 <code>308</code> 對 Google Search都是 permanent canonical signal；這不表示兩者的 HTTP
+method semantics完全相同。<code>302/303/307</code> 是 temporary redirect，不能拿來證明已承諾的
+永久 URL move。</p>
+<h2 id="3-evidence-topology">3. Evidence topology</h2>
+<p>七本 ledger的關係是：</p>
+<pre><code class="language-mermaid">flowchart LR
+    ST[&quot;stages.csv&quot;] --&gt;|&quot;固定 phase 與 evaluation time&quot;| MAP[&quot;url-map.csv&quot;]
+    MAP --&gt;|&quot;形成 old 與 target denominator&quot;| HTTP[&quot;http-observations.csv&quot;]
+    MAP --&gt;|&quot;形成 edge／membership expectation&quot;| LINK[&quot;internal-links.csv&quot;]
+    MAP --&gt;|&quot;形成 canonical projection&quot;| SITE[&quot;sitemap-entries.csv&quot;]
+    ST --&gt;|&quot;形成 activation clock&quot;| CRAWL[&quot;crawl-events.csv&quot;]
+    MAP --&gt;|&quot;形成 revisit endpoints&quot;| CRAWL
+    HTTP --&gt;|&quot;重算 technical gate&quot;| DER[&quot;Derived stage results&quot;]
+    LINK --&gt;|&quot;重算 signal gate&quot;| DER
+    SITE --&gt;|&quot;重算 sitemap gate&quot;| DER
+    CRAWL --&gt;|&quot;重算 revisit state&quot;| DER
+    DER --&gt;|&quot;只與答案比對&quot;| CLAIM[&quot;claims.csv&quot;]
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ledger</th>
+<th>唯一責任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stages.csv</code></td>
+<td>Scenario、stage order、scope cutoff、time、local thresholds與 rollback mode</td>
+</tr>
+<tr>
+<td><code>url-map.csv</code></td>
+<td>Frozen inventory、處置、target、cohort、equivalence與 owner</td>
+</tr>
+<tr>
+<td><code>http-observations.csv</code></td>
+<td>Old／new逐 hop status、Location、index state與 canonical</td>
+</tr>
+<tr>
+<td><code>internal-links.csv</code></td>
+<td>Complete scan與 child edge set</td>
+</tr>
+<tr>
+<td><code>sitemap-entries.csv</code></td>
+<td>Complete manifest與 current／old-monitor entries</td>
+</tr>
+<tr>
+<td><code>crawl-events.csv</code></td>
+<td>Crawler registry、log coverage及 request-level identity evidence</td>
+</tr>
+<tr>
+<td><code>claims.csv</code></td>
+<td>Expected answer key；不得作為計算輸入</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有 migration page／request target URLs使用 RFC 2606保留的 <code>.test</code> domain；
+official <code>artifact_ref</code>與 User-Agent內的官方引用除外。合成 rows只證明 verifier能重播
+contract，不代表 production response或 Google observation。</p>
+<h2 id="4-frozen-denominator">4. Frozen denominator</h2>
+<h3 id="41-mapping-coverage">4.1 Mapping coverage</h3>
+<pre><code class="language-text">N_inventory
+= freeze時 url-map.csv 的所有 inventory rows
+
+N_resolved
+= APPROVED + EXCLUDED
+
+mapping_coverage
+= N_resolved / N_inventory
+</code></pre>
+<p><code>UNRESOLVED</code> 必須留在 <code>N_inventory</code>。若 verifier改用有 HTTP observation的 rows作分母，
+最危險、最可能缺證據的 URL會自動消失。</p>
+<p>Fixed fixture固定：</p>
+<pre><code class="language-text">10 inventory rows
+├── 8 APPROVED
+└── 2 EXCLUDED
+
+8 approved mappings
+├── CANARY activates 2
+├── RAMP adds 2
+└── FULL adds 4
+
+8 active old maps
+└── 7 distinct new targets
+    └── 2 approved CONSOLIDATE rows共用1個target
+</code></pre>
+<p><code>N_active_maps</code> 與 <code>N_active_targets</code> 不能混用。Canonical只需按 distinct target驗一次；
+old redirect與crawler revisit則仍需保留每個 old endpoint。</p>
+<h3 id="42-cohort-freeze">4.2 Cohort freeze</h3>
+<p>Canary必須依 URL section／risk strata事前固定，不按 User-Agent、登入狀態或 observation
+結果動態切換。最低時間關係是：</p>
+<pre><code class="language-text">registered_at
+≤ approved_at
+≤ PRECHECK.evaluated_at
+&lt; active stage.activated_at
+≤ evidence time
+≤ active stage.evaluated_at
+</code></pre>
+<p>全部 rollout cohorts必須在 PRECHECK gate前凍結。HTTP、link與sitemap evidence出現在
+其 stage activation／window前、evaluation後，或拿 later-stage row讓 earlier gate通過，
+都屬 phase leakage。</p>
+<h2 id="5-mapping-disposition">5. Mapping disposition</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mapping state／action</th>
+<th>New target</th>
+<th>必要 evidence</th>
+<th>Active後 old response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APPROVED／MOVE</code></td>
+<td>唯一等價 URL</td>
+<td>Approval、owner</td>
+<td><code>301/308</code></td>
+</tr>
+<tr>
+<td><code>APPROVED／CONSOLIDATE</code></td>
+<td>可與同組 old URLs共用</td>
+<td>Group、equivalence review及hash</td>
+<td><code>301/308</code></td>
+</tr>
+<tr>
+<td><code>APPROVED／REMOVE</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>無等價 successor理由</td>
+<td><code>404/410</code></td>
+</tr>
+<tr>
+<td><code>EXCLUDED／EXCLUDE</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>Exclusion reason</td>
+<td>不進 rollout</td>
+</tr>
+<tr>
+<td><code>UNRESOLVED</code></td>
+<td>不得假裝已知</td>
+<td>Owner需補決策</td>
+<td><code>HOLD</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Many-to-one不是一律錯誤；未核准的 many-to-one才是錯誤。兩個 old URLs若確實被整合到
+同一個可完成相同任務的新頁，可共享 target，但必須：</p>
+<pre><code class="language-text">mapping_action = CONSOLIDATE
+AND consolidation_group_id相同
+AND activation_stage相同
+AND equivalence_status = APPROVED
+AND evidence hash可驗
+</code></pre>
+<p>把大量無關 URLs導到首頁，不能用「final status是200」掩飾，可能形成 soft-404 risk。
+本站 verifier只能抓 unapproved／irrelevant-target contract；它不冒充 Google已做出的
+soft 404 classification。</p>
+<h2 id="6-redirect-graph">6. Redirect graph</h2>
+<p>一個 old probe不是 summary row，而是逐 hop sequence：</p>
+<pre><code class="language-text">hop_index = 0..k，無缺號
+location_url[i] = response_url[i + 1]
+terminal row.location_url = NOT_APPLICABLE
+</code></pre>
+<p>Active move的本站 gate：</p>
+<pre><code class="language-text">old URL
+→ 301或308
+→ exact approved final target
+→ 200
+→ INDEXABLE
+→ self-canonical
+</code></pre>
+<p>每個 stage／map只能有一個 expected old root probe，每個 active target也只能有一個
+expected target probe；不能以一個 passing probe掩蓋另一個 contradictory <code>500／NOINDEX</code>
+probe。<code>target_id</code>也只能對應一個 <code>new_url</code>。</p>
+<p>Verifier必須從 rows重建並拒絕：</p>
+<ul>
+<li>Self-loop或跨 URL cycle。</li>
+<li><code>301 old → intermediate → target</code>，即使 final正確也超過本站一跳 policy。</li>
+<li><code>302/307</code> temporary redirect。</li>
+<li>Location指到另一個合法但錯誤的 mapped target。</li>
+<li>Target是另一個仍 active的 old URL。</li>
+<li>Terminal <code>404/5xx</code>、<code>noindex</code>、canonical回 old或 canonical到其他 target。</li>
+<li>Probe使用錯誤 deployment version或錯誤 stage時間。</li>
+</ul>
+<p>一跳 policy是風險 gate，不是 Google說二跳就失效。Stage分欄保存
+<code>max_redirect_hops_authority=LOCAL_POLICY</code>與
+<code>threshold_basis=LOCAL_POLICY_NOT_GOOGLE_SLA</code>；report輸出前者及
+<code>google_recovery_sla=NOT_AVAILABLE</code>。</p>
+<h2 id="7-canonicalinternal-links-sitemap">7. Canonical、internal links與 sitemap</h2>
+<h3 id="71-canonical-signal">7.1 Canonical signal</h3>
+<p>Redirect、<code>rel=canonical</code> 與 sitemap都是 canonicalization signals，但強度與作用不同；
+它們不是 Google selection guarantee。本站能驗的是自身 signals一致：</p>
+<pre><code class="language-text">active new target
+├── direct HTTP 200
+├── index_state = INDEXABLE
+├── declared_canonical = self
+├── current internal links直接指 self
+└── CANONICAL_CURRENT sitemap投影包含 self
+</code></pre>
+<h3 id="72-internal-link-absence-scan">7.2 Internal-link absence需要完整 scan</h3>
+<p>只保存找到的 edges不能證明「old links為零」。每個 stage要先有 complete <code>SCAN</code> row，
+再以 child-set digest綁定所有 <code>EDGE</code> rows。PRECHECK固定 source roster及受影響 locators；
+後續刪除一個有問題的 scan或edge都應使 denominator／digest失敗。</p>
+<p>每個 stage只允許一個 <code>SCAN</code>，每個 <code>EDGE.scan_id</code>必須 FK至它；
+<code>(source_id, dom_locator)</code>是 natural key，重複 locator不能用不同 href製造矛盾證據。
+未知 <code>record_type</code>一律 fail closed。</p>
+<p>Active edge規則：</p>
+<ul>
+<li><code>MOVE／CONSOLIDATE</code>：href直接等於 approved final target。</li>
+<li><code>REMOVE</code>：原 locator已移除或改成經核准的替代導航，不得保留 old URL。</li>
+<li>Inactive mapping：可保留 old href，但不得提前宣稱已完成 migration。</li>
+</ul>
+<h3 id="73-sitemap-roles">7.3 Sitemap roles不能混算</h3>
+<p><code>CANONICAL_CURRENT</code> 的 migration projection：</p>
+<pre><code class="language-text">inactive mapping → old URL
+active MOVE／CONSOLIDATE → distinct new target
+active REMOVE → absent
+</code></pre>
+<p><code>OLD_MIGRATION_MONITOR</code> 可暫存 redirecting old URLs，供 old→new processing觀察。Google
+current site-move guide同時提到移除 old sitemap與用 old／new兩份 sitemap監測；因此
+本 lab不捏造唯一的 retain／remove MUST，而是要求 role與 lifecycle明示。</p>
+<p>Sitemap submission只是 hint；成功提交、解析或 discovered count都不證明 URL已索引。
+每個 stage／role只允許一個 <code>MANIFEST</code>，其 <code>sitemap_url</code>、child <code>ENTRY</code>、stage與role必須
+互相綁定；未知 <code>record_type</code>及 pre-activation <code>retrieved_at</code>均拒絕。</p>
+<h2 id="8-crawler-identity-revisit-clock">8. Crawler identity與 revisit clock</h2>
+<h3 id="81-user-agent">8.1 不信任 User-Agent</h3>
+<p>Migration lab沿用 crawl-log的較嚴格本站 identity policy：</p>
+<pre><code class="language-text">Googlebot-like User-Agent
+AND source IP落在觀察到的range
+AND reverse DNS使用核准Google suffix
+AND forward DNS回到同一source IP
+= verified crawler event
+</code></pre>
+<p>Google官方將published IP ranges與reverse／forward DNS描述為兩種驗證方法；本 fixture為
+降低合成false pass而要求兩者同時通過，這是 <code>LOCAL_POLICY</code>，不是唯一官方流程。</p>
+<p>UA像 Googlebot但 DNS／IP chain失敗是 spoofed，不進 numerator。空 log若沒有完整 shard
+coverage，狀態是 <code>MISSING</code>，不是「零5xx」或「尚未被抓」。</p>
+<h3 id="82-endpoint-denominator">8.2 Endpoint denominator</h3>
+<p>官方對 move completion的逐 URL概念要求 old與new都被 Googlebot訪問。本站用下式保存
+request-level proxy：</p>
+<pre><code class="language-text">N_recovery_endpoints
+= N_active_old_maps
++ N_distinct_active_new_targets
+</code></pre>
+<p>每個 endpoint從自己的 activation time起，取第一筆 verified crawler observation。
+重複抓同一 URL一百次仍只覆蓋一個 endpoint。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Log／event state</th>
+<th>Endpoint state</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete logs且有有效event</td>
+<td><code>OBSERVED</code></td>
+<td>可計 latency</td>
+</tr>
+<tr>
+<td>Complete logs但沒有event</td>
+<td><code>RIGHT_CENSORED</code></td>
+<td><code>HOLD</code></td>
+</tr>
+<tr>
+<td>Partial／missing logs</td>
+<td><code>MISSING</code></td>
+<td><code>HOLD</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>只有每個 endpoint都有 observation，才計：</p>
+<pre><code class="language-text">crawler_revisit_completion_latency
+= max(first_verified_visit_at(endpoint) - endpoint_activation_at)
+</code></pre>
+<p>它不叫 index recovery、ranking recovery或traffic recovery。Google沒有固定 crawl
+frequency，因此官方「數週」概述不能硬編成 SLA。本 lab若保存 hours threshold，只能
+標 <code>SITE_POLICY</code>；crawler latency本身也不能自動觸發反向 migration。</p>
+<h2 id="9-stage-gate">9. Stage gate</h2>
+<p>Severity precedence固定：</p>
+<pre><code class="language-text">ROLLBACK &gt; HOLD &gt; GO
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th><code>GO</code></th>
+<th><code>HOLD</code></th>
+<th><code>ROLLBACK</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRECHECK</code></td>
+<td>Inventory、map、candidate targets、scan、sitemap、telemetry與 rollback readiness完整</td>
+<td>任一 missing、unresolved、collision或 evidence不完整</td>
+<td>尚未 exposure，不適用</td>
+</tr>
+<tr>
+<td><code>CANARY</code></td>
+<td>Frozen canary所有 active URLs通過</td>
+<td>Observation未成熟、chain超policy或coverage不足</td>
+<td>曝光後出現 loop、wrong target、critical 5xx、noindex或canonical drift</td>
+</tr>
+<tr>
+<td><code>RAMP</code></td>
+<td>累積 frozen waves及所有前序gate通過</td>
+<td>任一 active wave不完整</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>FULL</code></td>
+<td>全部 approved roster通過</td>
+<td>任一 row、scan、manifest或log缺失</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>POSTCHECK</code></td>
+<td>Technical invariant持續通過，endpoint revisit完整</td>
+<td>Censoring、report lag、live search evidence不足</td>
+<td>只在同時有critical technical defect時考慮</td>
+</tr>
+<tr>
+<td><code>ROLLBACK</code></td>
+<td>Last-known-good app artifact恢復，forward URL contract重驗且RTO通過</td>
+<td>Artifact、authority或post-probe不完整</td>
+<td>Recovery失敗，維持incident escalation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Critical failure不能被大量成功 rows平均抵銷；wrong target、loop、terminal 5xx、
+noindex與canonical drift都是 zero-tolerance。</p>
+<p>Fixed synthetic scenario可在早期 stages得到 <code>GO</code>，POSTCHECK仍會分開輸出 live search
+evidence <code>NOT_AVAILABLE</code>與 production <code>HOLD</code>。<code>GO</code>不等於可以直接在真實網站發布。</p>
+<h2 id="10-rollback">10. Rollback不是把時鐘倒轉</h2>
+<p>本 lab的 rollback mode是：</p>
+<pre><code class="language-text">APP_RELEASE_ONLY_FORWARD_URLS
+</code></pre>
+<p>也就是回復 application release，但保留已曝光的：</p>
+<pre><code class="language-text">old → new permanent redirect
+new URL → 200
+new URL → self-canonical
+internal links → new URL
+</code></pre>
+<p>它禁止自動建立 <code>new → old</code> reverse redirects。Domain move若要取消 Change of Address，
+需先移除 old→new <code>301</code>、建立 new→old <code>301</code>，再在每個 eligible old property
+取消 move；這是一場新的 reverse migration，不是 atomic undo，也沒有即時 index／traffic
+復原保證。</p>
+<p>Rollback RTO從 trigger算到最後一個 required invariant重新通過，不以第一筆成功 probe
+結束。Fixture <code>fixed／rollback</code> byte parity只證明 last-known-good snapshot可重播；
+production history仍需 append-only。</p>
+<h2 id="11-change-of-address-retention-clocks">11. Change of Address與三個 retention clocks</h2>
+<p>Change of Address只適用 domain／subdomain move，且需：</p>
+<ul>
+<li>Old及new property由同一 account擁有 owner權限。</li>
+<li>Source必須是 domain-level property，不得含 path；其下所有 paths與source protocols
+  都受此次 move影響。Destination可位於另一個 domain的 path。</li>
+<li>先完成 move與 redirects。</li>
+<li>對需要涵蓋的 old domain variants分別驗證／提交。</li>
+<li>不用於 path-only、HTTP→HTTPS、www↔non-www或 URL不變的 hosting move。</li>
+</ul>
+<p>Fixture的 <code>change_of_address_applicability=ELIGIBLE</code> 只是 scenario assertion；它沒有
+live Search Console ownership、property或tool precheck evidence，因此
+<code>change_of_address_state=NOT_AVAILABLE</code>，不能把 synthetic eligibility升格成已可提交。</p>
+<p>General Google Search redirect文件接受 permanent <code>301/308</code>；Change of Address Help的
+準備與抽查文字則明列 <code>301</code>。因此 domain move的live CoA precheck需另按該tool契約確認
+sample <code>301</code>，不能只拿本 synthetic general redirect gate的 <code>308 PASS</code>代替。</p>
+<p>三個 clock不能共用一欄：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Clock</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General site-move redirect retention</td>
+<td><code>MIN_1_YEAR</code></td>
+</tr>
+<tr>
+<td>CoA Help redirect minimum</td>
+<td><code>MIN_180_DAYS_AND_LONGER_WITH_GOOGLE_TRAFFIC</code></td>
+</tr>
+<tr>
+<td>Old domain control</td>
+<td><code>MIN_1_YEAR</code></td>
+</tr>
+<tr>
+<td>Change of Address notification／effect／cancel window</td>
+<td><code>180d</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>本站 gate採較嚴格的 <code>MIN_1_YEAR</code>，同時滿足CoA的最低180天要求。<code>180d</code>工具期不是
+「第181天可拆 redirect」；若 old URL仍有 Search traffic，redirect應保留更久。</p>
+<h2 id="12-evidence-bundle-production-boundary">12. Evidence bundle與 production boundary</h2>
+<p>Completed bundle至少綁定：</p>
+<ul>
+<li>Fixture schema、contract version及 length-framed fixture SHA-256。</li>
+<li><code>stages.csv</code>、<code>url-map.csv</code>、HTTP、link、sitemap、crawl artifacts的實際 bytes hashes。</li>
+<li>Official source checked date、artifact collection time與 owner。</li>
+<li>Synthetic phase results、right-censored／missing states。</li>
+<li>Rollback artifact、mode、trigger／completion與 RTO。</li>
+<li>Change of Address eligibility／submission state。</li>
+<li>Crawler revisit與 aggregate search-recovery evidence分欄；derived report再將
+  index／traffic／ranking各自標為 <code>NOT_AVAILABLE</code>。</li>
+<li>Production decision固定 <code>HOLD</code>。</li>
+</ul>
+<p>URL Inspection可用於 sample Google-view觀察，但不能還原 hop-by-hop status／Location；
+Search Console aggregate也不能取代 frozen URL population或 request-level logs。Production
+資料不得提交 private URLs、cookies、IP、raw Search Console exports或使用者資料到公開
+fixture。</p>
+<h2 id="hands-on-phased-migration">Hands-on：重播 phased migration</h2>
+<p>以下命令都從 <code>/Users/shuk/projects/research/seo</code> 執行。</p>
+<h3 id="1-frozen-inventory-phase-contract">步驟 1：檢查 frozen inventory與 phase contract</h3>
+<p><code>執行目的：</code>先確認 denominator、cohort、retention及 official／local boundary，而不是先看
+有成功 response的 URLs。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">head -n 4 labs/site-migration/fixtures/fixed/stages.csv
+awk -F, 'NR==1 || $7==&quot;APPROVED&quot; || $7==&quot;EXCLUDED&quot; {
+  print
+}' labs/site-migration/fixtures/fixed/url-map.csv
+python3 scripts/verify_site_migration_lab.py --fixture fixed \
+  &gt; /tmp/site-migration-fixed-report.txt
+grep -E 'inventory|approved|excluded|distinct|active_maps|active_targets|retention|change_of_address|production' \
+  /tmp/site-migration-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code>Inventory固定 <code>10</code> rows、<code>8</code> approved、<code>2</code> excluded；FULL顯示 <code>8</code> active
+maps與 <code>7</code> distinct targets。Report分開 <code>MIN_1_YEAR</code>、<code>180d</code>與production <code>HOLD</code>。</p>
+<p><code>失敗處理：</code>若數量不同，先檢查 duplicate／missing inventory、mapping state或
+consolidation group；不可刪 row或改 report取得綠燈。</p>
+<p><code>證據產物：</code>Frozen map rows、stage rows與 fixed report。</p>
+<h3 id="2-redirect-graph">步驟 2：重建 redirect graph</h3>
+<p><code>執行目的：</code>證明 old URL是直接 permanent redirect到核准 final target，且new target是
+direct <code>200</code>、indexable及self-canonical。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || ($3==&quot;ST-FULL&quot; &amp;&amp;
+  ($7==&quot;OLD_REDIRECT&quot; || $7==&quot;NEW_DIRECT&quot;)) {
+  print
+}' labs/site-migration/fixtures/fixed/http-observations.csv
+grep -E 'redirect|canonical|http' /tmp/site-migration-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code>每個 active old probe的 hop indexes連續，<code>301/308</code>的 Location正好是核准
+target；terminal target為 <code>200</code>、<code>INDEXABLE</code>、self-canonical。Fixed fixture只含
+<code>MOVE／CONSOLIDATE</code>；<code>REMOVE → 404/410</code> 由步驟 7 的 semantic mutation suite驗證。</p>
+<p><code>失敗處理：</code>遇到 loop、temporary redirect、chain、wrong target或 canonical drift時，
+修正 routing／page head並重新收集完整 probe，不手改 claims。</p>
+<p><code>證據產物：</code>逐 hop rows與 derived HTTP／canonical gate。</p>
+<h3 id="3-internal-link-scan">步驟 3：重播 internal-link scan</h3>
+<p><code>執行目的：</code>證明 active source已完成完整 scan且不再指 old／redirect URL。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || ($3==&quot;ST-FULL&quot; &amp;&amp; $1==&quot;SCAN&quot;) {
+  print
+}' labs/site-migration/fixtures/fixed/internal-links.csv
+awk -F, 'NR==1 || ($3==&quot;ST-FULL&quot; &amp;&amp; $1==&quot;EDGE&quot;) {
+  print
+}' labs/site-migration/fixtures/fixed/internal-links.csv
+grep -E 'links=' /tmp/site-migration-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code>每個 frozen source有 complete scan；edge-set digest與 child rows相符，active
+<code>MOVE／CONSOLIDATE</code>直接指 final URL。Fixed fixture沒有 <code>REMOVE</code>；其 locator absence
+contract由步驟 7 的 semantic mutation suite驗證。</p>
+<p><code>失敗處理：</code>若 scan row或edge缺失，視為 evidence incomplete；重新輸出完整 crawl artifact，
+不可把缺 row當零 residue。</p>
+<p><code>證據產物：</code>Scan roster、edge rows、digest及 link gate。</p>
+<h3 id="4-currentold-monitor-sitemaps">步驟 4：分帳 current與old-monitor sitemaps</h3>
+<p><code>執行目的：</code>驗證 current canonical projection，同時避免把 transitional old sitemap誤判
+為 current sitemap污染。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || ($3==&quot;ST-FULL&quot; &amp;&amp; $5==&quot;CANONICAL_CURRENT&quot;) {
+  print
+}' labs/site-migration/fixtures/fixed/sitemap-entries.csv
+awk -F, 'NR==1 || ($3==&quot;ST-FULL&quot; &amp;&amp; $5==&quot;OLD_MIGRATION_MONITOR&quot;) {
+  print
+}' labs/site-migration/fixtures/fixed/sitemap-entries.csv
+grep -E 'sitemap' /tmp/site-migration-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code> <code>CANONICAL_CURRENT</code> 只保留 active distinct new targets；old URLs只可出現在
+分帳的 <code>OLD_MIGRATION_MONITOR</code>，不被當成 current membership success或failure。</p>
+<p><code>失敗處理：</code>若 role混用、current缺target或含old URL，修正 generator並重抓完整manifest；
+不得以提交成功取代 membership reconciliation。</p>
+<p><code>證據產物：</code>兩種 manifest／entries與各自 gate。</p>
+<h3 id="5-crawler-identity-endpoint-revisit">步驟 5：驗證 crawler identity與 endpoint revisit</h3>
+<p><code>執行目的：</code>從 raw IP／DNS evidence重算 identity，並以 distinct old＋new endpoints計
+coverage及 completion latency。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || $1==&quot;REGISTRY&quot; || $1==&quot;COVERAGE&quot; {
+  print
+}' labs/site-migration/fixtures/fixed/crawl-events.csv
+awk -F, 'NR==1 || ($1==&quot;EVENT&quot; &amp;&amp; $3==&quot;ST-POSTCHECK&quot;) {
+  print
+}' labs/site-migration/fixtures/fixed/crawl-events.csv
+grep -E 'revisit|censored|crawler|latency' \
+  /tmp/site-migration-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code>只有 IP range、reverse DNS與forward DNS一致的 events進 numerator；
+POSTCHECK denominator等於 active old maps加 distinct new targets。Latency是最後一個
+endpoint first visit減 activation，不是 observed-only平均。</p>
+<p><code>失敗處理：</code>若 log coverage partial，使用 <code>MISSING</code>；complete log沒有某endpoint時保留
+<code>RIGHT_CENSORED</code>及 <code>HOLD</code>，不可補一筆假的零時延。</p>
+<p><code>證據產物：</code>Registry、coverage、raw events、distinct endpoint set及 revisit state。</p>
+<h3 id="6-broken-fixture-exact-fail">步驟 6：證明 broken fixture exact fail</h3>
+<p><code>執行目的：</code>確認固定 broken snapshot能抓未核准 consolidation、temporary／terminal／
+canonical錯誤、link／sitemap drift、crawler identity與 claim／predecessor gate錯誤；
+broader denominator、phase、graph、censoring與 rollback cases留給步驟 7 的 mutations。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 scripts/verify_site_migration_lab.py --fixture broken \
+  &gt; /tmp/site-migration-broken-diagnostics.txt
+test &quot;$?&quot; -eq 1
+diff -u labs/site-migration/expected/broken-diagnostics.txt \
+  /tmp/site-migration-broken-diagnostics.txt
+</code></pre>
+<p><code>預期結果：</code>Verifier exit <code>1</code>；diff無輸出；stdout只有 sorted unique <code>CODE|subject</code>。</p>
+<p><code>失敗處理：</code>若 broken通過，修正最接近資料來源的 invariant；不可刪 golden、降低coverage
+或讓 claims參與計算。</p>
+<p><code>證據產物：</code>Non-zero exit、exact diagnostics與空 diff。</p>
+<h3 id="7-semantic-mutations-suite">步驟 7：執行 semantic mutations與完整 suite</h3>
+<p><code>執行目的：</code>證明 fixed snapshot的單點 mutation會被拒絕，且critical defect不會被成功率
+平均掉。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 scripts/verify_site_migration_lab.py
+</code></pre>
+<p><code>預期結果：</code>Broken golden、fixed／rollback report、七檔 parity、mapping／redirect／link／
+sitemap／identity／censoring／claim／hash mutations及 bundle regressions全部 <code>PASS</code>，
+最後一行是 <code>verification: PASS</code>。</p>
+<p><code>失敗處理：</code>若 mutation未失敗，補 verifier invariant及對應 diagnostic；若 golden drift，
+先判斷是正當 contract version變更或未授權 fixture mutation。</p>
+<p><code>證據產物：</code>完整 suite output與 mutation regression結果。</p>
+<h3 id="8-rollbackbundle-workspace">步驟 8：驗證 rollback、bundle與全 workspace</h3>
+<p><code>執行目的：</code>證明 last-known-good app snapshot可重播，同時不把 parity升格成 reverse
+migration或 search recovery。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 scripts/verify_site_migration_lab.py --fixture rollback \
+  &gt; /tmp/site-migration-rollback-report.txt
+diff -u /tmp/site-migration-fixed-report.txt \
+  /tmp/site-migration-rollback-report.txt
+diff -ru labs/site-migration/fixtures/fixed \
+  labs/site-migration/fixtures/rollback
+python3 scripts/verify_site_migration_lab.py \
+  --evidence-bundle \
+  labs/site-migration/templates/evidence-bundle-example.md
+cp labs/site-migration/templates/evidence-bundle.md \
+  /tmp/site-migration-evidence-bundle.md
+python3 scripts/verify_docs.py
+</code></pre>
+<p><code>預期結果：</code>兩個 diff無輸出；completed bundle驗證 repo-relative artifact bytes、hash、
+time、owner、rollback mode與production <code>HOLD</code>；docs verifier通過。</p>
+<p><code>失敗處理：</code>若 parity失敗，回復完整七檔 last-known-good snapshot；若 bundle宣稱
+index／rank／traffic recovered或 production GO，改回 evidence實際狀態與 <code>HOLD</code>。</p>
+<p><code>證據產物：</code>Rollback exact report、七檔 parity、bundle validation與 docs output。</p>
+<h2 id="_2">章末檢核</h2>
+<ul>
+<li>[ ] 能區分 URL-change move與 no-visible-URL hosting move。</li>
+<li>[ ] 能說明大型站 sectioned rollout與小中型站 all-at-once guidance的差異。</li>
+<li>[ ] 能從 frozen inventory重算 mapping coverage，不用 observed rows作分母。</li>
+<li>[ ] 能區分 map count與 distinct target count。</li>
+<li>[ ] 能說明何時 many-to-one consolidation是核准行為。</li>
+<li>[ ] 能由逐 hop rows抓出 loop、chain、temporary status與wrong target。</li>
+<li>[ ] 能說明一跳是本站 policy，不是 Google absolute limit。</li>
+<li>[ ] 能驗證 target <code>200</code>、indexable與self-canonical。</li>
+<li>[ ] 能用完整 scan及edge digest證明 old internal-link residue為零。</li>
+<li>[ ] 能分開 <code>CANONICAL_CURRENT</code> 與 <code>OLD_MIGRATION_MONITOR</code>。</li>
+<li>[ ] 能由 IP／reverse DNS／forward DNS重算 crawler identity。</li>
+<li>[ ] 能以 old maps加 distinct new targets形成 revisit denominator。</li>
+<li>[ ] 能區分 <code>RIGHT_CENSORED</code>、<code>MISSING</code>與 observed zero。</li>
+<li>[ ] 能說明 crawler revisit為何不等於 indexing、ranking或traffic recovery。</li>
+<li>[ ] 能分開 redirect <code>MIN_1_YEAR</code>與 Change of Address <code>180d</code>。</li>
+<li>[ ] 能分開 app rollback、reverse migration與external search recovery。</li>
+<li>[ ] 已完成 broken exact fail、fixed／rollback exact pass、mutation、bundle及七檔 parity。</li>
+<li>[ ] 最終 production decision仍為 <code>HOLD</code>。</li>
+</ul>
+<h2 id="_3">參考來源</h2>
+<p>來源查核日期：<code>2026-07-24</code>。</p>
+<ul>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" target="_blank" rel="noopener noreferrer">Google Search Central — Site moves with URL changes</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects" target="_blank" rel="noopener noreferrer">Google Search Central — Redirects and Google Search</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Canonicalization methods</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" target="_blank" rel="noopener noreferrer">Google Search Central — Build and submit a sitemap</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes" target="_blank" rel="noopener noreferrer">Google Search Central — Changing your hosting</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9370220?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Change of Address Tool</a></li>
+<li><a href="https://support.google.com/webmasters/answer/7440203?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Page indexing report</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9679690?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Crawl Stats report</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9012289?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — URL Inspection Tool</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Verify Google crawler requests</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-redirection-3xx" target="_blank" rel="noopener noreferrer">RFC 9110 — HTTP Semantics: Redirection</a></li>
+</ul>
+<p>本章的 one-hop threshold、fixture cohort、synthetic stage thresholds、rollback RTO及
+<code>GO／HOLD／ROLLBACK</code> aggregation都是本站 evidence policy，不是 Google ranking formula。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

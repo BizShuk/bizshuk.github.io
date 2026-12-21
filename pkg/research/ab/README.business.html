@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="A/B 實驗概念成長 — 業務分析 (Business Analysis)" />
+  <title>A/B 實驗概念成長 — 業務分析 (Business Analysis) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/README.business.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>A/B 實驗概念成長 — 業務分析 (Business Analysis)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#purpose">業務目的 (Purpose)</a></li><li><a href="#common-operations">常見業務操作 (Common Operations)</a></li><li><a href="#upstream-downstream">上下游服務 (Upstream / Downstream)</a></li><li><a href="#status-flow">狀態與流程 (Status / Flow)</a></li><li><a href="#constraints">業務約束 (Constraints)</a></li><li><a href="#risk-detection">風險偵測 (Risk Detection)</a></li><li><a href="#core-business">核心業務 (Core Business)</a></li><li><a href="#non-core-business">非核心業務 (Non-core Business)</a></li></ul>
+      </details>
+<h1 id="ab-business-analysis">A/B 實驗概念成長 — 業務分析 (Business Analysis)</h1>
+<h2 id="purpose">業務目的 (Purpose)</h2>
+<p>本專案協助產品、資料、工程與營運人員建立共同的 <code>A/B 實驗 (A/B experimentation)</code> 判斷框架，將「想試一個改動」轉成可識別、可量測、可安全執行、可重現且能支持決策的證據。</p>
+<p>核心價值不是提高實驗數量，而是降低錯誤上線、錯誤停止、無法解讀結果、重複踩坑與知識遺失的成本。</p>
+<h2 id="common-operations">常見業務操作 (Common Operations)</h2>
+<ul>
+<li>將產品問題改寫為可反駁的因果假設與明確決策。</li>
+<li>在看到結果前固定母體、處置、估計目標、指標與停止規則。</li>
+<li>選擇符合產品互動邊界的隨機化單位與實驗設計。</li>
+<li>以漸進放量、護欄與資料品質 gate 安全執行實驗。</li>
+<li>同時解讀效果大小、不確定性、實用門檻與限制。</li>
+<li>將結論映射為上線、迭代、重測、停止或回滾。</li>
+<li>封存設計、偏離、結果與決策，供後續實驗重用。</li>
+</ul>
+<h2 id="upstream-downstream">上下游服務 (Upstream / Downstream)</h2>
+<p><code>上游 (Upstream)：</code></p>
+<ul>
+<li>待決策的產品、政策、營運或模型改動。</li>
+<li>歷史基準、流量、風險、使用者研究與技術限制。</li>
+<li>指派、曝露、事件與結果資料契約。</li>
+</ul>
+<p><code>本體 (Core)：</code></p>
+<ul>
+<li>以教程、術語表、實驗封包與綜合實作建立端到端實驗能力。</li>
+</ul>
+<p><code>下游 (Downstream)：</code></p>
+<ul>
+<li>可審閱的實驗方案、分析計畫與放量 runbook。</li>
+<li>上線、迭代、重測、停止或回滾決策。</li>
+<li>實驗 registry、決策紀錄與可重現知識。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    U[&quot;產品問題、歷史資料與限制&quot;] --&gt;|&quot;形成決策問題&quot;| C[&quot;A/B 實驗能力系統&quot;]
+    C --&gt;|&quot;產出可執行契約&quot;| E[&quot;實驗設計與安全執行&quot;]
+    E --&gt;|&quot;形成可信證據&quot;| D[&quot;產品決策&quot;]
+    D --&gt;|&quot;保存結果與限制&quot;| K[&quot;組織學習&quot;]
+    K --&gt;|&quot;改善下一輪假設&quot;| U
+</code></pre>
+<h2 id="status-flow">狀態與流程 (Status / Flow)</h2>
+<p>本專案本身沒有 runtime 狀態機；主要業務流程是學習與實驗能力的通過關係：</p>
+<pre><code class="language-mermaid">flowchart TD
+    B[&quot;1.x 廣度學習&quot;] --&gt;|&quot;完成各章退出條件&quot;| G[&quot;1.8.0 廣度整合關卡&quot;]
+    G --&gt;|&quot;未通過：回補缺口&quot;| B
+    G --&gt;|&quot;完整 conjunction 全通過後才可深入&quot;| D[&quot;2.x 深入方法&quot;]
+    D --&gt;|&quot;完成設計與分析能力&quot;| C[&quot;3.0.0 綜合實作&quot;]
+    C --&gt;|&quot;完成全部退出條件且復現 PASS&quot;| Q[&quot;具備端到端實驗能力&quot;]
+</code></pre>
+<p><code>完整 conjunction</code>指總分至少 <code>80/100</code>、八份廣度產出存在且一致、<code>P1–P15</code> 全部 <code>PASS</code>、十二個情境至少 <code>10/12</code> 且所有 critical scenarios 正確、critical-failure checklist 全部為 <code>NO</code> 且證據完整，以及自我檢核至少 <code>8/10</code>。任一條件失敗都回補，不以總分或其他強項抵銷。</p>
+<p>實際實驗的共通流程為：</p>
+<pre><code class="language-text">決策問題
+→ 假設與估計目標
+→ 設計與指標契約
+→ 預先註冊
+→ QA 與漸進放量
+→ 資料品質 gate
+→ 效果與不確定性
+→ 決策與 rollout
+→ 封存與學習
+</code></pre>
+<h2 id="constraints">業務約束 (Constraints)</h2>
+<ul>
+<li><code>先廣後深：</code>未通過 <code>1.8.0</code>，不得把會計算單一檢定視為已具備實驗能力。</li>
+<li><code>事前固定：</code>主要指標、估計目標、停止規則與確認性分析不得看過結果才選。</li>
+<li><code>資料品質優先：</code>出現未解釋的 <code>SRM</code>、差異曝露或遙測破壞時，不解讀 treatment effect。</li>
+<li><code>指派與推論對齊：</code>有效樣本量以獨立隨機化單位為準，不以事件列數替代。</li>
+<li><code>效果與風險並看：</code>不能只以 <code>p-value</code> 決策；必須同時檢查效果大小、區間、護欄、成本及可逆性。</li>
+<li><code>方法適用條件：</code>CUPED、cluster-robust SE、switchback、bandit 與準實驗各自解決不同問題，不可互相代替。</li>
+<li><code>可重現：</code>教材結構與綜合案例都必須通過專案驗證指令。</li>
+<li><code>隱私與倫理：</code>指標改善不能正當化黑暗模式、不必要資料蒐集或對脆弱族群的不可接受傷害。</li>
+</ul>
+<h2 id="risk-detection">風險偵測 (Risk Detection)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>風險類別</th>
+<th>結論</th>
+<th>檢查重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身分／合規 (KYC/AML)</td>
+<td>不適用</td>
+<td>教材不處理身分核驗或金流；實際產品實驗仍依其產業規則審查。</td>
+</tr>
+<tr>
+<td>隱私 (Privacy)</td>
+<td>有</td>
+<td>實驗資料可能含可連結的行為與分群；要求資料最小化、用途限制、保存期限與存取控制。</td>
+</tr>
+<tr>
+<td>資料完整性</td>
+<td>有</td>
+<td>錯誤分派、重複身份、曝露遺失、SRM、延遲結果與事後篩選都可能使結論失效。</td>
+</tr>
+<tr>
+<td>依賴風險</td>
+<td>有</td>
+<td>實際實驗依賴 feature flag、identity、event pipeline、metric computation 與 registry；未解釋且破壞預定契約、可比性或 lineage 的 drift 必須阻止讀出，非語義版本變更則需留下可稽核說明。</td>
+</tr>
+<tr>
+<td>使用者傷害</td>
+<td>有</td>
+<td>處置可能傷害安全、自主、可及性或公平性；高風險改動需更嚴格審查、kill switch 與 rollback。</td>
+</tr>
+<tr>
+<td>決策風險</td>
+<td>有</td>
+<td>顯著性誤讀、低檢定力、選擇性報告與短期代理指標可能導致錯誤上線。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="core-business">核心業務 (Core Business)</h2>
+<ul>
+<li>建立完整且有順序的 A/B 實驗概念地圖。</li>
+<li>教會學習者把決策、因果、設計、量測、推論與營運連成單一契約。</li>
+<li>提供 breadth gate、章節退出條件與 capstone，讓能力可被驗證。</li>
+<li>以自洽案例重現樣本規劃、SRM、效果區間、護欄與上線決策。</li>
+<li>說明標準 A/B 失效時應選擇的設計及其識別限制。</li>
+</ul>
+<h2 id="non-core-business">非核心業務 (Non-core Business)</h2>
+<ul>
+<li><code>文件驗證：</code>支援核心教材的一致性、連結與格式品質，本身不是實驗平台。</li>
+<li><code>固定案例重現：</code>證明教材數字可重算，不提供通用統計套件或 production analysis service。</li>
+<li><code>來源索引：</code>保存概念依據與方法邊界，支援正確教學，不取代專業統計審查。</li>
+<li><code>歷史回顧：</code>保存長期教材決策與重複問題解法，支援維護，不存放 runtime 實驗資料。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

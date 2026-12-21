@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.2.0 — 事實盤點與所有權地圖" />
+  <title>1.2.0 — 事實盤點與所有權地圖 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/1.2.0-fact-find-and-ownership-map.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.2.0 — 事實盤點與所有權地圖</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#_2">適用情境</a></li><li><a href="#_3">不適用情境</a></li><li><a href="#_4">分析框架</a><ul><li><a href="#1">1. 分開六種關係</a></li><li><a href="#2">2. 三層地圖</a></li><li><a href="#3">3. 事實、判斷與假設分離</a></li><li><a href="#4">4. 證據等級</a></li></ul></li><li><a href="#_5">實際操作流程</a><ul><li><a href="#1-step-1">步驟 1 (Step 1) — 鎖定盤點範圍與基準日</a></li><li><a href="#2-step-2">步驟 2 (Step 2) — 建立自然人與家庭主檔</a></li><li><a href="#3-step-3">步驟 3 (Step 3) — 建立實體與法律安排主檔</a></li><li><a href="#4-step-4">步驟 4 (Step 4) — 建立資產、帳戶與負債清冊</a></li><li><a href="#5-step-5">步驟 5 (Step 5) — 重建所有權、控制與資金路徑</a></li><li><a href="#6-step-6">步驟 6 (Step 6) — 建立法域與義務連結</a></li><li><a href="#7-step-7">步驟 7 (Step 7) — 對帳、矛盾與缺口管理</a></li><li><a href="#8-step-8">步驟 8 (Step 8) — 凍結可引用版本</a></li></ul></li><li><a href="#_6">最低資料模型</a></li><li><a href="#_7">風險與失敗模式</a></li><li><a href="#_8">退出或重評</a></li><li><a href="#_9">術語解釋</a></li><li><a href="#_10">官方來源</a></li></ul>
+      </details>
+<h1 id="120">1.2.0 — 事實盤點與所有權地圖</h1>
+<p>版本：<code>1.2.0</code></p>
+<p>層級：基礎</p>
+<p>前置章節：<a href="1.1.0-client-mandate-and-provider-scope.html">1.1.0 — 客戶委託與服務提供者範圍</a></p>
+<p>適用法域：全球共通框架；身分、產權、婚姻、繼承、公司、信託及稅務結論須逐法域確認</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：專案團隊只建立可追溯的事實、文件、關係與缺口；身分效力、法律所有權、實益所有權、婚姻或繼承權、稅務居民及爭議風險由相關法域的合資格人士判定</p>
+<p>下一步：<a href="1.3.0-cdd-beneficial-ownership-and-source-evidence.html">1.3.0 — 客戶盡職調查、實益擁有人與來源證據</a></p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，案件應具有一份有日期、可追溯且不自行填補未知事項的<code>事實基準 (Fact Base)</code>，包括：</p>
+<ol>
+<li>自然人、實體、信託、基金會、帳戶、資產、負債與契約的唯一識別。</li>
+<li>法律所有權、實益所有權、控制權、經濟利益、指示權及擔保權的分層地圖。</li>
+<li>家庭、婚姻、繼承、行為能力、居住、稅籍、職務及爭議連結。</li>
+<li>每項資產的所在地、權屬、成本、公允價值、收益、流動性、限制與證據。</li>
+<li>每個事實的來源、證據等級、查核日期、負責人及未解矛盾。</li>
+<li>可供合規、法律、稅務、信託、投資及交易團隊共同引用的基準版本。</li>
+</ol>
+<h2 id="_2">適用情境</h2>
+<ul>
+<li>新客戶進案、既有結構第一次被完整重建或資料散落於不同服務提供者。</li>
+<li>擬開立境外帳戶、轉移資產、設立信託／基金會／公司或變更受益安排。</li>
+<li>擬進行收益互換、融資、擔保、公司重組、股權出售或跨境分配。</li>
+<li>客戶、配偶、受益人、控制人、董事、受託人或稅務居民身分改變。</li>
+<li>銀行、受託人、稅務機關或主管機關要求說明所有權及資金路徑。</li>
+<li>文件、口述、申報、銀行 KYC 或實際控制情況互相矛盾。</li>
+</ul>
+<h2 id="_3">不適用情境</h2>
+<ul>
+<li>不用來推定缺失的所有權、稅籍、成本基礎或資金來源。</li>
+<li>不用公司登記、代名安排、信託契約或單一銀行表格取代穿透分析。</li>
+<li>不用資產管理報表取代正式產權、契約、負債或擔保證據。</li>
+<li>不用「客戶記得」「家人都同意」取代影響第三人權利的書面證明。</li>
+<li>不用來掩蓋配偶、受扶養人、債權人、稅務機關或其他合法權利人。</li>
+</ul>
+<h2 id="_4">分析框架</h2>
+<h3 id="1">1. 分開六種關係</h3>
+<p>每個節點與資產至少分開記錄：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>關係</th>
+<th>要回答的問題</th>
+<th>常見證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>法律所有權</td>
+<td>誰的名字依法登記或持有契約權利</td>
+<td>登記簿、帳戶聲明、契約、證書</td>
+</tr>
+<tr>
+<td>實益所有權</td>
+<td>最終由哪些自然人享有或承擔經濟結果</td>
+<td>穿透股權、信託角色、代名聲明、資金證據</td>
+</tr>
+<tr>
+<td>控制權</td>
+<td>誰可任免、否決、指示、簽署或實際支配</td>
+<td>章程、協議、授權矩陣、會議與通訊</td>
+</tr>
+<tr>
+<td>經濟利益</td>
+<td>誰取得收益、增值、分配或清算餘額</td>
+<td>分配條款、股息權、合約、實際付款</td>
+</tr>
+<tr>
+<td>擔保與追索</td>
+<td>哪些人可優先取償、凍結或要求處分</td>
+<td>貸款、抵押、質押、保證、法院命令</td>
+</tr>
+<tr>
+<td>受託責任</td>
+<td>誰須為他人利益管理、保存或作決定</td>
+<td>信託契約、委任書、保管或管理合約</td>
+</tr>
+</tbody>
+</table></div>
+<p>六種關係不得被一條「持有人」欄位合併。名義持有人不一定是最終控制人，受益人也不一定具有提款或指示權。</p>
+<h3 id="2">2. 三層地圖</h3>
+<pre><code class="language-mermaid">flowchart TD
+    P[&quot;自然人與家庭層&quot;] --&gt;|&quot;持有、控制、委託或受益&quot;| E[&quot;實體與法律安排層&quot;]
+    E --&gt;|&quot;登記持有、契約持有或管理&quot;| A[&quot;資產、帳戶與負債層&quot;]
+    P --&gt;|&quot;直接持有、共同持有或擔保&quot;| A
+    X[&quot;外部權利人與主管機關&quot;] --&gt;|&quot;抵押、稅款、法院命令或申報權&quot;| A
+</code></pre>
+<p>每條邊必須有<code>關係類型、百分比或範圍、生效日、終止日、法域、證據 ID、證據等級</code>。無法確認時標為<code>unknown</code>，不得以 <code>0%</code>、空白或推測代替。</p>
+<h3 id="3">3. 事實、判斷與假設分離</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類型</th>
+<th>範例</th>
+<th>使用規則</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已驗證事實</td>
+<td>官方登記顯示甲持有 60% 股份</td>
+<td>可作後續分析輸入，仍保留日期</td>
+</tr>
+<tr>
+<td>客戶陳述</td>
+<td>客戶稱乙代甲持有另外 20%</td>
+<td>只作待驗證線索</td>
+</tr>
+<tr>
+<td>專業判斷</td>
+<td>當地律師認為甲具有實際控制</td>
+<td>連結簽署意見、適用法及假設</td>
+</tr>
+<tr>
+<td>模型假設</td>
+<td>預計資產於年底出售</td>
+<td>只用於情境分析，不當成現況</td>
+</tr>
+<tr>
+<td>未知事項</td>
+<td>原始取得成本缺失</td>
+<td>阻止依賴該數字的稅務或交易步驟</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4">4. 證據等級</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>等級</th>
+<th>定義</th>
+<th>可支持的用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E0</code></td>
+<td>無證據、未簽口述或推測</td>
+<td>只能列為問題</td>
+</tr>
+<tr>
+<td><code>E1</code></td>
+<td>客戶簽署陳述或未獨立驗證副本</td>
+<td>初步盤點，不足以成交</td>
+</tr>
+<tr>
+<td><code>E2</code></td>
+<td>可信第三方文件、原始對帳或契約</td>
+<td>可支持一般分析，仍查時效與真實性</td>
+</tr>
+<tr>
+<td><code>E3</code></td>
+<td>官方登記、發證機關、受監管機構直接確認</td>
+<td>可支持身分、登記與帳戶狀態</td>
+</tr>
+<tr>
+<td><code>E4</code></td>
+<td>跨來源一致、經專業人士簽證並完成獨立覆核</td>
+<td>可進入相應決策或成交閘門</td>
+</tr>
+</tbody>
+</table></div>
+<p>等級表示證據強度，不表示該安排合法、適合或稅務有效。</p>
+<h2 id="_5">實際操作流程</h2>
+<h3 id="1-step-1">步驟 1 (Step 1) — 鎖定盤點範圍與基準日</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>防止不同日期、幣別或家庭範圍的資料被誤合併</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>專案負責人準備；客戶授權人確認；獨立 reviewer 覆核</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>建立 <code>Fact-Base-ID</code>、基準日、涵蓋人物、法域、實體、信託、資產、負債及排除項；設定報告幣別與匯率來源，但保留原幣</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>已簽署範圍確認、資料請求表、基準日快照、版本紀錄</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>所有人知道這份地圖描述「誰、什麼、在哪一天」</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>客戶拒絕納入實際控制人、配偶權利、重大負債、訴訟或境外結構</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-step-2">步驟 2 (Step 2) — 建立自然人與家庭主檔</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>辨識所有會影響權利、稅籍、能力、申報或傳承的人</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>KYC 團隊收集；法律與稅務專業人士判定各自問題</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>記錄法定姓名、曾用名、出生、國籍、護照、住址、聯絡、婚姻、配偶、前配偶、子女、受扶養人、監護、行為能力、遺囑、國籍／居留／稅籍、職務與授權；每人配置唯一 ID</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>官方身分文件、民事登記、地址、家事或法院文件、稅單、出入境與簽署文件</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>家族圖可區分法律關係、經濟依賴與客戶陳述</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>身分不一致、代理權不明、疑似脅迫、能力存疑、未成年人或受保護人士無合法代表</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3-step-3">步驟 3 (Step 3) — 建立實體與法律安排主檔</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>穿透每層公司、合夥、信託、基金會、基金與代名安排</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>公司／信託服務提供者提供；合規與當地律師覆核</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>記錄法律名稱、識別碼、設立地、成立與存續、登記地址、稅號、董事、股東、合夥人、委託人、受託人、保護人、執行人、受益人、管理人、簽署人、代名關係、保留權力及最終控制；查到自然人為止</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>官方查冊、章程、股東名冊、受益所有人登記、信託契約、基金會章程、協議、決議及服務合約</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>每一法律安排均有完整角色、權力及最終自然人地圖</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>無法取得中間層文件、出現不明 bearer／nominee、角色互相矛盾或實際控制與文件不符</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-step-4">步驟 4 (Step 4) — 建立資產、帳戶與負債清冊</h3>
+<p>每項資產或負債使用唯一 <code>Asset-ID</code>／<code>Liability-ID</code>，至少記錄：</p>
+<ul>
+<li>資產類型、法律及實益所有人、帳戶／契約末四碼與保管機構。</li>
+<li>資產所在地、發行人或交易對手法域、計價幣別與報告幣別。</li>
+<li>取得日、取得方式、成本基礎、現值、估值日、估值方法與不確定性。</li>
+<li>收益、現金流、到期、退出窗口、通知期、流動性及提前退出成本。</li>
+<li>抵押、質押、保證、負質押、共同持有、轉讓、同意、制裁或外資限制。</li>
+<li>遺囑、受益人指定、保單提名、死亡或失能時的處理。</li>
+<li>收入來源、稅務 lot、已繳稅、扣繳、未申報或資料缺口。</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>取得可供流動性、風險、稅務及轉移可行性分析的逐項資料</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>客戶及保管／銀行提供；會計、估值、法律與稅務專業人士覆核</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>從正式帳戶、產權、契約及總帳逐項重建；市場價格與非流動資產估值分開；資產總額、負債、淨值及或有責任分別對帳</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>對帳單、成交單、登記、契約、估值、貸款、擔保、稅表及付款流水</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>資產與負債可追溯至所有人、來源、限制及估值</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>權屬爭議、來源不明、重大負債未揭露、成本或估值無合理基礎、帳表差異無法解釋</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="5-step-5">步驟 5 (Step 5) — 重建所有權、控制與資金路徑</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>辨識文件持有人與實際控制、付款或受益是否一致</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>合規分析師製圖；法律、稅務與法證會計按需要簽證</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>對每條關係記錄類型、比例、否決／任免／簽署／指示權、生效日及證據；把歷次注資、貸款、股息、分配、贈與、出售、收益互換及第三方付款畫成時間線</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>銀行流水、SWIFT、契約、總帳、董事／受託人決議、稅表及收件方確認</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>可回答「資產從哪裡來、經過誰、為何移動、誰控制、誰承擔結果」</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>圓形資金流、無商業目的過橋、付款與文件不一致、第三方代付無合理關係、倒簽或虛構交易</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="6-step-6">步驟 6 (Step 6) — 建立法域與義務連結</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>避免只以設立地或帳戶所在地分析跨境安排</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>專案負責人彙整；每一法域的合資格法律及稅務人士確認</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>為每人、實體、資產及活動記錄國籍、居住、稅籍、住所、設立、管理、工作、簽約、資產所在地、付款來源、受益人及服務地；產生待取得的法域意見清單</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>日數、出入境、地址、工作與董事決策、契約地、資產登記、稅務及申報資料</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>所有具有徵稅、監管、法院、產權、繼承或申報連結的法域都被納入</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>客戶要求忽略不利法域，或只用護照、簽證、公司註冊或銀行地址推定結論</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="7-step-7">步驟 7 (Step 7) — 對帳、矛盾與缺口管理</h3>
+<p>至少完成三種對帳：</p>
+<ol>
+<li><code>結構對帳</code>：官方登記、內部名冊、契約、KYC 及實際控制一致。</li>
+<li><code>資產對帳</code>：保管／銀行、總帳、資產清冊、估值及稅務 lot 一致。</li>
+<li><code>資金對帳</code>：付款人、收款人、合約、銀行流水、入帳及稅務處理一致。</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>使未知、過期及互相矛盾的資料不會靜默進入決策</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>原編製者說明；不同人獨立覆核；重大爭議交專業人士</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>每個缺口配置擁有人、風險、待取證據、期限及阻擋的下游步驟；不以口頭澄清直接關閉；保留修改前後版本</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>對帳表、例外登錄、問題回覆、獨立覆核及關閉批准</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>所有重大差異已解決或明確阻擋相應操作</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>無法解釋的資產／負債差異、矛盾稅籍、未識別控制人、缺失重大交易或要求刪除不利證據</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="8-step-8">步驟 8 (Step 8) — 凍結可引用版本</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>讓後續意見與交易明確依賴同一組事實</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>客戶授權人確認事實；專案負責人發布；合規 reviewer 核准狀態</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>產生 <code>Fact-Base-ID</code>、版本、截止時間、文件 hash／索引、未決項、可用範圍與到期日；客戶只確認事實，不被要求確認法律或稅務結論</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>簽署事實聲明、版本清單、資料室匯出、例外與批准紀錄</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>法律、稅務、信託、投資與交易文件可引用精確版本</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>重大事實在發布前後改變、客戶拒絕確認或未決項會影響擬執行事項</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">最低資料模型</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位群組</th>
+<th>必要欄位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>識別</td>
+<td>唯一 ID、法律名稱、類型、狀態、有效日</td>
+</tr>
+<tr>
+<td>關係</td>
+<td>起點、終點、關係類型、比例／權限、法域、生效／終止日</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>Evidence-ID、文件類型、出具者、日期、等級、驗證者、保存位置</td>
+</tr>
+<tr>
+<td>判斷</td>
+<td>問題、專業人士、法域、適用法、結論、假設、日期、失效事件</td>
+</tr>
+<tr>
+<td>例外</td>
+<td>缺口、風險、阻擋動作、責任人、期限、狀態、關閉證據</td>
+</tr>
+</tbody>
+</table></div>
+<p>敏感文件不得在地圖內重複保存；地圖只保存最少必要欄位與受控資料室中的引用。</p>
+<h2 id="_7">風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>後果</th>
+<th>控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只畫股權，不畫控制或代名</td>
+<td>漏掉最終控制人與申報人</td>
+<td>六種關係分欄並追到自然人</td>
+</tr>
+<tr>
+<td>將帳戶所在地當成所得來源或稅籍</td>
+<td>稅務分析錯誤</td>
+<td>法域連結與逐收入來源判定</td>
+</tr>
+<tr>
+<td>資產清冊沒有負債與擔保</td>
+<td>高估淨值、流動性及可移轉性</td>
+<td>負債、擔保及或有責任獨立對帳</td>
+</tr>
+<tr>
+<td>使用單一家庭總淨值</td>
+<td>混淆誰擁有、誰可處分</td>
+<td>逐人、逐實體、逐帳戶與逐資產記錄</td>
+</tr>
+<tr>
+<td>代名或信託被視為所有權終點</td>
+<td>BO、CRS、AML 與稅務漏報</td>
+<td>穿透角色、權力、經濟利益與實際控制</td>
+</tr>
+<tr>
+<td>口述成本或來源未驗證</td>
+<td>稅務、AML 與績效基準不可靠</td>
+<td>證據等級及下游停止條件</td>
+</tr>
+<tr>
+<td>地圖更新但意見未更新</td>
+<td>專業結論依賴過期事實</td>
+<td><code>Fact-Base-ID</code>、失效事件與重簽</td>
+</tr>
+<tr>
+<td>未記錄未知事項</td>
+<td>缺口被誤認為不存在</td>
+<td>明確 <code>unknown</code>、例外 owner 與阻擋範圍</td>
+</tr>
+<tr>
+<td>過度收集個人資料</td>
+<td>隱私、外洩與濫用風險</td>
+<td>最少必要、權限、保存與刪除規則</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_8">退出或重評</h2>
+<p>下列事件發生時，相關地圖立即標為<code>stale</code>，先判斷影響再恢復使用：</p>
+<ul>
+<li>出生、死亡、婚姻、離婚、失能、監護、遺囑或受益人變更。</li>
+<li>取得或放棄國籍、居留、稅籍，或居住／工作／董事決策地改變。</li>
+<li>股權、投票、董事、受託人、保護人、管理人、簽署人或實際控制改變。</li>
+<li>資產取得、出售、贈與、注入信託、質押、再融資、收益互換或重大分配。</li>
+<li>新訴訟、離婚請求、債務、破產、稅務調查、制裁或監管事件。</li>
+<li>官方登記、銀行 KYC、CRS 自我證明、稅表或專業意見出現不一致。</li>
+</ul>
+<p>案件退出時，應導出最新版本、未決例外、證據索引及持續期限，撤銷存取權並依法律與合約保存或安全刪除資料。不得因結案而刪除仍支撐已執行交易或法定申報的證據。</p>
+<h2 id="_9">術語解釋</h2>
+<ul>
+<li><code>事實基準</code>、<code>法律所有權</code>、<code>實益所有權</code>、<code>控制人</code>、<code>證據鏈</code>、<code>資料室</code>及<code>觸發事件</code>依 <a href="docs/terminology.html">術語表</a>。</li>
+<li><code>收益互換 (Total Return Swap, TRS)</code>在本章只是一種需要記錄交易對手、資金與經濟曝險的合約；不代表標的資產所有權已移轉。</li>
+<li><code>unknown</code>是已識別但未解決的事實狀態，不是零值、否定或同意繼續。</li>
+</ul>
+<h2 id="_10">官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方來源</th>
+<th>來源資料日期或狀態</th>
+<th>本章支持事項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Guidance-Beneficial-Ownership-Legal-Persons.html" target="_blank" rel="noopener noreferrer">FATF Guidance on Beneficial Ownership of Legal Persons</a></td>
+<td>發布 <code>2023-03-10</code></td>
+<td>法人實益所有權與控制的穿透原則</td>
+</tr>
+<tr>
+<td><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Guidance-Beneficial-Ownership-Transparency-Legal-Arrangements.html" target="_blank" rel="noopener noreferrer">FATF Guidance on Beneficial Ownership and Transparency of Legal Arrangements</a></td>
+<td>發布 <code>2024-03-11</code></td>
+<td>信託及其他法律安排的角色與控制人</td>
+</tr>
+<tr>
+<td><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">OECD Common Reporting Standard 2025</a></td>
+<td>發布 <code>2025-06-02</code></td>
+<td>金融帳戶、實體分類及控制人資料框架</td>
+</tr>
+<tr>
+<td><a href="https://www.acra.gov.sg/manage/companies/legal-requirements-common-offences/maintaining-local-companys-information-registers/rorc/" target="_blank" rel="noopener noreferrer">ACRA Register of Registrable Controllers</a></td>
+<td>動態法規指引頁</td>
+<td>新加坡公司控制人登記入口</td>
+</tr>
+<tr>
+<td><a href="https://www.ssm.com.my/Pages/Legal_Framework/CA2024.aspx" target="_blank" rel="noopener noreferrer">SSM Beneficial Ownership Information</a></td>
+<td>2024 公司法修法與動態實施入口</td>
+<td>馬來西亞公司實益所有人制度入口</td>
+</tr>
+</tbody>
+</table></div>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.0.0 — A/B 實驗生命週期：從產品決策到可驗證學習" />
+  <title>1.0.0 — A/B 實驗生命週期：從產品決策到可驗證學習 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.0.0-experimentation-lifecycle.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.0.0 — A/B 實驗生命週期：從產品決策到可驗證學習</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#orbitnote-starter-map">統一案例：OrbitNote Starter Map</a></li><li><a href="#_2">先看完整生命週期</a></li><li><a href="#1">步驟 1：從行動決策開始</a><ul><li><a href="#_3">執行目的</a></li><li><a href="#_4">操作或例子</a></li><li><a href="#_5">預期結果</a></li></ul></li><li><a href="#2">步驟 2：把產品直覺改寫成因果假設</a><ul><li><a href="#_6">執行目的</a></li><li><a href="#_7">操作或例子</a></li><li><a href="#_8">預期結果</a></li></ul></li><li><a href="#3">步驟 3：建立反事實比較</a><ul><li><a href="#_9">執行目的</a></li><li><a href="#_10">操作或例子</a></li><li><a href="#_11">預期結果</a></li></ul></li><li><a href="#4">步驟 4：定義母體、單位、變體、曝露與結果</a><ul><li><a href="#_12">執行目的</a></li><li><a href="#_13">操作或例子</a></li><li><a href="#_14">預期結果</a></li></ul></li><li><a href="#5">步驟 5：理解隨機指派建立了什麼</a><ul><li><a href="#_15">執行目的</a></li><li><a href="#_16">操作或例子</a></li><li><a href="#_17">預期結果</a></li></ul></li><li><a href="#6">步驟 6：走過一次完整實驗循環</a><ul><li><a href="#_18">執行目的</a></li><li><a href="#_19">操作或例子</a></li><li><a href="#_20">預期結果</a></li></ul></li><li><a href="#7-experiment-canvas">步驟 7：完成第一版 Experiment Canvas</a><ul><li><a href="#_21">執行目的</a></li><li><a href="#_22">操作或例子</a></li><li><a href="#_23">預期結果</a></li></ul></li><li><a href="#ab">A/B、觀察分析與前後比較</a></li><li><a href="#_24">常見錯誤</a></li><li><a href="#_25">自我檢核</a><ul><li><a href="#_26">自我檢核答案</a></li></ul></li><li><a href="#_27">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_28">參考來源</a></li></ul>
+      </details>
+<h1 id="100-ab">1.0.0 — A/B 實驗生命週期：從產品決策到可驗證學習</h1>
+<p>版本：<code>1.0.0</code></p>
+<p>層級：初階／廣度層</p>
+<p>前置章節：<a href="course-index.html">課程索引</a></p>
+<p>進入條件：不要求統計背景；能提出一項產品可能要推廣、修正或停止的改動即可。</p>
+<p>下一步：<a href="1.1.0-causal-question-hypothesis-estimand.html">1.1.0 — 因果問題、假設與估計目標</a></p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>說明 A/B 實驗回答的是因果決策，而不是單純比較兩個 dashboard 數字。</li>
+<li>區分 <code>處置組 (treatment)</code>、<code>對照組 (control)</code>、觀測結果與無法同時觀測的<code>反事實 (counterfactual)</code>。</li>
+<li>將模糊的產品想法改寫成包含決策、機制、母體、單位、結果與窗口的實驗問題。</li>
+<li>說明<code>隨機指派 (random assignment)</code>為何使兩組成為較可信的反事實近似。</li>
+<li>區分 assignment、exposure 與 outcome，不把「被分組」等同「看見體驗」。</li>
+<li>描述從假設、設計、量測、執行、分析、決策到學習登錄的完整生命週期。</li>
+<li>判斷 A/B 實驗、觀察性分析與簡單前後比較的證據邊界。</li>
+<li>完成第一版 Experiment Canvas，作為後續章節共同輸入。</li>
+</ol>
+<h2 id="orbitnote-starter-map">統一案例：OrbitNote Starter Map</h2>
+<p><code>OrbitNote</code> 是個人 Web 筆記產品。團隊觀察到許多新使用者停在空白筆記，因此考慮加入含三個寫作提示的 <code>Starter Map</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>教材案例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>決策</td>
+<td>是否向所有合格的新個人版 Web 使用者推廣 Starter Map</td>
+</tr>
+<tr>
+<td>合格母體</td>
+<td>新註冊個人版 Web 使用者</td>
+</tr>
+<tr>
+<td>指派單位</td>
+<td>穩定的 <code>user_id</code></td>
+</tr>
+<tr>
+<td>A／Control</td>
+<td>首次進入編輯器時看到空白筆記</td>
+</tr>
+<tr>
+<td>B／Treatment</td>
+<td>首次進入編輯器時看到含三個寫作提示的 Starter Map</td>
+</tr>
+<tr>
+<td>Assignment</td>
+<td>載入編輯器前，以持久化 <code>user_id</code> 50/50 指派 A 或 B</td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>A 的空白筆記或 B 的 Starter Map 成功 render</td>
+</tr>
+<tr>
+<td>Primary outcome</td>
+<td>指派後 168 小時內建立至少 3 篇非範本筆記，且寫作跨至少 2 個日曆日</td>
+</tr>
+<tr>
+<td>Mechanism</td>
+<td>Starter Map 降低空白頁起步摩擦，使使用者更早產出第一篇自己的筆記</td>
+</tr>
+<tr>
+<td>Guardrails</td>
+<td>7 日帳號刪除率、首次工作階段 editor error user rate、7 日客服聯絡率</td>
+</tr>
+</tbody>
+</table></div>
+<p>案例中的門檻是教材示意值。真實產品必須在實驗前依使用者價值、成本與歷史資料校準。</p>
+<h2 id="_2">先看完整生命週期</h2>
+<p>這個生命週期把設計、執行與分析視為同一條可信度鏈；Kohavi 等人的<a href="https://doi.org/10.1007/s10618-008-0114-1" target="_blank" rel="noopener noreferrer">網路受控實驗綜述</a>也將隨機化、實作與分析條件一併列為可靠因果結論的基礎。</p>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;產品決策&quot;] --&gt;|&quot;改寫為可反駁主張&quot;| H[&quot;因果假設&quot;]
+    H --&gt;|&quot;定義母體、單位、處置、結果&quot;| P[&quot;預註冊與設計&quot;]
+    P --&gt;|&quot;建立 assignment、exposure、outcome&quot;| M[&quot;量測與 QA&quot;]
+    M --&gt;|&quot;隨機指派並漸進放量&quot;| R[&quot;執行實驗&quot;]
+    R --&gt;|&quot;資料品質通過後鎖定資料&quot;| A[&quot;估計效果與不確定性&quot;]
+    A --&gt;|&quot;依預先決策規則&quot;| X[&quot;推廣、修正、停止或回滾&quot;]
+    X --&gt;|&quot;登錄結果、限制與新假設&quot;| L[&quot;可重用學習&quot;]
+    L --&gt;|&quot;形成下一輪決策&quot;| D
+</code></pre>
+<p>每一段都可能使結果失效：</p>
+<pre><code class="language-text">好點子
+≠ 可反駁假設
+≠ 正確隨機指派
+≠ 可靠 exposure 與 outcome
+≠ 足夠辨識能力
+≠ 值得推廣的產品效果
+</code></pre>
+<h2 id="1">步驟 1：從行動決策開始</h2>
+<h3 id="_3">執行目的</h3>
+<p>確定實驗完成後真的有一項可採取的行動，避免提出「看看使用者喜不喜歡」這種沒有決策邊界的問題。</p>
+<h3 id="_4">操作或例子</h3>
+<p>用下列句型寫出決策：</p>
+<pre><code class="language-text">如果 [主要結果] 達到 [實用門檻]，
+且 [資料品質與護欄] 通過，
+我們將對 [目標母體] 採取 [推廣／修正／停止]。
+</code></pre>
+<p>OrbitNote 第一版：</p>
+<pre><code class="language-text">如果 Starter Map 使 7 日 activation 達到預先校準的最低實務提升，
+且資料品質、7 日帳號刪除、editor error 與客服聯絡護欄通過，
+團隊將對合格的新個人版 Web 使用者漸進推廣。
+</code></pre>
+<p>「提高 engagement」仍不完整，因為沒有說明哪一個 engagement、對誰、多久、增加多少才改變決策。</p>
+<h3 id="_5">預期結果</h3>
+<p>得到一段包含行動、母體、主要結果、最低門檻與否決條件的決策敘述。</p>
+<h2 id="2">步驟 2：把產品直覺改寫成因果假設</h2>
+<h3 id="_6">執行目的</h3>
+<p>建立處置如何影響結果的可反駁機制，避免只寫「B 應該比 A 好」。</p>
+<h3 id="_7">操作或例子</h3>
+<p>使用四段因果鏈：</p>
+<pre><code class="language-text">產品改動
+→ 使用者首先感受到什麼
+→ 哪個行為機制改變
+→ 哪個終端結果改變
+</code></pre>
+<p>OrbitNote：</p>
+<pre><code class="language-text">提供 Starter Map
+→ 新使用者不必從空白頁自行想像第一步
+→ 更早建立第一篇自己的筆記
+→ 更多使用者在 7 日內建立至少 3 篇非範本筆記且跨至少 2 日
+</code></pre>
+<p>可反駁版本：</p>
+<blockquote>
+<p>對合格的新個人版 Web 使用者提供 Starter Map，會透過降低起步摩擦，提高指派後 7 日 activation；若首次工作階段產出沒有增加，原先機制便缺乏支持。</p>
+</blockquote>
+<p>機制指標協助解釋「為什麼」，不能在主要結果失敗後臨時取代主要指標。</p>
+<h3 id="_8">預期結果</h3>
+<p>得到包含處置、近端機制、終端結果及反駁條件的因果假設。</p>
+<h2 id="3">步驟 3：建立反事實比較</h2>
+<h3 id="_9">執行目的</h3>
+<p>理解為何同一個單位無法在同一時間同時接受 A 與 B，以及實驗如何近似這個無法觀測的比較。</p>
+<h3 id="_10">操作或例子</h3>
+<p>對任一使用者 <code>i</code>，想像兩個潛在結果；這個以各處置狀態下潛在結果定義因果效果的框架，可追溯至 Rubin 的<a href="https://doi.org/10.1037/h0037350" target="_blank" rel="noopener noreferrer">隨機與非隨機研究因果效果論文</a>：</p>
+<pre><code class="language-text">Y_i(A) = 使用者接受 Control 時的 7 日 activation
+Y_i(B) = 同一使用者接受 Treatment 時的 7 日 activation
+</code></pre>
+<p>真實世界只能觀測其中一個。若使用者被指派 B，就看不到同一人在同一時間接受 A 的結果；未被觀測的另一個結果就是反事實。</p>
+<p>錯誤替代方式：</p>
+<ul>
+<li>比較本週 treatment 與上月舊版本：同時混入季節、流量來源及產品其他變更。</li>
+<li>比較主動開啟功能的人與未開啟的人：主動選擇本身可能代表動機較強。</li>
+<li>比較上線前後平均值：時間本身帶來的變化沒有被隔離。</li>
+</ul>
+<p>較可信的做法是在同一合格母體與時間窗口內隨機指派，使兩組在期望上只系統性地差一項受控體驗；Kohavi 等人的<a href="https://doi.org/10.1007/s10618-008-0114-1" target="_blank" rel="noopener noreferrer">網路受控實驗綜述</a>說明了線上實驗中隨機化、同期對照與可信實作的共同必要性。</p>
+<h3 id="_11">預期結果</h3>
+<p>能用自己的話說明：因果效果需要比較「有處置」與「同一情況下無處置」；隨機對照組是反事實的群體近似，不是同一單位真正可同時觀測的另一個結果。</p>
+<h2 id="4">步驟 4：定義母體、單位、變體、曝露與結果</h2>
+<h3 id="_12">執行目的</h3>
+<p>把抽象假設轉成可執行、可記錄且不會在分析時任意改變的比較契約。</p>
+<h3 id="_13">操作或例子</h3>
+<p>完成以下最小定義：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>OrbitNote 回答</th>
+<th>失敗例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>誰有資格進入？</td>
+<td>新註冊個人版 Web 使用者</td>
+<td>實驗後只保留活躍使用者</td>
+</tr>
+<tr>
+<td>在哪一層指派？</td>
+<td>持久化 <code>user_id</code></td>
+<td>同一人在跨裝置或清除 cookie 後被重新分組</td>
+</tr>
+<tr>
+<td>A 與 B 精確差在哪裡？</td>
+<td>空白頁對 Starter Map</td>
+<td>B 同時改版 onboarding、價格與通知</td>
+</tr>
+<tr>
+<td>何時算 assignment？</td>
+<td>新使用者通過 eligibility、載入編輯器前</td>
+<td>第一次產生 outcome 後才分組</td>
+</tr>
+<tr>
+<td>何時算 exposure？</td>
+<td>指派體驗成功 render</td>
+<td>只記 feature flag 查詢，不知畫面是否呈現</td>
+</tr>
+<tr>
+<td>主要 outcome 是什麼？</td>
+<td>168 小時內建立至少 3 篇非範本筆記且跨至少 2 日</td>
+<td>看完結果才從十個指標挑一個</td>
+</tr>
+<tr>
+<td>觀察窗口為何？</td>
+<td>assignment 後 168 小時</td>
+<td>A 看 7 日、B 看 14 日</td>
+</tr>
+</tbody>
+</table></div>
+<p>三種事件不可混為一談：</p>
+<pre><code class="language-text">Assignment
+└── 系統決定單位屬於哪一組
+
+Exposure
+└── 單位實際接觸被指派的體驗
+
+Outcome
+└── 在預定窗口內產生要估計的結果
+</code></pre>
+<p>後續教程會深入 eligibility、estimand、triggered analysis 與非遵從；本章只要求能把三者分開。</p>
+<h3 id="_14">預期結果</h3>
+<p>得到一份任何工程師與分析者都能用相同方式辨識 eligibility、assignment、exposure、variant 與 outcome 的定義表。</p>
+<h2 id="5">步驟 5：理解隨機指派建立了什麼</h2>
+<h3 id="_15">執行目的</h3>
+<p>掌握隨機化的因果角色，並避免把隨機化誤解為「每個欄位一定完全相等」。</p>
+<h3 id="_16">操作或例子</h3>
+<p>對所有合格使用者先指派，再觀察 outcome：</p>
+<pre><code class="language-text">eligible user_id
+├── 50% → A / Control
+└── 50% → B / Treatment
+</code></pre>
+<p>若 assignment mechanism 正確且未被後續流程破壞，隨機化會建立機率性的可比群組，而不是保證有限樣本逐欄完全相等；這項線上實驗邊界亦見 Kohavi 等人的<a href="https://doi.org/10.1007/s10618-008-0114-1" target="_blank" rel="noopener noreferrer">受控實驗實務綜述</a>：</p>
+<ul>
+<li>已知與未知的 treatment 前特徵，在重複實驗的期望上平衡。</li>
+<li>兩組同時經歷相同季節、行銷與外部環境。</li>
+<li>組間 outcome 差異可由隨機化分布衡量不確定性。</li>
+</ul>
+<p>隨機化不保證：</p>
+<ul>
+<li>小樣本每個欄位恰好相等。</li>
+<li>使用者一定遵從或成功曝露。</li>
+<li>指標定義、logging 與分析程式一定正確。</li>
+<li>沒有 spillover、網路效果或 carryover。</li>
+<li>統計顯著的效果一定具有產品價值。</li>
+</ul>
+<p>簡單完整性檢查包括：</p>
+<ol>
+<li>實際指派比例是否接近預定比例。</li>
+<li>assignment 前特徵是否出現無法由隨機波動合理解釋的系統性差異。</li>
+<li>同一單位是否固定取得同一 variant。</li>
+<li>是否有人能依 outcome 或 treatment 後行為進出分析母體。</li>
+</ol>
+<h3 id="_17">預期結果</h3>
+<p>能說明隨機化主要解決混淆與比較基礎，不會自動修復 instrumentation、干擾、未遵從或產品價值判斷。</p>
+<h2 id="6">步驟 6：走過一次完整實驗循環</h2>
+<h3 id="_18">執行目的</h3>
+<p>把各專業活動放回正確順序，避免分析完成後才補寫假設、指標或停止規則。</p>
+<h3 id="_19">操作或例子</h3>
+<p>使用以下最小交付鏈：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>核心問題</th>
+<th>OrbitNote 產出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>決策</td>
+<td>什麼證據會改變什麼行動？</td>
+<td>推廣決策敘述</td>
+</tr>
+<tr>
+<td>假設</td>
+<td>treatment 透過什麼機制影響 outcome？</td>
+<td>起步摩擦因果鏈</td>
+</tr>
+<tr>
+<td>設計</td>
+<td>母體、單位、variants 與 estimand 是什麼？</td>
+<td>User-level A/B</td>
+</tr>
+<tr>
+<td>指標</td>
+<td>主要、護欄、診斷及品質指標如何重算？</td>
+<td>Metric contracts</td>
+</tr>
+<tr>
+<td>規劃</td>
+<td>MDE、樣本、期間與停止規則為何？</td>
+<td>Power 與 run plan</td>
+</tr>
+<tr>
+<td>QA</td>
+<td>Assignment、exposure、outcome 是否可信？</td>
+<td>A/A、SRM、event checks</td>
+</tr>
+<tr>
+<td>執行</td>
+<td>如何 ramp、監控並保護使用者？</td>
+<td>Ramp log 與 rollback</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>效果量與不確定性為何？</td>
+<td>ITT estimate 與 interval</td>
+</tr>
+<tr>
+<td>決策</td>
+<td>是否 ship、hold、iterate 或 rollback？</td>
+<td>Decision readout</td>
+</tr>
+<tr>
+<td>學習</td>
+<td>哪些結果、限制與新假設可重用？</td>
+<td>Registry entry</td>
+</tr>
+</tbody>
+</table></div>
+<p>若 QA 顯示嚴重 SRM，流程停在資料有效性診斷；不能因 primary 看起來顯著而直接進入推廣。Fabijan 等人的<a href="https://doi.org/10.1145/3292500.3330722" target="_blank" rel="noopener noreferrer">SRM taxonomy 與診斷規則</a>將根因沿 assignment、execution、log processing 與 analysis 分層，因此 SRM 是先診斷資料產生流程的 hard gate，不是可由效果顯著性抵銷的小警告。</p>
+<h3 id="_20">預期結果</h3>
+<p>能將任一實驗活動放回生命週期，並說出它需要的輸入、產出及失敗時應回到哪一階段。</p>
+<h2 id="7-experiment-canvas">步驟 7：完成第一版 Experiment Canvas</h2>
+<h3 id="_21">執行目的</h3>
+<p>以一頁文件暴露尚未定義的欄位，為後續七篇廣度教程建立共同基線。</p>
+<h3 id="_22">操作或例子</h3>
+<p>使用以下欄位完成 OrbitNote 或自己的案例：</p>
+<pre><code class="language-yaml">decision: 是否對合格新個人版 Web 使用者推廣 Starter Map
+population: 新註冊個人版 Web 使用者
+assignment_unit: user_id
+control: 空白筆記
+treatment: 含三個寫作提示的 Starter Map
+hypothesis: 降低空白頁起步摩擦，提高 7 日 activation
+assignment_event: eligibility 通過後的穩定 variant assignment
+exposure_event: assigned experience rendered
+primary_outcome: 168 小時內至少 3 篇非範本筆記且跨至少 2 日
+mechanism_metrics:
+  - 首次 session 建立第一篇非範本筆記
+guardrails:
+  - 7 日帳號刪除率
+  - 首次 session editor error user rate
+  - 7 日客服聯絡率
+decision_options:
+  - ship
+  - hold
+  - iterate
+  - rollback
+known_risks:
+  - exposure logging 遺失
+  - 未來分享或共用推薦模型造成跨使用者干擾
+  - 新奇效果
+</code></pre>
+<p>此時可以把 MDE、樣本數、完整 estimand 與停止門檻標成「待後續章節決定」，但不可省略欄位或假裝已校準。這不是以空白佔位交付，而是明確記錄當前知識狀態與負責章節。</p>
+<h3 id="_23">預期結果</h3>
+<p>得到一份欄位齊全、未知處明確、可被後續章節逐步精煉的 Experiment Canvas。</p>
+<h2 id="ab">A/B、觀察分析與前後比較</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>比較如何形成</th>
+<th>可支持的主要結論</th>
+<th>主要風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隨機 A/B</td>
+<td>合格單位由已知機制隨機指派</td>
+<td>在設計與資料有效時估計指定 treatment 的因果效果</td>
+<td>未遵從、干擾、logging、power、外部效度</td>
+</tr>
+<tr>
+<td>觀察性比較</td>
+<td>自然形成或由使用者自行選擇組別</td>
+<td>描述關聯；額外假設成立時才可能支持因果推論</td>
+<td>已知與未知混淆、selection</td>
+</tr>
+<tr>
+<td>前後比較</td>
+<td>同一產品在不同時間比較</td>
+<td>描述時間上的共同變化</td>
+<td>季節、趨勢、同期變更、回歸平均</td>
+</tr>
+<tr>
+<td>Feature rollout dashboard</td>
+<td>觀察上線後指標</td>
+<td>監控產品與營運狀態</td>
+<td>缺少同時期反事實</td>
+</tr>
+</tbody>
+</table></div>
+<p>不能隨機化不代表不能學習；它代表必須換用適合的設計並更明確陳述假設與限制，這會在 <code>1.7.0</code> 與 <code>2.3.0</code> 展開。</p>
+<h2 id="_24">常見錯誤</h2>
+<ol>
+<li>錯法：先開 feature flag，再看哪個數字上升後補寫假設。為何錯：這會把探索結果偽裝成事前預測，增加挑選有利指標與故事的風險。修正：回到步驟 1 至步驟 2，在分流前鎖定行動決策、因果假設、主要結果與失敗條件；事後發現只能標為探索性發現。</li>
+<li>錯法：把被指派處置、成功看到處置與完成結果當成同一事件。為何錯：三者的母體、分母與失敗模式不同，合併後會掩蓋交付或曝露失敗。修正：回到步驟 4，分別定義並記錄指派、曝露與結果事件，再以漏斗檢查各階段數量。</li>
+<li>錯法：只分析有曝露或有活躍行為的人，卻仍把結果稱為原始隨機指派效果。為何錯：曝露與活躍可能受處置影響，篩選會形成<code>處置後選擇 (post-treatment selection)</code>並破壞原始隨機可比性。修正：以所有符合資格且已指派單位完成主要<code>意向處置 (intention-to-treat, ITT)</code>分析；若另報曝露分析，回到步驟 4 明確改寫估計目標與識別限制。</li>
+<li>錯法：將「兩組平均數不同」直接視為因果證據，未檢查比較如何形成。為何錯：差異也可能來自選擇、同期變化、資料缺失或錯誤分派。修正：回到步驟 3 與步驟 5，先建立反事實比較，再確認隨機指派、共同時間窗、完整性與干擾假設。</li>
+<li>錯法：以統計顯著取代效果大小、護欄、成本與可逆性判斷。為何錯：顯著性只描述特定模型下的相容程度，不能回答效果是否值得、是否安全或能否回復。修正：回到步驟 6，將效果估計與不確定性、實用門檻、護欄、成本及回滾條件寫成同一決策規則。</li>
+<li>錯法：一次改動多項互不相干的體驗，使處置無法被清楚描述。為何錯：即使整體有差異，也無法辨認哪個機制有效，且後續複製或回滾的邊界不清。修正：回到步驟 2 與步驟 4，縮成可描述的單一處置；若產品決策本來就是整包方案，明示只能估計套裝效果。</li>
+<li>錯法：忽略分享、社交網路、共用模型或市場互動造成的 spillover。為何錯：其他單位的指派可能改變本單位結果，違反個體彼此不受影響的比較前提並稀釋或扭曲效果。修正：回到步驟 4 畫出干擾邊界；必要時改用群集、網路或時間區塊設計，否則縮小主張範圍。</li>
+<li>錯法：實驗結束後只留下簡報結論，未留下設計、資料版本、限制與決策。為何錯：團隊無法重現證據、稽核選擇或判斷何時可重用結論。修正：回到步驟 7 完成 Experiment Canvas，保存版本化設計、資料快照、分析、限制、決策與後續責任人。</li>
+</ol>
+<h2 id="_25">自我檢核</h2>
+<ol>
+<li>OrbitNote 為什麼不能只比較「主動開啟 Starter Map」與「未開啟」的使用者？</li>
+<li><code>Y_i(A)</code> 已被觀測時，<code>Y_i(B)</code> 在相同時間對同一單位代表什麼？</li>
+<li>Assignment 與 exposure 有何不同？</li>
+<li>隨機指派能否保證每個 treatment 前特徵在有限樣本完全相等？</li>
+<li>若 primary 顯著提升，但 assignment 顯示嚴重 SRM，應先做什麼？</li>
+<li>實驗決策敘述至少應包含哪些部分？</li>
+<li>為什麼上線前後比較通常不能單獨證明 treatment 效果？</li>
+<li>Experiment Canvas 中尚未校準的 MDE 應如何處理？</li>
+</ol>
+<h3 id="_26">自我檢核答案</h3>
+<ol>
+<li>因為主動開啟是使用者選擇，可能反映原本較高的動機或需求；這個比較混入 selection，不能直接當成 Starter Map 的因果效果。</li>
+<li>它是同一單位接受另一個 variant 時的潛在結果，也是本次無法觀測的反事實。</li>
+<li>Assignment 是系統決定單位所屬 variant；exposure 是該單位實際接觸被指派體驗。Render 失敗時可能已 assignment 但未 exposure。</li>
+<li>不能。隨機化保證重複實驗下的機率性平衡；有限樣本仍會有隨機差異。</li>
+<li>暫停 treatment-effect 解讀，先診斷 assignment、eligibility、trigger、logging 與分析管線的 SRM 根因。</li>
+<li>要採取的行動、目標母體、主要結果、最低實用門檻、資料品質與護欄否決條件。</li>
+<li>因為兩個時期也可能在季節、流量組成、其他產品變更及外部環境上不同，缺乏同時期反事實。</li>
+<li>明確記錄為待 <code>1.4.0</code> 依產品門檻、基線與變異校準的知識缺口，不應任意填入方便達成的數字。</li>
+</ol>
+<h2 id="_27">退出條件</h2>
+<ul>
+<li>能用兩分鐘說明反事實與隨機對照組的關係。</li>
+<li>能為一個產品改動寫出決策、因果機制、母體、單位、variants、assignment、exposure、outcome 與窗口。</li>
+<li>能按順序重建完整實驗生命週期。</li>
+<li>能區分隨機 A/B、觀察性比較與前後比較可支持的結論。</li>
+<li>已完成第一版 Experiment Canvas，且未知欄位明確指向後續章節。</li>
+<li>自我檢核至少答對 <code>7/8</code>。</li>
+</ul>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本章使用的正式定義與中英文對照，以中央<a href="docs/terminology.html">術語表</a>為唯一來源：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章中的使用情境</th>
+<th>中央來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A/B 實驗 (A/B experiment)</code></td>
+<td>同一合格母體在同一時期接受受控的隨機變體比較</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>處置組 (treatment)</code></td>
+<td>接受 Starter Map 的 B 組</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>對照組 (control)</code></td>
+<td>保持空白筆記的 A 組</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>反事實 (counterfactual)</code></td>
+<td>已接受某 variant 的單位在另一 variant 下未被觀測的結果</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>因果效果 (causal effect)</code></td>
+<td>同一估計目標下 treatment 與 control 潛在結果的差異</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>隨機指派 (random assignment)</code></td>
+<td>以已知機率機制將合格 <code>user_id</code> 分到 A 或 B</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>指派單位 (assignment unit)</code></td>
+<td>本案例固定取得同一 variant 的 <code>user_id</code></td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>曝露 (exposure)</code></td>
+<td>指派體驗真正成功呈現給合格單位</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>結果 (outcome)</code></td>
+<td>預定窗口內用來估計效果的 activation</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+<tr>
+<td><code>護欄指標 (guardrail metric)</code></td>
+<td>限制不可接受傷害的帳號刪除、editor error 與客服聯絡</td>
+<td><a href="docs/terminology.html">術語表</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_28">參考來源</h2>
+<ul>
+<li><a href="references.html">A/B 實驗教材來源索引</a></li>
+<li>Kohavi, R. et al. (2009). <a href="https://doi.org/10.1007/s10618-008-0114-1" target="_blank" rel="noopener noreferrer">Controlled Experiments on the Web: Survey and Practical Guide</a>.</li>
+<li>Bakshy, E., Eckles, D. &amp; Bernstein, M. S. (2014). <a href="https://doi.org/10.1145/2566486.2567967" target="_blank" rel="noopener noreferrer">Designing and Deploying Online Field Experiments</a>.</li>
+<li>Kohavi, R., Tang, D. &amp; Xu, Y. (2020). <a href="https://doi.org/10.1017/9781108653985" target="_blank" rel="noopener noreferrer">Trustworthy Online Controlled Experiments</a>.</li>
+<li>Rubin, D. B. (1974). <a href="https://doi.org/10.1037/h0037350" target="_blank" rel="noopener noreferrer">Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies</a>.</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

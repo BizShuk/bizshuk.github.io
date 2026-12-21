@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="3.0.0 — 策略選擇實戰手冊：診斷、決策與失敗模式" />
+  <title>3.0.0 — 策略選擇實戰手冊：診斷、決策與失敗模式 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/business-strategy/3.0.0-strategy-selection-playbook.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>3.0.0 — 策略選擇實戰手冊：診斷、決策與失敗模式</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#3001">3.0.0.1 本章成果</a></li><li><a href="#3002">3.0.0.2 適用情境與不適用情境</a></li><li><a href="#3003">3.0.0.3 階段自我診斷：先確定你站在哪裡</a><ul><li><a href="#30031">3.0.0.3.1 四維診斷表</a></li><li><a href="#30032">3.0.0.3.2 判定規則：取最弱維度</a></li><li><a href="#30033">3.0.0.3.3 診斷工具卡</a></li></ul></li><li><a href="#3004">3.0.0.4 策略選擇決策樹：從階段收斂到章節與候選策略</a></li><li><a href="#3005-90">3.0.0.5 每個階段的唯一重要問題與 90 天行動範本</a><ul><li><a href="#30051">3.0.0.5.1 六階段速查表</a></li><li><a href="#30052-90">3.0.0.5.2 90 天計畫範本（可直接抄用）</a></li></ul></li><li><a href="#3006">3.0.0.6 跨階段失敗模式總表</a></li><li><a href="#3007">3.0.0.7 案例走讀（概念示意）</a><ul><li><a href="#30071">3.0.0.7.1 小型：接案轉產品</a></li><li><a href="#30072">3.0.0.7.2 中型：區域品牌走向全國</a></li><li><a href="#30073">3.0.0.7.3 大型：專注的代價與飛輪的耐心</a></li></ul></li><li><a href="#3008">3.0.0.8 策略檢視節奏與證據紀錄</a><ul><li><a href="#30081">3.0.0.8.1 季度檢視（約半天）</a></li><li><a href="#30082">3.0.0.8.2 年度檢視（約兩天）</a></li><li><a href="#30083">3.0.0.8.3 證據紀錄格式</a></li></ul></li><li><a href="#3009">3.0.0.9 全系列退出條件：你應能自行產出的文件</a></li><li><a href="#30010">3.0.0.10 階段檢核清單</a></li><li><a href="#30011">3.0.0.11 常見失敗模式</a></li><li><a href="#30012">3.0.0.12 與下一章的銜接</a></li></ul>
+      </details>
+<h1 id="300">3.0.0 — 策略選擇實戰手冊：診斷、決策與失敗模式</h1>
+<p>版本：<code>1.0.0</code></p>
+<p>層級：綜合實作章：把全系列收斂成可執行的判斷流程</p>
+<p>前置章節：<a href="2.1.0-business-model-patterns.html">2.1.0 商業模式圖鑑：獲利模式與階段適配</a></p>
+<p>資料日期：<code>2026-08-03</code></p>
+<p>適用範圍：本章為商業策略研究教材，內容為一般性整理，不構成投資、法律、稅務或任何個案建議</p>
+<p>下一步：<a href="course-index.html">教程索引</a></p>
+<h2 id="3001">3.0.0.1 本章成果</h2>
+<p>完成本章後，你應能：</p>
+<ol>
+<li>用四個可觀察維度（營收型態、留存證據、組織層級、市場地位）診斷自己在六階段中的位置，並依「取最弱維度」原則避免高估。</li>
+<li>沿一棵「階段 × 資源 × 競爭態勢」決策樹，把任何策略問題收斂到本系列的對應章節與二至三個候選策略。</li>
+<li>對六個階段各說出它的「唯一重要問題」，並照範本寫出一份有到期判定的 90 天計畫。</li>
+<li>使用跨階段失敗模式總表做例行巡檢：對照自己階段的好發失敗模式，指認早期訊號並提前部署對策。</li>
+<li>依季度與年度節奏檢視策略，並用固定格式記錄「主張—證據—反證—下次檢核」的證據鏈。</li>
+<li>自行產出全系列的四份收尾文件：階段診斷紀錄、策略一頁紙、90 天計畫、風險與失效訊號表。</li>
+</ol>
+<h2 id="3002">3.0.0.2 適用情境與不適用情境</h2>
+<p>適用：</p>
+<ul>
+<li>已讀完（或大致讀完）1.x 階段章與 2.x 工具章，想把知識收斂成「下週一就能做」流程的讀者。</li>
+<li>每季要做策略檢視、每年要重寫策略文件的經營者與幕僚，需要固定的提問清單與記錄格式。</li>
+<li>卡在「知道很多框架，但不知道現在該用哪一個」的讀者：本章就是那台分流機。</li>
+<li>想用同一套語言帶團隊做階段診斷與策略共識的管理團隊。</li>
+</ul>
+<p>不適用：</p>
+<ul>
+<li>想跳過 1.x 與 2.x 直接抄答案；本章大量引用前面各章的判準，單獨閱讀只會得到目錄。</li>
+<li>尋找適用一切產業的萬用策略；本章給的是判斷流程，選擇仍取決於你的證據。</li>
+<li>個別框架的完整用法（見 <a href="2.0.0-strategy-frameworks-toolbox.html">2.0.0</a>）與商業模式細節（見 <a href="2.1.0-business-model-patterns.html">2.1.0</a>）。</li>
+<li>需要個案財務、法律、募資或稅務建議的情境。</li>
+</ul>
+<h2 id="3003">3.0.0.3 階段自我診斷：先確定你站在哪裡</h2>
+<p>策略選錯，多半不是不懂策略，而是誤判階段——而且幾乎都是高估。診斷不問「你覺得自己在哪一階」，只問四組可觀察、可查證的事實。</p>
+<h3 id="30031">3.0.0.3.1 四維診斷表</h3>
+<p>逐維度找出最符合的描述，記下對應階段：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>營收型態</th>
+<th>留存證據</th>
+<th>組織層級</th>
+<th>市場地位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>進入期</td>
+<td>零星或試驗性收入，多來自嘗鮮者或人情單</td>
+<td>尚無同期群資料可看</td>
+<td>創辦人親力親為，無正式分工</td>
+<td>目標客群不知道你存在</td>
+</tr>
+<tr>
+<td>生存期</td>
+<td>有重複付費，但依賴折扣或補貼；客群集中</td>
+<td>同期群留存曲線尚未走平</td>
+<td>單一小團隊，全員貼近顧客</td>
+<td>少數早期客群知道你</td>
+</tr>
+<tr>
+<td>成長期</td>
+<td>投入一單位獲客資源，產出可事先估計</td>
+<td>至少一個客群留存走平且無折扣回購</td>
+<td>出現第一層專職主管</td>
+<td>在利基內被客戶拿來與對手點名比較</td>
+</tr>
+<tr>
+<td>擴張期</td>
+<td>多產品線或多市場各自貢獻可觀營收</td>
+<td>多個客群、多個市場留存皆穩定</td>
+<td>事業部制或地區制，多層管理與制度</td>
+<td>區域或品類的前幾名</td>
+</tr>
+<tr>
+<td>領導期</td>
+<td>市占領先且有定價權（調價客戶仍留下）</td>
+<td>客戶主動續約，轉換成本 (switching cost) 可具體說明</td>
+<td>多事業群、矩陣式組織</td>
+<td>市場領導者，對手以你為基準定價與設計</td>
+</tr>
+<tr>
+<td>頂尖期</td>
+<td>多事業體現金流，總部日常是資本配置 (capital allocation)</td>
+<td>各事業體留存分別管理與問責</td>
+<td>集團總部＋事業群，董事會治理成熟</td>
+<td>產業規則與標準的制定者之一</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="30032">3.0.0.3.2 判定規則：取最弱維度</h3>
+<p>四個維度往往落在不同階段——這正是診斷的價值。判定規則只有一條：<strong>以最早期（最弱）的維度為你的真實階段</strong>。營收已像成長期、留存證據還停在生存期，你就是生存期；先回去把洞補上（同 <a href="1.0.0-business-growth-ladder-overview.html">1.0.0</a> 的「往前找破洞」口訣）。</p>
+<p>防高估的三條紀律：</p>
+<ol>
+<li>只認可查證的證據：報表、訂單、同期群留存數據、訪談記錄，不認「感覺」與投資人讚美。</li>
+<li>補貼與折扣期的數字一律降級看待：拿掉補貼後還成立，才算該階段的證據。</li>
+<li>多事業要分開診斷：母公司在領導期，新事業幾乎必然在進入期或生存期，不可共用一個階段標籤。</li>
+</ol>
+<h3 id="30033">3.0.0.3.3 診斷工具卡</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>適用條件</td>
+<td>每季一次；任何重大決策（擴編、募資、進新市場、併購 (M&amp;A)）之前必做</td>
+</tr>
+<tr>
+<td>關鍵動作</td>
+<td>四維度逐一對表、附上證據來源；取最弱維度定階；多事業分開判定</td>
+</tr>
+<tr>
+<td>觀察指標</td>
+<td>診斷結果寫成紀錄並被後續決策引用；團隊對階段有共識、爭論的是證據而非感覺</td>
+</tr>
+<tr>
+<td>失效訊號</td>
+<td>連續多季診斷結果只升不降；診斷欄位填的是形容詞而非可查證事實；診斷完從未改變任何決策</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3004">3.0.0.4 策略選擇決策樹：從階段收斂到章節與候選策略</h2>
+<p>診斷出階段後，第二層看資源（現金與生存跑道 (runway)、人手），第三層看競爭態勢，收斂到章節與候選策略。決策樹回答的是「先讀哪裡、先試哪幾個」，不是替你做最終選擇。</p>
+<pre><code class="language-text">策略選擇決策樹（先階段，再資源，後競爭態勢）
+├── Q1 有可查證的付費顧客嗎？（非親友、非補貼價）
+│   ├── 沒有 ──────────────→ 進入期：讀 1.1.0
+│   │   ├── 生存跑道 &lt; 6 個月 ──→ 只做零成本驗證：訪談＋預售，先換證據再花錢
+│   │   └── 生存跑道 ≥ 6 個月 ──→ 利基選擇＋MVP 循環；候選：灘頭堡進入、預售驗證
+│   └── 有 → 往 Q2
+├── Q2 同期群留存走平了嗎？單位經濟 (unit economics) 為正嗎？
+│   ├── 至少一項否 ──────────→ 生存期：讀 1.2.0
+│   │   ├── 單位經濟為負 ─────→ 先修定價與毛利，凍結獲客擴張
+│   │   └── 留存未走平 ─────→ 分群找走平客群、聚焦收縮；候選：軸轉 (pivot) 三向判斷
+│   └── 兩項皆是 → 往 Q3
+├── Q3 成長引擎可預測嗎？（投入 → 產出可事先估計且連續數期成立）
+│   ├── 否 ──────────────→ 成長期：讀 1.3.0
+│   │   ├── 產品試用即見價值 ───→ 候選：產品導向成長 (product-led growth, PLG)
+│   │   ├── 客單高、決策鏈長 ───→ 候選：業務導向成長 (sales-led growth, SLG)
+│   │   └── 對手開始模仿 ─────→ 併行：定位選擇與差異化防守
+│   └── 是 → 往 Q4
+├── Q4 單一市場或產品線成長見頂了嗎？
+│   ├── 是 ──────────────→ 擴張期：讀 1.4.0
+│   │   ├── 資源僅夠一條新線 ───→ 安索夫矩陣 (Ansoff matrix) 低風險象限優先
+│   │   └── 對手以規模壓價 ────→ 規模經濟 (economies of scale) 與制度化優先於開新線
+│   └── 否，但已是市場前段班 → 往 Q5
+├── Q5 你是市場領導者嗎？（對手以你為基準）
+│   ├── 是 ──────────────→ 領導期：讀 1.5.0
+│   │   ├── 說不出護城河 (moat) 機制 → 七種權力 (7 Powers) 檢驗，把領先轉為結構
+│   │   └── 出現繞過式威脅 ────→ 自我顛覆＋第二曲線；警惕破壞式創新 (disruptive innovation)
+│   └── 否 → 回 Q3–Q4 補課
+└── Q6 你管理多個事業體、日常工作以資本配置為主嗎？
+    ├── 是 ──────────────→ 頂尖期：讀 1.6.0
+    │   ├── 各事業說不出共用點 ──→ 母公司優勢檢驗，評估分拆
+    │   └── 核心事業觸頂 ─────→ 三層面成長架構 (three horizons) 配置＋併購紀律
+    └── 否 → 你的答案在 Q1–Q5 之間
+</code></pre>
+<p>走完樹之後的兩個配套動作：問題屬於「該用哪個分析框架」時查 <a href="2.0.0-strategy-frameworks-toolbox.html">2.0.0</a> 的問題分類樹；問題屬於「該用哪種獲利模式」時查 <a href="2.1.0-business-model-patterns.html">2.1.0</a> 的階段適配表。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>適用條件</td>
+<td>每次策略會議開場；新事業立項；接手陌生事業的前兩週</td>
+</tr>
+<tr>
+<td>關鍵動作</td>
+<td>依序回答 Q1–Q6，每題附證據；輸出「對應章節＋二至三個候選策略」再進入討論</td>
+</tr>
+<tr>
+<td>觀察指標</td>
+<td>會議討論範圍明顯收斂；候選策略之間的比較有共同判準</td>
+</tr>
+<tr>
+<td>失效訊號</td>
+<td>把樹的輸出當最終答案、跳過證據辯論；為了想做的策略倒推答案改寫題目</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3005-90">3.0.0.5 每個階段的唯一重要問題與 90 天行動範本</h2>
+<p>每個階段都有很多事可做，但只有一個問題答錯就全盤皆輸。90 天計畫的目的，是逼自己把所有行動對準那一題。</p>
+<h3 id="30051">3.0.0.5.1 六階段速查表</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>唯一重要問題</th>
+<th>90 天內必做（3–5 項）</th>
+<th>到期判定（事先寫死）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>進入期</td>
+<td>有陌生人願意為此付錢嗎？</td>
+<td>訪談 20 位非親友目標客群；上線最小可行版本或預售頁；完成三輪「假設→實驗→證據」循環；記錄每一筆付費的來源</td>
+<td>達到事先設定的付費門檻→續投；未達→軸轉或停損</td>
+</tr>
+<tr>
+<td>生存期</td>
+<td>這門生意成立嗎？（留存走平＋單位經濟為正）</td>
+<td>建同期群留存報表；分群找出留存最好的客群並收縮聚焦；用毛利重算顧客終身價值 (LTV) 與顧客獲取成本 (CAC)；做一次無折扣回購測試</td>
+<td>目標客群留存走平且單位經濟轉正→進成長期；連續未達→執行三向判斷</td>
+</tr>
+<tr>
+<td>成長期</td>
+<td>成長引擎可重複、可預測嗎？</td>
+<td>選定主引擎（PLG／SLG／通路）；訂北極星指標 (north star metric) 與成長會計月報；把銷售或獲客流程寫成手冊；任命並授權第一層主管</td>
+<td>連續三期「投入→產出」估得準→放大投入；估不準→修引擎不加碼</td>
+</tr>
+<tr>
+<td>擴張期</td>
+<td>複製到新市場、新線時，什麼不能變？</td>
+<td>寫出單一市場成功模式的標準書；用重用資產判準選定下一個相鄰市場；建立跨市場品質與交付指標；設新線停損點</td>
+<td>新市場關鍵指標達母市場基準的事先比例→續擴；未達→停損或降級進入模式</td>
+</tr>
+<tr>
+<td>領導期</td>
+<td>對手複製我們會卡在哪裡？</td>
+<td>用七種權力逐一檢驗現有優勢；更新利潤池地圖；立項一個自我顛覆實驗；檢視平台 (platform) 夥伴利潤（若適用）</td>
+<td>說得出至少一個結構性卡點並有證據→深化；說不出→把 90 天全押在建立卡點</td>
+</tr>
+<tr>
+<td>頂尖期</td>
+<td>下一塊資本該放哪裡？</td>
+<td>對資本配置的五個選項（再投資、併購、還債、股利、庫藏股回購）做報酬比較；對每個事業體做母公司優勢檢驗；檢視三層面資源配比；把接班與治理 (governance) 列入董事會議程</td>
+<td>資本配置提案能通過報酬比較與一頁紙測試→執行；不能→維持現金等待</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="30052-90">3.0.0.5.2 90 天計畫範本（可直接抄用）</h3>
+<pre><code class="language-text">90 天計畫 — 階段：____（依 3.0.0.3 診斷結果）
+唯一重要問題：______________________
+本期目標（一句話、可檢核）：______________________
+
+第 1–30 天
+- [ ] 行動 1（負責人：__；完成定義：__）
+- [ ] 行動 2（負責人：__；完成定義：__）
+
+第 31–60 天
+- [ ] 行動 3（負責人：__；完成定義：__）
+- [ ] 行動 4（負責人：__；完成定義：__）
+
+第 61–90 天
+- [ ] 行動 5（負責人：__；完成定義：__）
+- [ ] 彙整證據、更新證據紀錄（見 3.0.0.8）
+
+到期判定（第 90 天，照表執行，不臨時改判準）
+- 達標證據：______________________
+- 達標動作：______________________
+- 未達標動作（四選一）：堅持加碼／調整方法／軸轉方向／停損退出
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>適用條件</td>
+<td>每季開始前一週寫好；行動不超過五項，全部對準唯一重要問題</td>
+</tr>
+<tr>
+<td>關鍵動作</td>
+<td>先寫到期判定再寫行動；每項行動有負責人與完成定義；期中不改判準</td>
+</tr>
+<tr>
+<td>觀察指標</td>
+<td>第 90 天能拿出對照判準的證據；團隊日常討論會引用計畫內容</td>
+</tr>
+<tr>
+<td>失效訊號</td>
+<td>行動清單超過十項（等於沒有取捨）；到期日過了沒人執行判定；判準在期中被悄悄放寬</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3006">3.0.0.6 跨階段失敗模式總表</h2>
+<p>以下彙整 1.1.0–1.6.0 各章的常見失敗模式（節選最致命者；完整版見各章）。用法：每季巡檢時，重點看「自己階段＋前後各一階」的列——退階的破洞與下一階的陷阱，往往同時存在。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>好發階段</th>
+<th>早期訊號</th>
+<th>對策（詳見）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>做出沒人要的產品</td>
+<td>進入期</td>
+<td>開發很久才見客戶；訪談只有禮貌稱讚</td>
+<td>先訪談後開發，只認付費證據（<a href="1.1.0-entry-stage-market-entry-and-startup.html">1.1.0</a>）</td>
+</tr>
+<tr>
+<td>把興趣當市場</td>
+<td>進入期</td>
+<td>唯一證據是「我自己想要」；訪談對象全是朋友</td>
+<td>走出同溫層，用付費承諾檢驗（1.1.0）</td>
+</tr>
+<tr>
+<td>通吃症：不敢選利基</td>
+<td>進入期</td>
+<td>目標客群寫「所有人」；文案無人有感</td>
+<td>強制寫下「不服務誰」（1.1.0）</td>
+</tr>
+<tr>
+<td>過早花錢擴張</td>
+<td>進入期～生存期</td>
+<td>PMF 前就投廣告、擴編、租辦公室</td>
+<td>產品市場適配 (product-market fit, PMF) 前只花能換到證據的錢（1.1.0）</td>
+</tr>
+<tr>
+<td>假 PMF：把成長當適配</td>
+<td>生存期</td>
+<td>廣告一停新客就停；留存滑向零但營收仍在漲</td>
+<td>分開看獲客與同期群留存，用無折扣回購當裁判（<a href="1.2.0-survival-stage-product-market-fit.html">1.2.0</a>）</td>
+</tr>
+<tr>
+<td>漏水桶上灌水</td>
+<td>生存期～成長期</td>
+<td>大獲客預算配上持續流失</td>
+<td>先修留存再買流量（1.2.0）</td>
+</tr>
+<tr>
+<td>用營收算 LTV</td>
+<td>生存期～成長期</td>
+<td>LTV/CAC 漂亮但現金惡化</td>
+<td>LTV 一律用毛利計算，同時盯回收期（1.2.0）</td>
+</tr>
+<tr>
+<td>黑字倒閉</td>
+<td>生存期～擴張期</td>
+<td>帳面獲利、應收與存貨堆高、現金下滑</td>
+<td>週報現金；成長前先算營運資金（1.2.0）</td>
+</tr>
+<tr>
+<td>軸轉太晚／太早</td>
+<td>進入期～生存期</td>
+<td>死守不動，或子客群走平仍全盤推翻</td>
+<td>事先寫判準與期限，到期照表三向判斷（1.2.0）</td>
+</tr>
+<tr>
+<td>過早規模化</td>
+<td>成長期</td>
+<td>引擎不可預測就大幅擴編投放</td>
+<td>「投入→產出」連續數期成立再放大（<a href="1.3.0-growth-stage-growth-engines.html">1.3.0</a>）</td>
+</tr>
+<tr>
+<td>單一通路依賴</td>
+<td>成長期～擴張期</td>
+<td>單一平台或大客戶貢獻過半新增</td>
+<td>主引擎穩定後即養第二來源（1.3.0）</td>
+</tr>
+<tr>
+<td>創辦人瓶頸</td>
+<td>成長期</td>
+<td>所有決定排隊等創辦人；休假公司停擺</td>
+<td>建第一層主管並真授權（1.3.0）</td>
+</tr>
+<tr>
+<td>卡在中間</td>
+<td>成長期～領導期</td>
+<td>說不出客戶選你的一致理由；定價忽高忽低</td>
+<td>選定主定位，砍矛盾產品線（1.3.0）</td>
+</tr>
+<tr>
+<td>多角化失焦</td>
+<td>擴張期</td>
+<td>多條與核心無關新線同時開；說不出重用什麼</td>
+<td>安索夫低風險象限優先；新線必寫重用資產（<a href="1.4.0-expansion-stage-scaling.html">1.4.0</a>）</td>
+</tr>
+<tr>
+<td>營運跟不上成長</td>
+<td>擴張期</td>
+<td>交期惡化、客訴上升、後端連環救火</td>
+<td>產能領先半步；後端亮紅燈前端踩煞車（1.4.0）</td>
+</tr>
+<tr>
+<td>文化崩壞</td>
+<td>擴張期</td>
+<td>老員工流失；「以前不會這樣」成口頭禪</td>
+<td>用人與升遷對齊價值觀；必要時放慢招募（1.4.0）</td>
+</tr>
+<tr>
+<td>併購消化不良</td>
+<td>擴張期～頂尖期</td>
+<td>併後人才出走、整合拖延、綜效永遠在下一季</td>
+<td>併前寫整合方案；先小額練兵（1.4.0）</td>
+</tr>
+<tr>
+<td>第二曲線拖延症</td>
+<td>擴張期～領導期</td>
+<td>核心觸頂才急找新成長</td>
+<td>核心仍健康時即播種，獨立團隊與考核（1.4.0）</td>
+</tr>
+<tr>
+<td>傲慢與惰性</td>
+<td>領導期</td>
+<td>「他們不是對手」；壞消息上不去</td>
+<td>制度化偏執：例行檢視「誰可能殺死我們」（<a href="1.5.0-leadership-stage-moats-and-platforms.html">1.5.0</a>）</td>
+</tr>
+<tr>
+<td>把領先當護城河</td>
+<td>領導期</td>
+<td>說不出對手複製會卡在哪</td>
+<td>七種權力雙條件重驗，把領先轉結構（1.5.0）</td>
+</tr>
+<tr>
+<td>被新典範繞過</td>
+<td>領導期</td>
+<td>對手不在你的戰場打你</td>
+<td>問「牆內的東西還值不值錢」，用自我顛覆回應（1.5.0）</td>
+</tr>
+<tr>
+<td>殺雞取卵的平台治理</td>
+<td>領導期</td>
+<td>連年提高抽成；頭部夥伴出走</td>
+<td>夥伴利潤當先行指標；規則變動設緩衝（1.5.0）</td>
+</tr>
+<tr>
+<td>帝國建造</td>
+<td>頂尖期</td>
+<td>擴張以規模排名為目標；薪酬與規模掛鉤</td>
+<td>誘因改掛長期資本報酬（<a href="1.6.0-top-tier-corporate-strategy.html">1.6.0</a>）</td>
+</tr>
+<tr>
+<td>多角化折價</td>
+<td>頂尖期</td>
+<td>集團估值低於各事業加總；總部費用膨脹</td>
+<td>母公司優勢逐一過堂，分拆通不過者（1.6.0）</td>
+</tr>
+<tr>
+<td>接班失敗</td>
+<td>頂尖期</td>
+<td>強人不談接班；候選人陸續出走</td>
+<td>接班列董事會年度議程，提前給真實戰場（1.6.0）</td>
+</tr>
+<tr>
+<td>財務工程依賴</td>
+<td>頂尖期</td>
+<td>成長停滯改靠回購與槓桿美化數字</td>
+<td>回歸五選項報酬比較；誠實面對本業成長（1.6.0）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>適用條件</td>
+<td>每季巡檢一次；重大決策前對照決策可能誘發的失敗模式</td>
+</tr>
+<tr>
+<td>關鍵動作</td>
+<td>只巡「自己階段±1」的列；對每個亮起的早期訊號指定負責人與對策期限</td>
+</tr>
+<tr>
+<td>觀察指標</td>
+<td>每季巡檢有記錄；亮訊號的項目在下一季有處置結果</td>
+</tr>
+<tr>
+<td>失效訊號</td>
+<td>巡檢淪為朗讀表格；訊號亮了歸因於「產業特性」而不處置</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3007">3.0.0.7 案例走讀（概念示意）</h2>
+<p>以下三段皆為概念示意：小型案例為常見型態的一般化描述，中大型案例只引用廣為人知的公開事蹟，不涉及精確財務數字與內部細節。目的不是還原歷史，而是示範「用本系列框架回讀」的方法。</p>
+<h3 id="30071">3.0.0.7.1 小型：接案轉產品</h3>
+<p>一位接案工程師年營收穩定成長，自認在成長期，想開發產品「規模化」。用四維診斷回讀：接案營收成長是事實，但<strong>產品</strong>的付費顧客為零、留存證據為零——產品事業的真實階段是進入期，接案只是它的生存跑道。決策樹走到 Q1「沒有付費顧客」，對應 <a href="1.1.0-entry-stage-market-entry-and-startup.html">1.1.0</a>：唯一重要問題是「有陌生人願意付錢嗎」。正確的 90 天計畫不是埋頭開發，而是把接案中重複出現的需求切出最小片段，向非熟客預售驗證。最該巡檢的失敗模式：把興趣當市場、無限打磨 MVP、以及「產品只賣得動接案老客戶」這種同溫層假驗證。</p>
+<h3 id="30072">3.0.0.7.2 中型：區域品牌走向全國</h3>
+<p>一個在單一縣市站穩的餐飲品牌想走向全國。四維診斷：單店模式獲利、在地留存與回頭客穩定、已有店長層——落在成長期尾聲、擴張期入口。決策樹 Q3 的關鍵是「展店引擎可預測嗎」：新店回本時間與成熟店表現能否事先估計。若不能，先回 <a href="1.3.0-growth-stage-growth-engines.html">1.3.0</a> 把單店模式標準化；若能，才進入 <a href="1.4.0-expansion-stage-scaling.html">1.4.0</a> 的擴張課題——什麼不能變（產品核心、品質標準）、什麼必須在地化（口味微調、通路）。統一超商早期在台灣的展店（概念示意）正是把「先標準化、再複製」做成制度的例子。最該巡檢的失敗模式：營運跟不上成長、文化崩壞、全面撒網式擴張。</p>
+<h3 id="30073">3.0.0.7.3 大型：專注的代價與飛輪的耐心</h3>
+<p>台積電（概念示意）創立時選擇只做晶圓代工、承諾不與客戶競爭，是「唯一重要問題」思維的極端版本：放棄自有產品的想像空間，換取客戶敢把設計交給你的信任結構——這道護城河由轉換成本與規模經濟層層加固，對應 <a href="1.5.0-leadership-stage-moats-and-platforms.html">1.5.0</a> 的「把領先轉為結構」。對照組是代工製造 (OEM) 廠升級自有品牌 (OBM) 的兩難：品牌與代工客戶利益衝突，華碩把代工業務分割為獨立公司（概念示意）就是公開可見的解法之一——用組織分離處理雙元組織 (ambidextrous organization) 難以內部消化的矛盾。Amazon 的飛輪 (flywheel)（概念示意）則示範跨階段的連續性：成長期的引擎設計（低價→流量→賣家→選品→更低價）一路長成領導期的生態系 (ecosystem) 護城河；值得注意的是飛輪的每一環在當年都對應一個階段課題，而不是一開始就畫好大圖等它實現。回讀方法：問「這家公司在你現在的階段時做了什麼」，而不是抄它今天的做法。</p>
+<h2 id="3008">3.0.0.8 策略檢視節奏與證據紀錄</h2>
+<p>策略不是寫完就好的文件，而是需要例行檢視的假設集合。節奏分兩層：季檢對焦執行與訊號，年檢對焦方向與結構。</p>
+<h3 id="30081">3.0.0.8.1 季度檢視（約半天）</h3>
+<p>依序回答五題，每題都要附證據：</p>
+<ol>
+<li>階段變了嗎？——重跑四維診斷，與上季比對。</li>
+<li>唯一重要問題有新證據嗎？——答案更接近「是」還是「否」？</li>
+<li>90 天計畫的到期判定執行了嗎？——結果是四選一的哪一個？</li>
+<li>失敗模式總表巡檢：自己階段±1 的早期訊號，亮了幾個？誰負責處置？</li>
+<li>資源還撐多久？——現金與生存跑道、關鍵人力的負荷。</li>
+</ol>
+<h3 id="30082">3.0.0.8.2 年度檢視（約兩天）</h3>
+<ol>
+<li>定位還成立嗎？——客戶選我們的理由，與一年前是否一致？</li>
+<li>護城河變厚還是變薄了？——對手複製的卡點是否還在？</li>
+<li>第二曲線有進度嗎？——探索性投資的配比與畢業／停損情況。</li>
+<li>組織跟得上明年的策略嗎？——授權、制度、文化的落差清單。</li>
+<li>策略一頁紙需要重寫嗎？——需要的話，改動哪一行、依據什麼證據？</li>
+</ol>
+<h3 id="30083">3.0.0.8.3 證據紀錄格式</h3>
+<p>比照本 repo 重視證據鏈的風格，每一條策略主張都記錄成一列，季檢與年檢時逐列更新：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>說明</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期</td>
+<td>記錄或更新日</td>
+<td>2026-08-03</td>
+</tr>
+<tr>
+<td>主張</td>
+<td>我們相信什麼（一句話）</td>
+<td>「A 客群的留存已走平」</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>可查證來源與位置</td>
+<td>2026 Q2 同期群報表；訪談記錄 #12–#18</td>
+</tr>
+<tr>
+<td>反證</td>
+<td>目前已知的相反訊號</td>
+<td>B 客群同期群仍下滑</td>
+</tr>
+<tr>
+<td>信心</td>
+<td>高／中／低</td>
+<td>中</td>
+</tr>
+<tr>
+<td>下次檢核</td>
+<td>何時、用什麼再驗一次</td>
+<td>2026-11 季檢，看 Q3 同期群</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>適用條件</td>
+<td>每季半天、每年兩天，行事曆上先卡死；證據紀錄隨時可補、檢視時逐列過</td>
+</tr>
+<tr>
+<td>關鍵動作</td>
+<td>每題附證據來源；主張與證據分欄記錄；判定與處置寫進下一份 90 天計畫</td>
+</tr>
+<tr>
+<td>觀察指標</td>
+<td>紀錄可以回溯「當時為什麼這樣決定」；信心欄隨證據增減而升降</td>
+</tr>
+<tr>
+<td>失效訊號</td>
+<td>檢視會淪為業績報告大會；紀錄只有結論沒有來源；反證欄永遠空白</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3009">3.0.0.9 全系列退出條件：你應能自行產出的文件</h2>
+<p>讀完全系列的檢核不是「都看懂了」，而是能獨立產出以下四份文件，並讓一位沒讀過本系列的同事看懂：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>必含內容</th>
+<th>主要依據章節</th>
+<th>更新頻率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>階段診斷紀錄</td>
+<td>四維診斷結果與證據來源；最弱維度與判定階段；多事業分列</td>
+<td>本章 3.0.0.3、<a href="1.0.0-business-growth-ladder-overview.html">1.0.0</a></td>
+<td>每季</td>
+</tr>
+<tr>
+<td>策略一頁紙</td>
+<td>目標客群與其用途；定位與不做什麼；獲利模式；成長引擎；護城河假設；唯一重要問題</td>
+<td>1.x 對應階段章、<a href="2.0.0-strategy-frameworks-toolbox.html">2.0.0</a>、<a href="2.1.0-business-model-patterns.html">2.1.0</a></td>
+<td>每年或重大變化時</td>
+</tr>
+<tr>
+<td>90 天計畫</td>
+<td>目標、≤5 項行動（負責人＋完成定義）、事先寫死的到期判定</td>
+<td>本章 3.0.0.5</td>
+<td>每季</td>
+</tr>
+<tr>
+<td>風險與失效訊號表</td>
+<td>自己階段±1 的失敗模式、早期訊號、負責人、對策與處置期限</td>
+<td>本章 3.0.0.6、各階段章失敗模式節</td>
+<td>每季巡檢</td>
+</tr>
+</tbody>
+</table></div>
+<p>四份文件彼此串聯：診斷定階段→階段定唯一重要問題→問題定 90 天計畫→計畫附帶要巡檢的失效訊號。任何一份寫不出來，就回到對應章節補課；術語不確定時查<a href="docs/terminology.html">術語表</a>。</p>
+<h2 id="30010">3.0.0.10 階段檢核清單</h2>
+<ul>
+<li>[ ] 我已完成四維診斷，且每個維度都附了可查證的證據來源。</li>
+<li>[ ] 我的判定採用了最弱維度，而不是最有面子的維度。</li>
+<li>[ ] 我能沿決策樹 Q1–Q6 走到自己的位置，並說出對應章節與二至三個候選策略。</li>
+<li>[ ] 我寫得出自己階段的唯一重要問題，且一句話以內。</li>
+<li>[ ] 我的 90 天計畫行動不超過五項，且到期判定在期初就寫死。</li>
+<li>[ ] 我巡檢過失敗模式總表中自己階段±1 的列，亮起的訊號都有負責人。</li>
+<li>[ ] 季檢與年檢已排進行事曆，且上一次檢視有留下紀錄。</li>
+<li>[ ] 我的證據紀錄做到主張、證據、反證、信心分欄，可回溯決策理由。</li>
+<li>[ ] 四份收尾文件（診斷紀錄、策略一頁紙、90 天計畫、風險表）齊備且互相一致。</li>
+<li>[ ] 新事業與母體事業分開診斷、分開寫計畫。</li>
+</ul>
+<h2 id="30011">3.0.0.11 常見失敗模式</h2>
+<p>本節針對「使用本手冊」本身的失敗模式（各階段的經營失敗模式見 3.0.0.6 總表）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>訊號</th>
+<th>對策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>階段高估</td>
+<td>診斷取的是最強維度；把補貼撐起的數字當證據</td>
+<td>強制取最弱維度；補貼期數字一律降級；找外部人複核</td>
+</tr>
+<tr>
+<td>把決策樹當答案機</td>
+<td>走完樹直接拍板，跳過證據辯論與候選比較</td>
+<td>樹的輸出只是「讀哪章、試哪些」；最終選擇仍須過證據與判準</td>
+</tr>
+<tr>
+<td>計畫無判定</td>
+<td>90 天到期沒人執行四選一；判準期中被放寬</td>
+<td>到期判定排進行事曆並指定主持人；改判準須留書面理由</td>
+</tr>
+<tr>
+<td>失敗模式表只讀不巡</td>
+<td>表看過就收起來；訊號亮了歸因產業特性</td>
+<td>併入季檢固定議程；每個亮訊號指定負責人與期限</td>
+</tr>
+<tr>
+<td>檢視淪為儀式</td>
+<td>季檢變成業績簡報；年檢產出與去年雷同</td>
+<td>檢視以五題提問清單為骨架；每題必附新證據，否則寫「無新證據」</td>
+</tr>
+<tr>
+<td>證據鏈斷裂</td>
+<td>紀錄只有結論；半年後沒人記得當初為何決定</td>
+<td>用 3.0.0.8.3 格式逐列記錄；反證欄空白超過兩季即警訊</td>
+</tr>
+<tr>
+<td>文件與行為脫鉤</td>
+<td>四份文件寫得漂亮，日常決策從不引用</td>
+<td>重大決策須引用診斷與一頁紙；引用不了就修文件或修決策</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="30012">3.0.0.12 與下一章的銜接</h2>
+<p>本章是全系列的收尾：從 <a href="1.0.0-business-growth-ladder-overview.html">1.0.0</a> 的階段地圖、1.1.0–1.6.0 的六個階段課題，到 2.x 的框架與商業模式工具，最終收斂成你手上這套「診斷→決策→計畫→巡檢」的流程與四份文件。系列到此完結，但流程才剛開始運轉——每季重跑一次診斷與巡檢，每年重寫一次策略一頁紙。需要回頭查任何一章時，請由<a href="course-index.html">教程索引</a>進入；術語定義以<a href="docs/terminology.html">術語表</a>為準。</p>
+    </article>
+    <footer>Research / business-strategy</footer>
+  </main>
+</body>
+</html>

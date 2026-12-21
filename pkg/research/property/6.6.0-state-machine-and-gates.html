@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.6.0 — 狀態機與閘門" />
+  <title>6.6.0 — 狀態機與閘門 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/6.6.0-state-machine-and-gates.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.6.0 — 狀態機與閘門</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#6601">6.6.0.1 本章成果</a></li><li><a href="#6602">6.6.0.2 適用與不適用</a></li><li><a href="#6603">6.6.0.3 分析框架</a><ul><li><a href="#66031">6.6.0.3.1 狀態機</a></li><li><a href="#66032-gate">6.6.0.3.2 Gate 定義</a></li><li><a href="#66033">6.6.0.3.3 狀態規則</a></li></ul></li><li><a href="#6604">6.6.0.4 逐步操作（實際操作）</a></li><li><a href="#6605">6.6.0.5 風險與失敗模式</a></li><li><a href="#6606">6.6.0.6 成立後檢查</a></li><li><a href="#6607">6.6.0.7 退出或重評</a></li><li><a href="#6608">6.6.0.8 術語解釋</a></li><li><a href="#6609">6.6.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="660">6.6.0 — 狀態機與閘門</h1>
+<ul>
+<li>版本：<code>6.6.0</code></li>
+<li>層級：跨章狀態與放行控制</li>
+<li>前置章節：<a href="6.5.0-reporting-trigger-review-and-exit.html">6.5.0 申報、觸發複核與退出</a></li>
+<li>適用法域：跨法域案件的內部作業狀態；不取代各主管機關或提供者狀態</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：Gate owner 只判定指定證據是否完整，不得取代客戶決策、專業意見、政府核准或持牌機構接受</li>
+<li>下一步：<a href="6.7.0-evidence-exceptions-and-hard-stops.html">6.7.0 證據、例外與不可豁免停止條件</a></li>
+</ul>
+<h2 id="6601">6.6.0.1 本章成果</h2>
+<p>本章將前述控制整合成單一狀態機，使案件的真實狀態與證據一致。</p>
+<p>完成本章後應具備：</p>
+<ul>
+<li>一份狀態與 gate 定義。</li>
+<li>每個 gate 的 owner、輸入、測試、證據及停止條件。</li>
+<li>只能向前移動、正式退回或轉入停止狀態的規則。</li>
+<li>重大變更後自動退回正確前置狀態的路由。</li>
+<li>案件 dashboard 與證據 manifest 的一致性檢查。</li>
+</ul>
+<h2 id="6602">6.6.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>所有新建、設計、執行、維護及退出案件。</li>
+<li>多專業人士、多法域及多提供者之間的依賴管理。</li>
+<li>作業狀態、暫停、拒絕、重新開啟及結案。</li>
+<li>內部稽核與客戶案件進度說明。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>以內部 <code>approved</code> 表示主管機關、法院、稅務機關或金融機構已核准。</li>
+<li>在證據尚未完成時先把 dashboard 改成下一狀態。</li>
+<li>透過管理層口頭同意跳過 hard stop。</li>
+<li>使用單一百分比進度取代具體 gate。</li>
+<li>將「等待客戶」、「等待顧問」等自然語言當作沒有 owner 的永久狀態。</li>
+</ul>
+<h2 id="6603">6.6.0.3 分析框架</h2>
+<h3 id="66031">6.6.0.3.1 狀態機</h3>
+<pre><code class="language-mermaid">flowchart LR
+    P[&quot;Prospect&quot;] --&gt;|&quot;G0 mandate accepted&quot;| F[&quot;Fact-Find&quot;]
+    F --&gt;|&quot;G1 facts verified&quot;| D[&quot;Design&quot;]
+    D --&gt;|&quot;G2 jurisdiction memos complete&quot;| S[&quot;Professional Sign-off&quot;]
+    S --&gt;|&quot;G3 all conditions met&quot;| R[&quot;Execution Ready&quot;]
+    R --&gt;|&quot;G4 client direct instruction&quot;| E[&quot;Licensed Provider Execution&quot;]
+    E --&gt;|&quot;G5 reconciliation passed&quot;| M[&quot;Live Monitoring&quot;]
+    M --&gt;|&quot;scheduled or trigger review&quot;| D
+    M --&gt;|&quot;G6 approved exit&quot;| U[&quot;Exit / Unwind&quot;]
+    U --&gt;|&quot;G7 final reconciliation&quot;| C[&quot;Closed&quot;]
+    P --&gt;|&quot;decline&quot;| H[&quot;Stopped / Escalated&quot;]
+    F --&gt;|&quot;hard stop&quot;| H
+    D --&gt;|&quot;hard stop&quot;| H
+    S --&gt;|&quot;hard stop&quot;| H
+    R --&gt;|&quot;hard stop&quot;| H
+    E --&gt;|&quot;material break&quot;| H
+    M --&gt;|&quot;critical trigger&quot;| H
+    U --&gt;|&quot;unresolved legal restriction&quot;| H
+</code></pre>
+<h3 id="66032-gate">6.6.0.3.2 Gate 定義</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Owner</th>
+<th>必要輸入</th>
+<th>Gate action</th>
+<th>通過證據</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>G0 Mandate</code></td>
+<td>專案負責人、合規負責人</td>
+<td>身分、UBO、授權、目的、範圍、衝突、提供者分類</td>
+<td>接受、附條件接受或拒絕委託</td>
+<td>Signed mandate、CDD status、conflict result</td>
+<td>身分、目的、授權、資格或衝突無法釐清</td>
+</tr>
+<tr>
+<td><code>G1 Facts</code></td>
+<td>Fact-find owner、客戶</td>
+<td>人物、實體、資產、負債、SoW／SoF、居住、稅務事實</td>
+<td>解決矛盾並鎖定版本</td>
+<td>Client-confirmed Fact Snapshot</td>
+<td>重大缺漏、矛盾、來源不明或客戶拒絕確認</td>
+</tr>
+<tr>
+<td><code>G2 Jurisdiction</code></td>
+<td>各法域專業人士、專案負責人</td>
+<td>Nexus map、問題清單、同一 Fact Snapshot</td>
+<td>完成各法域 memo 並處理衝突</td>
+<td>Signed memo set、conflict matrix</td>
+<td>法域缺口、超範圍意見、必要 ruling 或核准缺失</td>
+</tr>
+<tr>
+<td><code>G3 Sign-off</code></td>
+<td>各專業人士、independent reviewer</td>
+<td>最終方案、條件、提供者與退出安排</td>
+<td>驗證專業覆蓋及所有條件</td>
+<td>Sign-off register、condition evidence</td>
+<td>沉默、過期、反對、條件未完成或事實已變</td>
+</tr>
+<tr>
+<td><code>G4 Instruction</code></td>
+<td>客戶／合法受託人、provider checker</td>
+<td>Provider form、授權、帳戶驗證、readiness pack</td>
+<td>客戶由認證渠道直接提交，provider 獨立接受</td>
+<td>Authenticated instruction、provider receipt</td>
+<td>指示、帳戶、授權、提供者或渠道不符</td>
+</tr>
+<tr>
+<td><code>G5 Reconciliation</code></td>
+<td>獨立對帳人</td>
+<td>指示、provider confirmation、實際落帳</td>
+<td>三方對帳並解決 breaks</td>
+<td>Recon-ID、source statements、break closure</td>
+<td>未知第三方、未交收、重複、缺失或未解差異</td>
+</tr>
+<tr>
+<td><code>G6 Exit</code></td>
+<td>客戶合法決策人、退出負責人、專業人士</td>
+<td>Exit reason、cut-off inventory、法律／稅務意見</td>
+<td>核准合法退出順序及責任</td>
+<td>Approved Exit-ID</td>
+<td>法律保全、權利爭議、制裁、債權人或負債未解</td>
+</tr>
+<tr>
+<td><code>G7 Closure</code></td>
+<td>退出負責人、對帳人、資料管理人</td>
+<td>最終結算、申報、權限、保存及移交清單</td>
+<td>對帳、撤權、封存、移交與合法刪除</td>
+<td>Closure pack</td>
+<td>孤兒資產、帳戶、義務、權限或資料</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="66033">6.6.0.3.3 狀態規則</h3>
+<ul>
+<li>每次 transition 都配置唯一時間戳、gate owner 及 evidence IDs。</li>
+<li>同一案件在同一時間只有一個主要狀態；可另有多個 open issues。</li>
+<li><code>Stopped / Escalated</code>不是失敗刪除區，必須保留原因、owner 及下一個合法動作。</li>
+<li>任何已通過 gate 的必要輸入變更，案件自動退回該 gate 或更早狀態。</li>
+<li><code>Closed</code>只能在 G7 通過後使用；暫停、拒絕或客戶失聯不等於 closed。</li>
+<li>Dashboard 只能由 evidence manifest 派生，不能成為另一份獨立真實來源。</li>
+</ul>
+<h2 id="6604">6.6.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建立初始狀態</td>
+<td>專案負責人</td>
+<td>建立 Matter-ID，狀態設為 Prospect，指定 G0 owner</td>
+<td>State record</td>
+<td>案件有明確起點</td>
+<td>未建 Matter-ID 或沒有 owner</td>
+</tr>
+<tr>
+<td>準備 gate pack</td>
+<td>當前 control owner</td>
+<td>收集 gate 定義中的必要輸入，連結 Artifact-ID</td>
+<td>Gate pack</td>
+<td>所有材料可追溯</td>
+<td>使用未核准草稿或錯誤版本</td>
+</tr>
+<tr>
+<td>執行獨立檢查</td>
+<td>Gate owner、必要 reviewer</td>
+<td>逐項標記 pass、fail、not applicable 並附理由</td>
+<td>Gate checklist</td>
+<td>判斷可被重做</td>
+<td>空白欄位、無理由 N/A 或自我核准</td>
+</tr>
+<tr>
+<td>記錄決定</td>
+<td>Gate owner</td>
+<td>選擇 pass、conditional hold、fail 或 escalate</td>
+<td>Signed／system approval</td>
+<td>狀態與控制結果一致</td>
+<td>只有口頭或聊天批准</td>
+</tr>
+<tr>
+<td>執行 transition</td>
+<td>案件系統 owner</td>
+<td>只有 pass 才移至下一狀態；記錄前後狀態</td>
+<td>Transition audit trail</td>
+<td>狀態變更不可抵賴</td>
+<td>Gate 未 pass 或證據已過期</td>
+</tr>
+<tr>
+<td>管理 open issues</td>
+<td>Issue owner</td>
+<td>為每個 hold 建立問題、期限、依賴與升級</td>
+<td>Issue register</td>
+<td>等待事項有 owner 與時限</td>
+<td>無 owner、無期限或以等待作永久狀態</td>
+</tr>
+<tr>
+<td>處理重大變更</td>
+<td>案件負責人、合規負責人</td>
+<td>判斷最早受影響 gate，凍結下游並退回重審</td>
+<td>Trigger-ID、rollback transition</td>
+<td>舊核准不再被誤用</td>
+<td>變更後仍可沿用下游批准</td>
+</tr>
+<tr>
+<td>關閉案件</td>
+<td>G7 owner</td>
+<td>驗證最終對帳、申報、撤權及 archive</td>
+<td>Closure pack</td>
+<td>Closed 狀態有完整證據</td>
+<td>只有客戶終止通知，沒有作業結案</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6605">6.6.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate 成為形式打勾</td>
+<td>缺證據仍被放行</td>
+<td>每一 pass 必須連結具體 Artifact-ID</td>
+</tr>
+<tr>
+<td>Dashboard 手動維護</td>
+<td>狀態與證據漂移</td>
+<td>從 manifest 及 transition log 派生</td>
+</tr>
+<tr>
+<td>使用 conditional approval 先執行</td>
+<td>條件可能永不完成</td>
+<td>conditional hold 不得跨 gate</td>
+</tr>
+<tr>
+<td>重大變更只修改最後文件</td>
+<td>上游意見仍基於舊事實</td>
+<td>回到最早受影響 gate，凍結所有下游</td>
+</tr>
+<tr>
+<td>Stopped 案件被刪除</td>
+<td>無法重建拒絕或風險處理</td>
+<td>保留停止原因及合規要求的紀錄</td>
+</tr>
+<tr>
+<td>客戶失聯被標成 Closed</td>
+<td>資產、申報與權限仍存在</td>
+<td>失聯是 hold／escalate，G7 未過不得 closed</td>
+</tr>
+<tr>
+<td>多個平行狀態各自更新</td>
+<td>團隊對案件進度理解不同</td>
+<td>單一主狀態，issues 另行管理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6606">6.6.0.6 成立後檢查</h2>
+<ul>
+<li>抽查 dashboard 狀態是否可由 transition log 與證據重建。</li>
+<li>抽查所有 gate pass 是否由正確 owner 完成且沒有自我核准。</li>
+<li>檢查 <code>N/A</code> 是否都有法域或範圍理由。</li>
+<li>檢查 conditional hold 是否沒有下游執行紀錄。</li>
+<li>檢查 triggers 是否退回最早受影響 gate。</li>
+<li>檢查 stopped cases 是否保留原因、升級與合法後續。</li>
+<li>檢查 Closed 案件是否都有 G7 Closure pack。</li>
+<li>檢查狀態字典沒有新增未定義的自訂狀態。</li>
+</ul>
+<h2 id="6607">6.6.0.7 退出或重評</h2>
+<p>狀態機本身應在以下情況重評：</p>
+<ul>
+<li>新增一種受監管活動、法域或法律安排。</li>
+<li>現有 gate 無法表達主管機關或 provider 必要前置條件。</li>
+<li>稽核發現多次在同一 gate 產生相同缺失。</li>
+<li>發生未授權 transition、回溯核准或 dashboard 漂移。</li>
+<li>組織角色、案件系統或證據儲存方式改變。</li>
+</ul>
+<p>修改 gate 時不得改寫既有案件歷史。新版本應記錄生效日，既有 live matters 由控制負責人判斷是否需要重新通過受影響 gate。</p>
+<h2 id="6608">6.6.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>State</code></td>
+<td>案件在控制流程中的單一主要階段</td>
+</tr>
+<tr>
+<td><code>Gate</code></td>
+<td>只有在必要輸入及證據通過後才允許跨越的節點</td>
+</tr>
+<tr>
+<td><code>Transition</code></td>
+<td>從一個 state 移至另一個 state 的正式紀錄</td>
+</tr>
+<tr>
+<td><code>Gate pack</code></td>
+<td>支持 gate 判定的全部固定版本證據</td>
+</tr>
+<tr>
+<td><code>Conditional hold</code></td>
+<td>條件尚未完成，案件保持原狀態且不得向下游執行</td>
+</tr>
+<tr>
+<td><code>Rollback transition</code></td>
+<td>因重大變更退回較早狀態重新審查</td>
+</tr>
+<tr>
+<td><code>Open issue</code></td>
+<td>尚待處理但有 owner、期限及依賴的具體問題</td>
+</tr>
+<tr>
+<td><code>Closure pack</code></td>
+<td>支持 G7 並證明案件可標為 Closed 的完整結案證據</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6609">6.6.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></li>
+<li><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Basel Committee Principles for the Sound Management of Operational Risk</a></li>
+<li><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">OECD Consolidated Text of the Common Reporting Standard 2025</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

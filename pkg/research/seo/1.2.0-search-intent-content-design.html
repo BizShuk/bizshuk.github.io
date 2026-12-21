@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.2.0 — 搜尋意圖與內容設計：從查詢字詞到可完成的使用者任務" />
+  <title>1.2.0 — 搜尋意圖與內容設計：從查詢字詞到可完成的使用者任務 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.2.0-search-intent-content-design.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.2.0 — 搜尋意圖與內容設計：從查詢字詞到可完成的使用者任務</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 為何搜尋意圖是生命週期的需求端</a></li><li><a href="#2">2. 五層需求模型</a><ul><li><a href="#21">2.1 同一字詞不代表同一任務</a></li><li><a href="#22">2.2 同一任務可以有不同查詢</a></li></ul></li><li><a href="#3">3. 搜尋意圖不是可直接觀察的事實</a><ul><li><a href="#31">3.1 常見意圖分類是工作模型，不是固定排名標籤</a></li><li><a href="#32">3.2 多重意圖與意圖權重</a></li></ul></li><li><a href="#4">4. 情境會改變意圖</a><ul><li><a href="#41">4.1 情境維度</a></li><li><a href="#42-seo">4.2 概念混合：搜尋意圖 × 全球 SEO</a></li></ul></li><li><a href="#5">5. 搜尋結果頁是需求證據，不是內容模板</a><ul><li><a href="#51-serp">5.1 SERP 能支持的推論</a></li><li><a href="#52-serp">5.2 概念混合：SERP 分析 × 差異化價值</a></li></ul></li><li><a href="#6">6. 從意圖假設到頁面契約</a><ul><li><a href="#61">6.1 頁面契約模板</a></li><li><a href="#62-canonical-vs-redirect">6.2 範例：canonical vs redirect</a></li></ul></li><li><a href="#7">7. 任務決定內容形態</a></li><li><a href="#8">8. 內容深度由決策風險決定</a><ul><li><a href="#81">8.1 低風險任務</a></li><li><a href="#82">8.2 高風險任務</a></li><li><a href="#83">8.3 概念混合：內容深度 × 信任 × 轉換</a></li></ul></li><li><a href="#9">9. 從頁面契約建立內容結構</a><ul><li><a href="#91">9.1 解釋型頁面的常見順序</a></li><li><a href="#92">9.2 診斷型頁面的常見順序</a></li><li><a href="#93">9.3 比較型頁面的常見順序</a></li></ul></li><li><a href="#10">10. 搜尋呈現是頁面契約的入口</a><ul><li><a href="#101">10.1 標題的四個功能</a></li><li><a href="#102">10.2 概念混合：標題 × 首屏 × 任務連續性</a></li></ul></li><li><a href="#11">11. 一頁多意圖與多頁同意圖</a><ul><li><a href="#111">11.1 一頁多意圖</a></li><li><a href="#112">11.2 多頁同意圖</a></li><li><a href="#113">11.3 合併或拆分決策</a></li></ul></li><li><a href="#12">12. 查詢群組：以任務關係取代字面相似</a><ul><li><a href="#121">12.1 四種關係</a></li><li><a href="#122">12.2 概念混合：查詢群組 × 資訊架構 × 內部連結</a></li></ul></li><li><a href="#13-people-first-seo">13. People-first 與 SEO 不是二選一</a><ul><li><a href="#131-people-first">13.1 People-first 檢核</a></li><li><a href="#132-search-engine-first">13.2 Search-engine-first 警訊</a></li></ul></li><li><a href="#14-search-console">14. 用 Search Console 驗證意圖假設</a><ul><li><a href="#141">14.1 四個核心指標</a></li><li><a href="#142">14.2 從查詢到假設</a></li><li><a href="#143">14.3 查詢—頁面矩陣</a></li></ul></li><li><a href="#15">15. 混合衡量：從搜尋資料到任務成果</a><ul><li><a href="#151">15.1 領先與落後指標</a></li></ul></li><li><a href="#16">16. 可重現的意圖研究流程</a><ul><li><a href="#1_1">步驟 1：選擇一個頁面或任務</a></li><li><a href="#2_1">步驟 2：收集多源證據</a></li><li><a href="#3_1">步驟 3：寫出意圖假設</a></li><li><a href="#4_1">步驟 4：建立頁面契約</a></li><li><a href="#5_1">步驟 5：檢查生命週期</a></li><li><a href="#6_1">步驟 6：實作單一完整改動</a></li><li><a href="#7_1">步驟 7：依時間窗口驗證</a></li></ul></li><li><a href="#17-saas-crm">17. 混合案例：全球 SaaS 的「免費 CRM」頁面</a><ul><li><a href="#171">17.1 表面做法</a></li><li><a href="#172">17.2 五層分析</a></li><li><a href="#173">17.3 全球情境差異</a></li><li><a href="#174">17.4 頁面契約</a></li><li><a href="#175">17.5 概念混合方案</a></li></ul></li><li><a href="#18">18. 常見錯誤與修正</a><ul><li><a href="#_2">錯誤一：一個查詢只有一個意圖</a></li><li><a href="#_3">錯誤二：搜尋結果前十名就是內容規格</a></li><li><a href="#_4">錯誤三：每個關鍵字建立一頁</a></li><li><a href="#_5">錯誤四：所有意圖都用文章承接</a></li><li><a href="#_6">錯誤五：內容越長越完整</a></li><li><a href="#ctr">錯誤六：低 CTR 一定是標題問題</a></li><li><a href="#_7">錯誤七：全球市場只要翻譯關鍵字</a></li><li><a href="#_8">錯誤八：自然搜尋流量就是成功</a></li></ul></li><li><a href="#19">19. 本章概念總圖</a></li><li><a href="#20">20. 章末檢核</a></li><li><a href="#_9">參考來源</a></li></ul>
+      </details>
+<h1 id="120">1.2.0 — 搜尋意圖與內容設計：從查詢字詞到可完成的使用者任務</h1>
+<p>版本：<code>1.2.0</code></p>
+<p>層級：初階進階</p>
+<p>前置章節：<a href="1.1.0-search-lifecycle.html">1.1.0 — 搜尋系統生命週期</a></p>
+<p>延伸概念：前章「查詢與使用者情境形成需求」及「搜尋結果承諾」</p>
+<p>下一步：深入「主題模型、實體與內容架構」，或延伸「搜尋結果頁與競爭意圖分析」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>區分字詞 (term)、查詢 (query)、搜尋意圖 (search intent)、使用者任務 (user task) 與期望結果 (desired outcome)。</li>
+<li>理解同一查詢可能同時承載多種意圖，且意圖會因市場、語言、裝置、位置及時間而改變。</li>
+<li>將查詢證據轉譯成頁面目的、內容形態、資訊深度、搜尋摘要承諾與站內下一步。</li>
+<li>避免把產業常用的意圖分類誤認為搜尋引擎公開的固定標籤或排名公式。</li>
+<li>使用 Search Console 與站內行為資料，建立可驗證的「查詢 → 頁面 → 任務 → 成果」循環。</li>
+</ol>
+<h2 id="1">1. 為何搜尋意圖是生命週期的需求端</h2>
+<p>前章建立了搜尋系統生命週期：頁面必須先被探索、檢索、處理與索引，才可能成為搜尋候選。但技術可用只解決供給問題；真正觸發排序與呈現的是使用者提出的查詢及其情境。</p>
+<pre><code class="language-text">網站供給端：可被索引的頁面
+搜尋需求端：查詢背後要完成的任務
+搜尋結果頁：供給與需求的動態匹配介面
+</code></pre>
+<p>因此：</p>
+<pre><code class="language-text">可檢索 + 可索引 ≠ 對查詢有用
+對查詢有用 + 無法檢索 ≠ 能形成搜尋結果
+</code></pre>
+<p>SEO 必須同時滿足兩條路徑：</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;技術可存取&quot;] --&gt;|&quot;建立搜尋供給&quot;| I[&quot;可索引內容&quot;]
+    Q[&quot;查詢與情境&quot;] --&gt;|&quot;表達當下需求&quot;| N[&quot;使用者任務&quot;]
+    I --&gt;|&quot;候選頁面&quot;| M[&quot;需求匹配&quot;]
+    N --&gt;|&quot;成功條件&quot;| M
+    M --&gt;|&quot;排序與搜尋呈現&quot;| S[&quot;搜尋結果&quot;]
+    S --&gt;|&quot;承諾頁面價值&quot;| P[&quot;頁面體驗&quot;]
+    P --&gt;|&quot;協助完成任務&quot;| O[&quot;使用者成果&quot;]
+</code></pre>
+<p>概念混合：<code>搜尋生命週期 × 搜尋意圖</code></p>
+<ul>
+<li>生命週期解釋頁面能否進入候選集合。</li>
+<li>搜尋意圖解釋頁面為何可能適合某個需求。</li>
+<li>兩者都成立，仍不保證排名；搜尋系統會在特定情境比較多個候選結果。</li>
+</ul>
+<h2 id="2">2. 五層需求模型</h2>
+<p>只看關鍵字容易把語言表面誤認為真正需求。更完整的模型包含五層：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>定義</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字詞 (term)</td>
+<td>可重複出現在不同查詢中的詞彙</td>
+<td><code>canonical</code></td>
+</tr>
+<tr>
+<td>查詢 (query)</td>
+<td>使用者某次送出的完整搜尋表達</td>
+<td><code>canonical tag wrong page</code></td>
+</tr>
+<tr>
+<td>意圖 (intent)</td>
+<td>使用者期待搜尋結果提供的幫助類型</td>
+<td>診斷錯誤 canonical</td>
+</tr>
+<tr>
+<td>任務 (task)</td>
+<td>使用者實際需要完成的工作</td>
+<td>找出 Google 選錯代表 URL 的原因</td>
+</tr>
+<tr>
+<td>結果 (outcome)</td>
+<td>任務完成後可觀察的狀態</td>
+<td>訊號一致，預期 URL 被選為 canonical</td>
+</tr>
+</tbody>
+</table></div>
+<p>它們的關係是：</p>
+<pre><code class="language-text">字詞提供主題線索
+  ↓
+查詢提供語言與限定條件
+  ↓
+意圖描述期待的幫助
+  ↓
+任務描述必須完成的工作
+  ↓
+結果定義何時算成功
+</code></pre>
+<h3 id="21">2.1 同一字詞不代表同一任務</h3>
+<p>以 <code>canonical</code> 為例：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>查詢</th>
+<th>可能意圖</th>
+<th>任務</th>
+<th>合適內容形態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>canonical tag 是什麼</code></td>
+<td>學習</td>
+<td>建立基本概念</td>
+<td>定義、圖解與簡例</td>
+</tr>
+<tr>
+<td><code>canonical vs redirect</code></td>
+<td>比較</td>
+<td>選擇控制方式</td>
+<td>差異矩陣與決策樹</td>
+</tr>
+<tr>
+<td><code>Google chose different canonical</code></td>
+<td>診斷</td>
+<td>修正訊號衝突</td>
+<td>稽核步驟與案例</td>
+</tr>
+<tr>
+<td><code>Shopify canonical app</code></td>
+<td>選購／實作</td>
+<td>找到平台解法</td>
+<td>工具頁、整合指南或服務頁</td>
+</tr>
+</tbody>
+</table></div>
+<p>只因四個查詢共享 <code>canonical</code> 就用同一頁面承接，可能使頁面同時嘗試教學、比較、除錯與銷售，最後沒有一個任務被完整服務。</p>
+<h3 id="22">2.2 同一任務可以有不同查詢</h3>
+<p>使用者想「找出頁面沒有被索引的原因」，可能輸入：</p>
+<ul>
+<li><code>page not indexed</code></li>
+<li><code>crawled currently not indexed</code></li>
+<li><code>Google 找不到我的文章</code></li>
+<li><code>網址審查 已建立索引 否</code></li>
+<li><code>why new page no impressions</code></li>
+</ul>
+<p>因此內容規劃不能把每個字面變體都做成獨立頁面。應先判斷它們是否共享任務、成功條件與合適答案，再決定合併或拆分。</p>
+<h2 id="3">3. 搜尋意圖不是可直接觀察的事實</h2>
+<p>查詢是可觀察資料；意圖是根據資料提出的解釋。除非使用者明確說明目的，否則分析者只能建立有證據的假設。</p>
+<pre><code class="language-text">觀察：查詢文字、搜尋結果、點擊、站內行為、轉換
+推論：使用者可能期待什麼
+驗證：頁面是否幫助該族群完成任務
+</code></pre>
+<p>這個區分可避免把主觀直覺寫成確定事實。</p>
+<h3 id="31">3.1 常見意圖分類是工作模型，不是固定排名標籤</h3>
+<p>SEO 產業常使用以下分類：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工作分類</th>
+<th>常見期待</th>
+<th>常見頁面形態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資訊型 (informational)</td>
+<td>理解、學習、解法</td>
+<td>指南、教學、解釋器、影片</td>
+</tr>
+<tr>
+<td>導航型 (navigational)</td>
+<td>到達特定品牌、網站或功能</td>
+<td>首頁、登入頁、品牌頁</td>
+</tr>
+<tr>
+<td>商業研究型 (commercial investigation)</td>
+<td>比較選項與降低決策風險</td>
+<td>評測、比較、案例、規格頁</td>
+</tr>
+<tr>
+<td>交易型 (transactional)</td>
+<td>完成購買、預約、下載或註冊</td>
+<td>商品、定價、方案、表單頁</td>
+</tr>
+<tr>
+<td>在地型 (local)</td>
+<td>在特定地點取得服務或到訪</td>
+<td>地點頁、商家資訊、地圖結果</td>
+</tr>
+</tbody>
+</table></div>
+<p>這些類別適合整理假設，但不應視為：</p>
+<ul>
+<li>Google 公開的固定五分類。</li>
+<li>每個查詢只能有一個類別。</li>
+<li>只要套用對應模板就能排名。</li>
+<li>全球所有市場都具有相同結果組成。</li>
+</ul>
+<h3 id="32">3.2 多重意圖與意圖權重</h3>
+<p>查詢 <code>best running shoes</code> 可能同時包含：</p>
+<pre><code class="language-text">資訊：哪些條件影響選擇？
+比較：哪些鞋款較適合我？
+交易：價格、庫存與購買入口在哪裡？
+風險降低：評測是否可信？
+</code></pre>
+<p>與其強迫單選，可以用權重描述：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>意圖</th>
+<th style="text-align: right;">假設權重</th>
+<th>所需證據或內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>比較</td>
+<td style="text-align: right;">高</td>
+<td>一致比較維度、候選差異</td>
+</tr>
+<tr>
+<td>商業研究</td>
+<td style="text-align: right;">高</td>
+<td>測試方法、適用族群、限制</td>
+</tr>
+<tr>
+<td>資訊</td>
+<td style="text-align: right;">中</td>
+<td>選擇原理、術語解釋</td>
+</tr>
+<tr>
+<td>交易</td>
+<td style="text-align: right;">低至中</td>
+<td>價格或可靠購買下一步</td>
+</tr>
+</tbody>
+</table></div>
+<p>權重不是搜尋引擎分數，而是內容團隊用來表達不確定性與設計優先順序的方法。</p>
+<h2 id="4">4. 情境會改變意圖</h2>
+<p>查詢文字相同，需求仍可能因情境而不同。</p>
+<h3 id="41">4.1 情境維度</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>維度</th>
+<th>可能造成的差異</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地區</td>
+<td>法規、供應、貨幣、文化與在地實體</td>
+</tr>
+<tr>
+<td>語言</td>
+<td>詞義、禮貌、專業程度與慣用術語</td>
+</tr>
+<tr>
+<td>裝置</td>
+<td>行動中快速行動，或桌面深度研究</td>
+</tr>
+<tr>
+<td>位置</td>
+<td><code>coffee</code> 在附近搜尋與居家沖煮情境不同</td>
+</tr>
+<tr>
+<td>時間</td>
+<td>營業中、賽事進行中、季節與事件階段</td>
+</tr>
+<tr>
+<td>使用者階段</td>
+<td>初次認識、比較、採購、導入或除錯</td>
+</tr>
+<tr>
+<td>搜尋介面</td>
+<td>Web、圖片、影片、新聞或地圖的期待不同</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-seo">4.2 概念混合：搜尋意圖 × 全球 SEO</h3>
+<p><code>football</code> 在不同市場可能主要指足球 (association football) 或美式足球 (American football)；相同產品名稱也可能對應不同規格、法規或購買方式。</p>
+<p>全球內容不能只做字面翻譯：</p>
+<pre><code class="language-text">來源市場查詢
+  → 翻譯字詞
+  ≠ 目標市場實際使用的查詢
+  ≠ 目標市場相同的任務優先序
+  ≠ 目標市場相同的搜尋結果形態
+</code></pre>
+<p>全球 SEO 需要重新驗證：</p>
+<ul>
+<li>當地使用者如何描述問題。</li>
+<li>哪些實體、品牌與比較維度重要。</li>
+<li>搜尋結果偏好哪種內容與媒體。</li>
+<li>頁面能否提供當地可執行的下一步。</li>
+</ul>
+<h2 id="5">5. 搜尋結果頁是需求證據，不是內容模板</h2>
+<p>搜尋結果頁 (Search Engine Results Page, SERP) 顯示搜尋系統目前如何回應特定查詢。可以觀察：</p>
+<ul>
+<li>結果是指南、商品、分類、工具、影片或在地商家。</li>
+<li>標題反覆出現哪些限定條件。</li>
+<li>是否有圖片、影片、新聞、地圖或其他結果功能。</li>
+<li>同一網域是否以不同頁面服務不同子任務。</li>
+<li>結果內容的新鮮度、深度與受眾程度。</li>
+</ul>
+<h3 id="51-serp">5.1 SERP 能支持的推論</h3>
+<pre><code class="language-text">可推論：搜尋系統目前認為哪些結果形態可能有用
+不可推論：複製前十名結構就一定成功
+</code></pre>
+<p>排名頁面是競爭結果，不是需求的完整真相。它可能：</p>
+<ul>
+<li>尚未完整滿足使用者。</li>
+<li>因品牌、在地性或新鮮度而有優勢。</li>
+<li>同時服務多個不同意圖。</li>
+<li>隨時間、地點與使用者情境變動。</li>
+</ul>
+<h3 id="52-serp">5.2 概念混合：SERP 分析 × 差異化價值</h3>
+<p>如果所有現有頁面都有相同十個小節，再建立第十一個近似版本，只證明競爭者影響了模板，沒有證明新頁面值得存在。</p>
+<p>應同時問：</p>
+<ol>
+<li><code>必要覆蓋</code>：使用者完成任務不可缺少什麼？</li>
+<li><code>現有缺口</code>：目前結果在哪些情境、證據或步驟上不足？</li>
+<li><code>獨特能力</code>：我們有何第一手經驗、資料、工具或專業？</li>
+<li><code>可驗證成果</code>：使用者完成任務後會有什麼變化？</li>
+</ol>
+<h2 id="6">6. 從意圖假設到頁面契約</h2>
+<p>頁面契約 (page contract) 是對「此頁服務誰、完成什麼、如何證明」的明確定義。</p>
+<h3 id="61">6.1 頁面契約模板</h3>
+<pre><code class="language-text">受眾：誰正在搜尋？
+情境：他們何時、何地、處於哪個階段？
+觸發：什麼問題促使搜尋？
+主要任務：本頁協助完成哪一件事？
+必要答案：若缺少什麼，任務就無法完成？
+信任證據：為何讀者應相信？
+完成狀態：讀者何時不必再搜尋同一問題？
+下一步：完成後最自然的行動是什麼？
+</code></pre>
+<h3 id="62-canonical-vs-redirect">6.2 範例：<code>canonical vs redirect</code></h3>
+<pre><code class="language-text">受眾：管理重複 URL 的 SEO 或工程人員
+情境：正在選擇整合方式
+觸發：多個 URL 顯示相同或近似內容
+主要任務：判斷應 redirect、canonical，或保留獨立頁面
+必要答案：作用階段、使用者影響、訊號強度、例外與測試
+信任證據：官方規範、HTTP 行為與可重現案例
+完成狀態：能對每一類 URL 選擇機制並說明理由
+下一步：執行 URL 清單稽核與驗證
+</code></pre>
+<p>此契約比「寫一篇 2,000 字 canonical 文章」更能指導內容。字數不是任務，完成決策才是。</p>
+<h2 id="7">7. 任務決定內容形態</h2>
+<p>內容形態應由任務選擇，而不是所有查詢都預設為部落格文章。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>使用者任務</th>
+<th>較適合的核心形態</th>
+<th>支援元素</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>理解概念</td>
+<td>解釋指南</td>
+<td>定義、圖解、反例、檢核題</td>
+</tr>
+<tr>
+<td>執行程序</td>
+<td>步驟教學</td>
+<td>前置條件、命令、驗證與回滾</td>
+</tr>
+<tr>
+<td>做出選擇</td>
+<td>比較或決策工具</td>
+<td>一致維度、限制、推薦條件</td>
+</tr>
+<tr>
+<td>計算結果</td>
+<td>互動工具</td>
+<td>公式、輸入驗證、範例與方法說明</td>
+</tr>
+<tr>
+<td>找到實體</td>
+<td>目錄或地點頁</td>
+<td>篩選、距離、營業資訊、可用性</td>
+</tr>
+<tr>
+<td>購買產品</td>
+<td>商品或分類頁</td>
+<td>規格、價格、庫存、配送與信任訊號</td>
+</tr>
+<tr>
+<td>排除故障</td>
+<td>診斷指南</td>
+<td>症狀樹、證據、最小修正與重驗</td>
+</tr>
+<tr>
+<td>追蹤變化</td>
+<td>資料頁或即時狀態</td>
+<td>時間戳、來源、更新頻率與歷史</td>
+</tr>
+</tbody>
+</table></div>
+<p>概念混合：<code>意圖 × 產品設計</code></p>
+<p>有些需求最好的答案不是閱讀內容，而是使用工具。例如，「房貸每月付款」可由計算器直接完成任務，再用解釋內容揭露公式、假設與風險。SEO 在此與產品設計融合：頁面本身就是可搜尋的產品能力。</p>
+<h2 id="8">8. 內容深度由決策風險決定</h2>
+<p>內容越長不代表越完整。所需深度取決於：</p>
+<pre><code class="language-text">任務複雜度
+× 決策風險
+× 使用者既有知識
+× 證據需求
+× 後果可逆性
+</code></pre>
+<h3 id="81">8.1 低風險任務</h3>
+<p>例如查詢營業時間，使用者需要快速、準確、最新的答案。加入冗長背景可能阻礙任務。</p>
+<h3 id="82">8.2 高風險任務</h3>
+<p>醫療、金融、法律或昂貴採購需要：</p>
+<ul>
+<li>清楚界定適用範圍與限制。</li>
+<li>說明作者或審查者身分。</li>
+<li>提供來源、方法與更新資訊。</li>
+<li>區分事實、推論與建議。</li>
+<li>避免不存在的確定性。</li>
+</ul>
+<h3 id="83">8.3 概念混合：內容深度 × 信任 × 轉換</h3>
+<p>可信度不是在頁尾加一句免責聲明。它貫穿：</p>
+<pre><code class="language-text">誰建立內容
+  + 如何取得資訊
+  + 使用哪些證據
+  + 哪些情況不適用
+  + 內容何時更新
+  + 商業利益如何揭露
+</code></pre>
+<p>Google 的 people-first guidance 鼓勵原創資訊、第一手經驗、清楚來源、作者資訊與令人滿意的結果。這些元素首先服務讀者，也能讓頁面目的與責任更清楚。</p>
+<h2 id="9">9. 從頁面契約建立內容結構</h2>
+<p>頁面結構應支援使用者的決策順序。</p>
+<h3 id="91">9.1 解釋型頁面的常見順序</h3>
+<pre><code class="language-text">直接定義
+  → 為何重要
+  → 與相近概念的差異
+  → 如何運作
+  → 範例與反例
+  → 如何驗證理解
+  → 下一個相關任務
+</code></pre>
+<h3 id="92">9.2 診斷型頁面的常見順序</h3>
+<pre><code class="language-text">確認症狀
+  → 收集證據
+  → 定位生命週期階段
+  → 排除高機率原因
+  → 執行最小修正
+  → 驗證結果
+  → 回滾或升級處理
+</code></pre>
+<h3 id="93">9.3 比較型頁面的常見順序</h3>
+<pre><code class="language-text">先說選擇條件
+  → 使用一致維度比較
+  → 解釋取捨
+  → 指出不適用情況
+  → 依情境給出選擇
+  → 提供可驗證下一步
+</code></pre>
+<p>結構不是固定模板；它是任務流程的可閱讀表示。</p>
+<h2 id="10">10. 搜尋呈現是頁面契約的入口</h2>
+<p>標題連結與摘要是使用者尚未進站前看到的承諾。它們應與頁面契約一致。</p>
+<h3 id="101">10.1 標題的四個功能</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>辨識</td>
+<td>這是什麼頁面？</td>
+</tr>
+<tr>
+<td>區分</td>
+<td>它與其他結果有何不同？</td>
+</tr>
+<tr>
+<td>限定</td>
+<td>適用哪個受眾、情境或範圍？</td>
+</tr>
+<tr>
+<td>承諾</td>
+<td>點擊後能完成什麼？</td>
+</tr>
+</tbody>
+</table></div>
+<p>好的標題不是把所有查詢變體塞入同一字串，而是用準確且精簡的方式描述頁面主要目的。誇張、聳動或頁面無法兌現的標題，會破壞信任。</p>
+<h3 id="102">10.2 概念混合：標題 × 首屏 × 任務連續性</h3>
+<pre><code class="language-text">搜尋查詢：使用者提出需求
+搜尋標題：頁面承諾能協助
+首屏內容：立即確認來對地方
+主體內容／工具：完成任務
+下一步：延續使用者旅程
+</code></pre>
+<p>若標題說「逐步修正 canonical」，首屏卻先介紹公司服務，任務連續性就中斷。SEO 文案與使用者體驗不是兩個獨立交付物。</p>
+<h2 id="11">11. 一頁多意圖與多頁同意圖</h2>
+<h3 id="111">11.1 一頁多意圖</h3>
+<p>一個頁面可以服務相容的次要意圖，但需要主要任務。</p>
+<pre><code class="language-text">主要任務：選擇適合的跑鞋
+├── 次要資訊：理解足弓與落差
+├── 次要比較：比較候選鞋款
+└── 次要交易：查看尺寸與購買選項
+</code></pre>
+<p>若所有意圖都被當成主要意圖，頁面會失去決策順序。</p>
+<h3 id="112">11.2 多頁同意圖</h3>
+<p>多個頁面若服務相同受眾、情境、任務與結果，可能產生：</p>
+<ul>
+<li>內容重複與維護分歧。</li>
+<li>內部連結不知該指向何處。</li>
+<li>搜尋系統在相似 URL 間選擇代表頁面。</li>
+<li>分析資料與外部訊號分散。</li>
+</ul>
+<p>這通常被稱為關鍵字蠶食 (keyword cannibalization)，但名稱容易誤導。問題不是兩頁「使用同一關鍵字」，而是頁面契約重疊且缺少清楚分工。</p>
+<h3 id="113">11.3 合併或拆分決策</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>相同時偏向合併</th>
+<th>不同時偏向拆分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用者任務</td>
+<td>同一工作</td>
+<td>不同工作</td>
+</tr>
+<tr>
+<td>成功條件</td>
+<td>同一完成狀態</td>
+<td>不同成果</td>
+</tr>
+<tr>
+<td>內容形態</td>
+<td>同一交付方式</td>
+<td>指南、工具、商品等不同形態</td>
+</tr>
+<tr>
+<td>所需證據</td>
+<td>高度重疊</td>
+<td>各有專屬資料或專業</td>
+</tr>
+<tr>
+<td>搜尋結果</td>
+<td>大量相同 URL 類型</td>
+<td>結果組成明顯分化</td>
+</tr>
+<tr>
+<td>站內下一步</td>
+<td>相同</td>
+<td>不同旅程階段</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要僅用搜尋量或單次排名決定資訊架構。</p>
+<h2 id="12">12. 查詢群組：以任務關係取代字面相似</h2>
+<p>查詢群組 (query cluster) 應把可由同一頁面契約完整服務的查詢放在一起。</p>
+<h3 id="121">12.1 四種關係</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>關係</th>
+<th>說明</th>
+<th>內容決策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同義關係</td>
+<td>不同說法表達同一任務</td>
+<td>通常同頁</td>
+</tr>
+<tr>
+<td>上下位關係</td>
+<td>廣泛概念與具體子概念</td>
+<td>依深度建立主從結構</td>
+</tr>
+<tr>
+<td>階段關係</td>
+<td>學習、比較、採購、使用、除錯</td>
+<td>常需不同頁面或能力</td>
+</tr>
+<tr>
+<td>條件關係</td>
+<td>國家、平台、產業或裝置不同</td>
+<td>差異足以改變答案才拆分</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="122">12.2 概念混合：查詢群組 × 資訊架構 × 內部連結</h3>
+<pre><code class="language-mermaid">flowchart TD
+    T[&quot;主題：頁面索引&quot;] --&gt;|&quot;基礎理解&quot;| A[&quot;索引是什麼&quot;]
+    T --&gt;|&quot;診斷任務&quot;| B[&quot;未索引排錯&quot;]
+    T --&gt;|&quot;控制任務&quot;| C[&quot;noindex 實作&quot;]
+    T --&gt;|&quot;版本選擇&quot;| D[&quot;canonical 診斷&quot;]
+    A --&gt;|&quot;遇到實際問題&quot;| B
+    B --&gt;|&quot;確認禁止索引需求&quot;| C
+    B --&gt;|&quot;確認重複 URL 問題&quot;| D
+</code></pre>
+<p>這個結構表達知識與工作流程，而不是為每個查詢建立孤立文章。</p>
+<h2 id="13-people-first-seo">13. People-first 與 SEO 不是二選一</h2>
+<p>Google 建議建立有真實受眾、清楚目的、原創價值、第一手經驗且能提供令人滿意結果的內容。SEO 的角色是協助搜尋系統發現及理解這些內容，而不是改變內容的主要受益者。</p>
+<h3 id="131-people-first">13.1 People-first 檢核</h3>
+<ul>
+<li>網站是否有清楚的主要焦點？</li>
+<li>頁面是否服務原本就會重視此內容的受眾？</li>
+<li>內容是否展示實際經驗、研究、測試或專業？</li>
+<li>讀者完成後是否更接近任務結果？</li>
+<li>標題是否準確而非誇張？</li>
+<li>作者、方法、來源與更新責任是否適當透明？</li>
+</ul>
+<h3 id="132-search-engine-first">13.2 Search-engine-first 警訊</h3>
+<ul>
+<li>為了流量大量發布互不相關主題。</li>
+<li>只重述其他來源，沒有新增實質價值。</li>
+<li>以任意字數當成品質門檻。</li>
+<li>因趨勢有流量就寫，卻沒有受眾或專業基礎。</li>
+<li>只修改日期，內容沒有實質更新。</li>
+<li>使用大量自動化內容，主要目的只是取得排名。</li>
+<li>承諾尚無可靠答案的問題。</li>
+</ul>
+<p>概念混合：<code>People-first × 可搜尋性</code></p>
+<pre><code class="language-text">People-first 決定：內容為何值得存在
+SEO 決定：內容能否被正確發現與理解
+UX 決定：使用者能否有效完成任務
+Measurement 決定：假設是否得到支持
+</code></pre>
+<h2 id="14-search-console">14. 用 Search Console 驗證意圖假設</h2>
+<p>Search Console Performance 資料可按查詢、頁面、國家、裝置、日期及搜尋呈現等維度分析。它提供的是搜尋互動證據，不是完整市場需求資料。</p>
+<h3 id="141">14.1 四個核心指標</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>可回答</th>
+<th>不可直接推論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>曝光 (impressions)</td>
+<td>頁面曾在記錄的搜尋結果中出現多少次</td>
+<td>完整搜尋量或所有需求</td>
+</tr>
+<tr>
+<td>點擊 (clicks)</td>
+<td>有多少記錄點擊進入網站</td>
+<td>使用者已完成任務</td>
+</tr>
+<tr>
+<td>點閱率 (CTR)</td>
+<td>特定聚合下點擊／曝光比例</td>
+<td>單由標題造成的效果</td>
+</tr>
+<tr>
+<td>平均排序 (average position)</td>
+<td>所選資料中最高結果的平均位置</td>
+<td>每位使用者看到的固定排名</td>
+</tr>
+</tbody>
+</table></div>
+<p>平均排序會受時間、位置、裝置、使用者及聚合方式影響。手動重搜未必重現報表結果。</p>
+<h3 id="142">14.2 從查詢到假設</h3>
+<p>範例：某頁開始出現 <code>canonical vs redirect</code> 曝光，但點擊很少。</p>
+<p>可能假設：</p>
+<pre><code class="language-text">H1：標題未表達比較任務
+H2：平均位置使結果幾乎不可見
+H3：SERP 已直接回答簡單差異
+H4：頁面服務的是 canonical 定義，而非選擇決策
+H5：特定國家或裝置的呈現不同
+</code></pre>
+<p>不能只看到低 CTR 就立即重寫標題。應先按頁面、查詢、國家、裝置與日期拆分，再檢查頁面契約和搜尋結果。</p>
+<h3 id="143">14.3 查詢—頁面矩陣</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>可能含義</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一組查詢集中到一頁</td>
+<td>契約可能清楚</td>
+<td>驗證任務完成與成果</td>
+</tr>
+<tr>
+<td>同一查詢分散到多頁</td>
+<td>契約可能重疊，或 SERP 需要多形態</td>
+<td>比較頁面任務，不直接合併</td>
+</tr>
+<tr>
+<td>一頁收到互不相關查詢</td>
+<td>頁面目的過廣，或字詞具有多義</td>
+<td>按情境與成果拆解</td>
+</tr>
+<tr>
+<td>有曝光無點擊</td>
+<td>排名、呈現或意圖匹配待查</td>
+<td>分維度檢查，不單看 CTR</td>
+</tr>
+<tr>
+<td>有點擊無成果</td>
+<td>搜尋承諾與頁面體驗可能斷裂</td>
+<td>檢查首屏、內容與下一步</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="15">15. 混合衡量：從搜尋資料到任務成果</h2>
+<p>搜尋意圖不能只用排名驗證。完整鏈路是：</p>
+<pre><code class="language-mermaid">flowchart LR
+    Q[&quot;查詢族群&quot;] --&gt;|&quot;搜尋曝光&quot;| I[&quot;Impression&quot;]
+    I --&gt;|&quot;結果承諾被接受&quot;| C[&quot;Click&quot;]
+    C --&gt;|&quot;首屏確認需求&quot;| E[&quot;Engagement&quot;]
+    E --&gt;|&quot;使用內容或工具&quot;| T[&quot;Task progress&quot;]
+    T --&gt;|&quot;達成完成條件&quot;| O[&quot;Outcome&quot;]
+    O --&gt;|&quot;支持或反駁意圖假設&quot;| Q
+</code></pre>
+<h3 id="151">15.1 領先與落後指標</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>領先指標</th>
+<th>落後指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>能見度</td>
+<td>相關查詢曝光、有效索引</td>
+<td>穩定查詢覆蓋</td>
+</tr>
+<tr>
+<td>搜尋選擇</td>
+<td>查詢分層 CTR</td>
+<td>合格自然搜尋造訪</td>
+</tr>
+<tr>
+<td>任務進度</td>
+<td>工具開始、比較互動、步驟完成</td>
+<td>任務完成率</td>
+</tr>
+<tr>
+<td>業務成果</td>
+<td>高意圖下一步</td>
+<td>註冊、詢價、購買、留存</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有指標都要與頁面契約綁定。教學頁的成功可能是完成診斷並前往相關實作；不一定要求立即購買。</p>
+<h2 id="16">16. 可重現的意圖研究流程</h2>
+<h3 id="1_1">步驟 1：選擇一個頁面或任務</h3>
+<p>不要同時研究整個市場。先定義：</p>
+<ul>
+<li>頁面或產品能力。</li>
+<li>主要市場與語言。</li>
+<li>觀察時間範圍。</li>
+<li>希望改善的使用者成果。</li>
+</ul>
+<h3 id="2_1">步驟 2：收集多源證據</h3>
+<pre><code class="language-text">第一方搜尋資料：Search Console 查詢與頁面
+第一方站內資料：站內搜尋、客服問題、轉換與失敗點
+搜尋結果證據：結果形態、限定條件與市場差異
+領域證據：產品研究、銷售訪談、論壇與專家經驗
+內容證據：現有頁面契約、結構、來源與維護狀態
+</code></pre>
+<p>任何單一來源都不完整。</p>
+<h3 id="3_1">步驟 3：寫出意圖假設</h3>
+<pre><code class="language-text">當 [受眾] 在 [市場／情境] 搜尋 [查詢族群]，
+他們主要想完成 [任務]，
+因為 [證據]。
+若頁面提供 [內容形態與必要答案]，
+則應先看到 [領先指標]，再看到 [成果指標]。
+</code></pre>
+<h3 id="4_1">步驟 4：建立頁面契約</h3>
+<p>明確指定主要任務、必要答案、信任證據、完成狀態與下一步。</p>
+<h3 id="5_1">步驟 5：檢查生命週期</h3>
+<p>確認頁面能被探索、檢索、渲染、選為正確 canonical 並進入索引。否則無法把缺乏曝光歸因於意圖。</p>
+<h3 id="6_1">步驟 6：實作單一完整改動</h3>
+<p>例如只重構頁面以服務比較任務，包含一致比較維度、限制與決策樹；不要同時遷移 URL、改 canonical、重新設計全站導覽及更換分析事件。</p>
+<h3 id="7_1">步驟 7：依時間窗口驗證</h3>
+<p>記錄：</p>
+<ul>
+<li>改動前後日期。</li>
+<li>查詢、頁面、市場與裝置範圍。</li>
+<li>領先與落後指標。</li>
+<li>外部事件或其他同期變更。</li>
+<li>保留、修正或回滾決策。</li>
+</ul>
+<h2 id="17-saas-crm">17. 混合案例：全球 SaaS 的「免費 CRM」頁面</h2>
+<p>一家公司想服務 <code>free CRM</code> 相關搜尋。</p>
+<h3 id="171">17.1 表面做法</h3>
+<p>建立一頁，重複 <code>free CRM</code>，列出功能並要求註冊。</p>
+<h3 id="172">17.2 五層分析</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>發現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字詞</td>
+<td><code>free</code>、<code>CRM</code>、<code>small business</code>、<code>no credit card</code></td>
+</tr>
+<tr>
+<td>查詢</td>
+<td>比較、下載、試用、定義及品牌導航混合</td>
+</tr>
+<tr>
+<td>意圖</td>
+<td>評估是否真的免費、適用對象與限制</td>
+</tr>
+<tr>
+<td>任務</td>
+<td>在風險可接受下選擇並開始使用 CRM</td>
+</tr>
+<tr>
+<td>結果</td>
+<td>使用者理解限制、確認適配並成功建立工作區</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="173">17.3 全球情境差異</h3>
+<ul>
+<li><code>免費</code> 是否為永久方案或限時試用？</li>
+<li>當地是否支援貨幣、語言、資料區域與整合？</li>
+<li>隱私與資料處理要求是否不同？</li>
+<li>小型企業的規模定義與工作流程是否不同？</li>
+<li>搜尋結果是否偏好比較頁、產品頁或軟體目錄？</li>
+</ul>
+<h3 id="174">17.4 頁面契約</h3>
+<pre><code class="language-text">主要任務：判斷免費方案是否適合目前團隊並安全開始
+必要答案：價格邊界、席次、功能、資料限制、升級條件、地區可用性
+信任證據：實際介面、完整方案表、客戶案例、資料與安全資訊
+完成狀態：使用者能做出選擇並成功開始或明確排除
+</code></pre>
+<h3 id="175">17.5 概念混合方案</h3>
+<p><code>搜尋意圖 × 定價透明度 × 產品 onboarding × 全球合規 × 轉換</code></p>
+<ul>
+<li>SEO 頁面準確描述方案，而非用 <code>free</code> 製造誤導點擊。</li>
+<li>產品 onboarding 延續頁面承諾，不在註冊後揭露重大限制。</li>
+<li>不同市場只在產品、法規或語言需求確實不同時建立在地版本。</li>
+<li>Search Console 驗證相關查詢能見度；產品事件驗證工作區建立與有效使用。</li>
+</ul>
+<h2 id="18">18. 常見錯誤與修正</h2>
+<h3 id="_2">錯誤一：一個查詢只有一個意圖</h3>
+<p>修正：記錄主要與次要意圖、權重、不確定性及情境。</p>
+<h3 id="_3">錯誤二：搜尋結果前十名就是內容規格</h3>
+<p>修正：將 SERP 視為目前需求證據之一，再加入第一方使用者問題與獨特能力。</p>
+<h3 id="_4">錯誤三：每個關鍵字建立一頁</h3>
+<p>修正：依任務、完成條件與內容形態建立查詢群組。</p>
+<h3 id="_5">錯誤四：所有意圖都用文章承接</h3>
+<p>修正：任務可能需要工具、商品、目錄、資料頁或互動流程。</p>
+<h3 id="_6">錯誤五：內容越長越完整</h3>
+<p>修正：以任務複雜度、風險與證據需求決定深度。</p>
+<h3 id="ctr">錯誤六：低 CTR 一定是標題問題</h3>
+<p>修正：同時檢查排序、SERP 形態、查詢相關性、裝置、國家及資料聚合。</p>
+<h3 id="_7">錯誤七：全球市場只要翻譯關鍵字</h3>
+<p>修正：重新研究當地語言、實體、任務、搜尋結果、產品可用性及法規。</p>
+<h3 id="_8">錯誤八：自然搜尋流量就是成功</h3>
+<p>修正：沿「曝光 → 點擊 → 任務進度 → 使用者成果」驗證。</p>
+<h2 id="19">19. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    T[&quot;字詞 Term&quot;] --&gt;|&quot;組成一次搜尋表達&quot;| Q[&quot;查詢 Query&quot;]
+    CX[&quot;市場、語言、位置、裝置、時間&quot;] --&gt;|&quot;改變解讀&quot;| Q
+    Q --&gt;|&quot;形成可驗證推論&quot;| I[&quot;意圖假設 Intent&quot;]
+    I --&gt;|&quot;對應要完成的工作&quot;| J[&quot;使用者任務 Task&quot;]
+    J --&gt;|&quot;定義成功&quot;| O[&quot;期望結果 Outcome&quot;]
+    J --&gt;|&quot;選擇交付方式&quot;| F[&quot;內容或產品形態&quot;]
+    F --&gt;|&quot;建立範圍與承諾&quot;| P[&quot;頁面契約&quot;]
+    P --&gt;|&quot;指導標題、結構、證據與下一步&quot;| C[&quot;頁面體驗&quot;]
+    L[&quot;搜尋生命週期&quot;] --&gt;|&quot;使頁面成為候選&quot;| S[&quot;搜尋呈現&quot;]
+    C --&gt;|&quot;提供可索引供給&quot;| L
+    Q --&gt;|&quot;觸發需求匹配&quot;| S
+    S --&gt;|&quot;產生曝光與點擊&quot;| M[&quot;搜尋資料&quot;]
+    C --&gt;|&quot;產生任務與成果資料&quot;| B[&quot;站內資料&quot;]
+    M --&gt;|&quot;共同支持或反駁&quot;| I
+    B --&gt;|&quot;共同支持或反駁&quot;| I
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">查詢不是意圖
+意圖不是任務
+任務不是內容格式
+流量不是成果
+
+有效內容設計
+= 情境化意圖假設
+× 明確頁面契約
+× 合適內容／產品形態
+× 可搜尋的技術交付
+× 任務成果驗證
+</code></pre>
+<h2 id="20">20. 章末檢核</h2>
+<ul>
+<li>字詞、查詢、意圖、任務與結果有何不同？</li>
+<li>為何搜尋意圖只能先視為假設？</li>
+<li>常見五類意圖分類有哪些限制？</li>
+<li>同一查詢為何可能因市場、裝置或時間而改變？</li>
+<li>SERP 可以提供什麼證據，又不能證明什麼？</li>
+<li>頁面契約包含哪些必要元素？</li>
+<li>何時應將多個查詢合併到一頁，何時應拆分？</li>
+<li>People-first content 與 SEO 如何分工而非對立？</li>
+<li>Search Console 的曝光、CTR 與平均排序有哪些解讀限制？</li>
+<li>如何把意圖假設連回可觀察的使用者成果？</li>
+</ul>
+<h2 id="_9">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">Google Search Central — Creating helpful, reliable, people-first content</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" target="_blank" rel="noopener noreferrer">Google Search Central — SEO Starter Guide</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/title-link" target="_blank" rel="noopener noreferrer">Google Search Central — Influencing title links</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews" target="_blank" rel="noopener noreferrer">Google Search Central — Write high-quality product reviews</a></li>
+<li><a href="https://developers.google.com/search/docs/essentials/spam-policies#scaled-content" target="_blank" rel="noopener noreferrer">Google Search Central — Spam policies: scaled content abuse</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/page-experience" target="_blank" rel="noopener noreferrer">Google Search Central — Understanding page experience</a></li>
+<li><a href="https://support.google.com/webmasters/answer/7576553" target="_blank" rel="noopener noreferrer">Google Search Console Help — Performance report</a></li>
+</ul>
+<p>本章的意圖分類、權重與頁面契約是研究及設計工具，不是 Google 公開的固定排名標籤。穩定知識來自官方可確認的搜尋行為、第一方資料與可重現的使用者結果；意圖推論必須持續接受證據修正。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

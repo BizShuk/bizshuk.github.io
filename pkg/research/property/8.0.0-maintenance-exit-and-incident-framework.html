@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="8.0.0 — 維護、退出與事故處理框架" />
+  <title>8.0.0 — 維護、退出與事故處理框架 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/8.0.0-maintenance-exit-and-incident-framework.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>8.0.0 — 維護、退出與事故處理框架</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#8001">8.0.0.1 本章成果</a></li><li><a href="#8002">8.0.0.2 適用情境與不適用情境</a></li><li><a href="#8003">8.0.0.3 分析框架</a><ul><li><a href="#80031">8.0.0.3.1 共通事故生命週期</a></li><li><a href="#80032-hard-stops">8.0.0.3.2 不可豁免 hard stops</a></li><li><a href="#80033">8.0.0.3.3 事件主檔</a></li><li><a href="#80034">8.0.0.3.4 復原與關閉閘門</a></li></ul></li><li><a href="#8004">8.0.0.4 實際操作</a></li><li><a href="#8005">8.0.0.5 風險與失敗模式</a></li><li><a href="#8006">8.0.0.6 成立後檢查</a></li><li><a href="#8007">8.0.0.7 退出或重評</a></li><li><a href="#8008">8.0.0.8 術語解釋</a></li><li><a href="#8009">8.0.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="800">8.0.0 — 維護、退出與事故處理框架</h1>
+<p>版本：<code>8.0.0</code></p>
+<p>層級：維護、退出與事故總綱</p>
+<p>前置章節：<a href="7.7.0-end-to-end-evidence-binder-case.html">7.7.0 端到端證據包案例</a></p>
+<p>適用法域：跨法域通用作業基線；通報、凍結、申報、保存、恢復及退出權限依事件涉及的法域與契約確認</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：專案團隊可記錄、協調與維持停止狀態；只有合法授權人、相應法域律師、主管機關、受託人及持牌機構可解除法律／制裁限制、作出申報或執行資產操作</p>
+<p>下一步：<a href="8.1.0-annual-review-and-rule-refresh.html">8.1.0 年度複核與規則更新</a></p>
+<h2 id="8001">8.0.0.1 本章成果</h2>
+<p>本章以 <a href="docs/terminology.html">術語表</a> 的<code>觸發事件</code>、<code>停止條件</code>、<code>證據鏈</code>、<code>四眼覆核</code>及<code>退出／拆解</code>為基礎，建立所有維護、退出與事故共用的生命週期。</p>
+<p>完成後應具備：</p>
+<ul>
+<li>事件登錄、責任人、受影響範圍及初始時間線。</li>
+<li>可立即凍結受影響動作、但不破壞合法持續義務的控制。</li>
+<li>原始證據、系統日誌、通訊、指示及持倉的保存方法。</li>
+<li>法律、監管、制裁、資安、客訴及提供者升級路徑。</li>
+<li>經重新 CDD、資格與控制檢查的替代方案。</li>
+<li>指示、提供者紀錄、銀行／託管落帳及申報的對帳。</li>
+<li>復原測試、剩餘風險、復盤與關閉證明。</li>
+</ul>
+<h2 id="8002">8.0.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>規則、客戶、家族、實體、提供者、銀行或託管狀態改變。</li>
+<li>市場、流動性、交易對手、資料、資安或指示事故。</li>
+<li>客訴、爭議、主管機關要求、制裁凍結或法律保全。</li>
+<li>架構退出、資產移轉、案件終止及法定保存期管理。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>將事故程序當成緊急交易授權。</li>
+<li>以災難復原、替代渠道或客戶催促繞過 maker/checker。</li>
+<li>由專案團隊自行解除制裁凍結、法院命令或法律保全。</li>
+<li>為方便退出而刪除法定紀錄、未決申報或爭議證據。</li>
+<li>未辨識資產法律所有權、限制及中介者便移轉資產。</li>
+</ul>
+<h2 id="8003">8.0.0.3 分析框架</h2>
+<h3 id="80031">8.0.0.3.1 共通事故生命週期</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;偵測&quot;] --&gt;|&quot;建立事件與範圍&quot;| F[&quot;凍結受影響動作&quot;]
+    F --&gt;|&quot;避免證據流失&quot;| P[&quot;保存證據&quot;]
+    P --&gt;|&quot;依法通知&quot;| E[&quot;通報與升級&quot;]
+    E --&gt;|&quot;維持必要服務&quot;| A[&quot;替代方案&quot;]
+    A --&gt;|&quot;核對完整性&quot;| R[&quot;對帳&quot;]
+    R --&gt;|&quot;通過復原閘門&quot;| V[&quot;復原&quot;]
+    V --&gt;|&quot;學習與未結義務&quot;| C[&quot;復盤或關閉&quot;]
+</code></pre>
+<p>「凍結」只針對受影響或未獲授權的動作，不代表停止依法必須維持的資產保全、監管申報、稅務申報、客戶保護或系統安全工作。</p>
+<h3 id="80032-hard-stops">8.0.0.3.2 不可豁免 hard stops</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hard stop</th>
+<th>解除權限</th>
+<th>不得採取的替代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>潛在制裁命中或受限制財產</td>
+<td>相應制度的制裁合規、律師、主管機關或有效許可</td>
+<td>自行退回、改道、拆分或轉名</td>
+</tr>
+<tr>
+<td>法院命令、主管機關命令或法律保全</td>
+<td>發出命令的機關或負責律師書面解除</td>
+<td>因案件退出、客戶要求或保存成本而刪除</td>
+</tr>
+<tr>
+<td>授權、身分或指示真實性有疑問</td>
+<td>合法授權人經獨立認證及 maker/checker</td>
+<td>使用私人電郵、聊天訊息或單人緊急批准</td>
+</tr>
+<tr>
+<td>帳戶、資產、持倉或落帳無法對帳</td>
+<td>提供者、銀行／託管人與獨立對帳人共同結案</td>
+<td>以估值表、截圖或口頭保證視為已完成</td>
+</tr>
+<tr>
+<td>提供者資格、存續或資產控制不明</td>
+<td>官方名錄、管理人／監管人及法域律師確認</td>
+<td>只依關係經理或集團品牌說明</td>
+</tr>
+<tr>
+<td>原始證據可能遭覆寫或刪除</td>
+<td>事件 owner、資料管理人及需要時的律師</td>
+<td>先「清理系統」再保留影像、日誌或文件</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="80033">8.0.0.3.3 事件主檔</h3>
+<p>每宗事件建立唯一 <code>Incident-ID</code>，至少記錄：</p>
+<ul>
+<li>偵測時間、來源、初始事實及未知事項。</li>
+<li>受影響人物、實體、帳戶、資產、交易、法域、系統及提供者。</li>
+<li>已凍結動作、允許繼續的必要動作及批准人。</li>
+<li>證據位置、版本、雜湊、保管人及存取紀錄。</li>
+<li>通報／申報對象、法律依據、期限、提交人與回執。</li>
+<li>替代方案的 CDD、牌照、授權、限制及測試。</li>
+<li>對帳差異、復原標準、剩餘風險、未結義務及 owner。</li>
+</ul>
+<h3 id="80034">8.0.0.3.4 復原與關閉閘門</h3>
+<p>復原不等於系統恢復上線或提供者聲稱已修好。放行前至少確認：</p>
+<ol>
+<li>事件原因與影響範圍已足以支持安全決定。</li>
+<li>法律、制裁、申報及證據保全限制已由有權者處理。</li>
+<li>客戶、角色、帳戶、持倉、資金及指示完成對帳。</li>
+<li>替代／復原渠道重新通過身分、授權、maker/checker 及權限測試。</li>
+<li>未結差異有責任人、期限及持續 stop。</li>
+<li>復原核准與原始事件處理人具適當獨立性。</li>
+</ol>
+<h2 id="8004">8.0.0.4 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段／目的</th>
+<th>Owner／執行者</th>
+<th>Input／輸入</th>
+<th>Action／操作</th>
+<th>Evidence／證據</th>
+<th>Expected／預期結果</th>
+<th>Stop／停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偵測並建案</td>
+<td>事件 owner、最先發現者</td>
+<td>警示、客戶報告、對帳差異、官方通知</td>
+<td>配置 Incident-ID，記錄原始時間、來源、已知與未知範圍</td>
+<td>未改寫原始通知、事件登錄、時間線</td>
+<td>事件可被唯一追蹤</td>
+<td>無法確認來源或事件仍在擴散</td>
+</tr>
+<tr>
+<td>凍結受影響動作</td>
+<td>合規、operations、系統 owner</td>
+<td>初始範圍與高風險資產／渠道</td>
+<td>停止新指示、付款、分配、資料刪除或權限變更；保留必要保護工作</td>
+<td>Freeze log、系統狀態、批准時間</td>
+<td>影響不再因新動作擴大</td>
+<td>無法技術凍結或凍結會違反更高優先法律義務</td>
+</tr>
+<tr>
+<td>保存證據</td>
+<td>資料管理人、資安、需要時的律師</td>
+<td>日誌、文件、訊息、錄音、持倉及系統影像</td>
+<td>建立唯讀副本、雜湊、保管鏈與存取限制；停止排程刪除</td>
+<td>Evidence manifest、hash、chain-of-custody</td>
+<td>原始事實可重建</td>
+<td>證據遭覆寫、時間不同步或保管鏈中斷</td>
+</tr>
+<tr>
+<td>合法通報與升級</td>
+<td>合規、律師、主管機構聯絡人</td>
+<td>法域圖、事件分類、通報規則</td>
+<td>確認誰向誰、何時、以何渠道通報；保存草稿、批准與回執</td>
+<td>Notification matrix、提交回執</td>
+<td>所有適用期限有 owner</td>
+<td>法律依據、期限或申報主體不明</td>
+</tr>
+<tr>
+<td>啟用替代方案</td>
+<td>業務持續 owner、持牌提供者</td>
+<td>關鍵服務、允許動作、替代者清單</td>
+<td>重新驗證替代者牌照、CDD、資料與資產控制；保留四眼覆核</td>
+<td>Provider due diligence、測試、批准</td>
+<td>必要服務可合法維持</td>
+<td>替代者未驗證或要求降低核准標準</td>
+</tr>
+<tr>
+<td>完成對帳</td>
+<td>獨立對帳人、提供者、客戶財務</td>
+<td>原始指示、提供者紀錄、銀行／託管落帳、申報</td>
+<td>逐筆及逐持倉比對，隔離差異並量化可能影響</td>
+<td>Reconciliation、exception log</td>
+<td>資產、負債、現金與指示一致</td>
+<td>重大差異、未確認交易或資料缺口</td>
+</tr>
+<tr>
+<td>復原受控服務</td>
+<td>事件 commander、checker、系統／提供者 owner</td>
+<td>原因分析、修復測試、對帳及法律狀態</td>
+<td>按階段恢復權限與服務，監看異常，保留回滾能力</td>
+<td>Recovery approval、測試、監控紀錄</td>
+<td>服務在核准風險內恢復</td>
+<td>hard stop 未解除或測試失敗</td>
+</tr>
+<tr>
+<td>復盤或關閉</td>
+<td>獨立 reviewer、各義務 owner</td>
+<td>完整事件檔、剩餘風險及未結事項</td>
+<td>記錄根因、控制缺口、修復 owner、期限與 closure 條件</td>
+<td>Post-mortem、action tracker、closure memo</td>
+<td>學習落地，關閉不遺漏義務</td>
+<td>仍有未結資產、申報、客訴、法律或保存義務</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8005">8.0.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先恢復營運再找原因</td>
+<td>污染證據、重複事故</td>
+<td>凍結、保存及範圍確認先於復原</td>
+</tr>
+<tr>
+<td>「緊急」由同一人輸入與批准</td>
+<td>欺詐或錯誤無法被阻止</td>
+<td>災難流程仍維持四眼覆核及個別帳號</td>
+</tr>
+<tr>
+<td>全面停機而忽略法定工作</td>
+<td>漏報、資產未保全</td>
+<td>區分禁止動作與必要保護／申報動作</td>
+</tr>
+<tr>
+<td>口頭通知被當成已申報</td>
+<td>無法證明時限與內容</td>
+<td>只以官方回執或可驗證提交紀錄結案</td>
+</tr>
+<tr>
+<td>替代者未重新 CDD</td>
+<td>把事故轉移到新提供者</td>
+<td>所有替代者先通過牌照、CDD、資產及資料控制</td>
+</tr>
+<tr>
+<td>系統恢復即宣告事件關閉</td>
+<td>財務差異與法律義務遺留</td>
+<td>對帳、通報、復盤及未結義務全部納入 closure</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8006">8.0.0.6 成立後檢查</h2>
+<ul>
+<li>Incident-ID、事件 owner、替補及升級聯絡仍有效。</li>
+<li>關鍵服務、第三方依賴、資料、資產及法域圖保持最新。</li>
+<li>緊急渠道定期測試，但測試不降低身分認證與四眼覆核。</li>
+<li>官方通報入口、期限及主管機關聯絡方式已刷新。</li>
+<li>證據保存、備份還原、對帳及替代提供者演練有正式結果。</li>
+<li>制裁凍結、法律保全及其他不可自行解除項目有獨立台帳。</li>
+</ul>
+<h2 id="8007">8.0.0.7 退出或重評</h2>
+<p>若事件新增法域、資產、受害人、控制人、系統、提供者或法律義務，立即擴大範圍並重新進入凍結／保存階段。若原判定錯誤，保留原決定而不覆寫，以更正紀錄連結新事實。</p>
+<p>事件只有在復原完成、資產與資料對帳、必要通報有回執、補救措施有 owner、法律／制裁限制已正確處理且未結義務已移交後，才可進入<code>closed</code>。未達條件者維持<code>monitored</code>或<code>stopped</code>。</p>
+<h2 id="8008">8.0.0.8 術語解釋</h2>
+<p>以下定義直接引用 <a href="docs/terminology.html">docs/terminology.md</a>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章採用的既有定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>觸發事件</code></td>
+<td>使既有事實、意見、核准或架構可能失效，必須凍結或重新檢視的重大變化</td>
+</tr>
+<tr>
+<td><code>停止條件</code></td>
+<td>一旦出現即不得繼續受影響工作流，直到合法責任人以足夠證據解除或終止案件的條件</td>
+</tr>
+<tr>
+<td><code>四眼覆核</code></td>
+<td>由獨立的 maker 與 checker 對同一操作的授權、內容、帳戶、條件與證據進行準備及核准</td>
+</tr>
+<tr>
+<td><code>證據鏈</code></td>
+<td>從委託、事實、意見、決定、指示、執行、對帳到申報與退出，可追溯前後依賴的文件關係</td>
+</tr>
+<tr>
+<td><code>退出／拆解</code></td>
+<td>依客戶合法決定、專業意見與服務提供者程序，終止、移轉、清償或關閉既有資產及架構並完成最終對帳</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Incident-ID</code>是本章用於連結同一事故證據與動作的案件識別，不建立新的法律分類。</p>
+<h2 id="8009">8.0.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.bis.org/bcbs/publ/d516.htm" target="_blank" rel="noopener noreferrer">Basel Committee on Banking Supervision — Principles for operational resilience</a>，<code>2021-03-31</code>，狀態為 current；支持治理、依賴圖、業務持續、事故管理、復原及經驗回饋。</li>
+<li><a href="https://www.bis.org/basel_consolidated_guidelines/chapter/ORR/20.htm" target="_blank" rel="noopener noreferrer">Basel Committee — Consolidated Guidelines, Operational Resilience</a>，發布 <code>2026-02-26</code>；支持關鍵作業、第三方替代、事故回應與復原。</li>
+<li><a href="https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20" target="_blank" rel="noopener noreferrer">NIST Cybersecurity Framework 2.0</a>，<code>2024-02-26</code>；支持 Govern、Identify、Protect、Detect、Respond、Recover 的持續生命週期。</li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener noreferrer">NIST SP 800-61 Rev. 3</a>，<code>2025-04</code>；支持事故準備、偵測、回應、復原及改善。</li>
+<li><a href="https://www.fsb.org/2020/10/effective-practices-for-cyber-incident-response-and-recovery-final-report/" target="_blank" rel="noopener noreferrer">FSB Effective Practices for Cyber Incident Response and Recovery</a>，<code>2020-10-19</code>；支持金融事故治理、分析、緩解、恢復、溝通及改善。</li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a>，現行版修訂至 <code>2026-06</code>；支持 CDD、制裁、可疑交易及至少五年紀錄基線。</li>
+<li><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">OECD Consolidated Text of the CRS 2025</a>，<code>2025-06-02</code>；支持情況變更、申報與紀錄保存。</li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

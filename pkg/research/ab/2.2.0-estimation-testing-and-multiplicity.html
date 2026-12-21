@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.2.0 — 估計、檢定與多重性" />
+  <title>2.2.0 — 估計、檢定與多重性 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/2.2.0-estimation-testing-and-multiplicity.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.2.0 — 估計、檢定與多重性</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#_2">分析關係圖</a></li><li><a href="#_3">逐步流程</a><ul><li><a href="#1-estimand">步驟 1：凍結 estimand 與分析契約</a></li><li><a href="#2-metric-estimator">步驟 2：依 metric 選擇 estimator</a></li><li><a href="#3-confidence-interval-hypothesis-test">步驟 3：建立 confidence interval 與 hypothesis test</a></li><li><a href="#4-superioritynon-inferiority-equivalence">步驟 4：選擇 superiority、non-inferiority 或 equivalence</a></li><li><a href="#5-multiple-testing">步驟 5：控制 multiple testing</a></li><li><a href="#6-repeated-looks-sequential-inference">步驟 6：為 repeated looks 使用 sequential inference</a></li><li><a href="#7-bayesian-analysis">步驟 7：建立 Bayesian analysis 與決策規則</a></li><li><a href="#8-interaction-honest-validation-hte">步驟 8：以 interaction 與 honest validation 分析 HTE</a></li><li><a href="#9-robustness-sensitivity-analysis">步驟 9：建立 robustness 與 sensitivity analysis</a></li><li><a href="#10-analysis-and-decision-memo">步驟 10：完成 analysis and decision memo</a></li></ul></li><li><a href="#_6">方法選擇速查</a></li><li><a href="#_7">常見錯誤</a></li><li><a href="#_8">自我檢核</a><ul><li><a href="#_9">問題</a></li><li><a href="#_10">答案</a></li></ul></li><li><a href="#_11">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_12">參考來源</a></li></ul>
+      </details>
+<h1 id="220">2.2.0 — 估計、檢定與多重性</h1>
+<p>版本：<code>2.2.0</code></p>
+<p>層級：深入層</p>
+<p>前置章節：<code>1.8.0</code>、<code>2.1.0</code></p>
+<p>進入條件：完成並通過 <code>1.8.0 廣度整合閘門 (Breadth Integration Gate)</code>，且已完成 <code>2.1.0</code> 的 power 與 variance-reduction plan 後才可進入本章。</p>
+<p>下一步：<code>2.3.0 複雜實驗環境：干擾、市集與長期效果</code></p>
+<p>本章把 metric-specific estimator、<code>觸發式分析 (triggered analysis)</code>、針對<code>時間至事件結果 (time-to-event outcome)</code>的存活分析、信賴區間、優越性／非劣性／等效性檢定、多重檢定、序列檢定、Bayesian 決策、處置效果異質性與穩健性分析整合為一個可預先註冊、可重現的分析流程。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者能：</p>
+<ol>
+<li>依 binary、continuous、count、ratio、quantile、heavy-tail 與 cluster metric 選擇與 estimand 相符的 estimator。</li>
+<li>產出 effect estimate、standard error、confidence interval 與 p-value，並正確解釋各自限制。</li>
+<li>區分並設計 <code>優越性 (superiority)</code>、<code>非劣性 (non-inferiority)</code> 與<code>等效性 (equivalence)</code>檢定。</li>
+<li>先定義 hypothesis family，再依決策目的選擇 <code>FWER</code>、<code>FDR</code>、gatekeeping 或 planned contrast。</li>
+<li>解釋固定樣本 p-value 為何不能支援任意 peeking，並選擇 group-sequential 或 always-valid inference。</li>
+<li>以 prior、likelihood、posterior、ROPE 與 expected loss 建立 Bayesian decision rule，並以 simulation 校準。</li>
+<li>使用 interaction、partial pooling 與 honest validation 處理 <code>處置效果異質性 (HTE)</code>。</li>
+<li>將 missingness、outlier、noncompliance、SRM、cluster dependence 與 estimator misspecification 納入 robustness plan。</li>
+<li>判斷<code>觸發條件 (trigger condition)</code>能否在兩臂一致判定，並區分全體 ITT、觸發族群效果與只在特定假設下成立的<code>稀釋 (dilution)</code>關係。</li>
+<li>為<code>時間至事件結果</code>固定<code>時間起點 (time origin)</code>、event、<code>設限 (censoring)</code>、<code>競爭事件 (competing event)</code>與 effect scale，再選擇 Kaplan–Meier、<code>限制平均存活時間 (restricted mean survival time, RMST)</code>或其他設計相容方法。</li>
+<li>產出一份不依賴事後挑選結果的 analysis and decision memo。</li>
+</ol>
+<h2 id="_2">分析關係圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    E[&quot;固定 estimand&quot;] --&gt;|&quot;依 metric 與 assignment design 選擇&quot;| EST[&quot;Estimator&quot;]
+    EST --&gt;|&quot;估計 sampling variation&quot;| SE[&quot;Standard error&quot;]
+    SE --&gt;|&quot;區間表達&quot;| CI[&quot;Confidence interval&quot;]
+    SE --&gt;|&quot;預先指定假設&quot;| TEST[&quot;Superiority / NI / Equivalence&quot;]
+    F[&quot;Hypothesis family&quot;] --&gt;|&quot;FWER / FDR / gatekeeping&quot;| TEST
+    L[&quot;Repeated looks&quot;] --&gt;|&quot;group-sequential / always-valid&quot;| TEST
+    B[&quot;Prior + likelihood&quot;] --&gt;|&quot;posterior + loss&quot;| BD[&quot;Bayesian decision&quot;]
+    H[&quot;Pre-treatment effect modifiers&quot;] --&gt;|&quot;interaction / partial pooling&quot;| HTE[&quot;HTE / CATE&quot;]
+    TR[&quot;Counterfactual trigger&quot;] --&gt;|&quot;trigger / complement diagnostics&quot;| EST
+    SURV[&quot;Time origin + event + censoring&quot;] --&gt;|&quot;KM / RMST / competing risks&quot;| EST
+    R[&quot;Robustness checks&quot;] --&gt;|&quot;檢查假設與資料缺陷&quot;| EST
+    CI --&gt;|&quot;效果、精度與實用門檻&quot;| D[&quot;產品決策&quot;]
+    TEST --&gt;|&quot;錯誤控制後的證據&quot;| D
+    BD --&gt;|&quot;expected utility / regret&quot;| D
+    HTE --&gt;|&quot;限定可泛化範圍&quot;| D
+</code></pre>
+<h2 id="_3">逐步流程</h2>
+<h3 id="1-estimand">步驟 1：凍結 estimand 與分析契約</h3>
+<p><code>執行目的</code></p>
+<p>確保分析方法回答原本的決策問題，而不是讓資料分布、顯著結果或模型方便性改變目標。</p>
+<p><code>操作或例子</code></p>
+<p>開始計算前凍結：</p>
+<pre><code class="language-text">target population
+treatment and control
+assignment / analysis unit
+outcome and metric window
+effect scale
+ITT / exposure strategy
+primary and guardrail hypotheses
+estimator and standard error
+covariate adjustment
+multiplicity family
+interim looks and stopping rule
+missingness / outlier / noncompliance strategy
+decision thresholds
+</code></pre>
+<p>以 <code>OrbitNote Starter Map</code> 為例：</p>
+<pre><code class="language-text">Estimand：
+新個人 Web 使用者在 assignment 後 168 小時內達成 D7 activation 的
+ITT 平均效果，以 treatment rate - control rate 的絕對百分點差表示。
+
+Primary：
+Superiority，two-sided alpha = .05。
+
+Guardrail：
+帳號刪除率的非劣性；先將效果方向轉為「越高越好」後，
+non-inferiority margin = -0.50 percentage points。
+
+Estimator：
+兩組 user-level proportions difference；
+若使用預先指定 covariates，另報 regression-adjusted ITT。
+</code></pre>
+<p>若分析改成「只看成功 render Starter Map 的使用者」，人口與 treatment strategy 已經改變，不再是原本 ITT estimand。這不能被稱為單純 robustness check；estimand、主要估計量與 sensitivity analysis 的角色應先依 <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a> 對齊。</p>
+<p><code>預期結果</code></p>
+<p>一份 analysis contract 能逐欄對上 preregistration 與 <code>2.1.0</code> power plan；所有 secondary 或 exploratory analyses 被明確標記。</p>
+<h3 id="2-metric-estimator">步驟 2：依 metric 選擇 estimator</h3>
+<p><code>執行目的</code></p>
+<p>讓效果尺度、資料聚合、standard error 與 randomization design 一致，避免用同一個 t-test 處理所有 metric。</p>
+<p><code>操作或例子</code></p>
+<h4 id="binary-metric">Binary metric</h4>
+<p>每個 randomization unit 只有 <code>0/1</code> outcome：</p>
+<pre><code class="language-text">effect_hat = p_hat_treatment - p_hat_control
+SE = sqrt(
+    p_hat_treatment × (1-p_hat_treatment) / n_treatment
+    + p_hat_control × (1-p_hat_control) / n_control
+)
+</code></pre>
+<p>這估計 absolute risk difference。Relative lift、risk ratio 與 odds ratio 是不同 estimands，需另行定義與建構 interval。</p>
+<h4 id="continuous-count-metric">Continuous 或 count metric</h4>
+<p>若 estimand 是每個 randomization unit 的平均 outcome：</p>
+<pre><code class="language-text">effect_hat = mean(Y_treatment) - mean(Y_control)
+SE_Welch = sqrt(s²_treatment/n_treatment + s²_control/n_control)
+</code></pre>
+<p>Count 很偏或 heavy-tailed 時，平均值仍可能是正確 business estimand；不應只因分布難看就改成 log mean 或 median。可使用 robust／cluster-aware SE、randomization inference 或 assignment-unit bootstrap。</p>
+<h4 id="ratio-metric">Ratio metric</h4>
+<p>例如「每分鐘完成任務數」：</p>
+<pre><code class="language-text">R_group = sum(numerator_i) / sum(denominator_i)
+effect_hat = R_treatment - R_control
+</code></pre>
+<p>這是 ratio of sums，不等於：</p>
+<pre><code class="language-text">mean(numerator_i / denominator_i)
+</code></pre>
+<p>後者還會在 denominator 為零時失去定義。對 <code>R = E[N] / E[D]</code>，delta-method influence value 可寫成下式；這是 ratio metric 的一階線性化，而非把 unit-level ratios 當成 observations（<a href="https://doi.org/10.1145/3219819.3219919" target="_blank" rel="noopener noreferrer">Deng, Knoblich, and Lu, 2018</a>）：</p>
+<pre><code class="language-text">phi_i = (N_i - R × D_i) / E[D]
+</code></pre>
+<p>這項 Delta 近似還要求 (E[D]) 與零有足夠距離，並依賴相應矩與大樣本條件；「不等於零」不是充分診斷。當分母估計接近零時，線性化可能嚴重失真；在 numerator 與 denominator 近似聯合常態等條件下，可考慮 Fieller ratio interval，而其無界或不連通結果正是分母資訊不足的警訊，不應強制裁成有限區間（<a href="https://doi.org/10.1111/j.2517-6161.1954.tb00159.x" target="_blank" rel="noopener noreferrer">Fieller, 1954</a>）。Fieller 方法也不能修復未定義 estimand、處置後分母或錯誤的相依設計。</p>
+<pre><code class="language-python">from math import sqrt
+from statistics import mean, variance
+
+
+def ratio_and_variance(numerators, denominators):
+    if len(numerators) != len(denominators) or len(numerators) &lt; 2:
+        raise ValueError(&quot;aligned samples of length &gt;= 2 are required&quot;)
+    denominator_mean = mean(denominators)
+    if denominator_mean == 0:
+        raise ValueError(&quot;mean denominator must be nonzero&quot;)
+
+    ratio = sum(numerators) / sum(denominators)
+    influence = [
+        (n - ratio * d) / denominator_mean
+        for n, d in zip(numerators, denominators)
+    ]
+    variance_of_ratio = variance(influence) / len(influence)
+    return ratio, variance_of_ratio
+
+
+control_n = [2, 1, 0, 4, 3]
+control_d = [10, 8, 7, 12, 10]
+treatment_n = [3, 1, 2, 4, 4]
+treatment_d = [10, 9, 8, 11, 12]
+
+r0, var0 = ratio_and_variance(control_n, control_d)
+r1, var1 = ratio_and_variance(treatment_n, treatment_d)
+effect = r1 - r0
+se = sqrt(var1 + var0)
+print(f&quot;ratio effect={effect:.4f}, delta-method SE={se:.4f}&quot;)
+</code></pre>
+<h4 id="quantile-metric">Quantile metric</h4>
+<p>若 estimand 是 p50 或 p95 latency difference，直接估計每組 quantile 再取差。其不確定性可由 quantile asymptotics、randomization inference，或保留實際分派結構的 bootstrap 取得；例如 matched-pair experiment 的一般 multiplier bootstrap 可能無法保留 pair 內相依，需使用對應設計的 bootstrap（<a href="https://doi.org/10.1162/rest_a_01089" target="_blank" rel="noopener noreferrer">Jiang et al., 2024</a>）。不能用「兩組平均值 SE」替代 quantile SE。</p>
+<h4 id="repeatedcluster-switchback-experiment-metric">Repeated、cluster 或<code>切換實驗 (switchback experiment)</code> metric</h4>
+<p>先聚合到與設計相容的獨立層級，或使用 design-consistent estimator 與 standard error；大量 events 不能取代獨立 assignment units。</p>
+<ul>
+<li>平行 cluster randomized experiment：以獨立 clusters 重抽或置換，並保留 cluster 內所有 observations。</li>
+<li><code>切換實驗</code>：time blocks 通常仍有 serial dependence 與 carryover，不能把每個 block 當獨立 cluster 重抽。Randomization inference 要重播實際使用的 blocked、complete 或 constrained assignment schedule；HAC 或 block bootstrap 要保留預定 lag 與時間相依。Bojinov、Simchi-Levi 與 Zhao 的 switchback 設計直接把 carryover order、assignment path 與 estimator 納入設計及 randomization-based inference，因此支持「重播 schedule」，但其特定 optimality 與區間結果只在論文明示的 finite-population 與 carryover 條件下成立（<a href="https://doi.org/10.1287/mnsc.2022.4583" target="_blank" rel="noopener noreferrer">Bojinov, Simchi-Levi, and Zhao, 2023</a>）。</li>
+<li>Cross-fitting：fold 要依真正可視為獨立的 cluster／market／time partition 切分，防止同一依賴結構跨 train 與 validation 洩漏。</li>
+</ul>
+<h4 id="_4">觸發式分析與稀釋</h4>
+<p><code>適用範圍</code></p>
+<p>當處置只可能影響低覆蓋率功能的使用者時，全體 ITT 仍是發布影響的主要 estimand；<code>觸發式分析 (triggered analysis)</code>可另估真正有機會受影響族群的效果，增加機制診斷的精度。它不是「看到 treatment 使用者後再切片」，而是先定義能在兩臂一致判定的<code>觸發條件 (trigger condition)</code>。</p>
+<p>有效的例子：</p>
+<pre><code class="language-text">在任何 variant UI 載入前，使用者是否打開 template chooser？
+</code></pre>
+<p>無效的例子：</p>
+<pre><code class="language-text">使用者是否點擊只有 treatment 才存在的「AI Starter Map」按鈕？
+</code></pre>
+<p>後者是 treatment-specific post-treatment variable。依它篩選會讓 treatment 與 control 代表不同反事實族群，破壞隨機化比較；不能把這個切片稱為 ITT、觸發族群因果效果或確認性 HTE。</p>
+<p><code>假設與資料契約</code></p>
+<ol>
+<li>在 outcome 前凍結布林 trigger、觀察窗、分析單位與觸發後資料範圍。</li>
+<li>同一段無副作用判定邏輯要在 control 與 treatment 都執行；control 以<code>反事實記錄 (counterfactual logging)</code>記下「若允許處置，是否會觸發」，但不得真的交付處置。</li>
+<li>Trigger 必須在 variant 對觸發機會產生影響前決定，或有可信的 invariance <code>S_i(1) = S_i(0)</code>；分支間 trigger rate、trigger 前 covariates 與 invariant metrics 要符合隨機化預期。</li>
+<li>觸發後仍保留原 randomization unit；一位 user 的多個 events 不能變成多個獨立樣本。</li>
+<li>Triggered、all-up 與 complement 使用同一 target population、outcome 定義、window 與 additive effect scale。</li>
+<li>若要把 triggered effect 換算為 all-up effect，還需<code>觸發補集 (triggered complement)</code>沒有處置效果，以及無干擾等原 ITT 識別條件。</li>
+</ol>
+<p>令 <code>S_i</code> 是兩臂共同、assignment-invariant 的 trigger indicator，<code>q = P(S_i=1)</code>，且 <code>Y_i(z)</code> 是同一 additive unit-level outcome：</p>
+<pre><code class="language-text">tau_all
+= E[Y(1) - Y(0)]
+= q × tau_trigger + (1-q) × tau_complement
+</code></pre>
+<p>只有在：</p>
+<pre><code class="language-text">tau_complement = 0
+</code></pre>
+<p>時，才可簡化為：</p>
+<pre><code class="language-text">tau_all = q × tau_trigger
+</code></pre>
+<p>這個簡式不普遍適用於 risk ratio、odds ratio、ratio-of-totals、分支會改變 denominator、trigger rate 或觸發後 composition 的情況。Deng and Hu 以 potential outcomes 說明，即使 triggered test 有效，ratio metrics 的效果換算也可能需要額外假設，不能機械地乘上 coverage（<a href="https://doi.org/10.1145/2684822.2685307" target="_blank" rel="noopener noreferrer">Deng and Hu, 2015</a>）。</p>
+<p><code>操作與案例</code></p>
+<p>OrbitNote 先以共同 pre-UI event 判定「打開 template chooser」：</p>
+<pre><code class="language-text">q = 30%
+triggered activation risk difference = +6.0pp
+trigger-complement risk difference = 0.0pp
+</code></pre>
+<p>若上述假設全部成立：</p>
+<pre><code class="language-text">all-up ITT = 0.30 × 6.0pp = +1.8pp
+</code></pre>
+<p>但若 complement effect 其實是 <code>-0.5pp</code>：</p>
+<pre><code class="language-text">all-up ITT
+= 0.30 × 6.0pp + 0.70 × (-0.5pp)
+= +1.45pp
+</code></pre>
+<p>因此主要報告仍直接估計 all-up ITT；<code>+1.8pp</code> 只作為契約成立時的交叉檢查，不以換算值取代直接估計。</p>
+<p><code>失效條件與 no-go</code></p>
+<ul>
+<li>Control 無法執行同一 trigger 判定、判定程式版本不同，或只在 treatment 記錄 trigger：<code>no-go</code>。</li>
+<li>Treatment 已能改變 trigger membership 或 trigger timing，而分析仍依實際觸發篩選：<code>no-go</code>；改報 all-up ITT，或重新設計 pre-treatment／counterfactual trigger。</li>
+<li>Trigger rate、pre-trigger invariant 或 missing-trigger rate 顯示分支不平衡：先停止效果解讀並修復 assignment／logging。</li>
+<li>Complement 的 outcome effect 超出事前等效帶，但 trigger membership、branch balance、missingness 與 pre-trigger invariants 都通過：<code>tau_complement=0</code>與簡單 dilution formula 失敗；triggered estimand 本身仍可分開估計，但不能取代直接 all-up ITT。</li>
+<li>Complement 的 pre-trigger invariant、branch balance、missingness 或 logging gate 失敗：共同 trigger／資料可比性受到威脅，先停止 triggered effect 解讀並修復；不能把這種品質失敗和「真實 nonzero complement outcome effect」混為一談。</li>
+<li>Complement <code>p &gt; .05</code> 不等於 zero-complement-effect 成立。應事前設定實務上可忽略的等效帶、規劃足夠精度並報 CI；寬 CI 跨越帶界是 inconclusive，不是通過。</li>
+</ul>
+<p>將證據拆成兩組，不得合併成單一「complement gate」：</p>
+<ol>
+<li>Trigger membership validity：檢查兩臂 trigger rate、branch balance、missingness 與 pre-trigger invariants；任一失敗都可能威脅共同 trigger 與 triggered comparison。</li>
+<li>Zero-complement-effect shortcut：另以事前等效帶與足夠精度估計<code>觸發補集</code>的 outcome effect。真實 nonzero complement outcome 只否定 <code>tau_complement=0</code>與簡單 dilution shortcut，不會自行否定 trigger membership 或 triggered estimand。</li>
+</ol>
+<p>兩組證據都不得用「coverage 很低」解釋 away。</p>
+<h4 id="_5"><code>時間至事件結果</code>與存活分析</h4>
+<p><code>適用範圍</code></p>
+<p>當問題不只在「D7 前是否 activation」，還在「多久 activation」、不同進入 cohort 的觀察長度不一，或事件尚未成熟時，使用<code>時間至事件結果 (time-to-event outcome)</code>。它保留 event timing 並明確處理未觀察到完整事件時間的單位；若所有單位都有相同完整 168 小時 window，且只關心 D7 event probability，預先指定的 binary risk difference 可能更直接。</p>
+<p><code>假設與資料契約</code></p>
+<p>先固定六個欄位：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>OrbitNote 範例</th>
+<th>失效邊界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>時間起點 (time origin)</code></td>
+<td>Random assignment timestamp</td>
+<td>用首次回訪當起點會依 post-treatment behavior 選樣</td>
+</tr>
+<tr>
+<td><code>事件 (event)</code></td>
+<td>首次完成 activation contract</td>
+<td>改成任一 click 會改變 estimand</td>
+</tr>
+<tr>
+<td><code>分析截點 (analysis horizon)</code></td>
+<td><code>tau = 168 hours</code></td>
+<td>看完曲線後選 horizon 屬事後挑選</td>
+</tr>
+<tr>
+<td><code>設限 (censoring)</code></td>
+<td>只允許事前資料截止造成的<code>行政性設限 (administrative censoring)</code>，且屬<code>右設限 (right censoring)</code></td>
+<td>退出遙測、卸載或失聯若與 event risk 有關，可能是<code>資訊性設限 (informative censoring)</code></td>
+</tr>
+<tr>
+<td><code>競爭事件 (competing event)</code></td>
+<td>Activation 前刪除帳號</td>
+<td>當普通 censoring 會改變 cumulative incidence estimand</td>
+</tr>
+<tr>
+<td><code>進入時間 (entry time)</code></td>
+<td>預設在 assignment 即進入 risk set</td>
+<td>只納入之後首次被 telemetry 看見者會產生<code>延遲進入 (delayed entry)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>每個 assignment unit 至少需要：</p>
+<pre><code class="language-text">assignment arm
+time origin
+risk-set entry time
+event or censoring time
+event indicator
+event cause
+cluster / block identifiers from the randomization design
+</code></pre>
+<p><code>Kaplan–Meier estimator</code></p>
+<p>令 <code>n_zj</code> 是分支 <code>z</code> 在事件時間 <code>t_j</code> 前仍在<code>風險集合 (risk set)</code>的單位數，<code>d_zj</code> 是該時點事件數：</p>
+<pre><code class="language-text">S_hat_z(t)
+= product over t_j &lt;= t of (1 - d_zj / n_zj)
+</code></pre>
+<p><code>存活函數 (survival function)</code>在本例是「到時間 <code>t</code> 仍未 activation」的機率。Kaplan–Meier product-limit estimator 可處理<code>右設限 (right censoring)</code>，但未調整 KM 要求每個分支內 censoring time 不攜帶 future event time 的資訊；若只在 measured history 條件下獨立，就需相應的 stratification、weighting 或 model（<a href="https://doi.org/10.1080/01621459.1958.10501452" target="_blank" rel="noopener noreferrer">Kaplan and Meier, 1958</a>）。因此它不是「把尚未 activation 者全當失敗」，也不是忽略 censoring。</p>
+<p><code>危險率 (hazard) 與比例風險假設 (proportional-hazards assumption)</code></p>
+<p>Hazard 是已存留在當下 risk set 中，瞬間事件發生率的極限：</p>
+<pre><code class="language-text">h(t)
+= limit as dt -&gt; 0 of
+  P(t &lt;= T &lt; t+dt | T &gt;= t) / dt
+</code></pre>
+<p>它不是某人的 event probability。<code>危險比 (hazard ratio, HR)</code>也不是 risk ratio、activation probability difference 或平均時間差；risk set 會隨先前事件而改變。只報 HR 容易遮蔽絕對風險與存活曲線差異（<a href="https://doi.org/10.1097/EDE.0b013e3181c1ea43" target="_blank" rel="noopener noreferrer">Hernán, 2010</a>）。</p>
+<p>Cox model 的單一 treatment coefficient 通常依賴 proportional hazards：</p>
+<pre><code class="language-text">h_1(t) / h_0(t) = constant over t
+</code></pre>
+<p>若效果延遲、曲線交叉或 Schoenfeld／time-interaction diagnostic 指向 non-proportional hazards，單一 HR 不能被當成穩定 treatment effect。改報事前時點的 survival／cumulative-incidence difference、time-varying effect，或 RMST contrast；模型診斷不能在看到曲線後用來挑最有利的尺度。</p>
+<p><code>RMST 操作與案例</code></p>
+<p>在事前 horizon <code>tau</code> 內，<code>限制平均存活時間 (restricted mean survival time, RMST)</code>是 survival curve 下的面積：</p>
+<pre><code class="language-text">RMST_z(tau) = integral from 0 to tau of S_z(t) dt
+Delta_RMST = RMST_treatment(tau) - RMST_control(tau)
+</code></pre>
+<p>RMST 不要求 proportional hazards，且 effect scale 是時間。它仍需要明確 horizon、censoring assumptions 與設計相容的 uncertainty；不能看完資料再選 <code>tau</code>。RMST 是 non-proportional hazards 下可解釋的絕對尺度（<a href="https://doi.org/10.1200/JCO.2014.55.2208" target="_blank" rel="noopener noreferrer">Uno et al., 2014</a>）。</p>
+<p>若 event 是正向的首次 activation，下列是假想 unit-level survival curves 的示意數字；固定 Capstone CSV 只有 D7 聚合 counts，不能由它單獨重建 RMST：</p>
+<pre><code class="language-text">tau = 168 hours
+S_control(168) = 0.800
+S_treatment(168) = 0.775
+control RMST = 151 hours without activation
+treatment RMST = 146 hours without activation
+Delta_RMST = -5 hours
+</code></pre>
+<p>這組數字與 survival function 單調不增相容：RMST 不會小於 horizon 乘上終點 survival。解讀為 treatment 在前 168 小時內平均少累積 5 小時「尚未 activation」時間；負值在這個 event 定義下是改善。若 event 是 churn 或 account deletion，方向會相反，因此 event 與方向必須在公式前固定。</p>
+<p><code>競爭風險 (competing risks)</code></p>
+<p>若帳號刪除會阻止之後觀察 activation，它是 competing event，不是普通 loss to follow-up。把它當獨立 censoring 再以 <code>1 - KM</code> 報 activation probability，可能高估 activation 的<code>累積發生函數 (cumulative incidence function, CIF)</code>。先決定 estimand：</p>
+<ul>
+<li>要回答「現實世界中到 <code>t</code> 前 activation 的機率」：估計 cause-specific cumulative incidence，例如 Aalen–Johansen，並把刪除保留為 competing cause。</li>
+<li>要描述仍 event-free risk set 中特定 cause 的瞬間率：可報<code>原因別危險率 (cause-specific hazard)</code>，但它不直接等於 event probability，也不能單獨證明作用機制。</li>
+<li>使用 Fine–Gray subdistribution model 時，係數對應<code>次分布危險率 (subdistribution hazard)</code>；它與 cause-specific hazard 是不同 estimands，不能互換（<a href="https://doi.org/10.1080/01621459.1999.10474144" target="_blank" rel="noopener noreferrer">Fine and Gray, 1999</a>）。</li>
+</ul>
+<p>Aalen–Johansen 原始方法以右設限觀測建立非齊次多狀態過程的 empirical transition matrix；競爭風險下的 cause-specific cumulative incidence 是其常用特例。這支持保留各 competing causes 的 transition，而不是將它們全部改成普通設限（<a href="https://www.jstor.org/stable/4615704" target="_blank" rel="noopener noreferrer">Aalen and Johansen, 1978</a>）。</p>
+<p><code>資訊性設限 (informative censoring)、延遲進入與設計相依</code></p>
+<ul>
+<li><code>行政性設限 (administrative censoring)</code>若只由固定日曆與 assignment cohort 決定，通常比「最後一次 app 活躍」更可信；後者可能同時被 treatment 與 event risk 影響。</li>
+<li>若 telemetry opt-out、卸載、裝置離線或失聯預示 event time，標準 KM 的 independent-censoring assumption 失敗。優先修復 outcome capture；若使用<code>逆機率設限加權 (inverse-probability-of-censoring weighting, IPCW)</code>，必須事前列出足以解釋 censoring 的 measured history、positivity 與 weight diagnostics，並做 sensitivity analysis（<a href="https://doi.org/10.1111/j.0006-341X.2000.00779.x" target="_blank" rel="noopener noreferrer">Robins and Finkelstein, 2000</a>）。</li>
+<li>若單位在 time origin 後才開始被觀察，這是<code>延遲進入</code>或<code>左截斷 (left truncation)</code>；risk set 只可在 entry 後包含仍 event-free 的單位。忽略它會偏向「活到可被看見」者；標準 left-truncated product-limit 若要恢復由原 time origin 定義的 target survival，需要 entry／truncation time 與 event time 的相容邊際獨立條件（<a href="https://doi.org/10.1093/biomet/74.4.883" target="_blank" rel="noopener noreferrer">Tsai, Jewell, and Wang, 1987</a>）。較弱的<code>條件式獨立左截斷 (conditionally independent left truncation)</code>只在充分 measured pre-entry covariates 條件下 entry 與 event time 獨立並滿足 positivity／overlap；此時以 risk-set-adjusted stratification／covariate-adjusted model 估計 conditional parameters。若要恢復 marginal target survival，還需要能代表 target covariate distribution 的未截斷 reference data，並使用相容的 density-ratio weighting（<a href="https://doi.org/10.1002/pst.2202" target="_blank" rel="noopener noreferrer">Sondhi, 2022</a>）。兩臂 entry rate 平衡或 treatment 不影響 entry 都不足以證明這些假設；若 entry 受 treatment 影響、仍有未量測共同原因或 reference population 不相容，應把 estimand 縮小至可觀察 entrants，或從 assignment 起重建 capture，不能宣稱 delayed-entry KM、分層或加權已自動修復原 target。</li>
+<li>User-randomized、cluster-randomized、blocked 或 switchback design 的 dependence 不會因改用 survival method 而消失。SE、bootstrap、permutation、stratified log-rank 與 cross-fitting 必須保留原 assignment unit、block、cluster 與 time schedule；cluster 數少時需 small-sample 或 randomization-based inference。</li>
+<li>D7 binary risk-difference 的 sample-size 計畫不能直接沿用；time-to-event power 要依事前 effect scale、event-time distribution、accrual、censoring、competing events、cluster dependence 與 horizon 重算。</li>
+<li>Repeated looks 的 log-rank、RMST 或 cumulative-incidence tests 仍屬 repeated looks，必須納入同一 sequential 與 multiplicity plan。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>每個正式 metric 都有 effect scale、estimator、analysis unit 與 SE 方法；ratio、quantile、heavy-tail 或 cluster metric 不再套用錯誤的獨立平均公式。觸發式分析會先證明兩臂能一致判定 trigger 並檢查 complement；時間至事件分析會先固定 origin、event、censoring、competing risks、entry 與 design-aware uncertainty。</p>
+<h3 id="3-confidence-interval-hypothesis-test">步驟 3：建立 confidence interval 與 hypothesis test</h3>
+<p><code>執行目的</code></p>
+<p>同時表達效果大小與不確定性，再以預先指定的錯誤率回答特定假設。</p>
+<p><code>操作或例子</code></p>
+<p>大樣本常態近似：</p>
+<pre><code class="language-text">z = effect_hat / SE
+two-sided p = 2 × P(Z &gt;= |z|)
+CI_(1-alpha) = effect_hat ± z_(1-alpha/2) × SE
+</code></pre>
+<pre><code class="language-python">from statistics import NormalDist
+
+
+def normal_inference(effect, standard_error, alpha=0.05):
+    if standard_error &lt;= 0:
+        raise ValueError(&quot;standard_error must be positive&quot;)
+    normal = NormalDist()
+    z = effect / standard_error
+    p_value = 2 * (1 - normal.cdf(abs(z)))
+    critical = normal.inv_cdf(1 - alpha / 2)
+    interval = (
+        effect - critical * standard_error,
+        effect + critical * standard_error,
+    )
+    return z, p_value, interval
+
+
+z, p_value, interval = normal_inference(
+    effect=0.024980959634424982,
+    standard_error=0.007118585452885748,
+)
+print(f&quot;z={z:.3f}, p={p_value:.4f}, CI={interval}&quot;)
+</code></pre>
+<p>解讀順序：</p>
+<ol>
+<li><code>effect_hat</code>：本次資料的效果大小。</li>
+<li><code>CI</code>：與資料及程序相容的效果範圍，以及重複程序的 coverage。</li>
+<li><code>p-value</code>：在指定 H0 與模型成立下，資料相對 H0 的不相容程度；它不是 H0 為真的機率，也不衡量 effect size（<a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">ASA, 2016</a>）。</li>
+<li><code>practical threshold</code>：效果是否足以改變決策。</li>
+</ol>
+<p>若小樣本、極端比例、heavy tail 或少量 clusters 讓常態近似不可靠，改用與設計一致的 exact、randomization、small-sample、bootstrap 或 model-based method。選擇理由必須在看 outcome 前固定。</p>
+<p><code>預期結果</code></p>
+<p>讀者會一起報 effect、SE、CI、p-value、sample size 與 practical threshold；不把 p-value 解釋成 H0 為真的機率，也不把 CI 當成 posterior credible interval。</p>
+<h3 id="4-superioritynon-inferiority-equivalence">步驟 4：選擇 superiority、non-inferiority 或 equivalence</h3>
+<p><code>執行目的</code></p>
+<p>讓 hypothesis 與產品問題一致；「沒有偵測到傷害」不能被誤報為「已證明安全」。</p>
+<p><code>操作或例子</code></p>
+<p>先統一效果方向為 <code>delta = treatment - control</code> 且越高越好。</p>
+<h4 id="superiority">Superiority</h4>
+<p>若問題是 treatment 是否改善：</p>
+<pre><code class="language-text">H0: delta &lt;= 0
+H1: delta &gt; 0
+</code></pre>
+<p>若任何方向都重要，可使用 two-sided：</p>
+<pre><code class="language-text">H0: delta = 0
+H1: delta != 0
+</code></pre>
+<p>One-sided direction 必須事前設定；觀察負向結果後不能改測另一側。</p>
+<h4 id="non-inferiority">Non-inferiority</h4>
+<p>若允許最多 <code>M</code> 的退步，non-inferiority margin 為 <code>-M</code>：</p>
+<pre><code class="language-text">H0: delta &lt;= -M
+H1: delta &gt; -M
+</code></pre>
+<p>Margin 必須由外部可接受損失與歷史證據事前論證，且檢定方向、分析母體與 study quality 要與該主張一致。FDA 的 non-inferiority guidance 是臨床試驗情境的權威範例，而不是 OrbitNote 的產品預設值；本章只借用其「先固定 margin 與可解讀條件，再測試」原則（<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/non-inferiority-clinical-trials" target="_blank" rel="noopener noreferrer">U.S. FDA, 2016</a>）。</p>
+<p>在 one-sided alpha <code>0.05</code> 下，可用 95% one-sided lower bound；也常以 90% two-sided CI 的 lower bound 檢查是否大於 <code>-M</code>。</p>
+<p>例如 retention effect CI 為 <code>[-0.3pp, +0.7pp]</code>，margin 為 <code>-0.5pp</code>，則 lower bound 高於 margin，可宣告在該 margin 下 non-inferior；不能宣告 treatment 完全沒有傷害。</p>
+<h4 id="equivalence">Equivalence</h4>
+<p>若問題是效果是否足夠接近零：</p>
+<pre><code class="language-text">H0: delta &lt;= -M or delta &gt;= M
+H1: -M &lt; delta &lt; M
+</code></pre>
+<p><code>兩單側檢定 (two one-sided tests, TOST)</code> 在每側 alpha <code>0.05</code> 時，等價於檢查 90% two-sided CI 是否完整落在 <code>[-M, M]</code>；此 CI 對偶是 TOST 原始程序的核心結果（<a href="https://doi.org/10.1007/BF01068419" target="_blank" rel="noopener noreferrer">Schuirmann, 1987</a>）。</p>
+<p>決策區域：</p>
+<pre><code class="language-text">CI 完全高於 0       → 支持 superiority
+CI lower &gt; -M       → 支持 non-inferiority
+CI 完全位於 [-M,M] → 支持 equivalence
+CI 很寬且跨越門檻   → inconclusive，不是 no effect
+</code></pre>
+<p>Margin 必須由業務、風險或臨床實務決定，並在實驗前固定；不能用觀察到的 CI 反向選一個能通過的 margin。</p>
+<p><code>預期結果</code></p>
+<p>讀者能為 growth primary、safety guardrail 與「兩實作是否可互換」分別選擇正確 hypothesis，並用 CI 判定而非只看 <code>p &gt; .05</code>。</p>
+<h3 id="5-multiple-testing">步驟 5：控制 multiple testing</h3>
+<p><code>執行目的</code></p>
+<p>在多個 metrics、variants、contrasts、subgroups 或 models 中維持預先承諾的整體錯誤率，避免只報偶然顯著的結果。</p>
+<p><code>操作或例子</code></p>
+<p>先定義 <code>hypothesis family</code>：</p>
+<pre><code class="language-text">Confirmatory family：
+  H1 primary activation superiority
+  H2 account-deletion non-inferiority
+  H3 editor-error non-inferiority
+  H4 support-contact non-inferiority
+
+Exploratory family：
+  secondary metrics × pre-specified subgroups
+</code></pre>
+<p>再先定義 claim logic：</p>
+<ul>
+<li><code>Any-success</code>：任一 claim 通過就宣稱成功，需要控制多個機會造成的 false positive。</li>
+<li><code>All-must-pass</code>：例如 primary superior 且每個安全護欄 non-inferior；這是 intersection-union conjunction，任何一項未通過便不能宣稱整體成功。</li>
+<li><code>Separate claims</code>：每項都可能獨立對外主張，需按其 family 與錯誤準則處理。</li>
+</ul>
+<p>常見目標：</p>
+<ul>
+<li><code>FWER</code>：至少一個 false rejection 的機率；適合少量 confirmatory claims。</li>
+<li><code>FDR</code>：所有 rejections 中 false discoveries 的期望比例；適合較大的 exploratory family。</li>
+<li><code>Gatekeeping</code>：先通過 primary family，才依事前 family procedure、pass rule 與 alpha weighting／recycling 把可用 alpha 傳到 secondary family；family 順序本身不會自動控制 FWER，必須使用完整的 closed／weighted testing construction（<a href="https://doi.org/10.1002/sim.1526" target="_blank" rel="noopener noreferrer">Dmitrienko, Offen, and Westfall, 2003</a>）。</li>
+<li><code>Planned contrasts</code>：只檢定事前指定的線性比較；它不自動提供 multiplicity control。</li>
+<li><code>Dunnett</code>：在其共同對照、分布與 variance 模型條件下，利用 treatment-versus-control contrasts 的相關性控制 FWER；不能只因多臂共用 control 就套用原始常態均值臨界值（<a href="https://doi.org/10.1080/01621459.1955.10501294" target="_blank" rel="noopener noreferrer">Dunnett, 1955</a>）。</li>
+</ul>
+<p>三種基本程序：</p>
+<ul>
+<li><code>Bonferroni 校正 (Bonferroni correction)</code>：每個 test 使用 <code>alpha / m</code>。</li>
+<li><code>Holm 程序 (Holm procedure)</code>：由小到大檢查 p values，控制 FWER，通常不比 Bonferroni 差（<a href="https://www.jstor.org/stable/4615733" target="_blank" rel="noopener noreferrer">Holm, 1979</a>）。</li>
+<li><code>Benjamini-Hochberg 程序 (BH procedure)</code>：在每個 marginal p value 有效且 tests 獨立時控制 FDR（<a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" target="_blank" rel="noopener noreferrer">Benjamini and Hochberg, 1995</a>）；將同一程序的保證擴展到 PRDS 等正相依條件，應引用後續的 <a href="https://doi.org/10.1214/aos/1013699998" target="_blank" rel="noopener noreferrer">Benjamini and Yekutieli, 2001</a>，而不是把 PRDS 結果歸給 1995 原文。</li>
+</ul>
+<p>若 hypotheses 可能任意相依，不可只因程式能算 BH adjusted p-values 就宣稱 FDR 已控制；Benjamini–Yekutieli 提供較保守、對任意相依具保證的修正，其他 dependence-aware／resampling procedure 則須符合各自條件，或以 simulation 驗證選定方法的 operating characteristics（<a href="https://doi.org/10.1214/aos/1013699998" target="_blank" rel="noopener noreferrer">Benjamini and Yekutieli, 2001</a>）。</p>
+<p>以下程式產生 Holm 與 Benjamini-Hochberg adjusted p-values：</p>
+<pre><code class="language-python">def holm_adjust(p_values):
+    m = len(p_values)
+    order = sorted(range(m), key=p_values.__getitem__)
+    adjusted = [0.0] * m
+    running_max = 0.0
+
+    for rank, index in enumerate(order):
+        candidate = (m - rank) * p_values[index]
+        running_max = max(running_max, candidate)
+        adjusted[index] = min(1.0, running_max)
+    return adjusted
+
+
+def benjamini_hochberg_adjust(p_values):
+    m = len(p_values)
+    order = sorted(range(m), key=p_values.__getitem__)
+    adjusted = [0.0] * m
+    running_min = 1.0
+
+    for position in range(m - 1, -1, -1):
+        index = order[position]
+        rank = position + 1
+        candidate = p_values[index] * m / rank
+        running_min = min(running_min, candidate)
+        adjusted[index] = min(1.0, running_min)
+    return adjusted
+
+
+p_values = [0.003, 0.018, 0.041, 0.20]
+print(&quot;Holm:&quot;, holm_adjust(p_values))
+print(&quot;BH:&quot;, benjamini_hochberg_adjust(p_values))
+</code></pre>
+<p>Multiplicity plan 必須回答：</p>
+<ol>
+<li>哪些 hypotheses 屬於同一 decision family？</li>
+<li>Confirmatory claim 要控制 FWER 還是其他明確 error criterion？</li>
+<li>Exploratory discovery 是否使用 FDR？</li>
+<li>Multi-arm comparisons 是否共用 control？</li>
+<li>Subgroups 與 HTE interaction 是否另成 family？</li>
+<li>Repeated looks 是否交由 sequential plan，而非把時間維度漏掉？</li>
+<li>Gatekeeping 失敗後，secondary results 如何標示？</li>
+</ol>
+<p><code>預期結果</code></p>
+<p>每個 reported claim 都能追溯到 family、procedure、adjusted threshold 或 adjusted p-value；未預先登錄的切片只能標為 exploratory。</p>
+<h3 id="6-repeated-looks-sequential-inference">步驟 6：為 repeated looks 使用 sequential inference</h3>
+<p><code>執行目的</code></p>
+<p>允許安全地監控與提前停止，同時維持有效 Type I error、confidence statement 與決策規則。</p>
+<p><code>操作或例子</code></p>
+<p>固定樣本檢定假定只在預定終點做 confirmatory decision。若每天重算普通 p-value 並在第一次 <code>p &lt; .05</code> 時停止，整體 false-positive rate 會高於 5%；可持續查看的推論必須改用 time-uniform construction（<a href="https://doi.org/10.1214/20-AOS1991" target="_blank" rel="noopener noreferrer">Howard et al., 2021</a>）。</p>
+<p>可用方法：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>查看時點</th>
+<th>主要輸出</th>
+<th>適用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group-sequential</td>
+<td>少數預定 interim looks</td>
+<td>alpha-spending boundary、adjusted inference</td>
+<td>有固定 maximum sample 與 review schedule</td>
+</tr>
+<tr>
+<td>Pocock-like boundary</td>
+<td>預定 looks</td>
+<td>較平均的早晚 boundary</td>
+<td>希望各次 look 門檻接近</td>
+</tr>
+<tr>
+<td>O'Brien-Fleming-like boundary</td>
+<td>預定 looks</td>
+<td>早期嚴格、後期接近 fixed horizon</td>
+<td>只願以極強早期證據停止</td>
+</tr>
+<tr>
+<td>Confidence sequence</td>
+<td>可隨時間查看</td>
+<td>time-uniform interval</td>
+<td>Continuous monitoring</td>
+</tr>
+<tr>
+<td>Always-valid p-process／e-process</td>
+<td>可隨時間查看</td>
+<td>stopping-time-valid evidence</td>
+<td>預先構造的 p-process 或 test-supermartingale／e-process</td>
+</tr>
+</tbody>
+</table></div>
+<p>Group-sequential 或其他自適應規則必須事前固定 adaptation、資訊時間、停止界線與 adjusted inference，並以 simulation 檢查 operating characteristics；FDA 的 adaptive-design guidance 提供這類規劃與可解讀性要求的權威範例，但不構成產品實驗的通用數值預設（<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adaptive-design-clinical-trials-drugs-and-biologics-guidance-industry" target="_blank" rel="noopener noreferrer">U.S. FDA, 2019</a>）。</p>
+<p>單一 fixed-time <code>e-value</code> 或任意一串 e-values 不會自動提供 anytime validity；允許 optional stopping 的證據來自事前構造並維持所需 supermartingale 性質的 e-process，或與停止規則相容的 always-valid p-process（<a href="https://doi.org/10.1214/23-STS894" target="_blank" rel="noopener noreferrer">Ramdas et al., 2023</a>）。</p>
+<p>以下 simulation 比較五次查看普通 95% boundary 與保守 Bonferroni time correction。它只展示 peeking 問題，不取代正式 group-sequential design：</p>
+<pre><code class="language-python">from math import sqrt
+from random import Random
+from statistics import NormalDist
+
+
+def false_positive_rate(repetitions=2_000):
+    rng = Random(20260723)
+    looks = 5
+    increment = 200
+    alpha = 0.05
+    normal = NormalDist()
+    naive_boundary = normal.inv_cdf(1 - alpha / 2)
+    bonferroni_boundary = normal.inv_cdf(1 - alpha / (2 * looks))
+    naive_false_positives = 0
+    corrected_false_positives = 0
+
+    for _ in range(repetitions):
+        control_sum = 0.0
+        treatment_sum = 0.0
+        naive_rejected = False
+        corrected_rejected = False
+
+        for look in range(1, looks + 1):
+            control_sum += sum(rng.gauss(0, 1) for _ in range(increment))
+            treatment_sum += sum(rng.gauss(0, 1) for _ in range(increment))
+            n = look * increment
+            effect = treatment_sum / n - control_sum / n
+            known_se = sqrt(2 / n)
+            z = abs(effect / known_se)
+            naive_rejected |= z &gt; naive_boundary
+            corrected_rejected |= z &gt; bonferroni_boundary
+
+        naive_false_positives += naive_rejected
+        corrected_false_positives += corrected_rejected
+
+    return {
+        &quot;naive_peeking&quot;: naive_false_positives / repetitions,
+        &quot;bonferroni_time_control&quot;: corrected_false_positives / repetitions,
+    }
+
+
+print(false_positive_rate())
+</code></pre>
+<p>Sequential plan 至少固定：</p>
+<pre><code class="language-text">information time or sample looks
+maximum sample size（group-sequential 與營運資源必填；e-process／confidence sequence 的 validity 不以有限上限為必要）
+efficacy / futility / harm boundaries
+alpha-spending or always-valid construction
+minimum runtime and outcome maturation
+late-arriving outcome and overrun handling
+multiplicity across metrics and variants
+estimator, CI and p-value reported after stopping
+who may view unblinded results
+</code></pre>
+<p>提前停止會改變 estimator 的 sampling distribution；不能停止後再報普通 fixed-horizon CI。Futility rule 也要區分 binding 與 non-binding，並在 simulation 中重現。</p>
+<p><code>預期結果</code></p>
+<p>任何查看時點都能由預先規則判斷 continue、stop for efficacy、stop for harm 或 stop for futility；報告使用與停止規則相容的 inference。</p>
+<h3 id="7-bayesian-analysis">步驟 7：建立 Bayesian analysis 與決策規則</h3>
+<p><code>執行目的</code></p>
+<p>以 posterior distribution 直接表達不同效果範圍的機率，並將發布決策連接到實用門檻、損失與後悔。</p>
+<p><code>操作或例子</code></p>
+<p>Bayes 定理：</p>
+<pre><code class="language-text">posterior(theta | data)
+∝ likelihood(data | theta) × prior(theta)
+</code></pre>
+<p>對 binary conversion，可令每組：</p>
+<pre><code class="language-text">p_group ~ Beta(a, b)
+successes_group | p_group ~ Binomial(n_group, p_group)
+posterior p_group ~ Beta(a + successes, b + n - successes)
+</code></pre>
+<p>此共軛例只適用於事前固定的 binary unit、給定每組率後條件獨立，且沒有未建模的 cluster、repeated-measure、interference 或 adaptive-selection dependence；存在這些結構時，likelihood 與 posterior model 必須隨設計改寫。</p>
+<p>以下程式以 posterior Monte Carlo 估計 improvement probability、超過 practical threshold 的機率與 credible interval：</p>
+<pre><code class="language-python">from random import Random
+
+
+def quantile(sorted_values, probability):
+    position = probability * (len(sorted_values) - 1)
+    lower = int(position)
+    upper = min(lower + 1, len(sorted_values) - 1)
+    weight = position - lower
+    return (
+        sorted_values[lower] * (1 - weight)
+        + sorted_values[upper] * weight
+    )
+
+
+rng = Random(20260723)
+prior_a = 1
+prior_b = 1
+success_control, n_control = 1_302, 6_510
+success_treatment, n_treatment = 1_380, 6_510
+practical_delta = 0.010
+draws = 100_000
+
+effects = []
+for _ in range(draws):
+    p0 = rng.betavariate(
+        prior_a + success_control,
+        prior_b + n_control - success_control,
+    )
+    p1 = rng.betavariate(
+        prior_a + success_treatment,
+        prior_b + n_treatment - success_treatment,
+    )
+    effects.append(p1 - p0)
+
+effects.sort()
+prob_positive = sum(effect &gt; 0 for effect in effects) / draws
+prob_practical = sum(
+    effect &gt; practical_delta for effect in effects
+) / draws
+credible_interval = (
+    quantile(effects, 0.025),
+    quantile(effects, 0.975),
+)
+
+print(f&quot;P(effect &gt; 0 | data) = {prob_positive:.4f}&quot;)
+print(f&quot;P(effect &gt; practical delta | data) = {prob_practical:.4f}&quot;)
+print(f&quot;95% credible interval = {credible_interval}&quot;)
+</code></pre>
+<p>決策不能只寫「probability to be best &gt; 95%」。至少定義：</p>
+<ul>
+<li>Prior 的來源、effect scale 與 sensitivity priors。</li>
+<li><code>實務等效區域 (region of practical equivalence, ROPE)</code>。</li>
+<li>False ship、false no-ship、delay 與 harm 的 loss。</li>
+<li>Ship、hold、stop、collect more data 的 posterior expected loss。</li>
+<li>Multiple variants、subgroups 與選擇機制。</li>
+<li>Monitoring 與 stopping rule 的 operating-characteristic simulation。</li>
+<li>Posterior predictive check 與 model fit。</li>
+</ul>
+<p>Bayesian posterior 在指定 model 與 stopping rule 被正確納入時可一致更新；但它不會自動消除 prior misspecification、post-treatment selection、logging bias、multiple exploration，也不自動保證 frequentist false-positive rate。Prior、adaptive design 與 operating characteristics 應以事前 simulation 評估（<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-use-bayesian-statistics-medical-device-clinical-trials" target="_blank" rel="noopener noreferrer">U.S. FDA, 2010</a>）。</p>
+<p><code>預期結果</code></p>
+<p>Bayesian report 同時提供 posterior effect distribution、credible interval、practical-threshold probability、prior sensitivity 與 expected-loss decision，而不是只換一種顯著門檻。</p>
+<h3 id="8-interaction-honest-validation-hte">步驟 8：以 interaction 與 honest validation 分析 HTE</h3>
+<p><code>執行目的</code></p>
+<p>判斷平均效果是否隨 pre-treatment characteristic 改變，同時避免小樣本切片、事後搜尋與「一組顯著、一組不顯著」的錯誤比較。</p>
+<p><code>操作或例子</code></p>
+<p>對 binary subgroup indicator <code>G</code>，線性表示可寫為：</p>
+<pre><code class="language-text">Y = alpha + tau×Z + beta×G + gamma×Z×G + error
+</code></pre>
+<ul>
+<li><code>tau</code>：<code>G=0</code> 的 treatment effect。</li>
+<li><code>tau + gamma</code>：<code>G=1</code> 的 treatment effect。</li>
+<li><code>gamma</code>：兩 subgroup treatment effects 的差，即 interaction。</li>
+</ul>
+<p>以上三個係數解讀只對 identity-link 的 2×2 線性模型成立。若使用 logistic、probit 或其他非線性 link，interaction coefficient 不等於風險差尺度的四格 contrast，其符號、大小與顯著性也不能直接當成 nonlinear interaction effect；應由模型在四個 treatment×subgroup cells 產生 marginal predictions，再在事前指定的 effect scale 比較並計算對應不確定性（<a href="https://doi.org/10.1016/S0165-1765%2803%2900032-6" target="_blank" rel="noopener noreferrer">Ai and Norton, 2003</a>）。</p>
+<p>等價的 difference-in-differences：</p>
+<pre><code class="language-text">gamma_hat
+= (mean(Y|Z=1,G=1) - mean(Y|Z=0,G=1))
+ - (mean(Y|Z=1,G=0) - mean(Y|Z=0,G=0))
+</code></pre>
+<p>HTE plan：</p>
+<ol>
+<li>Effect modifiers 只能使用 assignment 前已知的特徵。</li>
+<li>少量重要 subgroups 預先指定，並為 interaction 而非 subgroup-specific significance 規劃 power。</li>
+<li>對多個 interaction hypotheses 控制 multiplicity。</li>
+<li>小子群使用 hierarchical partial pooling 或 shrinkage，讓 noisy group estimates 向共同結構收縮，但仍需檢查 hierarchical model 假設（<a href="https://doi.org/10.1080/19345747.2011.618213" target="_blank" rel="noopener noreferrer">Gelman, Hill, and Yajima, 2012</a>）。</li>
+<li>Data-driven tree 使用 honest sample splitting，將 partition selection 與 leaf effect estimation 分開（<a href="https://doi.org/10.1073/pnas.1510489113" target="_blank" rel="noopener noreferrer">Athey and Imbens, 2016</a>）；使用 flexible nuisance models 的 estimator 則以 cross-fitting 降低 overfitting bias（<a href="https://doi.org/10.1111/ectj.12097" target="_blank" rel="noopener noreferrer">Chernozhukov et al., 2018</a>）。</li>
+<li>Discovery sample 找 subgroup，independent validation sample 驗證 effect 與 policy value。</li>
+<li>Personalization 決策需以獨立或 cross-validated experimental evidence 評估 out-of-sample policy value，並納入 capacity、fairness 與 deployment drift；不能以 in-sample CATE 排名取代 policy evaluation（<a href="https://doi.org/10.1080/01621459.2021.1923511" target="_blank" rel="noopener noreferrer">Imai and Li, 2023</a>）。</li>
+<li>清楚區分 <code>CATE</code>、risk prediction 與 observed association。</li>
+</ol>
+<p>禁止做法：</p>
+<pre><code class="language-text">在 treatment 後依「是否使用功能」分群
+→ 這是 post-treatment selection，不是合法 effect modifier。
+</code></pre>
+<p><code>預期結果</code></p>
+<p>每項異質性主張都有直接 interaction estimate、uncertainty、multiplicity status 與 validation evidence；探索性 subgroup 不會被當成確認性 personalization rule。</p>
+<h3 id="9-robustness-sensitivity-analysis">步驟 9：建立 robustness 與 sensitivity analysis</h3>
+<p><code>執行目的</code></p>
+<p>檢查主要結論是否依賴脆弱假設、資料異常或單一合理分析選擇，同時避免以大量分析規格挑出想要的結果。</p>
+<p><code>操作或例子</code></p>
+<p>先區分：</p>
+<pre><code class="language-text">Primary analysis：
+  預先指定、唯一、用來做正式 claim。
+
+Sensitivity analysis：
+  對特定假設做有方向的壓力測試。
+
+Exploratory analysis：
+  形成新假設，不改寫 primary conclusion。
+</code></pre>
+<p>Robustness matrix：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>威脅</th>
+<th>Primary 防線</th>
+<th>Sensitivity / diagnostic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRM / assignment bug</td>
+<td>在效果分析前設 quality gate</td>
+<td>依時間、平台、版本定位失衡</td>
+</tr>
+<tr>
+<td>Missing outcome</td>
+<td>預先定義 missing policy</td>
+<td>Best/worst bound、pattern sensitivity、tipping point</td>
+</tr>
+<tr>
+<td>Noncompliance</td>
+<td>ITT 保留 assignment</td>
+<td>若假設成立，另估 complier effect；不可直接比較 compliers</td>
+</tr>
+<tr>
+<td>Heavy tail</td>
+<td>保留 business estimand，使用 robust SE</td>
+<td>Assignment-unit bootstrap、預先指定 winsorized sensitivity</td>
+</tr>
+<tr>
+<td>Outlier / bot</td>
+<td>預先固定 eligibility 與 rule</td>
+<td>報告各合理 threshold 下 effect stability</td>
+</tr>
+<tr>
+<td>Ratio denominator</td>
+<td>固定 ratio estimand</td>
+<td>Delta method 與 cluster bootstrap 對照</td>
+</tr>
+<tr>
+<td>Few clusters</td>
+<td>Design-based 或 small-sample method</td>
+<td>Randomization inference、leave-one-cluster-out</td>
+</tr>
+<tr>
+<td>Covariate adjustment</td>
+<td>預先指定 ANCOVA/CUPED</td>
+<td>Raw estimate 與 adjusted estimate 對照</td>
+</tr>
+<tr>
+<td>Model misspecification</td>
+<td><code>design-consistent／estimand-aligned estimator + 對應 robust/design-based SE</code></td>
+<td>Alternative link、nonparametric estimator 或 randomization-based analysis</td>
+</tr>
+<tr>
+<td>Interference</td>
+<td>改設計或重新定義 estimand</td>
+<td>Spillover diagnostic；一般 SE 無法修復 bias</td>
+</tr>
+<tr>
+<td>Delayed outcome</td>
+<td>等待完整 maturation</td>
+<td>Cohort-by-assignment-time stability</td>
+</tr>
+<tr>
+<td>Low-coverage trigger</td>
+<td>All-up ITT 為主要 estimand；兩臂使用共同 counterfactual trigger</td>
+<td>Trigger rate／invariant balance、trigger complement equivalence</td>
+</tr>
+<tr>
+<td>Time-to-event censoring</td>
+<td>固定 origin、event、horizon 與 administrative cutoff</td>
+<td>Censoring pattern、IPCW assumptions 與 tipping／bound sensitivity</td>
+</tr>
+<tr>
+<td>Competing event</td>
+<td>依 estimand 使用 cumulative incidence</td>
+<td>Cause-specific 與 subdistribution estimands 對照</td>
+</tr>
+<tr>
+<td>Delayed entry</td>
+<td>由 assignment 起完整擷取，或使用 left-truncation risk set</td>
+<td>Entry mechanism 與 treatment-by-entry diagnostic</td>
+</tr>
+<tr>
+<td>Sequential stopping</td>
+<td>Sequentially valid primary inference</td>
+<td>Fixed-horizon result只能作 diagnostic</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Robust／design-based SE</code>只校正相容設計與指定 estimator 下的不確定性；它不會修復錯誤 link、效果尺度或 estimand 錯配造成的 point-estimator bias。若替代 link、nonparametric estimator 或 randomization-based analysis 顯示 primary estimator 已不再識別預先指定的目標，必須觸發 <code>invalidation／sensitivity gate</code>，限制或撤回 primary claim；不得在多個規格中挑選較好看的結果。</p>
+<p>Bootstrap 或 permutation 必須保留設計：</p>
+<pre><code class="language-text">User-randomized     → resample / permute users
+Cluster-randomized  → resample / permute clusters
+Blocked design      → permute within blocks
+Switchback          → preserve time-block assignment constraints
+</code></pre>
+<p>主要與 sensitivity 結論不一致時，不取「較顯著」者；要追查它們改變了哪個假設、人口、effect scale 或 estimator。</p>
+<p><code>預期結果</code></p>
+<p>Robustness section 能說明每項檢查針對哪個威脅、預期在何種條件下改變結果，以及差異如何限制決策。</p>
+<h3 id="10-analysis-and-decision-memo">步驟 10：完成 analysis and decision memo</h3>
+<p><code>執行目的</code></p>
+<p>將統計輸出轉成可稽核的產品決策，保留不確定性與所有預先指定的失敗條件。</p>
+<p><code>操作或例子</code></p>
+<p>報告順序：</p>
+<pre><code class="language-text">1. Experiment identity、版本、人口、時間與資料完整性
+2. Assignment / exposure / outcome flow
+3. SRM、invariant、missingness、trigger／complement 與 quality gates
+4. 若為 time-to-event：origin、event、risk set、censoring、competing events 與 entry flow
+5. Primary estimand、estimator、effect、SE、CI、p-value 或 posterior
+6. Practical threshold 與 decision region
+7. Guardrail NI / harm results
+8. Multiplicity 與 sequential adjustment
+9. Secondary、mechanism 與 pre-specified HTE
+10. Robustness / sensitivity
+11. Ship / hold / stop / learn 決策與理由
+12. 可泛化範圍、限制與下一個假設
+</code></pre>
+<p>最小結果表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th style="text-align: right;">Effect</th>
+<th>Interval</th>
+<th>Error control</th>
+<th style="text-align: right;">Practical threshold</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary superiority</td>
+<td style="text-align: right;"><code>+2.498pp</code></td>
+<td>95% CI <code>[+1.103,+3.893]pp</code></td>
+<td>Confirmatory family</td>
+<td style="text-align: right;"><code>+1.0pp</code></td>
+<td>Pass，仍須通過護欄</td>
+</tr>
+<tr>
+<td>Deletion NI</td>
+<td style="text-align: right;"><code>+0.043pp harm</code></td>
+<td>90% Newcombe CI 上界 <code>+0.362pp</code></td>
+<td>All-must-pass guardrail</td>
+<td style="text-align: right;">Margin <code>+0.5pp harm</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Device HTE</td>
+<td style="text-align: right;">Interaction</td>
+<td>Simultaneous／adjusted CI</td>
+<td>HTE family</td>
+<td style="text-align: right;">Policy threshold</td>
+<td>Confirmatory / exploratory</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要使用「實驗贏了」取代正式結論。可能的正確結論包括：</p>
+<ul>
+<li>統計與實務條件都支持 ship。</li>
+<li>證據支持小幅正效果，但未達 practical threshold。</li>
+<li>未證明 superiority，也未證明 equivalence。</li>
+<li>Primary 支持改善，但 guardrail non-inferiority 未通過。</li>
+<li>Data-quality gate 失敗，效果不可解讀。</li>
+<li>HTE 是探索性發現，需要獨立驗證。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>讀者與另一位審查者可由 memo 重建從 estimand、資料、estimator、error control 到決策的完整鏈；不需要猜測哪些分析是事前指定。</p>
+<h2 id="_6">方法選擇速查</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>優先方法</th>
+<th>不可替代的檢查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary absolute difference</td>
+<td>Proportion difference + compatible CI</td>
+<td>User／cluster unit、極端比例</td>
+</tr>
+<tr>
+<td>Continuous mean difference</td>
+<td>Welch / design-consistent estimator</td>
+<td>Heavy tail、cluster dependence</td>
+</tr>
+<tr>
+<td>Ratio of totals</td>
+<td>Ratio estimator + delta influence or cluster bootstrap</td>
+<td>Denominator 定義與零值</td>
+</tr>
+<tr>
+<td>Quantile difference</td>
+<td>Quantile estimator + design-aware uncertainty</td>
+<td>足夠密度與 tail sample</td>
+</tr>
+<tr>
+<td>Low-coverage feature</td>
+<td>All-up ITT + pre-specified triggered analysis</td>
+<td>Counterfactual trigger 的 membership／balance／missingness／invariant gates；另檢查 zero-complement-effect 等效帶，nonzero complement 只否定 dilution shortcut</td>
+</tr>
+<tr>
+<td>Time to first event</td>
+<td>KM curve + time-specific difference or RMST</td>
+<td>Origin、event、horizon、censoring、entry／truncation independence 與 positivity、assignment dependence</td>
+</tr>
+<tr>
+<td>Event with competing cause</td>
+<td>Cumulative incidence / Aalen–Johansen</td>
+<td>Competing cause 不是普通 censoring</td>
+</tr>
+<tr>
+<td>是否改善</td>
+<td>Superiority</td>
+<td>Practical threshold</td>
+</tr>
+<tr>
+<td>是否未退步超過 margin</td>
+<td>Non-inferiority</td>
+<td>Margin 的外部理由</td>
+</tr>
+<tr>
+<td>是否足夠接近</td>
+<td>TOST equivalence</td>
+<td>CI 完整落入 equivalence region</td>
+</tr>
+<tr>
+<td>少量 confirmatory hypotheses</td>
+<td>Holm / gatekeeping / planned contrasts</td>
+<td>Family 事前定義</td>
+</tr>
+<tr>
+<td>大量 exploratory discoveries</td>
+<td>FDR procedure</td>
+<td>獨立驗證</td>
+</tr>
+<tr>
+<td>Repeated looks</td>
+<td>Group-sequential / confidence sequence / e-value</td>
+<td>Stopping 後的 estimator 與 CI</td>
+</tr>
+<tr>
+<td>Posterior decision</td>
+<td>Prior + likelihood + expected loss</td>
+<td>Sensitivity 與 calibration</td>
+</tr>
+<tr>
+<td>HTE / personalization</td>
+<td>Interaction + partial pooling + honest validation</td>
+<td>Multiplicity、power、policy value</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯法</th>
+<th>為何錯</th>
+<th>可執行修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指標名稱相同就假設<code>估計目標 (estimand)</code>相同。</td>
+<td>分母、目標母體、時間窗、事件處理或效果尺度只要不同，待估量就不同；同名結果不能直接比較。</td>
+<td>在任何估計前逐欄填寫 population、treatment、outcome、window、intercurrent-event rule 與 effect scale；有一欄不一致就分開命名與讀出。</td>
+</tr>
+<tr>
+<td>對比值指標計算每人 ratio 再平均，卻宣稱估計 ratio of totals。</td>
+<td>Mean of individual ratios 讓每位分母非零者等權；ratio of totals 依分母貢獻加權，兩者通常不是同一 estimand。</td>
+<td>先在分析契約寫明目標；若是 ratio of totals，按分支加總 numerator 與 denominator 後取比，並用 Delta 方法、assignment-unit bootstrap 或相容 influence function 估計不確定性。</td>
+</tr>
+<tr>
+<td>在使用者隨機實驗中把 events 當成獨立 observations。</td>
+<td>同一使用者內事件相關，形成<code>偽重複 (pseudoreplication)</code>並低估標準誤；增加事件不等於增加獨立指派。</td>
+<td>先建立 user-level contribution，或以使用者為 cluster 使用設計相容估計；bootstrap 與 permutation 也必須重抽或重派使用者而非事件。</td>
+</tr>
+<tr>
+<td>把 heteroskedasticity-robust 或<code>群集穩健標準誤 (cluster-robust standard error)</code>當成任何分析問題的修復。</td>
+<td>Robust SE 只在其大樣本與群集邊界下修正變異；它不會改正錯誤 estimand、處置後選擇、少量群集、錯誤指派層級或有偏點估計量。</td>
+<td>先讓 estimator 對齊 estimand 與 assignment；群集層級依實際獨立指派設定，預先指定有限樣本修正；群集很少時改用相容的隨機化推論、wild cluster bootstrap 或明示小樣本限制。</td>
+</tr>
+<tr>
+<td>只在處置組記錄 trigger，或依 treatment-specific click 定義<code>觸發條件 (trigger condition)</code>。</td>
+<td>Membership 受處置影響或只在單一分支可觀測，篩選後不再保有原隨機化可比性，不能把差異稱為 triggered causal effect。</td>
+<td>使用分支對稱的反事實記錄或處置前 eligibility；先通過 membership balance、missingness、invariant 與 positivity gates，否則只保留 all-up ITT。</td>
+</tr>
+<tr>
+<td>看到<code>觸發補集 (triggered complement)</code>的 <code>p &gt; .05</code> 就宣稱 zero-complement-effect。</td>
+<td>未拒絕零效果不等於效果足夠接近零；低精確度區間仍可包含具實質意義的補集效果。</td>
+<td>只在需要 dilution shortcut 時，事前設定補集等效帶並以相容 CI／TOST 檢查；未通過就分別報 triggered 與 complement effects，不做簡單換算。</td>
+</tr>
+<tr>
+<td>對 relative 或 ratio metric 把 triggered effect 直接乘 trigger rate。</td>
+<td>相乘公式只在特定絕對加法尺度、固定 membership、相容分母與 zero-complement effect 下成立；一般相對或比值尺度不可交換。</td>
+<td>在潛在結果尺度寫出 all-up decomposition；逐項驗證 membership、分母與補集效果假設，無法驗證時直接估計 all-up ITT，不從 triggered estimate 推回。</td>
+</tr>
+<tr>
+<td>用首次回訪當<code>時間起點 (time origin)</code>，並排除從未回訪者。</td>
+<td>首次回訪可能受處置影響，會產生 treatment-dependent delayed entry 與處置後選擇；從未回訪者被系統性移除。</td>
+<td>以隨機化或共同 eligibility 時間作起點；若資料本質有<code>延遲進入 (delayed entry)</code>，保存 entry time、按左截斷風險集合分析，且處置影響 entry 時設 no-go。</td>
+</tr>
+<tr>
+<td>把尚未成熟的 outcome 當失敗，或丟棄所有未發生事件的單位。</td>
+<td>前者把<code>右設限 (right censoring)</code>錯當事件未發生，後者造成存活者選擇；兩者都扭曲時間分布。</td>
+<td>保存每單位 time、event indicator 與 censoring reason；以 Kaplan–Meier、RMST 或相容方法處理，並固定<code>分析截點 (analysis horizon)</code>與成熟規則。</td>
+</tr>
+<tr>
+<td>把帳號刪除等<code>競爭事件 (competing event)</code>當普通 censoring，再以 <code>1-KM</code> 報目標事件機率。</td>
+<td>競爭事件會阻止目標事件發生；將其設限假設該單位仍可在未來發生目標事件，通常高估累積風險。</td>
+<td>事前列出目標與競爭事件；要估邊際事件機率時使用<code>累積發生函數 (cumulative incidence function, CIF)</code>或 Aalen–Johansen，另報原因別 hazard 但不混稱為 probability。</td>
+</tr>
+<tr>
+<td>把<code>危險率 (hazard)</code>或<code>危險比 (hazard ratio, HR)</code>解釋成個人事件機率、風險比或平均時間差。</td>
+<td>Hazard 是風險集合條件下的瞬時速率；HR 又受兩組隨時間改變的風險集合影響，與這些量沒有一般一對一轉換。</td>
+<td>先選決策真正需要的尺度；若需要絕對風險或時間，報事前時點 survival／CIF difference 或事前 horizon 的 RMST contrast，HR 只按其模型尺度解讀。</td>
+</tr>
+<tr>
+<td>Survival curves 交叉後仍以單一 Cox HR 宣稱效果全程固定。</td>
+<td>曲線交叉反映可能的 non-proportional hazards；單一 HR 壓縮方向隨時間改變的效果，違反穩定比率解讀。</td>
+<td>啟動前指定<code>比例風險假設 (proportional-hazards assumption)</code>診斷與 fallback；不成立時報 time-specific difference、time-varying effect 或固定 horizon 的<code>限制平均存活時間 (restricted mean survival time, RMST)</code>。</td>
+</tr>
+<tr>
+<td>Telemetry opt-out 與事件風險有關時仍假定 non-informative censoring。</td>
+<td>設限攜帶未觀察事件時間資訊，標準 Kaplan–Meier 與未調整 Cox 推論可能有偏。</td>
+<td>比較分支別 censoring reason 與處置前風險，設定差異 gate；在可測歷史、正值性與模型足夠時做 IPCW，並以界限或敏感度分析呈現未測設限風險。</td>
+</tr>
+<tr>
+<td>只報 p 值，不報效果、信賴區間與<code>實用門檻 (practical threshold)</code>。</td>
+<td>p 值不表示效果大小、方向的不確定性或行動價值；大樣本可讓微小效果顯著。</td>
+<td>每項主張同列 estimand、point estimate、相容 CI、p 值與事前實用門檻，並以區間相對門檻的位置作決策輸入。</td>
+</tr>
+<tr>
+<td>把 <code>p &gt; .05</code> 解釋成 no effect、safe 或 equivalent。</td>
+<td>未拒絕虛無假設可能只是精確度不足；優效性失敗不會自動證明非劣效或等效。</td>
+<td>若主張安全，事前設定<code>非劣效界線 (non-inferiority margin, NIM)</code>；若主張接近，事前設定等效帶並執行<code>雙單側檢定 (two one-sided tests, TOST)</code>。</td>
+</tr>
+<tr>
+<td>看到結果方向後才決定<code>單側檢定 (one-sided test)</code>。</td>
+<td>事後把 alpha 放到有利方向會提高假陽性，且忽略相反方向可能構成的風險。</td>
+<td>在看資料前依可接受決策方向鎖定單側或雙側、alpha 與反向 harm gate；未預先指定時使用原雙側分析並把單側結果標為探索。</td>
+</tr>
+<tr>
+<td>用觀測 CI 反向選 non-inferiority 或 equivalence margin。</td>
+<td>Margin 會被調到恰好通過，失去外部臨床／產品可接受性理由與錯誤率保證。</td>
+<td>在 preregistration 以使用者損害、歷史變異、業務成本或外部標準論證 margin；鎖版後不得依本次估計修改。</td>
+</tr>
+<tr>
+<td>多看 metrics、variants 或 subgroups 後，只修正最後展示的幾個 tests。</td>
+<td>未展示的選擇仍是同一搜尋過程的一部分；隱藏它們不能還原 family error control。</td>
+<td>啟動前列出完整<code>假設家族 (hypothesis family)</code>與 confirmatory／exploratory 身分，保存所有已看 contrasts，按 family 採 Holm、gatekeeping、Dunnett 或適用程序。</td>
+</tr>
+<tr>
+<td>每天看 fixed-horizon p 值，一顯著就停止。</td>
+<td><code>窺看 (peeking)</code>讓停止時間依隨機波動而定，普通 p 值與 CI 不再維持標稱錯誤率或覆蓋率。</td>
+<td>要嘛只在固定成熟終點作正式分析，要嘛事前採 group-sequential、alpha spending、confidence sequence 或 e-value，並記錄每次正式查看。</td>
+</tr>
+<tr>
+<td>以 across-days Bonferroni 取代已規劃的序列設計，最終卻仍用普通終點 CI。</td>
+<td>檢定臨界值、停止規則、效果估計與區間程序彼此不相容；單純除 alpha 不會讓普通 CI 具 stopping-adjusted coverage。</td>
+<td>依原序列設計計算 stagewise p 值與相容 repeated-CI／confidence sequence；若未能重建正式 looks，結論降為探索而非補做普通 CI。</td>
+</tr>
+<tr>
+<td>把 Bayesian posterior probability 當成不需 prior sensitivity 或 error calibration 的通行證。</td>
+<td>Posterior 依賴先驗與 likelihood；反覆選擇、模型錯置或需要頻率式錯誤保證時不會自動消失。</td>
+<td>事前固定 prior、likelihood、decision loss 與停止規則；報 prior／model sensitivity，若有 false-claim 約束，再以 simulation 校準長期 operating characteristics。</td>
+</tr>
+<tr>
+<td>用「subgroup A 顯著、B 不顯著」宣稱處置效果不同。</td>
+<td>一顯著一不顯著不等於兩個效果的差異顯著；各組精確度不同即可產生此模式。</td>
+<td>直接估計 treatment-by-subgroup interaction 或 effects difference 及其 CI，納入 multiplicity，並要求足夠 subgroup power 與獨立驗證。</td>
+</tr>
+<tr>
+<td>以 post-treatment usage segment 當<code>異質性處置效果 (heterogeneous treatment effect, HTE)</code>的 effect modifier。</td>
+<td>Segment membership 可能被處置改變，條件化後破壞隨機化，得到的是處置後選擇而非基線異質性。</td>
+<td>只用事前可得、定義穩定的 modifiers 作 confirmatory HTE；處置後 segment 僅描述機制，若要因果化需另定 principal-stratum 等識別設計。</td>
+</tr>
+<tr>
+<td>把<code>穩健性分析 (robustness analysis)</code>當成搜尋顯著規格。</td>
+<td>看過結果後任選 missingness、outlier、link 或 subgroup 規格會造成研究者自由度；「有一個顯著」不代表結論穩健。</td>
+<td>先列每個威脅、對應替代規格與判定規則；完整報告 specification grid，若主張只在少數規格成立，將其標為敏感而非 robust。</td>
+</tr>
+<tr>
+<td><code>樣本比例不符 (sample ratio mismatch, SRM)</code>、missingness 或 logging gate 失敗後仍解讀效果。</td>
+<td>指派、觀測或量測機制可能已破壞，點估計與 p 值即使數值正常也沒有可信因果語義。</td>
+<td>先將效果輸出標為不可解讀，定位 eligibility、assignment、identity、join 與 telemetry 根因；只有按事前規則修復並以未污染資料重跑，或啟動新實驗後才恢復主張。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_8">自我檢核</h2>
+<h3 id="_9">問題</h3>
+<ol>
+<li>Ratio of sums 與 mean of individual ratios 為何不是同一 estimand？</li>
+<li>95% CI 為 <code>[-0.2pp, +1.8pp]</code>，能否宣告 no effect？</li>
+<li>Superiority 不顯著能否證明 non-inferiority？</li>
+<li>TOST 每側 alpha 為 0.05 時，通常檢查哪個 two-sided CI？</li>
+<li>四個 confirmatory hypotheses 要控制任一 false claim，應優先考慮 FWER 還是 FDR？</li>
+<li>每週五次查看普通 p-value，第一次顯著就停，主要問題是什麼？</li>
+<li>Bayesian posterior 可隨資料更新，是否代表所有 stopping、selection 與 multiplicity 都自動有效？</li>
+<li>A subgroup 顯著、B subgroup 不顯著，還缺少什麼檢定？</li>
+<li>Cluster-randomized experiment 的 bootstrap 應 resample users 還是 clusters？</li>
+<li>Primary 與 sensitivity analysis 結論相反時，應採用哪一個？</li>
+<li>為什麼「是否點擊 treatment 專屬按鈕」不能作為兩臂 triggered analysis 的篩選條件？</li>
+<li>在哪些條件下可寫成 <code>tau_all = q × tau_trigger</code>？若 complement effect 不為零會怎樣？</li>
+<li>Trigger complement 的普通檢定得到 <code>p &gt; .05</code>，是否足以支持 zero-complement-effect shortcut？</li>
+<li>為 activation 的 time-to-event analysis 定義完整 contract，至少要固定哪些欄位？</li>
+<li>Hazard ratio 為 <code>0.8</code> 是否代表 D7 event probability 降低 20%？</li>
+<li>帳號刪除會阻止 activation 時，能否將刪除當普通 right censoring 並以 <code>1-KM</code> 估 activation probability？</li>
+<li>Treatment 與 control survival curves 交叉時，為何單一 proportional-hazards HR 可能誤導？可改報什麼？</li>
+<li>只納入 assignment 後曾啟動 app 的使用者會造成哪個 entry 問題？</li>
+</ol>
+<h3 id="_10">答案</h3>
+<ol>
+<li>前者是總 numerator 期望與總 denominator 期望的比；後者是 unit-level ratios 的平均，權重、零 denominator 與 business meaning 都不同。</li>
+<li>不能。CI 仍包含負效果、零效果與正效果；只能說目前不確定性範圍如此。</li>
+<li>不能。Non-inferiority 需要事前 margin、方向與相應 one-sided inference。</li>
+<li>90% two-sided CI，且整段必須落在 equivalence bounds 內。</li>
+<li>FWER；它控制 family 中至少一個 false rejection 的機率。</li>
+<li>Optional stopping 使 fixed-horizon Type I error 膨脹；需 sequentially valid rule。</li>
+<li>否。Model、prior、selection、data quality 與 decision calibration 仍須處理。</li>
+<li>直接的 treatment-by-subgroup interaction test，以及相應 multiplicity control。</li>
+<li>Clusters；resampling unit 必須保留 assignment dependence。</li>
+<li>Primary 仍是正式 claim；要解釋 sensitivity 改變了哪個假設並限制結論，不能挑較顯著者。</li>
+<li>這是 assignment 後由 treatment 產生的 selection；control 沒有同一反事實判定，條件化後兩組不再代表同一隨機族群。</li>
+<li>Trigger 要在兩臂一致且不受 assignment 影響、同一 additive outcome 與 window、無干擾，且 complement effect 為零。若 complement effect 不為零，必須使用 <code>q × tau_trigger + (1-q) × tau_complement</code>，或直接估 all-up ITT。</li>
+<li>不足。未拒絕零可能只是 power 低；zero-complement-effect 需事前等效帶、足夠精度與 CI。即使它失敗，也只否定 dilution shortcut；trigger membership 與 triggered estimand 是否有效，另由兩臂 membership、balance、missingness 與 invariant gates 判斷。</li>
+<li>Time origin、event、analysis horizon、censoring rule、competing events、entry time、assignment unit／design，以及 effect scale。</li>
+<li>不能。Hazard 是當下 risk set 的瞬間率，HR 不是 risk ratio；應另報事前時點的 absolute event probability／survival difference。</li>
+<li>不能。刪除是 competing event；現實 event probability 應以保留 competing cause 的 cumulative-incidence method 估計。</li>
+<li>曲線交叉表示相對 hazard 可能隨時間變動，單一 HR 壓縮了不同時段效果。可報事前時點的 survival／cumulative-incidence difference、time-varying effect 或事前 horizon 的 RMST contrast。</li>
+<li>Delayed entry／left truncation。恢復原 target 還需 entry／truncation time 與 event time 獨立，或在充分 pre-entry history 下條件獨立並有 positivity；若不成立，應把 estimand 縮小到 observable entrants，或由 assignment 起重建完整擷取，不能靠 delayed-entry KM 自動修復。</li>
+</ol>
+<h2 id="_11">退出條件</h2>
+<ul>
+<li>[ ] 已通過 <code>1.8.0</code> breadth gate 並完成 <code>2.1.0</code> power plan。</li>
+<li>[ ] 每個正式 metric 都有 estimand、estimator、analysis unit 與 SE 方法。</li>
+<li>[ ] Ratio、quantile、heavy-tail 與 cluster metrics 有 design-aware inference。</li>
+<li>[ ] Trigger 在兩臂以相同 counterfactual rule 判定；membership、branch balance、missingness 與 invariant gates 已通過，complement outcome effect 另行估計且不作 membership-validity gate。</li>
+<li>[ ] All-up ITT 與 triggered estimand 分開報告；任何 dilution formula 都列出 additive scale、共同 trigger 與 zero-complement-effect 假設。</li>
+<li>[ ] Time-to-event contract 已固定 origin、event、horizon、censoring、competing events、entry、effect scale 與 assignment design；若有 left truncation，已說明 entry／event independence、positivity 與相容調整。</li>
+<li>[ ] KM、cumulative incidence、hazard／HR 與 RMST 的 estimands 未混用；informative censoring 與 delayed entry 有 no-go 或 sensitivity plan。</li>
+<li>[ ] Primary effect 同時報告 estimate、SE、CI、p-value 或 posterior，以及 practical threshold。</li>
+<li>[ ] Superiority、non-inferiority、equivalence 的方向與 margin 在 outcome 前固定。</li>
+<li>[ ] 所有 confirmatory 與 exploratory hypothesis families 已定義。</li>
+<li>[ ] Multiple-testing procedure 與 sequential stopping rule 可重現。</li>
+<li>[ ] Bayesian analysis 已包含 prior sensitivity、posterior predictive check 與 loss-based decision。</li>
+<li>[ ] HTE 使用 pre-treatment modifiers、interaction、multiplicity 與 honest validation。</li>
+<li>[ ] Robustness checks 各自對應明確威脅，且不取代 primary analysis。</li>
+<li>[ ] Quality gate 失敗時有明確的「不可解讀」結果。</li>
+<li>[ ] Analysis and decision memo 可由另一位分析者重現。</li>
+</ul>
+<p>任一條件未完成時，不得將結果標記為確認性成功，也不得進入 <code>2.3.0</code> 複雜環境的外推與長期效果分析。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本章不另建術語定義；正式定義與中英文名稱一律以中央<a href="docs/terminology.html">術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>指標特定估計量 (metric-specific estimator)</code></td>
+<td>依 outcome 結構、effect scale 與 assignment design 專門選擇。</td>
+</tr>
+<tr>
+<td><code>信賴區間 (confidence interval, CI)</code></td>
+<td>依指定程序反覆使用時具有目標 coverage 的區間建構方法及本次區間。</td>
+</tr>
+<tr>
+<td><code>優效性檢定 (superiority test)</code></td>
+<td>檢驗 treatment 是否比 control 改善。</td>
+</tr>
+<tr>
+<td><code>非劣效性檢定 (non-inferiority test)</code></td>
+<td>檢驗 treatment 的退化是否未超過事前界線。</td>
+</tr>
+<tr>
+<td><code>等效性檢定 (equivalence test)</code></td>
+<td>檢驗效果是否完整落在事前等效範圍。</td>
+</tr>
+<tr>
+<td><code>雙單側檢定 (two one-sided tests, TOST)</code></td>
+<td>以兩個單側檢定同時排除等效範圍的上下界。</td>
+</tr>
+<tr>
+<td><code>假設家族 (hypothesis family)</code></td>
+<td>界定應共同控制錯誤率的一組推論 claims。</td>
+</tr>
+<tr>
+<td><code>家族錯誤率 (family-wise error rate, FWER)</code></td>
+<td>控制同一假設家族至少一次 false rejection。</td>
+</tr>
+<tr>
+<td><code>假發現率 (false discovery rate, FDR)</code></td>
+<td>控制 rejected hypotheses 中 false discoveries 比例的期望值。</td>
+</tr>
+<tr>
+<td><code>Benjamini-Hochberg 程序 (BH procedure)</code></td>
+<td>對排序後 p 值作逐步判定，在其適用相依條件下控制 FDR 的方法。</td>
+</tr>
+<tr>
+<td><code>閘門程序 (gatekeeping procedure)</code></td>
+<td>上一層假設家族通過後才測試或傳遞 alpha 至下一層。</td>
+</tr>
+<tr>
+<td><code>序列檢定 (sequential testing)</code></td>
+<td>在累積資料、多次查看與預定 stopping rule 下維持有效推論的方法。</td>
+</tr>
+<tr>
+<td><code>隨時有效推論 (anytime-valid inference)</code></td>
+<td>對方法允許的資料依賴停止時間仍維持錯誤率或覆蓋率保證的推論。</td>
+</tr>
+<tr>
+<td><code>信賴序列 (confidence sequence)</code></td>
+<td>對所有允許時間點同時提供 coverage 保證。</td>
+</tr>
+<tr>
+<td><code>E 值 (e-value)</code></td>
+<td>在虛無假設下期望值不超過 1 的非負證據量，可透過乘積或 e-process 支持隨時有效檢定。</td>
+</tr>
+<tr>
+<td><code>後驗分布 (posterior distribution)</code></td>
+<td>結合 prior、likelihood 與資料描述未知參數。</td>
+</tr>
+<tr>
+<td><code>可信區間 (credible interval)</code></td>
+<td>在指定 Bayesian model 下表達 posterior probability 範圍。</td>
+</tr>
+<tr>
+<td><code>實務等效區域 (region of practical equivalence, ROPE)</code></td>
+<td>指定可視為實務上近似等效的效果範圍。</td>
+</tr>
+<tr>
+<td><code>處置效果異質性 (heterogeneous treatment effects, HTE)</code></td>
+<td>處置效果隨處置前特徵、子群、情境或時間而不同的現象。</td>
+</tr>
+<tr>
+<td><code>條件平均處置效果 (conditional average treatment effect, CATE)</code></td>
+<td>在指定處置前特徵條件下的平均處置效果。</td>
+</tr>
+<tr>
+<td><code>交互作用 (interaction)</code></td>
+<td>直接估計不同 subgroup treatment effects 之差。</td>
+</tr>
+<tr>
+<td><code>穩健性分析 (robustness analysis)</code></td>
+<td>檢查預先辨識的資料或模型威脅，不取代 primary claim。</td>
+</tr>
+<tr>
+<td><code>切換實驗 (switchback experiment)</code></td>
+<td>以市場、地區或系統為單位，依隨機時間區塊在處置與對照之間切換的實驗。</td>
+</tr>
+<tr>
+<td><code>反事實記錄 (counterfactual logging)</code></td>
+<td>在不交付處置時仍記錄單位若在處置條件下是否會觸發該功能。</td>
+</tr>
+<tr>
+<td><code>觸發條件 (trigger condition)</code></td>
+<td>在所有分支均可一致判定哪些單位可能受處置影響的布林規則。</td>
+</tr>
+<tr>
+<td><code>觸發式分析 (triggered analysis)</code></td>
+<td>僅分析符合有效觸發條件且觸發後的資料，以減少未受影響資料造成的稀釋。</td>
+</tr>
+<tr>
+<td><code>觸發補集 (triggered complement)</code></td>
+<td>未滿足觸發條件的單位集合，其效果須與 triggered effect 分開估計；只有要使用 zero-complement dilution 捷徑時，才要求補集 outcome 落在事前等效帶內，真實非零補集效果不會自行否定 triggered estimand。</td>
+</tr>
+<tr>
+<td><code>稀釋 (dilution)</code></td>
+<td>將未受處置影響的單位混入分析時，觸發族群效果在全體估計中被縮小的現象；只有在明確母體、觸發機制與假設下，才能用觸發率連接兩種效果尺度。</td>
+</tr>
+<tr>
+<td><code>時間至事件結果 (time-to-event outcome)</code></td>
+<td>從預先指定時間起點到指定事件的時間，並保留尚未完整觀察事件時間的設限資訊；若只關心固定視窗內是否發生且每個單位都已完整成熟，二元結果可能更直接。</td>
+</tr>
+<tr>
+<td><code>時間起點 (time origin)</code></td>
+<td>每個單位開始累積事件時間與進入風險歷程的事前時間基準；若以可能受處置影響的行為作起點，會改變母體並可能造成處置後選擇。</td>
+</tr>
+<tr>
+<td><code>分析截點 (analysis horizon)</code></td>
+<td>事前指定、用來界定存活機率、累積發生率或 RMST 等效果尺度的最晚追蹤時間；不得看過曲線後才挑選有利截點。</td>
+</tr>
+<tr>
+<td><code>設限 (censoring)</code></td>
+<td>只知道事件時間位於某範圍而未觀察到精確事件時間的資料狀態；有效分析須明示設限機制，不能把所有設限單位直接當成未發生事件。</td>
+</tr>
+<tr>
+<td><code>右設限 (right censoring)</code></td>
+<td>追蹤在事件發生前結束，因而只知道真實事件時間晚於最後可觀察時間；標準 Kaplan–Meier 推論仍需要適當的獨立設限假設。</td>
+</tr>
+<tr>
+<td><code>行政性設限 (administrative censoring)</code></td>
+<td>由事前資料截止、研究終止或固定追蹤窗造成的設限；只有當截止機制不攜帶未來事件時間資訊時，才可視為非資訊性設限。</td>
+</tr>
+<tr>
+<td><code>資訊性設限 (informative censoring)</code></td>
+<td>設限機率與尚未觀察的事件時間或潛在結果仍有關的情況；標準未調整存活估計通常失效，且模型或加權也只能在其測量與正值性假設下修正。</td>
+</tr>
+<tr>
+<td><code>風險集合 (risk set)</code></td>
+<td>在某事件時間前已進入觀察、尚未發生目標事件且仍可被觀察為發生事件的單位集合；延遲進入與競爭事件會改變其成員。</td>
+</tr>
+<tr>
+<td><code>存活函數 (survival function)</code></td>
+<td>事件時間晚於時間 <code>t</code> 的機率；在 activation 案例中表示到 <code>t</code> 仍未 activation，不必然涉及死亡或留存。</td>
+</tr>
+<tr>
+<td><code>危險率 (hazard)</code></td>
+<td>在尚未發生事件且仍在風險集合的條件下，事件於瞬間發生的速率；它不是某單位的事件機率，也不能直接與固定視窗風險互換。</td>
+</tr>
+<tr>
+<td><code>危險比 (hazard ratio, HR)</code></td>
+<td>兩組危險率之比；其解讀依賴風險集合與模型，不能當成風險比、絕對風險差或平均事件時間差。</td>
+</tr>
+<tr>
+<td><code>比例風險假設 (proportional-hazards assumption)</code></td>
+<td>假定比較組的危險率比例在指定時間範圍維持不變的模型條件；若效果隨時間改變，單一比例危險 HR 不足以摘要整段效果。</td>
+</tr>
+<tr>
+<td><code>限制平均存活時間 (restricted mean survival time, RMST)</code></td>
+<td>存活函數從時間起點積分至事前分析截點的面積，表示該範圍內預期未發生事件的時間；其差異只適用於指定截點，不代表無限期平均事件時間。</td>
+</tr>
+<tr>
+<td><code>競爭事件 (competing event)</code></td>
+<td>發生後阻止目標事件再發生或被觀察的另一事件；將它當成普通右設限會改變欲估的累積發生機率。</td>
+</tr>
+<tr>
+<td><code>競爭風險 (competing risks)</code></td>
+<td>一個單位可能先發生多種彼此競爭事件的時間至事件情境；分析前須指定目標事件、競爭事件與所需效果尺度。</td>
+</tr>
+<tr>
+<td><code>累積發生函數 (cumulative incidence function, CIF)</code></td>
+<td>在競爭事件存在下，特定原因事件在時間 <code>t</code> 前發生的邊際機率；不能以將競爭事件設限後的 <code>1 - Kaplan–Meier</code> 自動代替。</td>
+</tr>
+<tr>
+<td><code>原因別危險率 (cause-specific hazard)</code></td>
+<td>在仍未發生任何競爭事件的風險集合中，某一指定原因事件的瞬間速率；它描述事件生成速率，不直接等於該原因的累積發生機率。</td>
+</tr>
+<tr>
+<td><code>次分布危險率 (subdistribution hazard)</code></td>
+<td>Fine–Gray 類模型為直接連結特定原因累積發生函數而定義的危險量，其風險集合保留部分已發生競爭事件者；不能與原因別危險率互換。</td>
+</tr>
+<tr>
+<td><code>逆機率設限加權 (inverse-probability-of-censoring weighting, IPCW)</code></td>
+<td>以單位維持未設限機率的倒數加權，嘗試在已測歷史足以解釋設限、模型正確且有正值性時修正相依設限；它不能補回未測設限原因。</td>
+</tr>
+<tr>
+<td><code>延遲進入 (delayed entry)</code></td>
+<td>單位在時間起點後才開始被觀察並進入風險集合的資料結構；只有存活且符合觀察條件至進入時間者可納入當時風險集合。</td>
+</tr>
+<tr>
+<td><code>左截斷 (left truncation)</code></td>
+<td>事件時間早於觀察進入點的單位不會出現在樣本中的截斷機制，常以延遲進入風險集合處理；若處置影響能否被觀察，單靠此修正不能消除處置後選擇。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_12">參考來源</h2>
+<ul>
+<li>International Council for Harmonisation, <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1): Addendum on Estimands and Sensitivity Analysis in Clinical Trials</a>：estimand、main analysis 與 sensitivity analysis 的對齊。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc15.htm" target="_blank" rel="noopener noreferrer">Relationship between a test and a confidence interval</a>：相應假設下 CI 與 hypothesis test 的對偶。</li>
+<li>American Statistical Association, <a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">The ASA Statement on p-Values: Context, Process, and Purpose</a>：p-value、effect size、透明報告與決策限制。</li>
+<li>U.S. FDA, <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/non-inferiority-clinical-trials" target="_blank" rel="noopener noreferrer">Non-Inferiority Clinical Trials to Establish Effectiveness</a>：non-inferiority margin、設計與解讀的臨床試驗官方指南；本章不將其數值或監管情境當成產品實驗預設。</li>
+<li>Deng, Knoblich, and Lu, <a href="https://doi.org/10.1145/3219819.3219919" target="_blank" rel="noopener noreferrer">Applying the Delta Method in Metric Analytics</a>：online experiments 的 ratio metric 線性化與 delta-method inference。</li>
+<li>Fieller, <a href="https://doi.org/10.1111/j.2517-6161.1954.tb00159.x" target="_blank" rel="noopener noreferrer">Some Problems in Interval Estimation</a>：聯合常態條件下的 ratio interval 與近零分母造成的無界／不連通信賴集合；不修復 estimand 或設計錯置。</li>
+<li>Jiang et al., <a href="https://doi.org/10.1162/rest_a_01089" target="_blank" rel="noopener noreferrer">Bootstrap Inference for Quantile Treatment Effects in Randomized Experiments with Matched Pairs</a>：quantile difference 與保留 matched-pair assignment dependence 的 bootstrap inference。</li>
+<li>Bojinov, Simchi-Levi, and Zhao, <a href="https://doi.org/10.1287/mnsc.2022.4583" target="_blank" rel="noopener noreferrer">Design and Analysis of Switchback Experiments</a>：carryover-aware switchback design、assignment path 與 randomization-based inference。</li>
+<li>Deng and Hu, <a href="https://doi.org/10.1145/2684822.2685307" target="_blank" rel="noopener noreferrer">Diluted Treatment Effect Estimation for Trigger Analysis in Online Controlled Experiments</a>：counterfactual trigger、trigger complement、效果稀釋假設與 ratio-metric 換算限制。</li>
+<li>Kaplan and Meier, <a href="https://doi.org/10.1080/01621459.1958.10501452" target="_blank" rel="noopener noreferrer">Nonparametric Estimation from Incomplete Observations</a>：right-censored time-to-event data 的 product-limit survival estimator。</li>
+<li>Hernán, <a href="https://doi.org/10.1097/EDE.0b013e3181c1ea43" target="_blank" rel="noopener noreferrer">The Hazards of Hazard Ratios</a>：hazard ratio 與 absolute risk／survival curve 的解讀邊界。</li>
+<li>Uno et al., <a href="https://doi.org/10.1200/JCO.2014.55.2208" target="_blank" rel="noopener noreferrer">Moving Beyond the Hazard Ratio in Quantifying the Between-Group Difference in Survival Analysis</a>：RMST 作為事前 horizon 下可解釋的 absolute time contrast。</li>
+<li>Aalen and Johansen, <a href="https://www.jstor.org/stable/4615704" target="_blank" rel="noopener noreferrer">An Empirical Transition Matrix for Non-Homogeneous Markov Chains Based on Censored Observations</a>：右設限多狀態資料的 empirical transition-matrix estimator；競爭風險 cumulative incidence 為其常用特例。</li>
+<li>Fine and Gray, <a href="https://doi.org/10.1080/01621459.1999.10474144" target="_blank" rel="noopener noreferrer">A Proportional Hazards Model for the Subdistribution of a Competing Risk</a>：competing-risk cumulative incidence 與 subdistribution-hazard estimand。</li>
+<li>Robins and Finkelstein, <a href="https://doi.org/10.1111/j.0006-341X.2000.00779.x" target="_blank" rel="noopener noreferrer">Correcting for Noncompliance and Dependent Censoring in an AIDS Clinical Trial with IPCW Log-Rank Tests</a>：dependent censoring、IPCW assumptions 與 survival inference。</li>
+<li>Tsai, Jewell, and Wang, <a href="https://doi.org/10.1093/biomet/74.4.883" target="_blank" rel="noopener noreferrer">A Note on the Product-Limit Estimator under Right Censoring and Left Truncation</a>：delayed entry／left truncation 下的 risk-set 修正。</li>
+<li>Sondhi, <a href="https://doi.org/10.1002/pst.2202" target="_blank" rel="noopener noreferrer">Estimating Survival Parameters under Conditionally Independent Left Truncation</a>：以 measured covariates 建立條件式獨立，並在有相容 reference distribution 時估計 marginal target survival；不修復 treatment-affected entry 或未量測相依。</li>
+<li>Schuirmann, <a href="https://doi.org/10.1007/BF01068419" target="_blank" rel="noopener noreferrer">A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability</a>：TOST 與 <code>1 - 2 alpha</code> confidence interval 對偶。</li>
+<li>Holm, <a href="https://www.jstor.org/stable/4615733" target="_blank" rel="noopener noreferrer">A Simple Sequentially Rejective Multiple Test Procedure</a>：step-down FWER control。</li>
+<li>Dunnett, <a href="https://doi.org/10.1080/01621459.1955.10501294" target="_blank" rel="noopener noreferrer">A Multiple Comparison Procedure for Comparing Several Treatments with a Control</a>：共同對照之多個均值比較與其模型條件下的 family-wise error control。</li>
+<li>Dmitrienko, Offen, and Westfall, <a href="https://doi.org/10.1002/sim.1526" target="_blank" rel="noopener noreferrer">Gatekeeping Strategies for Clinical Trials That Do Not Require All Primary Effects to Be Significant</a>：有序假設 families、closed testing 與 weighted gatekeeping construction。</li>
+<li>Benjamini and Hochberg, <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" target="_blank" rel="noopener noreferrer">Controlling the False Discovery Rate</a>：FDR 與 BH procedure。</li>
+<li>Benjamini and Yekutieli, <a href="https://doi.org/10.1214/aos/1013699998" target="_blank" rel="noopener noreferrer">The Control of the False Discovery Rate in Multiple Testing under Dependency</a>：BH 在 PRDS 條件下的 FDR 保證，以及任意相依下較保守的修正。</li>
+<li>U.S. FDA, <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adaptive-design-clinical-trials-drugs-and-biologics-guidance-industry" target="_blank" rel="noopener noreferrer">Adaptive Designs for Clinical Trials of Drugs and Biologics</a>：group-sequential、adaptive design、simulation 與預先規劃。</li>
+<li>Howard et al., <a href="https://doi.org/10.1214/20-AOS1991" target="_blank" rel="noopener noreferrer">Time-uniform, nonparametric, nonasymptotic confidence sequences</a>：time-uniform confidence sequences。</li>
+<li>Ramdas et al., <a href="https://doi.org/10.1214/23-STS894" target="_blank" rel="noopener noreferrer">Game-Theoretic Statistics and Safe Anytime-Valid Inference</a>：e-process、always-valid inference 與 optional stopping。</li>
+<li>U.S. FDA, <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-use-bayesian-statistics-medical-device-clinical-trials" target="_blank" rel="noopener noreferrer">Guidance for the Use of Bayesian Statistics in Medical Device Clinical Trials</a>：Bayesian prior、posterior、adaptive use 與 simulation。</li>
+<li>Ai and Norton, <a href="https://doi.org/10.1016/S0165-1765%2803%2900032-6" target="_blank" rel="noopener noreferrer">Interaction Terms in Logit and Probit Models</a>：非線性模型中 interaction coefficient 與 effect-scale interaction 的差異及其標準誤。</li>
+<li>Athey and Imbens, <a href="https://doi.org/10.1073/pnas.1510489113" target="_blank" rel="noopener noreferrer">Recursive Partitioning for Heterogeneous Causal Effects</a>：HTE、honest estimation 與 data-driven subgroup discovery。</li>
+<li>Gelman, Hill, and Yajima, <a href="https://doi.org/10.1080/19345747.2011.618213" target="_blank" rel="noopener noreferrer">Why We (Usually) Don't Have to Worry About Multiple Comparisons</a>：hierarchical partial pooling 與 noisy group estimates。</li>
+<li>Chernozhukov et al., <a href="https://doi.org/10.1111/ectj.12097" target="_blank" rel="noopener noreferrer">Double/debiased machine learning for treatment and structural parameters</a>：cross-fitting 與 flexible nuisance estimation 下的 overfitting bias control。</li>
+<li>Imai and Li, <a href="https://doi.org/10.1080/01621459.2021.1923511" target="_blank" rel="noopener noreferrer">Experimental Evaluation of Individualized Treatment Rules</a>：randomized experiments 中的 treatment-rule policy value 與 cross-validated evaluation。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

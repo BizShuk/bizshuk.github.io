@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.9.0 — SEO 衡量、實驗與因果推論：從觀測指標到全球增量決策" />
+  <title>1.9.0 — SEO 衡量、實驗與因果推論：從觀測指標到全球增量決策 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.9.0-seo-measurement-experiments-causal-inference.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.9.0 — SEO 衡量、實驗與因果推論：從觀測指標到全球增量決策</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1-seo">1. SEO 衡量不是排名報表</a></li><li><a href="#2">2. 從決策開始，不從指標開始</a><ul><li><a href="#21">2.1 決策契約</a></li><li><a href="#22-title">2.2 範例：Title 模板</a></li></ul></li><li><a href="#3">3. 搜尋生命週期的衡量層級</a><ul><li><a href="#31">3.1 機制、中介與終端結果</a></li></ul></li><li><a href="#4-metric-contract">4. 指標契約 (Metric Contract)</a><ul><li><a href="#41">4.1 比率不可任意平均</a></li><li><a href="#42">4.2 分母是策略的一部分</a></li></ul></li><li><a href="#5-search-console">5. Search Console 的資料生成機制</a><ul><li><a href="#51">5.1 核心指標</a></li><li><a href="#52">5.2 解讀限制</a></li><li><a href="#53-anonymous-query-bounds">5.3 Anonymous query、未知分類與 Bounds</a></li><li><a href="#54-aggregate-trend">5.4 Aggregate trend 可能掩蓋組成變化</a></li></ul></li><li><a href="#6-search-consolega4">6. Search Console、GA4 與商業資料不是同一條完整漏斗</a></li><li><a href="#7">7. 四種分析問題</a></li><li><a href="#8-potential-outcomes">8. 反事實與 Potential Outcomes</a><ul><li><a href="#81-estimands">8.1 常見 Estimands</a></li><li><a href="#82-seo-estimand">8.2 SEO 中的 Estimand 問題</a></li></ul></li><li><a href="#9-collider">9. 混雜、中介與 Collider</a></li><li><a href="#10-seo-treatment-unit">10. SEO 隨機實驗的 Treatment Unit</a><ul><li><a href="#101">10.1 分析單位不一定是指派單位</a></li><li><a href="#102-cluster">10.2 何時採用 Cluster</a></li></ul></li><li><a href="#11-page-split-cluster-randomized">11. Page-split 與 Cluster-randomized 實驗</a><ul><li><a href="#111">11.1 基本流程</a></li><li><a href="#112">11.2 適合的改動</a></li><li><a href="#113">11.3 不適合直接逐頁隨機化</a></li></ul></li><li><a href="#12">12. 干擾、污染與未遵從</a><ul><li><a href="#121-graph-exposure">12.1 Graph Exposure 與可識別效果</a></li><li><a href="#122-assignmentdeploymentreceipt-contamination">12.2 Assignment、Deployment、Receipt 與 Contamination</a></li><li><a href="#123">12.3 實作完整性先於效果分析</a></li></ul></li><li><a href="#13-seo">13. SEO 的四個時間</a></li><li><a href="#14-outcome-hierarchy">14. Outcome Hierarchy</a><ul><li><a href="#141-primary-outcome">14.1 Primary outcome 的選擇</a></li></ul></li><li><a href="#15">15. 效果量與不確定性</a><ul><li><a href="#151-difference-in-means">15.1 Difference in Means</a></li><li><a href="#152-absolute-relative-lift">15.2 Absolute 與 Relative Lift</a></li><li><a href="#153-standard-error-confidence-interval">15.3 Standard Error 與 Confidence Interval</a></li><li><a href="#154">15.4 信賴區間的決策用途</a></li></ul></li><li><a href="#16-p-value">16. p-value 不是成功機率</a></li><li><a href="#17-powermde">17. Power、MDE 與有效樣本量</a><ul><li><a href="#171">17.1 核心概念</a></li><li><a href="#172-cluster-design-effect">17.2 Cluster Design Effect</a></li><li><a href="#173">17.3 非顯著結果的可能原因</a></li></ul></li><li><a href="#18-ratio-metrics">18. 長尾、零值與 Ratio Metrics</a></li><li><a href="#19">19. 多重比較與探索性切片</a></li><li><a href="#20">20. 無法隨機化時的設計選單</a></li><li><a href="#21-difference-in-differences-did">21. Difference-in-Differences (DiD)</a><ul><li><a href="#211">21.1 直覺</a></li><li><a href="#212">21.2 主要假設</a></li><li><a href="#213-staged-rollout-cohort-time-att">21.3 Staged Rollout 與 Cohort-time ATT</a></li></ul></li><li><a href="#22-interrupted-time-series-its">22. Interrupted Time Series (ITS)</a></li><li><a href="#23-synthetic-control">23. Synthetic Control</a></li><li><a href="#24">24. 搜尋流量下降的事件時間線</a><ul><li><a href="#241">24.1 演算法更新不是萬用解釋</a></li></ul></li><li><a href="#25-seo">25. 全球 SEO 的異質效果</a><ul><li><a href="#251">25.1 全球平均可能誤導</a></li><li><a href="#252">25.2 至少報告四種視圖</a></li><li><a href="#253-hreflang-canonical-family">25.3 Hreflang 與 Canonical Family</a></li></ul></li><li><a href="#26-partial-pooling">26. 部分匯集 (Partial Pooling)</a></li><li><a href="#27-attribution-incrementality">27. Attribution 不等於 Incrementality</a><ul><li><a href="#271">27.1 增量貢獻</a></li></ul></li><li><a href="#28">28. 停止、推廣與回滾規則</a><ul><li><a href="#281-scale">28.1 Scale</a></li><li><a href="#282-continue">28.2 Continue</a></li><li><a href="#283-stop-for-futility">28.3 Stop for Futility</a></li><li><a href="#284-rollback">28.4 Rollback</a></li><li><a href="#285-learn-without-scaling">28.5 Learn without Scaling</a></li></ul></li><li><a href="#29">29. 可重現實驗契約</a><ul><li><a href="#291-reproducibility-notebook">29.1 Reproducibility 不只是 Notebook</a></li></ul></li><li><a href="#30-title">30. 綜合案例：全球 Title 模板實驗</a><ul><li><a href="#301">30.1 問題</a></li><li><a href="#302-eligibility">30.2 Eligibility</a></li><li><a href="#303-unit">30.3 Unit 與分層</a></li><li><a href="#304-outcomes">30.4 Outcomes</a></li><li><a href="#305">30.5 時間</a></li><li><a href="#306">30.6 分析</a></li><li><a href="#307">30.7 決策</a></li></ul></li><li><a href="#31_1">31. 從抓取治理延伸到因果判讀</a><ul><li><a href="#311-treatment">31.1 Treatment</a></li><li><a href="#312">31.2 直接驗收</a></li><li><a href="#313">31.3 機制結果</a></li><li><a href="#314">31.4 因果限制</a></li></ul></li><li><a href="#32">32. 常見錯誤與修正</a><ul><li><a href="#_2">錯誤一：改版後上升就是改版效果</a></li><li><a href="#p-005">錯誤二：p &amp;gt; 0.05 代表沒有作用</a></li><li><a href="#p-005_1">錯誤三：p &amp;lt; 0.05 代表一定有效</a></li><li><a href="#relative-lift">錯誤四：只報 relative lift</a></li><li><a href="#primary-metric">錯誤五：實驗後才選 primary metric</a></li><li><a href="#_3">錯誤六：從數千切片挑正向市場</a></li><li><a href="#impressions">錯誤七：把 impressions 當獨立樣本數</a></li><li><a href="#_4">錯誤八：只分析已重抓或已索引頁</a></li><li><a href="#ga4-organic-revenue">錯誤九：把 GA4 organic revenue 當增量營收</a></li><li><a href="#gsc-clicks-ga-sessions">錯誤十：強迫 GSC clicks 與 GA sessions 相等</a></li><li><a href="#canonicalhreflang-internal-link-spillover">錯誤十一：忽略 canonical、hreflang 與 internal-link spillover</a></li><li><a href="#_5">錯誤十二：將單一大市場結果直接推廣全球</a></li><li><a href="#average-position-outcome">錯誤十三：以 average position 作唯一 outcome</a></li><li><a href="#_6">錯誤十四：全站上線後用前後比較宣稱成功</a></li><li><a href="#migration-tracking-change">錯誤十五：實驗期間同時 migration、內容重寫與 tracking change</a></li><li><a href="#_7">錯誤十六：資料未成熟就停止</a></li><li><a href="#_8">錯誤十七：每天查看，顯著就停</a></li><li><a href="#_9">錯誤十八：模型越複雜越可信</a></li><li><a href="#query">錯誤十九：將未回傳 query 當成非品牌或零</a></li><li><a href="#post-treatment-traffic">錯誤二十：用 post-treatment traffic 決定市場權重</a></li><li><a href="#cluster-se-spillover">錯誤二十一：Cluster SE 可以修復 spillover</a></li><li><a href="#staggered-rollout-twfe">錯誤二十二：Staggered rollout 直接套傳統 TWFE</a></li><li><a href="#mde">錯誤二十三：把 MDE 當商業成功門檻</a></li><li><a href="#treatment-version">錯誤二十四：把 treatment-version 錯誤當市場異質性</a></li></ul></li><li><a href="#33-hands-on-seo">33. Hands-on 橋接：SEO 衡量證據實驗室</a><ul><li><a href="#331">33.1 先證明錯誤設計會失敗</a></li><li><a href="#332">33.2 重算固定答案</a></li><li><a href="#333-suite">33.3 回滾與完整 Suite</a></li></ul></li><li><a href="#34">34. 本章概念總圖</a></li><li><a href="#35">35. 章末檢核</a></li><li><a href="#_10">參考來源</a><ul><li><a href="#google-search-console-search-central">Google Search Console 與 Search Central</a></li><li><a href="#google-analytics">Google Analytics 與量測</a></li><li><a href="#_11">統計、實驗與因果推論</a></li><li><a href="#_12">來源查核紀錄</a></li></ul></li></ul>
+      </details>
+<h1 id="190-seo">1.9.0 — SEO 衡量、實驗與因果推論：從觀測指標到全球增量決策</h1>
+<p>版本：<code>1.9.0</code></p>
+<p>層級：初階至資深</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.1.0-search-lifecycle.html">1.1.0 — 搜尋生命週期</a></li>
+<li><a href="1.2.0-search-intent-content-design.html">1.2.0 — 搜尋意圖與內容設計</a></li>
+<li><a href="1.8.0-large-site-crawl-budget-url-space.html">1.8.0 — 大型網站抓取預算與 URL 空間治理</a></li>
+</ul>
+<p>延伸概念：前章「抓取觀測 × 小批次治理 × 下游成果」</p>
+<p>下一步：<a href="2.1.0-seo-measurement-evidence-lab.html">2.1.0 — SEO 衡量與因果證據實驗室</a></p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>區分衡量 (measurement)、歸因 (attribution)、因果推論 (causal inference) 與增量 (incrementality)。</li>
+<li>將業務決策轉換成 treatment、unit、outcome、estimand、window 與 decision rule。</li>
+<li>正確解讀 Search Console、server logs、GA4 與商業資料的範圍和限制。</li>
+<li>區分描述、診斷、預測與因果證據，不把前後變化直接視為 SEO 效果。</li>
+<li>理解反事實 (counterfactual)、potential outcomes、ATE、ATT、ITT 與 CATE。</li>
+<li>設計 page-split、cluster-randomized 與 staged rollout SEO 實驗。</li>
+<li>辨識干擾、污染、未遵從、成熟延遲及 post-treatment selection bias。</li>
+<li>使用效果量、信賴區間、統計功效、最小可偵測效果與最小實用效果，而不只看 <code>p &lt; 0.05</code>。</li>
+<li>在無法隨機化時評估 Difference-in-Differences、Interrupted Time Series 與 Synthetic Control。</li>
+<li>處理市場、語言、裝置、模板與搜尋意圖造成的全球異質效果。</li>
+<li>區分 organic-attributed revenue 與 SEO incremental value。</li>
+<li>建立可重現的實驗登錄、缺失資料規則、推廣門檻、停止規則與回滾條件。</li>
+</ol>
+<h2 id="1-seo">1. SEO 衡量不是排名報表</h2>
+<p>排名、曝光、點擊與營收是不同階段的觀測。將它們排列在 dashboard 上，不會自動建立因果關係。</p>
+<pre><code class="language-text">衡量 (measurement)
+= 對定義明確的現象建立可重複觀測
+
+歸因 (attribution)
+= 依既定規則將已發生的成果分配給接觸點
+
+因果推論 (causal inference)
+= 估計 treatment 與未 treatment 反事實之間的結果差異
+
+增量 (incrementality)
+= 實施行動相對不實施行動所新增的成果
+</code></pre>
+<p>最重要的限制：</p>
+<pre><code class="language-text">觀測到變化
+≠ 變化由 SEO 行動造成
+≠ 行動創造增量商業價值
+</code></pre>
+<p>概念混合：<code>搜尋系統行為 × 使用者選擇 × 網站體驗 × 商業成果 × 反事實</code></p>
+<h2 id="2">2. 從決策開始，不從指標開始</h2>
+<p>「提高 organic traffic」不是完整決策。團隊應先說明要採取什麼行動、為誰採取，以及什麼證據會改變決定。</p>
+<h3 id="21">2.1 決策契約</h3>
+<pre><code class="language-text">Decision
+要擴大、停止、修正或回滾什麼？
+
+Treatment
+哪一項可控制的改動正在接受評估？
+
+Eligible population
+哪些 URL、模板、topic clusters、hosts 或 markets 可被納入？
+
+Assignment unit
+在哪個不可拆分的層級隨機指派 treatment？
+
+Observation unit
+原始資料的一列代表 page、page-day、query-day 或哪種觀測？
+
+Analysis unit
+效果估計實際比較 cluster-window summary、page 或其他哪種聚合？
+
+Inference cluster
+不確定性需在哪個可能相關、且與 assignment 相容的層級估計？
+
+Primary outcome
+哪一個結果直接驅動決策？
+
+Guardrails
+哪些傷害不可接受？
+
+Estimand
+要估計哪群單位、哪段期間、哪一種平均效果？
+
+Weight
+每個 cluster、page、market 或基準流量如何加權？權重在哪個 treatment 前快照凍結？
+
+Decision rule
+效果、成本、不確定性與風險達到何種條件才行動？
+</code></pre>
+<h3 id="22-title">2.2 範例：Title 模板</h3>
+<pre><code class="language-text">Decision：是否將新 title 模板擴大到所有合格商品頁？
+Treatment：在 title 加入可驗證的產品屬性與市場名稱。
+Assignment unit：保持 hreflang family 完整的商品 cluster。
+Observation unit：assignment 時凍結的合格 locale page × day。
+Analysis unit：每個 family 在固定 28 天窗口的 page-level outcome。
+Inference cluster：hreflang family。
+Primary outcome：每個 frozen eligible page 的 unfiltered organic clicks。
+Mechanism：impressions、CTR、known-query click coverage。
+Guardrails：錯誤 locale 點擊、品牌 clicks、conversion、索引率。
+Estimand：指派後固定 28 天窗口、所有 frozen eligible pages 的 page-average ITT。
+Weight：每頁等權；cluster-average ITT 另作預先指定 sensitivity view。
+Scale rule：實際效果達最低商業門檻，且區間排除不可接受下行。
+</code></pre>
+<p>「先看有哪些指標變好，再挑一個成功故事」會造成 outcome switching 與選擇性報告。</p>
+<h2 id="3">3. 搜尋生命週期的衡量層級</h2>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;發現與抓取&quot;] --&gt;|&quot;logs、Crawl Stats&quot;| I[&quot;處理、索引與 canonical&quot;]
+    I --&gt;|&quot;Page Indexing、URL Inspection&quot;| V[&quot;搜尋曝光&quot;]
+    V --&gt;|&quot;impressions、position&quot;| C[&quot;搜尋選擇&quot;]
+    C --&gt;|&quot;clicks、CTR&quot;| S[&quot;站內工作階段&quot;]
+    S --&gt;|&quot;engagement、task completion&quot;| B[&quot;商業成果&quot;]
+    B --&gt;|&quot;margin、retention、risk&quot;| X[&quot;增量價值&quot;]
+</code></pre>
+<p>每一層回答不同問題：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>主要問題</th>
+<th>可能資料</th>
+<th>不足以證明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crawl</td>
+<td>搜尋系統取得了什麼？</td>
+<td>Server/CDN logs、Crawl Stats</td>
+<td>已索引或會排名</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td>Google 如何處理代表 URL？</td>
+<td>URL Inspection、Page Indexing</td>
+<td>已有搜尋需求</td>
+</tr>
+<tr>
+<td>Visibility</td>
+<td>網站在哪些搜尋情境曝光？</td>
+<td>Search Console</td>
+<td>使用者已造訪網站</td>
+</tr>
+<tr>
+<td>Choice</td>
+<td>搜尋者是否點擊？</td>
+<td>Search Console clicks、CTR</td>
+<td>站內工作已完成</td>
+</tr>
+<tr>
+<td>On-site</td>
+<td>進站後發生什麼？</td>
+<td>GA4、product analytics</td>
+<td>行為由 SEO 增量造成</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>產生何種經濟成果？</td>
+<td>CRM、orders、finance</td>
+<td>Organic attribution 等於因果增量</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="31">3.1 機制、中介與終端結果</h3>
+<p>以前章抓取治理為例：</p>
+<pre><code class="language-text">Treatment
+停止生成與連結無價值 URL class
+
+直接機制
+目標 class 的 crawler requests 下降
+
+中介結果
+重要 URL 的發現、處理與索引可能改善
+
+搜尋結果
+impressions、clicks、known-query mix 與 label coverage 可能改變
+
+商業結果
+qualified visits、conversion 或 contribution margin 可能改善
+</code></pre>
+<p>越往下游，可能介入的其他因素越多。不能因終端營收上升，就跳過中間機制而宣稱 robots 或 crawl policy 是唯一原因。</p>
+<h2 id="4-metric-contract">4. 指標契約 (Metric Contract)</h2>
+<p>同名指標可能因分母、scope、時間與資料來源不同而代表不同現象。每個重要指標至少記錄：</p>
+<pre><code class="language-text">name
+business meaning
+event definition
+numerator and denominator
+unit of analysis
+aggregation rule
+timezone and currency
+source and scope
+identity key
+freshness and expected latency
+known exclusions
+owner
+version
+</code></pre>
+<h3 id="41">4.1 比率不可任意平均</h3>
+<p>Search Console 的聚合 CTR：</p>
+<pre><code class="language-text">Aggregate CTR
+= Σ clicks / Σ impressions
+</code></pre>
+<p>頁面 CTR 的簡單平均：</p>
+<pre><code class="language-text">Mean page CTR
+= mean(clicks_i / impressions_i)
+</code></pre>
+<p>兩者回答不同問題。假設：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th style="text-align: right;">Clicks</th>
+<th style="text-align: right;">Impressions</th>
+<th style="text-align: right;">CTR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10%</td>
+</tr>
+</tbody>
+</table></div>
+<p>此例兩者相同；若 B 為 <code>1 / 1 = 100%</code>：</p>
+<pre><code class="language-text">Aggregate CTR = 101 / 1,001 ≈ 10.1%
+Mean page CTR = (10% + 100%) / 2 = 55%
+</code></pre>
+<p>前者描述所有曝光的點擊率；後者描述每頁 CTR 的等權平均。選擇應由 estimand 決定，不應選看起來較大的數字。</p>
+<p>若 page <code>i</code> 的 <code>impressions_i = 0</code>，該 page CTR 是 <code>undefined</code>，不是 <code>0%</code>。頁面仍留在
+assignment 時凍結的 eligible population；不得在看到 treatment 後曝光後才刪除零曝光頁。</p>
+<p>實驗中的 aggregate CTR 應以 assignment cluster <code>g</code> 的 clicks 與 impressions totals 推論。
+對 arm <code>z</code>：</p>
+<pre><code class="language-text">R_z
+= Σ_g C_g / Σ_g I_g
+= C̄_z / Ī_z
+
+L_gz
+= (C_g − R_z I_g) / Ī_z
+
+Var(R_z)
+≈ s²(L_gz) / G_z
+</code></pre>
+<p><code>L_gz</code> 是 delta-method linearization；<code>G_z</code> 是 arm <code>z</code> 的 assignment clusters 數。
+<code>R_1 − R_0</code> 的推論可使用 cluster-level delta method、符合原 assignment 的
+randomization inference，或在 cluster 數足夠時使用 design-respecting cluster bootstrap。
+不可把 impressions 當獨立 Bernoulli trials。</p>
+<p>若任一 arm 的 <code>Σ_g I_g = 0</code>，ratio estimand 不可計算，結果應為 <code>NOT_AVAILABLE</code>，不可用
+平滑常數把它改成可發布的 lift。Treatment 也可能同時改變 impressions 分母，因此 CTR
+是「該 arm 實際產生的曝光組合中的點擊率」；它不等同 frozen pages 的 clicks ITT。
+報告 CTR 時必須同報 clicks、impressions 與兩者的不確定性。</p>
+<h3 id="42">4.2 分母是策略的一部分</h3>
+<pre><code class="language-text">Clicks per eligible page
+Clicks per indexed page
+Clicks per impression
+Conversions per session
+Contribution per market
+</code></pre>
+<p>這些指標無法互換。尤其「只看已索引頁」可能使用 treatment 後才形成的分母，造成選擇偏差。
+所有 denominator、weight 與 eligibility snapshot 必須在 assignment 前定義；若分母本身會被
+treatment 改變，需明列它是 outcome 的一部分，而非固定 exposure。</p>
+<h2 id="5-search-console">5. Search Console 的資料生成機制</h2>
+<p>Search Console 主要描述 Google Search 中的網站呈現與互動。常見維度包括 query、page、country、device、date、search appearance 與 search type。</p>
+<h3 id="51">5.1 核心指標</h3>
+<ul>
+<li>Impression：依 Google 定義，在搜尋結果中看到或可能看到連結的計數。</li>
+<li>Click：從 Google Search 結果前往站外頁面的點擊。</li>
+<li>CTR：<code>clicks / impressions</code>。</li>
+<li>Position：依結果元素位置規則形成的聚合平均，不是固定排名。</li>
+</ul>
+<h3 id="52">5.2 解讀限制</h3>
+<ul>
+<li>Average position 可能因 query、country、device 或 SERP mix 改變而變動。</li>
+<li>Country 是搜尋發生位置的近似維度，不等於國籍、語言或市場資格。</li>
+<li>低量或敏感 query 可能因隱私而不完整。</li>
+<li>不同介面、API 與 Bulk Data Export 的聚合方式和可取得資料範圍可能不同。</li>
+<li>API 查詢可能偏向 top rows，不能把回傳列數當作完整 query universe。</li>
+<li>Page 維度可能受 canonical URL 歸集行為影響。</li>
+<li>資料有延遲、修正與異常期；分析需保存 extraction time 與資料窗口。</li>
+</ul>
+<p>截至 <code>2026-07-24</code>，Search Console Performance report 對合格的 top-level properties
+提供 branded／non-branded query filter；低曝光網站、URL-path property 與 subdomain
+property 可能沒有此功能。它使用 AI-assisted classification，可能誤標，且官方記錄的資料
+歷史從 <code>2025-03-11</code> 起算。這是分析 filter，不是 ranking signal，也不等同站方自訂 regex
+分類。實驗 artifact 必須保存 property scope、filter availability、classification source、
+extraction time 與當時 UI／export contract；不可假設 UI、API 與 Bulk Data Export 有相同欄位。</p>
+<p>Generative AI performance report 於 <code>2026-06-03</code> 推出，目前仍只對部分 properties
+limited rollout。Dedicated report 合併 AI Overviews 與 AI Mode organic impressions；
+文件化 dimensions 是 page、country、date 與 device，page 多數歸到 Google-selected
+canonical URL，date 使用 Pacific Time。Clicks、CTR、average position、query／prompt
+不在 dedicated report 中；AI Overview／AI Mode split 目前未文件化。這些限制只屬
+dedicated report，不能改寫成「AI surface沒有 click」或「一般 Web report沒有 clicks」。</p>
+<p>Dedicated impressions 已包含於 Web search type totals，兩者不可相加。報表中的
+<code>~</code>／<code>-</code> 代表 unavailable／not-a-number，但 export 可能寫成零；資料契約必須同時保存
+source availability 與 raw cell state，不可把 export zero 當 observed zero。最新資料也可能
+是 preliminary；report 不存在可能是 rollout、資料量或 property control，不等於 zero。</p>
+<p>Search Console 的 Search generative AI control 目前亦為 limited rollout，可在 property
+層 Include／Exclude AI Overviews、AI Mode 與 Discover generative AI 的 links、content
+及 grounding。它不影響 classic Search 或 training；<code>Google-Extended</code> 也不能充當 Search
+AI display opt-out。Control、crawl、index、snippet 只形成 qualification，不保證 surface
+trigger 或 link selection。</p>
+<p>Branded query classification、生成回答中的 brand mention、GSC aggregate impressions、
+GA4 Organic behavior 與 manual prompt observation 是不同 constructs，沒有共同逐列
+denominator。完整 sampling frame、missing bounds、attribution／link／brand／task boundary
+見 <a href="2.6.0-ai-search-evidence-lab.html">2.6.0 AI 搜尋觀察證據實驗室</a>。</p>
+<h3 id="53-anonymous-query-bounds">5.3 Anonymous query、未知分類與 Bounds</h3>
+<p>Query filter 會排除 anonymized queries；table／API 又可能只保留 top rows。因此 filtered
+branded clicks 與 filtered non-branded clicks 不保證加總成相同 scope 的 unfiltered clicks。
+未回傳的 query 不是零，也不能任意分到 non-brand。</p>
+<p>只有在 property、search type、date、timezone、page scope 與資料 finalization state 完全一致時，
+才可定義：</p>
+<pre><code class="language-text">A_i = unfiltered clicks
+B_i = observed／classified branded clicks
+N_i = observed／classified non-branded clicks
+U_i = A_i − B_i − N_i
+
+classifier-defined non-brand clicks_i
+∈ [N_i, N_i + U_i]
+</code></pre>
+<p>Reconciliation 還要求 <code>0 ≤ B_i + N_i ≤ A_i</code>。若 <code>U_i &lt; 0</code>，代表 scope、finalization、
+filter 或 extraction contract 不一致；結果必須是 <code>NOT_AVAILABLE</code>，不可截成零或暗加修正常數。
+這個區間只處理 query label 未回傳的 mass，並把已分類 labels 暫時固定；它不是 semantic
+「真實非品牌」的 bounds。若 audit／validation 能事前支持「classified non-brand 中至多
+<code>e_N</code> 比例其實是 brand」及「classified brand 中至多 <code>e_B</code> 比例其實是 non-brand」：</p>
+<pre><code class="language-text">semantic non-brand clicks_i
+∈ [N_i(1−e_N), N_i + e_B·B_i + U_i]
+
+0 ≤ e_N ≤ 1
+0 ≤ e_B ≤ 1
+</code></pre>
+<p>沒有可辯護的 error-rate bounds 時，設定 <code>e_N=e_B=1</code> 只得到 <code>[0,A_i]</code>；不可把 AI-assisted
+分類可能誤標的風險藏在 unknown-query bounds 之外。</p>
+<p>Semantic sensitivity 令 <code>L_i=N_i(1−e_N)</code>、<code>H_i=N_i+e_B·B_i+U_i</code>，再以
+<code>mean_T(L_i)−mean_C(H_i)</code> 與 <code>mean_T(H_i)−mean_C(L_i)</code> 形成 effect bounds。</p>
+<p>固定 observed labels、只處理 unknown mass 時，兩 arm 的 classifier-defined effect bounds：</p>
+<pre><code class="language-text">τ_lower
+= mean_T(N_i) − mean_C(N_i + U_i)
+
+τ_upper
+= mean_T(N_i + U_i) − mean_C(N_i)
+</code></pre>
+<p>若上述 scope 無法 reconciliation，<code>U_i</code> 應標成 <code>NOT_AVAILABLE</code>，不是硬做減法。至少區分：</p>
+<pre><code class="language-text">observed_zero
+anonymized_or_suppressed
+top_row_truncated
+fresh_incomplete
+export_failed
+not_applicable
+</code></pre>
+<p>若 query-classification coverage 在兩 arm 間不同，non-brand outcome 只能標成
+<code>partially_identified</code>，並報 bounds 或敏感度分析。為保留 point-identified ITT，
+Title 範例以 frozen eligible pages 的 unfiltered clicks 作 primary outcome，non-brand
+clicks 作預先指定 secondary outcome。</p>
+<pre><code class="language-text">K_z
+= Σ_(i:Z_i=z)(B_i + N_i)
+  / Σ_(i:Z_i=z) A_i
+
+runtime coverage gate
+K_0 ≥ K_min
+K_1 ≥ K_min
+|K_1 − K_0| ≤ Δ_K,max
+</code></pre>
+<p><code>K_z</code> 是 click-weighted arm aggregate，不是 unit-level percentages 的簡單平均；若
+<code>ΣA_i=0</code>，結果是 <code>NOT_AVAILABLE</code>。<code>K_min</code>、<code>Δ_K,max</code>、classifier source 與 error-rate
+sensitivity 必須由 assignment 前 baseline／外部 validation 固定。這只衡量 clicks 中可取得
+query label 的比例，不是 Google query universe coverage。Primary promotion 必須在 assignment
+前決定；實驗窗口 runtime gate 失敗時應 <code>HOLD</code>／標記 primary unavailable，不可看完 outcomes
+後改換 primary。</p>
+<h3 id="54-aggregate-trend">5.4 Aggregate trend 可能掩蓋組成變化</h3>
+<pre><code class="language-text">總 CTR 上升
+</code></pre>
+<p>可能不是每個頁面 CTR 都上升，而是高 CTR 的品牌 query 占比增加。至少分解：</p>
+<pre><code class="language-text">品牌／非品牌
+× query intent
+× page／template
+× country／language
+× device
+× search appearance
+× 新舊內容
+</code></pre>
+<p>品牌分類可來自 Search Console 的 AI-assisted filter 或站方治理模型；intent 分類通常是站方
+模型。兩者都不是因果欄位，且必須保存來源、可用範圍、規則／產品版本、未知分類與查核日期。</p>
+<h2 id="6-search-consolega4">6. Search Console、GA4 與商業資料不是同一條完整漏斗</h2>
+<pre><code class="language-text">GSC click
+→ 瀏覽器、redirect、網路與 consent
+→ GA4 session／event
+→ identity 與 attribution model
+→ conversion
+→ CRM、payment、refund 與 retention
+</code></pre>
+<p>因此：</p>
+<pre><code class="language-text">GSC clicks ≠ GA4 sessions
+</code></pre>
+<p>合理差異來源包括：</p>
+<ul>
+<li>Click 與 session 定義不同。</li>
+<li>JavaScript 未載入、ad blocker 或 consent 拒絕。</li>
+<li>Redirect、跨網域與 tagging 設定。</li>
+<li>時區及資料處理延遲。</li>
+<li>Canonical page 與實際 landing URL 不同。</li>
+<li>Session timeout、重複點擊及 filtering。</li>
+<li>GA4 attribution scope 與 Search Console scope 不同。</li>
+</ul>
+<p>正確做法是建立 reconciliation range、趨勢與異常告警，不是強迫兩套資料逐筆相等。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>主要資料</th>
+<th>不代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Search 如何呈現網站？</td>
+<td>Search Console</td>
+<td>完整搜尋市場需求</td>
+</tr>
+<tr>
+<td>Crawler 實際取得什麼？</td>
+<td>Server/CDN logs</td>
+<td>已索引或已曝光</td>
+</tr>
+<tr>
+<td>進站後發生什麼？</td>
+<td>GA4、product analytics</td>
+<td>SEO 因果增量</td>
+</tr>
+<tr>
+<td>交易與留存為何？</td>
+<td>CRM、warehouse、finance</td>
+<td>單一 channel 的效果</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7">7. 四種分析問題</h2>
+<pre><code class="language-text">描述 (descriptive)
+發生了什麼？
+
+診斷 (diagnostic)
+哪些機制或事件與變化一致？
+
+預測 (predictive)
+在指定條件下，未來可能發生什麼？
+
+因果 (causal)
+若未採取這個行動，結果會如何？
+</code></pre>
+<p>例子：</p>
+<pre><code class="language-text">描述：Organic clicks 在四週內下降 18%。
+診斷：下降集中於 mobile、非品牌 query 與三個模板。
+預測：若季節型態延續，下月可能再下降 6%。
+因果：新 rendering release 造成多少增量下降？
+</code></pre>
+<p>診斷證據可以縮小假設，但只有可信的比較設計才能支持因果效果。</p>
+<h2 id="8-potential-outcomes">8. 反事實與 Potential Outcomes</h2>
+<p>先區分原始隨機指派與實際部署：</p>
+<pre><code class="language-text">Z_i
+= 單位 i 的原始 assignment
+
+Z = (Z_1, ..., Z_N)
+= 全部單位的 assignment vector
+
+D_i(Z)
+= assignment vector Z 下，站方實際部署給單位 i 的版本
+
+R_i(Z,D)
+= assignment 與 deployment 狀態下，crawler／搜尋系統對單位 i 的 direct receipt state／version
+
+Y_i(Z)
+= 單位 i 在完整 assignment vector Z 下的 potential outcome
+
+Y_i^D(d)
+= 對站方 deployment version d 的 potential outcome；d 必須明確
+
+Y_i^R(r)
+= 對 direct receipt intervention r 的 potential outcome；r 的版本、時間與操作必須明確
+
+Y_i^obs
+= Y_i(Z^obs)
+</code></pre>
+<p><code>R_i</code> 是 crawler／搜尋系統的 direct receipt，不是第 12 節其他 units 造成的 network
+exposure <code>E_i</code>。只有在 no interference 與 assignment version 唯一時，才可把 <code>Y_i(Z)</code>
+簡寫為 <code>Y_i^Z(z)</code>。</p>
+<p>同一單位、同一時間只能觀察其中一個 assignment world 的結果。缺少的結果是反事實
+(counterfactual)。隨機化或準實驗的目的，是建立可信的反事實估計。</p>
+<p>簡寫 <code>Y_i(1)</code> 與 <code>Y_i(0)</code> 隱含穩定單位處理值假設 (Stable Unit Treatment Value
+Assumption, SUTVA)：</p>
+<pre><code class="language-text">Consistency
+觀察到的 assignment 與明確版本 z 一致時，Y_i^obs = Y_i(z)。
+
+No hidden treatment versions
+同一 treatment label 不可暗中包含不同 translation、template hash 或 deployment recipe。
+
+No interference
+其他單位的 assignment 不改變單位 i 的結果。
+</code></pre>
+<p>SEO 經常不滿足 no interference，因此不能在未說明假設時直接把 <code>Y_i(Z)</code> 簡寫成
+<code>Y_i(Z_i)</code>。第 12 節會定義 graph exposure 與 spillover estimands。</p>
+<h3 id="81-estimands">8.1 常見 Estimands</h3>
+<pre><code class="language-text">Treatment-receipt ATE
+= E[Y^R(1) − Y^R(0)]
+所有合格單位的平均處理效果
+
+Treatment-receipt ATT
+= E[Y^R(1) − Y^R(0) | R=1]
+實際接受 treatment 單位的平均 treatment-receipt effect
+
+Assignment ITT under no interference
+= E[Y_i^Z(1) − Y_i^Z(0)]
+依原始 assignment 估計的效果，不因 deployment failure 或未完全暴露而任意改組
+
+Treatment-receipt CATE(x)
+= E[Y^R(1) − Y^R(0) | X_pre=x]
+特定市場、模板或 treatment 前條件下的平均效果
+</code></pre>
+<p><code>ATE</code>、<code>ATT</code> 或 <code>CATE</code> 的 treatment-receipt effects 不能用 assignment 後的 <code>R=1</code> 與
+<code>R=0</code> 直接比較來識別。Receipt 也不是站方可直接操控的單一 binary treatment：version、
+crawl、processing 與 serving timing 必須形成可辯護 intervention。存在未遵從時，隨機
+assignment 直接支持的是 ITT；若要估 treatment-receipt effect，需額外的 exclusion、
+monotonicity、instrument 或 principal-stratum 假設。
+上式的 <code>1／0</code> 只在 registry 已定義互斥 receipt states 時成立；否則改寫為明確的
+<code>r_1／r_0</code> version contrast。</p>
+<h3 id="82-seo-estimand">8.2 SEO 中的 Estimand 問題</h3>
+<ul>
+<li>所有合格 URL，還是只估計高流量 URL？</li>
+<li>指派後 28 天，還是首次重抓後 28 天？</li>
+<li>每個 cluster 等權、每頁等權，還是依 treatment 前流量、市場或 contribution 加權？</li>
+<li>新頁與舊頁是否屬同一 population？</li>
+<li>全球平均是否適用於下一個 rollout market？</li>
+</ul>
+<p>所有 <code>X_pre</code>、population、window 與 weights 必須在 treatment 前凍結並版本化。未先回答
+這些問題，「提升 8%」沒有完整意義。</p>
+<h2 id="9-collider">9. 混雜、中介與 Collider</h2>
+<pre><code class="language-mermaid">flowchart LR
+    Q[&quot;既有頁面品質&quot;] --&gt;|&quot;影響是否被選入改版&quot;| T[&quot;SEO treatment&quot;]
+    Q --&gt;|&quot;同時影響&quot;| Y[&quot;搜尋成果&quot;]
+    S[&quot;季節與需求&quot;] --&gt;|&quot;影響 rollout 時間&quot;| T
+    S --&gt;|&quot;同時影響&quot;| Y
+    A[&quot;搜尋系統與競爭變化&quot;] --&gt;|&quot;改變&quot;| Y
+    T --&gt;|&quot;預期機制&quot;| M[&quot;抓取、索引與呈現&quot;]
+    M --&gt;|&quot;中介效果&quot;| Y
+</code></pre>
+<pre><code class="language-text">Confounder
+同時影響 treatment 與 outcome，若未處理可能造成偏差。
+
+Mediator
+位於 treatment 影響 outcome 的路徑上。
+
+Collider
+由兩個變數共同造成；錯誤條件化可能建立虛假關聯。
+</code></pre>
+<p>「控制越多欄位越科學」是錯誤觀念。若 title treatment 透過 CTR 影響 clicks，估計總效果時控制 CTR 會阻斷作用路徑。</p>
+<h2 id="10-seo-treatment-unit">10. SEO 隨機實驗的 Treatment Unit</h2>
+<p>網站通常無法在 Google Search 層對同一使用者隨機顯示兩種索引版本。因此 SEO test 多以內容或發布單位分組：</p>
+<ul>
+<li>URL。</li>
+<li>Template。</li>
+<li>Category 或 topic cluster。</li>
+<li>Canonical/hreflang family。</li>
+<li>Host。</li>
+<li>Market 或 language。</li>
+<li>Rollout wave。</li>
+</ul>
+<h3 id="101">10.1 分析單位不一定是指派單位</h3>
+<pre><code class="language-text">Assignment unit：category cluster
+Observation unit：page-day clicks
+Analysis unit：cluster × fixed calendar window
+Inference cluster：category cluster
+Randomized units：40 clusters
+</code></pre>
+<p>即使有數百萬 impressions，隨機化單位仍只有 40 個 clusters。Cluster 間也可能因共享
+網站圖或需求 shock 而相關，不能自動稱為 40 個獨立 outcomes。把 impressions 或
+page-day rows 當樣本量會嚴重低估不確定性。</p>
+<p>若 cluster <code>g</code> 有 <code>n_g</code> 個 frozen eligible pages：</p>
+<pre><code class="language-text">Ȳ_g(z)
+= (1/n_g) Σ_(i∈g) Y_ig(z)
+
+Equal-cluster estimand
+τ_cluster
+= (1/G) Σ_g [Ȳ_g(1) − Ȳ_g(0)]
+
+Page-average estimand
+τ_page
+= (1/N) Σ_g n_g[Ȳ_g(1) − Ȳ_g(0)]
+</code></pre>
+<p>兩者在 cluster size 或 treatment effect 與 size 相關時可能方向不同。Cluster-robust
+uncertainty 不會替分析者選擇 estimand；<code>n_g</code> 也不可改成 treatment 後 active、indexed
+或有 impressions 的頁數。</p>
+<h3 id="102-cluster">10.2 何時採用 Cluster</h3>
+<ul>
+<li>Internal links 會跨頁改變。</li>
+<li>同 topic pages 共享 query demand。</li>
+<li>Template 一次影響整組頁面。</li>
+<li>Canonical 或 hreflang family 不可拆開。</li>
+<li>同站頁面可能在 SERP 互相替代。</li>
+<li>Product 或 market rollout 無法逐頁獨立發布。</li>
+</ul>
+<p>Cluster randomization 只能吸收 cluster 內干擾；它仍需 partial-interference 假設，也就是
+cluster 間沒有會改變 outcome 的重大 spillover。若 baseline graph 有大量跨 cluster edge，
+應重畫 cluster、設 buffer、採 graph／saturation design，或將 estimand 改成明確的
+allocation-policy effect。</p>
+<p>概念混合：<code>SEO 網站圖 × 統計獨立性 × 發布邊界</code></p>
+<h2 id="11-page-split-cluster-randomized">11. Page-split 與 Cluster-randomized 實驗</h2>
+<h3 id="111">11.1 基本流程</h3>
+<pre><code class="language-text">以 treatment 前資料定義並凍結 eligibility roster
+→ 凍結 family／cluster membership 與 baseline graph
+→ 以 assignment-unit 層級的 baseline features 分層或配對
+→ 固定 algorithm、input order、version、seed 與允許的 assignment space
+→ 隨機指派並保存 exact assignment table／hash
+→ 依事前 balance criterion 驗證 assignment
+→ 發布並驗證 deployment
+→ 等待預定觀察窗口
+→ 依原始 analysis plan 估計
+</code></pre>
+<p>Balance check 不以「各 covariate 的 <code>p &gt; 0.05</code>」作通過門檻，也不可在看到 outcome 後任意
+重抽。若使用 rerandomization，standardized-difference／Mahalanobis criterion 必須在
+assignment 前定義，推論時也必須使用同一 restricted assignment space。</p>
+<h3 id="112">11.2 適合的改動</h3>
+<ul>
+<li>Title 或 meta description 模板。</li>
+<li>Structured data。</li>
+<li>Internal-linking module。</li>
+<li>內容格式或 evidence block。</li>
+<li>Image optimization。</li>
+<li>Sitemap、canonical 或 crawl policy 的小批次 rollout。</li>
+</ul>
+<h3 id="113">11.3 不適合直接逐頁隨機化</h3>
+<ul>
+<li>改動會改變整個 navigation graph。</li>
+<li>全站 migration 或 domain change。</li>
+<li>Treatment 與 control 會互相 canonicalize。</li>
+<li>市場法規、產品供應或語言版本不同。</li>
+<li>樣本只有少數 templates 或 markets。</li>
+</ul>
+<h2 id="12">12. 干擾、污染與未遵從</h2>
+<p>SEO 常違反「一個單位的 treatment 不影響其他單位」的假設：</p>
+<pre><code class="language-text">一頁接受 treatment
+→ 改變其他頁 internal links
+→ 改變 crawl path
+→ 改變 canonical cluster
+→ 改變同站頁面的 query competition
+</code></pre>
+<h3 id="121-graph-exposure">12.1 Graph Exposure 與可識別效果</h3>
+<p>以 assignment 前凍結並雜湊的 directed graph <code>G_0</code> 定義 network exposure：</p>
+<pre><code class="language-text">E_i(Z; G_0)
+= Σ_(j≠i) w_ji Z_j / Σ_(j≠i) w_ji
+</code></pre>
+<p><code>w_ji ≥ 0</code> 表示事前 schema 中由 <code>j → i</code> 的 directed edge weight；edge type、方向、weight
+unit、normalization 與 graph snapshot 都必須版本化。負權重或未宣告方向會改變 exposure
+estimand，應 fail closed。</p>
+<p>若 <code>Σ_(j≠i)w_ji = 0</code>，該單位的 exposure state 是 <code>no_neighbors</code>；除非 contract 明確把
+此類別映射為數值零，否則不能以 <code>0/0=0</code> 代入。</p>
+<p>若聲稱 <code>Y_i(Z) = Y_i(Z_i,E_i)</code>，必須明示 exposure-mapping sufficiency：</p>
+<pre><code class="language-text">Z_i = Z'_i
+且 E_i(Z;G_0) = E_i(Z';G_0)
+⇒ Y_i(Z) = Y_i(Z')
+</code></pre>
+<p>Graph 不可在 treatment 改變 internal links 後才重建並用於 primary estimand。對有正機率
+出現的 exposure conditions，可分別定義：</p>
+<pre><code class="language-text">Direct effect at exposure e
+τ_D(e)
+= mean_i[Y_i(1,e) − Y_i(0,e)]
+
+Spillover effect among controls
+τ_S(e1,e0)
+= mean_i[Y_i(0,e1) − Y_i(0,e0)]
+
+Total effect
+τ_T(e1,e0)
+= mean_i[Y_i(1,e1) − Y_i(0,e0)]
+</code></pre>
+<p>普通 two-arm cluster design 若沒有隨機化 saturation，可能無法識別全部三種效果。此時
+primary ITT 是特定 assignment policy <code>P_Z</code> 下的 policy contrast：</p>
+<pre><code class="language-text">τ_ITT(P_Z)
+= (1/N) Σ_i {
+    E[Y_i(1,Z_-i) | Z_i=1, P_Z]
+  − E[Y_i(0,Z_-i) | Z_i=0, P_Z]
+  }
+</code></pre>
+<p>它依 allocation probability／saturation 而變，不得改名為純 direct effect。Registry 必須
+保存 <code>P_Z</code> 的 unit-level／cluster-level assignment probabilities、saturation、strata、
+restrictions 與 allowed-set checksum；未有正機率支持的 exposure contrast 是
+<code>NOT_IDENTIFIED</code>。</p>
+<h3 id="122-assignmentdeploymentreceipt-contamination">12.2 Assignment、Deployment、Receipt 與 Contamination</h3>
+<pre><code class="language-text">Assignment
+單位被指定接受哪個版本。
+
+Deployment
+程式與內容是否實際發布。
+
+Exposure
+Crawler 與搜尋系統是否取得並處理 treatment；這是 direct receipt diagnostic，
+不是上述 network exposure E_i。
+
+Compliance
+單位是否持續保持在被指定的狀態。
+
+Contamination／crossover
+Control 是否收到 treatment component 或 treatment-induced site change。
+</code></pre>
+<p>Primary analysis 通常優先採 ITT。只分析「已被 Google 重抓」或「已被索引」的 treatment pages，會條件化於 treatment 後狀態，可能造成 post-treatment selection bias。</p>
+<h3 id="123">12.3 實作完整性先於效果分析</h3>
+<p>在問效果以前先確認：</p>
+<ul>
+<li>Treatment 與 control 版本是否符合指派？</li>
+<li>Canonical、hreflang、redirect 與 sitemap 是否污染分組？</li>
+<li>已驗證的 Google crawler 是否能取得兩組內容？</li>
+<li>Analytics、logs 與 experiment ID 是否完整？</li>
+<li>同期是否發生 migration、模板重構或 tracking change？</li>
+<li>Expected 與 observed treatment version hash 是否相同？</li>
+<li>Frozen graph 的 hard family／relation 是否跨 treatment arms？</li>
+</ul>
+<h2 id="13-seo">13. SEO 的四個時間</h2>
+<pre><code class="language-text">Assignment time
+→ Scheduled deployment time
+→ Crawler exposure time
+→ Indexing／serving change time
+→ Outcome maturation time
+</code></pre>
+<p>「發布後 14 天」不代表每頁都有 14 天 treatment exposure。建議同時報告：</p>
+<ul>
+<li>Calendar-time ITT：在 analysis plan 中只選一個固定的 <code>calendar_origin</code>
+  （assignment 或 scheduled deployment），並保留所有原始指派單位。</li>
+<li>Exposure diagnostics：重抓、索引與 SERP 變化的成熟分布。</li>
+<li>Sensitivity analysis：不同成熟窗口是否改變結論。</li>
+</ul>
+<p>不能在看到 first crawl 後替每頁重設 treatment clock，再將它稱為原始 ITT。Exposure-conditioned
+結果是描述性機制 diagnostic；沒有 principal stratification、instrument 或其他額外假設時，
+不應被解讀為 receipt causal effect，也不能取代 ITT。</p>
+<h2 id="14-outcome-hierarchy">14. Outcome Hierarchy</h2>
+<pre><code class="language-text">Primary outcome
+└── 直接驅動主要決策的一個預先指定結果
+
+Mechanism metrics
+├── recrawl
+├── indexing
+├── impressions
+└── known-query click coverage
+
+Secondary outcomes
+├── CTR
+├── classified non-brand clicks 與 bounds
+├── qualified sessions
+└── conversion
+
+Guardrails
+├── branded clicks
+├── wrong-locale exposure
+├── revenue／margin
+├── 404／5xx
+└── Core Web Vitals 或重要 UX
+</code></pre>
+<h3 id="141-primary-outcome">14.1 Primary outcome 的選擇</h3>
+<p>它應：</p>
+<ul>
+<li>對 treatment 有合理機制連結。</li>
+<li>在可接受時間內成熟。</li>
+<li>具有足夠資料品質與敏感度。</li>
+<li>與決策者真正要做的行動一致。</li>
+<li>事前固定，不因結果不佳而替換。</li>
+</ul>
+<p>若技術 SEO treatment 主要改善抓取，primary outcome 可是 URL-class request quality；若改
+title，primary outcome 可是 frozen eligible pages 的 unfiltered clicks。只有 query
+classification coverage 足夠、兩 arm 可比較且 unknown policy 已事前固定時，才把
+classified non-brand clicks 升為 primary；否則報 observed component、bounds 與 coverage。
+不是所有實驗都必須以 revenue 為 primary outcome。</p>
+<h2 id="15">15. 效果量與不確定性</h2>
+<h3 id="151-difference-in-means">15.1 Difference in Means</h3>
+<pre><code class="language-text">τ̂ = Ȳ_T − Ȳ_C
+</code></pre>
+<h3 id="152-absolute-relative-lift">15.2 Absolute 與 Relative Lift</h3>
+<pre><code class="language-text">Absolute lift = Ȳ_T − Ȳ_C
+
+Relative lift = (Ȳ_T − Ȳ_C) / Ȳ_C
+</code></pre>
+<p>Control 等於零時，relative lift undefined；接近零時會非常不穩定。必須同時報 absolute
+effect、control baseline 與適用的區間。<code>+4%</code> 也必須明示是 <code>4% relative lift</code>、<code>4
+percentage points</code> 或 <code>4 outcome units</code>。</p>
+<h3 id="153-standard-error-confidence-interval">15.3 Standard Error 與 Confidence Interval</h3>
+<p>兩組近似獨立時：</p>
+<pre><code class="language-text">SE(τ̂)
+= √(s_T²/n_T + s_C²/n_C)
+</code></pre>
+<p>大樣本常見近似：</p>
+<pre><code class="language-text">95% CI ≈ estimate ± 1.96 × SE
+</code></pre>
+<p>這只適用於明示條件下的 normal approximation。有限的獨立 analysis units 可使用
+Welch–Satterthwaite approximation：</p>
+<pre><code class="language-text">ν
+= (s_T²/n_T + s_C²/n_C)²
+  /
+  [(s_T²/n_T)²/(n_T−1)
+   + (s_C²/n_C)²/(n_C−1)]
+
+CI
+= τ̂ ± t_(ν,1−α/2) × SE
+</code></pre>
+<p>Cluster experiment 的 <code>n_T</code>、<code>n_C</code> 是 assignment clusters，不是 page-day rows。少量
+clusters 時，普通 CR0／CR1 standard errors 配 <code>1.96</code> 可能 under-cover；應在 analysis
+plan 中選擇符合原 stratified／paired assignment 的 exact randomization inference、
+CR2 + small-sample degrees-of-freedom correction，或具明確適用條件的 wild cluster
+bootstrap。階層模型也不能修復 assignment、interference 或 treatment-version 錯誤。</p>
+<h3 id="154">15.4 信賴區間的決策用途</h3>
+<p>假設估計的 relative lift 為 <code>+4%</code>，同尺度 95% CI 為 <code>[-2%, +10%]</code>：</p>
+<ul>
+<li>Point estimate 偏正。</li>
+<li>資料仍與小幅傷害相容。</li>
+<li>也與具商業價值的上升相容。</li>
+<li>結論不是「證明有效」，也不是「證明無效」。</li>
+<li>下一步取決於事前最小實用效果、成本、風險、可逆性與繼續蒐集資訊的價值。</li>
+</ul>
+<h2 id="16-p-value">16. <code>p-value</code> 不是成功機率</h2>
+<p><code>p-value</code> 是在統計模型與虛無假設成立時，指定 test statistic 至少與目前觀察值同樣
+極端的機率。它不是：</p>
+<ul>
+<li>假設為真的機率。</li>
+<li>Treatment 有效的機率。</li>
+<li>結果可重現的機率。</li>
+<li>商業重要性的證明。</li>
+<li>無偏設計的替代品。</li>
+</ul>
+<pre><code class="language-text">p &lt; 0.05
+≠ treatment 一定有效
+
+p &gt; 0.05
+≠ treatment 一定無效果
+</code></pre>
+<p>可信決策應同時考慮：</p>
+<pre><code class="language-text">設計有效性
++ 效果量
++ 信賴區間
++ 資料品質
++ 實際價值門檻
++ Guardrails
++ 成本與可逆性
+</code></pre>
+<h2 id="17-powermde">17. Power、MDE 與有效樣本量</h2>
+<h3 id="171">17.1 核心概念</h3>
+<pre><code class="language-text">α
+第一類錯誤容忍值
+
+1−β
+統計功效 (power)
+
+σ
+Outcome 的變異
+
+MDE
+在固定 α、power、變異、樣本與分析方法下，設計可達的最小可偵測效果
+
+n
+各 arm 的獨立 assignment／analysis units 數
+
+δ_practical
+由成本、收益與風險事前定義的最小實用效果
+</code></pre>
+<p>兩組獨立均值、共同 <code>σ</code>、雙尾檢定的 normal approximation：</p>
+<pre><code class="language-text">MDE(n)
+≈ (z_(1−α/2) + z_(1−β))
+  × σ × √(1/n_T + 1/n_C)
+
+等樣本量且以 δ_practical 規劃時：
+
+n_per_group
+≈ 2σ²(z_(1−α/2) + z_(1−β))²
+  / δ_practical²
+</code></pre>
+<p>正確順序是先定義 <code>δ_practical</code>，再檢查設計的 <code>MDE ≤ δ_practical</code>。Count、ratio、
+baseline-adjusted、clustered、repeated-measure 或 sequential designs 應用與最終 estimator
+相同的 design simulation；不可硬套上述獨立均值公式。實驗後由 observed effect 計算的
+「observed power」與 <code>p-value</code> 幾乎重複，不能作為新證據。</p>
+<h3 id="172-cluster-design-effect">17.2 Cluster Design Effect</h3>
+<pre><code class="language-text">近等大小、exchangeable ICC 的簡化式：
+
+DE_equal
+= 1 + (m̄ − 1)ρ
+
+不等大小的常用近似：
+
+DE_unequal
+≈ 1 + {[(1 + CV_m²)m̄] − 1}ρ
+
+effective sample size
+≈ nominal sample size / DE
+</code></pre>
+<ul>
+<li><code>m̄</code>：平均 cluster size。</li>
+<li><code>CV_m</code>：cluster size 的 coefficient of variation。</li>
+<li><code>ρ</code>：針對指定 outcome、window 與 cluster 定義的 intracluster correlation。</li>
+</ul>
+<p><code>N/DE</code> 只是特定 estimator 與假設下的 variance-equivalent heuristic，不是新的 randomized
+cluster count，也不增加 degrees of freedom。<code>ρ</code> 可能正、零或受估計誤差影響；應使用 pilot
+estimate 與 sensitivity range，不可因頁面共享模板就宣稱其必然非零。Cluster size 與 outcome
+或 effect 相關、page-day 又有時間自相關時，優先以 exact cluster-size distribution 與最終
+analysis pipeline 做 power simulation。</p>
+<h3 id="173">17.3 非顯著結果的可能原因</h3>
+<ul>
+<li>真正效果接近零。</li>
+<li>樣本不足。</li>
+<li>Baseline variance 過高。</li>
+<li>Treatment exposure 不足。</li>
+<li>Cluster 數太少。</li>
+<li>Outcome 太晚成熟。</li>
+<li>真實效果相對目前設計太小，導致 power 不足。</li>
+</ul>
+<p>MDE 不是「高於就必定顯著、低於就必定不顯著」的硬閾值。應用 CI 與
+<code>δ_practical</code> 說明資料排除了哪些效果，而非只說「沒有顯著」。</p>
+<h2 id="18-ratio-metrics">18. 長尾、零值與 Ratio Metrics</h2>
+<p>SEO 資料常具有：</p>
+<ul>
+<li>大量零 impressions 或零 clicks。</li>
+<li>少數高流量頁支配總量。</li>
+<li>Overdispersion。</li>
+<li>Page、query、template 與 market clustering。</li>
+<li>Repeated measures 與時間自相關。</li>
+</ul>
+<p>可依問題採用：</p>
+<ul>
+<li>Cluster-level aggregation。</li>
+<li>Bootstrap，但 resampling 必須符合 assignment unit 及原 stratified／paired design。</li>
+<li>Poisson 或 negative binomial model；估 rate 時明示 exposure offset。</li>
+<li>Cluster-aware robust standard errors 與少量 cluster correction。</li>
+<li>Hierarchical model。</li>
+<li>Treatment 前 baseline adjustment。</li>
+</ul>
+<p>模型複雜度不能補救錯誤的 treatment assignment 或不可信的 control。</p>
+<h2 id="19">19. 多重比較與探索性切片</h2>
+<pre><code class="language-text">20 markets × 3 devices × 5 templates × 10 outcomes
+= 3,000 comparisons
+</code></pre>
+<p>若 3,000 個檢定彼此獨立、所有 null 成立且每個使用 <code>α=.05</code>：</p>
+<pre><code class="language-text">E(false positives)
+= 3,000 × .05
+= 150
+
+P(at least one false positive)
+= 1 − .95^3000
+≈ 1
+</code></pre>
+<p>實際切片通常相關，但相關不會使「未定義 family 即逐格挑選」變成有效 confirmatory inference。</p>
+<p>治理方式：</p>
+<ol>
+<li>事前指定 primary outcome、population 與主要比較。</li>
+<li>將其他切片標記為 secondary 或 exploratory。</li>
+<li>在看結果前定義 <code>family_id</code>、hypothesis set、confirmatory／exploratory、<code>α</code>／<code>q</code> 與 decision use。</li>
+<li>依風險選擇 family-wise error rate (FWER) 或 false discovery rate (FDR)。</li>
+<li>記錄 correction method 與 dependency assumptions。</li>
+<li>保存 replication 或獨立 holdout。</li>
+<li>不依顯著與否決定是否揭露市場。</li>
+<li>同時治理 outcome multiplicity 與 sequential peeking。</li>
+</ol>
+<p>Benjamini–Hochberg 控制的是 FDR，不是 FWER；個別 pointwise 95% CI 也不構成
+family-wise 95% simultaneous coverage。探索不是錯誤；把探索性發現包裝成事前假設才是錯誤。</p>
+<h2 id="20">20. 無法隨機化時的設計選單</h2>
+<pre><code class="language-text">Staged／cluster rollout
+Difference-in-Differences
+Interrupted Time Series
+Synthetic Control
+Matching／weighting
+Simple pre-post comparison
+Cross-sectional correlation
+</code></pre>
+<p>這不是由上到下的固定可信度排序。Matching／weighting 也可能是 conditional DiD 的估計元件；
+有強 donor fit 的 Synthetic Control 可能比有破裂 parallel trends 的 DiD 更可信，反之亦然。
+選擇依 treatment unit、可用 comparison、時間結構、識別假設、資料品質、同期事件與 spillover
+決定。方法名稱不會自動建立反事實。</p>
+<h2 id="21-difference-in-differences-did">21. Difference-in-Differences (DiD)</h2>
+<p>兩組兩期、level-scale estimator：</p>
+<pre><code class="language-text">τ̂_2×2
+= (Ȳ_T,post − Ȳ_T,pre)
+− (Ȳ_C,post − Ȳ_C,pre)
+</code></pre>
+<h3 id="211">21.1 直覺</h3>
+<p>若 outcome 本身是 percentage-point rate：</p>
+<pre><code class="language-text">Treatment：20% → 32% = +12 percentage points
+Control：  20% → 28% =  +8 percentage points
+
+DiD
+= 4 percentage points
+</code></pre>
+<p>若 <code>12%</code> 與 <code>8%</code> 是相對成長率，不可直接把答案寫成 <code>4% treatment effect</code>：</p>
+<pre><code class="language-text">Ratio-in-ratios
+= 1.12 / 1.08 − 1
+= 3.7037%
+
+Log-DiD
+= log(1.12) − log(1.08)
+= 0.03637
+</code></pre>
+<p>Level、percentage-point、ratio 與 log scale 回答不同 estimand。Analysis contract 未指定
+effect scale 時，DiD 結果應 fail closed。</p>
+<h3 id="212">21.2 主要假設</h3>
+<ul>
+<li>若未 treatment，兩組在所選 outcome scale 會有平行趨勢。</li>
+<li>沒有只影響 treatment group 的同期事件。</li>
+<li>Group composition 穩定。</li>
+<li>沒有 treatment 前 anticipation，或已明列 anticipation window。</li>
+<li>沒有重大 spillover。</li>
+<li>每個 positively weighted comparison 都有共同 support。</li>
+</ul>
+<p>多個 pre-period、cohort-aware placebo estimates、圖形與 joint test 可評估假設可信度；
+「pre-trend 不顯著」不是平行趨勢已被證明。只保留通過 pretrend test 的分析也可能扭曲
+estimate 與 coverage。</p>
+<h3 id="213-staged-rollout-cohort-time-att">21.3 Staged Rollout 與 Cohort-time ATT</h3>
+<p>對 staggered、一次啟用後持續的 treatment：</p>
+<pre><code class="language-text">G_i
+= 單位 i 首次接受 treatment 的 period；never-treated 為 ∞
+
+D_it
+= 1[t ≥ G_i]
+
+ATT(g,t)
+= E[Y_it(g) − Y_it(∞) | G_i=g],  t ≥ g
+</code></pre>
+<p>每個 <code>(g,t)</code> comparison 只能使用 never-treated，或在 <code>t</code> 尚未 treatment 且不在
+anticipation window 的 not-yet-treated units。沒有合格 comparison 時結果是
+<code>NOT_IDENTIFIED</code>，不是零，也不能拿 already-treated cohort 補上。</p>
+<pre><code class="language-text">Event time
+e = t − g
+
+θ_e
+= Σ_g w_(g,e) ATT(g,g+e)
+
+w_(g,e) ≥ 0
+Σ_g w_(g,e) = 1
+</code></pre>
+<p>Traditional two-way fixed-effects event study 在 staggered adoption 與異質 dynamic effects
+下，可能使用 already-treated units 作 control，產生負權重或污染 leads。應估 cohort-time
+effects 後以事前 nonnegative weights 聚合，或使用對異質效果穩健的
+group-time／interaction-weighted／imputation estimator。每個 event time 要揭露 cohort
+support；多個 event-time estimates 使用 simultaneous bands。</p>
+<p>SEO rollout 也須區分 assignment time、scheduled deploy、earliest possible exposure 與
+first observed crawl。用 first crawl 事後重定 adoption time 會造成 treatment 後選擇。
+推論至少在 adoption／assignment unit 或能涵蓋 serial correlation 的更高層級 cluster。</p>
+<h2 id="22-interrupted-time-series-its">22. Interrupted Time Series (ITS)</h2>
+<p>ITS 是全站 migration、robots／canonical policy 或無法保留同站 control 時的候選設計，
+不是只要有 pre/post series 就自動建立因果。</p>
+<pre><code class="language-text">t_c
+= t − T0
+
+D_t
+= 1[t ≥ T0]
+
+P_t
+= max(0,t_c)
+
+Y_t
+= β0
++ β1·t_c
++ β2·D_t
++ β3·P_t
++ S_t′γ
++ u_t
+</code></pre>
+<ul>
+<li><code>T0</code>：事前固定的第一個完整 post-intervention period。</li>
+<li><code>S_t′γ</code>：事前指定的 day-of-week、month、holiday、Fourier terms 或其他 seasonal mean
+  structure；它不是只靠 standard error 處理的 noise。</li>
+<li><code>u_t</code>：允許 autocorrelation 的 residual process。</li>
+<li><code>β2</code>：<code>T0</code> 相對同一時點 extrapolated untreated trend 的立即 level change。</li>
+<li><code>β3</code>：每個 period 的 post-intervention trend change。</li>
+<li>Horizon <code>h</code> 的效果：<code>β2 + β3h</code>。</li>
+</ul>
+<pre><code class="language-text">Var[β2 + hβ3]
+= Var(β2) + h²Var(β3) + 2hCov(β2,β3)
+</code></pre>
+<p>若 deployment 落在 period 中途，該 partial period 必須依事前規則排除，或使用事前定義的
+exposure fraction／ramp；不可把它編成完整的 <code>D_t=1</code> 後仍把 <code>β2</code> 解讀成完整 period 效果。</p>
+<p>必須處理：</p>
+<ul>
+<li>Seasonality。</li>
+<li>Autocorrelation。</li>
+<li>Algorithm updates。</li>
+<li>Competitor events。</li>
+<li>Tracking changes。</li>
+<li>足夠的 pre/post periods。</li>
+<li>Outcome maturity 與 delayed effects。</li>
+<li>事前固定的 intervention date、functional form 與 changepoint。</li>
+<li>若可取得，未受 treatment 的 comparison series，形成 controlled ITS。</li>
+</ul>
+<p><code>u_t</code> 通常不是 independent noise；standard errors／intervals 必須反映 autocorrelation。
+Seasonality 必須進入 mean structure，不能只放大 standard error。若 intervention 是 gradual
+rollout，<code>D_t</code>／<code>P_t</code> 應換成事前定義的 ramp
+或 distributed-lag exposure，不可看到結果後選最漂亮的 changepoint。若 intervention 與
+重大搜尋演算法、migration 及量測改動完全共時，uncontrolled ITS 無法分離它們，應把結果
+降為 diagnostic，或使用 credible comparison series。</p>
+<h2 id="23-synthetic-control">23. Synthetic Control</h2>
+<p>Synthetic Control 使用多個未 treatment 市場、站點或單位的加權組合，建立 treatment unit 的
+反事實估計。</p>
+<pre><code class="language-text">w_j ≥ 0
+Σ_j w_j = 1
+
+Synthetic outcome
+Ŷ_1t(0)
+= Σ_j w_jY_jt
+
+Post-treatment gap
+τ̂_t
+= Y_1t − Ŷ_1t(0)
+</code></pre>
+<p>適用條件：</p>
+<ul>
+<li>Treatment 單位很少，例如一個 market 或 host。</li>
+<li>有足夠長且穩定的 treatment 前資料。</li>
+<li>Donor pool 未受到相同 treatment 或 spillover。</li>
+<li>能在 treatment 前合理重建 outcome 與 predictors。</li>
+<li>Treatment unit 位於 donor outcomes 的可重建 support，而非依賴極端 extrapolation。</li>
+<li>沒有 treatment 前 anticipation。</li>
+<li><code>T0</code> 沒有只發生於 treatment unit 的 co-intervention、measurement break 或其他 outcome shock。</li>
+</ul>
+<p>Donor pool、predictors、pre-period、weight constraints 與 pre-fit gate 必須在查看 post-treatment
+outcome 前固定。至少報：</p>
+<pre><code class="language-text">pre-treatment RMSPE
+predictor／outcome balance
+donor weights
+post gaps and average gap
+in-space／in-time placebo distribution
+pre/post RMSPE ratio
+leave-one-donor-out sensitivity
+</code></pre>
+<p><code>pre-treatment RMSPE=0</code> 時，pre/post ratio 未定義；若低於事前設定的 numerical-stability
+threshold，也可能任意放大。此時 ratio 必須標成 <code>NOT_AVAILABLE</code>，同報 absolute pre-fit
+與 post-gap，不得暗加 epsilon。</p>
+<p>不可只挑一個「看起來很像」的國家當 control，也不可在看到 treatment 後結果後反覆調整
+權重直到得到期待答案。Donor 受到 treatment、spillover 或重大 idiosyncratic shock 時要排除
+或降級。只有一個 treated unit 時，ordinary regression-style CI 通常沒有正當基礎；placebo
+與 sensitivity evidence 也必須連同 donor 數與 pre-fit quality 解讀。Anticipation、獨有
+co-intervention 或 measurement break 無法排除時，post gap 只能標為 association，不是已識別
+的 causal effect。</p>
+<h2 id="24">24. 搜尋流量下降的事件時間線</h2>
+<p>技術問題、演算法、搜尋呈現、季節需求、migration、競爭與資料錯誤都可能造成下降。</p>
+<pre><code class="language-text">Deploy records
++ Search Console
++ verified crawler logs
++ indexing evidence
++ analytics changes
++ product／pricing events
++ Search Status Dashboard
++ market holidays and demand
+= diagnostic event timeline
+</code></pre>
+<h3 id="241">24.1 演算法更新不是萬用解釋</h3>
+<p>演算法變化可能：</p>
+<ul>
+<li>對 treatment 與 control 影響不同。</li>
+<li>改變 query、page 或 SERP mix。</li>
+<li>產生漸進而非單點效果。</li>
+<li>與 rollout 時間重疊。</li>
+</ul>
+<p>在 regression 中加入一個 update dummy，不會自動消除所有混雜。</p>
+<h2 id="25-seo">25. 全球 SEO 的異質效果</h2>
+<p>全球實驗至少考慮：</p>
+<pre><code class="language-text">country／region
+× language
+× device
+× search type
+× template
+× product availability
+× query intent
+× measurement regime
+</code></pre>
+<h3 id="251">25.1 全球平均可能誤導</h3>
+<ul>
+<li>單一大型市場可能支配 traffic-weighted average。</li>
+<li>各市場效果方向可能相反。</li>
+<li>SERP features、品牌需求與競爭不同。</li>
+<li>Treatment 翻譯品質與發布日期不同。</li>
+<li>當地假日、促銷、法規及供應不同。</li>
+<li>Consent 與量測完整性不同。</li>
+</ul>
+<h3 id="252">25.2 至少報告四種視圖</h3>
+<pre><code class="language-text">Global pooled effect
+├── traffic-weighted effect
+├── market-weighted effect
+├── strategic-market effect
+└── market-level distribution and uncertainty
+</code></pre>
+<ul>
+<li>Traffic-weighted：在 effect scale 與 denominator 一致時，回答 frozen target traffic 的整體影響。</li>
+<li>Market-weighted：回答實際納入 markets 的平均效果，避免大市場完全支配；不自動代表全球市場母體。</li>
+<li>Strategic-market：依預先定義的商業重要性回答投資問題。</li>
+<li>Market-level：揭露異質性與風險。</li>
+</ul>
+<p>若 target 是事前 baseline-traffic-weighted market relative effect，且 market <code>j</code> 的 relative
+effect 是 <code>r_j=(T_j−C_j)/C_j</code>：</p>
+<pre><code class="language-text">w_j,pre
+= B_j,pre / Σ_k B_k,pre
+
+r_target,pre
+= Σ_j w_j,pre r_j
+</code></pre>
+<p><code>B_j,pre</code> 是 market <code>j</code> 全體 frozen eligible population 的 assignment 前 baseline volume，
+不是 control arm 的 realized volume，也不能使用 treatment 造成的 post-period traffic。
+這個 fixed-weight estimand 不等於任意 post-period totals 的 pooled ratio；若 target 是 pooled
+ratio，應直接定義 numerator／denominator aggregate 及其 ratio inference。若 outcome 是
+absolute clicks per eligible page，則 target-page weight 與 traffic weight 回答不同問題，不可
+重複加權。所有 weights 必須滿足 <code>w_j ≥ 0</code>、<code>Σ_jw_j=1</code>，並在 assignment 前保存 source、
+snapshot date、version、effect scale 與 target population。</p>
+<h3 id="253-hreflang-canonical-family">25.3 Hreflang 與 Canonical Family</h3>
+<p>同一內容實體的 locale variants 通常應留在同一 cluster，避免：</p>
+<ul>
+<li>Treatment/control 彼此 hreflang 連接而污染。</li>
+<li>Canonical 將不同版本合併。</li>
+<li>錯誤 locale 進入 control 或 outcome。</li>
+<li>Global link module 同時改變所有市場。</li>
+</ul>
+<p>概念混合：<code>國際 SEO 架構 × 實驗 cluster × 全球效果可轉移性</code></p>
+<h2 id="26-partial-pooling">26. 部分匯集 (Partial Pooling)</h2>
+<p>市場樣本差距大時，資深分析可用 hierarchical model，但要分開觀測估計誤差與真實效果異質性：</p>
+<pre><code class="language-text">hatτ⃗ | θ⃗
+~ MVN(θ⃗, Σ)
+
+θ_j | X_j
+~ Normal(μ + X_jβ, ω²)
+</code></pre>
+<ul>
+<li><code>hatτ_j</code>：market <code>j</code> 在共同 estimand scale 的 observed estimate。</li>
+<li><code>Σ</code>：所有 market estimates 的 sampling covariance matrix；對角線是各 <code>s_j²</code>。</li>
+<li><code>θ_j</code>：latent market effect。</li>
+<li><code>ω²</code>：between-market heterogeneity。</li>
+<li><code>X_j</code>：事前定義的 effect modifiers。</li>
+</ul>
+<p>它可以：</p>
+<ul>
+<li>允許市場效果不同。</li>
+<li>讓小市場從全球共同訊號部分借力。</li>
+<li>降低極端且不穩定的小樣本估計。</li>
+<li>同時保留本地不確定性。</li>
+</ul>
+<p>但不可：</p>
+<ul>
+<li>將未顯著市場自動視為零效果。</li>
+<li>在看結果後任意合併或拆分市場。</li>
+<li>用 global mean 取代在地策略判斷。</li>
+<li>忽略 treatment 實作與量測制度不同。</li>
+</ul>
+<p>Partial pooling 依賴 exchangeability、共同 effect scale 與正確 likelihood。若 FR 使用錯誤
+translation、某 market 的 treatment hash 不同，或 measurement regime 無法 reconciliation，
+那是 treatment-version／fidelity 問題，不應靠 shrinkage 包裝成同一 treatment 的 CATE。
+同一 hreflang family assignment 同時貢獻多個 market estimate 時，off-diagonal covariance
+通常不為零；不可把 <code>Σ</code> 默認成 diagonal。應以 assignment cluster 重抽／推導 joint covariance，
+或直接建立 joint cluster-market model。
+比較兩個 markets 時應直接估 effect contrast；「一個顯著、一個不顯著」不等於兩者效果顯著不同。</p>
+<h2 id="27-attribution-incrementality">27. Attribution 不等於 Incrementality</h2>
+<pre><code class="language-text">Attribution model
+這筆已發生的 conversion，依規則分給哪些 touchpoints？
+
+Causal incrementality
+在明確 population 與 window 中，實施 SEO treatment 相對未實施時，
+expected conversions 或 expected net value 相差多少？
+</code></pre>
+<p>Potential outcomes 無法判定某一筆已發生 conversion 在另一世界是否仍會發生；可識別的
+target 是明確 population、assignment policy 與時間窗的平均反事實差異。</p>
+<p>因此：</p>
+<pre><code class="language-text">Organic-attributed revenue
+≠ SEO incremental revenue
+</code></pre>
+<h3 id="271">27.1 增量貢獻</h3>
+<pre><code class="language-text">Incremental contribution
+= incremental conversions
+× net contribution margin per conversion
+− implementation and maintenance cost
+</code></pre>
+<p>這只在每次 conversion 的 net contribution margin 已包含 revenue、refund、COGS、fulfillment
+及其他預先定義的 variable costs，且 treatment 未重大改變 product mix 時成立。若
+<code>contribution margin</code> 已扣 variable cost，再減一次 <code>incremental variable cost</code> 會 double
+count。較一般的 estimand 是：</p>
+<pre><code class="language-text">Incremental net value
+= E[V^Z(1) − V^Z(0)]
+</code></pre>
+<p>這是 causal estimand；observed contrast
+<code>E[V | Z=1] − E[V | Z=0]</code> 只有在 randomization 或足以支持 exchangeability 的設計下才是其
+estimator。<code>V</code> 必須在同一 unit、population 與 window 內包含事前定義的 revenue、refund、
+variable cost 與 treatment-specific operating cost，避免再扣一次已包含的成本。若 causal
+contrast 是每個 frozen family 的平均 net value，但 implementation cost 是 portfolio total，
+必須先統一尺度：</p>
+<pre><code class="language-text">ΔV_portfolio
+= N_target·ΔV_per_unit
+− C_fixed
+− Σ_i ΔC_i
+</code></pre>
+<p>若 <code>ΔC_i</code> 已包含在 <code>V_i^Z(z)</code>，上式不得再扣一次。所有 <code>N_target</code>、cost window、currency、
+discounting 與 target population 必須事前固定。</p>
+<p>也可加入：</p>
+<ul>
+<li>Refund、return 與 cancellation。</li>
+<li>Support 與 fulfillment cost。</li>
+<li>Retention 或 lifetime value，但需明確時間窗口及假設。</li>
+<li>風險降低，例如錯誤 locale、合規或 outage。</li>
+</ul>
+<p>Revenue lift 很大但 margin 為負，可能不值得推廣；排名或 clicks 沒有上升，但 support cost 明顯下降，也可能有商業價值。</p>
+<h2 id="28">28. 停止、推廣與回滾規則</h2>
+<h3 id="281-scale">28.1 Scale</h3>
+<pre><code class="language-text">Primary effect 達 practical threshold
++ design-compatible CI 排除事前定義的不可接受下行
++ Guardrails 通過
++ Treatment 可穩定營運
++ 增量價值高於完整成本
+</code></pre>
+<p>需明列 effect scale、<code>δ_practical</code>、non-inferiority／harm margin、interval side、multiplicity
+與 sequential policy。Point estimate 達 threshold 並不等於資料已排除低於 threshold 的效果。</p>
+<h3 id="282-continue">28.2 Continue</h3>
+<p>方向可能有價值但資訊不足，且繼續成本與風險可接受。延長前要確認預定 sequential design，不可每天查看直到 <code>p &lt; 0.05</code>。</p>
+<h3 id="283-stop-for-futility">28.3 Stop for Futility</h3>
+<p>即使繼續蒐集，在事前定義的 conditional-power、predictive-probability 或其他
+sequential-futility rule 下，也很難達到 <code>δ_practical</code>。不可在看到不理想結果後臨時選規則。</p>
+<h3 id="284-rollback">28.4 Rollback</h3>
+<p>任何 critical guardrail 超過容忍值，例如：</p>
+<ul>
+<li>Wrong-locale exposure。</li>
+<li>Indexing loss。</li>
+<li>Conversion 或 margin 重大下滑。</li>
+<li><code>404/5xx</code> 或 rendering failure。</li>
+<li>法規、品牌或使用者信任風險。</li>
+</ul>
+<h3 id="285-learn-without-scaling">28.5 Learn without Scaling</h3>
+<p>機制成立但終端價值不足，或市場效果方向差異過大。這仍是有效學習，不應為了宣稱成功而擴大部署。</p>
+<h2 id="29">29. 可重現實驗契約</h2>
+<p>每次實驗保存：</p>
+<pre><code class="language-text">experiment_id
+hypothesis
+decision owner
+eligibility query
+exclusion rules
+frozen eligibility snapshot and sha256
+family／cluster membership version and sha256
+pre-treatment graph version and sha256
+graph edge direction, type, nonnegative-weight unit and normalization
+exposure-mapping version and no_neighbors mapping
+assignment unit
+observation unit
+analysis unit
+inference cluster
+assignment ratio
+assignment policy probabilities and saturation
+strata／matched-pair definition
+restricted-randomization criterion
+assignment algorithm, version, input order and seed
+allowed assignment space checksum
+supported exposure conditions／positivity table
+exact assignment table and sha256
+treatment version and expected hash
+control version
+observed deployment version hash and log
+primary outcome
+secondary outcomes
+mechanism metrics
+guardrails
+estimand
+effect scale and target population／snapshot
+weight formula, normalization, source, snapshot date and version
+analysis window
+δ_practical
+power assumptions, MDE and simulation version
+statistical model
+multiple-testing family, error criterion and sequential policy
+missing-state, reconciliation, bounds and sensitivity policy
+query-classifier source, version, validation error bounds and coverage gate
+stop rule
+data snapshot and extraction version
+data finalization／revision state
+known concurrent events
+decision and rationale
+rollback status
+</code></pre>
+<h3 id="291-reproducibility-notebook">29.1 Reproducibility 不只是 Notebook</h3>
+<p>要能重新建立：</p>
+<pre><code class="language-text">誰符合資格
+→ 如何被指派
+→ 實際收到何版本
+→ 搜尋系統何時暴露
+→ 使用哪份資料
+→ 每個 frozen unit 是 observed zero、missing 或 suppressed
+→ 如何保留 roster、聚合與加權
+→ 如何計算效果
+→ 為何做出決策
+</code></pre>
+<p>只有最後一張圖或 spreadsheet 不能重現因果分析。</p>
+<h2 id="30-title">30. 綜合案例：全球 Title 模板實驗</h2>
+<h3 id="301">30.1 問題</h3>
+<p>全球商品頁 title 缺乏產品屬性；團隊希望加入屬性與市場名稱，提高非品牌搜尋選擇，但擔心截斷、錯誤 locale 與品牌 clicks 下滑。</p>
+<h3 id="302-eligibility">30.2 Eligibility</h3>
+<p>只納入：</p>
+<ul>
+<li>Assignment snapshot 當下為 <code>200</code> 且預期可索引的頁。</li>
+<li>Snapshot 當下穩定 self-canonical。</li>
+<li>Frozen hreflang family 完整，membership 已保存 hash。</li>
+<li>依 assignment 前 inventory contract 預測可供應 60 天。</li>
+<li>Baseline completeness 通過事前固定門檻，missing states 已保存。</li>
+<li>已知排程沒有重疊的 migration 或 template rewrite。</li>
+</ul>
+<p>以上只能用 assignment 前資訊判定。Treatment 後 deindex、stockout、tracking loss 或未預期
+concurrent event 不得用來移除單位；它們保留在 ITT roster，並進入 missingness、guardrail
+與 sensitivity evidence。</p>
+<h3 id="303-unit">30.3 Unit 與分層</h3>
+<pre><code class="language-text">Assignment unit：完整 hreflang product family
+Observation unit：frozen eligible locale page × day
+Analysis unit：family × fixed 28-day calendar window
+Inference cluster：hreflang product family
+Matched／stratified features：
+category
+× pre-treatment family-impression bin
+× pre-treatment family-device-mix bin
+Market：事前 effect modifier，不作跨 market family 的 assignment stratum
+Assignment：family-cluster randomization
+</code></pre>
+<h3 id="304-outcomes">30.4 Outcomes</h3>
+<pre><code class="language-text">Primary
+Unfiltered organic clicks per frozen eligible page
+
+Mechanism
+Impressions、CTR、known-query click coverage、average title length
+
+Secondary
+Classifier-defined non-brand clicks + unknown bounds + misclassification sensitivity
+Qualified sessions、conversion、net contribution
+
+Guardrails
+Brand clicks、wrong-locale landing、indexing、title truncation、revenue
+</code></pre>
+<h3 id="305">30.5 時間</h3>
+<ul>
+<li>Assignment origin 與 scheduled deployment origin 在 experiment registry 固定。</li>
+<li>主要 ITT 以 calendar window 計算。</li>
+<li>Logs 與 Search Console 用於 exposure diagnostics。</li>
+<li>不因某頁尚未重抓而將它從 treatment group 移除。</li>
+<li>不以 first observed crawl 重新定義每頁的 primary treatment time。</li>
+</ul>
+<h3 id="306">30.6 分析</h3>
+<ul>
+<li>依原始 family-cluster assignment 比較 treatment/control。</li>
+<li>少量 matched pairs 優先使用符合原 assignment space 的 randomization inference；
+  cluster-level t／CR2 作事前 sensitivity。</li>
+<li>同報 absolute effect、relative lift 與 CI。</li>
+<li>預先定義 page-average、cluster-average、baseline-traffic-weighted 與 market-weighted estimands。</li>
+<li>CTR 使用 cluster-level ratio inference，並同報 numerator／denominator。</li>
+<li>Non-brand outcome 報 classification coverage、unknown 與 effect bounds。</li>
+<li>市場切片採 multiple-testing policy，探索結果另標記。</li>
+<li>Organic attribution 與 incremental estimate 分開報告。</li>
+</ul>
+<h3 id="307">30.7 決策</h3>
+<p>下列只是 decision-record 形狀，不是沒有資料與計算的實證結果：</p>
+<pre><code class="language-text">Global pooled：&lt;estimate, interval, scale&gt;
+Baseline-traffic-weighted：&lt;estimate, frozen weight snapshot&gt;
+Market-weighted：&lt;estimate, included-market population&gt;
+FR：observed treatment hash 與共同 contract 不符
+JP：&lt;estimate, interval, cluster count&gt;
+</code></pre>
+<p>若 FR 發生錯誤翻譯，這是 hidden treatment version／implementation-fidelity failure，不是
+「相同 title treatment 在 FR 的效果」。FR 仍保留在 primary ITT；回滾並修正資料契約後，
+需另行 replication 才能估共同 treatment version 的 FR CATE。任何 scale、continue 或
+rollback 決定都必須由實際 dataset、analysis output、threshold、interval、guardrail 與成本
+證據產生；不能從上述 placeholder 推導。</p>
+<p>概念混合：<code>搜尋意圖 × Title 設計 × Hreflang 架構 × Cluster 實驗 × 全球投資</code></p>
+<h2 id="31_1">31. 從抓取治理延伸到因果判讀</h2>
+<p>承接 <code>1.8.0</code> 的 removed-product URL class：</p>
+<h3 id="311-treatment">31.1 Treatment</h3>
+<ul>
+<li>無等價替代頁回 <code>404/410</code>。</li>
+<li>從 links、sitemap 與 structured data 移除。</li>
+<li>有真正 successor 才 redirect。</li>
+</ul>
+<h3 id="312">31.2 直接驗收</h3>
+<ul>
+<li>Deleted products 的 <code>200 soft 404</code> 降至零。</li>
+<li>Sitemap 不再列 removed URLs。</li>
+<li>Internal links 不再指 removed class。</li>
+<li>Deployment、HTTP 與 logs 符合設計。</li>
+</ul>
+<h3 id="313">31.3 機制結果</h3>
+<ul>
+<li>Verified crawler 對 removed class 的 requests 隨時間下降。</li>
+<li>Redirect chains 下降。</li>
+<li>Active products 的 crawl 與 server health 未惡化。</li>
+</ul>
+<h3 id="314">31.4 因果限制</h3>
+<p>即使 active product indexing 或 clicks 隨後上升，也不能直接宣稱：</p>
+<pre><code class="language-text">removed-class requests 下降
+→ crawl capacity 一比一轉移
+→ active products 被索引
+→ clicks 上升
+</code></pre>
+<p>每個箭頭都需機制證據與可信比較。最可靠的首個結論可能只是：</p>
+<pre><code class="language-text">站方成功移除錯誤 URL class，且未傷害重要頁面。
+</code></pre>
+<p>這已是可驗證成果，不必誇大為排名因果效果。</p>
+<h2 id="32">32. 常見錯誤與修正</h2>
+<h3 id="_2">錯誤一：改版後上升就是改版效果</h3>
+<p>修正：建立 control、隨機化或具明確識別假設的準實驗。</p>
+<h3 id="p-005">錯誤二：<code>p &gt; 0.05</code> 代表沒有作用</h3>
+<p>修正：報 effect、CI、事前 <code>δ_practical</code> 與設計時 MDE，說明哪些效果仍與資料相容；不報
+由 observed effect 反推的 post-hoc power。</p>
+<h3 id="p-005_1">錯誤三：<code>p &lt; 0.05</code> 代表一定有效</h3>
+<p>修正：先檢查 assignment、污染、資料品質、效果大小及商業門檻。</p>
+<h3 id="relative-lift">錯誤四：只報 relative lift</h3>
+<p>修正：同報 absolute effect、control baseline 與不確定性。</p>
+<h3 id="primary-metric">錯誤五：實驗後才選 primary metric</h3>
+<p>修正：在 assignment 前保存 outcome hierarchy 與 decision rule。</p>
+<h3 id="_3">錯誤六：從數千切片挑正向市場</h3>
+<p>修正：預先限定主要比較，探索結果套用多重比較治理並另行複驗。</p>
+<h3 id="impressions">錯誤七：把 impressions 當獨立樣本數</h3>
+<p>修正：依真正 treatment unit 與 cluster 結構估計不確定性。</p>
+<h3 id="_4">錯誤八：只分析已重抓或已索引頁</h3>
+<p>修正：Primary analysis 保留 ITT，exposure analysis 作機制與敏感度補充。</p>
+<h3 id="ga4-organic-revenue">錯誤九：把 GA4 organic revenue 當增量營收</h3>
+<p>修正：分開 attribution 與 causal incrementality。</p>
+<h3 id="gsc-clicks-ga-sessions">錯誤十：強迫 GSC clicks 與 GA sessions 相等</h3>
+<p>修正：記錄定義差異，建立 reconciliation range 與異常診斷。</p>
+<h3 id="canonicalhreflang-internal-link-spillover">錯誤十一：忽略 canonical、hreflang 與 internal-link spillover</h3>
+<p>修正：依搜尋與網站關係選擇 cluster，不只依資料表列數分組。</p>
+<h3 id="_5">錯誤十二：將單一大市場結果直接推廣全球</h3>
+<p>修正：報不同權重 estimand、market-level effects 與 transportability 限制。</p>
+<h3 id="average-position-outcome">錯誤十三：以 average position 作唯一 outcome</h3>
+<p>修正：同看 impressions、clicks、query mix、page mix 及業務結果。</p>
+<h3 id="_6">錯誤十四：全站上線後用前後比較宣稱成功</h3>
+<p>修正：保留 rollout waves、外部 control 或適合的 time-series design。</p>
+<h3 id="migration-tracking-change">錯誤十五：實驗期間同時 migration、內容重寫與 tracking change</h3>
+<p>修正：縮小 treatment，固定 measurement contract，建立 concurrent-event timeline。</p>
+<h3 id="_7">錯誤十六：資料未成熟就停止</h3>
+<p>修正：事前定義 crawler、indexing 與 outcome maturation window。</p>
+<h3 id="_8">錯誤十七：每天查看，顯著就停</h3>
+<p>修正：預先設計固定窗口或正確 sequential testing method。</p>
+<h3 id="_9">錯誤十八：模型越複雜越可信</h3>
+<p>修正：識別設計、資料生成機制與實作完整性優先於模型複雜度。</p>
+<h3 id="query">錯誤十九：將未回傳 query 當成非品牌或零</h3>
+<p>修正：以相同 scope 的 unfiltered totals reconciliation，保留 unknown，報 classification
+coverage 與 non-brand bounds；無法 reconciliation 時標 <code>NOT_AVAILABLE</code>。</p>
+<h3 id="post-treatment-traffic">錯誤二十：用 post-treatment traffic 決定市場權重</h3>
+<p>修正：在 assignment 前凍結 weight source、snapshot、effect scale 與 target population；
+post-treatment weight 必須 fail closed。</p>
+<h3 id="cluster-se-spillover">錯誤二十一：Cluster SE 可以修復 spillover</h3>
+<p>修正：Cluster SE 只處理 covariance；另外凍結 graph、定義 exposure mapping，並驗證
+partial-interference／cross-arm hard relations。</p>
+<h3 id="staggered-rollout-twfe">錯誤二十二：Staggered rollout 直接套傳統 TWFE</h3>
+<p>修正：估 cohort-time <code>ATT(g,t)</code>，只用 never／not-yet-treated comparisons，再以事前
+nonnegative weights 聚合；沒有 comparison 時輸出 <code>NOT_IDENTIFIED</code>。</p>
+<h3 id="mde">錯誤二十三：把 MDE 當商業成功門檻</h3>
+<p>修正：<code>δ_practical</code> 由決策先定義；MDE 只描述固定設計的敏感度。決策比較 effect／CI、
+<code>δ_practical</code>、harm margin、guardrails 與成本。</p>
+<h3 id="treatment-version">錯誤二十四：把 treatment-version 錯誤當市場異質性</h3>
+<p>修正：比較 expected／observed treatment hashes；primary ITT 保留 fidelity failure，但不可
+將錯誤翻譯或不同 template recipe 解讀成同一 treatment 的 market CATE。</p>
+<h2 id="33-hands-on-seo">33. Hands-on 橋接：SEO 衡量證據實驗室</h2>
+<p>本章的公式不能只靠閱讀驗收。<a href="2.1.0-seo-measurement-evidence-lab.html">2.1.0 — SEO 衡量與因果證據實驗室</a>
+使用 <code>6</code> 組 matched pairs 與完全 synthetic CSV，重播 frozen roster、declared assignment
+unit／assignment hash、missing states、ratio、small-cluster inference、claims 與 decision gate。</p>
+<p>第 30 節的 confirmatory target 是 frozen pages 的 page-average ITT；lab 的固定答案刻意驗證
+每個 matched pair 等權的 cluster-rate ITT。Fixture 中各 cluster 都有 <code>100</code> 個 eligible
+pages，所以兩者數值剛好相同，但這不證明兩種 estimands 可互換；實務資料若 cluster sizes
+不同，必須依 registry 的 page weights 另算 page-average。</p>
+<p>每個 fixture 都包含：</p>
+<pre><code class="language-text">experiment.csv
+clusters.csv
+exposures.csv
+outcomes.csv
+claims.csv
+hypotheses.csv
+</code></pre>
+<h3 id="331">33.1 先證明錯誤設計會失敗</h3>
+<p><code>執行目的：</code>確認 verifier 能拒絕 roster／assignment hash drift、assigned-ineligible、
+observation-unit mismatch、missing-as-zero、post-treatment selection、ratio／multiplicity／
+inference／decision contract 錯誤、treatment-version mismatch 與無識別依據的 claim。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">cd /Users/shuk/projects/research/seo
+broken_status=0
+python3 scripts/verify_seo_measurement_lab.py --fixture broken \
+  &gt; /tmp/seo-measurement-broken.txt \
+  2&gt; /tmp/seo-measurement-broken.stderr \
+  || broken_status=&quot;$?&quot;
+test &quot;$broken_status&quot; -eq 1
+test ! -s /tmp/seo-measurement-broken.stderr
+diff -u labs/seo-measurement/expected/broken-diagnostics.txt \
+  /tmp/seo-measurement-broken.txt
+</code></pre>
+<p>因 expected failure 會回 exit <code>1</code>，<code>||</code> branch 只負責立即保存 <code>$?</code>；不可讓 <code>set -e</code>
+提前終止證據流程，也不可接受其他 nonzero status。</p>
+<p><code>預期結果：</code>stdout 是 sorted unique <code>CODE|subject</code>，與 golden diagnostics byte-for-byte
+相同；stderr 為空。</p>
+<p><code>失敗處理：</code>若 exit code、順序或 golden 不同，先檢查 fixture schema 與單一 invariant；
+不得刪除 negative row、放寬 gate 或只改 golden 取得綠燈。</p>
+<p><code>證據產物：</code> <code>/tmp/seo-measurement-broken.txt</code>、
+<code>/tmp/seo-measurement-broken.stderr</code> 與 shell exit record。</p>
+<h3 id="332">33.2 重算固定答案</h3>
+<p><code>執行目的：</code>證明 fixed fixture 的 <code>clicks_per_eligible_page</code>、equal-pair cluster-rate
+calendar ITT、few-cluster uncertainty、missingness bounds 與 <code>CONTINUE</code> decision 可由資料重算。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">fixed_status=0
+python3 scripts/verify_seo_measurement_lab.py --fixture fixed \
+  &gt; /tmp/seo-measurement-fixed.txt \
+  2&gt; /tmp/seo-measurement-fixed.stderr \
+  || fixed_status=&quot;$?&quot;
+test &quot;$fixed_status&quot; -eq 0
+test ! -s /tmp/seo-measurement-fixed.stderr
+diff -u labs/seo-measurement/expected/fixed-report.txt \
+  /tmp/seo-measurement-fixed.txt
+</code></pre>
+<p><code>預期結果：</code>exit <code>0</code>，stdout 與 <code>fixed-report.txt</code> 完全相同，stderr 為空。</p>
+<p><code>失敗處理：</code>先定位第一個不一致的 assignment、estimand、weight、missing state 或
+rounding contract；不得用人工 spreadsheet 覆蓋 verifier output。</p>
+<p><code>證據產物：</code> <code>/tmp/seo-measurement-fixed.txt</code>、
+<code>/tmp/seo-measurement-fixed.stderr</code> 與 shell exit record。</p>
+<h3 id="333-suite">33.3 回滾與完整 Suite</h3>
+<p><code>執行目的：</code>證明 rollback 重建 last-known-good analysis，且完整 suite 同時驗證預期失敗、
+固定答案與 byte parity。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">rollback_status=0
+python3 scripts/verify_seo_measurement_lab.py --fixture rollback \
+  &gt; /tmp/seo-measurement-rollback.txt \
+  2&gt; /tmp/seo-measurement-rollback.stderr \
+  || rollback_status=&quot;$?&quot;
+test &quot;$rollback_status&quot; -eq 0
+test ! -s /tmp/seo-measurement-rollback.stderr
+diff -u /tmp/seo-measurement-fixed.txt \
+  /tmp/seo-measurement-rollback.txt
+
+suite_status=0
+python3 scripts/verify_seo_measurement_lab.py \
+  &gt; /tmp/seo-measurement-suite.txt \
+  2&gt; /tmp/seo-measurement-suite.stderr \
+  || suite_status=&quot;$?&quot;
+test &quot;$suite_status&quot; -eq 0
+test ! -s /tmp/seo-measurement-suite.stderr
+test &quot;$(tail -n 1 /tmp/seo-measurement-suite.txt)&quot; = &quot;verification: PASS&quot;
+</code></pre>
+<p><code>預期結果：</code>rollback exit <code>0</code> 且與 fixed analysis byte-equivalent；完整 suite 最後輸出
+<code>verification: PASS</code>。</p>
+<p><code>失敗處理：</code>停止 scale decision，保留 broken／fixed／rollback 原始 evidence，將狀態設為
+<code>HOLD</code>，修復後從 broken negative test 重新執行。</p>
+<p><code>證據產物：</code> <code>/tmp/seo-measurement-rollback.txt</code>、各 command 的 stderr／exit record 與
+<code>/tmp/seo-measurement-suite.txt</code>。</p>
+<p>Synthetic fixture 的 <code>PASS</code> 只證明教材定義的資料與分析 invariant。它不能證明 production
+assignment 正確、Google 已重抓／索引、真實效果存在，或下一個市場可直接 transport。</p>
+<h2 id="34">34. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    B[&quot;業務決策&quot;] --&gt;|&quot;定義可行動問題&quot;| E[&quot;Estimand&quot;]
+    E --&gt;|&quot;指定 treatment、population、window&quot;| D[&quot;實驗或準實驗設計&quot;]
+    M[&quot;指標契約&quot;] --&gt;|&quot;定義 outcome 與 guardrails&quot;| D
+    GSC[&quot;Search Console&quot;] --&gt;|&quot;搜尋呈現與互動&quot;| DATA[&quot;版本化分析資料&quot;]
+    LOG[&quot;Logs 與 indexing evidence&quot;] --&gt;|&quot;機制與 exposure&quot;| DATA
+    GA[&quot;GA4 與 product analytics&quot;] --&gt;|&quot;站內行為&quot;| DATA
+    CRM[&quot;CRM 與 Finance&quot;] --&gt;|&quot;商業成果&quot;| DATA
+    D --&gt;|&quot;assignment 與識別假設&quot;| EST[&quot;效果估計&quot;]
+    DATA --&gt;|&quot;提供觀測&quot;| EST
+    C[&quot;季節、演算法、競爭與產品改動&quot;] --&gt;|&quot;混雜與同期事件&quot;| EST
+    S[&quot;Spillover、污染與未遵從&quot;] --&gt;|&quot;限制識別&quot;| EST
+    EST --&gt;|&quot;effect、CI、heterogeneity&quot;| DEC[&quot;決策&quot;]
+    DEC --&gt;|&quot;Scale、Continue、Stop、Rollback&quot;| B
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">可信 SEO 決策
+= 清楚的指標契約
+× 明確的反事實與 estimand
+× 合適的 treatment unit
+× 可辯護的識別設計
+× 效果量與不確定性
+× 資料品質與全球異質性
+× 事前決策規則
+× 可重現的部署與分析證據
+</code></pre>
+<h2 id="35">35. 章末檢核</h2>
+<ul>
+<li>衡量、歸因、因果推論與增量有何不同？</li>
+<li>為何要先定義 decision 與 estimand，再選指標？</li>
+<li>Crawl、index、impression、click、session 與 revenue 各回答什麼問題？</li>
+<li>Search Console clicks 為何不等於 GA4 sessions？</li>
+<li>Aggregate CTR 與 mean page CTR 有何差異？</li>
+<li>Zero-impression page 的 CTR 為何是 undefined，而不是零？</li>
+<li>Search Console branded filter、站方分類與 unknown query 各有哪些邊界？</li>
+<li>Counterfactual 為何無法直接觀察？</li>
+<li>ATE、ATT、ITT 與 CATE 各代表什麼？</li>
+<li>為何 <code>Y_i(1),Y_i(0)</code> 暗中需要 SUTVA？有 spillover 時如何改寫？</li>
+<li>Confounder、mediator 與 collider 為何不能混淆？</li>
+<li>SEO 為何常需 cluster randomization？</li>
+<li>為何 impressions 數量不等於有效樣本量？</li>
+<li>Assignment、deployment、exposure 與 compliance 有何差異？</li>
+<li>只分析已重抓頁面會產生什麼風險？</li>
+<li>Absolute lift、relative lift 與 CI 應如何共同解讀？</li>
+<li><code>p &lt; 0.05</code> 為何不是 treatment 成功機率？</li>
+<li>Power、MDE 與 cluster design effect 有何關係？</li>
+<li><code>δ_practical</code> 與 MDE 為何不能互換？</li>
+<li>少量 clusters 為何不能直接使用普通 CRSE 與 <code>1.96</code>？</li>
+<li>多重比較如何製造看似成功的市場切片？</li>
+<li>DiD 的 parallel trends 假設是什麼？</li>
+<li>Staggered adoption 為何不能任意把 already-treated cohort 當 control？</li>
+<li>ITS 如何區分 level change 與 trend change？</li>
+<li>Synthetic Control 何時比單一 comparison market 合理？</li>
+<li>為何全球 pooled effect 可能沒有策略意義？</li>
+<li>Traffic-weighted 與 market-weighted effect 回答哪些不同問題？</li>
+<li>Sampling variance 與 between-market heterogeneity 在 partial pooling 中如何分開？</li>
+<li>Attribution revenue 為何不等於 incremental revenue？</li>
+<li>Scale、continue、futility、rollback 與 learn-without-scaling 如何區分？</li>
+<li>一個 SEO 實驗需要保存哪些資料才能重現？</li>
+</ul>
+<h2 id="_10">參考來源</h2>
+<h3 id="google-search-console-search-central">Google Search Console 與 Search Central</h3>
+<ul>
+<li><a href="https://support.google.com/webmasters/answer/7576553" target="_blank" rel="noopener noreferrer">Google Search Console Help — Performance report</a></li>
+<li><a href="https://support.google.com/webmasters/answer/17011259" target="_blank" rel="noopener noreferrer">Google Search Console Help — Performance dimensions and data groupings</a></li>
+<li><a href="https://support.google.com/webmasters/answer/16984139?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Generative AI performance report</a></li>
+<li><a href="https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports" target="_blank" rel="noopener noreferrer">Google Search Central — Generative AI performance reports launch</a></li>
+<li><a href="https://support.google.com/webmasters/answer/16908024?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Search generative AI control</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" target="_blank" rel="noopener noreferrer">Google Search Central — Optimizing for generative AI</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/ai-features" target="_blank" rel="noopener noreferrer">Google Search Central — AI features and your website</a></li>
+<li><a href="https://developers.google.com/search/blog/2025/11/search-console-branded-filter" target="_blank" rel="noopener noreferrer">Google Search Central — Introducing the branded queries filter</a></li>
+<li><a href="https://support.google.com/webmasters/answer/7042828" target="_blank" rel="noopener noreferrer">Google Search Console Help — Impressions, position, and clicks</a></li>
+<li><a href="https://developers.google.com/webmaster-tools/v1/searchanalytics/query" target="_blank" rel="noopener noreferrer">Google Search Console API — Search Analytics: query</a></li>
+<li><a href="https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics" target="_blank" rel="noopener noreferrer">Google Search Console API — Query your search traffic data</a></li>
+<li><a href="https://support.google.com/webmasters/answer/12918484" target="_blank" rel="noopener noreferrer">Google Search Console Help — Bulk data export</a></li>
+<li><a href="https://support.google.com/webmasters/answer/12917991" target="_blank" rel="noopener noreferrer">Google Search Console Help — Bulk data export tables</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/website-testing" target="_blank" rel="noopener noreferrer">Google Search Central — Website testing and Google Search</a></li>
+<li><a href="https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops" target="_blank" rel="noopener noreferrer">Google Search Central — Debug drops in Google Search traffic</a></li>
+<li><a href="https://status.search.google.com/" target="_blank" rel="noopener noreferrer">Google Search Status Dashboard</a></li>
+</ul>
+<h3 id="google-analytics">Google Analytics 與量測</h3>
+<ul>
+<li><a href="https://support.google.com/webmasters/answer/17010575?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Search Console and other-tool data differences</a></li>
+<li><a href="https://support.google.com/analytics/answer/9756891" target="_blank" rel="noopener noreferrer">Google Analytics Help — Default channel groups</a></li>
+<li><a href="https://support.google.com/analytics/answer/10596866" target="_blank" rel="noopener noreferrer">Google Analytics Help — Attribution models</a></li>
+<li><a href="https://support.google.com/analytics/answer/9191807" target="_blank" rel="noopener noreferrer">Google Analytics Help — GA4 sessions</a></li>
+<li><a href="https://support.google.com/analytics/answer/9358801" target="_blank" rel="noopener noreferrer">Google Analytics Help — BigQuery Export</a></li>
+<li><a href="https://support.google.com/analytics/answer/7029846" target="_blank" rel="noopener noreferrer">Google Analytics Help — BigQuery Export schema</a></li>
+<li><a href="https://support.google.com/analytics/answer/9383630" target="_blank" rel="noopener noreferrer">Google Analytics Help — Data thresholds</a></li>
+<li><a href="https://developers.google.com/tag-platform/security/guides/consent" target="_blank" rel="noopener noreferrer">Google for Developers — Consent mode</a></li>
+</ul>
+<h3 id="_11">統計、實驗與因果推論</h3>
+<ul>
+<li><a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">American Statistical Association — Statement on Statistical Significance and P-Values</a></li>
+<li><a href="https://doi.org/10.1080/00031305.2019.1583913" target="_blank" rel="noopener noreferrer">The American Statistician — Moving to a World Beyond p &lt; 0.05</a></li>
+<li><a href="https://miguelhernan.org/whatifbook" target="_blank" rel="noopener noreferrer">Hernán and Robins — Causal Inference: What If</a></li>
+<li><a href="https://doi.org/10.1037/h0037350" target="_blank" rel="noopener noreferrer">Rubin — Estimating Causal Effects of Treatments in Randomized and Nonrandomized Studies</a></li>
+<li><a href="https://doi.org/10.1093/biomet/82.4.669" target="_blank" rel="noopener noreferrer">Pearl — Causal Diagrams for Empirical Research</a></li>
+<li><a href="https://doi.org/10.1515/jci-2012-0002" target="_blank" rel="noopener noreferrer">VanderWeele and Hernán — Causal Inference Under Multiple Versions of Treatment</a></li>
+<li><a href="https://doi.org/10.1214/16-AOAS1005" target="_blank" rel="noopener noreferrer">Aronow and Samii — Estimating Average Causal Effects Under General Interference</a></li>
+<li><a href="https://doi.org/10.1016/j.jeconom.2020.12.001" target="_blank" rel="noopener noreferrer">Callaway and Sant’Anna — Difference-in-Differences with Multiple Time Periods</a></li>
+<li><a href="https://doi.org/10.1016/j.jeconom.2020.09.006" target="_blank" rel="noopener noreferrer">Sun and Abraham — Event Studies with Heterogeneous Treatment Effects</a></li>
+<li><a href="https://doi.org/10.1198/jasa.2009.ap08746" target="_blank" rel="noopener noreferrer">Abadie, Diamond, and Hainmueller — Synthetic Control Methods</a></li>
+<li><a href="https://doi.org/10.1093/ije/dyl129" target="_blank" rel="noopener noreferrer">Eldridge, Ashby, and Kerry — Unequal Cluster Sizes</a></li>
+<li><a href="https://doi.org/10.1080/07350015.2016.1247004" target="_blank" rel="noopener noreferrer">Pustejovsky and Tipton — Small-sample Cluster-robust Variance Estimation</a></li>
+<li><a href="https://doi.org/10.1145/3219819.3219919" target="_blank" rel="noopener noreferrer">Deng, Knoblich, and Lu — Applying the Delta Method in Metric Analytics</a></li>
+<li><a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" target="_blank" rel="noopener noreferrer">Benjamini and Hochberg — Controlling the False Discovery Rate</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/" target="_blank" rel="noopener noreferrer">NIST/SEMATECH — e-Handbook of Statistical Methods</a></li>
+</ul>
+<h3 id="_12">來源查核紀錄</h3>
+<p>查核日期：<code>2026-07-24</code>。</p>
+<ul>
+<li>Search Console branded／non-branded filter 已更新為所有 eligible sites 可用，但仍受
+  top-level property、資料量、AI-assisted misclassification 與 query-data limits 約束。</li>
+<li>Generative AI performance report 仍為 subset rollout；dedicated view 合併 AI Overviews／
+  AI Mode impressions，文件化 page／country／date／device，但不提供同報表 clicks／CTR／
+  average position／query，且已包含在 Web totals。</li>
+<li>Search generative AI property control 亦為 limited rollout；Include／Exclude Search AI
+  display 與 grounding 不影響 classic Search 或 training，不能與 <code>Google-Extended</code> 混用。</li>
+<li>Dedicated AI、Web aggregate、GA4 Organic 與 manual observation 沒有共同逐列 denominator；
+  UI <code>~</code>／<code>-</code> export <code>0</code> 仍必須保留 raw availability state。</li>
+<li>Query anonymization、table truncation、API top rows、canonical aggregation 與資料
+  finalization 是量測邊界；它們不是可填零的缺值。</li>
+<li>Cluster、ratio、interference、staggered DiD、Synthetic Control 與 partial pooling 的公式
+  是統計設計契約，不是 Google 產品行為。</li>
+</ul>
+<p>本章的 metric contract、experiment registry、global weighting、decision rule 與 owner model
+是站方衡量治理框架，不是 Google 排名公式。Google 官方來源支持 Search Console、GA4、
+網站測試及搜尋流量診斷的產品行為與資料定義；特定 SEO 行動的因果效果，仍必須由隨機
+實驗或具明確識別假設的準實驗建立。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

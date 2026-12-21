@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="5.3.0 — 文件簽署與指示控制" />
+  <title>5.3.0 — 文件簽署與指示控制 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/5.3.0-document-signing-and-instruction-controls.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>5.3.0 — 文件簽署與指示控制</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#5301">5.3.0.1 本章成果</a></li><li><a href="#5302">5.3.0.2 適用與不適用</a></li><li><a href="#5303">5.3.0.3 分析框架</a><ul><li><a href="#53031">5.3.0.3.1 簽署有效性五層</a></li><li><a href="#53032">5.3.0.3.2 指示風險分級</a></li></ul></li><li><a href="#5304">5.3.0.4 逐步操作（實際操作）</a></li><li><a href="#5305">5.3.0.5 風險與失敗模式</a></li><li><a href="#5306">5.3.0.6 成立後檢查</a></li><li><a href="#5307">5.3.0.7 退出或重評</a></li><li><a href="#5308">5.3.0.8 術語解釋</a></li><li><a href="#5309">5.3.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="530">5.3.0 — 文件簽署與指示控制</h1>
+<ul>
+<li>版本：<code>5.3.0</code></li>
+<li>層級：法律文件、電子簽署與認證指示控制</li>
+<li>前置章節：<a href="5.2.0-account-opening-and-onboarding.html">5.2.0 帳戶開立與客戶審查</a></li>
+<li>適用法域：跨法域通用基線；簽署形式、見證、公證、認證、電子簽署及授權效力以文件準據法、簽署地、實體成立地及接收機構要求為準</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：專案團隊只管理簽署包、版本、權限、回執與例外；不代簽、不保管簽章憑證、私鑰、密碼或 OTP，不接收或轉送可成交、可付款或可改權限的指示</li>
+<li>下一步：<a href="5.4.0-funding-and-cross-border-transfer.html">5.4.0 入金與跨境匯款</a></li>
+</ul>
+<h2 id="5301">5.3.0.1 本章成果</h2>
+<p>本章建立兩條互相連結但不得混用的證據鏈：</p>
+<pre><code class="language-text">文件簽署：核准版本 → 權限確認 → 合法形式 → 簽署事件 → 完整性驗證 → 正式接受
+操作指示：授權人 → 認證渠道 → 完整欄位 → maker-checker → 機構確認 → 可撤銷狀態紀錄
+</code></pre>
+<p>完成後應有：</p>
+<ul>
+<li><code>Document Authority Matrix</code>：誰以何種身分簽哪一份文件。</li>
+<li><code>Signing Pack Manifest</code>：每份文件的版本、雜湊值、頁數、附件及形式要求。</li>
+<li><code>Instruction Control Sheet</code>：允許的指示類型、渠道、權限、限額與驗證方式。</li>
+<li>簽署、提交、接受、拒絕、取消及變更的完整時間線。</li>
+</ul>
+<h2 id="5302">5.3.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>開戶、信託、公司、投資管理、保管、融資、交易或資產移轉文件。</li>
+<li>董事、受託人、保護人、帳戶持有人或授權簽署人的正式決議與指示。</li>
+<li>紙本、電子簽署、見證、公證、領事認證或其他認證流程。</li>
+<li>付款、交易、受益人、地址、聯絡資料或權限的新增、修改與撤銷。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>空白簽名頁、未附附件、未定稿、未標日期或可被事後替換的文件。</li>
+<li>代簽、偽簽、倒簽、複製簽名圖像或假冒見證。</li>
+<li>以未認證電郵、即時通訊、語音留言或轉寄訊息發出可執行指示。</li>
+<li>共用帳戶、共用 OTP、遠端控制客戶裝置或由專案團隊保管登入資料。</li>
+<li>在授權、法律形式、版本或受益人資料有疑問時先行操作。</li>
+</ul>
+<h2 id="5303">5.3.0.3 分析框架</h2>
+<h3 id="53031">5.3.0.3.1 簽署有效性五層</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層次</th>
+<th>核對問題</th>
+<th>證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件</td>
+<td>是否為最終完整版本，所有附件、日期及關鍵欄位是否存在</td>
+<td>受控 PDF、版本、頁數、雜湊值</td>
+</tr>
+<tr>
+<td>人</td>
+<td>簽署人身分是否已由可靠方式核實</td>
+<td>KYC、身分核驗或公證紀錄</td>
+</tr>
+<tr>
+<td>權</td>
+<td>簽署人是否以正確身分具有當期權限</td>
+<td>章程、契據、決議、授權書、任命</td>
+</tr>
+<tr>
+<td>形式</td>
+<td>準據法與接收人是否接受該簽署、見證及認證方式</td>
+<td>法律確認、提供者書面要求</td>
+</tr>
+<tr>
+<td>意願與完整性</td>
+<td>是否知情自願，簽後文件是否未被修改</td>
+<td>電子審計軌跡、封存副本、驗證結果</td>
+</tr>
+</tbody>
+</table></div>
+<p>電子形式是否有效不是單靠平台名稱判斷；必須先確認該類文件沒有被適用法律排除，所用方法足以識別簽署人、表明其意圖並保持紀錄可靠可取用。</p>
+<h3 id="53032">5.3.0.3.2 指示風險分級</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>級別</th>
+<th>指示例子</th>
+<th>最低控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低</td>
+<td>查詢狀態、索取副本</td>
+<td>已核實聯絡方式與案件識別</td>
+</tr>
+<tr>
+<td>中</td>
+<td>更新非敏感聯絡資料、報表偏好</td>
+<td>認證渠道、身份覆核、確認回執</td>
+</tr>
+<tr>
+<td>高</td>
+<td>新增收款人、匯款、交易、改簽署權、關閉帳戶</td>
+<td>客戶直接認證、maker-checker、官方回撥、限額、冷靜期或機構規定控制</td>
+</tr>
+</tbody>
+</table></div>
+<p>專案團隊可以追蹤狀態，但不得成為高風險指示的 maker、checker、傳送者或認證人。</p>
+<h2 id="5304">5.3.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建立簽署清單</td>
+<td>專案負責人、文件擁有人</td>
+<td>輸入：最終架構與提供者要求；逐份記錄文件名稱、目的、準據法、簽署人、身分、附件、份數、期限及接收人</td>
+<td>Document Authority Matrix</td>
+<td>沒有文件或簽署人被遺漏</td>
+<td>簽署責任、身分或接收人不明</td>
+</tr>
+<tr>
+<td>確認簽署形式</td>
+<td>當地法律顧問、接收機構</td>
+<td>輸入：文件類型與簽署地；書面確認紙本或電子形式、見證、公證、翻譯、認證及正本要求</td>
+<td>Legal/Provider Form Confirmation</td>
+<td>所用形式同時被法律與接收人接受</td>
+<td>只憑平台銷售說法或各方要求衝突</td>
+</tr>
+<tr>
+<td>鎖定簽署版本</td>
+<td>文件擁有人、資料管理人</td>
+<td>完成所有空白欄位和附件；配置版本、頁碼及檔案雜湊值，撤回舊版並禁止分離簽名頁</td>
+<td>Signing Pack Manifest、hash、撤回紀錄</td>
+<td>每位簽署人看到同一完整版本</td>
+<td>尚有空白、追蹤修訂、附件缺失或多個有效版本</td>
+</tr>
+<tr>
+<td>驗證簽署權</td>
+<td>公司秘書、受託人、法律顧問或提供者</td>
+<td>輸入：章程、契據、決議與授權；核對簽署人的身分、職位、任期、共同簽署及利益衝突要求</td>
+<td>Authority Opinion、決議、權限矩陣</td>
+<td>每個簽名由有權人士以正確身分作出</td>
+<td>權限過期、需共同簽署但不足、或存在未處理衝突</td>
+</tr>
+<tr>
+<td>由簽署人完成簽署</td>
+<td>簽署人、合法見證或公證人</td>
+<td>簽署人直接使用已核准平台或完成紙本程序；專案只提供流程協調，不操作其憑證、鏡頭、裝置或 OTP</td>
+<td>平台 audit trail、公證或見證紀錄、簽署時間戳</td>
+<td>身分、意願、時間及文件版本可驗證</td>
+<td>要求代操作、共享認證或倒填日期</td>
+</tr>
+<tr>
+<td>驗證簽後完整性</td>
+<td>獨立覆核人、接收機構</td>
+<td>重新計算或驗證檔案完整性，核對簽名、日期、頁數、附件、憑證狀態及 audit trail</td>
+<td>Signed Pack Verification、hash、例外紀錄</td>
+<td>簽後文件完整且未被替換</td>
+<td>hash 不符、簽名無效、附件缺失或時間線矛盾</td>
+</tr>
+<tr>
+<td>正式提交與接受</td>
+<td>簽署人或授權人、接收機構</td>
+<td>經接收機構的認證渠道直接提交，取得已收件、接受、拒絕或補正的正式回執</td>
+<td>Submission Receipt、Acceptance Status</td>
+<td>文件是否生效由有權接收人明確確認</td>
+<td>只有轉寄電郵、未核實地址或無收件證據</td>
+</tr>
+<tr>
+<td>建立指示權限</td>
+<td>客戶、提供者、法律或治理負責人</td>
+<td>輸入：帳戶和治理文件；設定 maker、checker、簽署組合、限額、允許渠道、官方回撥號碼及緊急停用程序</td>
+<td>Instruction Control Sheet、provider setup confirmation</td>
+<td>指示權限與法律授權一致</td>
+<td>同一人可無限制建立並核准，或設定與決議不符</td>
+</tr>
+<tr>
+<td>執行高風險指示</td>
+<td>客戶授權 maker、獨立 checker、提供者</td>
+<td>客戶在提供者認證渠道輸入完整指示；checker核對受益人、資產、金額、幣別、目的、限額及證據後核准；提供者依其控制驗證</td>
+<td>系統回執、雙人核准、回撥及狀態紀錄</td>
+<td>指示由合法人員直接進入持牌系統</td>
+<td>經專案、中介、非官方渠道或共享憑證提交</td>
+</tr>
+<tr>
+<td>處理修改或取消</td>
+<td>原授權人、提供者</td>
+<td>不覆寫原紀錄；以新版本明確引用被取代指示，經相同或更高控制重新認證並取得提供者狀態</td>
+<td>Amendment/Cancellation Log、provider confirmation</td>
+<td>原指示、變更與最終狀態均可追溯</td>
+<td>截止後無法取消、身份核驗失敗或新資料未反向核驗</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5305">5.3.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>簽名頁與正文分離</td>
+<td>正文可被替換</td>
+<td>封裝完整文件、頁碼、hash 與禁止空白簽名頁</td>
+</tr>
+<tr>
+<td>電子平台可用被誤認為法律必然有效</td>
+<td>文件可能被排除或形式不足</td>
+<td>由適用法域律師及接收機構確認</td>
+</tr>
+<tr>
+<td>電郵帳戶被接管後修改收款資料</td>
+<td>資金被轉往詐騙帳戶</td>
+<td>認證渠道、官方回撥及受益人變更加強控制</td>
+</tr>
+<tr>
+<td>同一人建立、核准和對帳</td>
+<td>欺詐或錯誤不易發現</td>
+<td>maker-checker 與後續獨立對帳分離</td>
+</tr>
+<tr>
+<td>口頭取消沒有正式入系統</td>
+<td>原指示仍被執行</td>
+<td>取得可驗證取消回執與最終狀態</td>
+</tr>
+<tr>
+<td>專案人員代為登入或收 OTP</td>
+<td>身分冒用、越權與不可否認性失效</td>
+<td>絕對禁止；發現即停用權限並通報提供者</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5306">5.3.0.6 成立後檢查</h2>
+<ul>
+<li>正式簽署版本、平台審計軌跡、見證或公證及接收回執可以互相對應。</li>
+<li>簽署人職位、任期、共同簽署與限額仍有效。</li>
+<li>提供者系統中的權限與董事決議、信託契據或授權書一致。</li>
+<li>已離職、撤任或不再需要的人員權限已即時撤銷。</li>
+<li>受益人、裝置、電話、電郵或限額變更均經加強核驗。</li>
+<li>專案資料室沒有任何密碼、私鑰、OTP、認證種子或可執行指示。</li>
+</ul>
+<h2 id="5307">5.3.0.7 退出或重評</h2>
+<p>簽署權、董事、受託人、保護人、代表人、準據法、文件版本、接收機構要求、認證裝置或聯絡方式改變時，停止使用舊權限並重做相應控制。</p>
+<p>發現空白簽名、偽造、倒簽、被劫持帳戶、未授權指示或文件遭修改時，立即請提供者凍結相關操作，保全原始證據，由客戶的法律顧問與提供者合規部門處理；不得自行「修正」紀錄。</p>
+<h2 id="5308">5.3.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Document Authority Matrix</code></td>
+<td>把每份文件、簽署人、簽署身分及形式要求對照的清單</td>
+</tr>
+<tr>
+<td><code>Hash</code></td>
+<td>可用來偵測檔案內容是否改變的數位摘要</td>
+</tr>
+<tr>
+<td><code>Audit trail</code></td>
+<td>平台記錄的身分驗證、開啟、簽署、時間與事件序列</td>
+</tr>
+<tr>
+<td><code>Maker-checker</code></td>
+<td>一人建立指示，另一獨立且有權人員核對並核准</td>
+</tr>
+<tr>
+<td><code>Authenticated channel</code></td>
+<td>由接收機構控制、可驗證使用者及操作的正式渠道</td>
+</tr>
+<tr>
+<td><code>Actionable instruction</code></td>
+<td>可直接造成付款、交易、權限或帳戶狀態改變的指示</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5309">5.3.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://sso.agc.gov.sg/Act/ETA2010" target="_blank" rel="noopener noreferrer">Singapore Electronic Transactions Act 2010</a></li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></li>
+<li><a href="https://www.pdpc.gov.sg/overview-of-pdpa/data-protection/individual/individuals-overview" target="_blank" rel="noopener noreferrer">Singapore PDPC — Individuals Overview</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

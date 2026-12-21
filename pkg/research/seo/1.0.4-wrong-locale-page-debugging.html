@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.0.4 — 國際 SEO 除錯：診斷錯誤地區頁面呈現" />
+  <title>1.0.4 — 國際 SEO 除錯：診斷錯誤地區頁面呈現 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.0.4-wrong-locale-page-debugging.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.0.4 — 國際 SEO 除錯：診斷錯誤地區頁面呈現</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 先定義症狀</a><ul><li><a href="#11">1.1 案例紀錄</a></li></ul></li><li><a href="#2">2. 生命週期定位</a></li><li><a href="#3">3. 完整症狀樹</a></li><li><a href="#4-hreflang">4. Hreflang 診斷</a><ul><li><a href="#41">4.1 邊界</a></li><li><a href="#42-codes">4.2 Codes</a></li><li><a href="#43-self-reference-return-links">4.3 Self-reference 與 return links</a></li><li><a href="#44">4.4 三種來源</a></li><li><a href="#45-target-checklist">4.5 Target checklist</a></li><li><a href="#46-x-default">4.6 x-default 檢查</a></li></ul></li><li><a href="#5-canonical-hreflang-conflict">5. Canonical 與 hreflang conflict</a><ul><li><a href="#51">5.1 同語言近重複頁例外</a></li><li><a href="#52">5.2 一致性檢查</a></li></ul></li><li><a href="#6-noindexrobots-headers">6. Noindex、robots 與 headers</a><ul><li><a href="#61-disallow-noindex-trap">6.1 Disallow + noindex trap</a></li></ul></li><li><a href="#7-sitemap">7. Sitemap 診斷</a></li><li><a href="#8-redirect-geo-handling">8. Redirect 與 Geo handling</a><ul><li><a href="#81-chain">8.1 列出 chain</a></li><li><a href="#82-locale-url">8.2 明確 locale URL 不應被強制導走</a></li><li><a href="#83-js-redirect">8.3 JS redirect</a></li></ul></li><li><a href="#9">9. 語言辨識與內容重複</a><ul><li><a href="#91">9.1 地區頁不是只換貨幣</a></li></ul></li><li><a href="#10-cdn-cache">10. CDN cache 與內容協商</a></li><li><a href="#11-search-console-url-inspection">11. Search Console 與 URL Inspection</a><ul><li><a href="#111-property">11.1 正確 property</a></li><li><a href="#112-url">11.2 比較多個 URL</a></li><li><a href="#113-reports">11.3 Reports</a></li></ul></li><li><a href="#12-servercdn-waf-logs">12. Server、CDN 與 WAF logs</a><ul><li><a href="#121-googlebot">12.1 驗證 Googlebot</a></li><li><a href="#122">12.2 問題</a></li></ul></li><li><a href="#13">13. 搜尋情境</a></li><li><a href="#14">14. 最小測試矩陣</a></li><li><a href="#15">15. 十步診斷</a></li><li><a href="#16">16. 根因與修復</a></li><li><a href="#17">17. 修復、驗證與回滾</a><ul><li><a href="#171">17.1 基線</a></li><li><a href="#172">17.2 發布</a></li><li><a href="#173">17.3 成功門檻</a></li><li><a href="#174">17.4 停止／回滾</a></li></ul></li><li><a href="#18">18. 預防治理</a><ul><li><a href="#181-ci">18.1 CI 護欄</a></li><li><a href="#182">18.2 指標</a></li></ul></li><li><a href="#19">19. 概念總圖</a></li><li><a href="#20-hands-on-200">20. Hands-on 交接：執行 2.0.0 證據實驗室</a><ul><li><a href="#201">20.1 前置條件</a></li><li><a href="#202-negativefixed-suite">20.2 Negative、fixed 與完整 suite</a></li><li><a href="#203-rollback-drill">20.3 Rollback drill</a></li><li><a href="#204">20.4 退出條件</a></li></ul></li><li><a href="#21">21. 章末檢核</a></li><li><a href="#_2">參考來源</a></li></ul>
+      </details>
+<h1 id="104-seo">1.0.4 — 國際 SEO 除錯：診斷錯誤地區頁面呈現</h1>
+<p>版本：<code>1.0.4</code></p>
+<p>層級：初階實務</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.0.1-international-seo-scope.html">1.0.1 — 國際 SEO 入門</a></li>
+<li><a href="1.0.2-url-hreflang-architecture.html">1.0.2 — URL 與 hreflang 架構</a></li>
+<li><a href="1.0.3-international-seo-market-investment.html">1.0.3 — 市場優先順序與投資</a></li>
+</ul>
+<p>學習情境：既有網站除錯</p>
+<p>真實任務：找出錯誤地區頁面被呈現的原因</p>
+<p>合適內容：診斷流程與工具操作</p>
+<p>下一步：<a href="2.0.0-international-seo-evidence-lab.html">2.0.0 — 國際 SEO 證據實驗室</a></p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>精確區分 SERP 選錯 URL、點擊後 redirect 及 URL 正確但內容錯誤。</li>
+<li>依搜尋生命週期定位抓取、canonical、索引、hreflang、呈現或 edge 問題。</li>
+<li>診斷 invalid hreflang、missing return links、canonical conflict、noindex、robots 及地理導向。</li>
+<li>使用 HTTP、瀏覽器、Search Console、server/CDN/WAF logs 交叉驗證。</li>
+<li>以最小測試矩陣隔離 IP、語言、cookie、JavaScript、cache 與 host 變因。</li>
+<li>執行單點修復，設定成功、停止和回滾門檻。</li>
+</ol>
+<h2 id="1">1. 先定義症狀</h2>
+<p>「Google 顯示錯誤國家頁」至少有三種問題：</p>
+<pre><code class="language-text">A. SERP 中的 URL 已經錯誤
+   台灣搜尋者看到 /en-us/
+
+B. SERP URL 正確，點擊後被網站導錯
+   /zh-tw/ → /en-us/
+
+C. URL 正確，內容／價格／庫存錯誤
+   /zh-tw/ 回傳美國英文內容
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>症狀</th>
+<th>優先檢查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SERP URL 錯</td>
+<td>索引、canonical、hreflang、內容語言、搜尋情境</td>
+</tr>
+<tr>
+<td>點擊後 URL 變</td>
+<td>HTTP／JS redirect、IP、cookie、登入狀態</td>
+</tr>
+<tr>
+<td>URL 正確內容錯</td>
+<td>CDN cache key、<code>Vary</code>、edge/origin、應用 locale</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="11">1.1 案例紀錄</h3>
+<pre><code class="language-text">查詢：
+預期 URL：
+實際 SERP URL：
+最終落地 URL：
+搜尋者位置：
+搜尋介面語言：
+Accept-Language：
+裝置：
+登入／登出：
+Cookie：
+觀察時間：
+可否重現：
+</code></pre>
+<p>截圖只證明一次畫面；還需保存 URL、redirect chain、headers 和測試條件。</p>
+<h2 id="2">2. 生命週期定位</h2>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;探索&quot;] --&gt;|&quot;內部連結與 sitemap&quot;| C[&quot;抓取&quot;]
+    C --&gt;|&quot;HTTP、robots、redirect&quot;| P[&quot;處理&quot;]
+    P --&gt;|&quot;語言辨識與重複聚類&quot;| K[&quot;Canonical 選擇&quot;]
+    K --&gt;|&quot;可索引性&quot;| I[&quot;索引&quot;]
+    I --&gt;|&quot;hreflang 與搜尋情境&quot;| S[&quot;SERP 呈現&quot;]
+    S --&gt;|&quot;點擊&quot;| R[&quot;站內 redirect／CDN&quot;]
+    R --&gt;|&quot;最終 response&quot;| U[&quot;使用者版本&quot;]
+</code></pre>
+<p>診斷順序：</p>
+<pre><code class="language-text">確認症狀層
+→ 可抓取與可索引
+→ Canonical 身分
+→ Hreflang 關係
+→ 搜尋情境
+→ Redirect、CDN、browser state
+</code></pre>
+<p>不要直接改 hreflang。若預期頁是 noindex、blocked、canonical 到其他市場或被 redirect，hreflang 無法補救。</p>
+<h2 id="3">3. 完整症狀樹</h2>
+<pre><code class="language-text">錯誤地區／語言頁面
+├── A. SERP 選錯 URL
+│   ├── 預期頁不是索引候選
+│   │   ├── noindex／X-Robots-Tag
+│   │   ├── robots.txt 阻擋
+│   │   ├── redirect 到其他市場
+│   │   ├── 4xx／5xx／429／WAF
+│   │   ├── sitemap 遺漏
+│   │   └── 缺內部連結
+│   ├── Canonical 選錯
+│   │   ├── 預期獨立索引的地區頁 canonical 到其他版本
+│   │   ├── canonical chain／loop
+│   │   ├── HTML 與 HTTP header 衝突
+│   │   ├── sitemap／links 指不同 URL
+│   │   └── 內容過度重複
+│   ├── Hreflang 無效
+│   │   ├── code 無效
+│   │   ├── 目標非 absolute URL
+│   │   ├── 目標 redirect／404／noindex
+│   │   ├── 缺 self-reference／return link
+│   │   ├── HTML／header／sitemap 不一致
+│   │   └── 混入 staging／舊 host
+│   ├── 語言辨識不同
+│   │   ├── 正文仍是來源語言
+│   │   ├── 只翻譯導覽
+│   │   ├── JS 載入後改語言
+│   │   └── consent／登入牆蓋過正文
+│   └── 搜尋情境不同
+│       ├── 位置、介面語言、裝置
+│       ├── 查詢偏向另一市場
+│       └── 單次人工搜尋偏差
+├── B. 點擊後跳錯
+│   ├── HTTP 3xx
+│   ├── JavaScript redirect
+│   ├── Geo-IP／VPN 誤判
+│   ├── Cookie／帳戶偏好覆蓋 URL
+│   ├── Accept-Language 覆蓋 URL
+│   └── CDN 快取錯 redirect
+└── C. URL 正確、內容錯
+    ├── Cache key 缺 locale
+    ├── 缺合適 Vary
+    ├── Edge／origin 不同
+    ├── Service Worker／browser cache
+    ├── API 與 HTML locale 不同
+    └── SSR 與 hydration 不同
+</code></pre>
+<h2 id="4-hreflang">4. Hreflang 診斷</h2>
+<h3 id="41">4.1 邊界</h3>
+<p>Hreflang：</p>
+<ul>
+<li>表達語言／地區替代版本。</li>
+<li>不翻譯內容。</li>
+<li>不取代 canonical。</li>
+<li>不使不可索引頁恢復資格。</li>
+<li>不保證每次呈現指定 URL。</li>
+<li>不修復點擊後 redirect。</li>
+</ul>
+<h3 id="42-codes">4.2 Codes</h3>
+<pre><code class="language-html">&lt;link rel=&quot;alternate&quot; hreflang=&quot;en-US&quot; href=&quot;https://example.com/en-us/page&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;en-GB&quot; href=&quot;https://example.com/en-gb/page&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;zh-Hant-TW&quot; href=&quot;https://example.com/zh-tw/page&quot;&gt;
+</code></pre>
+<p>常見錯誤：</p>
+<pre><code class="language-text">en-UK → 錯，應為 en-GB
+US    → 錯，不能只用地區
+UK    → 錯，不是語言碼
+</code></pre>
+<p>CMS locale 不能未經驗證直接輸出成 hreflang。</p>
+<h3 id="43-self-reference-return-links">4.3 Self-reference 與 return links</h3>
+<p>Google 的預設指引是每個參與 relation 的頁面列出自己及所有其他版本。若完整雙向集合
+難以維護，官方也允許在部分頁面省略部分語言；此時每個頁面仍應包含 self-reference，
+每一條已宣告 alternate edge 都需要 return link：</p>
+<pre><code class="language-text">A 宣告 B
+→ 抓取 B
+→ B 也宣告 A
+→ 此 A ↔ B relation 才具 reciprocal evidence
+</code></pre>
+<p>Google 仍會處理網站能穩定支援的 reciprocal subset；沒有宣告的 edge 不應自動判為
+整組 Google-invalid。若站方要求每個頁面列出整個 cluster，應明確標為可選的
+<code>strict clique policy</code>，由 registry 及 CI 另外驗證，不能寫成 Google 的普遍硬性門檻。</p>
+<h3 id="44">4.4 三種來源</h3>
+<ul>
+<li>HTML <code>&lt;head&gt;</code>。</li>
+<li>HTTP <code>Link</code> header。</li>
+<li>XML sitemap。</li>
+</ul>
+<p>不必同時使用。若並存，normalized relation set 必須相同。</p>
+<h3 id="45-target-checklist">4.5 Target checklist</h3>
+<pre><code class="language-text">200
+可抓取
+非 noindex
+非 redirect
+非 404／soft 404
+Canonical 符合預期
+內容語言符合 code
+頁面契約為真正替代版本
+</code></pre>
+<h3 id="46-x-default">4.6 <code>x-default</code> 檢查</h3>
+<p><code>x-default</code> 是沒有其他語言／地區匹配時的 fallback relation，不是英文代碼。逐 cluster
+檢查：</p>
+<ul>
+<li>可不設；若設置，「每個 page group 至多一個預期 mapping」是站方治理政策。</li>
+<li><code>hreflang_code=x-default</code> 與 <code>is_x_default=true</code> 必須一致，且不能同時冒充語言／地區碼。</li>
+<li>可和 <code>en</code> 等語言碼指向同一 URL，但語意仍是 unmatched fallback，不是英文別名、
+  canonical default 或排名優先權。</li>
+<li>Target 使用 absolute URL，符合事前宣告的 HTTP、indexability、canonical 及 host 契約。</li>
+<li>每條已宣告的 <code>x-default</code> relation 仍需 self／reciprocal 檢查；strict clique 只在站方
+  明確啟用時驗證。</li>
+<li>HTML、HTTP header 或 sitemap 並存時，normalized relation set 必須一致。</li>
+<li>Selector／global fallback 不應依 Geo-IP 或 <code>Accept-Language</code> 強制導走明確 locale URL；
+  需保留可抓取的手動選擇與返回路徑。</li>
+<li>不把 <code>x-default</code> 的存在當成排名、索引或指定市場呈現的保證。</li>
+</ul>
+<h2 id="5-canonical-hreflang-conflict">5. Canonical 與 hreflang conflict</h2>
+<p>當 <code>/zh-tw/product</code> 是實質不同、預期獨立索引的繁中頁時，下列訊號互相衝突：</p>
+<pre><code class="language-html">&lt;!-- /zh-tw/product --&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://example.com/en-us/product&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;zh-Hant-TW&quot;
+      href=&quot;https://example.com/zh-tw/product&quot;&gt;
+</code></pre>
+<p>它同時表示：</p>
+<pre><code class="language-text">Canonical：zh-TW 不是代表版本
+Hreflang：zh-TW 是台灣替代版本
+</code></pre>
+<p>若各市場應獨立索引，通常各自 self-canonical，再用 hreflang 關聯。</p>
+<h3 id="51">5.1 同語言近重複頁例外</h3>
+<p>同語言、多地區頁若主要內容近乎重複，Google 建議可選一個 preferred canonical，再用
+hreflang 關聯地區 variants。此時 non-self canonical 不是自動錯誤；診斷需先確認：</p>
+<pre><code class="language-text">頁面是否為同語言近重複
+→ Registry 是否事前宣告 preferred canonical
+→ Canonical 是否優先指向相同語言版本
+→ Hreflang relation 是否 self／reciprocal
+→ 內容、價格、供應與 owner 是否仍支持該市場 variant
+</code></pre>
+<p>不同語言或實質不同、預期獨立索引的頁面仍通常 self-canonical。不得把例外擴大成所有
+cross-locale canonical 都正確，也不得讓自動 verifier 抹除經批准的例外。</p>
+<h3 id="52">5.2 一致性檢查</h3>
+<pre><code class="language-text">預期地區 URL
+├── 200
+├── canonical 符合 registry policy
+│   ├── 獨立索引版本通常 self-canonical
+│   └── 同語言近重複版本可使用批准的 preferred canonical
+├── sitemap 符合批准的 canonical inventory
+├── internal links 指自己
+├── hreflang 使用自己
+├── 不 redirect
+└── Indexed evidence 中另觀察 Google-selected canonical
+</code></pre>
+<p>Canonical 是訊號，不是命令；不能只改 tag 而保留相反 links、sitemap 和 redirect。
+站方 registry／fixture 可證明 declared canonical contract，不能證明 Google 最後會選哪個
+canonical。</p>
+<h2 id="6-noindexrobots-headers">6. Noindex、robots 與 headers</h2>
+<p>同時檢查 HTML：</p>
+<pre><code class="language-html">&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;
+</code></pre>
+<p>與 HTTP：</p>
+<pre><code class="language-http">X-Robots-Tag: noindex
+</code></pre>
+<p>CDN 或 reverse proxy 可能額外加 header，因此不能只看 DOM。</p>
+<pre><code class="language-bash">curl -sS -D - -o /dev/null https://example.com/zh-tw/page
+curl -sS https://example.com/zh-tw/page | grep -iE 'robots|canonical|hreflang'
+</code></pre>
+<h3 id="61-disallow-noindex-trap">6.1 Disallow + noindex trap</h3>
+<pre><code class="language-text">robots.txt Disallow
++ noindex
+→ crawler 可能讀不到 noindex
+</code></pre>
+<p>檢查正確 protocol、host、port 的 robots.txt；各 host 不互相繼承。</p>
+<h2 id="7-sitemap">7. Sitemap 診斷</h2>
+<p>Sitemap 不應列：</p>
+<ul>
+<li>Redirect URL。</li>
+<li><code>404/410</code>。</li>
+<li><code>noindex</code>。</li>
+<li>非 canonical duplicate。</li>
+<li>淘汰 locale。</li>
+<li>Staging 或舊 host。</li>
+</ul>
+<p>若在 sitemap 標記 hreflang，檢查 XML namespace、absolute URLs、self-reference、已宣告
+edge 的 reciprocal return 及 normalized relation set，而不只是 XML 可解析。只有站方
+啟用 strict clique policy 時，才要求每個節點列完整 cluster。</p>
+<h2 id="8-redirect-geo-handling">8. Redirect 與 Geo handling</h2>
+<h3 id="81-chain">8.1 列出 chain</h3>
+<pre><code class="language-bash">curl -sS -I https://example.com/zh-tw/page
+curl -sS -L -o /dev/null \
+  -w 'final=%{url_effective} status=%{http_code} redirects=%{num_redirects}\n' \
+  https://example.com/zh-tw/page
+</code></pre>
+<p>每 hop 記錄：</p>
+<pre><code class="language-text">URL
+status
+Location
+Set-Cookie
+Cache-Control
+Age
+Via／X-Cache
+</code></pre>
+<h3 id="82-locale-url">8.2 明確 locale URL 不應被強制導走</h3>
+<p>Googlebot 的預設來源看似位於美國，但 Google 也使用美國以外的 IP 進行
+geo-distributed crawl；所有地理 crawl configuration 使用相同 Googlebot User-Agent，
+通常也不採一般瀏覽器式 <code>Accept-Language</code>。若 <code>/zh-tw/</code> 依 IP 強制到 <code>/en-us/</code>，
+不同 crawl source 可能取得不同版本，UA allowlist 也無法解決。</p>
+<p>較穩定設計：</p>
+<ul>
+<li>Locale URL 可直接存取。</li>
+<li>顯示非阻斷式切換建議。</li>
+<li>使用者可手動切換。</li>
+<li>保存偏好，但明確 URL 優先。</li>
+<li>不隱藏其他版本。</li>
+</ul>
+<h3 id="83-js-redirect">8.3 JS redirect</h3>
+<p>HTTP 無 <code>Location</code> 不代表沒有 redirect。檢查：</p>
+<ul>
+<li><code>window.location</code>。</li>
+<li>Router guard。</li>
+<li>Locale middleware。</li>
+<li>Consent／A/B testing。</li>
+<li>Service Worker。</li>
+<li>登入初始化 API。</li>
+</ul>
+<p>DevTools 使用 <code>Preserve log</code>、停用 cache、清除 site data，比較 JS 開啟和關閉。</p>
+<h2 id="9">9. 語言辨識與內容重複</h2>
+<p>Google 主要使用可見內容判斷語言，不依賴 <code>lang</code> 或 URL 本身。</p>
+<pre><code class="language-html">&lt;html lang=&quot;zh-TW&quot;&gt;
+</code></pre>
+<p>若正文仍主要是英文，不能證明它是繁中頁。</p>
+<p>檢查：</p>
+<ul>
+<li>標題、正文、CTA、錯誤訊息。</li>
+<li>Raw HTML 與 rendered DOM。</li>
+<li>Consent／登入牆是否蓋過正文。</li>
+<li>結構化資料和可見產品是否一致。</li>
+</ul>
+<h3 id="91">9.1 地區頁不是只換貨幣</h3>
+<p>有效差異可包括：</p>
+<ul>
+<li>價格、稅、供應和配送。</li>
+<li>法規、資格、功能。</li>
+<li>尺寸、日期及計量。</li>
+<li>客服、退貨、案例和術語。</li>
+</ul>
+<p>如果只有國名或貨幣符號不同，Google 可能仍將頁面聚類。Hreflang 表達替代關係，不能替代真實市場契約。</p>
+<h2 id="10-cdn-cache">10. CDN cache 與內容協商</h2>
+<p>若 response 依 IP、Accept-Language、cookie、登入或 host 改變，cache key 卻只有 URL，可能跨市場污染。</p>
+<pre><code class="language-text">美國英文 request 先填入 cache
+→ 台灣 request 命中同一 key
+→ 回英文內容或美國 redirect
+</code></pre>
+<p>檢查：</p>
+<pre><code class="language-text">Cache-Control
+Vary
+Age
+ETag
+Via
+X-Cache／CF-Cache-Status
+Set-Cookie
+Location
+</code></pre>
+<p>Locale 進入 URL 通常比同 URL 依 request negotiation 回完全不同頁面更穩定。</p>
+<p>概念混合：<code>International SEO × CDN cache × HTTP negotiation</code></p>
+<h2 id="11-search-console-url-inspection">11. Search Console 與 URL Inspection</h2>
+<h3 id="111-property">11.1 正確 property</h3>
+<p>全球網站可能跨 <code>www</code>、apex、subdomain、HTTP 和 HTTPS。確認 property 涵蓋實際 URL。</p>
+<h3 id="112-url">11.2 比較多個 URL</h3>
+<ul>
+<li>預期地區 URL。</li>
+<li>錯誤地區 URL。</li>
+<li>x-default／全球 URL。</li>
+<li>Redirect／duplicate URL。</li>
+</ul>
+<p>記錄：</p>
+<ul>
+<li>是否在 Google 上。</li>
+<li>Last crawl。</li>
+<li>Crawl allowed／fetch success。</li>
+<li>Indexing allowed。</li>
+<li>User-declared canonical。</li>
+<li>Google-selected canonical。</li>
+<li>Referring page／sitemap。</li>
+<li>Rendered page 和 resources。</li>
+</ul>
+<p>Live Test 是 Google 即時取得頁面的技術檢查，可協助驗證 fetch、rendering 與目前
+indexability；它不做 duplicate clustering，也不能預測受測 URL 是否會成為
+Google-selected canonical。Canonical 選擇只能從 indexed data 的非 live 報告觀察。</p>
+<p>Indexed data 是 Google 上次處理後的狀態，不代表目前 production response；Live Test
+也不保證索引或搜尋呈現。兩者需和 GET response、registry、sitemap 及 logs 分開保存。</p>
+<h3 id="113-reports">11.3 Reports</h3>
+<ul>
+<li>Performance：query、page、country、device、date。</li>
+<li>Page Indexing：alternate、duplicate、redirect、noindex、blocked。</li>
+<li>Sitemaps。</li>
+<li>Crawl Stats。</li>
+<li>Removals：只暫時隱藏，不是永久修復。</li>
+</ul>
+<p><code>International Targeting report</code> 已棄用 (deprecated)，Search Console country
+targeting 也不再支援；Google 仍支援 hreflang。URL Inspection 不驗證 language
+alternates。完整 hreflang graph 的主要技術證據應來自 registry-driven validator；
+Search Console 用於單 URL 的 indexed／live 狀態與 canonical observation，不能代替
+graph 驗證。</p>
+<h2 id="12-servercdn-waf-logs">12. Server、CDN 與 WAF logs</h2>
+<p>最低欄位：</p>
+<pre><code class="language-text">timestamp
+host
+path + query
+status
+Location
+User-Agent
+verified bot identity
+country／PoP
+Accept-Language
+locale state
+cache hit／miss
+upstream status
+bytes
+latency
+request ID
+</code></pre>
+<h3 id="121-googlebot">12.1 驗證 Googlebot</h3>
+<p>不能只依 User-Agent。將 log 中來源 IP 以 reverse DNS 後再 forward DNS 驗證，或比對
+Google 公布的 crawler／fetcher IP ranges；保存驗證方法、時間、原始 IP、hostname、
+request ID 與分類。<code>googlebot.com</code>、<code>geo.googlebot.com</code> 等 hostname 仍必須 forward
+resolve 回原始 IP。</p>
+<p>分開兩類證據：</p>
+<pre><code class="language-text">受控跨地區 probe
+├── 可主動從目標市場／PoP 發送
+└── 證明當下 production 對該 request context 的 response
+
+已驗證 Google crawler request
+├── 只能從真實 logs 觀察並驗證來源
+└── 證明該次 Google request 的 response，不代表所有地區或索引結果
+</code></pre>
+<p>不要用偽造 Googlebot UA 取代第二類，也不要把 VPN 標籤當作已驗證來源地。</p>
+<h3 id="122">12.2 問題</h3>
+<ul>
+<li>Googlebot 抓 <code>/zh-tw/</code> 收到什麼？</li>
+<li>是否 redirect 到 <code>/en-us/</code>？</li>
+<li>不同 PoP 是否不同？</li>
+<li>是否大量 <code>403/429/5xx</code>？</li>
+<li>Bytes 是否只有正常頁十分之一？</li>
+<li>CSS、JS、API 是否失敗？</li>
+</ul>
+<p>應用 log <code>200</code>、CDN log <code>302</code> 表示根因在 edge。</p>
+<h2 id="13">13. 搜尋情境</h2>
+<p>固定：</p>
+<ul>
+<li>Query。</li>
+<li>搜尋介面語言。</li>
+<li>位置。</li>
+<li>登入／登出。</li>
+<li>無痕。</li>
+<li>裝置。</li>
+<li>時間。</li>
+<li>VPN。</li>
+</ul>
+<p>不可混淆：</p>
+<pre><code class="language-text">搜尋者 IP
+Google 地區設定
+Google 介面語言
+Accept-Language
+網站 cookie
+OS 語言
+Browser geolocation
+</code></pre>
+<p><code>site:</code> 只能提供線索，不是完整索引或 hreflang 驗證工具。</p>
+<h2 id="14">14. 最小測試矩陣</h2>
+<p>代表 URL：</p>
+<pre><code class="language-text">U1：預期頁 /zh-tw/product
+U2：錯誤頁 /en-us/product
+U3：x-default／全球頁
+U4：舊 URL／redirect URL
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>已驗證 request source</th>
+<th>Accept-Language</th>
+<th>Cookie</th>
+<th>JS</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>台灣 probe／PoP</td>
+<td><code>zh-TW</code></td>
+<td>無</td>
+<td>開</td>
+<td>使用者基準</td>
+</tr>
+<tr>
+<td>2</td>
+<td>台灣 probe／PoP</td>
+<td><code>en-US</code></td>
+<td>無</td>
+<td>開</td>
+<td>分離位置和語言</td>
+</tr>
+<tr>
+<td>3</td>
+<td>美國 probe／PoP</td>
+<td><code>zh-TW</code></td>
+<td>無</td>
+<td>開</td>
+<td>分離 IP 和語言</td>
+</tr>
+<tr>
+<td>4</td>
+<td>美國 probe／PoP</td>
+<td>無</td>
+<td>無</td>
+<td>關</td>
+<td>純 HTTP 基準</td>
+</tr>
+<tr>
+<td>5</td>
+<td>台灣 probe／PoP</td>
+<td><code>zh-TW</code></td>
+<td>locale=en-US</td>
+<td>開</td>
+<td>Cookie 優先級</td>
+</tr>
+<tr>
+<td>6</td>
+<td>台灣 probe／PoP</td>
+<td><code>zh-TW</code></td>
+<td>無</td>
+<td>關</td>
+<td>找 JS redirect</td>
+</tr>
+<tr>
+<td>7</td>
+<td>台灣 probe／PoP</td>
+<td><code>zh-TW</code></td>
+<td>無</td>
+<td>開、清 cache</td>
+<td>Browser／SW cache</td>
+</tr>
+</tbody>
+</table></div>
+<p>每個 case 記錄：</p>
+<pre><code class="language-text">初始 status／redirect chain／最終 URL
+canonical／robots／hreflang
+raw／rendered 語言
+Set-Cookie
+Cache-Control／Vary／Age
+edge hit／miss
+probe ID／egress IP／PoP／request ID
+</code></pre>
+<p>至少使用兩個實際地理來源，且包含受影響市場；供應商標示的地區需由 egress IP、
+CDN PoP 或 server log request ID 交叉確認。另從 logs 抽取真實、已驗證 Google crawler
+request，比較美國與非美國來源（若觀察得到），但不因當下沒有 geo crawl 就偽造樣本。</p>
+<p>Googlebot UA 模擬只能找 UA 分支，不能證明真 Googlebot 行為。</p>
+<h2 id="15">15. 十步診斷</h2>
+<ol>
+<li>確認是 SERP、redirect 還是內容 cache。</li>
+<li>檢查 HTTP contract。</li>
+<li>檢查抓取和索引資格。</li>
+<li>比較 declared 與 Google-selected canonical。</li>
+<li>驗證 self-reference 與每條已宣告 edge 的 reciprocal return；若站方啟用 strict
+   clique policy，再檢查完整 cluster。</li>
+<li>比較 raw HTML、rendered DOM 和主要語言。</li>
+<li>隔離 IP、語言、cookie、JS、cache。</li>
+<li>用 URL Inspection indexed／live 各自的適用範圍和已驗證 logs 交叉驗證。</li>
+<li>寫單一根因假設。</li>
+<li>執行最小修正。</li>
+</ol>
+<p>有效假設：</p>
+<pre><code class="language-text">/zh-tw/product 在 edge 依 Geo-IP 302 到 /en-us/product；
+Googlebot 從美國抓取時無法取得台灣頁，
+因此 hreflang target 實際是 redirect URL。
+</code></pre>
+<h2 id="16">16. 根因與修復</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Hreflang 關係錯誤&quot;] --&gt;|&quot;修正 code、self 與 return links&quot;| R[&quot;Locale registry&quot;]
+    B[&quot;Canonical 身分衝突&quot;] --&gt;|&quot;對齊 links、sitemap 與 canonical&quot;| U[&quot;Canonical URL&quot;]
+    C[&quot;Geo／cookie 強制導向&quot;] --&gt;|&quot;明確 locale URL 優先&quot;| D[&quot;非阻斷式建議&quot;]
+    E[&quot;CDN cache 污染&quot;] --&gt;|&quot;修正 key、Vary 與 purge&quot;| F[&quot;一致 response&quot;]
+    R --&gt;|&quot;重新驗證 cluster&quot;| V[&quot;最小測試矩陣&quot;]
+    U --&gt;|&quot;重新驗證身分&quot;| V
+    D --&gt;|&quot;重新驗證 redirect&quot;| V
+    F --&gt;|&quot;重新驗證 edge／origin&quot;| V
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>根因</th>
+<th>最小修復</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code 無效</td>
+<td>改合法 code 並加入測試</td>
+</tr>
+<tr>
+<td>Missing return links</td>
+<td>由 locale registry 生成已宣告 edge 的 reciprocal return</td>
+</tr>
+<tr>
+<td>明確 locale hreflang 指 redirect</td>
+<td>指向符合 registry canonical policy 的最終 <code>200</code> URL</td>
+</tr>
+<tr>
+<td>預期獨立索引頁 canonical 衝突</td>
+<td>實質不同的有效地區頁通常 self-canonical</td>
+</tr>
+<tr>
+<td>同語言近重複頁被誤判</td>
+<td>保留批准的 preferred canonical＋hreflang，記錄等價性與 owner</td>
+</tr>
+<tr>
+<td>預期頁 noindex</td>
+<td>若應索引，移除 HTML/header 指令</td>
+</tr>
+<tr>
+<td>Robots 阻擋</td>
+<td>允許抓取並重驗指令</td>
+</tr>
+<tr>
+<td>Geo-IP 強制 redirect</td>
+<td>改非阻斷式建議</td>
+</tr>
+<tr>
+<td>Cookie 覆蓋 URL</td>
+<td>明確 URL 優先</td>
+</tr>
+<tr>
+<td>Googlebot 被 WAF 擋</td>
+<td>驗證 crawler，修 WAF/rate limit</td>
+</tr>
+<tr>
+<td>正文未在地化</td>
+<td>完成主要可見內容</td>
+</tr>
+<tr>
+<td>無獨立市場價值</td>
+<td>合併或補足契約</td>
+</tr>
+<tr>
+<td>Sitemap 錯版本</td>
+<td>只列 canonical、indexable、<code>200</code></td>
+</tr>
+<tr>
+<td>Cache key 錯</td>
+<td>Locale 入 URL 或修 key／Vary</td>
+</tr>
+<tr>
+<td>SSR/hydration 不同</td>
+<td>共用 locale decision source</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="17">17. 修復、驗證與回滾</h2>
+<h3 id="171">17.1 基線</h3>
+<p>保存 URL inventory、status、redirect、canonical、indexability、hreflang、sitemap、links、Search Console、logs、body hash、cache 和部署版本。</p>
+<h3 id="172">17.2 發布</h3>
+<ul>
+<li>一個頁型或小 cluster。</li>
+<li>Registry、redirect、CDN rule 版本控制。</li>
+<li>自動測試代表 URL。</li>
+<li>發布後 purge CDN。</li>
+<li>從外部 probe 驗證。</li>
+</ul>
+<h3 id="173">17.3 成功門檻</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>證據類型</th>
+<th>門檻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP</td>
+<td>自動／production</td>
+<td>預期頁符合事前 status、redirect 與 body contract</td>
+</tr>
+<tr>
+<td>Declared 身分</td>
+<td>自動／production</td>
+<td>實際 canonical 等於 registry；target 符合批准 policy</td>
+</tr>
+<tr>
+<td>關係</td>
+<td>自動／production</td>
+<td>Self、每條已宣告 edge reciprocal、target eligibility 通過</td>
+</tr>
+<tr>
+<td>Cache／Geo</td>
+<td>跨地區 production</td>
+<td>代表 probes 無錯誤 locale response、強制 redirect 或 PoP 污染</td>
+</tr>
+<tr>
+<td>抓取</td>
+<td>已驗證 crawler logs</td>
+<td>真 Google request 無異常 <code>403/429/5xx</code>，且 response 符合 locale contract</td>
+</tr>
+<tr>
+<td>Indexed 身分</td>
+<td>URL Inspection indexed data</td>
+<td>Google-selected canonical 與索引狀態已觀察；不由 Live Test 推測</td>
+</tr>
+<tr>
+<td>呈現</td>
+<td>固定搜尋情境</td>
+<td>目標市場由預期頁承接，保留 query、位置、語言、裝置及時間</td>
+</tr>
+<tr>
+<td>使用者</td>
+<td>人工／產品</td>
+<td>不被導錯，市場內容、價格、供應與 CTA 正確</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fixture 只能驗證合成資料的自動技術 invariant；即使 <code>PASS</code>，production、verified crawl、
+Google-selected canonical、索引及 SERP gate 仍應保持 <code>HOLD</code>，直到取得各自證據。</p>
+<h3 id="174">17.4 停止／回滾</h3>
+<p>停止條件：大量 status 惡化、noindex/robots 擴散、未批准的 canonical mismatch、
+redirect loop、PoP 不一致、Googlebot errors 或市場成果下降。</p>
+<pre><code class="language-text">停止部署
+→ 回復最後良好版本
+→ Purge CDN
+→ 重跑矩陣
+→ 檢查 robots／canonical／hreflang／sitemap
+→ 確認 logs
+→ 記錄影響與根因
+</code></pre>
+<h2 id="18">18. 預防治理</h2>
+<p>Locale registry：</p>
+<p>本章不另定義 schema；精確欄位與順序引用
+<a href="2.0.0-international-seo-evidence-lab.html#3-canonical-artifact">2.0.0 的 Canonical artifact</a>
+及<a href="docs/terminology.html">中央術語表</a>：</p>
+<pre><code class="language-text">page_group_id
+variant_id
+product_locale
+hreflang_code
+hreflang_eligible
+url
+canonical_url
+indexable
+expected_status
+is_x_default
+annotation_method
+deployment_host
+content_owner
+technical_owner
+registry_version
+</code></pre>
+<p>由同一資料源生成 URL、hreflang、sitemap alternates、切換器、canonical 和 QA cases。
+<code>product_locale</code> 不得直接當作 Google hreflang code；<code>hreflang_eligible=false</code> 的產品
+locale 仍可存在，但不輸出 annotation。</p>
+<h3 id="181-ci">18.1 CI 護欄</h3>
+<ul>
+<li>Code 和 absolute HTTPS URL。</li>
+<li>Self-reference／每條已宣告 edge 的 reciprocal return。</li>
+<li>若啟用站方 strict clique policy，另檢查 expected full set，不混入 Google 最低 gate。</li>
+<li>Targets 符合 registry 的 status、indexability 及 canonical policy。</li>
+<li>同語言近重複頁的 preferred canonical 例外具有 owner 與人工等價性證據。</li>
+<li><code>x-default</code> 唯一性、欄位一致、relation parity 及 fallback 行為。</li>
+<li>明確 locale target 不為 redirect、staging 或舊 host；<code>x-default</code> 另依批准的 fallback
+  contract 檢查實際落點、loop 與可存取性。</li>
+<li>Locale URL 不受 Geo-IP 強制 redirect。</li>
+<li>Edge cache policy 一致。</li>
+</ul>
+<h3 id="182">18.2 指標</h3>
+<pre><code class="language-text">locale_url_2xx_rate
+locale_redirect_mismatch
+hreflang_invalid_count
+hreflang_missing_return_count
+explicit_locale_target_non_200
+canonical_registry_mismatch_count
+canonical_exception_without_evidence_count
+x_default_contract_mismatch_count
+google_selected_canonical_mismatch
+locale_noindex_count
+googlebot_403_429_5xx_rate
+edge_origin_status_mismatch
+wrong_locale_cache_response
+expected_locale_page_share
+</code></pre>
+<h2 id="19">19. 概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    SYM[&quot;錯誤地區頁面症狀&quot;] --&gt;|&quot;先分類&quot;| LOC{&quot;錯在 SERP、redirect 或內容？&quot;}
+    LOC --&gt;|&quot;SERP&quot;| IDX[&quot;抓取／索引／canonical／hreflang&quot;]
+    LOC --&gt;|&quot;Redirect&quot;| RED[&quot;HTTP／JS／Geo／cookie&quot;]
+    LOC --&gt;|&quot;內容&quot;| CACHE[&quot;CDN／Vary／SSR／API&quot;]
+    IDX --&gt;|&quot;URL Inspection 與頁面訊號&quot;| E[&quot;證據&quot;]
+    RED --&gt;|&quot;HTTP chain 與 browser network&quot;| E
+    CACHE --&gt;|&quot;edge／origin 與 logs&quot;| E
+    CONTEXT[&quot;位置、語言、裝置、時間&quot;] --&gt;|&quot;控制測試條件&quot;| E
+    E --&gt;|&quot;形成單一根因&quot;| FIX[&quot;最小修復&quot;]
+    FIX --&gt;|&quot;小批次發布&quot;| V[&quot;HTTP、抓取、索引、呈現、任務驗證&quot;]
+    V --&gt;|&quot;失敗&quot;| R[&quot;回滾&quot;]
+    V --&gt;|&quot;通過&quot;| G[&quot;擴大與持續監控&quot;]
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">正確國際 SEO 診斷
+= 精確搜尋情境
+× 可抓取與可索引
+× 一致 canonical 身分
+× 有效 self-reference 與已宣告 edge 的 reciprocal hreflang
+× 真實內容語言與市場契約
+× 無錯誤 redirect
+× 正確 cache 行為
+× URL Inspection 適用範圍與已驗證 logs
+× 可回滾小批次發布
+</code></pre>
+<h2 id="20-hands-on-200">20. Hands-on 交接：執行 <code>2.0.0</code> 證據實驗室</h2>
+<p>完整教學見
+<a href="2.0.0-international-seo-evidence-lab.html">2.0.0 — 國際 SEO 證據實驗室</a>。</p>
+<h3 id="201">20.1 前置條件</h3>
+<ul>
+<li>從 <code>seo/</code> 根目錄執行。</li>
+<li>Python 3.9+；只使用標準函式庫，不需第三方 package、網路或帳號。</li>
+<li><code>broken</code>、<code>fixed</code>、<code>rollback</code> fixture 皆為合成 <code>.test</code> 資料。</li>
+<li>接受 lab 不會連到 Google、Search Console、CDN 或真實網站，也不能證明 live
+  Google-selected canonical、索引或 SERP。</li>
+</ul>
+<h3 id="202-negativefixed-suite">20.2 Negative、fixed 與完整 suite</h3>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture broken
+</code></pre>
+<p><code>預期結果</code></p>
+<ul>
+<li>Stdout 只包含排序、去重後的 <code>CODE|subject</code> diagnostics。</li>
+<li>Stderr 為空。</li>
+<li>Exit code 為 <code>1</code>；這是預期的 negative-test 成功。</li>
+</ul>
+<p>接著驗證修正版及完整 suite：</p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture fixed
+python3 scripts/verify_international_seo_lab.py
+</code></pre>
+<p><code>fixed</code> 的 stdout／stderr 皆為空且 exit <code>0</code>。完整 suite 的精確摘要為：</p>
+<pre><code class="language-text">broken diagnostics: PASS
+fixed diagnostics: PASS
+rollback diagnostics: PASS
+rollback byte equivalence: PASS
+verification: PASS
+</code></pre>
+<p>完整 suite exit <code>0</code>。</p>
+<p><code>失敗處理</code></p>
+<ul>
+<li>Broken exit <code>0</code>：validator 未能 fail closed，停止，不得修 golden set 掩蓋。</li>
+<li>Broken exit 非 <code>1</code>：先處理 schema、I/O 或程式錯誤；它不是預期 domain failure。</li>
+<li>Fixed 有輸出或 exit 非 <code>0</code>：依 <code>CODE|subject</code> 回到 registry、response、hreflang、
+  sitemap 或 request fixture 找最小根因。</li>
+<li>Suite 出現 missing／unexpected diagnostic 或任何非零 exit：停止發布，先修 contract
+  drift。</li>
+<li>自動 suite 通過但人工／live evidence 缺失：決策保持 <code>HOLD</code>，不是填成零或 <code>PASS</code>。</li>
+</ul>
+<h3 id="203-rollback-drill">20.3 Rollback drill</h3>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture rollback
+diff -ru labs/international-seo/fixtures/fixed \
+  labs/international-seo/fixtures/rollback
+</code></pre>
+<p><code>預期結果</code></p>
+<ul>
+<li>Rollback verifier stdout／stderr 皆為空，exit <code>0</code>。</li>
+<li><code>diff</code> 無輸出，exit <code>0</code>，證明回到 byte-equivalent last-known-good fixture。</li>
+</ul>
+<p>任何一項失敗都代表 rollback gate 未通過；不得只以「diagnostics=0」忽略未覆蓋的檔案
+drift。真站還需另外執行部署回復、CDN purge、跨地區 probes 及延遲搜尋 observation。</p>
+<h3 id="204">20.4 退出條件</h3>
+<p>只有 broken 精確失敗、fixed 通過、rollback byte-equivalent、完整 suite exit <code>0</code>，且
+evidence bundle 明確標記 automated／manual／live／rollback 狀態，才完成 lab。這個 exit
+只證明合成 fixture 的技術 contract；production 與 Google 結果仍需第 17 節的獨立證據。</p>
+<h2 id="21">21. 章末檢核</h2>
+<ul>
+<li>SERP 選錯、點擊後跳錯及內容 cache 錯如何區分？</li>
+<li>為何不能一開始就修改 hreflang？</li>
+<li>Reciprocal subset 與 strict clique policy 如何區分？</li>
+<li>Return links、self-reference、<code>x-default</code> 和 target eligibility 如何驗證？</li>
+<li>Canonical 與 hreflang 衝突如何形成？同語言近重複頁何時可例外？</li>
+<li>Disallow 為何可能讓 noindex 無效？</li>
+<li>明確 locale URL 為何不應依 IP 強制導走？</li>
+<li>Google 如何判斷頁面語言？</li>
+<li>CDN cache key 如何跨市場污染？</li>
+<li>URL Inspection live 為何不能預測 Google-selected canonical？</li>
+<li>International Targeting report 棄用後，hreflang graph 應如何驗證？</li>
+<li>為何 UA 模擬不能證明真 Googlebot？</li>
+<li>如何用跨地區 probes 與已驗證 Google requests 隔離變因？</li>
+<li>哪些條件要求停止和回滾？</li>
+<li>Broken、fixed、rollback 及完整 suite 各需要什麼 exit code？</li>
+</ul>
+<h2 id="_2">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/specialty/international/localized-versions" target="_blank" rel="noopener noreferrer">Google Search Central — Localized versions</a></li>
+<li><a href="https://developers.google.com/search/blog/2023/05/x-default" target="_blank" rel="noopener noreferrer">Google Search Central Blog — How x-default can help</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites" target="_blank" rel="noopener noreferrer">Google Search Central — Multi-regional and multilingual sites</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/international/locale-adaptive-pages" target="_blank" rel="noopener noreferrer">Google Search Central — Locale-adaptive pages</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Canonicalization</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" target="_blank" rel="noopener noreferrer">Google Search Central — Block indexing</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag" target="_blank" rel="noopener noreferrer">Google Search Central — Robots meta and X-Robots-Tag</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/robots/intro" target="_blank" rel="noopener noreferrer">Google Search Central — robots.txt</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects" target="_blank" rel="noopener noreferrer">Google Search Central — Redirects</a></li>
+<li><a href="https://developers.google.com/crawling/docs/troubleshooting/http-status-codes" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — HTTP status codes</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" target="_blank" rel="noopener noreferrer">Google Search Central — Sitemaps</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9012289" target="_blank" rel="noopener noreferrer">Google Search Console — URL Inspection</a></li>
+<li><a href="https://support.google.com/webmasters/answer/12474899" target="_blank" rel="noopener noreferrer">Google Search Console — International Targeting report deprecated</a></li>
+<li><a href="https://support.google.com/webmasters/answer/7576553" target="_blank" rel="noopener noreferrer">Google Search Console — Performance report</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Verify requests from Google crawlers and fetchers</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5646.html" target="_blank" rel="noopener noreferrer">RFC 5646 — Language tags</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener noreferrer">RFC 9110 — HTTP Semantics</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9111.html" target="_blank" rel="noopener noreferrer">RFC 9111 — HTTP Caching</a></li>
+</ul>
+<p>Hreflang、canonical 及重新提交都不保證特定查詢一定呈現某地區頁。可靠診斷必須同時使用 HTTP、頁面訊號、搜尋情境、URL Inspection 及經驗證日誌。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

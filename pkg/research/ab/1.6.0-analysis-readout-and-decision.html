@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.6.0 — 分析、實驗讀出與產品決策" />
+  <title>1.6.0 — 分析、實驗讀出與產品決策 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.6.0-analysis-readout-and-decision.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.6.0 — 分析、實驗讀出與產品決策</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#orbitnote-starter-map">貫穿案例：OrbitNote Starter Map</a></li><li><a href="#_2">分析與決策地圖</a></li><li><a href="#1">步驟 1：凍結資料、分析版本與讀出契約</a><ul><li><a href="#_3">執行目的</a></li><li><a href="#_4">操作或例子</a></li><li><a href="#_5">預期結果</a></li></ul></li><li><a href="#2-gate">步驟 2：先通過資料品質與完整性 gate</a><ul><li><a href="#_6">執行目的</a></li><li><a href="#_7">操作或例子</a></li><li><a href="#_8">預期結果</a></li></ul></li><li><a href="#3">步驟 3：先報原始分母、效果大小與信賴區間</a><ul><li><a href="#_9">執行目的</a></li><li><a href="#_10">操作或例子</a></li><li><a href="#_11">預期結果</a></li></ul></li><li><a href="#4mde">步驟 4：分開零效果、MDE 與產品價值門檻</a><ul><li><a href="#_12">執行目的</a></li><li><a href="#_13">操作或例子</a></li><li><a href="#_14">預期結果</a></li></ul></li><li><a href="#5-guardrails">步驟 5：以非劣效性證據判斷 guardrails</a><ul><li><a href="#_15">執行目的</a></li><li><a href="#_16">操作或例子</a></li><li><a href="#_17">預期結果</a></li></ul></li><li><a href="#6-secondary-mechanism-primary">步驟 6：用 secondary 與 mechanism 解釋，不救援 primary</a><ul><li><a href="#_18">執行目的</a></li><li><a href="#_19">操作或例子</a></li><li><a href="#_21">預期結果</a></li></ul></li><li><a href="#7">步驟 7：套用預先決策矩陣</a><ul><li><a href="#_22">執行目的</a></li><li><a href="#_23">操作或例子</a></li><li><a href="#_24">預期結果</a></li></ul></li><li><a href="#8-readout">步驟 8：寫一頁式 readout 與決策紀錄</a><ul><li><a href="#_25">執行目的</a></li><li><a href="#_26">操作或例子</a></li><li><a href="#_27">預期結果</a></li></ul></li><li><a href="#9-ship-rollout">步驟 9：把 ship 轉成受控 rollout</a><ul><li><a href="#_28">執行目的</a></li><li><a href="#_29">操作或例子</a></li><li><a href="#_30">預期結果</a></li></ul></li><li><a href="#10">步驟 10：關閉學習迴圈與治理紀錄</a><ul><li><a href="#_31">執行目的</a></li><li><a href="#_32">操作或例子</a></li><li><a href="#_33">預期結果</a></li></ul></li><li><a href="#orbitnote">OrbitNote 讀出範例</a></li><li><a href="#_34">常見錯誤</a></li><li><a href="#_35">自我檢核</a><ul><li><a href="#_36">題目</a></li><li><a href="#_37">答案</a></li></ul></li><li><a href="#_38">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#2x">深度邊界與 2.x 導航</a></li><li><a href="#_39">參考來源</a></li></ul>
+      </details>
+<h1 id="160">1.6.0 — 分析、實驗讀出與產品決策</h1>
+<pre><code class="language-text">版本：1.6.0
+層級：1.x 廣度地圖
+前置章節：1.5.0 實驗操作與品質
+進入條件：使用固定 OrbitNote 成熟資料 fixture，或自己的實驗已到預定終點、資料成熟，且分析計畫在看結果前固定
+下一步：1.7.0 有效性、倫理與進階方法地圖
+</code></pre>
+<p>本章建立從原始 scorecard 到產品行動的完整判斷順序。核心不是尋找一個「顯著」數字，而是依序回答：</p>
+<pre><code class="language-text">資料可信嗎？
+  → 效果多大、方向為何、還有多不確定？
+    → 使用者風險在容忍範圍內嗎？
+      → 證據支持哪個產品動作？
+        → 如何 rollout、驗證並保存學習？
+</code></pre>
+<p>這是廣度教材。信賴區間推導、非劣效性檢定、多重檢定、序列檢定、Bayesian decision theory 與處置效果異質性留到 <code>2.x</code> 深度教材。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成後，你應能：</p>
+<ul>
+<li>在看效果前執行資料品質與實驗完整性 gate。</li>
+<li>用<code>效果量 + 信賴區間 + 實用門檻</code>解讀主要結果，而非只看 p-value。</li>
+<li>分清<code>MDE</code>、零效果與最小實用效果。</li>
+<li>以非劣效性邏輯判斷 guardrails，避免把「未顯著」當成安全。</li>
+<li>區分 confirmatory、secondary、diagnostic 與 exploratory 結果。</li>
+<li>用可重算的分層表辨識辛普森方向反轉，並先固定<code>目標母體 (target population)</code>與權重再選 aggregation。</li>
+<li>將結果歸類為 <code>ship</code>、<code>no ship</code>、<code>iterate</code>、<code>rerun</code>或<code>invalid</code>。</li>
+<li>建立可稽核的 readout、決策紀錄、漸進 rollout 與學習閉環。</li>
+</ul>
+<h2 id="orbitnote-starter-map">貫穿案例：OrbitNote Starter Map</h2>
+<p><code>OrbitNote</code> 對新個人 Web user 執行固定 50/50 user-level A/B：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th style="text-align: right;">A：空白筆記</th>
+<th style="text-align: right;">B：Starter Map</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assigned users</td>
+<td style="text-align: right;">6,635</td>
+<td style="text-align: right;">6,565</td>
+</tr>
+<tr>
+<td>D7 activated users</td>
+<td style="text-align: right;">1,327</td>
+<td style="text-align: right;">1,477</td>
+</tr>
+<tr>
+<td>D7 activation</td>
+<td style="text-align: right;">20.00%</td>
+<td style="text-align: right;">22.50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>預先規劃：</p>
+<ul>
+<li>Main estimand：所有 assigned users 的 <code>D7 activation ITT</code>絕對百分點差。</li>
+<li>D7 activation：assignment 後 168 小時內建立至少 3 篇非範本筆記，且寫作跨至少 2 日。</li>
+<li>Baseline：20%。</li>
+<li>設計：雙尾 <code>α=.05</code>、80% power、<code>MDE=+2pp</code>、目標每組 6,510 users。</li>
+<li>Primary 決策門檻：雙側 <code>p&lt;.05</code>，且效果點估計 <code>≥ +1.00pp</code>。</li>
+<li>Guardrails：</li>
+<li>D7 帳號刪除，容忍惡化 <code>+0.50pp</code>。</li>
+<li>首次工作階段 editor error user rate，容忍惡化 <code>+0.40pp</code>。</li>
+<li>D7 客服聯絡，容忍惡化 <code>+0.60pp</code>。</li>
+<li>Secondary：首次 session 產出、<code>D14 retained author</code>。</li>
+<li>Exposure：只作交付診斷；main ITT 分母仍是全部 assigned users。</li>
+</ul>
+<p>已驗算的核心結果：</p>
+<pre><code class="language-text">absolute difference = +2.50pp
+95% CI              = [+1.10pp, +3.89pp]
+p-value             = .00045
+SRM p-value         = .5423
+</code></pre>
+<p>三個 guardrail 的 90% Newcombe CI 上界分別為 <code>+0.362pp</code>、<code>+0.245pp</code>、<code>+0.417pp</code>，皆低於預定 margin。復現腳本的 <code>sample_size</code>、<code>srm</code>、<code>primary</code> 與 <code>guardrails</code> 四個 statistical gates 全部通過，只產生 <code>statistical_recommendation=SHIP_B</code>；最終 worked-case <code>decision=SHIP_B</code> 還需要 <a href="data/capstone-evidence-manifest.json">Capstone evidence manifest</a> 的十項 <code>CASE_ASSERTION</code> <code>data_quality_premises</code> 與 <code>governance_gate</code> 全部 pass、所有治理 veto 為 <code>NONE</code>。Aggregate reproduction 不證明 production unit-level QA、source truth 或 completeness。</p>
+<p>固定數字可由 <a href="data/capstone-experiment.csv">capstone 聚合資料</a> 與 <a href="scripts/reproduce_capstone.py">復現腳本</a> 重算。</p>
+<h2 id="_2">分析與決策地圖</h2>
+<pre><code class="language-mermaid">flowchart LR
+    L[&quot;鎖定資料與計畫&quot;] --&gt;|&quot;先驗證完整性&quot;| Q[&quot;Quality gate&quot;]
+    Q --&gt;|&quot;通過&quot;| E[&quot;效果量與不確定性&quot;]
+    Q --&gt;|&quot;失敗&quot;| I[&quot;Invalid／修復後重跑&quot;]
+    E --&gt;|&quot;檢查成功主張&quot;| P[&quot;Primary&quot;]
+    P --&gt;|&quot;檢查不可接受傷害&quot;| G[&quot;Guardrails&quot;]
+    G --&gt;|&quot;以機制與次要結果解釋&quot;| M[&quot;Mechanism／Secondary&quot;]
+    M --&gt;|&quot;套用預先決策規則&quot;| D[&quot;Product decision&quot;]
+    D --&gt;|&quot;Ship&quot;| R[&quot;Gradual rollout&quot;]
+    D --&gt;|&quot;No ship／Iterate／Rerun&quot;| N[&quot;下一個假設&quot;]
+    R --&gt;|&quot;實際影響與長期訊號&quot;| K[&quot;Knowledge archive&quot;]
+    K --&gt;|&quot;回饋&quot;| N
+</code></pre>
+<h2 id="1">步驟 1：凍結資料、分析版本與讀出契約</h2>
+<h3 id="_3">執行目的</h3>
+<p>避免在看到結果後延長、縮短、排除使用者、改指標或改模型，讓 readout 可重現。</p>
+<h3 id="_4">操作或例子</h3>
+<p>在計算 outcome 前記錄：</p>
+<ul>
+<li>experiment 與 iteration ID。</li>
+<li>control、treatment、allocation、hash seed、eligibility 與版本。</li>
+<li>第一位與最後一位 assignment 時間。</li>
+<li>D7、D14 等 outcome 的成熟時間。</li>
+<li>主要與次要 estimands、分析單位、時間窗、缺失與異常值規則。</li>
+<li>固定終點或預先選擇的 sequential 方法。</li>
+<li>primary、guardrails、confirmatory secondary 的 error-control family。</li>
+<li>分析程式、metric definition 與資料 snapshot 版本。</li>
+</ul>
+<p>OrbitNote 的最後一位 user 被分組後，至少再等 168 小時，D7 primary 才完整成熟。若 <code>D14 retained author</code>會影響決策，還必須等該 outcome 成熟；不能把尚未成熟者當成未留存。</p>
+<p>這個「先鎖定 metric、資料與程式版本，再讀效果」的順序也對應 Microsoft Research 的 <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">post-experiment 品質流程</a>：先檢查 observation imbalance 與資料完整性，再重現結果、形成決策紀錄並歸檔學習。</p>
+<p>建立 readout header：</p>
+<pre><code class="language-text">experiment_id:
+iteration_id:
+data_as_of:
+last_assignment_at:
+all_outcomes_mature_at:
+metric_definition_version:
+analysis_code_version:
+pre-registered_decision_rule:
+known_incidents:
+</code></pre>
+<h3 id="_5">預期結果</h3>
+<p>得到一個固定、可重跑的 analysis snapshot；任何結果都能追溯到同一份實驗與 metric contract。</p>
+<h2 id="2-gate">步驟 2：先通過資料品質與完整性 gate</h2>
+<h3 id="_6">執行目的</h3>
+<p>防止用精確統計分析包裝錯誤分流、資料遺失、版本混合或 telemetry-breaking change。</p>
+<h3 id="_7">操作或例子</h3>
+<p>依資料生成漏斗逐層檢查：</p>
+<pre><code class="language-mermaid">flowchart LR
+    E[&quot;Eligible&quot;] --&gt;|&quot;同一事前規則&quot;| A[&quot;Assigned&quot;]
+    A --&gt;|&quot;檢查預期比例&quot;| D[&quot;Delivered&quot;]
+    D --&gt;|&quot;檢查 variant 行為&quot;| X[&quot;Exposed&quot;]
+    X --&gt;|&quot;檢查事件完整性&quot;| O[&quot;Outcome observed&quot;]
+    O --&gt;|&quot;檢查 join 與成熟度&quot;| S[&quot;Scorecard&quot;]
+</code></pre>
+<p>最小 quality gate：</p>
+<ol>
+<li>Eligibility 與排除規則是否在 treatment 前決定且兩組一致？</li>
+<li>Assignment count 是否符合 50/50，且沒有交叉曝露或 rebucketing？</li>
+<li>Control 與 treatment 是否為核准版本？</li>
+<li>Exposure、outcome、join、late events 與 missingness 是否在兩組對稱？</li>
+<li>treatment 是否改變 logging、denominator 或事件送達機率？</li>
+<li>實驗是否完成預定期間與完整業務週期？</li>
+<li>是否發生事故、同層衝突、外部事件或中途設定變更？</li>
+</ol>
+<p>OrbitNote 共 13,200 assigned users；預期各 6,600。實際為 A 6,635、B 6,565，<code>SRM p=.5423</code>，沒有觀察到足以拒絕預期 50/50 的證據。</p>
+<p><a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/" target="_blank" rel="noopener noreferrer">Microsoft 的 SRM taxonomy</a>把 SRM 定位為多種分流、執行與資料問題的症狀，而不是單一根因；因此 SRM check 只是 quality gate 的一列，不能取代整條資料生成漏斗的檢查。並行實驗的隔離也必須回到既定流量層與互斥契約；<a href="https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/" target="_blank" rel="noopener noreferrer">Google 的 overlapping experiment infrastructure</a>說明以 domains 與 layers 管理可並行與互斥的實驗，而不是在讀出時才憑結果排除衝突。</p>
+<p>正確解讀是：</p>
+<pre><code class="language-text">SRM check 未觸發
+≠
+已證明所有分流、資料與實驗假設都正確
+</code></pre>
+<p>仍要檢查 metric-level observation count、event loss、identity、版本與 exposure funnel。若有未解 SRM 或 treatment-specific telemetry break，狀態應標為 <code>invalid</code>，不能跳過 gate 後宣稱 ship 或 no ship。</p>
+<h3 id="_8">預期結果</h3>
+<p>得到一張有證據的 quality checklist，明確標示 <code>pass</code>、<code>fail</code>或<code>unresolved</code>；只有全部必要項 pass 才進效果解讀。</p>
+<h2 id="3">步驟 3：先報原始分母、效果大小與信賴區間</h2>
+<h3 id="_9">執行目的</h3>
+<p>讓讀者看到實際規模、絕對影響與不確定性，避免只報相對 lift 或 p-value。</p>
+<h3 id="_10">操作或例子</h3>
+<p>OrbitNote 的 main ITT：</p>
+<pre><code class="language-text">A rate = 1327 / 6635 = 20.00%
+B rate = 1477 / 6565 = 22.50%
+
+absolute difference = 22.50% - 20.00%
+                    = +2.50 percentage points
+
+relative lift ≈ 2.50 / 20.00
+              ≈ +12.5%
+</code></pre>
+<p>正式 readout 同時報：</p>
+<ul>
+<li>兩組 numerator、denominator 與 rate。</li>
+<li>絕對差 <code>+2.50pp</code>。</li>
+<li>相對 lift <code>約 +12.5%</code>，並清楚標示 baseline。</li>
+<li>95% CI <code>[+1.10pp, +3.89pp]</code>。</li>
+<li>與設計相容的 p-value <code>.00045</code>。</li>
+</ul>
+<p>信賴區間表示在所採程序與模型下，與資料相容的效果範圍；<a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH 的信賴區間說明</a>以重複抽樣下的長期涵蓋率界定這個程序。它不是「真實效果有 95% 機率位於此區間」。<a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">ASA 的 p-value 正式聲明</a>也明確限制其解讀：p-value 不是 null 為真的機率，更不是效果大小。</p>
+<h3 id="_11">預期結果</h3>
+<p>得到一行能被產品與統計角色共同理解的結論：</p>
+<pre><code class="language-text">Starter Map 的 D7 activation ITT 估計為 +2.50pp，
+95% CI 為 [+1.10pp, +3.89pp]。
+</code></pre>
+<h2 id="4mde">步驟 4：分開零效果、MDE 與產品價值門檻</h2>
+<h3 id="_12">執行目的</h3>
+<p>避免把統計顯著、設計敏感度與商業價值混成同一條門檻。</p>
+<h3 id="_13">操作或例子</h3>
+<p>三條線回答不同問題：</p>
+<pre><code class="language-text">0
+└── treatment 是否與 control 不同
+
+MDE = +2pp
+└── 這個樣本設計原先以多大效果規劃敏感度
+
+最小實用效果 Δmin = +1.00pp
+└── 主要效果點估計必須跨過的產品門檻
+</code></pre>
+<p>OrbitNote 的 CI 完全高於 0，因此資料支持 primary 正向。兩組都超過每組 6,510 的目標樣本，也不代表「真實效果至少是 MDE」：</p>
+<ul>
+<li>Point estimate <code>+2.50pp</code>大於 0。</li>
+<li>Point estimate <code>+2.50pp</code>高於預先實用門檻 <code>+1.00pp</code>，且雙側 <code>p=.00045</code>，primary gate pass。</li>
+<li>CI lower bound 低於 <code>MDE=+2pp</code>不構成失敗；MDE 不是產品成功線。</li>
+<li><code>MDE=+2pp</code>大於 <code>Δmin=+1.00pp</code>，表示設計並未以 80% power 保證偵測剛好達門檻的效果；本次仍應依點估計、CI 與完整 gate 判讀。若改要求 CI 下界跨過 Δmin，必須另行為該檢定規劃樣本。</li>
+</ul>
+<p><a href="https://engineering.atspotify.com/2020/11/spotifys-new-experimentation-platform-part-2" target="_blank" rel="noopener noreferrer">Spotify 的實驗平台案例</a>同樣把 MDE 用於樣本與偵測能力規劃，並把 success metric 與 guardrail 的決策條件分開；它不會替產品團隊決定 OrbitNote 的 <code>Δmin</code>，實用門檻仍須由本案例的價值、成本與風險事前界定。</p>
+<p>因此不能寫：</p>
+<pre><code class="language-text">p &lt; .05 且 estimate &gt; MDE，所以一定值得 ship。
+</code></pre>
+<h3 id="_14">預期結果</h3>
+<p>readout 會分別列出<code>統計零點</code>、<code>MDE</code>與<code>Δmin</code>，不再用其中一個替代另外兩個。</p>
+<h2 id="5-guardrails">步驟 5：以非劣效性證據判斷 guardrails</h2>
+<h3 id="_15">執行目的</h3>
+<p>要求資料提供「傷害沒有超過容忍範圍」的證據，而不是把檢定不顯著誤解成安全。</p>
+<h3 id="_16">操作或例子</h3>
+<p>OrbitNote 有三個 higher-is-worse guardrails：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">B−A</th>
+<th style="text-align: right;">90% Newcombe CI</th>
+<th style="text-align: right;">Margin</th>
+<th>狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D7 帳號刪除</td>
+<td style="text-align: right;">1.206%</td>
+<td style="text-align: right;">1.249%</td>
+<td style="text-align: right;"><code>+0.043pp</code></td>
+<td style="text-align: right;"><code>[−0.274,+0.362]pp</code></td>
+<td style="text-align: right;"><code>+0.50pp</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>首次 session editor error user rate</td>
+<td style="text-align: right;">0.497%</td>
+<td style="text-align: right;">0.533%</td>
+<td style="text-align: right;"><code>+0.036pp</code></td>
+<td style="text-align: right;"><code>[−0.172,+0.245]pp</code></td>
+<td style="text-align: right;"><code>+0.40pp</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>D7 客服聯絡</td>
+<td style="text-align: right;">1.507%</td>
+<td style="text-align: right;">1.569%</td>
+<td style="text-align: right;"><code>+0.062pp</code></td>
+<td style="text-align: right;"><code>[−0.292,+0.417]pp</code></td>
+<td style="text-align: right;"><code>+0.60pp</code></td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table></div>
+<p>本案例在實驗前為三項護欄指定 one-sided (\alpha=0.05)、power <code>0.80</code>；90% 雙側 Newcombe CI 的 upper tail 與該 one-sided alpha 對齊。<a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Newcombe 1998 對兩個獨立比例差區間的比較</a>是本案例採用 score-based interval、避免以低事件率 Wald interval 作安全證據的方法來源。三項是 all-must-pass conjunction，任一未通過就不能 ship。</p>
+<p>每個 guardrail 應報：</p>
+<pre><code class="language-text">A / B numerator and denominator
+absolute treatment difference
+confidence interval
+non-inferiority margin
+pass / fail / inconclusive
+</code></pre>
+<p>若某 guardrail 的效果 CI 仍涵蓋超過 margin 的傷害，正確狀態是<code>安全性不確定</code>，不是 pass。若明確越過 margin，則 fail；primary 的改善不能自動抵銷事前宣告為不可接受的傷害。</p>
+<p><a href="https://www.fda.gov/media/78504/download" target="_blank" rel="noopener noreferrer">FDA 的 non-inferiority 指南</a>要求先界定 margin，再用與該假設相符的設計與分析判斷是否排除不可接受損失。該指南屬臨床試驗脈絡；本章只借用「事前界定 margin 並取得相應證據」的結構，不把臨床 margin 或法規要求直接移植成產品實驗預設值。</p>
+<p>三個 CI 上界都低於各自 margin，因此 guardrail gate pass。表中的一般雙尾 p-value 即使都大於 .05，也不是安全結論的理由；pass 來自<code>傷害區間上界沒有跨越 NIM</code>。</p>
+<h3 id="_17">預期結果</h3>
+<p>得到逐項、有 margin、有區間的 guardrail 結論；不會出現「p &gt; .05，所以沒有傷害」。</p>
+<h2 id="6-secondary-mechanism-primary">步驟 6：用 secondary 與 mechanism 解釋，不救援 primary</h2>
+<h3 id="_18">執行目的</h3>
+<p>保留對機制的學習，同時避免從大量指標中挑選一個正向數字重新定義成功。</p>
+<h3 id="_19">操作或例子</h3>
+<p>OrbitNote 預先定義：</p>
+<ul>
+<li><code>首次 session 產出</code>：靠近三個寫作提示的短期機制訊號。</li>
+<li><code>D14 retained author</code>：較慢、接近持續價值的 secondary。</li>
+</ul>
+<p>解讀順序：</p>
+<ol>
+<li>Primary 回答預先成功主張。</li>
+<li>Guardrails 回答不可接受傷害。</li>
+<li>Secondary／mechanism 幫助解釋 primary 為何移動或沒有移動。</li>
+<li>未預先宣告的 segments 與 metrics 一律標為 exploratory。</li>
+</ol>
+<p>常見組合：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Primary</th>
+<th>Mechanism</th>
+<th>解讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改善</td>
+<td>改善</td>
+<td>與原預測鏈一致，但不單獨證明中介因果</td>
+</tr>
+<tr>
+<td>改善</td>
+<td>未移動</td>
+<td>可能是其他機制、指標不敏感或資料問題</td>
+</tr>
+<tr>
+<td>未改善</td>
+<td>改善</td>
+<td>只表示局部行為改變，不構成原成功主張</td>
+</tr>
+<tr>
+<td>未改善</td>
+<td>未移動</td>
+<td>假設、交付或 treatment strength 都需重查</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="_20">辛普森方向反轉：先問權重從哪裡來</h4>
+<p>以下是獨立算術教材，不是 OrbitNote 固定 scorecard。假設 assignment 前已記錄 <code>signup_intent</code>，分成高、低意圖兩個 strata：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>處置前 stratum</th>
+<th style="text-align: right;">A activated／total</th>
+<th style="text-align: right;">A rate</th>
+<th style="text-align: right;">B activated／total</th>
+<th style="text-align: right;">B rate</th>
+<th style="text-align: right;">B−A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高意圖</td>
+<td style="text-align: right;">64／80</td>
+<td style="text-align: right;">80%</td>
+<td style="text-align: right;">18／20</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;"><code>+10pp</code></td>
+</tr>
+<tr>
+<td>低意圖</td>
+<td style="text-align: right;">2／20</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">16／80</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;"><code>+10pp</code></td>
+</tr>
+<tr>
+<td>直接聚合</td>
+<td style="text-align: right;">66／100</td>
+<td style="text-align: right;">66%</td>
+<td style="text-align: right;">34／100</td>
+<td style="text-align: right;">34%</td>
+<td style="text-align: right;"><code>−32pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>B 在兩個處置前 strata 都高 <code>+10pp</code>，直接聚合卻低 <code>−32pp</code>。反轉不是算術矛盾，而是兩組使用不同 composition weights：</p>
+<p>[
+\begin{aligned}
+\bar Y_A &amp;= 0.80(0.80)+0.20(0.10)=0.66,\
+\bar Y_B &amp;= 0.20(0.90)+0.80(0.20)=0.34.
+\end{aligned}
+]</p>
+<p>若目標母體在看結果前固定為高意圖 40%、低意圖 60%，以同一組<code>目標權重 (target weights)</code>作<code>標準化 (standardization)</code>：</p>
+<p>[
+\begin{aligned}
+\bar Y_A^{std} &amp;= 0.40(0.80)+0.60(0.10)=0.38,\
+\bar Y_B^{std} &amp;= 0.40(0.90)+0.60(0.20)=0.48,\
+\bar Y_B^{std}-\bar Y_A^{std} &amp;= +0.10.
+\end{aligned}
+]</p>
+<p>這就是<code>辛普森悖論 (Simpson's paradox)</code>的最小可算範例：aggregation direction 由 strata composition 與 weights 改變。Simpson 的<a href="https://doi.org/10.1111/j.2517-6161.1951.tb00088.x" target="_blank" rel="noopener noreferrer">1951 年原始論文</a>本身就警告，不能看到分表後便機械式地選用 component tables；正確比較仍取決於問題、資料生成與要估的母體。</p>
+<p>實務判斷順序：</p>
+<ol>
+<li>先確認 strata 是 assignment 前已存在、定義在 A/B 完全相同的變數。FDA 的<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products" target="_blank" rel="noopener noreferrer">隨機試驗 baseline covariate adjustment 指引</a>也把調整範圍放在 randomization 前量得的 prognostic covariates；這裡借用其設計原則，不把臨床規範直接當成軟體平台規則。</li>
+<li>先寫清 estimand：要估目前 randomized sample 的 ITT，還是固定 target population composition 的 marginal effect？Target weights 必須來自預先版本化的母體定義，不可看完方向後才挑 40/60。</li>
+<li>檢查 composition 差異的原因。正常 randomization 只保證期望上平衡；但像表中 80/20 對 20/80 的巨大差異，必須先查 eligibility、assignment、identity mapping、missing 與 join。若是 treatment-specific data loss，standardization 不能把 invalid data 變有效。</li>
+<li>若 randomization 與資料完整性仍成立，可同時報 raw ITT 與預先指定的 fixed-weight estimate，清楚標示各自 target population，不用其中一個偷偷取代另一個。</li>
+<li>若 strata effects 不同，另估<code>交互作用 (interaction)</code>或<code>處置效果異質性 (heterogeneous treatment effects, HTE)</code>及其不確定性；「一個 subgroup 顯著、另一個不顯著」不等於兩個 effects 顯著不同，正如 Gelman 與 Stern 的<a href="https://doi.org/10.1198/000313006X152649" target="_blank" rel="noopener noreferrer">差異檢定提醒</a>。</li>
+<li>Exposed、clicked、activated、retained 或 treatment 後改變的 membership 都不是可自由重加權的 baseline strata。依這些狀態篩人屬<code>處置後選擇 (post-treatment selection)</code>；只能作 mechanism／exploratory 診斷，不能宣稱保留原隨機因果比較。</li>
+</ol>
+<p>因此，看到 reversal 時不可自動宣布「分層才是真相」。正確動作可能是保留 raw randomized ITT、採預先 standardization、報 HTE、修復資料，或直接標記 invalid；選擇由 estimand、時間順序、資料品質與目標母體共同決定。</p>
+<p>若從國家、瀏覽器或新舊 cohort 中事後找到「winner」，只能產生下一個可確認假設；不可直接轉成 targeted rollout，除非分析與 error control 已事前規劃或另做重現。</p>
+<h3 id="_21">預期結果</h3>
+<p>得到一段同時尊重 confirmatory 邊界與產品學習的 mechanism narrative；遇到 aggregate reversal 時，能重算每個 stratum、說明權重來源、判斷是否為品質事故，且不會看到 reversal 就自動改採分層結論。</p>
+<h2 id="7">步驟 7：套用預先決策矩陣</h2>
+<h3 id="_22">執行目的</h3>
+<p>讓相同證據導向一致動作，避免因期待、權力或時程壓力臨時改規則。</p>
+<h3 id="_23">操作或例子</h3>
+<p>先分開三層：</p>
+<pre><code class="language-text">統計結論
+  └── 資料對因果效果提供什麼證據
+
+產品判斷
+  └── 效果、風險、成本與策略如何取捨
+
+發布動作
+  └── 現在 rollout、迭代、重跑或停止
+</code></pre>
+<p>建議矩陣：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Quality</th>
+<th>Primary</th>
+<th>Guardrails</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fail／unresolved</td>
+<td>任意</td>
+<td>任意</td>
+<td><code>Invalid</code>；不作因果結論，修復後新 iteration</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>達預先 success rule</td>
+<td>全部 non-inferior</td>
+<td><code>Ship candidate</code>；進入漸進 rollout</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>達 success rule</td>
+<td>任一 fail</td>
+<td><code>No ship／mitigate</code></td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>達 success rule</td>
+<td>任一 inconclusive</td>
+<td><code>Hold／依預先規則補證據</code></td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>明確負向</td>
+<td>任意</td>
+<td><code>No ship</code>，保存機制學習</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>CI 同時涵蓋有意義利益與傷害</td>
+<td>Pass</td>
+<td><code>Inconclusive</code>；不能稱 flat</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>以預先 equivalence 方法排除有意義差異</td>
+<td>Pass</td>
+<td><code>Practically neutral</code>；由成本與策略另決定</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>只有 post-hoc segment 正向</td>
+<td>Pass</td>
+<td><code>New hypothesis</code>；另做確認實驗</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://engineering.atspotify.com/2024/3/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics" target="_blank" rel="noopener noreferrer">Spotify 的風險感知多指標決策示例</a>要求：至少一個 success metric 證明 superior、所有 guardrails 證明 non-inferior、沒有 deterioration，且 quality tests 不得使實驗失效。組織可以選不同規則，但必須在設計階段定義，因為規則會決定 error-control 與 power 問題。</p>
+<p>OrbitNote 的固定 gate 結果：</p>
+<ul>
+<li>Sample size：A 6,635、B 6,565，皆高於每組 6,510，pass。</li>
+<li>SRM：<code>p=.5423 ≥ .001</code>，pass；曝露差 <code>−0.097pp</code>的 CI 為 <code>[−0.719,+0.525]pp</code>，只作 delivery diagnostic。</li>
+<li>Primary：<code>p=.00045</code>且點估計 <code>+2.50pp ≥ +1.00pp</code>，pass。</li>
+<li>Guardrails：三個 CI 上界均低於各自 margin，pass。</li>
+<li>Secondary：首次 session 產出 <code>+7.001pp</code>支持機制；D14 retained author <code>+1.211pp</code>但 CI <code>[−0.027,+2.449]pp</code>，不能宣稱長期留存已改善。</li>
+</ul>
+<p>依預先統計規則，recommendation 是 <code>SHIP_B</code>；再加上 explicit case premises 與 governance gate 全部 pass，worked-case conditional decision 才是 <code>SHIP_B</code>。這代表在這些前提成立時 Starter Map 可進入受控 rollout，不代表 aggregate CSV 單獨核准 production，也不代表立即無監控全量。</p>
+<h3 id="_24">預期結果</h3>
+<p>得到一個有明確理由的狀態，而不是只有「win／lose」標籤；證據缺少時會誠實停在<code>pending</code>或<code>invalid</code>。</p>
+<h2 id="8-readout">步驟 8：寫一頁式 readout 與決策紀錄</h2>
+<h3 id="_25">執行目的</h3>
+<p>讓未參與分析的人可以稽核假設、證據、例外與最終責任。</p>
+<h3 id="_26">操作或例子</h3>
+<p>一頁式 readout 固定包含：</p>
+<pre><code class="language-text">1. Decision and owner
+2. Hypothesis and causal mechanism
+3. Population, variants, unit, allocation, runtime
+4. Main estimand and metric contracts
+5. Quality gate and incidents
+6. Primary numerator / denominator / effect / CI / p-value
+7. Guardrails with margins and non-inferiority status
+8. Secondary and mechanism results
+9. Prespecified segments and exploratory findings
+10. Limitations and external-validity risks
+11. Decision rule → recommendation
+12. Approver, decision, rollout and rollback plan
+</code></pre>
+<p>OrbitNote 的 readout 不應寫：</p>
+<pre><code class="language-text">Starter Map 勝出，p=.00045。
+</code></pre>
+<p>應寫：</p>
+<pre><code class="language-text">在所有 assigned users 的 main ITT 中，Starter Map 對 D7 activation
+估計提升 +2.50pp，95% CI [+1.10pp, +3.89pp]。
+SRM check 未觸發（p=.5423）；主要點估計高於 +1.00pp 決策門檻。
+三項 guardrail CI 上界均低於各自 margin。
+四個 statistical gates 全部通過，statistical recommendation 為 SHIP_B。
+十項明示 case evidence premises 與六個治理 domain 也全部通過，且 veto 均為 NONE；
+因此 worked-case conditional decision 為 SHIP_B，下一步是可回退的漸進 rollout。
+</code></pre>
+<p>若決策者因外部策略、合約或成本做出與統計 recommendation 不同的選擇，仍可如此決定，但必須把 override、理由、風險 owner 與回看日期寫入紀錄。</p>
+<h3 id="_27">預期結果</h3>
+<p>得到一份能重現數字、理解限制並追蹤責任的一頁式決策 memo。</p>
+<h2 id="9-ship-rollout">步驟 9：把 ship 轉成受控 rollout</h2>
+<h3 id="_28">執行目的</h3>
+<p>避免把「實驗支持 B」誤解為「立即對 100% 流量永久開啟 B」。</p>
+<h3 id="_29">操作或例子</h3>
+<p>只有 quality、primary、guardrails 與產品規則全部通過後，才建立 rollout plan：</p>
+<ul>
+<li>逐級擴大 treatment，例如 50% → 75% → 100%。</li>
+<li>每級預設觀察窗、系統 health、guardrails、owner 與 rollback authority。</li>
+<li>依既定 experiments domain／layer 重查並行流量與互斥；<a href="https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/" target="_blank" rel="noopener noreferrer">Google 的 overlapping experiment infrastructure</a>支援這個平台隔離原則，但不替 OrbitNote 指定 ramp 百分比。</li>
+<li>確認容量、快取、客服、舊版 client 與異常復原。</li>
+<li>若保留 long-term holdout，事先寫明目的、比例、期限與倫理理由。</li>
+<li>比較全量後 aggregate movement 是否大致符合實驗效果 × 實際覆蓋率，但不把一般前後變化當成新的隨機因果估計。</li>
+<li>穩定後刪除實驗 flag、過時 control path、臨時 dashboard 與流量槽位。</li>
+</ul>
+<p>若 rollout 中 editor error 或帳號刪除超過停止門檻，應立即 rollback；「原實驗顯著」不是忽略 production regression 的理由。</p>
+<h3 id="_30">預期結果</h3>
+<p>得到可逆、有監控、有 owner、有完成日期的 rollout，而不是無限期保留雙路徑。</p>
+<h2 id="10">步驟 10：關閉學習迴圈與治理紀錄</h2>
+<h3 id="_31">執行目的</h3>
+<p>讓正向、負向、不確定與 invalid 實驗都能降低未來決策成本，而不是只保存 winners。</p>
+<h3 id="_32">操作或例子</h3>
+<p>將下列項目寫入 experiment registry：</p>
+<ul>
+<li>原始問題、假設、mechanism 與決策。</li>
+<li>實驗與 metric 版本、族群、期間、分流、estimand。</li>
+<li>quality incidents、SRM、缺失與修復方式。</li>
+<li>所有 confirmatory effects、CIs、guardrails 與限制。</li>
+<li>最終 <code>ship／no ship／iterate／rerun／invalid</code>。</li>
+<li>rollout、rollback、flag cleanup 與 post-launch observation。</li>
+<li>新產生但尚未確認的假設。</li>
+</ul>
+<p><a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft 的 post-experiment 流程</a>把重現、決策、歸檔與可重用學習視為同一個關閉階段；因此 registry 不能只保存 shipped winner，也要保存 no-ship、inconclusive 與 invalid 的證據邊界。</p>
+<p>治理節奏：</p>
+<pre><code class="language-text">每個實驗：peer review readout
+每週／雙週：decision review
+每月：分享高價值學習，不只分享 wins
+每季：metric calibration、stale flag cleanup、SRM 與 invalid root-cause review
+</code></pre>
+<p>團隊不應以「win rate 越高越好」獎勵實驗者；這會鼓勵低風險主張、挑指標與隱藏負結果。更健康的 program metrics 包括可信實驗率、決策覆蓋率、診斷時間、重現性、學習重用與 cleanup 完成率。</p>
+<h3 id="_33">預期結果</h3>
+<p>得到可搜尋、可複用、包含負結果與例外的知識紀錄，並正式關閉實驗資產生命週期。</p>
+<h2 id="orbitnote">OrbitNote 讀出範例</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>目前證據</th>
+<th>狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample target</td>
+<td>A 6,635；B 6,565；兩組皆 ≥ 6,510</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>SRM</td>
+<td><code>p=.5423</code></td>
+<td>未觸發；仍需其他 quality checks</td>
+</tr>
+<tr>
+<td>Main ITT</td>
+<td>全部 assigned users</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Primary effect</td>
+<td><code>+2.50pp</code>；95% CI <code>[+1.10,+3.89]pp</code></td>
+<td>正向</td>
+</tr>
+<tr>
+<td>Statistical test</td>
+<td><code>p=.00045</code>，與預先雙尾分析對齊</td>
+<td>Reject zero-effect null</td>
+</tr>
+<tr>
+<td>Practical threshold</td>
+<td>點估計 <code>+2.50pp ≥ +1.00pp</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>D7 帳號刪除</td>
+<td>90% Newcombe CI 上界 <code>+0.362pp &lt; +0.50pp</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Editor error user</td>
+<td>90% Newcombe CI 上界 <code>+0.245pp &lt; +0.40pp</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>D7 客服聯絡</td>
+<td>90% Newcombe CI 上界 <code>+0.417pp &lt; +0.60pp</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Statistical recommendation</td>
+<td><code>sample_size</code>、<code>srm</code>、<code>primary</code>、<code>guardrails</code> 全部 pass</td>
+<td><code>SHIP_B</code></td>
+</tr>
+<tr>
+<td>Case evidence premises</td>
+<td>十項 required QA 都是 manifest 中已審查的 <code>CASE_ASSERTION</code></td>
+<td>Pass；不是 production reproduction</td>
+</tr>
+<tr>
+<td>Governance gate</td>
+<td><code>privacy</code>、<code>ethics</code>、<code>security</code>、<code>fairness</code>、<code>accessibility</code>、<code>reversibility</code> 全部 pass，veto 均為 <code>NONE</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Final decision</td>
+<td>Statistical recommendation、premises、governance 同時通過</td>
+<td>條件式 <code>SHIP_B</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>這個範例仍保留限制：D14 retained author 的 CI 跨 0，不能把 <code>SHIP_B</code>改寫成「已證明長期留存改善」；manifest 的 <code>CASE_ASSERTION</code> 也不能改寫成 production truth 或 completeness。</p>
+<h2 id="_34">常見錯誤</h2>
+<ul>
+<li>錯法：先看主要指標，再決定是否檢查<code>樣本比例不符 (sample ratio mismatch, SRM)</code>、資料遺失或版本事故。為何錯：品質失效會使後續效果估計失去原設計的比較基礎，而先看結果也會誘發選擇性診斷。修正：凍結讀出順序，先完成 assignment、SRM、曝露、缺失、版本與重現性 gate，全部可解釋後才讀主要指標。</li>
+<li>錯法：只報 p-value 或相對提升，不報分子、分母、絕對效果與<code>信賴區間 (confidence interval, CI)</code>。為何錯：讀者無法重算結果、判斷基準率、實用大小或不確定性。修正：每個決策指標固定輸出兩臂分子與分母、兩臂率、絕對差、相對差、CI、檢定與分析母體。</li>
+<li>錯法：把 <code>p &lt; .05</code> 解讀為「處置有效的機率是 95%」。為何錯：p-value 是在虛無假設與分析模型成立時，觀察到同樣或更極端資料的機率，不是假設為真的後驗機率。修正：以效果量與 CI 陳述相容範圍，並只把 p-value 用於事前指定的檢定決策。</li>
+<li>錯法：把 <code>p &gt; .05</code> 解讀為「兩組相同」或「護欄安全」。為何錯：未拒絕零效果可能來自樣本不足，且安全主張需要事前界定的非劣效界線。修正：對護欄執行預先指定的<code>非劣效性檢定 (non-inferiority test)</code>或區間規則；證據不足時標成未定，而不是安全。</li>
+<li>錯法：把<code>最小可偵測效果 (minimum detectable effect, MDE)</code>當成觀察效果門檻、最小商業價值或效果不存在的界線。為何錯：MDE 是樣本規劃下的偵測能力，不是產品效用或真實效果分類器。修正：分開保存 MDE、<code>實用門檻 (practical threshold)</code>與觀察效果，依各自契約解讀。</li>
+<li>錯法：點估計超過實用門檻便宣稱成功，忽略 CI 仍涵蓋不足以採取行動的效果。為何錯：單一點估計沒有呈現估計誤差，可能讓高風險決策建立在脆弱證據上。修正：事前指定點估計或區間須如何跨越門檻，讀出時同時報告最保守相容效果與殘餘決策風險。</li>
+<li>錯法：主要指標改善後不檢查護欄的非劣效性。為何錯：局部收益可能伴隨刪除、錯誤或客服傷害，主要指標不能抵銷否決型護欄。修正：逐一套用每個必要護欄的單側界線與 CI；任一未通過便依預註冊規則 <code>HOLD</code>、修正或回滾。</li>
+<li>錯法：用漂亮的次要指標、診斷指標或事後分群救援失敗的主要指標。為何錯：這會改寫確認性主張並放大多重比較與選擇性報告風險。修正：主要決策依原確認性主張家族執行；其他結果標成探索性、完整列出搜尋空間，並另行預註冊驗證。</li>
+<li>錯法：以 user 隨機化，卻把 session、note 或 event 當成互相獨立的樣本。為何錯：同一使用者內觀測相關，會低估標準誤並誇大精確度。修正：以指派單位估計，或使用能反映實際相依結構的聚合與推論方法，並在讀出中明列分析單位。</li>
+<li>錯法：只分析 exposed、clicked 或 activated users，卻保留原<code>意向處置效果 (intention-to-treat effect, ITT)</code>主張。為何錯：這些通常是處置後狀態，條件化後會破壞原隨機比較。修正：主要分析保留所有合格且已指派單位；觸發式分析只能依兩臂共同、事前固定且不受處置影響的契約另立估計目標。</li>
+<li>錯法：每天用固定期末 p-value 偷看，首次顯著便停止。為何錯：反覆檢定使名目第一類錯誤率失真，停止時間也依結果而定。修正：遵守預定期末窗口；若需要連續監看，必須在開始前採用相容的序列設計、邊界與紀錄。</li>
+<li>錯法：從數十個 metrics、variants、segments 或 windows 中只報 winner。為何錯：未揭露的搜尋空間提高假陽性並隱藏相反證據。修正：保存完整主張清單與多重性處置，讀出全部確認性結果，探索性 winner 另標示並等待獨立驗證。</li>
+<li>錯法：看到聚合與分層方向相反，就自動宣稱分層結果較「真實」，沒有先固定估計目標與目標權重。為何錯：不同加權回答不同母體問題，方向反轉本身不決定哪個問題應被採用。修正：回到事前母體與<code>標準化 (standardization)</code>權重，檢查組成、交互作用與資料品質，再分別命名各估計結果。</li>
+<li>錯法：看到一個 subgroup 顯著、另一個不顯著，就宣稱存在交互作用。為何錯：兩個 p-value 一顯著一不顯著不等於兩組效果差異顯著。修正：直接估計事前指定的 treatment-by-subgroup interaction 與其 CI，並處理多重性與 subgroup 樣本不足。</li>
+<li>錯法：依 exposed、clicked、activated 或 retained 等處置後狀態分層，再把結果稱為 ITT。為何錯：處置可能改變分層資格，造成選擇偏誤與估計目標漂移。修正：只使用處置前 strata 做確認性異質性分析；處置後分層只能作受限的描述或採用另有識別假設的方法。</li>
+<li>錯法：D7／D14 outcome 尚未成熟，就把未來事件當成零。為何錯：尚未觀察不等於確定未發生，會讓較晚進入者產生系統性向下偏誤。修正：等待共同成熟窗口，或保存 time origin、event、censoring time 與 reason，改用事前指定的時間至事件估計目標。</li>
+<li>錯法：處置改變 denominator 或 logging，仍把數值變化當成一般指標效果。為何錯：觀察差異可能來自納入機會或量測機制，而不是目標行為。修正：先核對分母資格、事件 schema、missingness 與兩臂資料捕捉率；量測不等價時停止因果讀出並修復契約。</li>
+<li>錯法：遇到異常巨大效果便急著 rollout，而不檢查 Twyman 類資料問題與重現性。為何錯：遠超合理先驗的效果常是單位、分母、重複計數、版本或管線事故訊號。修正：觸發獨立重算、事件抽樣、版本比對與負向控制，證據可重現且品質 gate 通過後才恢復決策。</li>
+<li>錯法：把 dogfood 或小流量結果直接外推到全體市場。為何錯：早期樣本的使用情境、裝置、地區、風險與供需可能不代表目標母體。修正：在<code>主張適用性清單 (claim applicability ledger)</code>明列已覆蓋與排除範圍，按事前 ramp 階段補足代表性與異質性檢查。</li>
+<li>錯法：實驗結束後立即全量，沒有 ramp、監控或 rollback。為何錯：實驗平均效果不保證大規模負載、長期使用與尾端族群仍安全。修正：依預定階梯放量，逐階檢查主要指標、護欄、可靠性與治理訊號，並先演練 kill switch 與 rollback。</li>
+<li>錯法：只歸檔 shipped winners，遺失 no-ship、invalid 與反直覺學習。為何錯：知識庫會產生成功者偏誤，團隊也會重複失敗設計。修正：所有結論連同版本、品質狀態、限制、決策、反例與後續行動寫入 registry，並正式關閉實驗資產。</li>
+</ul>
+<h2 id="_35">自我檢核</h2>
+<h3 id="_36">題目</h3>
+<ol>
+<li>OrbitNote 的 <code>SRM p=.5423</code>證明了什麼？沒有證明什麼？</li>
+<li>為何 main readout 使用 6,635 與 6,565 全部 assigned users，而不是只用成功 render Starter Map 的 users？</li>
+<li><code>+2.50pp, 95% CI [+1.10,+3.89]pp</code>可以支持哪項最小結論？</li>
+<li>Point estimate 高於 <code>MDE=+2pp</code>，是否已證明真實效果至少為 +2pp？</li>
+<li>Guardrail 的 p-value 大於 .05，是否代表安全？</li>
+<li>三個 guardrail 的一般雙尾 p-value 都大於 .05，為何本案例仍能判斷 guardrail pass？</li>
+<li>Primary 不顯著，某個事後發現的瀏覽器 segment 顯著正向，應採取什麼動作？</li>
+<li>實驗支持 ship 後，為何仍需要 rollout gate？</li>
+<li>哪些結果應進 experiment registry？</li>
+<li>辛普森教材表中，為何 B 在高、低意圖 strata 都高 <code>+10pp</code>，聚合卻低 <code>−32pp</code>？</li>
+<li>看到 aggregate reversal 後，是否應直接採用 strata 結論？固定 40%／60% target weights 時，standardized effect 是多少？</li>
+<li>能否依「有 click Starter Map」分層後，將 clicked users 的差異解讀為原 ITT？為什麼？</li>
+</ol>
+<h3 id="_37">答案</h3>
+<ol>
+<li>它表示 assignment counts 沒有顯示足以拒絕預期 50/50 的差異；它沒有證明分流、曝露、telemetry、identity、metric missingness 或所有設計假設都正確。</li>
+<li>Main estimand 是 assignment 的 ITT。成功 render 是 treatment 後狀態，只保留 exposed users 可能破壞隨機化。</li>
+<li>在 quality 與分析假設成立下，Starter Map 對 D7 activation 的平均 ITT 為正，且與約 +1.10pp 到 +3.89pp 的效果相容；點估計 <code>+2.50pp</code>也高於 <code>+1.00pp</code>決策門檻。</li>
+<li>沒有。CI lower bound 為 +1.10pp；MDE 是設計敏感度，產品門檻另為 +1.00pp。</li>
+<li>不代表。需要相對於預先 margin 的 non-inferiority 證據與 CI。</li>
+<li>Pass 不是來自雙尾 p-value，而是三個傷害 CI 上界分別低於 <code>+0.50pp</code>、<code>+0.40pp</code>、<code>+0.60pp</code> margin；因此 non-inferiority gate pass。</li>
+<li>標成 exploratory，形成新的可否證假設並另做確認實驗，不應直接 targeted rollout。</li>
+<li>全量會改變容量、使用者組成、交互作用與傷害規模；gradual rollout 提供監控與回復空間。</li>
+<li>正向、負向、inconclusive 與 invalid 都應保存，連同版本、quality incidents、effects、CIs、決策、rollout 與 cleanup。</li>
+<li>A 的 observed weights 是高／低意圖 80%／20%，B 是 20%／80%；高 baseline stratum 在 A 佔比更高。各組用不同 composition weights 聚合，足以反轉方向。</li>
+<li>不應。先驗證 strata 是處置前、資料有效，並依預先 estimand 固定 target weights。40%／60% 下 A 為 38%、B 為 48%，standardized effect 是 <code>+10pp</code>；若巨大 imbalance 來自 identity 或 join failure，應先標記 invalid，而非靠加權修補。</li>
+<li>不能。Click 可能受 treatment 影響，condition on click 是處置後選擇，會破壞原隨機比較；可標為 mechanism／exploratory，但不能取代全部 assigned users 的 ITT。</li>
+</ol>
+<h2 id="_38">退出條件</h2>
+<p>進入 <code>1.7.0</code>前，應全部能勾選：</p>
+<ul>
+<li>[ ] Analysis snapshot、metric version、程式版本與 outcome maturity 已固定。</li>
+<li>[ ] Eligibility、assignment、SRM、cross-over、exposure、telemetry、join 與 incident checks 有明確證據。</li>
+<li>[ ] Main estimand 與 ITT 分母沒有 treatment 後篩選。</li>
+<li>[ ] Primary 同時報 numerator、denominator、絕對效果、相對效果與 CI。</li>
+<li>[ ] p-value、CI、MDE 與 <code>Δmin</code>沒有混用。</li>
+<li>[ ] 每個 guardrail 都有 margin、effect、CI 與 non-inferiority status。</li>
+<li>[ ] Secondary、mechanism 與 exploratory findings 未取代 primary。</li>
+<li>[ ] 遇到 aggregate reversal 時，能重算 strata rates、arm-specific composition weights 與固定 target-weight estimate。</li>
+<li>[ ] 能說明何時報 raw ITT、何時可用 pre-treatment standardization、何時因 data-quality failure 宣告 invalid。</li>
+<li>[ ] Interaction／HTE 有直接的 effect-difference 證據，不以「一組顯著、一組不顯著」代替。</li>
+<li>[ ] Exposed、clicked、activated、retained 等處置後狀態未被當成 baseline strata。</li>
+<li>[ ] Multiplicity 與 repeated looks 依預先分析計畫處理。</li>
+<li>[ ] 決策落在 <code>ship／no ship／iterate／rerun／invalid／pending</code>之一，且理由可追溯。</li>
+<li>[ ] Ship 有 gradual rollout、monitoring、rollback 與 cleanup plan。</li>
+<li>[ ] 所有結果與限制已歸檔，不只保存 winners。</li>
+</ul>
+<p>任何必要 quality 或 guardrail 證據缺失時，退出條件都不成立。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本節不另立正式定義；各術語的唯一正式定義以<a href="docs/terminology.html">中央術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>實驗讀出 (experiment readout)</code></td>
+<td>將設計、品質、效果、不確定性、限制與建議整合成可稽核的實驗讀出。</td>
+</tr>
+<tr>
+<td><code>資料成熟 (data maturity)</code></td>
+<td>每個單位都有完整機會產生其指定時間窗 outcome 的狀態。</td>
+</tr>
+<tr>
+<td><code>品質閘門 (quality gate)</code></td>
+<td>在效果解讀前必須通過的分流、版本、曝露、資料與分析完整性檢查。</td>
+</tr>
+<tr>
+<td><code>樣本比例不符 (sample ratio mismatch, SRM)</code></td>
+<td>實際 assignment count 與預期 allocation 出現非隨機差異的品質症狀。</td>
+</tr>
+<tr>
+<td><code>指標 SRM (metric SRM)</code></td>
+<td>某項 metric 的 observation units 在 variants 間出現不合理比例失配。</td>
+</tr>
+<tr>
+<td><code>意向處置效果 (intention-to-treat effect, ITT)</code></td>
+<td>按原始 assignment 比較全部已分組單位的估計目標。</td>
+</tr>
+<tr>
+<td><code>效果量 (effect size)</code></td>
+<td>Treatment 與 control 差異的大小，例如絕對百分點差。</td>
+</tr>
+<tr>
+<td><code>信賴區間 (confidence interval, CI)</code></td>
+<td>由指定程序表達估計不確定性的區間；其長期涵蓋率由方法定義。</td>
+</tr>
+<tr>
+<td><code>p 值 (p-value)</code></td>
+<td>在 null 與模型成立時，觀察到至少同樣極端資料的機率。</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code></td>
+<td>在指定 α、power、樣本與模型下，設計有指定機率偵測的最小效果。</td>
+</tr>
+<tr>
+<td><code>實用門檻 (practical threshold)</code></td>
+<td>事前由產品成本、價值與風險定義的最小實用效果。</td>
+</tr>
+<tr>
+<td><code>護欄指標 (guardrail metric)</code></td>
+<td>不一定要改善，但惡化不能超過預先容忍範圍的指標。</td>
+</tr>
+<tr>
+<td><code>非劣效性檢定 (non-inferiority test)</code></td>
+<td>用資料證明 treatment 的傷害不超過預先 margin 的檢定目標。</td>
+</tr>
+<tr>
+<td><code>確認性分析 (confirmatory analysis)</code></td>
+<td>在看結果前指定並受正式 error-control 與決策規則約束的分析。</td>
+</tr>
+<tr>
+<td><code>探索性分析 (exploratory analysis)</code></td>
+<td>用於產生新假設、但不能直接當作已確認 shipping claim 的分析。</td>
+</tr>
+<tr>
+<td><code>辛普森悖論 (Simpson's paradox)</code></td>
+<td>以高／低意圖 strata 展示不同 composition weights 如何讓 aggregate 與 stratum-specific effects 方向相反。</td>
+</tr>
+<tr>
+<td><code>交互作用 (interaction)</code></td>
+<td>直接比較 strata-specific treatment effects 是否不同，而不是比較兩個各自的顯著性標籤。</td>
+</tr>
+<tr>
+<td><code>處置效果異質性 (heterogeneous treatment effects, HTE)</code></td>
+<td>Treatment effect 隨處置前特徵而異；必須同時報 estimand、不確定性與探索／確認邊界。</td>
+</tr>
+<tr>
+<td><code>處置後選擇 (post-treatment selection)</code></td>
+<td>依 exposed、clicked、activated 或 retained 狀態篩選，因而不能保留原 ITT 隨機比較。</td>
+</tr>
+<tr>
+<td><code>目標母體 (target population)</code></td>
+<td>Fixed target weights 所代表、希望將 marginal effect 推廣到的預先指定單位分布。</td>
+</tr>
+<tr>
+<td><code>目標權重 (target weights)</code></td>
+<td>事前固定目標母體各 strata 的共同權重，不使用各分支觀察組成或看過方向後選權重。</td>
+</tr>
+<tr>
+<td><code>標準化 (standardization)</code></td>
+<td>以共同目標權重加總處置前 strata 結果；不能修復處置後選擇、差異性缺失或 identity／join failure。</td>
+</tr>
+<tr>
+<td><code>無效實驗 (invalid experiment)</code></td>
+<td>關鍵設計或資料品質失敗，使原因果效果不能被可信估計的實驗。</td>
+</tr>
+<tr>
+<td><code>全面發布 (rollout)</code></td>
+<td>決策後逐級將 treatment 擴至 production 的操作流程，不等同 experiment launch。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2x">深度邊界與 2.x 導航</h2>
+<ul>
+<li><code>2.1.0</code>：樣本設計、power、CUPED 與 variance reduction。</li>
+<li><code>2.2.0</code>：估計、檢定、非劣效性、多重檢定與 sequential inference。</li>
+<li><code>2.2.0</code>：亦深入 pre-treatment covariate adjustment、standardization、interaction 與 HTE 的估計及 error control。</li>
+<li><code>2.3.0</code>：干擾、群集、marketplace、switchback 與長期效果。</li>
+<li><code>2.4.0</code>：平台治理、metric catalog、權限、倫理與組織學習系統。</li>
+</ul>
+<h2 id="_39">參考來源</h2>
+<ul>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: During-Experiment Stage</a>：完整 metric taxonomy、早期監控、SRM、alerts、穩定 segments 與 novelty。</li>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: Post-Experiment Stage</a>：post-experiment 品質檢查、metric observation imbalance、重現、歸檔與學習閉環。</li>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/" target="_blank" rel="noopener noreferrer">Diagnosing Sample Ratio Mismatch in Online Controlled Experiments</a>：SRM 是多類資料品質問題的症狀，未診斷前不可相信結果。</li>
+<li>Microsoft Research，<a href="https://www.microsoft.com/en-us/research/publication/a-dirty-dozen-twelve-common-metric-interpretation-pitfalls-in-online-controlled-experiments/" target="_blank" rel="noopener noreferrer">A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls</a>：ratio、denominator、資料品質與 metric interpretation 陷阱。</li>
+<li>Spotify Engineering，<a href="https://engineering.atspotify.com/2024/3/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics" target="_blank" rel="noopener noreferrer">Risk-Aware Product Decisions in A/B Tests with Multiple Metrics</a>：success、guardrail、deterioration、quality tests 與整體 shipping rule。</li>
+<li>Spotify Engineering，<a href="https://engineering.atspotify.com/2020/11/spotifys-new-experimentation-platform-part-2" target="_blank" rel="noopener noreferrer">Spotify's New Experimentation Platform, Part 2</a>：success superiority、guardrail non-inferiority、MDE 與實驗規劃。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm" target="_blank" rel="noopener noreferrer">What are confidence intervals?</a>：信賴區間的重複抽樣涵蓋率解釋。</li>
+<li>U.S. FDA, <a href="https://www.fda.gov/media/78504/download" target="_blank" rel="noopener noreferrer">Non-Inferiority Clinical Trials to Establish Effectiveness</a>：non-inferiority margin、設計與解讀的官方指南。</li>
+<li>Newcombe, <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Interval estimation for the difference between independent proportions: comparison of eleven methods</a>：兩個獨立比例差的 score-based interval 與 coverage 比較。</li>
+<li>American Statistical Association，<a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">ASA Statement on Statistical Significance and P-Values</a>：p-value 的正確限制與不應單獨作為決策門檻。</li>
+<li>E. H. Simpson，<a href="https://doi.org/10.1111/j.2517-6161.1951.tb00088.x" target="_blank" rel="noopener noreferrer">The Interpretation of Interaction in Contingency Tables</a>：聚合與 component tables 的方向反轉，以及不可機械選擇分表結論的原始例子。</li>
+<li>U.S. Food and Drug Administration，<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adjusting-covariates-randomized-clinical-trials-drugs-and-biological-products" target="_blank" rel="noopener noreferrer">Adjusting for Covariates in Randomized Clinical Trials for Drugs and Biological Products</a>：以 randomization 前量得的 prognostic baseline covariates 進行預先規劃的 adjustment。</li>
+<li>Andrew Gelman and Hal Stern，<a href="https://doi.org/10.1198/000313006X152649" target="_blank" rel="noopener noreferrer">The Difference Between “Significant” and “Not Significant” is not Itself Statistically Significant</a>：subgroup effects 的差異必須直接估計，不可只比較各自顯著性。</li>
+<li>Google Research，<a href="https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/" target="_blank" rel="noopener noreferrer">Overlapping Experiment Infrastructure: More, Better, Faster Experimentation</a>：並行實驗、平台工具與教育流程。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

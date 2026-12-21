@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.3.0 — 複雜實驗環境：干擾、市集與長期效果 (Complex Experiment Environments)" />
+  <title>2.3.0 — 複雜實驗環境：干擾、市集與長期效果 (Complex Experiment Environments) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/2.3.0-complex-experiment-environments.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.3.0 — 複雜實驗環境：干擾、市集與長期效果 (Complex Experiment Environments)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#_2">概念關係圖</a></li><li><a href="#1-step-1">步驟 1 (Step 1)：先把「效果」拆成可識別的估計目標</a></li><li><a href="#2-step-2-sutva">步驟 2 (Step 2)：診斷 SUTVA、干擾與曝露</a></li><li><a href="#3-step-3">步驟 3 (Step 3)：用群集、圖群集與飽和度設計局部化干擾</a></li><li><a href="#4-step-4">步驟 4 (Step 4)：在雙邊市集中估計全域與跨側效果</a></li><li><a href="#5-step-5">步驟 5 (Step 5)：以切換實驗控制整體市場狀態</a></li><li><a href="#6-step-6">步驟 6 (Step 6)：分辨新奇、學習、習慣、耐久與累積</a></li><li><a href="#7-step-7">步驟 7 (Step 7)：建立長期識別與快速代理的證據鏈</a></li><li><a href="#8-step-8-team-draft">步驟 8 (Step 8)：以 Team-Draft 互插估計排名器的成對偏好</a></li><li><a href="#9-step-9-bandit">步驟 9 (Step 9)：將 Bandit 當配置政策，並建立可稽核的離線策略評估</a></li><li><a href="#10-step-10-assignment-mechanism">步驟 10 (Step 10)：以 assignment mechanism 深入準實驗識別與診斷</a></li><li><a href="#11-step-11">步驟 11 (Step 11)：組合設計並寫出可稽核的複雜實驗方案</a></li><li><a href="#_3">常見錯誤</a></li><li><a href="#_4">自我檢核</a><ul><li><a href="#_5">參考答案</a></li></ul></li><li><a href="#_6">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_7">參考來源</a></li></ul>
+      </details>
+<h1 id="230-complex-experiment-environments">2.3.0 — 複雜實驗環境：干擾、市集與長期效果 (Complex Experiment Environments)</h1>
+<pre><code class="language-text">版本：2.3.0
+層級：2.x 深度教材
+前置章節：1.8.0 廣度整合閘門、2.1.0、2.2.0
+進入條件：完成並通過 1.8.0 廣度整合閘門 (Breadth Integration Gate)，並依序完成 2.1.0 與 2.2.0 後才可進入本章
+下一步：2.4.0 平台治理與學習系統
+</code></pre>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，你應能：</p>
+<ol>
+<li>判斷普通個體 A/B 何時因 <code>干擾 (interference)</code> 產生偏誤，何時雖然估計無偏，卻回答了錯誤的 <code>估計目標 (estimand)</code>。</li>
+<li>區分直接效果、溢出效果、<code>全域處置效果 (Global Treatment Effect, GTE)</code>、穩態效果與累積效果。</li>
+<li>依賴網路、供需市場與時間記憶，選擇並組合群集、圖群集、飽和度、市場雙側、切換、地理、長期保留與縱向設計。</li>
+<li>讓估計量、標準誤、有效樣本數與實際隨機指派機制一致。</li>
+<li>辨識新奇、學習、習慣、耐久、累積與均衡變化，不把短期 lift 直接外推成長期產品價值。</li>
+<li>知道 <code>替代指標 (surrogate metric)</code> 與 <code>CUPED</code> 能縮短或提高量測效率的條件，以及它們不能修復的問題。</li>
+<li>以<code>Team-Draft 互插 (Team-Draft interleaving)</code>建立排名器的成對偏好，預先指定點擊歸因，並知道何時仍須普通固定 A/B 驗證絕對產品指標。</li>
+<li>將 Bandit 放在配置目標而非設計軸，區分累積遺憾與因果估計，並以可稽核的 action propensity 支援 IPS、SNIPS、DR 與離線策略評估。</li>
+<li>對 DiD／event study、RDD、ITS、synthetic control、IV、匹配／IPW／DR 寫出估計目標、識別假設、診斷、no-go 與結論範圍。</li>
+</ol>
+<h2 id="_2">概念關係圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    Q[&quot;複雜實驗問題&quot;] --&gt;|&quot;先定義&quot;| E[&quot;估計目標 estimand&quot;]
+    Q --&gt;|&quot;再辨識&quot;| D[&quot;依賴結構&quot;]
+    D --&gt;|&quot;跨使用者或競爭者&quot;| I[&quot;干擾 interference&quot;]
+    D --&gt;|&quot;供需與稀缺資源&quot;| M[&quot;市場均衡 market equilibrium&quot;]
+    D --&gt;|&quot;歷史會改變現在&quot;| T[&quot;時間記憶 temporal memory&quot;]
+    I --&gt;|&quot;將溢出留在群內&quot;| C[&quot;群集／圖群集／地理設計&quot;]
+    I --&gt;|&quot;改變曝露飽和度&quot;| S[&quot;飽和度設計&quot;]
+    M --&gt;|&quot;同時隨機化兩側&quot;| R[&quot;雙側／多重隨機化&quot;]
+    M --&gt;|&quot;整個系統隨時間切換&quot;| W[&quot;切換實驗 switchback&quot;]
+    T --&gt;|&quot;保留反事實&quot;| H[&quot;保留對照組／縱向追蹤&quot;]
+    T --&gt;|&quot;延遲啟用&quot;| G[&quot;分階段推出 staggered rollout&quot;]
+    T --&gt;|&quot;結果太晚才成熟&quot;| U[&quot;替代指標 surrogate&quot;]
+    Q --&gt;|&quot;同曝露比較排名偏好&quot;| P[&quot;Team-Draft 互插&quot;]
+    Q --&gt;|&quot;配置目標是降低累積遺憾&quot;| B[&quot;Bandit 自適應配置政策&quot;]
+    Q --&gt;|&quot;研究者無法控制隨機指派&quot;| X[&quot;按 assignment mechanism 選準實驗&quot;]
+    C --&gt;|&quot;可以組合&quot;| H
+    R --&gt;|&quot;可以組合&quot;| C
+    W --&gt;|&quot;只適合短記憶且可逆&quot;| T
+</code></pre>
+<p>複雜設計不是方法清單。正確順序始終是：</p>
+<pre><code class="language-text">決策問題
+→ 估計目標
+→ 依賴與時間機制
+→ 隨機指派設計
+→ 與設計一致的估計量及推論
+→ 可外推範圍
+</code></pre>
+<h2 id="1-step-1">步驟 1 (Step 1)：先把「效果」拆成可識別的估計目標</h2>
+<ul>
+<li>執行目的：</li>
+<li>避免把混合處置市場中的局部差異，誤稱為全平台上線效果。</li>
+<li>
+<p>明確指定要估的是個體、群集、市場、過渡期、穩態或累積價值。</p>
+</li>
+<li>
+<p>操作：
+  1. 在無干擾的普通 A/B 中，個體 $i$ 的潛在結果可寫成 $Y_i(Z_i)$。
+  2. 在網路或市場中，結果通常應寫成 $Y_i(\mathbf{Z})$；自己的結果取決於完整指派向量，而不只自己的 $Z_i$。
+  3. 為產品決策至少考慮下列估計目標：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>估計目標</th>
+<th>對照</th>
+<th>回答的問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>自體處置對照 (own-treatment contrast)</code></td>
+<td>改變自己的處置，固定鄰居曝露</td>
+<td>功能對被處置單位本身有何作用？</td>
+</tr>
+<tr>
+<td><code>溢出效果 (spillover effect)</code></td>
+<td>固定自己的處置，改變鄰居或對手曝露</td>
+<td>別人接受處置如何改變我的結果？</td>
+</tr>
+<tr>
+<td><code>全域處置效果 (GTE)</code></td>
+<td>全部處置相對全部控制</td>
+<td>平台全面上線 B，相對完全不上線，會怎樣？</td>
+</tr>
+<tr>
+<td><code>過渡效果 (transition effect)</code></td>
+<td>上線過程相對維持控制</td>
+<td>市場尚未清算、使用者尚未學會時，會怎樣？</td>
+</tr>
+<tr>
+<td><code>穩態效果 (steady-state effect)</code></td>
+<td>新均衡相對舊均衡</td>
+<td>供需與策略反應完成後，會怎樣？</td>
+</tr>
+<tr>
+<td><code>累積效果 (cumulative effect)</code></td>
+<td>整條 treatment path 的總差</td>
+<td>多期總收益、總傷害或折現價值是多少？</td>
+</tr>
+</tbody>
+</table></div>
+<p>干擾文獻還常用下列政策對照。為避免與中介分析的 <code>直接效果</code>、<code>間接效果</code>、<code>總效果</code> 混淆，本章以「對照」命名；protocol 仍須附上完整曝露政策：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>典型對照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>自體處置對照 (direct contrast under interference)</code></td>
+<td>在相同群體曝露政策下，自己的 treatment 相對 control</td>
+</tr>
+<tr>
+<td><code>鄰域政策對照 (indirect contrast under interference)</code></td>
+<td>自己保持 control，周圍採 treatment policy 相對全 control</td>
+</tr>
+<tr>
+<td><code>聯合政策對照 (total contrast under interference)</code></td>
+<td>自己與周圍採 treatment policy，相對自己與周圍全 control</td>
+</tr>
+<tr>
+<td><code>整體政策對照 (overall contrast under interference)</code></td>
+<td>一個混合曝露政策的群體平均，相對全 control policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>Marketplace 常將全 treatment 與全 control 的政策差稱為 <code>GTE</code>；時間切換文獻也會使用 <code>全域平均處置效果 (Global Average Treatment Effect, GATE)</code>。兩者的母體、時間 history 與過濾時段必須在 protocol 中明寫，不能只靠縮寫判斷。</p>
+</li>
+</ul>
+<ol start="4">
+<li>
+<p>將 GTE 寫成明確反事實：</p>
+<p>$$
+ \mathrm{GTE}
+   = \frac{1}{N}\sum_{i=1}^{N}
+     \left[Y_i(\mathbf{1})-Y_i(\mathbf{0})\right].
+ $$</p>
+</li>
+<li>
+<p>比較普通平均差實際使用的結果：</p>
+<p>$$
+ \widehat{\tau}<em Z_i="1">{\mathrm{DiM}}
+   = \overline{Y}</em>)
+   - \overline{Y}_{Z_i=0}(\mathbf{Z}).
+ $$}(\mathbf{Z</p>
+<p>兩組都處於同一個混合指派市場 $\mathbf{Z}$，所以這個量通常不等於 GTE。
+  6. 例子：若只將一半賣家的商品排名提高，treated 賣家可能從 control 賣家取得更多訂單。平均差會是正值；但若所有賣家都獲得相同提高，相對排名不變，GTE 可能接近零。此時不是計算錯誤，而是 <code>目標錯置 (objective mismatch)</code>。</p>
+</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一張估計目標卡，至少寫出目標母體、指派範圍、對照 treatment paths、結果、期間及效果尺度。</li>
+<li>能用一句話說明「這次設計估得到什麼」與「全面上線真正需要知道什麼」是否相同。</li>
+</ul>
+<h2 id="2-step-2-sutva">步驟 2 (Step 2)：診斷 SUTVA、干擾與曝露</h2>
+<ul>
+<li>執行目的：</li>
+<li>找出對照組被處置組影響的路徑。</li>
+<li>
+<p>將完整而高維的指派向量，化成可分析的 <code>曝露映射 (exposure mapping)</code>。</p>
+</li>
+<li>
+<p>操作：
+  1. 檢查 <code>穩定單位處置值假設 (Stable Unit Treatment Value Assumption, SUTVA)</code> 的兩部分：</p>
+<ul>
+<li><code>無干擾</code>：其他單位的指派不改變我的結果。</li>
+<li><code>無隱藏處置版本</code>：相同 treatment 標籤代表相同、定義清楚的介入。
+  2. 畫出所有共享對象：</li>
+</ul>
+<p><code>text
+ 使用者
+ ├── 共享社交關係：訊息、邀請、內容傳播
+ ├── 共享稀缺資源：driver、listing、inventory、attention
+ ├── 共享規則：price、ranking、dispatch、budget
+ └── 共享模型狀態：training data、推薦模型、風險模型</code></p>
+</li>
+</ul>
+<ol start="3">
+<li>分辨干擾方向：<ul>
+<li><code>正向溢出</code>：treated drivers 增加供給，使 control riders 的等待時間也下降。</li>
+<li><code>負向溢出</code>：treated orders 優先取得唯一 driver，使 control orders 變慢。</li>
+<li><code>同側競爭</code>：treated sellers 與 control sellers 爭奪同一批 buyers。</li>
+<li><code>跨側外部性</code>：buyers 的處置改變 sellers 的價格、庫存或進場決策。</li>
+</ul>
+</li>
+<li>
+<p>用領域機制定義 $D_i=g_i(\mathbf{Z})$。例如：</p>
+<ul>
+<li>$D_i=(Z_i,0)$：自己的指派，加上沒有 treated 鄰居。</li>
+<li>$D_i=(Z_i,\text{low})$：treated 鄰居比例小於 25%。</li>
+<li>$D_i=(Z_i,\text{high})$：treated 鄰居比例至少 75%。</li>
+</ul>
+<p>將完整指派壓縮成 $D_i$ 需要 <code>曝露充分性 (exposure sufficiency)</code>：若
+ $g_i(\mathbf z)=g_i(\mathbf z')=d$，則對本次 estimand 必須有
+ $Y_i(\mathbf z)=Y_i(\mathbf z')=:Y_i(d)$。也就是說，被映成同一曝露的兩種指派向量，
+ 不能仍透過遺漏的鄰居身分、邊權重、處置版本或市場路徑產生不同的潛在結果。
+ 這個 exposure mapping 與一般化干擾下的 design-based Horvitz–Thompson 識別框架見
+ <a href="https://doi.org/10.1214/16-AOAS1005" target="_blank" rel="noopener noreferrer">Aronow 與 Samii</a>。
+  5. 若已知每個曝露狀態的機率 $\pi_i(d)$，可使用 Horvitz–Thompson 平均：</p>
+<p>$$
+ \widehat{\mu}_{HT}(d)
+   = \frac{1}{N}\sum_i
+     \frac{\mathbf{1}{D_i=d}Y_i}{\pi_i(d)}.
+ $$</p>
+<p>Hájek 估計量再以觀測到的逆機率權重總和正規化，通常降低變異，但可能產生小量有限樣本偏誤。
+  6. 在使用這些估計量前明列識別條件，並檢查可診斷的部分：
+ - <code>一致性 (consistency)</code>：實際發生的處置版本與曝露為 $D_i=d$ 時，觀察結果等於
+   對應的 $Y_i(d)$；標籤相同但介入版本不同時，此條件不成立。
+ - 曝露映射對指定 estimand 足夠；同一 $d$ 內不再存在會系統性改變結果的鄰居身分、
+   邊權重或市場狀態。這是不可由資料完全證明的假設，可用更細映射、殘餘鄰域 pattern
+   與 placebo contrast 尋找反例。
+ - <code>正值性 (positivity)</code>：每個目標曝露狀態都有正機率，
+   $\pi_i(d)&gt;0$，且該機率由實際隨機化機制計算，而非事後以錯誤獨立模型近似。
+ - 不以 treatment 後才形成的網路任意重定義分析母體。
+ - 推論方法保留隨機指派所造成的相依性。</p>
+<p>只有 positivity 不足以保證正確識別；若曝露映射或 consistency 失敗，
+ 逆機率加權只會精確估計錯誤壓縮後的混合量。
+  7. 若匹配網路會被 treatment 改寫，前期圖只是一個近似。需另報跨群集邊、處置後新邊及共享模型污染，不能用「圖已分群」直接宣稱干擾消失。</p>
+</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一張依賴圖及一個可驗證的曝露映射。</li>
+<li>能說明普通 A/B 會造成 <code>點估計偏誤</code>、<code>標準誤錯誤</code>、<code>估計目標不符</code> 中的哪一種，或同時發生哪幾種。</li>
+</ul>
+<h2 id="3-step-3">步驟 3 (Step 3)：用群集、圖群集與飽和度設計局部化干擾</h2>
+<ul>
+<li>執行目的：</li>
+<li>讓互相影響的單位盡量接受相同處置。</li>
+<li>
+<p>在無法完全消除干擾時，識別直接效果與溢出效果。</p>
+</li>
+<li>
+<p>操作：
+  1. <code>群集隨機實驗 (cluster-randomized experiment)</code> 將整個群集分派至 A 或 B。群集可是 workspace、學校、社群、商品替代集合或地理市場。
+  2. <code>圖群集隨機化 (graph cluster randomization)</code> 以關係圖切群，使群內連結多、跨群連結少。它提高「自己與鄰居同處置」的曝露純度，但會減少獨立分派單位。<a href="https://arxiv.org/abs/1305.6979" target="_blank" rel="noopener noreferrer">Ugander 等人</a>直接以 graph cluster randomization 研究多種 network exposure 的發生機率；其結果支持這項設計動機，但不保證任意切群都已消除跨群干擾。
+  3. 估算有效樣本數時使用群集數與 <code>群內相關係數 (intracluster correlation, ICC)</code>，不可把群內 pageviews 當成獨立樣本。在群集大小近似、群內可交換、群集間無干擾的平行群集設計中，平均群集大小為 $m$ 時，簡化的 design effect 為：</p>
+<p>$$
+ 1+(m-1)\rho.
+ $$</p>
+<p>此近似不適用於跨群 leakage、度數高度不均或圖上相依。Graph cluster 應按實際切群、
+ exposure probability 與 assignment mechanism 做 design-aware simulation，而不是只代入平均 $m$ 與 ICC。
+  4. 事先決定 estimand 的權重：
+ - 每個群集等權回答「平均群集效果」。
+ - 依 treatment 前固定的 eligible cluster size 或個體納入機率加權，才能對準「平均個體效果」。</p>
+<p>若 treatment 會改變 entry、attrition 或群集組成，不得以處置後觀察到的大小加權；
+ 應固定 ITT eligible population，或另定義有額外假設的 principal population estimand。
+  5. 若要估 spillover 曲線，使用 <code>兩階段飽和度設計 (two-stage randomized saturation design)</code>；<a href="https://doi.org/10.1162/rest_a_00716" target="_blank" rel="noopener noreferrer">Baird 等人</a>建立這類 randomized saturation design 的 direct、spillover 與 saturation contrasts：
+ 1. 先將群集隨機分到 $p \in {0,.25,.50,.75,1}$ 等 treatment saturation。
+ 2. 再依該 $p$ 在群內隨機指派個體。
+ 3. 只有在 $0&lt;p&lt;1$ 且 treated、control 都有正指派機率時，同一 saturation 下兩者之差才支持 direct contrast。
+ 4. 固定自己的 assignment、跨 saturation 比較 spillover 或 dose response 時，只能使用該 assignment 在兩個 saturation 都有正機率的共同支持；例如 own-control contrast 不能延伸到 $p=1$。
+ 5. $p=0$ 與 $p=1$ 端點適合形成全對照、全處置的 policy／overall contrast；它們不各自提供同一 saturation 內的 treated-versus-control direct contrast。
+  6. 例子：40 個彼此替代性高的商品類別先隨機到五種 saturation，再隨機處置類別內 listings。若 control listing 的 booking 隨 saturation 下降，這支持負向 spillover／需求轉移假說，但不是唯一機制；仍須聯合檢查系統總 booking、價格、曝露、供給 entry 與跨群流量。五個 saturation 平均僅約八個群集，必須以實際群集大小、ICC、leakage 與 exposure probability 做事前 power simulation；不足時合併有機制意義的 levels、增加群集或縮小主 estimand。
+  7. 分析使用與設計一致的 randomization inference、群集層級 contrast 或 cluster-robust standard error。群集很少時，優先使用設計式置換或小樣本修正，而不是依賴大量個體帶來的漸近常態。</p>
+</li>
+<li>
+<p>預期結果：</p>
+</li>
+<li>一份包含群集邊界、跨群 leakage、群集數、大小分布、ICC、saturation levels、權重與推論方法的設計表。</li>
+<li>能清楚陳述 graph clustering 的 bias–variance trade-off，而不宣稱它已完全恢復 SUTVA。</li>
+</ul>
+<h2 id="4-step-4">步驟 4 (Step 4)：在雙邊市集中估計全域與跨側效果</h2>
+<ul>
+<li>執行目的：</li>
+<li>將 buyer、seller、rider、driver、creator 或 consumer 之間的供需互動納入設計。</li>
+<li>
+<p>避免把市場中的份額轉移誤認為新增總價值。</p>
+</li>
+<li>
+<p>操作：
+  1. 先判斷市場狀態：</p>
+<ul>
+<li><code>需求受限 (demand-constrained)</code>：供給相對充足，sellers 主要競爭稀缺 buyers。</li>
+<li><code>供給受限 (supply-constrained)</code>：需求相對充足，buyers 主要競爭稀缺 listings 或 drivers。</li>
+<li><code>中間區域</code>：兩側同時可能壅塞，偏誤方向未必直觀。
+  2. 沿著 treatment 機制選擇隨機化側：</li>
+<li>customer randomization 在極度 demand-constrained 的模型中可接近無偏，但在 supply-constrained 市場可能因 buyers 競爭稀缺供給而偏誤。</li>
+<li>listing randomization 在極度 supply-constrained 的模型中可接近無偏，但在 demand-constrained 市場會讓 treated 與 control listings 直接競爭。</li>
+<li>這是機制判斷，不是「永遠隨機化較稀缺的一側」的口訣。
+  3. 若需要同時拆解跨側效果，使用 <code>雙側隨機化 (two-sided randomization, TSR)</code> 或 <code>多重隨機化設計 (Multiple Randomization Design, MRD)</code>。<a href="https://doi.org/10.1287/mnsc.2021.4247" target="_blank" rel="noopener noreferrer">Johari 等人</a>分析雙邊平台中 customer／listing randomization 的偏誤與 TSR；<a href="https://doi.org/10.1214/23-STS883" target="_blank" rel="noopener noreferrer">Bajari 等人</a>則整理 marketplace MRD 如何形成跨側可比較 cell：</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Buyer 指派</th>
+<th>Seller 指派</th>
+<th>可觀察的曝露 cell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>T</td>
+<td><code>TT</code></td>
+</tr>
+<tr>
+<td>T</td>
+<td>C</td>
+<td><code>TC</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>T</td>
+<td><code>CT</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>C</td>
+<td><code>CC</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>由 factorial contrasts 分解 buyer own-treatment contrast、seller own-treatment contrast、cross-side spillover 與 interaction。
+  4. 不要只分析「已成交配對」。成交本身受 treatment 影響，條件化 realized matches 會產生 post-treatment selection。優先以預先定義的 eligible opportunity set 做 ITT，或明確建模 selection。
+  5. 為全面上線另寫 GTE。MRD 可識別多種局部與跨側 contrast，但若市場會在 $p=1$ 出現新的價格、entry/exit 或庫存均衡，仍可能需要市場層級處置、saturation curve 或經實驗校準的結構模型。
+  6. 同時報告兩側及系統層級指標：</p>
+<p><code>text
+ Demand side：conversion、wait time、price、cancellation
+ Supply side：utilization、earnings、inventory、entry/exit
+ System：completed matches、fill rate、revenue、welfare、quality</code></p>
+</li>
+</ul>
+<ol start="7">
+<li>Airbnb 的 pricing meta-experiment 將相似 listings 分群後隨機化；最終期刊版估計普通 Bernoulli design 的 TATE 中至少 <code>19.76%</code> 可歸因於 interference bias。這個案例顯示，顯著且精密的 seller-level A/B 仍可能錯估全市場價格政策。<a href="https://doi.org/10.1287/mnsc.2020.01157" target="_blank" rel="noopener noreferrer">Holtz 等人</a>提供完整設計與估計結果。</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一份 marketplace estimand matrix，逐一列出 own-treatment contrast、spillover、interaction、GTE、供需狀態及全面上線後可能改變的均衡變數。</li>
+<li>能說明 user、listing、pair、market 中哪一個才是正確指派與推論單位。</li>
+</ul>
+<h2 id="5-step-5">步驟 5 (Step 5)：以切換實驗控制整體市場狀態</h2>
+<ul>
+<li>執行目的：</li>
+<li>當同一市場內無法讓 treatment 與 control 同時共存時，讓整個系統在不同時間區塊接受 A 或 B。</li>
+<li>
+<p>估計快速、可逆且記憶有限的系統政策效果。</p>
+</li>
+<li>
+<p>操作：
+  1. <a href="https://doi.org/10.1287/mnsc.2022.4583" target="_blank" rel="noopener noreferrer"><code>切換實驗 (switchback experiment)</code></a>的隨機化單位是 <code>系統 × 時間區塊</code>，例如 <code>城市 × 2 小時</code>，不是 order、delivery 或 user。
+  2. 由預先指定的 assignment distribution 產生整張 schedule，不要求每個區塊獨立 Bernoulli：</p>
+<ul>
+<li><code>Bernoulli schedule</code>：各 block 依指定機率抽 A 或 B。</li>
+<li><code>complete／blocked／paired schedule</code>：在日期、尖離峰或相鄰可比較 blocks 內固定 A/B 數量再隨機排列。</li>
+<li><code>constrained schedule</code>：只在符合最短 run length、平衡與安全限制的合法 schedules 中隨機抽取。</li>
+</ul>
+<p>不可只隨機第一格後固定 <code>ABAB</code>，也不可人工挑一張「看起來平衡」的 schedule；
+ 否則 treatment 可能與尖峰、星期或長期 trend 重合，且指派機率無法正確重建。
+  3. 估計 <code>殘留效應 (carryover effect)</code> 的最長時間 $m$：
+ - order lifecycle、driver reposition、queue clearance。
+ - cache、model refresh、budget pacing。
+ - 使用者或供應者在前一區塊採取的行動。
+  4. 選擇 block length：
+ - 太短：前一 treatment 污染下一 block。
+ - 太長：獨立 randomization blocks 太少，檢定力不足。
+  5. 對明確 carryover 使用 treatment history estimator、預先指定的 burn-in 或 washout。若丟棄每個 block 開始的資料，必須將 estimand 寫成 <code>非 burn-in 時段的 filtered effect</code>，不可仍稱整個實驗期間 GTE。
+  6. 以 time-of-day、day-of-week 或地區做平衡／區組，並保存合法 schedule 集合、
+ random seed、每格 propensity 與抽中的完整 schedule。分析必須重播實際 assignment mechanism：
+ - 優先用該 schedule distribution 的 exact／Monte Carlo randomization inference，或對應的設計式 Horvitz–Thompson estimator。
+ - 若使用 HAC，lag 至少涵蓋事前 carryover 上界，並說明時間 blocks 足夠多的漸近條件。
+ - 只有三個城市時，不能因 events 很多便信賴 city-cluster asymptotics；應以 schedule-level randomization inference 為主，並揭露有效 blocks 與少量市場限制。
+  7. DoorDash 的典型例子是兩筆 delivery 競爭唯一 Dasher：若對 delivery 隨機化，treated delivery 先取得 Dasher便改變 control outcome。改以 region×time 切換，能讓同一市場在該區塊使用同一 dispatch policy。
+  8. 拒絕用 switchback 測試：
+ - 會留下長期習慣或學習的 UI。
+ - seller entry、inventory investment 或 reputation 等不可逆決策。
+ - treatment version 無法快速、完整切回。
+ - carryover 接近或超過可接受實驗期間。</p>
+</li>
+<li>
+<p>預期結果：</p>
+</li>
+<li>一份隨機 switchback schedule、carryover 上界、block length 理由、burn-in 規則、seasonality blocks、有效 block 數與對應 estimand。</li>
+<li>能說明「控制同時空間的 marketplace interference」不等於「識別長期均衡」。</li>
+</ul>
+<h2 id="6-step-6">步驟 6 (Step 6)：分辨新奇、學習、習慣、耐久與累積</h2>
+<ul>
+<li>執行目的：</li>
+<li>不把短期曲線上的暫時反應，誤當成穩態或長期價值。</li>
+<li>
+<p>將個體學習與市場／模型適應分開量測。</p>
+</li>
+<li>
+<p>操作：
+  1. 同時建立五個時間軸：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>時間軸</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calendar time</code></td>
+<td>控制星期、季節、活動與共同衝擊</td>
+</tr>
+<tr>
+<td><code>exposure age</code></td>
+<td>使用者從首次接觸 treatment 起經過多久</td>
+</tr>
+<tr>
+<td><code>cumulative dose</code></td>
+<td>累積看過、使用或接受 treatment 幾次</td>
+</tr>
+<tr>
+<td><code>time since withdrawal</code></td>
+<td>treatment 撤除後過了多久</td>
+</tr>
+<tr>
+<td><code>market/model state</code></td>
+<td>供需、庫存、entry/exit、模型版本與資料狀態</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ul>
+<ol start="2">
+<li>
+<p>按機制分類動態效果：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>現象</th>
+<th>典型曲線</th>
+<th>解讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doi.org/10.1080/00401706.2022.2124309" target="_blank" rel="noopener noreferrer"><code>新奇效應 (novelty effect)</code></a></td>
+<td>初期正向，之後衰減</td>
+<td>好奇、注意力或探索，不必然是耐久價值</td>
+</tr>
+<tr>
+<td><code>初始摩擦 (change aversion)</code></td>
+<td>初期負向，之後回升</td>
+<td>遷移成本或不熟悉，不必然是穩態傷害</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1080/00401706.2022.2124309" target="_blank" rel="noopener noreferrer"><code>學習／primacy</code></a></td>
+<td>隨曝露次數上升</td>
+<td>技能、採用或正回饋逐步形成</td>
+</tr>
+<tr>
+<td><code>習慣形成 (habit formation)</code></td>
+<td>撤除後仍有差</td>
+<td>treatment 改變了未來行為狀態</td>
+</tr>
+<tr>
+<td><code>耐久性 (durability)</code></td>
+<td>持續曝露下收斂並維持</td>
+<td>treatment 保持啟用時的穩態效果</td>
+</tr>
+<tr>
+<td><code>持續性 (persistence)</code></td>
+<td>停止曝露後仍非零</td>
+<td>carryover、習慣或狀態殘留</td>
+</tr>
+<tr>
+<td><code>累積效應 (cumulative effect)</code></td>
+<td>小流量效果累積成 stock</td>
+<td>inventory、content、reputation、retention 或總福利</td>
+</tr>
+<tr>
+<td><code>均衡適應 (equilibrium adaptation)</code></td>
+<td>兩側策略與系統狀態慢慢改變</td>
+<td>短期 partial-equilibrium effect 不等於 long-run GTE</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>依 <code>exposure age</code> 建立 event-time 效果 $\tau_k$，而不是只按實驗第幾天畫圖。使用者可能在不同日期首次觸發 treatment；calendar-day 圖會把 cohort mix 與 learning 混在一起。</p>
+</li>
+<li>
+<p>報告整條效果軌跡、候選穩態及累積效果：</p>
+<p>$$
+ C_K=\sum_{k=1}^{K}\tau_k,
+ \qquad
+ V_K=\sum_{k=1}^{K}\gamma^{k-1}\tau_k.
+ $$</p>
+</li>
+<li>
+<p>若使用 $\tau(k)=\tau_\infty+a\exp(-k/\lambda)$ 等衰減模型外推，需預先指定、與非參數 event-time estimates 比較，並對函數形式做 sensitivity analysis。曲線尚未收斂時，不應只靠擬合值宣稱 long-run。</p>
+</li>
+<li>累積結果應保留所有 eligible units。若 treatment 造成 churn，將離開者排除、只算 active-user average，會條件化 treatment 後存活狀態並改變 estimand。</li>
+<li>分開記錄 shared learner 的狀態。若 treatment data 會更新所有人共用的推薦模型，固定 user assignment 仍不足以隔離長期反事實；需要模型、訓練資料或市場層級隔離。</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一份效果軌跡規格，包含五個時間軸、event-time windows、累積或折現公式、穩態判準與撤除後追蹤。</li>
+<li>能區分「持續開啟時有效」的 durability 與「關閉後仍有效」的 persistence。</li>
+</ul>
+<h2 id="7-step-7">步驟 7 (Step 7)：建立長期識別與快速代理的證據鏈</h2>
+<ul>
+<li>執行目的：</li>
+<li>在決策速度、長期可信度與使用者成本之間取得可稽核的平衡。</li>
+<li>
+<p>明確區分真正長期反事實、模型外推與單純變異縮減。</p>
+</li>
+<li>
+<p>操作：
+  1. 依問題選擇長期設計：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>設計</th>
+<th>能回答</th>
+<th>主要限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>保留對照組 (long-term holdout)</code></td>
+<td>以固定隨機 cohort 持續維持 treatment／control，量測持續曝露下的耐久性、效果軌跡與指定 horizon 內的累積結果（<a href="https://doi.org/10.1145/2783258.2788583" target="_blank" rel="noopener noreferrer">Hohnhold et al., 2015</a>）</td>
+<td>小 holdout 檢定力低；identity churn、survivorship／attrition、跨裝置或網路污染、同期 system／版本變更與 treatment bundle 歸因（<a href="https://doi.org/10.1109/BigData.2016.7840744" target="_blank" rel="noopener noreferrer">Dmitriev et al., 2016</a>）</td>
+</tr>
+<tr>
+<td><code>縱向隨機實驗 (longitudinal randomized experiment)</code></td>
+<td>同一 fixed cohort 的 repeated outcomes 與 event-time trajectory</td>
+<td>需處理 repeated-measure dependence、missingness 與 attrition</td>
+</tr>
+<tr>
+<td><code>分階段推出 (staggered rollout)</code></td>
+<td>隨機或 as-good-as-random adoption time 下，分開估計 calendar-time 與 adoption-relative event-time estimands（<a href="https://doi.org/10.1086/726581" target="_blank" rel="noopener noreferrer">Roth and Sant'Anna, 2023</a>）</td>
+<td>需要 absorbing treatment、no anticipation 與已知 timing mechanism；版本漂移、實際曝露延遲、後期缺少未處置 control</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1037/a0029372" target="_blank" rel="noopener noreferrer"><code>撤除／再隨機化</code></a></td>
+<td>固定 Stage 2 為 off 時的撤除後歷程效果，以及 Stage 1 history 是否修飾 Stage 2 on/off 效果</td>
+<td>須固定 follow-up horizon 與各合法歷程的非零指派機率；response-dependent SMART、carryover、noncompliance、attrition 與 interference</td>
+</tr>
+<tr>
+<td><code>替代指標 (surrogate metric)</code></td>
+<td>在 long outcome 尚未成熟時預測方向與大小</td>
+<td>強識別假設；只能作已驗證的證據橋接</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ul>
+<ol start="2">
+<li>若 treatment 會透過共享供需、價格、容量、網路或共用模型造成<code>干擾 (interference)</code>，普通 user-level long holdout 的 treatment 與 control users 仍共同處於高 treatment-saturation ecosystem。只有在事前指定的曝露映射、consistency 與相應分析條件成立時，兩組差異才可解讀為「在該混合曝露政策下，個體接受 treatment 相對被保留為 control」；它不是 all-treated 相對 all-control 的 GTE。<a href="https://doi.org/10.1145/3331651.3331655" target="_blank" rel="noopener noreferrer">Gupta 等人</a>指出，隨機 users 組成的 long-term holdout 可在其他 users 持續收到更新時作 control，卻不解決 network interactions；<a href="https://doi.org/10.1145/3485447.3512063" target="_blank" rel="noopener noreferrer">Li 等人</a>則把 marketplace GTE 定義為全平台 treatment 相對全平台 control，並顯示 mixed-market interference 與 treatment proportion 會改變偏誤。若目標是長期均衡 GTE，應把指派邊界移到可合理隔離干擾的市場、群集、geo 或模型狀態，並實測跨邊界 leakage；cluster／geo 本身不保證隔離成功。</li>
+<li>在 staggered rollout 中，先把 cluster 或 unit 隨機指派至 adoption time，保存實際 assignment probability 與 schedule；以 calendar period (t) 表達共同時間變化，另以 (k=t-G_i) 表達 assignment-relative event time。兩軸對應不同 estimands，且 assigned adoption 不等於 treatment 後才觀察到的 first exposure。若所有單位最後都接受 treatment，最後 adoption 後通常沒有 contemporaneous untreated comparison，因此須預先固定可識別區間與 aggregation target（<a href="https://doi.org/10.1086/726581" target="_blank" rel="noopener noreferrer">Roth and Sant'Anna, 2023</a>）。隨機 timing 提供 design-based identification，但不保證單一 TWFE coefficient 就等於目標 event-time、time-averaged 或 long-term effect；在 timing 與效果異質時，naive lead／lag event-study coefficient 可能混入其他相對期間效果（<a href="https://doi.org/10.1016/j.jeconom.2020.09.006" target="_blank" rel="noopener noreferrer">Sun and Abraham, 2021</a>）。</li>
+<li>
+<p>只有在所有 eligible units 於兩個固定決策點都可被隨機指派到 <code>0/1</code> 選項，且每個合法歷程都有已知非零指派機率時，才將設計寫成四個非自適應 treatment histories。Nahum-Shani 等人的無 tailoring-variable SMART 會在 Stage 2 不依先前資訊再次隨機化，並以包含 (A_1)、(A_2) 與 (A_1A_2) 的模型比較歷程（<a href="https://doi.org/10.1037/a0029372" target="_blank" rel="noopener noreferrer">Nahum-Shani et al., 2012</a>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage 1</th>
+<th>Stage 2</th>
+<th>History</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>off</td>
+<td><code>00</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>on</td>
+<td><code>01</code></td>
+</tr>
+<tr>
+<td>T</td>
+<td>off</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td>T</td>
+<td>on</td>
+<td><code>11</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>令 (\mu_{a_1a_2}(h)=E{Y_h(a_1,a_2)})，其中 (h) 是從 Stage 2 指派起算、事前固定的 follow-up horizon。Stage 2 都為 off 時，</p>
+<p>[
+ \Delta_{\mathrm{off}}(h)=\mu_{10}(h)-\mu_{00}(h)
+ ]</p>
+<p>估計先前曝露在目前 off 下留下的歷程效果。只有 (Y_h) 是撤除後量測的結果時，這個對比才能作為 persistence 的證據；若 outcome 從 Stage 1 起累積，它還包含 Stage 1 的直接累積量。它也不能單獨區分 learning、habit、carryover 或 withdrawal rebound。</p>
+<p><code>11</code> 與 <code>01</code> 的差 (\mu_{11}(h)-\mu_{01}(h))只估計「目前都 on 時的先前曝露效果」；它不是先前 experience 是否改變目前 on/off treatment effect 的對比。後者必須在事前指定的效果尺度上估計 Stage 1 × Stage 2 interaction：</p>
+<p>[
+ \Delta_{\mathrm{history}\times\mathrm{current}}(h)
+ =
+ [\mu_{11}(h)-\mu_{10}(h)]
+ -
+ [\mu_{01}(h)-\mu_{00}(h)].
+ ]</p>
+<p>這個交互作用可顯示目前 on/off 效果是否依先前曝露而異，但仍不能只靠 outcome contrast 宣稱機制就是 learning。若 Stage 2 eligibility、選項或指派機率依 intermediate response／history 改變，四格不是可直接比較的完整 static histories；應依實際 SMART 比較 embedded adaptive interventions，使用設計指定的 replication、inverse-probability weighting 或 g-formula（<a href="https://doi.org/10.1002/sim.2022" target="_blank" rel="noopener noreferrer">Murphy, 2005</a>）。所有解讀另需 consistency、positivity、sequential randomization、無 interference，以及與 attrition／missingness 相容的分析；noncompliance 下預設是 assignment-policy ITT。
+  5. <a href="https://doi.org/10.3386/w26463" target="_blank" rel="noopener noreferrer"><code>替代指標索引 (surrogate index)</code></a>可先在具有長期 follow-up 的歷史樣本估計</p>
+<p>$$
+ m(S,X)=E[Y_{\mathrm{long}}\mid S,X],
+ $$</p>
+<p>再在短期隨機實驗中比較 treated 與 control 的 $m(S,X)$。它要識別長期效果，至少需要：
+ - <code>surrogacy</code>：給定短期 signals $S$ 與 pre-treatment covariates $X$ 後，treatment 對 long outcome 沒有遺漏的直接路徑。
+ - <code>comparability/transportability</code>：歷史資料的 $S\rightarrow Y_{\mathrm{long}}$ 關係可搬到新實驗。
+ - overlap、out-of-sample fitting 與以成熟結果做持續驗證。
+  6. 高預測力不是 causal validity。若 treatment 改善短期 click，卻另有未量測路徑傷害長期滿意度，就會出現 <code>surrogate paradox</code>。持續多年的 product treatment 在未來仍直接作用於結果，傳統 surrogacy 尤其可疑；<a href="https://arxiv.org/abs/2311.08527" target="_blank" rel="noopener noreferrer">Tran、Bibaut 與 Kallus</a>明確處理 long-term treatment 破壞傳統短期 surrogacy 的識別問題。此時應使用符合處置歷程的 longitudinal surrogate／dynamic model，並保留真正長期 holdout。
+  7. <code>CUPED</code> 只做 precision adjustment：</p>
+<p>$$
+ Y^*=Y-\theta(X-E[X]),
+ \qquad
+ \theta=\frac{\operatorname{Cov}(Y,X)}{\operatorname{Var}(X)}.
+ $$</p>
+<p>理想線性情況下，變異縮減比例由 pre-period correlation 決定。$X$ 必須是 treatment 前資料；cluster、geo 或 switchback 應在相應分派單位上做 design-aware adjustment。<a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">Deng 等人</a>提出的 CUPED 使用 pre-experiment data 降低受控實驗估計變異；這項來源不支持把 treatment 後資料當 covariate。CUPED 不修復 interference、wrong GTE、carryover、selection 或無效替代指標，也不會增加獨立 clusters/blocks。
+  8. 將快速證據與成熟證據排成梯子：</p>
+<p><code>text
+ instrumentation / A/A
+ → 短期直接與護欄效果
+ → exposure-age trajectory
+ → 經驗證的替代指標
+ → 長期 holdout／staggered cohort
+ → 成熟 GTE、累積與均衡結果</code></p>
+</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一份 long-term evidence plan，清楚標示哪些數字是 randomized estimate、哪些是 model-based prediction、何時以成熟 outcome 回填驗證。</li>
+<li>不會把 CUPED、替代指標預測或短 switchback 當成 long-term causal proof。</li>
+</ul>
+<h2 id="8-step-8-team-draft">步驟 8 (Step 8)：以 Team-Draft 互插估計排名器的成對偏好</h2>
+<ul>
+<li>執行目的：</li>
+<li>在搜尋、推薦或 feed 中，讓兩個排名器面對同一個 query、候選集合、使用者與時點，降低跨 impression 異質性。</li>
+<li>將「哪個排名器在混合列表中較常獲得偏好」與「完整部署後哪個版本改善絕對 KPI」分開。</li>
+<li>
+<p>固定混合、去重與點擊歸因規則，避免事後改 credit assignment 製造勝者。</p>
+</li>
+<li>
+<p>操作：
+  1. 先把問題限定為排名器的 <code>成對偏好 (paired preference)</code>。本步的主要 estimand 可寫成：</p>
+<p>$$
+ \Delta_{\mathrm{pref}}
+   = E[S_q],
+ \qquad
+ D_q=C_{Bq}-C_{Aq},
+ \qquad
+ S_q=\operatorname{sign}(D_q),
+ $$</p>
+<p>其中 $q$ 是可比較的 query／impression，$C_{Aq}$、$C_{Bq}$ 是依事前規則歸給排名器 A、B 的 credit，$D_q$ 是 raw credit difference，$S_q$ 取 $-1$、$0$、$1$，分別代表 A 勝、平手、B 勝。若 primary score 使用 $D_q$ 而非 $S_q$，estimand 與 variance 必須相應改寫。這不是 CTR、營收或留存的絕對差。
+  2. 在產生列表前固定可比較條件：
+ - A、B 使用同一 eligibility、query normalization、候選 snapshot、語言、地區與安全過濾。
+ - Snippet、卡片尺寸、廣告槽、延遲上限與其他 presentation policy 相同。
+ - 兩個 ranking 都能提供至少 $K$ 個合法候選；若候選集合不同，estimand 必須明寫為完整 retrieval-and-ranking package 的偏好。
+ - 不讓排名器看到本次 draft coin，避免其策略性改變候選。
+  3. Team-Draft 的核心不是「A 第一個、B 第二個」固定交替，而是維持兩隊貢獻數平衡，且在兩隊人數相同時隨機決定誰先選：</p>
+<p><code>text
+ 輸入：A、B 的排序列表
+ 初始化：輸出 I 為空；TeamA、TeamB 為空
+ 重複直到 I 達 K 或任一列表無合法候選：
+   若兩隊貢獻數相同，隨機抽本輪先選隊
+   貢獻較少的隊先補一個
+   每隊依原排序取「尚未出現在 I」的最高候選
+   將候選加入 I，並保存 owner = A 或 B</code></p>
+<p>共同候選只呈現一次；由哪一隊在 draft 中取得 ownership 必須寫入 log。這個過程的目標是讓無資訊、均勻隨機的點擊不因固定 first-mover 而偏向某一方；它不保證所有使用者 intent 與所有 ranking pair 都完全無偏。<a href="https://doi.org/10.1145/2094072.2094078" target="_blank" rel="noopener noreferrer">Chapelle et al. 的大型驗證</a>也明示 Team-Draft 可能存在錯誤偏好構造，因此仍需 A/A、模擬及 fixed A/B 邊界。
+  4. 手算一個 draft。假設：</p>
+<p><code>text
+ A = [a, c, e, g]
+ B = [b, d, f, h]
+ K = 6
+ 本輪隨機先後 = B先、A先、B先</code></p>
+<p>形成：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">位置</th>
+<th>項目</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>b</code></td>
+<td>B</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><code>a</code></td>
+<td>A</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><code>c</code></td>
+<td>A</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><code>d</code></td>
+<td>B</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><code>f</code></td>
+<td>B</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><code>e</code></td>
+<td>A</td>
+</tr>
+</tbody>
+</table></div>
+<p>若使用者點擊 <code>b</code> 與 <code>f</code>，B 得 2 credit、A 得 0，該 impression 為 B 勝；若再點 <code>c</code>，仍是 B 以 2:1 勝。跨 impressions 統計 A wins、B wins、ties，並保留 query-level score，不只保存最終勝負。
+  5. Credit assignment 必須在上線前選定，且和 mixed-list construction 相容：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>規則</th>
+<th>做法</th>
+<th>主要風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Team ownership credit</td>
+<td>點擊歸給 draft 中取得該項目的 team</td>
+<td>重複項 ownership 受 draft randomness 影響</td>
+</tr>
+<tr>
+<td>Click-direct credit</td>
+<td>歸給原列表將該項排得更高的一方；同名次可平分</td>
+<td>需保留兩個原始 rank 與完整去重規則</td>
+</tr>
+<tr>
+<td>Binary win</td>
+<td>每 impression 只記 A win／B win／tie</td>
+<td>丟失 3:0 與 2:1 的強度差</td>
+</tr>
+<tr>
+<td>Count／normalized credit</td>
+<td>使用 credit 差或依總互動正規化</td>
+<td>容易被多點擊、session 長度與 bot 改變權重</td>
+</tr>
+</tbody>
+</table></div>
+<p>不得在看到結果後，從 ownership、click-direct、去重 click 或 normalized click 中挑最有利者。若多個 score 都重要，事前指定 primary score 與 multiplicity。
+  6. 估計時保留配對結構：
+ - 以 $\widehat{\Delta}_{\mathrm{pref}}=n^{-1}\sum_q S_q$ 報告平均 signed win／preference score 及不確定性；它不是 raw credit difference 的 $E[D_q]$。
+ - 另報非平手中的 B 勝率 $W_B/(W_A+W_B)$，但不可因排除 ties 而隱藏大量無訊號流量。
+ - 同一 user 或 session 有多次 query 時，以 user／session cluster、block bootstrap 或相容的 paired randomization inference 估計不確定性。
+ - 事前分層 navigation／exploration query 或 locale 可以提高解釋力；看完結果才挑 query slice 只屬探索。
+  7. 執行三個校準：
+ - <code>A/A 互插</code>：同一 ranker 對自己，長期勝率應對稱且平均 preference 接近零。
+ - <code>標籤交換</code>：交換 A、B 名稱後，建構與 credit 不應改變實質偏好。
+ - <code>已知退化 ranker</code>：以人工或離線 relevance 明確較差的安全候選，確認方法有方向辨識力；不可對使用者故意施加不可接受傷害。
+  8. 下列任一情況不使用 interleaving：
+ - 兩版本改變候選生成、版面、價格、廣告或生成式回答，無法安全混成單一 coherent experience。
+ - 同一 session 的前一次結果會改變後續 query、學習或個人化狀態，卻未建模 carryover。
+ - 主要決策是 latency、conversion、revenue、retention、fairness 或整體滿意度的絕對效果。
+ - 政策、品牌或安全限制不允許混合兩個 ranking 的結果。
+  9. 即使 interleaving 得出穩定偏好，仍在下列情況執行普通固定 A/B：
+ - 需要估計完整部署 A 相對 B 的絕對 KPI lift 與護欄。
+ - Interleaved list 本身不是實際要發布的產品。
+ - 需要驗證候選生成、render、latency、session behavior、長期效果或跨使用者干擾。
+ - Ranking preference 與產品價值的單調關係尚未被驗證。</p>
+</li>
+<li>
+<p>預期結果：</p>
+</li>
+<li>一份 ranking evaluation protocol，包含候選 snapshot、Team-Draft 隨機規則、ownership、credit、tie、cluster、A/A 與 fixed A/B confirmation plan。</li>
+<li>能將 <code>B 勝率 56%</code> 正確陳述為「在指定混合與 credit 規則下，B 較常獲得成對偏好」，而不是「B 使 CTR 增加 56%」。</li>
+</ul>
+<h2 id="9-step-9-bandit">步驟 9 (Step 9)：將 Bandit 當配置政策，並建立可稽核的離線策略評估</h2>
+<ul>
+<li>執行目的：</li>
+<li>清楚分開 <code>降低累積遺憾 (regret minimization)</code> 與 <code>估計因果效果 (causal inference)</code>。</li>
+<li>讓每次 adaptive action 都有可重建的分派機率，保留 positivity 與離線策略評估能力。</li>
+<li>
+<p>在延遲回饋、環境漂移與安全限制下，不讓短期 reward 最佳化取代產品證據。</p>
+</li>
+<li>
+<p>操作：
+  1. 先固定四個軸，禁止寫「Bandit design」作完整方法名稱：</p>
+<p><code>text
+ design              = individual / cluster / time-block / 其他識別設計
+ treatment space     = 可選 actions 或 policies
+ allocation objective = fixed learning 或 adaptive low-regret
+ scenario            = delay、nonstationarity、interference、risk</code></p>
+<p>Bandit 改變的是 <code>配置目標 (allocation objective)</code>與 assignment policy。若 action 會跨使用者干擾，底層 design 仍可能需要 cluster；若共享市場只能整體切換，仍可能需要 time-block。Adaptive probability 不會自動修復 interference、carryover 或錯誤 estimand。
+  2. 對每次決策 $t$ 定義：
+ - $X_t$：action 前可觀察 context。
+ - $A_t$：從 action set $\mathcal{A}(X_t)$ 選出的 action。
+ - $R_t$：在固定成熟規則下觀察到的 reward。
+ - $H_{t-1}$：決策前完整可用 history。
+ - $\mu_t(a\mid X_t,H_{t-1})$：logging policy 實際選 action $a$ 的 propensity。
+ - $\pi(a\mid X)$：想離線評估的 target policy。</p>
+<p><code>情境式多臂吃角子老虎 (contextual bandit)</code>只觀察所選 action 的 reward；其他 actions 的同時反事實 reward 不可見。若要用既有 log 估計另一 target policy，任務是<code>離線策略評估 (off-policy evaluation, OPE)</code>，不是比較 chosen-action naive means。
+  3. 分開兩種目標：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目標</th>
+<th>典型量</th>
+<th>正確問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>累積 reward／低 regret</td>
+<td>$\sum_{t=1}^{T}R_t$、$\mathrm{Regret}_T$</td>
+<td>運行期間相對 oracle 少取得多少 reward？</td>
+</tr>
+<tr>
+<td>因果／策略評估</td>
+<td>$E[Y(a)-Y(b)]$、$V(\pi)$</td>
+<td>指定 action 或 policy 對目標母體結果的效果是多少？</td>
+</tr>
+</tbody>
+</table></div>
+<p>對固定 oracle 的 regret 可寫為：</p>
+<p>$$
+ \mathrm{Regret}<em t="1">T
+   =\sum</em>
+     \left[r_t(a_t^*)-r_t(A_t)\right].
+ $$}^{T</p>
+<p>策略價值則可寫為：</p>
+<p>$$
+ V(\pi)
+   =E\left[\sum_{a\in\mathcal{A}(X)}
+     \pi(a\mid X)Y(a)\right].
+ $$</p>
+<p>這是 <code>單步策略價值 (one-step policy value)</code>：$X$ 必須是 action 前且足以調整
+ action–reward 關係的 state，並假設評估時的 context distribution 不會被 target action
+ 改寫。若需要的 history 尚未納入 $X$，policy、propensity 與 reward model 都必須明確
+ condition on $H_{t-1}$，不能以不充分的當下特徵代替。</p>
+<p>低 regret 不代表每個 arm 的 ATE 精確；高 $V(\pi)$ 也不代表 policy 滿足長期、安全或公平護欄。Nonstationary 環境還需明寫 oracle 是最佳固定 policy、時間變動 policy 或受安全約束 policy。
+  4. 每次 decision 必須在 action 交付時，以 append-only event 保存：</p>
+<p><code>text
+ decision_id
+ decision_time
+ eligible_action_set
+ context_schema_version
+ pre-action context 或可重建 snapshot
+ policy_id / policy_version / model_version
+ chosen_action
+ chosen_action_propensity
+ 所有 eligible actions 的 propensities
+ safety filter 與 fallback 是否介入
+ reward_contract_version
+ reward_value / reward_observed_at / maturity_status</code></p>
+<p>要記的是所有 eligibility、policy、temperature、exploration floor、safety override 後「真正被部署」的機率，不是訓練前理論機率。機率須位於 $[0,1]$、對 eligible actions 加總為 1，chosen action 必須有正機率。只有 action label、沒有 propensity 的 log，不能事後可靠重建 IPS。
+  5. 對 target policy 施加 <code>正值性／支持 (positivity / support)</code>：</p>
+<p>$$
+ \pi(a\mid x)&gt;0
+   \Longrightarrow
+ \mu_t(a\mid x,H_{t-1})&gt;0.
+ $$</p>
+<p>若 logging policy 在某 context 將 action 機率降為零，任何依賴該 action 的 target policy 在該區域都無法由現有資料非參數識別。模型外推不是 positivity 的替代品。
+  6. 先建立三種離線策略估計：</p>
+<ul>
+<li><code>逆傾向分數估計 (inverse propensity scoring, IPS)</code>：</li>
+</ul>
+<p>$$
+   \widehat V_{\mathrm{IPS}}(\pi)
+     =\frac{1}{n}\sum_{i=1}^{n}
+      w_iR_i,
+   \qquad
+   w_i=\frac{\pi(A_i\mid X_i)}
+              {\mu_i(A_i\mid X_i,H_{i-1})}.
+   $$</p>
+<p>在 logging propensity 正確、consistency、sequential exchangeability 與 positivity 下，IPS 以已觀察 action 的 reward 重建 target policy value；小 propensity 會形成大權重及高變異。
+ - <code>自我正規化逆傾向分數估計 (self-normalized inverse propensity scoring, SNIPS)</code>：</p>
+<p>$$
+   \widehat V_{\mathrm{SNIPS}}(\pi)
+     =\frac{\sum_i w_iR_i}{\sum_i w_i}.
+   $$</p>
+<p>SNIPS 常改善尺度與變異，但一般有有限樣本偏誤，不能稱為「仍完全無偏的 IPS」；
+   <a href="https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html" target="_blank" rel="noopener noreferrer">Swaminathan 與 Joachims</a>
+   直接分析 self-normalized counterfactual estimator 的偏誤與泛化界線。
+ - <code>雙重穩健離線估計 (doubly robust off-policy estimation, DR)</code>：</p>
+<p>$$
+   \widehat V_{\mathrm{DR}}(\pi)
+   =\frac{1}{n}\sum_i\left[
+      \sum_a\pi(a\mid X_i)\widehat q(X_i,a)
+      +w_i{R_i-\widehat q(X_i,A_i)}
+    \right],
+   $$</p>
+<p>其中 $\widehat q(x,a)$ 預測 action reward。DR 結合 outcome model 與 propensity correction；「雙重穩健」不代表可同時容忍兩者錯誤，也不移除 positivity、consistency 或未記錄 confounding 的要求。<a href="https://proceedings.mlr.press/v70/wang17a.html" target="_blank" rel="noopener noreferrer">Wang、Agarwal 與 Dudík</a>分析了 contextual-bandit OPE 中 IPS 與 DR 的誤差邊界。</p>
+<p>上述 IPS／SNIPS／DR 公式不能直接估 action 會改寫後續 state、eligibility、action set
+ 或 reward trajectory 的長期 dynamic policy value。此時令 target policy 與 reward model
+ 分別為 $\pi_t(a\mid H_{t-1})$ 與 $q_t(H_{t-1},a)$，重要性權重須沿 trajectory 累乘：</p>
+<p>$$
+ W_{1:t}
+   =\prod_{s=1}^{t}
+    \frac{\pi_s(A_s\mid H_{s-1})}
+         {\mu_s(A_s\mid H_{s-1})}.
+ $$</p>
+<p>推論需使用 cumulative importance ratios、序列式 DR 等 longitudinal OPE，或以固定
+ A/B 直接驗證完整 policy；不能把每一步當成互不影響的 row 再套單步公式。
+ <a href="https://proceedings.mlr.press/v48/jiang16.html" target="_blank" rel="noopener noreferrer">Jiang 與 Li</a>說明序列決策下的 doubly robust
+ policy evaluation。
+  7. 手算 OPE，讓大權重風險可見。Target policy $\pi$ 永遠選 B，四筆成熟 log 為：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">$i$</th>
+<th>Logged action</th>
+<th style="text-align: right;">$\mu_i(A_i)$</th>
+<th style="text-align: right;">Reward</th>
+<th style="text-align: right;">$\pi(A_i)$</th>
+<th style="text-align: right;">$w_i$</th>
+<th style="text-align: right;">$w_iR_i$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>A</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>B</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>B</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>A</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此：</p>
+<p>$$
+ \widehat V_{\mathrm{IPS}}=5/4=1.25,
+ \qquad
+ \widehat V_{\mathrm{SNIPS}}=5/(5+2)\approx0.714.
+ $$</p>
+<p>Binary reward 的 IPS 點估計竟可超過 1，正好顯示有限樣本與大權重變異，不表示公式或資料必然錯誤。再算<code>權重有效樣本量 (weight effective sample size, ESS)</code>：</p>
+<p>$$
+ \mathrm{ESS}
+   =\frac{(\sum_iw_i)^2}{\sum_iw_i^2}
+   =\frac{49}{29}\approx1.69,
+ $$</p>
+<p>遠小於四筆 log；這份資料不應被宣稱能精確上線 target policy。ESS 只診斷權重
+ 集中度，不是 standard error、confidence interval 或真實獨立樣本數；point estimate
+ 加 ESS 仍不足以作 ship 決策。
+  8. OPE 報告至少包含：
+ - Support violation 數、propensity min／quantiles、max weight、ESS。
+ - IPS、SNIPS、DR 與 direct model 的一致方向或分歧。
+ - 與 adaptive logging、history、重複使用者及 cluster／trajectory 相依性相容的
+   standard error 與 confidence interval。禁止把 decision rows 當 ordinary i.i.d.
+   observations；若方法允許 bootstrap，須在其理論要求的 user／cluster／trajectory
+   層級重抽並保留相依結構，而不是逐 row bootstrap。Adaptive assignment 的區間還須
+   使用明確納入已記錄 propensity 與 history 的專用推論；本章不把「重播 logging
+   policy」宣稱為所有 bootstrap 的通用充分或必要條件。
+ - Reward model 的 out-of-sample calibration；使用彈性模型時以 sample splitting／cross-fitting 避免同資料過度擬合。
+ - Weight clipping／truncation 前後結果；clipping 是 bias–variance trade-off，不能只報較漂亮者。
+ - 對已部署 logging policy 做 on-policy replay／A/A：target 等於 logging policy 時，OPE 應回到直接觀測 value 的合理範圍。
+ - 只比較事前列出的 target policies，或對 policy selection 的過度擬合另做 holdout／確認實驗。</p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/" target="_blank" rel="noopener noreferrer">Hadad 等人</a>說明 adaptive experiment
+ 的 policy evaluation 需要專門的不確定性推論，不能沿用普通 i.i.d. 平均的區間。
+  9. 對 <code>延遲回饋 (delayed reward)</code>：
+ - 每個 decision 保存 reward maturity deadline，不把「尚未成熟」當成零。
+ - Policy update 只使用依同一規則成熟的 cohort；若 delay 依 action 或 outcome 不同，單純 complete-case 會選擇性缺失。
+ - 區分 event time、decision time、reward time，防止 late conversion 被歸給錯誤 policy version。
+ - 對 subscription、retention 或 chargeback 等長延遲 outcome，保留固定探索或獨立 fixed holdout；短期 proxy 必須另行驗證。<a href="https://proceedings.mlr.press/v28/joulani13.html" target="_blank" rel="noopener noreferrer">Joulani、György 與 Szepesvári</a>說明 delayed feedback 會改變 online-learning regret，而不是可忽略的資料工程細節。
+  10. 對 <code>非定態性 (nonstationarity)</code>：
+  - 記錄 calendar time、policy version、context distribution、reward baseline 與外部事件。
+  - 預先選定 fixed-oracle 或 dynamic-oracle regret；當最佳 action 隨時間變化時，對「最佳固定 arm」的低 regret 可能不是業務目標。
+  - 以固定 exploration floor、time-aware context、rolling／discounted update、change-point 後重啟或隔離 holdout 處理 drift，並把選擇寫入 protocol。
+  - 不用整段歷史平均掩蓋 policy degradation；分 time window 報告 OPE support 與 value。<a href="https://proceedings.neurips.cc/paper/5378-stochastic-multi-armed-bandit-problem-with-non-stationary-rewards" target="_blank" rel="noopener noreferrer">Besbes、Gur 與 Zeevi</a>直接研究 reward distribution 隨時間變化時的 regret。
+  11. 對安全與治理：
+  - Reward 之外保留 hard safety constraints、護欄、action eligibility 與 baseline fallback；不能只以一個加權 reward 吸收不可交易傷害。
+  - 設定每個 action／子群的 exploration floor 與最大風險預算、kill switch、人工覆核及 rollout gate。
+  - 若安全 filter 改寫 action，log 最終 propensity 及 override；否則因果與 OPE log 不一致。
+  - 檢查 policy 是否把高風險或低價值探索集中於特定弱勢子群。
+  - 未成熟 reward、support collapse、propensity log mismatch、guardrail breach 或 drift 超標時停止 adaptive update，而不是讓演算法自行「學回來」。
+  12. 下列決策仍優先普通固定 A/B：
+  - 需要每個 arm 的精確 ATE、區間、非劣效或等效性判斷。
+  - 主要 outcome 長期、稀疏、會 carryover，或 policy action 會改變未來 eligibility。
+  - 需要確認 bandit policy 相對固定 baseline 的絕對 KPI、護欄、公平性與長期效果。
+  - Action 會造成 network／market interference，且尚未由底層 cluster／time design 隔離。</p>
+</li>
+<li>
+<p>預期結果：</p>
+</li>
+<li>一份 adaptive policy contract，包含四軸分類、reward、oracle、exploration、完整 propensity log、OPE、delay、drift、安全與 fixed-A/B confirmation。</li>
+<li>能拒絕「Bandit 自動是更好的實驗」；它可改善累積配置，但 causal question、design、support、estimator 與長期證據仍需獨立成立。</li>
+</ul>
+<h2 id="10-step-10-assignment-mechanism">步驟 10 (Step 10)：以 assignment mechanism 深入準實驗識別與診斷</h2>
+<ul>
+<li>執行目的：</li>
+<li>在研究者無法控制隨機指派時，依既有規則、時間或外生變化建立明確反事實。</li>
+<li>對每一種準實驗寫出 estimand、識別假設、可否證診斷、不可驗證部分與 no-go。</li>
+<li>
+<p>不把「回歸加入控制變數」或「模型 fit 很好」當成隨機化替代品。</p>
+</li>
+<li>
+<p>操作：
+  1. 所有準實驗先填同一張識別卡：</p>
+<p><code>text
+ 決策與 treatment：
+ 誰或何時接受 treatment，既有 assignment mechanism 是什麼：
+ 目標母體與 estimand：
+ Counterfactual comparison：
+ 不可由資料單獨證明的識別假設：
+ 可觀察診斷／falsification：
+ No-go signal：
+ 結論只適用於誰、哪段時間與哪個支持範圍：
+ 若仍可 prospectively randomize，為何不回到 randomized design：</code></p>
+<p>沒有可辯護的 assignment mechanism、對照趨勢、cutoff、長序列、donor、instrument 或 covariate overlap 時，正確產出是 association／描述，不是挑一個最容易跑的 causal estimator。
+  2. <code>差異中的差異 (difference-in-differences, DiD)</code>與 event study：
+ - 兩期兩組的常見 estimand 是 treated units 在 post period 的 ATT：</p>
+<p>$$
+   \tau_{\mathrm{DiD}}
+     =(\overline Y_{T,\mathrm{post}}-\overline Y_{T,\mathrm{pre}})
+      -(\overline Y_{C,\mathrm{post}}-\overline Y_{C,\mathrm{pre}}).
+   $$</p>
+<ul>
+<li>識別需要：未處置下的平行趨勢、無 anticipation、比較組尚未受處置、沒有只影響 treated 的同時衝擊或 spillover、結果定義與群體組成穩定。Conditional DiD 還要求在調整 covariates 後的 conditional parallel trends 與 overlap。</li>
+<li>多期 event study 以首次處置時間 $G_i$ 定義 event time $k=t-G_i$，估計處置前 leads 與處置後 lags。Leads 可揭示明顯預趨勢或 anticipation，但「pre coefficients 未顯著」不證明 parallel trends；低 power 也會得到未顯著。</li>
+<li>Staggered adoption 且效果依 cohort 或時間異質時，使用 group-time $ATT(g,t)$，以 never-treated 或 not-yet-treated 做合法比較，再按清楚權重聚合。不得盲目用含已處置組作 control 的 naive two-way fixed effects event study。<a href="https://doi.org/10.1016/j.jeconom.2020.12.001" target="_blank" rel="noopener noreferrer">Callaway 與 Sant'Anna</a>提供多期、異質 treatment timing 的 group-time estimands。</li>
+<li>診斷：畫完整 pre/post path、共同 shock、composition、placebo outcome／date；用不同 control groups、趨勢規格與 anticipation window 做 sensitivity。</li>
+<li>No-go：pretrend 實質分離、政策和 treated-specific shock 同時發生、control 提前受影響、處置時點由 imminent outcome 觸發，或只有一個不穩定 pre point。
+  3. 手算 DiD。某地區上線推薦功能，對照地區未上線：</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>群組</th>
+<th style="text-align: right;">上線前每千人訂單</th>
+<th style="text-align: right;">上線後每千人訂單</th>
+<th style="text-align: right;">變化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treated</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">+30</td>
+</tr>
+<tr>
+<td>Control</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">+15</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此：</p>
+<p>$$
+ \widehat\tau_{\mathrm{DiD}}
+   =(130-100)-(105-90)
+   =30-15=15.
+ $$</p>
+<p>在 parallel trends 等假設成立時，估計的是 treated 地區 post period 每千人增加 15 筆訂單。不能把 treated 自身的 +30 全歸 treatment；control 的 +15 代表共同時間變化。也不能只憑這四個平均數驗證 parallel trends，需更多 pre periods 與機制證據。
+  4. <code>迴歸不連續設計 (regression discontinuity design, RDD)</code>：
+ - Sharp RDD 在 cutoff $c$ 附近的局部 estimand：</p>
+<p>$$
+   \tau_{\mathrm{RD}}
+     =\lim_{x\to c^+}E[Y\mid X=x]
+      -\lim_{x\to c^-}E[Y\mid X=x].
+   $$</p>
+<ul>
+<li>Fuzzy RDD 若 treatment probability 只在 cutoff 跳升，先將 outcome jump 視為
+   <code>reduced form</code>、treatment jump 視為 <code>first stage</code>。只有在 relevance、
+   exclusion restriction、monotonicity／no defiers、一致性，以及 cutoff 附近的局部
+   連續性條件成立時，兩者的 Wald ratio 才識別受 cutoff encouragement 影響之
+   compliers 的局部效果；<a href="https://mdcattaneo.github.io/books/Cattaneo-Idrobo-Titiunik_2024_CUP.pdf" target="_blank" rel="noopener noreferrer">Cattaneo、Idrobo 與 Titiunik 的 2024 Extensions</a>
+   專章說明 fuzzy RDD 的 first stage、ITT 與 ratio estimand。</li>
+<li>識別需要：潛在結果在 cutoff 連續、單位不能精準操弄 running variable、沒有其他制度或量測在同一 cutoff 跳變、cutoff 附近的 treatment version 一致。若 cutoff 可透過 treatment 以外的直接路徑改變 outcome，或合理存在 defiers，便不得把 Wald ratio 稱為 cutoff-complier LATE；只報 reduced form、first stage 與其有限解讀。</li>
+<li>操作使用 cutoff 兩側 local polynomial、事前或資料驅動但可審查的 bandwidth、robust bias-corrected uncertainty；不要用高次 global polynomial 外推整條曲線。</li>
+<li>診斷：running-variable density、處置前 covariate continuity、不同 bandwidth／kernel、placebo cutoff、binned plot 與原始資料支援。</li>
+<li>No-go：score 可精準操弄或 heap、另一政策同 cutoff 生效、門檻附近幾乎無樣本、只報最有利 bandwidth。RDD 的結論是 cutoff-local，不自動等於全體 ATE。
+  5. <code>中斷時間序列 (interrupted time series, ITS)</code>：</li>
+<li>對單一序列的 level 與 slope change 可寫為：</li>
+</ul>
+<p>$$
+   Y_t=\beta_0+\beta_1t+\beta_2Post_t
+      +\beta_3(t-c)Post_t+\Gamma^\top S_t+\varepsilon_t.
+   $$</p>
+<p>$\beta_2$ 是 cutoff 後立即 level change，$\beta_3$ 是 slope change；$S_t$ 表示事前指定 seasonality 或共同 covariates。
+ - Estimand 是 observed post path 相對「若無 intervention，pre-intervention process 延續」的反事實差；不是任意 before/after mean difference。
+ - 識別需要：沒有同時事件、資料定義或採樣改變；pre process 足以預測未處置 post path；functional form 合理；autocorrelation、seasonality 與其他 intervention 被處理。
+ - 診斷：足夠多 pre/post points、residual ACF、seasonal decomposition、placebo dates、negative-control outcomes、改變趨勢／error model 的 sensitivity；有可信 control series 時優先 controlled ITS。
+ - No-go：只有一個 pre 和 post 點、介入日同時換埋點或價格、重大外部 shock 完全重合、pretrend 不穩卻長距離外推。
+ - <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5407170/" target="_blank" rel="noopener noreferrer">Bernal、Cummins 與 Gasparrini</a>直接示範 segmented ITS regression，並要求處理 seasonality、time-varying confounding 與 autocorrelation；它不把單一 before／after 差視為 ITS。
+  6. <code>合成控制 (synthetic control method, SCM)</code>：
+ - 對少數 treated aggregate units，以未處置 donors 的權重重建 treatment 前 path：</p>
+<p>$$
+   \widehat Y_{1t}(0)
+     =\sum_{j=2}^{J+1}w_jY_{jt},
+   \qquad
+   w_j\ge0,\quad \sum_jw_j=1,
+   $$</p>
+<p>post-period effect path 為 $Y_{1t}-\widehat Y_{1t}(0)$。Estimand 針對該 treated unit 與期間，不是自動的平均母體效果。
+ - 識別需要：donor convex hull 能逼近 treated unit 的 pre outcome／predictors；donors 未被 treatment、anticipation 或 spillover 污染；沒有 treated-only shock；treatment 前關係可延伸至 post counterfactual。
+ - 診斷：pre-treatment RMSPE、post/pre RMSPE ratio、in-space placebo、in-time placebo、leave-one-donor-out、donor weight concentration 與 predictor fit。<a href="https://doi.org/10.1198/jasa.2009.ap08746" target="_blank" rel="noopener noreferrer">Abadie、Diamond 與 Hainmueller</a>以 pre-treatment fit 與 placebo comparisons 建立其 comparative-case-study推論框架。
+ - No-go：pre-fit 明顯差、唯一高權重 donor 同時受政策影響、donor pool 太小或不在支持範圍、只因 post gap 大便忽略 placebo 分布。
+  7. <code>工具變數 (instrumental variable, IV)</code>：
+ - Binary instrument $Z$、實際 treatment $D$ 與 outcome $Y$ 的 Wald estimand：</p>
+<p>$$
+   \tau_{\mathrm{LATE}}
+     =\frac{E[Y\mid Z=1]-E[Y\mid Z=0]}
+            {E[D\mid Z=1]-E[D\mid Z=0]}.
+   $$</p>
+<ul>
+<li>在 relevance、instrument 對潛在結果近似外生、exclusion restriction、monotonicity 與一致性下，它識別 <code>局部平均處置效果 (LATE)</code>：會因 instrument 改變 treatment 狀態之 compliers 的效果。<a href="https://www.nber.org/papers/t0118" target="_blank" rel="noopener noreferrer">Angrist 與 Imbens</a>給出這個局部效果的識別與估計邊界，而不是全體 ATE 的一般保證。</li>
+<li>例：隨機 invitation 使採用率由 20% 升至 60%，outcome 由 27% 升至 35%，則 invitation ITT 是 8 percentage points，first stage 是 40 points，Wald LATE 為 $0.08/0.40=0.20$。這是 compliers 的 20-point effect，不是全體 ATE。</li>
+<li>診斷：first-stage 大小與 uncertainty、instrument 前 covariate balance、instrument implementation、可能直接路徑與不同 instrument 的結果。Exclusion 與 monotonicity 主要靠制度／領域論證，不會因 first-stage 顯著而被證明。</li>
+<li>No-go：instrument 直接改變 outcome、幾乎不改 treatment、鼓勵造成不同 treatment version、存在合理 defiers，或想把 LATE 外推到 never-takers／always-takers。
+  8. <code>匹配 (matching)</code>、<code>逆機率加權 (IPW)</code>與 observational DR：</li>
+<li>先固定 estimand：ATE、ATT 或 overlap population。方法不同不能補救估計目標含糊。</li>
+<li>共同識別需要：給定所有必要 treatment 前 covariates $X$ 後的 conditional exchangeability、consistency、positivity，以及沒有未量測混淆。不可把 mediator、collider 或 treatment 後行為放入 propensity model。</li>
+<li>匹配先以 covariates 或 propensity 找可比較 controls；匹配後仍需估計 outcome contrast 與相容 uncertainty。Pair balance 不代表未量測混淆消失。</li>
+<li>Binary treatment 的 ATE IPW 可寫為：</li>
+</ul>
+<p>$$
+   \widehat\tau_{\mathrm{IPW}}
+     =\frac1n\sum_i
+      \left[
+      \frac{D_iY_i}{\widehat e(X_i)}
+      -\frac{(1-D_i)Y_i}{1-\widehat e(X_i)}
+   \right],
+   $$</p>
+<p>其中 $D_i\in{0,1}$ 是實際 treatment indicator、$Y_i$ 是 outcome、$\widehat e(X)=P(D=1\mid X)$ 是估計 propensity。ATT 需要另一套 weights，不能把 ATE 公式換標籤。
+ - AIPW／DR 的 ATE：</p>
+<p>$$
+   \widehat\tau_{\mathrm{DR}}
+   =\frac1n\sum_i\left[
+     \widehat m_1(X_i)-\widehat m_0(X_i)
+     +\frac{D_i{Y_i-\widehat m_1(X_i)}}{\widehat e(X_i)}
+     -\frac{(1-D_i){Y_i-\widehat m_0(X_i)}}{1-\widehat e(X_i)}
+   \right].
+   $$</p>
+<p>其中 $\widehat m_a(X)$ 估計 $E[Y\mid D=a,X]$。在識別假設仍成立時，若 propensity model 或 outcome model 其中至少一個正確，DR 可保持一致；兩者同錯、positivity 失敗或重要 confounder 未量測時，名稱中的「robust」不提供保護。<a href="https://doi.org/10.1111/j.1541-0420.2005.00377.x" target="_blank" rel="noopener noreferrer">Bang 與 Robins</a>給出 causal-inference model 的 doubly robust 性質。
+ - 診斷：匹配／加權後 standardized mean differences、propensity overlap、unmatched 比例、weight tail、ESS、outcome model calibration、不同 trimming／caliper、negative control 與未量測混淆 sensitivity。
+ - No-go：大量 $e(X)$ 接近 0 或 1、重要 selection driver 未記錄、treated 與 control 無共同支持、結果或 treatment 定義先後顛倒、只嘗試許多 propensity specifications 後挑顯著者。
+  9. 用同一個方法邊界表作最後路由：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Assignment mechanism</th>
+<th>首選 family</th>
+<th>主要 estimand</th>
+<th>必要診斷</th>
+<th>立即 no-go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treated/control 有多期趨勢</td>
+<td>DiD／event study</td>
+<td>ATT／$ATT(g,t)$</td>
+<td>Pre paths、placebo、composition</td>
+<td>無可信 parallel counterfactual</td>
+</tr>
+<tr>
+<td>Treatment probability 在 cutoff 跳變</td>
+<td>Sharp／fuzzy RDD</td>
+<td>Cutoff-local effect／local complier effect</td>
+<td>Density、covariate continuity、bandwidth</td>
+<td>精準操弄或共時 cutoff policy</td>
+</tr>
+<tr>
+<td>單一序列在已知日期中斷</td>
+<td>ITS／controlled ITS</td>
+<td>Level／slope／post path change</td>
+<td>ACF、seasonality、placebo date</td>
+<td>同期 shock 或 measurement break</td>
+</tr>
+<tr>
+<td>少數 treated units + donor pool</td>
+<td>SCM</td>
+<td>Treated-unit effect path</td>
+<td>Pre-RMSPE、placebo、leave-one-out</td>
+<td>Poor pre-fit 或 contaminated donors</td>
+</tr>
+<tr>
+<td>外生 encouragement 改 treatment</td>
+<td>IV</td>
+<td>Complier LATE</td>
+<td>First stage、直接路徑稽核</td>
+<td>Weak／invalid instrument</td>
+</tr>
+<tr>
+<td>Selection 可由已觀測 pre-$X$ 充分解釋</td>
+<td>匹配／IPW／DR</td>
+<td>ATE／ATT／overlap effect</td>
+<td>Balance、support、weights、sensitivity</td>
+<td>Unmeasured confounding／no overlap</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ul>
+<ol start="10">
+<li>每份 quasi readout 都用分層語句：<ol>
+<li><code>Design fact</code>：assignment mechanism 與資料結構。</li>
+<li><code>Identification claim</code>：在明列假設下能識別的 estimand。</li>
+<li><code>Diagnostic evidence</code>：哪些 observable implications 未被資料反駁。</li>
+<li><code>Residual uncertainty</code>：哪些假設不能由本資料證明。</li>
+<li><code>Scope</code>：只對哪個 cutoff、compliers、treated unit、cohort、期間或 overlap population。</li>
+</ol>
+</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一份準實驗識別矩陣，七個 family 都有 assignment mechanism、estimand、公式或計算、假設、診斷、no-go 與外推範圍。</li>
+<li>能手算兩期 DiD 與 binary-IV Wald ratio，也能在沒有可信反事實時主動停止因果主張。</li>
+</ul>
+<h2 id="11-step-11">步驟 11 (Step 11)：組合設計並寫出可稽核的複雜實驗方案</h2>
+<ul>
+<li>執行目的：</li>
+<li>將空間／網路隔離、時間識別、跨側隨機化與變異縮減組成一致的設計。</li>
+<li>
+<p>避免選一個「高級方法」後，忽略其沒有處理的依賴。</p>
+</li>
+<li>
+<p>操作：
+  1. 使用下列選擇矩陣：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>主要依賴</th>
+<th>記憶／可逆性</th>
+<th>優先設計</th>
+<th>可組合設計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>無重大 spillover</td>
+<td>短且可逆</td>
+<td>個體 A/B</td>
+<td>blocking、CUPED</td>
+</tr>
+<tr>
+<td>已知局部網路</td>
+<td>任意</td>
+<td>graph cluster</td>
+<td>saturation、longitudinal</td>
+</tr>
+<tr>
+<td>干擾地理化</td>
+<td>中長期</td>
+<td>geo／market cluster</td>
+<td>matched pairs、staggered rollout</td>
+</tr>
+<tr>
+<td>單一高度連通市場</td>
+<td>短且可逆</td>
+<td>switchback</td>
+<td>geo×time、burn-in、CUPED</td>
+</tr>
+<tr>
+<td>buyer 與 seller 交互</td>
+<td>短中期</td>
+<td>TSR／MRD</td>
+<td>market cluster、saturation</td>
+</tr>
+<tr>
+<td>習慣或不可逆決策</td>
+<td>長</td>
+<td>persistent cluster holdout</td>
+<td>staggered rollout、withdrawal cohort</td>
+</tr>
+<tr>
+<td>長 outcome 延遲</td>
+<td>長</td>
+<td>long holdout</td>
+<td>替代指標索引、longitudinal model</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ul>
+<ol start="2">
+<li>再走三條補充路由，不把它們誤塞進上表的 design 欄：<ul>
+<li>只需在同一 ranking impression 比較相對偏好，且 mixed list 安全：以 Team-Draft interleaving 篩選，再用 fixed A/B 確認絕對 KPI。</li>
+<li>主要目標是實驗期間累積 reward：在既有識別設計上疊加 Bandit allocation policy，保存 propensity、positivity 與 OPE；Bandit 不是底層 design。</li>
+<li>無法由研究者控制 assignment：依現有 assignment mechanism 選 DiD、RDD、ITS、SCM、IV 或匹配／IPW／DR；沒有可信結構時只報 association。</li>
+</ul>
+</li>
+<li>將方案拆成四層，不讓一層冒充另一層：<ul>
+<li><code>識別／設計層</code>：individual、cluster、geo、switchback、MRD、staggered assignment，或有明確 assignment mechanism 的 quasi design。</li>
+<li><code>呈現／配置層</code>：Team-Draft mixed presentation、fixed allocation 或 adaptive Bandit policy。</li>
+<li><code>估計層</code>：HT/Hájek、cluster contrast、event-time estimator、randomization inference、IPS／SNIPS／DR 或對應 quasi estimator。</li>
+<li><code>效率層</code>：blocking、pairing、CUPED、pre-treatment regression adjustment。</li>
+</ul>
+</li>
+<li>組合案例：ride-hailing dispatch 先以城市／交通流切成低 leakage 市場；短期可逆演算法在市場×時間做 switchback；另保留少數市場做較長期 fixed assignment，以量測 driver relocation、supply entry 與習慣。短期 switchback 回答 operational GTE，長期 market holdout 回答 adaptation；兩者不是重複證據。若在每個合法市場×時間 block 內 adaptive 選三個 dispatch actions，Bandit 只改變 block 的配置機率，仍須記錄 propensity 並以 design-aware OPE 推論。</li>
+<li>預先指定：<ul>
+<li>主 estimand、secondary estimands 與 effect horizon。</li>
+<li>assignment、exposure、observation、analysis units。</li>
+<li>interference boundary、treatment share、carryover 與 treatment versions。</li>
+<li>estimator、weights、variance、few-cluster correction。</li>
+<li>novelty／learning、attrition、noncompliance 與 shared-model checks。</li>
+<li>Ranking mixed-list／credit 規則，或 adaptive propensity／support／OPE 規格。</li>
+<li>Quasi assignment mechanism、識別假設、diagnostics、no-go 與 effect scope。</li>
+<li>何種結果只可解讀為局部效果，何種證據才允許全面 rollout。</li>
+</ul>
+</li>
+<li>用 simulation 或歷史 A/A 校準 power 與 false-positive behavior，但不可用 simulation 取代線上 causal validation。</li>
+</ol>
+<ul>
+<li>預期結果：</li>
+<li>一份 <code>Complex Experiment Design Record</code>，能由 estimand 追溯至分派、資料、估計量、假設、診斷與決策。</li>
+<li>任何設計組合都能說明每一層處理了哪種偏誤，以及仍留下哪些不可識別部分。</li>
+</ul>
+<h2 id="_3">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯法</th>
+<th>為何錯</th>
+<th>可執行修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把 SUTVA 只理解成「沒有社交網路」。</td>
+<td>共享 inventory、budget、ranking、模型或 recovery policy 也會讓一個單位的結果依賴其他單位的指派或曝露。</td>
+<td>在設計前畫出 unit、資源、模型與市場的干擾路徑；若不能合理排除，改用群集、飽和度、多重隨機化或可隔離市場設計，並縮小可識別 estimand。</td>
+</tr>
+<tr>
+<td>普通 A/B 的平均差很精密，就宣稱等於全域處置效果。</td>
+<td>窄信賴區間只表示所估 estimand 精密，不能把部分處置環境下的差異改成 all-treated 對 all-control 的均衡效果。</td>
+<td>先寫出全域處置效果的兩個政策世界；用飽和度、market holdout 或經隨機變異校準的模型估計，證據不足時只報局部效果。</td>
+</tr>
+<tr>
+<td>群集隨機後仍把 users 或 events 當獨立樣本。</td>
+<td>群集內結果相關，且有效隨機化單位是群集；個體層標準誤通常會過小。</td>
+<td>以群集層估計、群集穩健標準誤或重播實際指派的隨機化推論分析，並以群集數而非事件數規劃 power。</td>
+</tr>
+<tr>
+<td>用 equal-cluster average 回答 average-user effect，卻未處理 cluster size。</td>
+<td>群集等權回答群集平均效果；使用者平均效果應讓較大的目標群集有較大權重，兩者不是同一 estimand。</td>
+<td>事前選擇 participant-average 或 cluster-average estimand；participant-average 使用處置前固定的群集大小或納入機率加權，並另報敏感度。</td>
+</tr>
+<tr>
+<td>只檢查 exposure positivity，就認為曝露映射正確。</td>
+<td>有支持不代表 mapping 已涵蓋影響結果的鄰居指派、處置版本或 treatment-induced network／matching path；HT weighting 無法修復錯誤曝露狀態。</td>
+<td>事前定義曝露映射與版本，逐狀態檢查機率與一致性，對替代 mapping 做敏感度；若 treatment 會改寫網路且無法追溯，停止該因果主張。</td>
+</tr>
+<tr>
+<td>Two-sided experiment 只分析已成交 pairs 或 experiment 末期的 active survivors。</td>
+<td>成交與留存可能受處置影響；條件化這些處置後結果會破壞原始可比性。</td>
+<td>保留所有原始隨機單位，先報 ITT 與 system-total 指標；成交者或存活者分析只能作明確標示的次要機制分析。</td>
+</tr>
+<tr>
+<td>固定使用 <code>ABAB</code>、人工挑 schedule，或分析時假設獨立 Bernoulli。</td>
+<td>Treatment 可能與時間規律混淆；若真實機制是 blocked、complete 或 constrained randomization，錯誤參考分布會產生錯誤 p-value。</td>
+<td>依預先指定的合法 assignment distribution 產生 schedule，保存 block、機率與限制，分析時精確重播該機制。</td>
+</tr>
+<tr>
+<td>看完結果才選 block length、burn-in、carryover lag 或穩態視窗。</td>
+<td>事後挑選會增加 researcher degrees of freedom，並把有利視窗誤當確認性結果。</td>
+<td>用歷史資料、A/A 或事前 simulation 鎖定參數；其他視窗只作已標示且控制 multiplicity 的敏感度分析。</td>
+</tr>
+<tr>
+<td>丟棄 burn-in 後仍稱估計全時段全域處置效果。</td>
+<td>移除每個 block 起始期會把 estimand 改成穩態或 filtered-period effect。</td>
+<td>在 protocol 與 readout 明確重命名 estimand、列出保留時段及權重；若決策需要全時段效果，另建模 carryover 或保留對應觀測。</td>
+</tr>
+<tr>
+<td>用短 switchback 測量習慣、seller entry 或不可逆 UI learning。</td>
+<td>Block 之間無法快速 wash out，且短期效果不能代表長期 adoption、entry 或習慣形成。</td>
+<td>只將 switchback 用於可逆且 carryover 有界的 operational effect；長期效果改用固定的 user、cluster 或 market holdout，必要時組合兩種設計。</td>
+</tr>
+<tr>
+<td>只畫 calendar-day effect，忽略每位使用者的 first-exposure date。</td>
+<td>Calendar time 會混合不同曝露年齡，無法區分 novelty、durability 與同期衝擊。</td>
+<td>同時建立 calendar-time 與 event-time cohort 圖，以第一次合格曝露對齊，並事前固定 cohort maturity 與追蹤窗。</td>
+</tr>
+<tr>
+<td>把持續 treatment 下的 durability 與撤除後 persistence 混為一談。</td>
+<td>前者問效果在持續處置時是否維持，後者問撤除後是否仍存在，所需 counterfactual 不同。</td>
+<td>分別定義 on-treatment horizon 與 removal／washout contrast；需要 persistence 時另設撤除或延後處置比較。</td>
+</tr>
+<tr>
+<td>只看 per-active-user metric。</td>
+<td>Treatment 若改變誰會留下，處置後 active denominator 會造成選擇偏誤，且掩蓋總量影響。</td>
+<td>對原始 assigned cohort 報告 per-assigned-unit 與 system-total 指標，再將 activity、intensity 與 outcome 分解為機制分析。</td>
+</tr>
+<tr>
+<td>替代指標能預測 long outcome，就假設 treatment 的所有長期路徑都經過它。</td>
+<td>預測相關不等於 causal surrogacy；treatment 可透過未量測路徑直接影響長期結果。</td>
+<td>以跨實驗或長期隨機資料檢查 treatment 對 long outcome 的殘餘效果；未驗證前保留長期 holdout，不用 surrogate 單獨授權 ship。</td>
+</tr>
+<tr>
+<td>用 treatment 後 covariate 做 CUPED。</td>
+<td>Mediator 或 collider 可能被調掉真效果或打開虛假路徑。</td>
+<td>只使用在指派前量測、未受處置影響且定義穩定的協變數；無法證明時間順序的欄位不得進確認性調整。</td>
+</tr>
+<tr>
+<td>User holdout 處於 treated market，卻稱為完全 all-control equilibrium。</td>
+<td>庫存、價格、網路或共享模型仍可把 treated ecosystem 的影響傳入 holdout。</td>
+<td>將結論限定為 prevailing environment 下的 withholding effect；需要全域處置效果時改用可隔離的 market、geo、cluster 或 model-cell holdout。</td>
+</tr>
+<tr>
+<td>共享推薦模型用 treated data 更新，卻只隔離 serving assignment。</td>
+<td>Training contamination 讓 control 也接觸 treatment-induced model state，破壞版本與曝露對比。</td>
+<td>隔離 training data、model version、serving cell 與 recovery policy，記錄跨 cell lineage；不能隔離時量測污染並縮小 estimand。</td>
+</tr>
+<tr>
+<td>結構模型或 simulator 給出漂亮的全域處置效果，就直接 rollout。</td>
+<td>模型輸出依賴行為、均衡與外推假設；擬合好不等於政策 counterfactual 已識別。</td>
+<td>用 randomized variation 校準關鍵彈性與機制，做參數、模型與未識別路徑敏感度；超出支持範圍時維持 <code>HOLD</code>。</td>
+</tr>
+<tr>
+<td>把 Team-Draft 的 preference win rate 當成 CTR、營收或留存 lift。</td>
+<td><code>Team-Draft 互插</code>只識別同一 mixed list 內的相對偏好，不直接給出單一 ranking policy 的絕對產品效果。</td>
+<td>報告 paired wins、ties、credit rule 與 impression-level uncertainty；再以固定 A/B 驗證 CTR、營收或留存等絕對 KPI。</td>
+</tr>
+<tr>
+<td>Team-Draft 永遠讓 A 先選，或不處理重複候選。</td>
+<td>固定 first-picker／position advantage 與重複項 ownership 會污染 credit。</td>
+<td>隊伍等長時隨機 first picker，先去重並保存每個 item 的 ownership、position 與候選來源；無法重建時丟棄該 impression。</td>
+</tr>
+<tr>
+<td>看過 interleaving 結果才選 ownership、click-direct 或去重 scoring。</td>
+<td>多個 credit rule 是多個分析選擇，事後挑選會放大假陽性。</td>
+<td>事前固定 primary credit rule、tie 與 multi-click 規則；其他規則列入受 multiplicity 控制的次要分析。</td>
+</tr>
+<tr>
+<td>把 Bandit 寫成完整實驗設計。</td>
+<td>Adaptive allocator 只規定如何依 reward 分配 action，沒有自動定義隨機單位、時間結構、干擾、estimand 或風險控制。</td>
+<td>另寫 individual／cluster／time design、eligible set、propensity、estimand、inference、干擾與安全 gate；缺任一項不得稱為完整實驗。</td>
+</tr>
+<tr>
+<td>只記 chosen action，未記部署當下的 propensity、eligible actions、policy version 與 safety override。</td>
+<td>事後模型無法還原真實 logging policy；IPS、SNIPS 與 DR 的權重及 support 因而不可驗證。</td>
+<td>在決策時 append-only 記錄 context、eligible set、每個 action propensity、chosen action、policy version、override、reward maturity 與 timestamp。</td>
+</tr>
+<tr>
+<td>把某 action propensity 降到零，之後仍評估會選它的 target policy。</td>
+<td>Target policy 在 logging policy 無支持的 action-context cell 上違反 positivity，離線資料不能識別其 value。</td>
+<td>保留事前 exploration floor，或把 target policy 限制在共同支持；逐 cell 報 support 與權重有效樣本量，失敗即 <code>no-go</code>。</td>
+</tr>
+<tr>
+<td>對 adaptive arms 直接比較 naive sample means 或套固定 A/B p-value。</td>
+<td>Assignment 依 history 改變，action cohorts 的時間與 context 組成不同；普通均值不再對應 target policy value。</td>
+<td>單步決策使用與真實 propensity 相容的 OPE／adaptive inference，並確認 context 是處置前且 target action 不改變其分布；多步 history 改用逐步 propensity、累積比率或 sequential DR，否則以固定實驗確認。</td>
+</tr>
+<tr>
+<td>稱 SNIPS 完全無偏，或稱 DR 能同時容忍 propensity 與 outcome model 都錯。</td>
+<td>SNIPS 一般有有限樣本偏誤；DR 仍需 positivity、consistency，且至少一個 nuisance model 正確。</td>
+<td>同報 IPS／SNIPS／DR、weight tail、有效樣本量與 model diagnostics；兩個模型都不可辯護或 support 失敗時，不發布 target-policy value。</td>
+</tr>
+<tr>
+<td>把尚未成熟的 delayed reward 當成零。</td>
+<td>近期 action 會因觀測時間較短而看似較差；action-dependent delay 還會造成差異性偏誤。</td>
+<td>保存 maturity status 與 outcome watermark，只比較一致成熟 cohort；另建模 delay 或延後 policy update，不能把未觀測值硬填 <code>0</code>。</td>
+</tr>
+<tr>
+<td>用全歷史平均訓練與評估 nonstationary Bandit，卻未定義 oracle。</td>
+<td>Drift 會讓舊資料代表不同環境，fixed oracle 與 dynamic oracle 回答的政策價值也不同。</td>
+<td>事前選定 fixed 或 dynamic oracle、時間窗與折現規則；按時間監控 support／value／drift，觸發明確的重啟、降級或固定實驗。</td>
+</tr>
+<tr>
+<td>把安全、公平與不可逆傷害全部壓成 reward 權重。</td>
+<td>權重允許高 reward 交換基本權利或罕見重大傷害，平均 reward 也會掩蓋 subgroup harm。</td>
+<td>將 hard constraints、subgroup guardrails、risk budget、baseline fallback、人工 review 與 kill switch 獨立於 reward；任何 veto 直接停止擴量。</td>
+</tr>
+<tr>
+<td>DiD 的 pretrend coefficients 未顯著，就宣稱 parallel trends 已證明。</td>
+<td>檢定可能低 power，且介入後未受處置時的趨勢本來不可觀測；未拒絕不等於證明。</td>
+<td>使用多個 pre periods、event-study 圖、placebo outcomes／dates、機制與 sensitivity；若合理趨勢範圍會翻轉結論，停止因果主張。</td>
+</tr>
+<tr>
+<td>Staggered adoption 直接套 naive TWFE event study。</td>
+<td>已處置 cohort 可能成為另一 cohort 的 control；效果異質或隨時間變化時，權重會混合不相容比較。</td>
+<td>使用 never-treated 或 not-yet-treated 的合法比較，估計 group-time $ATT(g,t)$，再依事前目標母體透明聚合。</td>
+</tr>
+<tr>
+<td>將 RDD cutoff-local effect 外推為全體 ATE，或只報最有利 bandwidth。</td>
+<td>RDD 識別的是 cutoff 附近局部效果；bandwidth 挑選與操弄可能改變結果。Fuzzy RDD 的 Wald ratio 另需排除限制、單調性與 no-defiers，不能只靠 first-stage jump。</td>
+<td>限定結論於 cutoff 支持範圍，事前指定主 bandwidth 並報 density、covariate、donut 與 bandwidth sensitivity；fuzzy 假設不足時只報 reduced form 與 first stage。</td>
+</tr>
+<tr>
+<td>ITS 只有一個 before／after 點，或介入日同時改 logging。</td>
+<td>無法估計可延伸的基準趨勢，也無法區分介入、同期衝擊與量測斷裂。</td>
+<td>收集足夠前後時間點、固定 metric contract，預先指定 level／slope 與 autocorrelation；必要時加入可信 control series，否則停止 ITS 因果主張。</td>
+</tr>
+<tr>
+<td>Synthetic control pre-fit 差、donor 受污染，仍因 post gap 大宣稱效果。</td>
+<td>介入前不能重建 treated unit 或 donor 也受影響時，post gap 沒有可信 counterfactual。</td>
+<td>先設定 RMSPE、donor eligibility 與 contamination no-go；通過 placebo、leave-one-out 與時間 placebo 後，仍只報 treated-unit estimand。</td>
+</tr>
+<tr>
+<td>IV 只有顯著 first stage 就宣稱有效，或把 Wald ratio 當全體 ATE。</td>
+<td>Relevance 不足以保證 instrument 外生或只透過 treatment 影響 outcome；常見識別結果只適用遵從者。</td>
+<td>逐項論證 relevance、independence、exclusion、monotonicity／no-defiers，檢查 weak instrument；假設成立只報 complier LATE，否則只報 first stage／reduced form。</td>
+</tr>
+<tr>
+<td>匹配後 observed covariates 平衡，就稱資料已隨機化。</td>
+<td>Balance 只涵蓋已量測且納入的事前變數，未量測混淆仍可能同時影響 treatment 與 outcome。</td>
+<td>設計 propensity／distance 前先畫 confounding graph；報 overlap、balance、negative control 與未量測混淆敏感度，不能辯護時只報 association。</td>
+</tr>
+<tr>
+<td>Propensity model 放入 treatment 後 mediator／collider，或 extreme weights 下仍宣稱 ATE。</td>
+<td>處置後調整可引入偏誤；極端權重表示目標母體缺乏共同支持，名義 ATE 主要由外推驅動。</td>
+<td>只使用事前 confounders，檢查 propensity 分布、weight tail、有效樣本量與 balance；依事前規則 trimming／overlap weighting 並同步改寫 estimand。</td>
+</tr>
+<tr>
+<td>把 density test、placebo、balance 或 pre-fit 通過當成識別假設已證明。</td>
+<td>Diagnostic 只能揭露部分可觀察失敗，不能驗證 exclusion、parallel trends、無未量測混淆等核心反事實假設。</td>
+<td>在 readout 分開列出可檢查 diagnostic、不可驗證假設、敏感度與 no-go；只要關鍵假設無法辯護，就降級為描述性結果。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">自我檢核</h2>
+<ol>
+<li>將一半賣家排名提高後，treated sellers 的 booking 顯著上升。為什麼仍不能直接上線？</li>
+<li>graph clustering 讓 treatment exposure 更純，為什麼 power 反而可能下降？</li>
+<li>saturation design 如何分辨 direct 與 spillover effect？</li>
+<li>為何固定 <code>ABAB</code> 不是有效 switchback randomization？Switchback 又是否要求每個 block 獨立 Bernoulli？</li>
+<li>丟棄每個 block 前 30 分鐘後，估計目標發生什麼改變？</li>
+<li>普通 user-level long holdout 為何未必能估 marketplace GTE？</li>
+<li><code>novelty</code>、<code>durability</code>、<code>persistence</code> 三者如何區分？</li>
+<li>為何只分析 experiment 末期仍 active 的 users 會產生偏誤？</li>
+<li>替代指標索引能識別 long-term effect 的核心條件是什麼？</li>
+<li>CUPED 能否修復 control contamination？為什麼？</li>
+<li>某 dispatch policy 的 carryover 約 45 分鐘、市場可在兩小時內回復，且只在三個城市運行。應優先考慮哪種設計？</li>
+<li>某 seller incentive 會影響半年後的 inventory investment 與 entry。為何短 switchback 不足？可如何組合設計？</li>
+<li>Team-Draft 中 B 贏得 56% 非平手 impressions，這個數字能支持什麼，又不能支持什麼？</li>
+<li>為何 Team-Draft 必須隨機 first picker、保存 ownership，且同一 user 多次 query 仍要 cluster-aware inference？</li>
+<li>Bandit 改變四軸中的哪一軸？低 regret 與精確 ATE 為何不是同一目標？</li>
+<li>評估 target policy $\pi$ 前，action log 最少須保存什麼？Positivity 如何寫成 support 條件？</li>
+<li>在步驟 9 的四筆 log 中，IPS、SNIPS 與 weight ESS 各是多少？結果揭露什麼風險？</li>
+<li>Delayed reward、nonstationarity 與 safety 各需要一個什麼樣的操作控制？</li>
+<li>Treated 由 100 升至 130，control 由 90 升至 105，DiD 是多少？它依賴哪個核心反事實？</li>
+<li>Staggered DiD 為何不應盲用 naive TWFE event study？Pre leads 未顯著又能證明什麼？</li>
+<li>分別說出 RDD、ITS 與 SCM 的 estimand scope，以及各一個 no-go。</li>
+<li>Invitation 使採用率由 20% 升至 60%、outcome 由 27% 升至 35%，IV Wald ratio 是多少？適用於誰？</li>
+<li>匹配／IPW／DR 的共同識別假設是什麼？「雙重穩健」沒有保護哪些失敗？</li>
+<li>若既無隨機 assignment，也沒有趨勢比較、cutoff、長序列、donor、instrument 或 covariate overlap，應如何下結論？</li>
+</ol>
+<h3 id="_5">參考答案</h3>
+<ol>
+<li>treated 與 control sellers 正在競爭同一批 buyers，差異可能是份額轉移；需估 GTE、system matches 與供需均衡。</li>
+<li>隨機化單位從大量個體縮成較少 clusters，且 ICC、cluster size imbalance 會增加變異。$1+(m-1)\rho$ 只適用於近似等大小、群內可交換且群集間無干擾的簡化情境；graph leakage 應以實際 assignment 與 exposure probability 模擬。</li>
+<li>在 $0&lt;p&lt;1$ 且兩種 own-assignment 都有正機率的同一 saturation 內比較 treated/control，得到 direct contrast；固定 own-assignment 時，只能跨該狀態具有共同支持的 saturation 比較 spillover。$p=0/1$ 端點主要支持 policy／overall contrast。</li>
+<li>固定 <code>ABAB</code> 可能重合於尖峰、星期或趨勢。Switchback 不要求獨立 Bernoulli；可在預先指定的 Bernoulli、complete、blocked、paired 或 constrained schedule distribution 中隨機抽取，但分析必須重播該實際機制。</li>
+<li>estimand 變成非 burn-in 時段的 filtered effect；除非另有識別論證，不能再稱完整期間效果。</li>
+<li>holdout users 仍受到 treated users 所造成的新供給、價格、ranking 與 shared-model 狀態影響，並非 all-control market。</li>
+<li>novelty 是初期反應後衰減；durability 是持續開啟 treatment 時仍維持；persistence 是撤除 treatment 後仍存在。</li>
+<li>active status 是 treatment 後變數；排除 churned users 會改變母體並可能造成 collider／survivorship bias。</li>
+<li>給定短期 proxies 與 pre-treatment covariates 後，treatment 對 long outcome 無遺漏直接路徑，且歷史 proxy-to-outcome 關係可搬到新實驗。</li>
+<li>不能。CUPED 只以 treatment 前 covariate 降低變異，不改變錯誤的 assignment、曝露或 estimand。</li>
+<li>以 <code>城市 × 隨機時間區塊</code> 的 switchback 為主，block 長度需涵蓋 carryover，並做 seasonality blocking。只有三個城市時應以實際 schedule distribution 的 randomization inference 為主，不把 order 數當成獨立資訊。</li>
+<li>treatment 會留下長記憶與不可逆均衡反應；使用 market/geo cluster 的 persistent holdout 或 randomized staggered rollout，短期操作指標才可另用 switchback。</li>
+<li>它支持「在指定 mixed-list、流量與 credit 規則下，B 較常取得 paired preference」；不能直接推出 CTR、營收、滿意度、留存或完整部署效果，這些要由 fixed A/B 確認。</li>
+<li>隨機 first picker 防止固定 position advantage；ownership 使每次 click 可重建 credit；同一 user 的 query scores 相關，若當獨立 impressions 會低估不確定性。</li>
+<li>Bandit 改變 allocation objective／policy，不單獨決定底層 design。Regret 最小化關注運行期間累積 reward；ATE 推論關注指定 treatment contrast 的效果與不確定性，adaptive traffic 可能讓較差 arm 資訊不足。</li>
+<li>保存 decision/context、eligible actions、policy/model version、chosen action、所有實際 propensities、safety override、reward version 與成熟狀態。若 $\pi(a\mid x)&gt;0$，logging policy 的 $\mu_t(a\mid x,H_{t-1})$ 必須大於 0。</li>
+<li>IPS 是 $1.25$、SNIPS 是 $5/7\approx0.714$、ESS 是 $49/29\approx1.69$。IPS 超過 binary reward 上界與很小 ESS 都顯示大 inverse-propensity weights 造成高變異，不能據此精確上線。</li>
+<li>Delayed reward 要保存 maturity 並只用一致成熟 cohort；nonstationarity 要按時間監控 drift/value 並固定 oracle 與重啟／折現規則；safety 要用 hard constraints、baseline fallback、risk budget 與 kill switch，不只靠 reward。</li>
+<li>$(130-100)-(105-90)=15$ 筆／千人。它依賴未處置時 treated 與 control 會有平行趨勢，並需要無 anticipation、treated-specific concurrent shock 與 spillover 等條件。</li>
+<li>異質效果下，naive TWFE 可能把已處置 cohort 當 control 並形成難解權重；應估 group-time $ATT(g,t)$。Pre leads 未顯著只代表沒有偵測到該種違反，不證明 parallel trends。</li>
+<li>RDD 是 cutoff 附近局部效果，score 可精準操弄是 no-go；ITS 是指定序列相對延續 pre-process 的 level／slope 或 path change，同期 measurement break 是 no-go；SCM 是特定 treated unit 的 post effect path，poor pre-fit 或 contaminated donors 是 no-go。</li>
+<li>First stage 為 $0.60-0.20=0.40$，outcome ITT 為 $0.35-0.27=0.08$，Wald ratio 為 $0.08/0.40=0.20$。在 IV 假設下，它是 compliers 的 LATE，不是全體 ATE。</li>
+<li>需要 conditional exchangeability／無未量測混淆、consistency、positivity，以及只用 treatment 前 covariates。DR 不保護 propensity 與 outcome model 同時錯、無 overlap、未量測 confounding、錯誤 treatment 定義或 post-treatment selection。</li>
+<li>只報描述性差異或 association，明示缺少可信 counterfactual，不使用造成、效果或 impact 等因果語言；若未來可控制 assignment，重新設計 prospective randomized study。</li>
+</ol>
+<h2 id="_6">退出條件</h2>
+<p>只有在下列條件全部成立時，才算完成本章：</p>
+<ul>
+<li>[ ] 已完成並通過 <code>1.8.0 廣度整合閘門 (Breadth Integration Gate)</code>。</li>
+<li>[ ] 能以 $Y_i(\mathbf{Z})$ 說明干擾，並為案例寫出 direct、spillover 與 GTE。</li>
+<li>[ ] 能畫出 network／market dependency map，定義合理的 exposure mapping 與 leakage 指標，並分別說明 exposure sufficiency、consistency 與 positivity。</li>
+<li>[ ] 能在 cluster、graph cluster、saturation、TSR/MRD、geo、switchback、holdout、staggered rollout 中選擇並說明理由。</li>
+<li>[ ] 能讓 effective sample size、weights、estimator 與 variance 對齊 assignment unit。</li>
+<li>[ ] 能寫出 carryover、non-anticipation、seasonality、burn-in 與 filtered estimand 的處理。</li>
+<li>[ ] 能區分 novelty、learning、habit、durability、persistence、cumulative effect 與 equilibrium adaptation。</li>
+<li>[ ] 能建立 long-term evidence plan，區分 randomized estimate、替代指標預測與 CUPED precision adjustment。</li>
+<li>[ ] 能實作 Team-Draft 的隨機 first picker、去重與 ownership，事前固定 paired-preference credit，並說明何時須 fixed A/B。</li>
+<li>[ ] 能將 Bandit 放在 allocation objective，分開 regret 與 causal estimand，並提供可驗證的 action propensity log 及 positivity 證據。</li>
+<li>[ ] 能手算 IPS／SNIPS／ESS，說明 DR 條件，並為 delayed reward、nonstationarity、安全與 fixed-A/B confirmation 寫出操作規則。</li>
+<li>[ ] 能對 DiD／event study、RDD、ITS、SCM、IV、匹配／IPW／DR 分別寫出 estimand、識別假設、diagnostic、no-go 與 effect scope。</li>
+<li>[ ] 能手算兩期 DiD 與 binary-IV Wald ratio，且不把 diagnostic 未反駁誤稱為識別假設已證明。</li>
+<li>[ ] 能說明組合設計每一層處理的偏誤及仍未識別的部分。</li>
+<li>[ ] 自我檢核至少答對 <code>20/24</code>。</li>
+</ul>
+<p>下列任一情況屬於 critical failure，不得進入下一章：</p>
+<ul>
+<li>將 mixed-market treated-control difference 直接當成 GTE。</li>
+<li>只靠 positivity 使用 HT／Hájek，卻未論證 exposure mapping 對潛在結果足夠或 treatment versions 一致。</li>
+<li>以 events 數代替 clusters 或 time blocks 數計算標準誤。</li>
+<li>忽略 carryover 卻解讀 switchback。</li>
+<li>只分析 treatment 後形成的 matches、active users 或 survivors。</li>
+<li>將未驗證替代指標或 CUPED 當成長期因果證據。</li>
+<li>將 interleaving preference 直接宣稱為絕對 KPI lift，未安排 fixed A/B confirmation。</li>
+<li>稱 Bandit 為完整 design，或在缺少真實 propensity／positivity 時使用 naive arm means、IPS、SNIPS 或 DR。</li>
+<li>將未成熟 reward 當零、忽略 nonstationarity，或讓 reward 最佳化覆寫 hard safety constraint。</li>
+<li>在沒有可信 assignment mechanism 與識別假設時套用準實驗，或將 cutoff-local、complier、treated-unit、cohort／period 或 overlap effect 外推為全體 ATE。</li>
+</ul>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本章不另建術語定義；正式定義與中英文名稱一律以中央<a href="docs/terminology.html">術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>干擾 (interference)</code></td>
+<td>Seller、buyer、driver、rider、network peers 或 shared model 互相改變結果。</td>
+</tr>
+<tr>
+<td><code>曝露映射 (exposure mapping)</code></td>
+<td>以自己的 treatment 與 treated-neighbor saturation 定義可估 contrast。</td>
+</tr>
+<tr>
+<td><code>全域處置效果 (global treatment effect, GTE)</code></td>
+<td>對應平台全面 rollout，而不是 50/50 mixed market 的局部平均差。</td>
+</tr>
+<tr>
+<td><code>全域平均處置效果 (global average treatment effect, GATE)</code></td>
+<td>Switchback 必須明確指定 treatment history、carryover order 與是否排除 burn-in。</td>
+</tr>
+<tr>
+<td><code>群集隨機實驗 (cluster-randomized experiment)</code></td>
+<td>將 workspace、network community、market 或 geo 整群分派。</td>
+</tr>
+<tr>
+<td><code>圖群集隨機化 (graph cluster randomization)</code></td>
+<td>增加鄰居同 treatment 的曝露純度，同時減少獨立 units。</td>
+</tr>
+<tr>
+<td><code>飽和度設計 (saturation design)</code></td>
+<td>以 treatment share 的變化識別 direct 與 spillover dose response。</td>
+</tr>
+<tr>
+<td><code>多重隨機化設計 (multiple randomization design, MRD)</code></td>
+<td>同時隨機化 buyers 與 sellers，形成 TT、TC、CT、CC exposures。</td>
+</tr>
+<tr>
+<td><code>切換實驗 (switchback experiment)</code></td>
+<td>用城市×時間 block 控制高度連通市場的同時性干擾。</td>
+</tr>
+<tr>
+<td><code>殘留效應 (carryover effect)</code></td>
+<td>前一 dispatch、price、queue 或 model state 污染下一時間區塊。</td>
+</tr>
+<tr>
+<td><code>保留對照組 (holdout)</code></td>
+<td>量測 durability 與累積效果，但 marketplace 需要市場層級隔離。</td>
+</tr>
+<tr>
+<td><code>新奇效應 (novelty effect)</code></td>
+<td>新 UI 或通知造成初期探索，不能直接視為穩態價值。</td>
+</tr>
+<tr>
+<td><code>替代指標 (surrogate metric)</code></td>
+<td>只有在 surrogacy 與 transportability 等條件成立時，才可橋接 long outcome。</td>
+</tr>
+<tr>
+<td><code>CUPED (Controlled-experiment Using Pre-Experiment Data)</code></td>
+<td>只提升 precision，不修復干擾、selection、carryover 或錯誤 GTE。</td>
+</tr>
+<tr>
+<td><code>Team-Draft 互插 (Team-Draft interleaving)</code></td>
+<td>以平衡貢獻與隨機先手的 mixed list 比較相對 ranking preference，不直接估絕對 KPI lift。</td>
+</tr>
+<tr>
+<td><code>多臂吃角子老虎 (multi-armed bandit)</code></td>
+<td>以降低累積遺憾為配置目標；確認性因果推論需另有固定設計與 error contract。</td>
+</tr>
+<tr>
+<td><code>離線策略評估 (off-policy evaluation, OPE)</code></td>
+<td>由 logged context、actions、rewards 與真實 propensity 估計另一 policy value。</td>
+</tr>
+<tr>
+<td><code>逆傾向分數估計 (inverse propensity scoring, IPS)</code></td>
+<td>以 target／logging action probability 比作權重；support 弱時變異可失控。</td>
+</tr>
+<tr>
+<td><code>自我正規化逆傾向分數估計 (self-normalized inverse propensity scoring, SNIPS)</code></td>
+<td>以權重總和正規化，常降低變異但一般有有限樣本偏誤。</td>
+</tr>
+<tr>
+<td><code>雙重穩健離線估計 (doubly robust off-policy estimation, DR)</code></td>
+<td>結合 reward model 與 propensity correction；兩者同錯或 positivity 失敗時不受保護。</td>
+</tr>
+<tr>
+<td><code>權重有效樣本量 (weight effective sample size, ESS)</code></td>
+<td>診斷重要性權重是否由少數 log 主導，不等於真實獨立樣本數。</td>
+</tr>
+<tr>
+<td><code>差異中的差異 (difference-in-differences, DiD)</code></td>
+<td>依平行趨勢等條件估計 cohort／period 對照，不把 pre-trend test 當假設證明。</td>
+</tr>
+<tr>
+<td><code>迴歸不連續設計 (regression discontinuity design, RDD)</code></td>
+<td>利用 cutoff 附近處置機率跳變估局部效果，不直接外推遠離門檻單位。</td>
+</tr>
+<tr>
+<td><code>中斷時間序列 (interrupted time series)</code></td>
+<td>估介入前後 level／slope 變化，必須處理同期衝擊與序列相依。</td>
+</tr>
+<tr>
+<td><code>合成控制 (synthetic control)</code></td>
+<td>以 donor weights 重建 treated unit 的反事實趨勢，並檢查 pre-fit 與 placebo。</td>
+</tr>
+<tr>
+<td><code>工具變數 (instrumental variable, IV)</code></td>
+<td>在 relevance、exclusion、independence 與適用單調性下識別局部遵從者效果。</td>
+</tr>
+<tr>
+<td><code>匹配 (matching)</code></td>
+<td>只在可忽略性、overlap 與量測充分時建立觀測比較；不能平衡未量測 confounder。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">參考來源</h2>
+<ul>
+<li><a href="https://doi.org/10.1214/16-AOAS1005" target="_blank" rel="noopener noreferrer">Aronow and Samii — Estimating Average Causal Effects Under General Interference</a></li>
+<li><a href="https://arxiv.org/abs/1305.6979" target="_blank" rel="noopener noreferrer">Ugander et al. — Graph Cluster Randomization: Network Exposure to Multiple Universes</a></li>
+<li><a href="https://doi.org/10.1162/rest_a_00716" target="_blank" rel="noopener noreferrer">Baird et al. — Optimal Design of Experiments in the Presence of Interference</a></li>
+<li><a href="https://doi.org/10.1145/3097983.3098192" target="_blank" rel="noopener noreferrer">Saveski et al. — Detecting Network Effects: Randomizing Over Randomized Experiments</a></li>
+<li><a href="https://doi.org/10.1287/mnsc.2020.01157" target="_blank" rel="noopener noreferrer">Holtz et al. — Reducing Interference Bias in Online Marketplace Experiments Using Cluster Randomization</a></li>
+<li><a href="https://doi.org/10.1287/mnsc.2021.4247" target="_blank" rel="noopener noreferrer">Johari et al. — Experimental Design in Two-Sided Platforms: An Analysis of Bias</a></li>
+<li><a href="https://doi.org/10.1214/23-STS883" target="_blank" rel="noopener noreferrer">Bajari et al. — Experimental Design in Marketplaces</a></li>
+<li><a href="https://doi.org/10.1287/mnsc.2022.4583" target="_blank" rel="noopener noreferrer">Bojinov, Simchi-Levi, and Zhao — Design and Analysis of Switchback Experiments</a></li>
+<li><a href="https://careersatdoordash.com/blog/switchback-tests-and-randomized-experimentation-under-network-effects-at-doordash/" target="_blank" rel="noopener noreferrer">DoorDash — Switchback Tests and Randomized Experimentation Under Network Effects</a></li>
+<li><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/3103b25853719847502559bf67eb4037-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">Cortez, Eichhorn, and Yu — Staggered Rollout Designs Enable Causal Inference Under Interference Without Network Knowledge</a></li>
+<li><a href="https://doi.org/10.1080/00401706.2022.2124309" target="_blank" rel="noopener noreferrer">Sadeghi et al. — Novelty and Primacy: A Long-Term Estimator for Online Experiments</a></li>
+<li><a href="https://doi.org/10.1145/2783258.2788583" target="_blank" rel="noopener noreferrer">Hohnhold, O'Brien, and Tang — Focusing on the Long-term: It's Good for Users and Business</a></li>
+<li><a href="https://doi.org/10.1109/BigData.2016.7840744" target="_blank" rel="noopener noreferrer">Dmitriev et al. — Pitfalls of Long-Term Online Controlled Experiments</a></li>
+<li><a href="https://doi.org/10.1145/3331651.3331655" target="_blank" rel="noopener noreferrer">Gupta et al. — Top Challenges from the First Practical Online Controlled Experiments Summit</a></li>
+<li><a href="https://doi.org/10.1145/3485447.3512063" target="_blank" rel="noopener noreferrer">Li et al. — Interference, Bias, and Variance in Two-Sided Marketplace Experimentation</a></li>
+<li><a href="https://doi.org/10.1086/726581" target="_blank" rel="noopener noreferrer">Roth and Sant'Anna — Efficient Estimation for Staggered Rollout Designs</a></li>
+<li><a href="https://doi.org/10.1016/j.jeconom.2020.09.006" target="_blank" rel="noopener noreferrer">Sun and Abraham — Estimating Dynamic Treatment Effects in Event Studies with Heterogeneous Treatment Effects</a></li>
+<li><a href="https://doi.org/10.1002/sim.2022" target="_blank" rel="noopener noreferrer">Murphy — An Experimental Design for the Development of Adaptive Treatment Strategies</a></li>
+<li><a href="https://doi.org/10.1037/a0029372" target="_blank" rel="noopener noreferrer">Nahum-Shani et al. — Experimental Design and Primary Data Analysis Methods for Comparing Adaptive Interventions</a></li>
+<li><a href="https://doi.org/10.3386/w26463" target="_blank" rel="noopener noreferrer">Athey et al. — The Surrogate Index</a></li>
+<li><a href="https://arxiv.org/abs/2311.08527" target="_blank" rel="noopener noreferrer">Tran, Bibaut, and Kallus — Inferring the Long-Term Causal Effects of Long-Term Treatments from Short-Term Experiments</a></li>
+<li><a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">Deng et al. — Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data</a></li>
+<li><a href="https://doi.org/10.1145/2094072.2094078" target="_blank" rel="noopener noreferrer">Chapelle et al. — Large-Scale Validation and Analysis of Interleaved Search Evaluation</a></li>
+<li><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2013/02/Radlinski_Optimized_WSDM2013.pdf.pdf" target="_blank" rel="noopener noreferrer">Radlinski and Craswell — Optimized Interleaving for Online Retrieval Evaluation</a></li>
+<li><a href="https://doi.org/10.1023/A:1013689704352" target="_blank" rel="noopener noreferrer">Auer, Cesa-Bianchi, and Fischer — Finite-Time Analysis of the Multiarmed Bandit Problem</a></li>
+<li><a href="https://proceedings.mlr.press/v70/wang17a.html" target="_blank" rel="noopener noreferrer">Wang, Agarwal, and Dudík — Optimal and Adaptive Off-policy Evaluation in Contextual Bandits</a></li>
+<li><a href="https://proceedings.mlr.press/v48/jiang16.html" target="_blank" rel="noopener noreferrer">Jiang and Li — Doubly Robust Off-policy Value Evaluation for Reinforcement Learning</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8054003/" target="_blank" rel="noopener noreferrer">Hadad et al. — Confidence Intervals for Policy Evaluation in Adaptive Experiments</a></li>
+<li><a href="https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html" target="_blank" rel="noopener noreferrer">Swaminathan and Joachims — The Self-Normalized Estimator for Counterfactual Learning</a></li>
+<li><a href="https://proceedings.mlr.press/v28/joulani13.html" target="_blank" rel="noopener noreferrer">Joulani, György, and Szepesvári — Online Learning under Delayed Feedback</a></li>
+<li><a href="https://proceedings.neurips.cc/paper/5378-stochastic-multi-armed-bandit-problem-with-non-stationary-rewards" target="_blank" rel="noopener noreferrer">Besbes, Gur, and Zeevi — Stochastic Multi-Armed-Bandit Problem with Non-stationary Rewards</a></li>
+<li><a href="https://papers.nips.cc/paper_files/paper/2017/hash/bdc4626aa1d1df8e14d80d345b2a442d-Abstract.html" target="_blank" rel="noopener noreferrer">Kazerouni et al. — Conservative Contextual Linear Bandits</a></li>
+<li><a href="https://doi.org/10.1016/j.jeconom.2020.12.001" target="_blank" rel="noopener noreferrer">Callaway and Sant'Anna — Difference-in-Differences with Multiple Time Periods</a></li>
+<li><a href="https://mdcattaneo.github.io/books/Cattaneo-Idrobo-Titiunik_2024_CUP.pdf" target="_blank" rel="noopener noreferrer">Cattaneo, Idrobo, and Titiunik — A Practical Introduction to Regression Discontinuity Designs: Extensions</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5407170/" target="_blank" rel="noopener noreferrer">Bernal, Cummins, and Gasparrini — Interrupted Time Series Regression for the Evaluation of Public Health Interventions</a></li>
+<li><a href="https://doi.org/10.1198/jasa.2009.ap08746" target="_blank" rel="noopener noreferrer">Abadie, Diamond, and Hainmueller — Synthetic Control Methods for Comparative Case Studies</a></li>
+<li><a href="https://www.nber.org/papers/t0118" target="_blank" rel="noopener noreferrer">Angrist and Imbens — Identification and Estimation of Local Average Treatment Effects</a></li>
+<li><a href="https://doi.org/10.1093/biomet/70.1.41" target="_blank" rel="noopener noreferrer">Rosenbaum and Rubin — The Central Role of the Propensity Score in Observational Studies for Causal Effects</a></li>
+<li><a href="https://doi.org/10.1111/j.1541-0420.2005.00377.x" target="_blank" rel="noopener noreferrer">Bang and Robins — Doubly Robust Estimation in Missing Data and Causal Inference Models</a></li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="5.1.0 — 提供者遴選與牌照核驗" />
+  <title>5.1.0 — 提供者遴選與牌照核驗 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/5.1.0-provider-selection-and-licence-verification.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>5.1.0 — 提供者遴選與牌照核驗</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#5101">5.1.0.1 本章成果</a></li><li><a href="#5102">5.1.0.2 適用與不適用</a></li><li><a href="#5103">5.1.0.3 分析框架</a><ul><li><a href="#51031">5.1.0.3.1 活動至資格對照</a></li><li><a href="#51032">5.1.0.3.2 評分與否決</a></li></ul></li><li><a href="#5104">5.1.0.4 逐步操作（實際操作）</a></li><li><a href="#5105">5.1.0.5 風險與失敗模式</a></li><li><a href="#5106">5.1.0.6 成立後檢查</a></li><li><a href="#5107">5.1.0.7 退出或重評</a></li><li><a href="#5108">5.1.0.8 術語解釋</a></li><li><a href="#5109">5.1.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="510">5.1.0 — 提供者遴選與牌照核驗</h1>
+<ul>
+<li>版本：<code>5.1.0</code></li>
+<li>層級：執行提供者與持牌範圍控制</li>
+<li>前置章節：<a href="5.0.0-execution-readiness-and-professional-signoff.html">5.0.0 執行就緒與專業簽核</a></li>
+<li>適用法域：跨法域通用基線；牌照、招攬、跨境服務、保管及客戶分類以提供服務與客戶所在法域的現行規則為準</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：專案團隊可建立客觀比較與核驗紀錄，但不冒充持牌中介、不代客選擇、不作產品推薦、不收取未披露轉介利益，亦不傳遞資金、憑證或可執行指示</li>
+<li>下一步：<a href="5.2.0-account-opening-and-onboarding.html">5.2.0 帳戶開立與客戶審查</a></li>
+</ul>
+<h2 id="5101">5.1.0.1 本章成果</h2>
+<p>本章產出一份 <code>Provider Due Diligence Pack</code>，使客戶能基於可驗證事實選擇銀行、券商、資產管理人、受託人、保管人、公司服務提供者、律師或稅務顧問。</p>
+<p>每一入選提供者必須明確對應：</p>
+<ul>
+<li>簽約法律實體、監管機構、牌照狀態及受許可活動。</li>
+<li>服務法域、客戶類型、產品、招攬方式及代表人。</li>
+<li>資產保管、客戶資產隔離、次保管及現金安排。</li>
+<li>費用、利益衝突、轉介利益、終止與資產移出機制。</li>
+<li>投訴、事件、業務持續及官方聯絡渠道。</li>
+</ul>
+<p>名牌、集團名稱或網站外觀不等於簽約實體具備所需牌照。</p>
+<h2 id="5102">5.1.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>選擇開戶、交易、保管、信託、公司服務、法律或稅務提供者。</li>
+<li>現有提供者增加新法域、新活動、新產品或新代表人。</li>
+<li>將資產由一間機構轉到另一間機構。</li>
+<li>牌照、公司名稱、控制權、監管狀態或服務條款改變。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>只靠介紹人、品牌聲譽、社交媒體、搜尋廣告或網站徽章判斷資格。</li>
+<li>將集團內一個實體的牌照推定適用於另一實體。</li>
+<li>使用無牌代理執行受監管活動，或把執行拆成多段規避牌照。</li>
+<li>以第三方過橋帳戶、個人帳戶或未披露名義持有人收付款。</li>
+<li>由專案團隊替客戶選產品、下單、保管登入憑證或接收 OTP。</li>
+</ul>
+<h2 id="5103">5.1.0.3 分析框架</h2>
+<h3 id="51031">5.1.0.3.1 活動至資格對照</h3>
+<p>先描述活動，再查資格，不以提供者自稱的職銜倒推：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>活動</th>
+<th>待核實範圍</th>
+<th>核驗重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接受存款與匯款</td>
+<td>銀行或支付服務資格</td>
+<td>法律實體、服務地、客戶類型、匯款能力</td>
+</tr>
+<tr>
+<td>投資建議或全權委託</td>
+<td>財務顧問、基金管理或相應豁免</td>
+<td>可提供的建議、產品、客戶分類及代表人</td>
+</tr>
+<tr>
+<td>證券或衍生品執行</td>
+<td>資本市場服務資格</td>
+<td>產品類別、交易地、招攬與執行渠道</td>
+</tr>
+<tr>
+<td>保管</td>
+<td>保管或信託相關資格</td>
+<td>資產登記、隔離、次保管、破產隔離與退出</td>
+</tr>
+<tr>
+<td>信託或公司服務</td>
+<td>受託人或公司服務提供者資格</td>
+<td>成立地、管理地、實益擁有權與申報責任</td>
+</tr>
+<tr>
+<td>法律或稅務意見</td>
+<td>當地專業資格</td>
+<td>執業狀態、法域、專業保險、委任範圍</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="51032">5.1.0.3.2 評分與否決</h3>
+<p>商業評分只在強制否決項全部通過後才有意義。以下任一項即 <code>Reject</code>：</p>
+<ul>
+<li>官方名冊找不到簽約實體或牌照不是有效狀態。</li>
+<li>所需活動、產品、法域或客戶類型不在許可範圍。</li>
+<li>代表人身分、僱用關係或授權無法由官方或機構渠道確認。</li>
+<li>要求付款至不同名實體、個人或過橋帳戶。</li>
+<li>拒絕披露簽約實體、保管鏈、完整費用、利益衝突或退出安排。</li>
+<li>要求虛假文件、漏報實益擁有人、拆分款項或回溯日期。</li>
+</ul>
+<p>通過否決項後，可按服務能力、控制、費用、產品適合度、跨境覆蓋、數據保護、韌性與退出可行性評分；權重及選擇理由由客戶確認。</p>
+<h2 id="5104">5.1.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定義採購需求</td>
+<td>客戶、專案負責人、專業顧問</td>
+<td>輸入：架構、法域、活動、客戶類型、資產、幣別與服務水平；形成不含特定產品推薦的需求書</td>
+<td>Provider Requirements、活動矩陣</td>
+<td>比較基礎一致且不被銷售方案帶偏</td>
+<td>需求本身涉及非法目的或無牌活動</td>
+</tr>
+<tr>
+<td>建立候選長名單</td>
+<td>專案負責人</td>
+<td>從監管名冊、專業團體及客戶既有關係建立法律實體名單，區分集團品牌與簽約實體</td>
+<td>Candidate Register、來源網址</td>
+<td>每個候選者具唯一法律身分</td>
+<td>只有商號、品牌或介紹人別名</td>
+</tr>
+<tr>
+<td>核驗法律實體</td>
+<td>合規覆核人</td>
+<td>輸入：正式公司名、註冊號、地址；以官方公司或監管資料逐項比對</td>
+<td>官方查詢快照、日期、查詢字串</td>
+<td>簽約主體可被唯一識別</td>
+<td>名稱、註冊號、地址或網站域名矛盾</td>
+</tr>
+<tr>
+<td>核驗牌照與活動</td>
+<td>合規覆核人、當地法律顧問</td>
+<td>從官方首頁獨立進入名冊，核對狀態、牌照類別、條件、分行、法域、活動、產品與客戶限制</td>
+<td>Licence Verification Sheet、官方快照</td>
+<td>需要的服務落在有效許可範圍</td>
+<td>牌照失效、受限、範圍不明或跨境合法性未確認</td>
+</tr>
+<tr>
+<td>核驗代表人</td>
+<td>客戶、提供者合規部門</td>
+<td>輸入：姓名、工作電郵、職位；查官方代表名冊並使用機構官網電話回撥確認任職與授權</td>
+<td>代表人查詢、回撥紀錄、機構確認</td>
+<td>接觸者是真實且獲授權的人員</td>
+<td>只能使用私人電郵、通訊軟件或對方提供電話</td>
+</tr>
+<tr>
+<td>查核保管與資金安排</td>
+<td>提供者、客戶法律顧問</td>
+<td>要求書面說明帳戶法律名稱、客戶資產隔離、次保管人、現金存放、抵銷權、資產重用、破產與轉出流程</td>
+<td>Custody Map、條款、次保管清單</td>
+<td>客戶理解資產在何處及誰控制</td>
+<td>保管鏈不透明或要求第三方過橋</td>
+</tr>
+<tr>
+<td>查核營運與韌性</td>
+<td>專案負責人、資訊安全或營運顧問</td>
+<td>輸入：預期服務；查核認證、事故通報、業務持續、指示驗證、投訴及資料跨境處理</td>
+<td>Due Diligence Questionnaire、政策摘要</td>
+<td>主要作業與資安風險有控制</td>
+<td>拒絕回答重大控制問題或無事件渠道</td>
+</tr>
+<tr>
+<td>比較費用與衝突</td>
+<td>客戶、獨立顧問</td>
+<td>將開戶、管理、交易、FX、保管、產品、第三方、退出及轉介費用換算到相同假設，記錄關係與利益</td>
+<td>Total Cost Model、Conflict Register</td>
+<td>客戶看見總成本與利益衝突</td>
+<td>關鍵費用、回佣或轉介利益未披露</td>
+</tr>
+<tr>
+<td>作出選擇與備援</td>
+<td>客戶、客戶獨立顧問</td>
+<td>客戶依硬性條件與評分書面選擇，記錄備選、拒絕理由、集中度及退出路徑</td>
+<td>Client Selection Record、Exit Plan</td>
+<td>選擇屬客戶決定且可被解釋</td>
+<td>專案團隊被要求代決、代簽或保證結果</td>
+</tr>
+<tr>
+<td>建立持續監測</td>
+<td>提供者關係負責人、合規覆核人</td>
+<td>設定牌照、代表人、條款、保管、事故與財務狀態的定期及事件觸發核驗</td>
+<td>Provider Monitoring Register</td>
+<td>牌照核驗不只做一次</td>
+<td>沒有持續責任人或無法取得官方更新</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5105">5.1.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>品牌與簽約實體混淆</td>
+<td>錯用另一集團公司的牌照或保障</td>
+<td>以法律名稱、註冊號與合約抬頭三方比對</td>
+</tr>
+<tr>
+<td>名冊截圖被偽造或過期</td>
+<td>無法證明當期資格</td>
+<td>由覆核人自行查詢，記錄網址、日期及查詢字串</td>
+</tr>
+<tr>
+<td>牌照有效但不涵蓋特定活動</td>
+<td>未經許可招攬、建議或交易</td>
+<td>活動逐項映射到牌照類別與條件</td>
+</tr>
+<tr>
+<td>代表人離職或冒名</td>
+<td>指示與資料交給未授權者</td>
+<td>官方名冊加機構官網回撥，重大指示前重核</td>
+</tr>
+<tr>
+<td>集中於單一提供者</td>
+<td>信用、營運或退出風險集中</td>
+<td>記錄集中理由、上限、備援與可移轉性</td>
+</tr>
+<tr>
+<td>低顯性費用掩蓋產品或 FX 成本</td>
+<td>客戶決策失真</td>
+<td>使用相同情境計算總成本與退出成本</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5106">5.1.0.6 成立後檢查</h2>
+<ul>
+<li>合約抬頭、帳戶提供者、監管名冊與付款收款人為同一已核實法律實體。</li>
+<li>牌照仍有效，活動、產品、客戶與法域仍在範圍內。</li>
+<li>代表人仍任職且以提供者正式渠道聯絡。</li>
+<li>保管、次保管、現金與客戶資產隔離安排未變。</li>
+<li>費用、轉介、利益衝突及退出條款沒有未披露變更。</li>
+<li>所有資金與可執行指示只由客戶經持牌提供者認證渠道處理。</li>
+</ul>
+<h2 id="5107">5.1.0.7 退出或重評</h2>
+<p>牌照停牌、限制或撤銷，簽約實體改變，代表人未能核驗，保管鏈或資產隔離改變，發生重大事故、制裁命中、未披露衝突、拒絕監管查詢，或要求第三方過橋、拆分交易、假文件、倒簽時，立即停止新活動。</p>
+<p>退出前由客戶與法律、稅務及新提供者確認資產移轉、未結交易、留置或抵銷、費用、稅務與申報後果；專案團隊只維護證據與依賴，不接收資產或登入憑證。</p>
+<h2 id="5108">5.1.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Contracting entity</code></td>
+<td>在合約中直接對客戶承擔義務的法律實體</td>
+</tr>
+<tr>
+<td><code>Licence perimeter</code></td>
+<td>牌照允許的活動、產品、客戶、法域與條件邊界</td>
+</tr>
+<tr>
+<td><code>Representative</code></td>
+<td>代表持牌機構從事受監管活動的自然人</td>
+</tr>
+<tr>
+<td><code>Sub-custodian</code></td>
+<td>由主要保管人委任，在另一市場實際持有資產的機構</td>
+</tr>
+<tr>
+<td><code>Reverse verification</code></td>
+<td>從官方來源獨立查詢並以官方渠道回撥，而非信任來件資料</td>
+</tr>
+<tr>
+<td><code>Hard reject</code></td>
+<td>不因價格或服務評分而可被抵銷的否決條件</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5109">5.1.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">MAS Financial Institutions Directory</a></li>
+<li><a href="https://eservices.mas.gov.sg/rr" target="_blank" rel="noopener noreferrer">MAS Representatives Register</a></li>
+<li><a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia — Licensed and Registered Persons</a></li>
+<li><a href="https://legaldirectory.malaysianbar.org.my/v/v/home" target="_blank" rel="noopener noreferrer">Malaysian Bar Legal Directory</a></li>
+<li><a href="https://www.lawsociety.org.sg/contact-us/" target="_blank" rel="noopener noreferrer">Law Society of Singapore — Contact Us</a></li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="8.5.0 — 市場、流動性與交易對手事故" />
+  <title>8.5.0 — 市場、流動性與交易對手事故 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/8.5.0-market-liquidity-and-counterparty-incident.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>8.5.0 — 市場、流動性與交易對手事故</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#8501">8.5.0.1 本章成果</a></li><li><a href="#8502">8.5.0.2 適用情境與不適用情境</a></li><li><a href="#8503">8.5.0.3 分析框架</a><ul><li><a href="#85031">8.5.0.3.1 即時風險視圖</a></li><li><a href="#85032">8.5.0.3.2 固定處理路徑</a></li></ul></li><li><a href="#8504">8.5.0.4 實際操作</a></li><li><a href="#8505">8.5.0.5 風險與失敗模式</a></li><li><a href="#8506">8.5.0.6 成立後檢查</a></li><li><a href="#8507">8.5.0.7 退出或重評</a></li><li><a href="#8508">8.5.0.8 術語解釋</a></li><li><a href="#8509">8.5.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="850">8.5.0 — 市場、流動性與交易對手事故</h1>
+<p>版本：<code>8.5.0</code></p>
+<p>層級：投資持續性、資金需求與交易對手風險處理</p>
+<p>前置章節：<a href="8.4.0-structure-unwind-and-transfer.html">8.4.0 架構拆解與移轉</a></p>
+<p>適用法域：產品契約、交易對手、清算／結算、抵押品、基金、帳戶、投資人、資產、外匯與資金來源具實質連結的全部法域</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：專案團隊只協調事件、資料、閘門與證據，不決定交易時點、估值、追繳、close-out、netting 或資產出售；相關動作由客戶合法決策人、持牌機構、基金／受託治理角色及相應律師執行</p>
+<p>下一步：<a href="8.6.0-data-cyber-and-instruction-incident.html">8.6.0 資料、資安與指示事故</a></p>
+<h2 id="8501">8.5.0.1 本章成果</h2>
+<p>本章把市場事故拆成可分別量測、但會互相放大的五類：</p>
+<ul>
+<li><code>市場風險</code>：價格、利率、匯率、波動、基差、相關性或市場深度突變。</li>
+<li><code>流動性風險</code>：無法在所需時間以可接受成本取得資金或處置資產。</li>
+<li><code>抵押品／追繳風險</code>：initial margin、variation margin、haircut、eligible collateral 或交付時限改變。</li>
+<li><code>交易對手風險</code>：信用惡化、違約、close-out、netting、擔保與 collateral enforceability。</li>
+<li><code>作業／結算風險</code>：停市、價格來源失效、未交收、錯誤落帳、支付或清算中斷。</li>
+</ul>
+<p>完成後產出 <code>Market-Incident-ID</code>、總曝險與現金流時間梯、合約／抵押品清單、獨立估值、情境與限額 breach、合法通報、核准應變、三方對帳及事件關閉證明。</p>
+<h2 id="8502">8.5.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>市場停牌、交易限制、極端波動、流動性枯竭或多個價格來源失效。</li>
+<li>Margin／collateral call、haircut 上調、贖回限制、gate、side pocket 或 settlement fail。</li>
+<li>銀行、broker、swap counterparty、issuer、fund、borrower 或 guarantor 信用惡化／違約。</li>
+<li>外匯／利率錯配、槓桿 covenant、集中曝險或 contingent funding 需求突增。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>由專案團隊提供買賣、避險、槓桿、價格或追繳決定。</li>
+<li>在沒有正式 call、合約與帳戶驗證時依電郵緊急匯款。</li>
+<li>把擔保品市值、netting、保證或保險視為必然可立即執行。</li>
+<li>為降低報表波動而延後確認損失、修改價格來源或掩蓋未交收。</li>
+</ul>
+<h2 id="8503">8.5.0.3 分析框架</h2>
+<h3 id="85031">8.5.0.3.1 即時風險視圖</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>視圖</th>
+<th>最低欄位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>曝險</td>
+<td>法律實體、產品、counterparty、gross／net、market value、PFE、limit、concentration</td>
+</tr>
+<tr>
+<td>流動性</td>
+<td>幣別、時段、可用現金、未設質高流動性資產、committed lines、法律／作業可轉移性</td>
+</tr>
+<tr>
+<td>Collateral</td>
+<td>類型、位置、所有權、haircut、eligible status、rehypothecation、call、deadline、dispute</td>
+</tr>
+<tr>
+<td>合約</td>
+<td>ISDA／CSA／GMRA／產品條款、netting set、events of default、termination、grace、governing law</td>
+</tr>
+<tr>
+<td>市場</td>
+<td>價格來源、時間戳、bid-ask、交易量、停牌、估值保留與獨立 challenge</td>
+</tr>
+<tr>
+<td>作業</td>
+<td>指示、成交、清算、settlement、bank／custody 落帳、break 與 corporate action</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="85032">8.5.0.3.2 固定處理路徑</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;偵測市場或交易對手事件&quot;] --&gt;|&quot;界定曝險與期限&quot;| F[&quot;凍結新增風險&quot;]
+    F --&gt;|&quot;固定價格、合約與落帳&quot;| P[&quot;保存證據&quot;]
+    P --&gt;|&quot;交由持牌與法律角色&quot;| E[&quot;通報與升級&quot;]
+    E --&gt;|&quot;核准流動性或替代方案&quot;| A[&quot;替代或復原&quot;]
+    A --&gt;|&quot;逐筆逐抵押品核對&quot;| R[&quot;對帳&quot;]
+    R --&gt;|&quot;限額與閘門通過&quot;| V[&quot;受控恢復&quot;]
+    V --&gt;|&quot;根因、模型與預案改善&quot;| C[&quot;復盤或關閉&quot;]
+</code></pre>
+<p>凍結新增風險不等於禁止持牌機構依正式合約執行已到期付款、保全、追繳、close-out 或監管要求；是否執行須由有權者判定。</p>
+<h2 id="8504">8.5.0.4 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段／目的</th>
+<th>Owner／執行者</th>
+<th>Input／輸入</th>
+<th>Action／操作</th>
+<th>Evidence／證據</th>
+<th>Expected／預期結果</th>
+<th>Stop／停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偵測並分級</td>
+<td>投資風險 owner、provider、treasury、operations</td>
+<td>官方市場資料、provider calls、價格／限額警示、未交收與信用事件</td>
+<td>配置 Market-Incident-ID；記錄發現時間、價格時區、觸發器、合約期限及已知／未知曝險</td>
+<td>原始 alerts、provider notice、incident timeline</td>
+<td>事件有可信來源、時鐘與 owner</td>
+<td>價格、counterparty 法律實體或期限無法確認</td>
+</tr>
+<tr>
+<td>凍結新增風險</td>
+<td>客戶合法決策人、持牌 provider、risk owner</td>
+<td>受影響產品、counterparty、帳戶、策略與權限</td>
+<td>停止新增交易、槓桿、未核准 collateral substitution、非必要轉帳及自動再平衡；保留必要合約動作</td>
+<td>Freeze log、system limits、provider receipts</td>
+<td>事故不因新曝險擴大</td>
+<td>自動指示無法停止、margin deadline 迫近或凍結本身構成違約</td>
+</tr>
+<tr>
+<td>保存時點證據</td>
+<td>資料管理人、independent valuation／reconciler</td>
+<td>合約、價格、positions、cash、collateral、calls、指示、settlement 與通訊</td>
+<td>建立 cut-off book；保存多來源價格、合約版本、voice／message、statements、雜湊與時區</td>
+<td>Evidence manifest、position snapshot、valuation pack</td>
+<td>可重建事件時的曝險與權利</td>
+<td>完整 trade capture、價格來源或合約附件缺失</td>
+</tr>
+<tr>
+<td>合法通報與升級</td>
+<td>Risk committee、法域律師、合規、持牌 provider</td>
+<td>Cut-off book、breach、default／call notice、法域與客戶影響</td>
+<td>確認通知、違約、close-out、netting、抵押品、基金治理、監管與客戶溝通；保存正式決定</td>
+<td>Legal memo、committee minutes、notification receipts</td>
+<td>每一有時限動作由有權人判定</td>
+<td>法律可執行性、counterparty 身分、call 真實性或決策權不明</td>
+</tr>
+<tr>
+<td>建立替代／復原方案</td>
+<td>客戶決策人、持牌 adviser／provider、treasury、律師</td>
+<td>Stress cash ladder、合約權利、可用流動性、退出成本與稅務</td>
+<td>比較 hold、meet call、合法融資、collateral substitution、hedge、orderly sale、transfer／close-out 等已獲專業確認方案</td>
+<td>Options memo、Decision-ID、provider suitability／acceptance</td>
+<td>有資金來源、期限、成本、風險與退出的核准方案</td>
+<td>方案依賴未承諾資金、禁售資產、第三方帳戶或未核准交易</td>
+</tr>
+<tr>
+<td>受控執行</td>
+<td>客戶直接指示、持牌 provider、maker／checker</td>
+<td>核准方案、正式 call／form、驗證帳戶與限額</td>
+<td>經 provider 認證渠道分批執行；任何價格、金額、帳戶或條件改變即重新核准</td>
+<td>Instruction-ID、four-eyes audit、execution／settlement confirmations</td>
+<td>動作符合授權、合約與監管控制</td>
+<td>臨時帳戶、非正式 call、自批、價格偏離或交易對手拒絕</td>
+</tr>
+<tr>
+<td>完整對帳</td>
+<td>Independent reconciler、treasury、provider、counterparty operations</td>
+<td>指示、trade confirmation、margin statement、bank／custody／CCP 落帳</td>
+<td>逐交易、幣別、抵押品、haircut、利息、費用與 settlement 比對；建立 break</td>
+<td>Recon-ID、margin reconciliation、break log</td>
+<td>現金、持倉、collateral 與權利一致</td>
+<td>未知扣款、重複 call、dispute、未交收或 collateral 缺失</td>
+</tr>
+<tr>
+<td>恢復與復盤</td>
+<td>Risk committee、independent approver、control owners</td>
+<td>對帳、限額、剩餘曝險、修復測試、法律狀態</td>
+<td>分階段解除受影響限制；更新 stress、concentration、liquidity buffer、counterparty DD、預警與 playbook</td>
+<td>Recovery approval、post-mortem、action tracker、closure memo</td>
+<td>風險回到核准容忍範圍且學習落地</td>
+<td>Limit breach、未結 default／call、估值保留或重大 break</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8505">8.5.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只看 net exposure</td>
+<td>Gross、close-out、法律與流動性風險被低估</td>
+<td>同看 gross、net、collateral、PFE、stress 與可執行性</td>
+</tr>
+<tr>
+<td>抵押品被當成現金</td>
+<td>Haircut、限制、時差與處分成本遺漏</td>
+<td>建立 eligible、location、liquidity 與 legal access 清單</td>
+</tr>
+<tr>
+<td>Margin call 依電郵付款</td>
+<td>BEC 詐騙或錯帳</td>
+<td>Provider 認證渠道、合約驗證與可信 callback</td>
+</tr>
+<tr>
+<td>壓力下沿用平常價格</td>
+<td>估值與可變現金額失真</td>
+<td>多來源價格、independent challenge 與 liquidity adjustment</td>
+</tr>
+<tr>
+<td>強迫出售沒有順序</td>
+<td>市場衝擊、稅與集中風險加劇</td>
+<td>經核准的 liquidity waterfall 與分批 stop</td>
+</tr>
+<tr>
+<td>系統恢復便關閉事件</td>
+<td>Default、settlement、費用與 collateral 差異遺留</td>
+<td>最終對帳、法律狀態與剩餘風險均為 closure 前置</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8506">8.5.0.6 成立後檢查</h2>
+<ul>
+<li>每一 material counterparty 有完整法律實體、合約、netting set、collateral、限額與替代方案。</li>
+<li>流動性時間梯按幣別、時區、法律實體與不可轉移限制管理。</li>
+<li>Stress 同時衝擊市場價格、collateral、margin、funding、贖回、settlement 與 counterparty credit。</li>
+<li>價格來源、fallback、valuation challenge 與 stale-price 處理已書面化。</li>
+<li>Margin／collateral 指示採認證渠道、maker/checker 與三方對帳。</li>
+<li>關鍵曝險與集中度跨帳戶、產品、provider、實體與家族安排匯總。</li>
+</ul>
+<h2 id="8507">8.5.0.7 退出或重評</h2>
+<p>若市場改善或 counterparty 聲稱恢復，仍須重新取得可靠價格、正式法律／信用狀態、完整落帳與 collateral 對帳後才能解除 hold。任何 open default、margin dispute、settlement break、停牌、估值保留或法律可執行性問題均維持受影響工作流停止。</p>
+<p>若曝險不能在核准風險內恢復，交由客戶、持牌機構與律師使用 <a href="8.4.0-structure-unwind-and-transfer.html">8.4.0 架構拆解與移轉</a>；事故程序不得成為無牌交易建議或繞過 provider control 的通道。</p>
+<h2 id="8508">8.5.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Market-Incident-ID</code></td>
+<td>單一市場、流動性、抵押品、交易對手或結算事故的識別</td>
+</tr>
+<tr>
+<td><code>Counterparty credit risk</code></td>
+<td>交易現金流最終結算前，交易對手違約造成損失的風險</td>
+</tr>
+<tr>
+<td><code>Variation margin</code></td>
+<td>隨市值變化，用於覆蓋當前曝險的抵押品調整</td>
+</tr>
+<tr>
+<td><code>Liquidity waterfall</code></td>
+<td>依合法可用性、成本、速度與風險排序的應變資金來源</td>
+</tr>
+<tr>
+<td><code>Wrong-way risk</code></td>
+<td>交易對手違約可能性與曝險或抵押品價值不利相關的風險</td>
+</tr>
+<tr>
+<td><code>Settlement finality</code></td>
+<td>支付或資產移轉依適用制度成為最終且不可撤回的狀態</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8509">8.5.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.bis.org/bcbs/publ/d588.htm" target="_blank" rel="noopener noreferrer">Basel Committee — Guidelines for Counterparty Credit Risk Management</a>，交易對手盡職審查、曝險、抵押品、限額與壓力測試基準。</li>
+<li><a href="https://www.fsb.org/2024/12/liquidity-preparedness-for-margin-and-collateral-calls-final-report/" target="_blank" rel="noopener noreferrer">Financial Stability Board — Liquidity Preparedness for Margin and Collateral Calls</a>，非銀行市場參與者流動性治理、壓力測試與 collateral 準備基準。</li>
+<li><a href="https://www.bis.org/cpmi/publ/d101.htm" target="_blank" rel="noopener noreferrer">CPMI-IOSCO — Principles for Financial Market Infrastructures</a>，margin、liquidity、settlement finality、custody 與 default 管理基準。</li>
+<li><a href="https://www.iosco.org/library/pubdocs/pdf/IOSCOPD798.pdf" target="_blank" rel="noopener noreferrer">IOSCO — Revised Recommendations for Liquidity Risk Management for Collective Investment Schemes</a>，集合投資計畫流動性治理與工具基準。</li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

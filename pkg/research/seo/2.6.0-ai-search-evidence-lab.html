@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.6.0 — AI 搜尋觀察證據實驗室：從 sampling frame 到 outcome boundary" />
+  <title>2.6.0 — AI 搜尋觀察證據實驗室：從 sampling frame 到 outcome boundary | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/2.6.0-ai-search-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.6.0 — AI 搜尋觀察證據實驗室：從 sampling frame 到 outcome boundary</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1-2026">1. 先校正 2026 的產品契約</a><ul><li><a href="#11-ai-overviews-ai-mode-rank-list">1.1 AI Overviews 與 AI Mode 不是固定 rank list</a></li><li><a href="#12-eligibility">1.2 Eligibility 是必要條件，不是選取保證</a></li><li><a href="#13-search-display-control-training-control">1.3 Search display control 與 training control 不同</a></li><li><a href="#14-ai-hack">1.4 不需要特殊 AI hack</a></li></ul></li><li><a href="#2-observation-unit-screenshot">2. Observation unit 不是一張 screenshot</a></li><li><a href="#3-collection-state-observed-response">3. 三種 collection state 與四種 observed response</a><ul><li><a href="#31-collection-state">3.1 Collection state</a></li><li><a href="#32-response-state">3.2 Response state</a></li><li><a href="#33-reference-scan-state">3.3 Reference scan state</a></li></ul></li><li><a href="#4-coverage-missing-bounds">4. 分母、coverage 與 missing bounds</a></li><li><a href="#5-qualificationattributionlink-outcome">5. Qualification、attribution、link 與 outcome 正交</a><ul><li><a href="#51-pre-registered-qualification-roster">5.1 Pre-registered qualification roster</a></li><li><a href="#52-attribution-marker-clickable-link">5.2 Attribution marker 與 clickable link</a></li><li><a href="#53-brand-mention-task-rubric">5.3 Brand mention 與 task rubric</a></li></ul></li><li><a href="#6-ledger-join">6. 四本 ledger 不可逐列 join</a><ul><li><a href="#61-dedicated-generative-ai-report">6.1 Dedicated Generative AI report</a></li><li><a href="#62-export-zero">6.2 Export zero</a></li><li><a href="#63-overlap-attribution-gap">6.3 Overlap 與 attribution gap</a></li></ul></li><li><a href="#7-claim">7. 可接受與禁止的 claim</a></li><li><a href="#8-fixture-verifier-contract">8. Fixture 與 verifier contract</a></li><li><a href="#9-hands-on-observation-contract">9. Hands-on：重播完整 observation contract</a><ul><li><a href="#1-sampling-frame-snapshot-identity">步驟 1：驗證 sampling frame 與 snapshot identity</a></li><li><a href="#2-observed-variation">步驟 2：重播 observed variation，而非單次答案</a></li><li><a href="#3-missing-bounds">步驟 3：手算 missing bounds</a></li><li><a href="#4-no-answerrefusalmissing-not_available">步驟 4：區分 no-answer、refusal、missing 與 NOT_AVAILABLE</a></li><li><a href="#5-qualificationfollow-upedge-outcome">步驟 5：驗證 qualification、follow-up、edge 與 outcome 正交</a></li><li><a href="#6-gscga4manual-source-boundary">步驟 6：重播 GSC／GA4／manual source boundary</a></li><li><a href="#7-broken-mutation">步驟 7：證明 broken 與 mutation 真的失敗</a></li><li><a href="#8-rollbackbundle-workspace">步驟 8：驗證 rollback、bundle 與全 workspace</a></li></ul></li><li><a href="#_2">章末檢核</a></li><li><a href="#_3">參考來源</a></li></ul>
+      </details>
+<h1 id="260-ai-sampling-frame-outcome-boundary">2.6.0 — AI 搜尋觀察證據實驗室：從 sampling frame 到 outcome boundary</h1>
+<p>版本：<code>2.6.0</code>
+層級：實作
+前置章節：<a href="1.2.0-search-intent-content-design.html">1.2.0 — 搜尋意圖與內容設計</a>、<a href="1.5.0-content-quality-evidence-trust.html">1.5.0 — 內容品質、證據與信任系統</a>、<a href="1.9.0-seo-measurement-experiments-causal-inference.html">1.9.0 — SEO 衡量、實驗與因果推論</a>、<a href="2.5.0-core-web-vitals-evidence-lab.html">2.5.0 — Core Web Vitals 證據實驗室</a>
+下一步：<a href="2.7.0-site-migration-evidence-lab.html">2.7.0 — 網站遷移證據實驗室</a></p>
+<h2 id="_1">本章成果</h2>
+<p>本章不教讀者用一次 prompt 截圖宣稱「AI 排名」，而是把 AI 搜尋 (AI Search) 觀察拆成
+可重播、可否證且不越界的 evidence contract。完成後，讀者能：</p>
+<ol>
+<li>在觀察前固定 query、follow-up parent lineage、locale、country、language、surface、
+   device、account context、window、attempt 數與 rubric version。</li>
+<li>分開 <code>OBSERVED</code>、<code>MISSING</code>、<code>NOT_AVAILABLE</code>，並把 scheduled frame 保留為分母。</li>
+<li>將 crawl、index、snippet、Search generative AI property raw／effective control state
+   拆成 qualification，不把繼承值、合格或 propagation 誤寫成一定被選取。</li>
+<li>將 source attribution marker、clickable link、brand mention、answer task rubric 與
+   production outcome 分軸保存。</li>
+<li>以 bounds／<code>NO_DATA</code> 表達 missing attempt、missing scan與 <code>UNDETERMINED</code> outcome，
+   不以 observed-only complete-case rate做決策。</li>
+<li>分開 Search Console dedicated AI、Web aggregate、GA4 Organic 與 controlled manual
+   ledgers，防止 export-zero、double count 及虛構 prompt-to-conversion join。</li>
+<li>重播 broken／fixed／rollback、golden report、mutation、bundle 與七檔 byte parity。</li>
+<li>固定輸出 <code>DESCRIPTIVE_ONLY</code>、<code>stable_ranking_claim=PROHIBITED</code> 與
+   <code>production_decision=HOLD</code>。</li>
+</ol>
+<h2 id="1-2026">1. 先校正 2026 的產品契約</h2>
+<p>截至 <code>2026-07-24</code>，兩個新產品面已使較舊教材不完整：</p>
+<ol>
+<li>Search Console 於 <code>2026-06-03</code> 推出 limited-rollout 的
+   Generative AI performance report。</li>
+<li>Search Console 已有 limited-rollout 的 Search generative AI control，可在 property
+   層 Include／Exclude AI Overviews、AI Mode 與 Discover generative AI。</li>
+</ol>
+<p>因此不能再寫：</p>
+<pre><code class="language-text">Search Console 沒有 AI 專屬報表
+只能用 Googlebot 或 snippet controls 管理 Search AI
+</code></pre>
+<p>但也不能反向誇大成：</p>
+<pre><code class="language-text">Search Console 已提供 prompt、click、CTR、position、surface split 與 conversion
+Property Include 保證 URL 會出現在生成回答
+</code></pre>
+<h3 id="11-ai-overviews-ai-mode-rank-list">1.1 AI Overviews 與 AI Mode 不是固定 rank list</h3>
+<p>Google 文件描述兩個 surfaces 可能使用不同 model 與 technique；兩者都可做 query fan-out，
+但同一 query 的 response 與 supporting links 可能不同。AI Overview 不會對每個 eligible
+query 觸發；AI Mode follow-up 在 reporting semantics 上視為新 query。</p>
+<p>這產生四個 observation 要求：</p>
+<ul>
+<li>AI Overview 與 AI Mode 必須分 frame。</li>
+<li>Follow-up 需要新 <code>query_id</code>、<code>parent_query_id</code>、<code>parent_frame_id</code> 與 <code>followup_index</code>；
+  每個 attempt 另綁 <code>parent_attempt_id</code> 及 parent response SHA-256。</li>
+<li>Hidden fan-out query 不可由觀察者自行捏造。</li>
+<li>一次 render 內的 presentation order 只能描述該 artifact，不是 stable rank。</li>
+</ul>
+<h3 id="12-eligibility">1.2 Eligibility 是必要條件，不是選取保證</h3>
+<p>Google 官方 AI features文件的 technical eligibility是 URL 已索引且可在 Google Search
+顯示 snippet。Googlebot crawlability是維持可抓取／可索引的 Search best practice；
+Search generative AI property control則是另一條 participation control，不是 AI ranking
+requirement。</p>
+<p>本 lab 為避免把已知不合格 target放入 observation roster，採用更保守的本站 replay gate：</p>
+<pre><code class="language-text">本站 crawl replay通過
+→ URL 可索引且已觀察為 indexed
+→ 允許 Search snippet
+→ Search generative AI effective state 為 INCLUDE
+→ 本站 Search AI observation qualified
+</code></pre>
+<p>全部通過仍不保證 crawl、index、serve、AI surface trigger 或 supporting link selection。
+Qualification 只是 target roster 的前置 gate。</p>
+<h3 id="13-search-display-control-training-control">1.3 Search display control 與 training control 不同</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Search／Search AI</th>
+<th>Training／其他 Gemini grounding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Googlebot</code> robots.txt</td>
+<td>控制 Search crawl；不是 deindex</td>
+<td>不是獨立 training opt-out</td>
+</tr>
+<tr>
+<td><code>noindex</code></td>
+<td>Googlebot 讀到後退出 Search</td>
+<td>不應宣稱控制 training</td>
+</tr>
+<tr>
+<td><code>nosnippet</code></td>
+<td>阻止文字／影片 preview，並阻止內容作 AI Overview／AI Mode direct input</td>
+<td>不應宣稱控制 training</td>
+</tr>
+<tr>
+<td><code>max-snippet:N</code></td>
+<td>限制 snippet 與 direct input 內容量</td>
+<td>不是 training limit</td>
+</tr>
+<tr>
+<td><code>data-nosnippet</code></td>
+<td>局部排除；<code>data-nosnippet="false"</code> 仍是啟用</td>
+<td>不控制 training</td>
+</tr>
+<tr>
+<td>Search generative AI control</td>
+<td>Include／Exclude Search AI links、content、grounding</td>
+<td>明定不影響 training</td>
+</tr>
+<tr>
+<td><code>Google-Extended</code></td>
+<td>不影響 Search inclusion／ranking，不能退出 AI Overview／AI Mode</td>
+<td>控制 future Gemini training 與另列 Gemini grounding use</td>
+</tr>
+</tbody>
+</table></div>
+<p>Search generative AI control 的 UI 目前只對部分 owners rollout；沒有 UI access 不可直接記成
+site 被 Exclude。Exclude 通常在 control 上線後 <code>1–2 days</code> 生效，但 cache／propagation
+可能更久；未做 live propagation observation 時，不可聲稱已生效。</p>
+<p>Property UI 的 raw state 與 observation gate 使用的 effective state也不可混用：</p>
+<pre><code class="language-text">search_gen_ai_property_state=INHERIT
+→ collector supplies dated effective-state assertion
+→ search_gen_ai_effective_state=INCLUDE | EXCLUDE
+</code></pre>
+<p>裸 <code>INHERIT</code> 不是 Include；direct Include／Exclude 必須與 effective state一致。
+本 synthetic verifier只驗 enum與 raw／effective coherence，不重算 Search Console
+property hierarchy，也不驗 closest configured parent。<code>checked_at</code> 的 asserted effective
+Include只讓 synthetic qualification gate通過，不是 inheritance resolution或 control
+已傳播到 serving system 的證據。</p>
+<h3 id="14-ai-hack">1.4 不需要特殊 AI hack</h3>
+<p>Google 目前明示，Search visibility 不需要特殊 AI schema、AI markup、Markdown、
+<code>llms.txt</code> 或「chunking」要求。也不應為每個推測的 fan-out query 批量建立頁面；
+people-first content、可抓取、可索引、內部連結與一般 Search fundamentals 仍是基礎。</p>
+<p>這是 documented product boundary，不代表其他 crawler、assistant 或 training product
+會使用相同 controls。</p>
+<h2 id="2-observation-unit-screenshot">2. Observation unit 不是一張 screenshot</h2>
+<p>本 lab 使用兩層 sampling identity：</p>
+<pre><code class="language-text">frame
+└── query × locale × surface × device × account context × window × protocol
+    ├── attempt 1
+    ├── attempt 2
+    └── attempt 3
+</code></pre>
+<p><code>frame_id</code> 是 strata identity；<code>attempt_id</code> 才是一次 scheduled collection。Retry 只能補同一
+attempt 的 collection history，不能新增 denominator row。</p>
+<p>Frame 至少固定：</p>
+<pre><code class="language-text">exact_prompt
+query_id / parent_query_id / parent_frame_id / followup_index
+locale / country / query_language / ui_language
+provider / surface / device
+signed_in_state / labs_state / personalization_state
+preferred_source_state / session_policy
+window_start / window_end / scheduled_attempts
+target_set_id / brand alias policy / task rubric
+protocol_version / frame_availability
+</code></pre>
+<p>Follow-up response row另固定：</p>
+<pre><code class="language-text">parent_attempt_id / parent_response_sha256
+</code></pre>
+<p>這不是憑 <code>parent_query_id</code> 推測 live conversation history，而是按明示
+<code>session_policy</code> 綁定 exact synthetic parent context。Verifier沒有 per-attempt collector
+replay event或 two-turn network artifact，因此不證明 live replay真的發生。</p>
+<p><code>F1</code> 與 <code>F2</code> 的 query text、locale與 device相同，但 surface及 signed-in state不同，
+所以不是 surface-only comparison。
+<code>F3</code> 是 AI Mode follow-up，使用新 query identity、<code>parent_frame_id=F2</code> 與
+<code>PINNED_PARENT_CONTEXT_PER_ATTEMPT</code>；<code>A7</code> 至 <code>A9</code> 都綁定 <code>A4</code> 及其 response hash。
+這是 deterministic context-lineage policy，不宣稱三次 live follow-up真的 replay或共用
+同一 conversation。
+<code>F4</code> 是事前標記 evidence source無權限的 <code>zh-Hant-TW</code> synthetic frame；這不宣稱該
+locale 產品不可用。</p>
+<h2 id="3-collection-state-observed-response">3. 三種 collection state 與四種 observed response</h2>
+<h3 id="31-collection-state">3.1 Collection state</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>語意</th>
+<th>可否填零</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OBSERVED</code></td>
+<td>Attempt 完成，observer 看見 surface outcome</td>
+<td>只有完成對應 scan／rubric 才能有 observed zero</td>
+</tr>
+<tr>
+<td><code>MISSING</code></td>
+<td>Window 內嘗試，但 timeout、rate limit、network 或 collector failure</td>
+<td>不可</td>
+</tr>
+<tr>
+<td><code>NOT_AVAILABLE</code></td>
+<td>Source／surface 不存在、不支援、沒有權限，且 frame 事前記錄原因</td>
+<td>不可</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-response-state">3.2 Response state</h3>
+<p><code>OBSERVED</code> 再分為：</p>
+<ul>
+<li><code>ANSWER</code></li>
+<li><code>NO_AI_ANSWER</code></li>
+<li><code>REFUSAL</code></li>
+<li><code>SURFACE_ERROR</code></li>
+</ul>
+<p><code>NO_AI_ANSWER</code> 與 <code>REFUSAL</code> 已是 observed outcome。把它們改標 <code>MISSING</code> 會同時破壞
+feature prevalence 與 collection coverage。</p>
+<p><code>SURFACE_ERROR</code> 只有在 screenshot／response artifact 能證明 surface 自己回錯時才是
+observed；client timeout 或 parser error 仍是 missing。</p>
+<h3 id="33-reference-scan-state">3.3 Reference scan state</h3>
+<p>只有 <code>ANSWER</code> 可有：</p>
+<pre><code class="language-text">reference_scan_status=OBSERVED
+reference_scan_status=MISSING
+</code></pre>
+<p><code>ANSWER + scan OBSERVED + zero attribution rows</code> 才代表 observed zero。Scan missing 沒有
+資格填 <code>0</code>。<code>NO_AI_ANSWER</code>／<code>REFUSAL</code> 使用 <code>NOT_APPLICABLE</code>。</p>
+<h2 id="4-coverage-missing-bounds">4. 分母、coverage 與 missing bounds</h2>
+<p>每個 frame 的基本 identity：</p>
+<pre><code class="language-text">N_frame = observed + missing + not_available
+N_available = N_frame − not_available
+collection_coverage = observed / N_available
+</code></pre>
+<p>答案 prevalence 在有 missing 時只能先報：</p>
+<pre><code class="language-text">lower = answer / N_available
+upper = (answer + missing) / N_available
+</code></pre>
+<p>Fixed <code>F2</code> 有：</p>
+<pre><code class="language-text">scheduled = 3
+observed = 2
+missing = 1
+answer = 1
+
+collection coverage = 2/3
+answer prevalence ∈ [1/3, 2/3]
+</code></pre>
+<p>只算已觀察 attempts 得到的 <code>1/2</code> 是 observed-only descriptive number，不能取代上述
+bounds，也不可 decision-eligible。</p>
+<p>Attribution、clickable link、target link、brand mention 與 task rubric 的 denominator 固定為
+全部 <code>ANSWER</code> attempts。若 answer-level scan／review missing，要報 bounds 或 <code>NO_DATA</code>；
+不可把 missing row丟掉後只算完成的 answers。</p>
+<p>每一個 answer-conditional axis 都使用：</p>
+<pre><code class="language-text">conditional lower = definite positive / all answers
+conditional upper = (definite positive + unresolved) / all answers
+</code></pre>
+<p>Reference scan <code>MISSING</code> 使 attribution／link／target link unresolved；
+brand／task 的 <code>UNDETERMINED</code> 使各自 outcome unresolved。兩者都留在 <code>all answers</code>
+denominator。若 <code>ANSWER=0</code>，conditional metric 是 <code>NOT_APPLICABLE</code>；若該軸所有 answers
+都 unresolved，numerator 與 bounds 是 <code>NOT_AVAILABLE</code>，status 是 <code>NO_DATA</code>；只有整個
+frame source unavailable 才是 <code>NOT_AVAILABLE</code> frame。</p>
+<h2 id="5-qualificationattributionlink-outcome">5. Qualification、attribution、link 與 outcome 正交</h2>
+<h3 id="51-pre-registered-qualification-roster">5.1 Pre-registered qualification roster</h3>
+<p><code>qualifications.csv</code> 在 observation window 前凍結所有 target：</p>
+<pre><code class="language-text">target roster
+├── crawl qualification
+├── index qualification
+└── Search AI qualification
+</code></pre>
+<p>只在答案出現後才新增 target 會產生 selection leak。Fixed roster 特別保留：</p>
+<ul>
+<li><code>TARGET-NORTHSTAR</code>：站方 target；raw property state 是 <code>INHERIT</code>，fixture另提供
+  asserted effective state <code>INCLUDE</code>，因此本站 synthetic gate qualified。</li>
+<li><code>TARGET-REVIEWS</code>：外部 target；direct／effective 都是 <code>INCLUDE</code>，也事前註冊。</li>
+<li><code>TARGET-NORTHSTAR-ZH</code>：fixture source <code>NOT_AVAILABLE</code>。</li>
+</ul>
+<p><code>search_ai_qualification=QUALIFIED</code> 只接受 effective <code>INCLUDE</code>。裸 <code>INHERIT</code>、
+effective <code>EXCLUDE</code>、direct／effective 不一致或 effective 未解析都 fail closed。
+Qualification 的 <code>provider</code> 也必須等於使用該 <code>target_set_id</code> 的 frame provider；
+例如 Google frame不可借用 <code>provider=BING</code> 的 target取得 <code>PASS</code>。</p>
+<h3 id="52-attribution-marker-clickable-link">5.2 Attribution marker 與 clickable link</h3>
+<p><code>attributions.csv</code> 是 edge table：</p>
+<pre><code class="language-text">attribution_marker_present ∈ {true,false}
+clickable_link_present ∈ {true,false}
+</code></pre>
+<p>Fixed 同時包含：</p>
+<ul>
+<li>Marker + link。</li>
+<li>Marker、無 link。</li>
+<li>無 marker、但有 direct clickable link。</li>
+</ul>
+<p>因此兩欄不能合併成 <code>cited=true</code>。<code>edge_ordinal</code> 只記單次 artifact 的 presentation order；
+不等於 Search Console position、citation rank 或 causal grounding strength。
+<code>target_match_status</code> 也不是自由標籤：target 的 <code>brand_entity_id</code> 等於 frame brand時必須是
+<code>MATCHED_BRAND</code>，否則只能是 <code>MATCHED_REGISTERED</code>，由 verifier重算。</p>
+<h3 id="53-brand-mention-task-rubric">5.3 Brand mention 與 task rubric</h3>
+<p><code>outcomes.csv</code> 對每個 attempt 分別保存：</p>
+<pre><code class="language-text">BRAND_MENTION
+└── PRESENT | ABSENT | UNDETERMINED
+
+TASK_RUBRIC
+└── PASS | FAIL | UNDETERMINED
+</code></pre>
+<p>Brand mention 只代表 pinned alias policy 在 answer text／artifact 是否命中；不是品牌提升、
+品牌搜尋需求或信任。Task rubric 只代表合成答案是否滿足事前 rubric；不是使用者真的完成
+購買、退貨、註冊或其他 business task。</p>
+<p>Production brand／task outcome 沒有資料時使用 <code>NOT_AVAILABLE</code>，不能從 mention／link／rubric
+推定，也不能填 <code>0</code>。</p>
+<h2 id="6-ledger-join">6. 四本 ledger 不可逐列 join</h2>
+<h3 id="61-dedicated-generative-ai-report">6.1 Dedicated Generative AI report</h3>
+<p>目前 dedicated report：</p>
+<ul>
+<li>合併 AI Overviews 與 AI Mode organic impressions。</li>
+<li>文件化 dimensions 是 page、country、date、device。</li>
+<li>Page 多數歸到 Google-selected canonical URL。</li>
+<li>Date 使用 Pacific Time (PT)。</li>
+<li>Chart 與不同 table dimension 可使用不同 aggregation。</li>
+<li>Newest data 可為 preliminary。</li>
+<li>Search Labs 不包含在 production report。</li>
+</ul>
+<p>目前 dedicated report 沒有：</p>
+<ul>
+<li>同報表的 click、CTR、average position。</li>
+<li>Query／prompt。</li>
+<li>AI Overview 與 AI Mode split。</li>
+<li>Response text、link anchor、model／version。</li>
+<li>文件化的 dedicated Search Analytics API／BigQuery field。</li>
+</ul>
+<p>這只描述 dedicated report contract，不代表 AI surfaces 沒有 click semantics，也不代表一般
+Web report沒有 clicks。</p>
+<h3 id="62-export-zero">6.2 Export zero</h3>
+<p>UI 中的 <code>~</code>／<code>-</code> 下載後可能成為 <code>0</code>：</p>
+<pre><code class="language-text">raw_display_value=~
+export_value=0
+normalized_value=NOT_AVAILABLE
+</code></pre>
+<p>沒有 raw availability marker 或等價 provenance，就不能把 export <code>0</code> 解讀為 observed zero。</p>
+<h3 id="63-overlap-attribution-gap">6.3 Overlap 與 attribution gap</h3>
+<p>Generative AI impressions 已包含於一般 Web search type：</p>
+<pre><code class="language-text">GSC dedicated AI impressions
++ GSC Web impressions
+≠ 可相加的總曝光
+</code></pre>
+<p>GA4 把 Google AI Overview／AI Mode 的站外 click 歸入 Organic Search，而非新的
+AI Assistants channel；Organic Search 同時混有 classic Search，不能單獨還原 Google
+AI conversion。</p>
+<p>因此：</p>
+<pre><code class="language-text">GSC dedicated AI aggregate
++ GSC Web aggregate
++ GA4 Organic aggregate
++ controlled manual attempts
+≠ exact prompt → link → conversion attribution
+</code></pre>
+<p>這四本 ledger 沒有共同逐列 denominator。<code>source-matrix.csv</code> 將缺值、overlap group、
+finalization 與 decision use 明示保存。</p>
+<p>它也把 official contract與 synthetic row integrity分開：</p>
+<pre><code class="language-text">contract_ref
+└── 官方文件：支持欄位 availability、aggregation、overlap 與產品語意
+
+observation_ref + observation_sha256
+└── synthetic row locator + selected-field digest：綁定 120、500、0 等 fixture value
+</code></pre>
+<p>官方 Help page不能作為 synthetic <code>120 impressions</code> 的 value evidence。
+<code>observation_ref</code> 不是可 dereference的 production export；<code>observation_sha256</code> 是本 CSV
+row selected fields的 integrity digest，不是 locator所指 artifact bytes或 production
+capture proof。Verifier 以 ordered length-framed digest pin住每個 source contract欄位，
+再以 row-specific digest綁 raw／export／normalized value、window、timezone、observed
+time與 aggregation。
+<code>observed_at</code> 的 local date必須不早於 <code>window_end</code>，且不得晚於 source checked date。</p>
+<h2 id="7-claim">7. 可接受與禁止的 claim</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>可接受</th>
+<th>禁止升格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qualification</td>
+<td>指定時間點 target 通過本站重播 gate</td>
+<td>一定被 crawl、index、serve 或選取</td>
+</tr>
+<tr>
+<td>Controlled response</td>
+<td>Frozen frame 的 observed／missing／NA 狀態</td>
+<td>Production population prevalence</td>
+</tr>
+<tr>
+<td>Attribution edge</td>
+<td>該 artifact 有 marker／link</td>
+<td>完整 source list、固定 citation rank、因果 grounding</td>
+</tr>
+<tr>
+<td>Brand mention</td>
+<td>Pinned alias policy 命中</td>
+<td>Brand lift、信任或搜尋需求</td>
+</tr>
+<tr>
+<td>Task rubric</td>
+<td>合成答案通過 pinned rubric</td>
+<td>Real-user task completion</td>
+</tr>
+<tr>
+<td>GSC dedicated report</td>
+<td>合併 AI impressions 的 aggregate view</td>
+<td>Prompt、surface-specific click 或 conversion</td>
+</tr>
+<tr>
+<td>Synthetic suite <code>PASS</code></td>
+<td>本地 contract 可重播</td>
+<td>Google ranking、traffic、revenue 或 production release</td>
+</tr>
+</tbody>
+</table></div>
+<p>任何 claim 只要需要未取得的 production source，就保持：</p>
+<pre><code class="language-text">analysis_status=DESCRIPTIVE_ONLY
+stable_ranking_claim=PROHIBITED
+production_decision=HOLD
+</code></pre>
+<h2 id="8-fixture-verifier-contract">8. Fixture 與 verifier contract</h2>
+<p><code>labs/ai-search/fixtures/{broken,fixed,rollback}/</code> 各有七檔：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frames.csv</code></td>
+<td>Frozen strata、window、attempt denominator、follow-up parent frame、target／rubric identity</td>
+</tr>
+<tr>
+<td><code>qualifications.csv</code></td>
+<td>Pre-registered target、raw／effective control state與 crawl／index／Search AI qualification</td>
+</tr>
+<tr>
+<td><code>responses.csv</code></td>
+<td>Scheduled attempt、parent attempt／response hash、collection／response／scan state與 artifact hashes</td>
+</tr>
+<tr>
+<td><code>attributions.csv</code></td>
+<td>Marker／link edge、URL normalization、target match、artifact locator</td>
+</tr>
+<tr>
+<td><code>outcomes.csv</code></td>
+<td>Brand mention與 answer task rubric long table；保留 <code>UNDETERMINED</code></td>
+</tr>
+<tr>
+<td><code>source-matrix.csv</code></td>
+<td>GSC／GA4／manual availability、overlap、finalization、official contract／synthetic row integrity</td>
+</tr>
+<tr>
+<td><code>claims.csv</code></td>
+<td>Fixed answer key；不作計算輸入</td>
+</tr>
+</tbody>
+</table></div>
+<p>Verifier 先由前六檔重算，再比對 claims 與 golden。Fixture hash 依 sorted filename 以
+filename length、filename bytes、payload length、payload bytes做 length framing；
+任何未改變 ratio 的 byte mutation 仍會使 report drift。Fixture root 必須恰有這七個
+direct regular files；nested file、extra file、symlink、absolute／traversal bundle path、
+錯誤 artifact bytes 或 hash 都 fail closed。</p>
+<p>Fixed／rollback exact report 的主要結果：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>Collection</th>
+<th>Answer bounds</th>
+<th>Marker／link／target</th>
+<th>Brand／task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F1</code></td>
+<td><code>3/3</code></td>
+<td><code>[2/3,2/3]</code></td>
+<td><code>2/2、2/2、1/2</code></td>
+<td><code>1/2、2/2</code></td>
+</tr>
+<tr>
+<td><code>F2</code></td>
+<td><code>2/3</code></td>
+<td><code>[1/3,2/3]</code></td>
+<td><code>1/1、0/1、0/1</code></td>
+<td><code>1/1、1/1</code></td>
+</tr>
+<tr>
+<td><code>F3</code></td>
+<td><code>3/3</code></td>
+<td><code>[3/3,3/3]</code></td>
+<td><code>[1/3,2/3]／[2/3,3/3]／[1/3,2/3]</code></td>
+<td><code>[1/3,2/3]／[2/3,3/3]</code></td>
+</tr>
+<tr>
+<td><code>F4</code></td>
+<td><code>NOT_AVAILABLE</code></td>
+<td><code>NOT_AVAILABLE</code></td>
+<td><code>NOT_AVAILABLE</code></td>
+<td><code>NOT_AVAILABLE</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>完整 schema 與 enum 的唯一 normative owner 是
+<a href="docs/terminology.html">術語表</a>；操作入口見
+<a href="labs/ai-search/README.html">AI Search lab README</a>。</p>
+<h2 id="9-hands-on-observation-contract">9. Hands-on：重播完整 observation contract</h2>
+<p>以下命令都從 <code>seo/</code> 執行，只需 Python 3.9+ 標準函式庫、POSIX shell 的 <code>test</code>／<code>diff</code>
+與系統 <code>shasum</code>。</p>
+<h3 id="1-sampling-frame-snapshot-identity">步驟 1：驗證 sampling frame 與 snapshot identity</h3>
+<p><code>執行目的：</code>先證明 frame、query／parent identity、window、attempt count 與七檔
+snapshot 已凍結，而不是看完結果後再挑 query、替換 parent response 或刪 row。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 scripts/verify_ai_search_lab.py --fixture fixed \
+  &gt; /tmp/ai-search-fixed-report.txt
+grep '^sampling_frame_sha256=' /tmp/ai-search-fixed-report.txt
+grep '^scheduled_attempts=' /tmp/ai-search-fixed-report.txt
+grep '^followup_context_binding_contract=' /tmp/ai-search-fixed-report.txt
+grep '^search_gen_ai_effective_state_consistency_contract=' \
+  /tmp/ai-search-fixed-report.txt
+grep '^frame=' /tmp/ai-search-fixed-report.txt
+shasum -a 256 labs/ai-search/fixtures/fixed/frames.csv
+</code></pre>
+<p><code>預期結果：</code>report 顯示 <code>4</code> frames、<code>3</code> queries、<code>12</code> scheduled attempts；report 的
+<code>sampling_frame_sha256</code> 等於 <code>frames.csv</code> SHA-256；follow-up context binding及
+effective-state consistency都是 <code>PASS</code>；<code>F3</code> 顯示 <code>parent_frame=F2</code>，四條 frame row
+都存在。這兩個 <code>PASS</code> 都不是 live replay或 hierarchy-resolution evidence。</p>
+<p><code>失敗處理：</code>若 hash 不同，先確認沒有以 spreadsheet 改換 line ending、欄位順序或 quoting；
+若 scheduled count 不同，檢查每個 frame 的 <code>scheduled_attempts</code> 與 attempt set。</p>
+<p><code>證據產物：</code>fixed report、sampling frame hash、frame rows與 exit <code>0</code>。</p>
+<h3 id="2-observed-variation">步驟 2：重播 observed variation，而非單次答案</h3>
+<p><code>執行目的：</code>用 <code>F1</code> 證明同一 frozen frame 內可同時出現 answer 與 no-answer，link／brand
+也可變動。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || $2==&quot;F1&quot;' \
+  labs/ai-search/fixtures/fixed/responses.csv
+awk -F, 'NR==1 || $2==&quot;A1&quot; || $2==&quot;A2&quot;' \
+  labs/ai-search/fixtures/fixed/attributions.csv
+grep '^frame=F1|' /tmp/ai-search-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code> <code>F1</code> 有兩次 <code>ANSWER</code> 與一次 <code>NO_AI_ANSWER</code>；answer denominator 是 <code>2</code>，
+marker／link 是 <code>2/2</code>，但 brand mention 只有 <code>1/2</code>。</p>
+<p><code>失敗處理：</code>若 no-answer 被算成 missing，停止；若 brand denominator 是 scheduled <code>3</code>，
+檢查 outcome 是否只在 answer 上適用；若 presentation order 被輸出為 rank，停止發布。</p>
+<p><code>證據產物：</code>F1 attempt rows、attribution edges與 derived frame report。</p>
+<h3 id="3-missing-bounds">步驟 3：手算 missing bounds</h3>
+<p><code>執行目的：</code>用 <code>F2</code> 證明 timeout 保留在 available denominator，不能 complete-case drop。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || $2==&quot;F2&quot;' \
+  labs/ai-search/fixtures/fixed/responses.csv
+grep '^frame=F2|' /tmp/ai-search-fixed-report.txt
+python3 - &lt;&lt;'PY'
+from fractions import Fraction
+
+answer = 1
+missing = 1
+available = 3
+print(&quot;lower={}&quot;.format(Fraction(answer, available)))
+print(&quot;upper={}&quot;.format(Fraction(answer + missing, available)))
+PY
+</code></pre>
+<p><code>預期結果：</code> <code>F2</code> 是 <code>2 observed + 1 missing</code>，collection coverage <code>2/3</code>，
+answer bounds <code>[1/3,2/3]</code>；不是 observed-only 的 <code>1/2</code>。</p>
+<p><code>失敗處理：</code>若上界沒有包含 missing，檢查 denominator code；若 timeout 是
+<code>NOT_AVAILABLE</code>，改回 <code>MISSING</code>；若 retry 新增 attempt row，回到同一 <code>attempt_id</code>。</p>
+<p><code>證據產物：</code>F2 rows、手算 fractions與 verifier bounds。</p>
+<h3 id="4-no-answerrefusalmissing-not_available">步驟 4：區分 no-answer、refusal、missing 與 NOT_AVAILABLE</h3>
+<p><code>執行目的：</code>確認 response outcome 與 collection failure 是兩條獨立軸。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || $1==&quot;A3&quot; || $1==&quot;A5&quot; || $1==&quot;A6&quot; || $2==&quot;F4&quot;' \
+  labs/ai-search/fixtures/fixed/responses.csv
+grep -E '^(no_ai_answer|refusal|missing|not_available)_attempts=' \
+  /tmp/ai-search-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code> <code>A3</code> 是 observed no-answer、<code>A5</code> 是 observed refusal、<code>A6</code> 是 timeout
+missing、<code>F4</code> 三列是事前 source <code>NOT_AVAILABLE</code>；四者沒有被合併或填零。</p>
+<p><code>失敗處理：</code>若 no-answer／refusal 沒有 response／screenshot hash，補可驗 artifact；
+若 <code>F4</code> reason 是 timeout，改為 missing 或改回真正的 source availability reason。</p>
+<p><code>證據產物：</code>四種 state rows、artifact hashes與 aggregate counts。</p>
+<h3 id="5-qualificationfollow-upedge-outcome">步驟 5：驗證 qualification、follow-up、edge 與 outcome 正交</h3>
+<p><code>執行目的：</code>確認 target 先註冊、fixture提供 coherent non-<code>INHERIT</code> effective assertion、
+follow-up 綁 exact parent response，且 marker／link、brand／task 的未知值仍分開計算。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">sed -n '1,5p' labs/ai-search/fixtures/fixed/qualifications.csv
+awk -F, 'NR==1 || $1==&quot;A4&quot; || $1==&quot;A7&quot; || $1==&quot;A8&quot; || $1==&quot;A9&quot;' \
+  labs/ai-search/fixtures/fixed/responses.csv
+sed -n '1,8p' labs/ai-search/fixtures/fixed/attributions.csv
+awk -F, 'NR==1 || $2==&quot;A7&quot; || $2==&quot;A8&quot; || $2==&quot;A9&quot;' \
+  labs/ai-search/fixtures/fixed/outcomes.csv
+grep '^frame=F3|' /tmp/ai-search-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code>Roster 在 window 前註冊；<code>QUAL-1</code> 保存 raw <code>INHERIT</code> 與 asserted effective
+<code>INCLUDE</code>，但 verifier不重算 parent hierarchy；<code>A7</code> 至 <code>A9</code> 都綁 <code>A4</code> response hash，
+但沒有宣稱 live replay。Fixed 同時有 marker-only 與 link-only edge。<code>A9</code> 保存 scan
+<code>MISSING</code> 及 brand／task <code>UNDETERMINED</code>，所以 <code>F3</code> marker、link、target bounds 分別為
+<code>[1/3,2/3]</code>、<code>[2/3,3/3]</code>、<code>[1/3,2/3]</code>，brand／task bounds 是
+<code>[1/3,2/3]</code>、<code>[2/3,3/3]</code>。</p>
+<p><code>失敗處理：</code>若裸 <code>INHERIT</code> 被當 Include、parent hash不一致或未知值被填零，停止；
+若 answer 出現未註冊 target，補事前 roster不可事後 backfill；若 link=false 仍有 raw
+URL，修正 edge；若 brand mention 直接成 brand lift，停止決策。</p>
+<p><code>證據產物：</code>Qualification roster、follow-up lineage、edge／outcome rows與 F3 bounds。</p>
+<h3 id="6-gscga4manual-source-boundary">步驟 6：重播 GSC／GA4／manual source boundary</h3>
+<p><code>執行目的：</code>證明 dedicated report缺欄、export zero、preliminary、overlap、no-common-
+denominator policy、official contract與 synthetic value row integrity可由資料重播。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">awk -F, 'NR==1 || $1==&quot;SM2&quot; || $1==&quot;SM6&quot; || $1==&quot;SM7&quot; || $1==&quot;SM8&quot; || $1==&quot;SM9&quot; || $1==&quot;SM10&quot; || $1==&quot;SM12&quot;' \
+  labs/ai-search/fixtures/fixed/source-matrix.csv
+grep -E '^(gsc_manual_row_join|gsc_ai_web_addition|exact_prompt_to_conversion_attribution)=' \
+  /tmp/ai-search-fixed-report.txt
+</code></pre>
+<p><code>預期結果：</code>Official product rows以 <code>contract_ref</code> 指向 product contract，另以
+row-specific <code>observation_ref</code>／SHA-256 綁 synthetic row；後者不是 external artifact
+provenance。Controlled manual <code>SM12</code>
+的 <code>contract_ref</code> 是 <code>NOT_APPLICABLE</code>。<code>SM6</code> 保存 <code>~ → 0 → NOT_AVAILABLE</code>；<code>SM2</code> 是
+<code>OVERLAPS_NOT_ADDITIVE</code>；surface split <code>NOT_DOCUMENTED</code>、Search Labs <code>EXCLUDED</code>、
+latest row <code>PRELIMINARY</code>；manual ledger沒有共同 denominator。</p>
+<p><code>失敗處理：</code>若 CSV export <code>0</code> 已失去 UI marker，回到 raw export provenance；若 AI 與 Web
+被相加、官方 Help page被當 synthetic numeric observation、GA4被當 prompt conversion或
+虛構 API enum，停止分析並分開 ledger。</p>
+<p><code>證據產物：</code>source matrix rows與三條 prohibition report。</p>
+<h3 id="7-broken-mutation">步驟 7：證明 broken 與 mutation 真的失敗</h3>
+<p><code>執行目的：</code>防止只靠 golden、claims 或放寬 invariant 取得綠燈。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">set +e
+python3 scripts/verify_ai_search_lab.py --fixture broken \
+  &gt; /tmp/ai-search-broken-diagnostics.txt
+status=$?
+set -e
+test &quot;$status&quot; -eq 1
+diff -u labs/ai-search/expected/broken-diagnostics.txt \
+  /tmp/ai-search-broken-diagnostics.txt
+python3 scripts/verify_ai_search_lab.py
+</code></pre>
+<p><code>預期結果：</code>Broken exit <code>1</code> 且 diff 無輸出；完整 suite 顯示 broken、fixed、rollback、
+parity、mutation、bundle 全 <code>PASS</code>。Mutation 至少覆蓋 parent lineage、effective state、
+qualification provider、target match、attempt／assessment window、scan／outcome unknown
+bounds、所有 source contract fields、extra fixture tree及 bundle path／hash／past／future
+date，最後一行 <code>verification: PASS</code>。</p>
+<p><code>失敗處理：</code>若 broken 通過，不可刪 golden 或放寬 gate；若 mutation regressions 失敗，
+定位 frame、response、qualification、edge、outcome、source、claim 或 decision owner。</p>
+<p><code>證據產物：</code>Exact diagnostics、non-zero exit與完整 suite output。</p>
+<h3 id="8-rollbackbundle-workspace">步驟 8：驗證 rollback、bundle 與全 workspace</h3>
+<p><code>執行目的：</code>證明 local last-known-good 可完整回復，同時不把 synthetic PASS 升格成
+external response rollback 或 production release。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 scripts/verify_ai_search_lab.py --fixture rollback \
+  &gt; /tmp/ai-search-rollback-report.txt
+diff -u /tmp/ai-search-fixed-report.txt \
+  /tmp/ai-search-rollback-report.txt
+diff -ru labs/ai-search/fixtures/fixed \
+  labs/ai-search/fixtures/rollback
+python3 scripts/verify_ai_search_lab.py \
+  --evidence-bundle \
+  labs/ai-search/templates/evidence-bundle-example.md
+cp labs/ai-search/templates/evidence-bundle.md \
+  /tmp/ai-search-evidence-bundle.md
+grep '^## Brand outcome$' /tmp/ai-search-evidence-bundle.md
+grep '^## Task outcome$' /tmp/ai-search-evidence-bundle.md
+python3 scripts/verify_docs.py
+</code></pre>
+<p><code>預期結果：</code>兩個 diff 無輸出；completed bundle驗證 repo-relative artifact path及
+實際 bytes hash，且 evidence date介於 source checked date與執行當日；顯示
+<code>evidence bundle: PASS</code> 與 <code>production decision: HOLD</code>。空白副本仍保留 brand／task
+sections及待填 placeholders，不冒充 completed evidence；docs pass。</p>
+<p><code>失敗處理：</code>若 parity 失敗，回復完整七檔 snapshot，不只改 report；若 bundle寫
+stable rank、production GO 或以 mention／rubric代替 outcome，改回 <code>PROHIBITED</code>／<code>HOLD</code>。</p>
+<p><code>證據產物：</code>Rollback exact report、七檔 parity、bundle validation與 docs output。</p>
+<h2 id="_2">章末檢核</h2>
+<ul>
+<li>[ ] 能說明 frame、attempt、retry 與 denominator 的差異。</li>
+<li>[ ] 能以 parent frame、parent attempt及 response hash綁定 follow-up，且不冒充 live replay。</li>
+<li>[ ] 能區分 <code>OBSERVED</code>、<code>MISSING</code>、<code>NOT_AVAILABLE</code>。</li>
+<li>[ ] 能解釋 no-answer／refusal 為何是 observed response。</li>
+<li>[ ] 能在有 missing 時手算 answer prevalence bounds。</li>
+<li>[ ] 能把 scan <code>MISSING</code>／outcome <code>UNDETERMINED</code> 留在 conditional denominator。</li>
+<li>[ ] 能說明 qualification 為何不保證 surface selection。</li>
+<li>[ ] 能解釋 raw <code>INHERIT</code>、asserted effective state與 hierarchy resolution的差異。</li>
+<li>[ ] 能說明 target-set provider與 <code>target_match_status</code> 為何必須重算。</li>
+<li>[ ] 能分開 attribution marker、clickable link 與 presentation order。</li>
+<li>[ ] 能分開 brand mention、answer task rubric 與 production outcome。</li>
+<li>[ ] 能說明 GSC dedicated AI 與 Web impressions 為何不可相加。</li>
+<li>[ ] 能說明 UI <code>~</code>／<code>-</code> export <code>0</code> 為何仍可能是 <code>NOT_AVAILABLE</code>。</li>
+<li>[ ] 能說明 GSC、GA4 與 manual attempts 為何不可逐列 join。</li>
+<li>[ ] 能分開 official <code>contract_ref</code>、synthetic row integrity與 external provenance。</li>
+<li>[ ] 已完成 broken exact fail、fixed／rollback exact pass、mutation、bundle及七檔 parity。</li>
+<li>[ ] 最終輸出仍是 <code>DESCRIPTIVE_ONLY</code>、stable ranking <code>PROHIBITED</code>、production <code>HOLD</code>。</li>
+</ul>
+<h2 id="_3">參考來源</h2>
+<p>來源查核日期：<code>2026-07-24</code>。以下皆為 Google 官方或第一方文件：</p>
+<ul>
+<li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" target="_blank" rel="noopener noreferrer">Google Search Central — Optimizing for generative AI</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/ai-features" target="_blank" rel="noopener noreferrer">Google Search Central — AI features and your website</a></li>
+<li><a href="https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports" target="_blank" rel="noopener noreferrer">Google Search Central Blog — Generative AI performance reports</a></li>
+<li><a href="https://support.google.com/webmasters/answer/16984139?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Generative AI performance report</a></li>
+<li><a href="https://support.google.com/webmasters/answer/16908024?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Search generative AI control</a></li>
+<li><a href="https://support.google.com/webmasters/answer/7042828?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Impressions, position, and clicks</a></li>
+<li><a href="https://support.google.com/webmasters/answer/17011364?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Performance report data</a></li>
+<li><a href="https://support.google.com/webmasters/answer/17010575?hl=en" target="_blank" rel="noopener noreferrer">Google Search Console Help — Data discrepancies</a></li>
+<li><a href="https://developers.google.com/webmaster-tools/v1/searchanalytics/query" target="_blank" rel="noopener noreferrer">Google Search Console API — Search Analytics query</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag" target="_blank" rel="noopener noreferrer">Google Search Central — Robots meta specifications</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" target="_blank" rel="noopener noreferrer">Google Search Central — Block indexing with noindex</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers#google-extended" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Google-Extended</a></li>
+<li><a href="https://support.google.com/analytics/answer/9756891" target="_blank" rel="noopener noreferrer">Google Analytics Help — Default channel groups</a></li>
+</ul>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.8.0 — 大型網站抓取預算與 URL 空間治理：容量、需求、效率與觀測" />
+  <title>1.8.0 — 大型網站抓取預算與 URL 空間治理：容量、需求、效率與觀測 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.8.0-large-site-crawl-budget-url-space.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.8.0 — 大型網站抓取預算與 URL 空間治理：容量、需求、效率與觀測</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 抓取預算不是固定配額</a></li><li><a href="#2">2. 哪些網站需要治理</a></li><li><a href="#3-hostname">3. Hostname 是容量邊界</a></li><li><a href="#4">4. 抓取容量限制</a><ul><li><a href="#41">4.1 容量改善訊號</a></li><li><a href="#42">4.2 容量下降訊號</a></li><li><a href="#43">4.3 不要用錯誤碼當抓取控制</a></li></ul></li><li><a href="#5">5. 抓取需求</a><ul><li><a href="#51-demand">5.1 Demand 不是站方宣告</a></li><li><a href="#52">5.2 頻繁變更與真正價值</a></li></ul></li><li><a href="#6-url">6. URL 空間是首要治理對象</a><ul><li><a href="#61-url-inventory-sitemap">6.1 URL inventory 不等於 sitemap</a></li><li><a href="#62-url">6.2 URL 空間治理鏈</a></li></ul></li><li><a href="#7-url-class">7. URL class 模型</a><ul><li><a href="#71-class-owner">7.1 Class owner</a></li></ul></li><li><a href="#8-faceted-navigation">8. Faceted navigation</a><ul><li><a href="#81">8.1 三層分類</a></li><li><a href="#82">8.2 組合爆炸</a></li><li><a href="#83">8.3 治理順序</a></li></ul></li><li><a href="#9-pagination-infinite-scroll">9. Pagination 與 Infinite scroll</a><ul><li><a href="#91">9.1 分頁深度與發現</a></li></ul></li><li><a href="#10-duplicate-urls">10. Duplicate URLs</a><ul><li><a href="#101">10.1 常見來源</a></li><li><a href="#102">10.2 整合訊號</a></li></ul></li><li><a href="#11-removed-urls-soft-404">11. Removed URLs 與 soft 404</a><ul><li><a href="#111-removed">11.1 Removed</a></li><li><a href="#112-soft-404">11.2 Soft 404</a></li><li><a href="#113-redirect-chains">11.3 Redirect chains</a></li></ul></li><li><a href="#12-robotstxt-crawl-budget">12. robots.txt 與 crawl budget</a><ul><li><a href="#121-noindex">12.1 noindex 不節省初次抓取</a></li><li><a href="#122">12.2 選擇順序</a></li></ul></li><li><a href="#13-sitemap-lastmod">13. Sitemap 與準確 lastmod</a><ul><li><a href="#131-sitemap-hygiene">13.1 Sitemap hygiene</a></li><li><a href="#132-lastmod">13.2 lastmod</a></li><li><a href="#133-sitemap-partitioning">13.3 Sitemap partitioning</a></li></ul></li><li><a href="#14-internal-links">14. Internal links 與抓取需求</a><ul><li><a href="#141">14.1 不要製造虛假重要性</a></li><li><a href="#142-url">14.2 重要 URL 的合理路徑</a></li></ul></li><li><a href="#15-http-caching-304-not-modified">15. HTTP caching 與 304 Not Modified</a><ul><li><a href="#151">15.1 前提</a></li></ul></li><li><a href="#16-resource-crawling">16. Resource crawling</a></li><li><a href="#17-server-log">17. Server log 是實際行為證據</a><ul><li><a href="#171-log-schema">17.1 最低 log schema</a></li><li><a href="#172-crawler-category-identity">17.2 Crawler category 與 identity</a></li><li><a href="#173-url-normalization">17.3 URL normalization</a></li></ul></li><li><a href="#18-crawl-observability">18. Crawl observability</a><ul><li><a href="#181">18.1 核心比率</a></li></ul></li><li><a href="#19-search-console">19. Search Console 的角色</a><ul><li><a href="#191">19.1 不同工具回答不同問題</a></li></ul></li><li><a href="#20-discovered-currently-not-indexed">20. 診斷 Discovered – currently not indexed</a></li><li><a href="#21">21. 抓取浪費候選</a></li><li><a href="#22">22. 增加容量不一定解決問題</a></li><li><a href="#23-migration">23. Migration 與短期需求高峰</a><ul><li><a href="#231">23.1 準備</a></li><li><a href="#232-migration">23.2 不要在 migration 同時做所有事</a></li></ul></li><li><a href="#24">24. 全球大型網站</a><ul><li><a href="#241-host-level-matrix">24.1 Host-level matrix</a></li><li><a href="#242-shared-dependency">24.2 Shared dependency</a></li></ul></li><li><a href="#25">25. 治理責任模型</a></li><li><a href="#26">26. 可重現稽核流程</a><ul><li><a href="#1-hostname">步驟 1：定義 hostname 與時間範圍</a></li><li><a href="#2-url-class-inventory">步驟 2：建立 URL class inventory</a></li><li><a href="#3-bot-identity">步驟 3：驗證 bot identity</a></li><li><a href="#4-capacity-baseline">步驟 4：建立 capacity baseline</a></li><li><a href="#5-crawl-distribution">步驟 5：建立 crawl distribution</a></li><li><a href="#6-class">步驟 6：選一個最高槓桿 class</a></li><li><a href="#7">步驟 7：實作完整治理</a></li><li><a href="#8">步驟 8：小批次驗證</a></li></ul></li><li><a href="#27">27. 實驗設計</a><ul><li><a href="#271">27.1 假設模板</a></li><li><a href="#272-crawl-requests">27.2 不要只看總 crawl requests</a></li><li><a href="#273-capacity">27.3 Capacity 不會保證重分配</a></li></ul></li><li><a href="#28">28. 部署與回滾</a></li><li><a href="#29-marketplace">29. 混合案例：大型 Marketplace</a><ul><li><a href="#291">29.1 現況</a></li><li><a href="#292">29.2 根因</a></li><li><a href="#293">29.3 單週期主提案</a></li><li><a href="#294">29.4 驗收</a></li></ul></li><li><a href="#30">30. 常見錯誤與修正</a><ul><li><a href="#crawl-budget">錯誤一：所有網站都有 crawl-budget 問題</a></li><li><a href="#_2">錯誤二：抓得越多越好</a></li><li><a href="#url">錯誤三：阻擋 URL 後容量一定轉移</a></li><li><a href="#noindex">錯誤四：noindex 節省抓取</a></li><li><a href="#sitemap">錯誤五：Sitemap 強迫抓取</a></li><li><a href="#lastmod">錯誤六：每天更新 lastmod 增加需求</a></li><li><a href="#facet-robotstxt">錯誤七：全部 Facet 用 robots.txt 解決</a></li><li><a href="#soft-404">錯誤八：Soft 404 不影響抓取</a></li><li><a href="#url_1">錯誤九：擴容可解決重複 URL</a></li><li><a href="#search-console-logs">錯誤十：只看 Search Console，不看 logs</a></li><li><a href="#user-agent-googlebot">錯誤十一：只按 User-Agent 辨識 Googlebot</a></li><li><a href="#_3">錯誤十二：抓取增加證明排名將提升</a></li></ul></li><li><a href="#31">31. 本章概念總圖</a></li><li><a href="#32">32. 章末檢核</a></li><li><a href="#_4">參考來源</a></li></ul>
+      </details>
+<h1 id="180-url">1.8.0 — 大型網站抓取預算與 URL 空間治理：容量、需求、效率與觀測</h1>
+<p>版本：<code>1.8.0</code></p>
+<p>層級：進階</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.7.0-robots-txt-crawl-control-governance.html">1.7.0 — robots.txt：抓取規則、規範邊界與營運治理</a></li>
+<li><a href="1.6.0-content-audit-lifecycle-governance.html">1.6.0 — 內容稽核與生命週期治理</a></li>
+</ul>
+<p>延伸概念：前章「robots.txt × URL 空間 × 平台可靠性」</p>
+<p>下一步：深入「SEO 衡量、實驗與因果判讀」，或延伸「Log-based technical SEO 與異常偵測」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>區分抓取預算 (crawl budget)、抓取容量限制 (crawl capacity limit)、抓取需求 (crawl demand) 與索引選擇。</li>
+<li>判斷網站是否真的需要抓取預算治理，而不是把所有未索引問題歸咎於 crawl budget。</li>
+<li>將 URL 爆炸拆成生成、發現、抓取、canonical、索引與淘汰問題。</li>
+<li>設計 hostname、URL class、server capacity、sitemap、internal links 與 robots.txt 的整合治理。</li>
+<li>正確處理 Facet、pagination、站內搜尋、追蹤參數、soft 404、redirect chains 及刪除 URL。</li>
+<li>使用 Search Console、server/CDN/WAF logs、HTTP 指標與內容資料建立觀測系統。</li>
+<li>區分官方文件化行為與站方治理模型，不把抓取增加誤寫成索引或排名保證。</li>
+<li>以小批次、可回滾實驗改善抓取效率及重要內容發現。</li>
+</ol>
+<h2 id="1">1. 抓取預算不是固定配額</h2>
+<p>Google 將 crawl budget 描述為兩個因素的交互結果：</p>
+<pre><code class="language-text">抓取容量限制 (crawl capacity limit)
+×
+抓取需求 (crawl demand)
+=
+某 hostname 的實際抓取活動
+
+截至 `2026-07-23` 的 Google Crawling Infrastructure 文件，`capacity limit` 是 hostname
+的 serving health 邊界，且由所有 Google crawler 共用；`demand` 則依 crawler 與內容／產品
+而異。這兩個概念不可寫成固定配額，也不能把一個 crawler 釋放的容量宣稱為必然轉移給另一個 crawler。
+</code></pre>
+<p>它不是每天固定發放的 URL 點數，也不是站方可以直接要求的排名資源。</p>
+<pre><code class="language-mermaid">flowchart LR
+    H[&quot;Hostname 健康與容量&quot;] --&gt;|&quot;限制可安全抓取量&quot;| C[&quot;Crawl capacity limit&quot;]
+    U[&quot;已知 URL、熱門度、更新與品質&quot;] --&gt;|&quot;形成抓取意願&quot;| D[&quot;Crawl demand&quot;]
+    C --&gt;|&quot;共同決定&quot;| B[&quot;實際抓取活動&quot;]
+    D --&gt;|&quot;共同決定&quot;| B
+    B --&gt;|&quot;取得內容&quot;| P[&quot;處理與索引評估&quot;]
+    P --&gt;|&quot;不保證&quot;| I[&quot;進入索引或取得排名&quot;]
+</code></pre>
+<p>概念混合：<code>伺服器容量 × 搜尋需求 × 內容品質</code></p>
+<ul>
+<li>容量充足但需求低，不代表 Google 會抓更多。</li>
+<li>需求高但網站不穩定，Google 可能降低抓取。</li>
+<li>抓取完成後，頁面仍需經過 rendering、canonicalization、品質與索引判斷。</li>
+</ul>
+<h2 id="2">2. 哪些網站需要治理</h2>
+<p>Google 將 crawl-budget management 定位為進階議題，主要適用於近似以下情境：</p>
+<ul>
+<li>約百萬以上 unique pages，且每週有變更。</li>
+<li>約一萬以上 pages，且每天快速變更。</li>
+<li>Search Console 大量出現 <code>Discovered – currently not indexed</code>。</li>
+<li>URL 參數、Facet、日曆或搜尋結果形成龐大空間。</li>
+<li>大型 migration、全球多 host 或即時 inventory 需要快速重新處理。</li>
+</ul>
+<p>這些是近似情境，不是硬門檻。小型網站若重要頁未索引，通常先檢查：</p>
+<pre><code class="language-text">可發現性
+→ robots 與 HTTP
+→ rendering
+→ canonical
+→ noindex
+→ 內容獨特價值
+→ 查詢需求
+</code></pre>
+<p>不要先假設「Google 配額不足」。</p>
+<h2 id="3-hostname">3. Hostname 是容量邊界</h2>
+<p>Google 的 crawl-budget 文件以 hostname 描述網站容量：</p>
+<pre><code class="language-text">www.example.com
+shop.example.com
+api.example.com
+fr.example.com
+</code></pre>
+<p>各 hostname 可有不同 crawl budget，但底層基礎設施仍可能共享：</p>
+<ul>
+<li>Load balancer。</li>
+<li>CDN origin。</li>
+<li>Database。</li>
+<li>Search service。</li>
+<li>Inventory API。</li>
+<li>Rate limiter。</li>
+</ul>
+<p>概念混合：<code>搜尋 hostname 邊界 × 共享基礎設施容量</code></p>
+<p>即使 crawler 視為不同 host，平台團隊仍需觀察共同依賴是否因總抓取負載飽和。</p>
+<h2 id="4">4. 抓取容量限制</h2>
+<p>容量限制包含 Google 可使用的平行連線數及請求間隔。Google 會避免讓網站過載，並依網站健康調整。</p>
+<h3 id="41">4.1 容量改善訊號</h3>
+<ul>
+<li>Response time 穩定或下降。</li>
+<li>Time to First Byte (TTFB) 穩定。</li>
+<li><code>5xx</code> 與 timeout 降低。</li>
+<li><code>429</code> 降低。</li>
+<li>Origin、database 與 API 有餘裕。</li>
+<li>Cache 命中率合理。</li>
+</ul>
+<h3 id="42">4.2 容量下降訊號</h3>
+<ul>
+<li>Latency 升高。</li>
+<li><code>5xx</code> 增加。</li>
+<li><code>429 Too Many Requests</code> 增加。</li>
+<li>Connection reset、DNS、TLS 或 network failure。</li>
+<li>特定 URL class 觸發昂貴查詢。</li>
+</ul>
+<h3 id="43">4.3 不要用錯誤碼當抓取控制</h3>
+<pre><code class="language-text">429／5xx
+= 系統無法可靠服務
+≠ 精確 robots policy
+</code></pre>
+<p>要限制無價值 URL，優先治理 URL 生成、內部連結及 robots.txt；不要用服務失敗迫使 crawler 降速。</p>
+<h2 id="5">5. 抓取需求</h2>
+<p>抓取需求受多項因素影響：</p>
+<ul>
+<li>Google 認為存在多少 URL。</li>
+<li>URL 是否重複或不必要。</li>
+<li>內容的熱門度及外部興趣。</li>
+<li>內容是否陳舊或需要更新。</li>
+<li>Migration 等 site-wide events。</li>
+<li>內容的品質、獨特性、相關性及使用者價值。</li>
+</ul>
+<h3 id="51-demand">5.1 Demand 不是站方宣告</h3>
+<p>Sitemap、<code>lastmod</code> 或大量 internal links 只能提供訊號，不能強迫 crawler 產生需求。</p>
+<h3 id="52">5.2 頻繁變更與真正價值</h3>
+<p>每分鐘改 timestamp 不代表內容值得每分鐘重抓。變更應影響：</p>
+<ul>
+<li>Main content。</li>
+<li>Structured data。</li>
+<li>價格或庫存。</li>
+<li>重要 links。</li>
+<li>法規、事件或即時結果。</li>
+</ul>
+<p>概念混合：<code>內容新鮮度 × 真實變更 × 抓取需求</code></p>
+<h2 id="6-url">6. URL 空間是首要治理對象</h2>
+<p>URL space 是 crawler 可能發現、排程、抓取及分類的 URL 集合。</p>
+<pre><code class="language-text">URL 空間
+= 有意建立的 canonical pages
++ 合理 alternatives
++ 參數與排序
++ 搜尋與 Facet
++ 分頁
++ tracking／session
++ 錯誤與歷史 URL
++ crawler 猜測出的 URL
+</code></pre>
+<h3 id="61-url-inventory-sitemap">6.1 URL inventory 不等於 sitemap</h3>
+<p>Sitemap 只列站方選擇的 URL。實際 URL space 還來自：</p>
+<ul>
+<li>Internal links。</li>
+<li>External links。</li>
+<li>Redirects。</li>
+<li>JavaScript routing。</li>
+<li>Forms。</li>
+<li>Historical URLs。</li>
+<li>Parameters。</li>
+<li>Generated calendars。</li>
+<li>Typo 及 invalid combinations。</li>
+</ul>
+<h3 id="62-url">6.2 URL 空間治理鏈</h3>
+<pre><code class="language-mermaid">flowchart LR
+    G[&quot;URL 生成規則&quot;] --&gt;|&quot;產生候選&quot;| S[&quot;可發現 URL 空間&quot;]
+    S --&gt;|&quot;內部／外部連結、sitemap&quot;| D[&quot;搜尋系統發現&quot;]
+    D --&gt;|&quot;容量與需求&quot;| C[&quot;抓取&quot;]
+    C --&gt;|&quot;內容與 URL 身分&quot;| K[&quot;Canonicalization&quot;]
+    K --&gt;|&quot;品質與指令&quot;| I[&quot;索引判斷&quot;]
+    I --&gt;|&quot;使用者與搜尋結果&quot;| O[&quot;成果&quot;]
+    O --&gt;|&quot;更新生成與治理規則&quot;| G
+</code></pre>
+<p>從 robots.txt 開始處理 URL 爆炸，通常太晚；根因在 URL generator、navigation 與 application state。</p>
+<h2 id="7-url-class">7. URL class 模型</h2>
+<p>先依功能分類，而非逐 URL 寫規則。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>URL class</th>
+<th>例子</th>
+<th>搜尋策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canonical content</td>
+<td>商品、文章、地點</td>
+<td>可抓、可索引、列 sitemap</td>
+</tr>
+<tr>
+<td>Pagination</td>
+<td><code>?page=2</code></td>
+<td>可抓，通常 self-canonical</td>
+</tr>
+<tr>
+<td>Valuable facet</td>
+<td>顏色＋用途 landing</td>
+<td>獨立契約與正常連結</td>
+</tr>
+<tr>
+<td>Pure sort</td>
+<td><code>?sort=price</code></td>
+<td>通常不需搜尋候選</td>
+</tr>
+<tr>
+<td>Tracking</td>
+<td><code>utm_*</code>、affiliate id</td>
+<td>避免生成／整合</td>
+</tr>
+<tr>
+<td>Session</td>
+<td><code>sid=*</code></td>
+<td>不應出現在可搜尋 URL</td>
+</tr>
+<tr>
+<td>Site search</td>
+<td><code>/search?q=*</code></td>
+<td>通常限制抓取及索引</td>
+</tr>
+<tr>
+<td>Empty combinations</td>
+<td>無結果 Facet</td>
+<td><code>404</code> 或停止生成</td>
+</tr>
+<tr>
+<td>Duplicate print/view</td>
+<td>同內容不同模板</td>
+<td>合併 URL 身分</td>
+</tr>
+<tr>
+<td>Removed</td>
+<td>永久不存在</td>
+<td><code>404/410</code> 或等價 redirect</td>
+</tr>
+<tr>
+<td>Preview/admin</td>
+<td>非公開 workflow</td>
+<td>Authentication，不靠 robots</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="71-class-owner">7.1 Class owner</h3>
+<p>每個 URL class 應記錄：</p>
+<pre><code class="language-text">生成系統
+產品用途
+搜尋價值
+internal-link policy
+robots policy
+indexing policy
+canonical policy
+HTTP semantics
+sitemap policy
+owner
+監控指標
+淘汰條件
+</code></pre>
+<h2 id="8-faceted-navigation">8. Faceted navigation</h2>
+<p>Facet 同時是產品探索能力與 URL 風險來源。</p>
+<h3 id="81">8.1 三層分類</h3>
+<pre><code class="language-text">有獨立搜尋需求
+→ 穩定 landing page
+
+只服務站內篩選
+→ 可互動，但通常不建立搜尋候選
+
+無效／空組合
+→ 不生成或回 404
+</code></pre>
+<h3 id="82">8.2 組合爆炸</h3>
+<p>假設：</p>
+<pre><code class="language-text">10 brands × 12 colors × 20 sizes × 8 materials × 5 sorts
+= 960,000 combinations
+</code></pre>
+<p>再加參數順序與重複 filter，URL 數會更大。</p>
+<h3 id="83">8.3 治理順序</h3>
+<ol>
+<li>限制可組合 Facets。</li>
+<li>固定 parameter naming 及順序。</li>
+<li>防止 duplicate filters。</li>
+<li>空／無效組合回 <code>404</code>。</li>
+<li>Internal links 只暴露有意義組合。</li>
+<li>有價值 landing pages 有獨立內容與 self-canonical。</li>
+<li>其餘 URL 再依需求用 robots.txt 管理。</li>
+</ol>
+<p>概念混合：<code>Facet UX × URL 組合數學 × 抓取效率</code></p>
+<h2 id="9-pagination-infinite-scroll">9. Pagination 與 Infinite scroll</h2>
+<p>大型集合必須讓 crawler 有穩定 URL 路徑：</p>
+<ul>
+<li>每頁獨立 URL。</li>
+<li>Sequential <code>&lt;a href&gt;</code> links。</li>
+<li>每頁通常 self-canonical。</li>
+<li>Invalid page 回 <code>404</code>。</li>
+<li>Infinite scroll 仍提供可抓取 pagination fallback。</li>
+</ul>
+<p>錯誤：</p>
+<pre><code class="language-text">所有 page canonical 到 page 1
+→ 後續商品集合的 URL 身分被錯誤合併
+</code></pre>
+<h3 id="91">9.1 分頁深度與發現</h3>
+<p>不必把所有商品都從第一頁直接連出，但應確保：</p>
+<ul>
+<li>Sequential path 不斷裂。</li>
+<li>重要商品有分類或 Hub 路徑。</li>
+<li>已刪商品不留在 pagination。</li>
+<li>Page count 與實際集合一致。</li>
+</ul>
+<h2 id="10-duplicate-urls">10. Duplicate URLs</h2>
+<p>重複 URL 會消耗搜尋系統理解、抓取、聚類及選擇代表版本的工作。</p>
+<h3 id="101">10.1 常見來源</h3>
+<ul>
+<li>HTTP／HTTPS。</li>
+<li><code>www</code>／apex。</li>
+<li>大小寫。</li>
+<li>Trailing slash。</li>
+<li>Default parameters。</li>
+<li>Sort／filter 順序。</li>
+<li>Print／AMP／view variants。</li>
+<li>商品追蹤參數。</li>
+<li>多路徑分類。</li>
+</ul>
+<h3 id="102">10.2 整合訊號</h3>
+<pre><code class="language-text">redirect
++ rel=canonical
++ internal links
++ sitemap
++ hreflang
++ structured data
+= 一致 URL 身分
+</code></pre>
+<p>Robots blocking 可能讓 Google 無法讀取 canonical，不應作為主要 canonicalization 方法。</p>
+<h2 id="11-removed-urls-soft-404">11. Removed URLs 與 soft 404</h2>
+<h3 id="111-removed">11.1 Removed</h3>
+<p>永久消失且無等價替代：</p>
+<pre><code class="language-text">404 或 410
+</code></pre>
+<p>有真正等價替代：</p>
+<pre><code class="language-text">301／308 到替代頁
+</code></pre>
+<p>robots.txt block 不傳達「資源永久消失」，可能讓 URL 更久留在排程或已知集合。</p>
+<h3 id="112-soft-404">11.2 Soft 404</h3>
+<pre><code class="language-text">HTTP 200
++ 空內容或「找不到」訊息
+= 可能 soft 404
+</code></pre>
+<p>Soft 404 仍可能被重抓，浪費容量並製造錯誤搜尋候選。</p>
+<h3 id="113-redirect-chains">11.3 Redirect chains</h3>
+<pre><code class="language-text">A → B → C → D
+</code></pre>
+<p>應將 internal links 更新為直接指向 D，並縮短 redirect chain。</p>
+<p>概念混合：<code>內容淘汰 × HTTP 語意 × 抓取效率</code></p>
+<h2 id="12-robotstxt-crawl-budget">12. robots.txt 與 crawl budget</h2>
+<p>robots.txt 能避免抓取符合規則的 URL，但必須理解限制：</p>
+<ul>
+<li>Blocking 不表示 URL 不被發現。</li>
+<li>Blocking 不表示 URL 從索引移除。</li>
+<li>釋放的 capacity 不保證轉移到其他頁。</li>
+<li>Google 只有在 capacity constrained 且有 demand 時，才可能抓取更多其他內容。</li>
+</ul>
+<h3 id="121-noindex">12.1 <code>noindex</code> 不節省初次抓取</h3>
+<p>Crawler 必須取得 response 才能讀到 <code>noindex</code>。因此：</p>
+<pre><code class="language-text">noindex
+= indexing control
+≠ initial crawl saving
+</code></pre>
+<h3 id="122">12.2 選擇順序</h3>
+<pre><code class="language-text">停止不必要 URL 生成
+→ 清理 internal links
+→ 正確 HTTP／canonical
+→ robots.txt 管理剩餘 crawl classes
+→ noindex 管理需可抓但不索引內容
+</code></pre>
+<h2 id="13-sitemap-lastmod">13. Sitemap 與準確 <code>lastmod</code></h2>
+<p>大型網站使用 sitemap 表達預期 canonical URL inventory。</p>
+<h3 id="131-sitemap-hygiene">13.1 Sitemap hygiene</h3>
+<p>只列：</p>
+<ul>
+<li><code>200</code> canonical URLs。</li>
+<li>預期可索引內容。</li>
+<li>正確 protocol、host、locale。</li>
+<li>非 redirect、非 <code>404</code>、非 <code>noindex</code>。</li>
+</ul>
+<h3 id="132-lastmod">13.2 <code>lastmod</code></h3>
+<p>應反映 main content、structured data 或重要 links 的實質更新，不應每次 build 都填現在日期。</p>
+<p>Google 只有在 <code>lastmod</code> 持續準確且可驗證時才可能使用。</p>
+<h3 id="133-sitemap-partitioning">13.3 Sitemap partitioning</h3>
+<p>依 URL class、locale 或更新頻率分割，可協助觀測：</p>
+<pre><code class="language-text">products-current.xml
+products-removed.xml  # 不應提交搜尋候選，僅作內部資料
+articles.xml
+locations-us.xml
+locations-fr.xml
+</code></pre>
+<p>正式 sitemap 不應包含 removed inventory；內部盤點可另外保存。</p>
+<h2 id="14-internal-links">14. Internal links 與抓取需求</h2>
+<p>Internal links 同時提供：</p>
+<ul>
+<li>URL discovery。</li>
+<li>Page relationship。</li>
+<li>User path。</li>
+<li>Site-selected importance context。</li>
+</ul>
+<h3 id="141">14.1 不要製造虛假重要性</h3>
+<p>全站 Footer 連到數十萬 landing pages，不會建立清楚架構，只會擴大 crawlable URL space 及認知負荷。</p>
+<h3 id="142-url">14.2 重要 URL 的合理路徑</h3>
+<pre><code class="language-text">Global navigation
+→ Category Hub
+→ Subcategory／Task Hub
+→ Canonical page
+</code></pre>
+<p>重要不等於每頁都直接從首頁連結；重點是符合任務、可抓取且穩定的路徑。</p>
+<h2 id="15-http-caching-304-not-modified">15. HTTP caching 與 <code>304 Not Modified</code></h2>
+<p>Google 文件指出有效 caching 及 conditional requests 可降低 server 工作與 bandwidth。</p>
+<pre><code class="language-text">Crawler 帶 If-None-Match／If-Modified-Since
+→ 內容未改
+→ 304 Not Modified
+→ 重用 cache representation
+</code></pre>
+<h3 id="151">15.1 前提</h3>
+<ul>
+<li><code>ETag</code> 或 <code>Last-Modified</code> 準確。</li>
+<li>應用不對每次 request 產生無意義差異。</li>
+<li>CDN 與 origin semantics 一致。</li>
+<li><code>304</code> 不掩蓋真正更新。</li>
+</ul>
+<p>概念混合：<code>HTTP cache validation × Crawl efficiency × Origin cost</code></p>
+<h2 id="16-resource-crawling">16. Resource crawling</h2>
+<p>CSS、JavaScript、圖片、API 及其他 resources 也消耗 shared capacity，但可能是 rendering 必要條件。</p>
+<p>不可直接得出：</p>
+<pre><code class="language-text">阻擋所有 assets
+→ 節省 crawl budget
+</code></pre>
+<p>因為可能導致：</p>
+<ul>
+<li>Rendering 不完整。</li>
+<li>Main content 無法理解。</li>
+<li>Mobile layout 與 structured data 不一致。</li>
+<li>Page quality 判斷受影響。</li>
+</ul>
+<p>應按 resource purpose 分類並比較 raw HTML、rendered DOM、network 與 URL Inspection。</p>
+<h2 id="17-server-log">17. Server log 是實際行為證據</h2>
+<p>Search Console 提供聚合視圖；server/CDN/WAF logs 提供 request-level evidence。</p>
+<h3 id="171-log-schema">17.1 最低 log schema</h3>
+<pre><code class="language-text">timestamp
+hostname
+method
+path
+query
+status
+response_bytes
+response_time
+ttfb
+user_agent
+crawler_category
+identity_status
+verification_method
+edge_region
+cache_status
+origin_status
+request_id
+</code></pre>
+<h3 id="172-crawler-category-identity">17.2 Crawler category 與 identity</h3>
+<p>User-Agent 可偽造；<code>verified_bot_identity</code> 不能是只由 UA 產生的布林欄位。先把 request
+分類，再把 identity 作為獨立欄位保存：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>crawler_category</code></th>
+<th>來源邊界</th>
+<th><code>identity_status</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common_crawler</code></td>
+<td>Google common crawlers，例如 Googlebot；遵守 robots.txt 的自動抓取</td>
+<td><code>verified</code>／<code>spoofed</code></td>
+</tr>
+<tr>
+<td><code>special_case_crawler</code></td>
+<td>Google special-case crawlers，例如 AdsBot；robots 行為依產品情境</td>
+<td><code>verified</code>／<code>spoofed</code></td>
+</tr>
+<tr>
+<td><code>user_triggered_fetcher</code></td>
+<td>使用者觸發的 Google fetcher；可能不遵守 robots.txt</td>
+<td><code>verified</code>／<code>spoofed</code></td>
+</tr>
+<tr>
+<td><code>non_google</code></td>
+<td>非 Google、且不宣稱 Google 身分的 request</td>
+<td><code>unknown</code></td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>UA 或證據不足以分類</td>
+<td><code>unknown</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>verified</code> 至少需要 source IP 落在相應 Google IP range、reverse DNS suffix 符合，並以
+forward DNS 回到原始 IP；缺任一項時，宣稱 Google 的 UA 必須標成 <code>spoofed</code>。<code>unknown</code>
+不可填成 Googlebot，也不可進入 verified crawler denominator。上表是本章的 log-enrichment
+contract；Google 官方只提供 crawler 類別與 request verification 方法，不提供本站的
+URL class、baseline threshold 或 anomaly code。</p>
+<h3 id="173-url-normalization">17.3 URL normalization</h3>
+<p>分析前將 URL 映射到 class，但保留 raw value：</p>
+<pre><code class="language-text">/product/123?utm_source=x
+→ class=product_tracking_variant
+</code></pre>
+<p>不要先丟棄 query，否則無法看到參數爆炸。</p>
+<h2 id="18-crawl-observability">18. Crawl observability</h2>
+<p>建立四層 dashboard。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capacity</td>
+<td>Requests、concurrency、TTFB、p95 latency、429、5xx</td>
+</tr>
+<tr>
+<td>URL space</td>
+<td>Unique URLs、classes、parameters、soft 404、redirect chains</td>
+</tr>
+<tr>
+<td>Demand</td>
+<td>Recrawl interval、new URL discovery、sitemap coverage</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>Render success、canonical selection、indexing、task results</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="181">18.1 核心比率</h3>
+<pre><code class="language-text">有價值抓取率
+= canonical high-value URL requests
+  / verified crawler total requests
+</code></pre>
+<pre><code class="language-text">抓取浪費候選率
+= duplicate + invalid + soft404 + redirect-chain requests
+  / verified crawler total requests
+</code></pre>
+<p>這些是站方治理指標，不是 Google 指標或排名公式。</p>
+<h2 id="19-search-console">19. Search Console 的角色</h2>
+<p>可使用：</p>
+<ul>
+<li>Crawl Stats：host、response、file type、purpose 等聚合。</li>
+<li>Page Indexing：soft 404、discovered、crawled、alternate canonical。</li>
+<li>URL Inspection：代表 URL 的抓取、rendering、canonical evidence。</li>
+<li>Sitemap reports：submitted inventory 處理狀態。</li>
+<li>Performance：後續查詢、頁面、國家與裝置成果。</li>
+</ul>
+<h3 id="191">19.1 不同工具回答不同問題</h3>
+<pre><code class="language-text">Logs：實際請求了什麼？
+Crawl Stats：抓取整體型態如何？
+URL Inspection：單一代表 URL 如何處理？
+Page Indexing：URL 群組的索引結果？
+Performance：已呈現內容產生何種搜尋互動？
+</code></pre>
+<h2 id="20-discovered-currently-not-indexed">20. 診斷 <code>Discovered – currently not indexed</code></h2>
+<p>此狀態不自動等於 crawl-budget shortage。</p>
+<pre><code class="language-mermaid">flowchart TD
+    D[&quot;Discovered – currently not indexed&quot;] --&gt;|&quot;檢查數量與 URL class&quot;| C[&quot;是否集中於低價值變體？&quot;]
+    C --&gt;|&quot;是&quot;| G[&quot;治理生成、連結與 crawl policy&quot;]
+    C --&gt;|&quot;否&quot;| S[&quot;重要 URL 是否有穩定 internal path？&quot;]
+    S --&gt;|&quot;否&quot;| L[&quot;修正發現與架構&quot;]
+    S --&gt;|&quot;是&quot;| H[&quot;Host 是否有 latency／429／5xx？&quot;]
+    H --&gt;|&quot;是&quot;| P[&quot;改善平台容量與可靠性&quot;]
+    H --&gt;|&quot;否&quot;| Q[&quot;內容是否獨特、熱門、更新且有價值？&quot;]
+    Q --&gt;|&quot;不足&quot;| V[&quot;改善頁面契約與內容價值&quot;]
+    Q --&gt;|&quot;充足&quot;| M[&quot;監控排程、log 與代表 URL&quot;]
+</code></pre>
+<h2 id="21">21. 抓取浪費候選</h2>
+<pre><code class="language-mermaid">flowchart TD
+    R[&quot;Verified crawler requests&quot;] --&gt;|&quot;按 URL class 分群&quot;| C[&quot;抓取分布&quot;]
+    C --&gt;|&quot;Canonical 且高價值&quot;| V[&quot;有效抓取候選&quot;]
+    C --&gt;|&quot;Duplicate／parameter variants&quot;| D[&quot;重複候選&quot;]
+    C --&gt;|&quot;Soft 404／invalid URLs&quot;| E[&quot;錯誤候選&quot;]
+    C --&gt;|&quot;Redirect chains&quot;| X[&quot;遷移效率候選&quot;]
+    D --&gt;|&quot;需產品與 SEO 判斷&quot;| G[&quot;治理決策&quot;]
+    E --&gt;|&quot;需 HTTP 與內容判斷&quot;| G
+    X --&gt;|&quot;需 URL 身分判斷&quot;| G
+</code></pre>
+<p>「浪費」是站方治理判斷，需先確認 URL 無搜尋或產品價值。</p>
+<p>常見候選：</p>
+<ul>
+<li>Duplicate parameter permutations。</li>
+<li>Endless calendars。</li>
+<li>Empty search results。</li>
+<li>Soft 404。</li>
+<li>Redirect chains。</li>
+<li>Session IDs。</li>
+<li>Internal tracking。</li>
+<li>Stale deleted URLs。</li>
+<li>Noncanonical URLs in sitemap。</li>
+<li>Render failures causing repeated retries。</li>
+</ul>
+<p>低頻或低流量不自動等於浪費；合規、支援與長尾高價值頁仍可能重要。</p>
+<h2 id="22">22. 增加容量不一定解決問題</h2>
+<p>加 server resources 可提高 capacity，但若需求端充滿低價值 URL：</p>
+<pre><code class="language-text">更多容量
+→ 更快抓取更多重複 URL
+→ 未改善 canonical inventory
+</code></pre>
+<p>正確順序通常是：</p>
+<ol>
+<li>確認 capacity 是否真的受限。</li>
+<li>修復錯誤與 latency。</li>
+<li>治理 URL space。</li>
+<li>提高重要內容品質、熱門度與更新訊號。</li>
+<li>再評估是否需要擴容。</li>
+</ol>
+<p>概念混合：<code>Infrastructure scaling × URL governance × Crawl demand</code></p>
+<h2 id="23-migration">23. Migration 與短期需求高峰</h2>
+<p>Site migration 可能使舊新 URL 同時被抓取。</p>
+<p>本節討論大型網站，因此可先以 frozen section cohort 進行遷移；Google 對小型及中型
+網站的 current 指引通常是一次移動所有已核准 URL。Canary 是本站大型站風險控制
+policy，不是所有網站的 Google MUST。</p>
+<h3 id="231">23.1 準備</h3>
+<ul>
+<li>每個 old URL都有明確處置與final target；many-to-one只用於經核准、內容相關的合併。</li>
+<li>Internal links 直接指新 URL。</li>
+<li>新 sitemap 準確。</li>
+<li>舊 sitemap可協助監測redirects；本站 lifecycle policy要求明示保留／退出決策，
+  不把它寫成Google唯一的retain／remove規則。</li>
+<li>Capacity 可承受舊新 crawl。</li>
+<li>Redirect chains 最短。</li>
+<li>Canonical、hreflang、structured data 同步。</li>
+</ul>
+<p>具 denominator、逐 hop graph、crawler revisit 與 rollback boundary 的實作見
+<a href="2.7.0-site-migration-evidence-lab.html">2.7.0 網站遷移證據實驗室</a>。</p>
+<h3 id="232-migration">23.2 不要在 migration 同時做所有事</h3>
+<p>避免同時：</p>
+<ul>
+<li>換 domain。</li>
+<li>重寫全部內容。</li>
+<li>改 URL taxonomy。</li>
+<li>更換 rendering framework。</li>
+<li>大量刪頁。</li>
+</ul>
+<p>否則難以診斷抓取、索引及排名變化。</p>
+<h2 id="24">24. 全球大型網站</h2>
+<h3 id="241-host-level-matrix">24.1 Host-level matrix</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Market</th>
+<th>URL classes</th>
+<th>Capacity owner</th>
+<th>Sitemap</th>
+<th>Crawl risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>www.example.com</code></td>
+<td>Global</td>
+<td>Core pages</td>
+<td>Platform</td>
+<td>global</td>
+<td>migration</td>
+</tr>
+<tr>
+<td><code>fr.example.com</code></td>
+<td>France</td>
+<td>FR content</td>
+<td>EU platform</td>
+<td>fr</td>
+<td>stale translations</td>
+</tr>
+<tr>
+<td><code>shop.example.com</code></td>
+<td>Commerce</td>
+<td>Product/facet</td>
+<td>Commerce</td>
+<td>products</td>
+<td>facet explosion</td>
+</tr>
+<tr>
+<td><code>api.example.com</code></td>
+<td>API</td>
+<td>JSON endpoints</td>
+<td>API team</td>
+<td>none</td>
+<td>resource crawling</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="242-shared-dependency">24.2 Shared dependency</h3>
+<p>不同 host 可能共享 database 或 search cluster。Dashboard 需同時看：</p>
+<ul>
+<li>Google hostname boundaries。</li>
+<li>Infrastructure dependency boundaries。</li>
+<li>Market owner boundaries。</li>
+</ul>
+<p>概念混合：<code>Global SEO × Host crawl budget × Shared infrastructure</code></p>
+<h2 id="25">25. 治理責任模型</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Owner</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEO</td>
+<td>URL class 搜尋價值、sitemap、索引診斷</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>Facet、pagination、search UX 與 URL generation</td>
+</tr>
+<tr>
+<td>Platform/SRE</td>
+<td>Capacity、latency、errors、logs、CDN/WAF</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>頁面契約、品質、更新、合併與淘汰</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>指標、class mapping、因果限制</td>
+</tr>
+<tr>
+<td>Market owner</td>
+<td>Locale facts、hreflang、產品可用性</td>
+</tr>
+</tbody>
+</table></div>
+<p>沒有跨團隊 owner，crawl-budget project 容易只改 robots.txt 而不處理根因。</p>
+<h2 id="26">26. 可重現稽核流程</h2>
+<h3 id="1-hostname">步驟 1：定義 hostname 與時間範圍</h3>
+<p>避免把多 host 或 migration 前後混成單一平均。</p>
+<h3 id="2-url-class-inventory">步驟 2：建立 URL class inventory</h3>
+<p>從 application routes、sitemaps、crawl、logs、Search Console 與 analytics 合併。</p>
+<h3 id="3-bot-identity">步驟 3：驗證 bot identity</h3>
+<p>排除 spoofed User-Agent。</p>
+<h3 id="4-capacity-baseline">步驟 4：建立 capacity baseline</h3>
+<pre><code class="language-text">requests
+concurrency
+TTFB
+p50/p95 latency
+429
+5xx
+timeout
+cache hit
+origin saturation
+</code></pre>
+<h3 id="5-crawl-distribution">步驟 5：建立 crawl distribution</h3>
+<p>按 URL class、status、file type、hostname、crawler purpose 分析。</p>
+<h3 id="6-class">步驟 6：選一個最高槓桿 class</h3>
+<p>例如重複 sort parameters，不一次改全站。</p>
+<h3 id="7">步驟 7：實作完整治理</h3>
+<p>生成、links、HTTP、canonical、robots、sitemap 需一致。</p>
+<h3 id="8">步驟 8：小批次驗證</h3>
+<p>先看 logs、errors、rendering、canonical，再看 indexing 與搜尋成果。</p>
+<h2 id="27">27. 實驗設計</h2>
+<h3 id="271">27.1 假設模板</h3>
+<pre><code class="language-text">若停止生成並連結 [URL class]，
+且對已知 invalid URLs 回傳 [HTTP semantics]，
+則 verified Googlebot 對該 class 的 requests 應在 [窗口] 下降，
+同時 high-value class 的發現／更新不得惡化。
+</code></pre>
+<h3 id="272-crawl-requests">27.2 不要只看總 crawl requests</h3>
+<p>總量下降可能是：</p>
+<ul>
+<li>政策成功減少無價值抓取。</li>
+<li>Server error 導致 Google 降速。</li>
+<li>Crawl demand 下降。</li>
+<li>Log collection 遺失。</li>
+</ul>
+<p>需同時看 status、latency、class mix、important URL 及 data completeness。</p>
+<h3 id="273-capacity">27.3 Capacity 不會保證重分配</h3>
+<p>即使低價值 requests 下降，也不能保證 Google 把同等數量轉給重要頁。實驗結果應分開：</p>
+<pre><code class="language-text">直接結果：目標 URL class 抓取下降
+間接假設：重要 URL 抓取可能增加
+下游結果：索引與搜尋成果另行觀察
+</code></pre>
+<h2 id="28">28. 部署與回滾</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;URL class evidence&quot;] --&gt;|&quot;核准治理方案&quot;| D[&quot;生成／連結／HTTP／robots diff&quot;]
+    D --&gt;|&quot;測試 representative URLs&quot;| T[&quot;Staging／Canary&quot;]
+    T --&gt;|&quot;通過&quot;| P[&quot;小批次 Production&quot;]
+    P --&gt;|&quot;Logs、capacity、rendering&quot;| V[&quot;即時驗證&quot;]
+    V --&gt;|&quot;無回歸&quot;| E[&quot;擴大發布&quot;]
+    V --&gt;|&quot;重要 URL 受損&quot;| R[&quot;回滾&quot;]
+    E --&gt;|&quot;索引與成果觀察&quot;| M[&quot;長期監控&quot;]
+</code></pre>
+<p>回滾需包含：</p>
+<ul>
+<li>URL generation flag。</li>
+<li>Internal-link template。</li>
+<li>Robots policy。</li>
+<li>Redirect／status map。</li>
+<li>Sitemap generation。</li>
+<li>CDN cache purge。</li>
+</ul>
+<h2 id="29-marketplace">29. 混合案例：大型 Marketplace</h2>
+<h3 id="291">29.1 現況</h3>
+<ul>
+<li>2,000 萬商品 URL。</li>
+<li>40 億 Facet combinations。</li>
+<li>每次排序生成新 URL。</li>
+<li>Deleted products 回 <code>200</code> empty template。</li>
+<li>Internal links 仍指向三跳 redirect。</li>
+<li>Sitemap 每日將所有 <code>lastmod</code> 設今天。</li>
+<li>Origin p95 TTFB 4 秒，Googlebot 常收到 <code>429</code>。</li>
+</ul>
+<h3 id="292">29.2 根因</h3>
+<pre><code class="language-text">URL generation 無限制
+× HTTP semantics 錯誤
+× Link graph 過時
+× Sitemap freshness 不可信
+× Origin capacity 不足
+= 抓取效率與搜尋理解同時受損
+</code></pre>
+<h3 id="293">29.3 單週期主提案</h3>
+<p>先處理 deleted product class：</p>
+<ol>
+<li>有等價 successor 才 <code>301</code>。</li>
+<li>無替代回 <code>404/410</code>。</li>
+<li>從 internal links、sitemap、structured data 移除。</li>
+<li>監控 soft 404、Googlebot requests 與 customer errors。</li>
+<li>不同時重構全部 Facets。</li>
+</ol>
+<h3 id="294">29.4 驗收</h3>
+<ul>
+<li>Deleted products 的 <code>200 soft 404</code> 降至零。</li>
+<li>Redirect destination 符合等價性。</li>
+<li>Sitemap 不再列 removed URL。</li>
+<li>Googlebot 對 removed class 隨時間下降。</li>
+<li>活躍商品發現與交易不惡化。</li>
+</ul>
+<h2 id="30">30. 常見錯誤與修正</h2>
+<h3 id="crawl-budget">錯誤一：所有網站都有 crawl-budget 問題</h3>
+<p>修正：先看規模、更新速度、discovered backlog 與 host health。</p>
+<h3 id="_2">錯誤二：抓得越多越好</h3>
+<p>修正：重要的是正確 URL 被穩定抓取，不是總 request 數。</p>
+<h3 id="url">錯誤三：阻擋 URL 後容量一定轉移</h3>
+<p>修正：需求與容量共同決定，沒有一對一轉移保證。</p>
+<h3 id="noindex">錯誤四：<code>noindex</code> 節省抓取</h3>
+<p>修正：crawler 需先抓取才能讀 directive。</p>
+<h3 id="sitemap">錯誤五：Sitemap 強迫抓取</h3>
+<p>修正：它是提示；需與 links、品質及容量配合。</p>
+<h3 id="lastmod">錯誤六：每天更新 <code>lastmod</code> 增加需求</h3>
+<p>修正：不準確會破壞訊號可信度。</p>
+<h3 id="facet-robotstxt">錯誤七：全部 Facet 用 robots.txt 解決</h3>
+<p>修正：先治理生成、組合、links、HTTP 與 landing contract。</p>
+<h3 id="soft-404">錯誤八：Soft 404 不影響抓取</h3>
+<p>修正：成功 response 可能持續被重抓並浪費處理。</p>
+<h3 id="url_1">錯誤九：擴容可解決重複 URL</h3>
+<p>修正：更多容量只會更快處理壞空間。</p>
+<h3 id="search-console-logs">錯誤十：只看 Search Console，不看 logs</h3>
+<p>修正：聚合與 request-level evidence 需互補。</p>
+<h3 id="user-agent-googlebot">錯誤十一：只按 User-Agent 辨識 Googlebot</h3>
+<p>修正：User-Agent 可偽造，需驗證 identity。</p>
+<h3 id="_3">錯誤十二：抓取增加證明排名將提升</h3>
+<p>修正：抓取、索引、相關性、品質與排名是不同階段。</p>
+<h2 id="31">31. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    GEN[&quot;Application URL generation&quot;] --&gt;|&quot;建立&quot;| SPACE[&quot;URL space&quot;]
+    LINK[&quot;Internal／external links&quot;] --&gt;|&quot;暴露&quot;| SPACE
+    MAP[&quot;Sitemap 與 lastmod&quot;] --&gt;|&quot;提示 canonical inventory&quot;| DEM[&quot;Crawl demand&quot;]
+    SPACE --&gt;|&quot;增加已知 URL&quot;| DEM
+    POP[&quot;熱門度、品質、新鮮度&quot;] --&gt;|&quot;影響&quot;| DEM
+    HOST[&quot;Hostname health&quot;] --&gt;|&quot;latency、429、5xx&quot;| CAP[&quot;Crawl capacity&quot;]
+    INFRA[&quot;CDN、origin、database、API&quot;] --&gt;|&quot;限制&quot;| CAP
+    DEM --&gt;|&quot;共同決定&quot;| CRAWL[&quot;實際抓取&quot;]
+    CAP --&gt;|&quot;共同決定&quot;| CRAWL
+    ROB[&quot;robots.txt&quot;] --&gt;|&quot;限制指定 classes&quot;| CRAWL
+    CRAWL --&gt;|&quot;取得 HTML 與 resources&quot;| PROC[&quot;Rendering／processing&quot;]
+    PROC --&gt;|&quot;整合 duplicate URL&quot;| CAN[&quot;Canonicalization&quot;]
+    CAN --&gt;|&quot;品質與指令&quot;| IDX[&quot;Indexing&quot;]
+    LOG[&quot;Server／CDN／WAF logs&quot;] --&gt;|&quot;提供 request evidence&quot;| OBS[&quot;Observability&quot;]
+    CRAWL --&gt;|&quot;產生行為資料&quot;| LOG
+    IDX --&gt;|&quot;Search Console evidence&quot;| OBS
+    OBS --&gt;|&quot;修正 generator、links、HTTP、robots、capacity&quot;| GEN
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">有效抓取治理
+= 受控 URL 生成
+× 清楚 canonical inventory
+× 真實 crawl demand
+× 穩定 hostname capacity
+× 正確 HTTP 與 cache semantics
+× 一致 links／sitemap／robots
+× Request-level observability
+× 小批次驗證與回滾
+</code></pre>
+<h2 id="32">32. 章末檢核</h2>
+<ul>
+<li>Crawl capacity 與 crawl demand 有何不同？</li>
+<li>哪些網站才需要進階 crawl-budget governance？</li>
+<li>Hostname 邊界與共享基礎設施邊界為何不同？</li>
+<li>URL inventory 與 sitemap 有何差異？</li>
+<li>URL class governance 應記錄哪些政策？</li>
+<li>Facet 為何必須先治理生成與組合？</li>
+<li>Pagination 如何支援深層內容發現？</li>
+<li>Removed URL、soft 404 與 redirect chain 如何影響效率？</li>
+<li>Robots blocking 為何不保證容量轉移？</li>
+<li><code>noindex</code> 為何不能節省初次抓取？</li>
+<li>準確 <code>lastmod</code> 有何作用及限制？</li>
+<li><code>304</code> 如何降低 bandwidth 與 origin 工作？</li>
+<li>為何不能任意阻擋 rendering resources？</li>
+<li>Logs 與 Search Console 各回答哪些問題？</li>
+<li><code>Discovered – currently not indexed</code> 應如何診斷？</li>
+<li>擴容為何不能取代 URL governance？</li>
+<li>Migration 如何製造短期需求高峰？</li>
+<li>全球多 host 應如何分配 owner？</li>
+<li>如何設計不過度歸因的抓取改善實驗？</li>
+</ul>
+<h2 id="_4">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/crawling/docs/crawl-budget" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Optimize your crawl budget</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors" target="_blank" rel="noopener noreferrer">Google Search Central — Troubleshoot crawling errors</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" target="_blank" rel="noopener noreferrer">Google Search Central — Site moves with URL changes</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Consolidate duplicate URLs</a></li>
+<li><a href="https://developers.google.com/crawling/docs/robots-txt/create-robots-txt" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Create a robots.txt file</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" target="_blank" rel="noopener noreferrer">Google Search Central — Build and submit a sitemap</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Verify requests from Google crawlers and fetchers</a></li>
+<li><a href="https://developers.google.com/crawling/docs/faceted-navigation" target="_blank" rel="noopener noreferrer">Google Search Central — Faceted navigation</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading" target="_blank" rel="noopener noreferrer">Google Search Central — Pagination and incremental loading</a></li>
+<li><a href="https://developers.google.com/crawling/docs/troubleshooting/http-status-codes" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — HTTP status codes</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9679690" target="_blank" rel="noopener noreferrer">Google Search Console Help — Crawl Stats report</a></li>
+<li><a href="https://support.google.com/webmasters/answer/7440203" target="_blank" rel="noopener noreferrer">Google Search Console Help — Page Indexing report</a></li>
+</ul>
+<p>本章的 URL class、浪費候選率、dashboard 與 owner matrix 是站方治理模型，不是 Google 公開排名公式。官方來源支持 capacity、demand、hostname、錯誤回應、duplicate URLs、sitemap、robots.txt、<code>noindex</code>、cache 與大型網站治理等行為；更多抓取不保證索引，更多索引也不保證特定查詢排名。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.3.0 — 主題模型、實體與內容架構：把查詢需求組成可導航的知識系統" />
+  <title>1.3.0 — 主題模型、實體與內容架構：把查詢需求組成可導航的知識系統 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.3.0-topic-entities-content-architecture.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.3.0 — 主題模型、實體與內容架構：把查詢需求組成可導航的知識系統</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 從頁面最佳化進入知識系統設計</a></li><li><a href="#2">2. 核心術語：不要把主題、實體與關鍵字混為一談</a><ul><li><a href="#21-topic">2.1 主題 (Topic)</a></li><li><a href="#22-entity">2.2 實體 (Entity)</a></li><li><a href="#23-attribute">2.3 屬性 (Attribute)</a></li><li><a href="#24-relationship">2.4 關係 (Relationship)</a></li><li><a href="#25-query-cluster">2.5 查詢群組 (Query Cluster)</a></li><li><a href="#26-content-cluster">2.6 內容群組 (Content Cluster)</a></li></ul></li><li><a href="#3">3. 六層內容建模</a></li><li><a href="#4">4. 先定義領域邊界</a><ul><li><a href="#41">4.1 領域邊界模板</a></li><li><a href="#42-people-first-content">4.2 概念混合：領域邊界 × People-first content</a></li><li><a href="#43">4.3 鄰近主題何時可以納入</a></li></ul></li><li><a href="#5">5. 建立主題地圖，而不是關鍵字清單</a><ul><li><a href="#51">5.1 主題地圖的基本節點</a></li><li><a href="#52">5.2 關係類型</a></li><li><a href="#53">5.3 概念混合：主題地圖 × 教學順序</a></li></ul></li><li><a href="#6">6. 從主題地圖到任務地圖</a><ul><li><a href="#61">6.1 任務類型</a></li><li><a href="#62">6.2 任務依賴</a></li><li><a href="#63">6.3 概念混合：任務地圖 × 使用者旅程</a></li></ul></li><li><a href="#7">7. 頁面職責模型</a><ul><li><a href="#71-hub">7.1 中心頁 (Hub)</a></li><li><a href="#72-concept-page">7.2 概念頁 (Concept page)</a></li><li><a href="#73-task-page">7.3 任務頁 (Task page)</a></li><li><a href="#74-comparison-page">7.4 比較頁 (Comparison page)</a></li><li><a href="#75-entity-page">7.5 實體頁 (Entity page)</a></li><li><a href="#76-tooldata-page">7.6 工具或資料頁 (Tool/data page)</a></li><li><a href="#77-commercial-page">7.7 商業頁 (Commercial page)</a></li><li><a href="#78-url">7.8 頁面職責不是 URL 模板</a></li></ul></li><li><a href="#8">8. 頁面顆粒度：何時合併，何時拆分</a><ul><li><a href="#81">8.1 合併分數</a></li><li><a href="#82">8.2 拆分條件</a></li><li><a href="#83">8.3 反例：過度拆分</a></li><li><a href="#84">8.4 反例：過度合併</a></li></ul></li><li><a href="#9">9. 導覽與內部連結是關係的可執行表示</a><ul><li><a href="#91">9.1 導覽的不同角色</a></li><li><a href="#92">9.2 可抓取連結</a></li><li><a href="#93-anchor-text">9.3 錨文字 (Anchor text)</a></li><li><a href="#94">9.4 概念混合：內部連結 × 前置知識 × 任務下一步</a></li></ul></li><li><a href="#10-url-breadcrumb">10. URL、目錄與 Breadcrumb</a><ul><li><a href="#101-url">10.1 URL 是識別與導覽線索，不是主題模型本身</a></li><li><a href="#102">10.2 目錄的治理價值</a></li><li><a href="#103-subdomain-subdirectory">10.3 Subdomain 與 Subdirectory</a></li><li><a href="#104-breadcrumb">10.4 Breadcrumb</a></li></ul></li><li><a href="#11">11. 實體模型與結構化資料不可混為一談</a><ul><li><a href="#111">11.1 實體模型是內容事實</a></li><li><a href="#112">11.2 結構化資料是標記格式</a></li><li><a href="#113">11.3 一致性原則</a></li><li><a href="#114-cms-schema">11.4 概念混合：內容模型 × CMS schema × 結構化資料</a></li></ul></li><li><a href="#12">12. 內容架構與搜尋生命週期</a></li><li><a href="#13">13. 中心—支援模型的正確使用</a><ul><li><a href="#131">13.1 有效中心頁</a></li><li><a href="#132">13.2 支援頁必須有獨立責任</a></li><li><a href="#133">13.3 雙向關係</a></li></ul></li><li><a href="#14">14. 全球主題架構：共享概念，不盲目共享頁面</a><ul><li><a href="#141">14.1 四層全球模型</a></li><li><a href="#142">14.2 全球內容決策</a></li><li><a href="#143">14.3 翻譯與在地化的差異</a></li><li><a href="#144-seo">14.4 概念混合：全球 SEO × 內容治理 × 產品能力</a></li></ul></li><li><a href="#15">15. 內容治理：架構不是一次性專案</a><ul><li><a href="#151">15.1 每個頁面需要責任資料</a></li><li><a href="#152">15.2 更新觸發，而非任意更新頻率</a></li><li><a href="#153">15.3 內容生命週期</a></li></ul></li><li><a href="#16">16. 合併、重新定位與淘汰</a><ul><li><a href="#161">16.1 合併</a></li><li><a href="#162">16.2 重新定位</a></li><li><a href="#163">16.3 拆分</a></li><li><a href="#164">16.4 淘汰</a></li></ul></li><li><a href="#17-seo">17. 混合案例：建立技術 SEO 知識中心</a><ul><li><a href="#171">17.1 錯誤起點</a></li><li><a href="#172">17.2 正確建模</a></li><li><a href="#173">17.3 連結關係</a></li><li><a href="#174">17.4 成果模型</a></li></ul></li><li><a href="#18">18. 架構稽核方法</a><ul><li><a href="#181">18.1 建立頁面清單</a></li><li><a href="#182">18.2 找出五種結構問題</a></li><li><a href="#183">18.3 關係矩陣</a></li><li><a href="#184">18.4 不要只用爬蟲資料決策</a></li></ul></li><li><a href="#19">19. 衡量內容架構</a><ul><li><a href="#191">19.1 覆蓋不是頁面數</a></li><li><a href="#192">19.2 四層架構指標</a></li><li><a href="#193">19.3 預期頁面承接率</a></li></ul></li><li><a href="#20">20. 可重現的內容架構流程</a><ul><li><a href="#1_1">步驟 1：定義範圍</a></li><li><a href="#2_1">步驟 2：收集證據</a></li><li><a href="#3_1">步驟 3：建立詞彙與關係</a></li><li><a href="#4_1">步驟 4：建立任務地圖</a></li><li><a href="#5_1">步驟 5：盤點頁面契約</a></li><li><a href="#6_1">步驟 6：設計最小架構變更</a></li><li><a href="#7_1">步驟 7：驗證</a></li></ul></li><li><a href="#21">21. 常見錯誤與修正</a><ul><li><a href="#topic-cluster">錯誤一：Topic cluster 等於固定模板</a></li><li><a href="#_2">錯誤二：每個關鍵字建立一頁</a></li><li><a href="#_3">錯誤三：實體越多，排名越高</a></li><li><a href="#schemaorg">錯誤四：加 Schema.org 就建立了知識圖譜</a></li><li><a href="#_4">錯誤五：內部連結越多越好</a></li><li><a href="#url">錯誤六：URL 目錄就是網站架構</a></li><li><a href="#hub">錯誤七：Hub 只是一頁連結清單</a></li><li><a href="#_5">錯誤八：全球架構直接複製後翻譯</a></li><li><a href="#_6">錯誤九：沒有流量就刪除</a></li><li><a href="#_7">錯誤十：架構完成後不再維護</a></li></ul></li><li><a href="#22">22. 本章概念總圖</a></li><li><a href="#23">23. 章末檢核</a></li><li><a href="#_8">參考來源</a></li></ul>
+      </details>
+<h1 id="130">1.3.0 — 主題模型、實體與內容架構：把查詢需求組成可導航的知識系統</h1>
+<p>版本：<code>1.3.0</code></p>
+<p>層級：中階</p>
+<p>前置章節：<a href="1.2.0-search-intent-content-design.html">1.2.0 — 搜尋意圖與內容設計</a></p>
+<p>延伸概念：前章「查詢群組 × 資訊架構 × 內部連結」</p>
+<p>下一步：深入「內部連結與頁面重要性工程」，或延伸「內容品質、證據與信任系統」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>區分主題 (topic)、實體 (entity)、屬性 (attribute)、關係 (relationship)、查詢群組 (query cluster) 與頁面契約 (page contract)。</li>
+<li>將分散查詢整理成使用者任務、概念關係與可維護的內容架構。</li>
+<li>依頁面職責設計中心頁、支援頁、比較頁、工具頁與實體頁，而非為每個關鍵字建立文章。</li>
+<li>使用導覽、內部連結、錨文字、URL、breadcrumb 與結構化資料表達一致關係。</li>
+<li>判斷何時應合併、拆分、更新、重新定位或淘汰內容。</li>
+<li>將單一市場的知識模型延伸為可在地化、但不盲目複製的全球架構。</li>
+</ol>
+<h2 id="1">1. 從頁面最佳化進入知識系統設計</h2>
+<p>前章建立了以下需求鏈：</p>
+<pre><code class="language-text">查詢 → 意圖假設 → 使用者任務 → 期望結果 → 頁面契約
+</code></pre>
+<p>但網站通常需要服務一組互相關聯的任務，而不是單一查詢。若每次研究都直接建立新頁面，長期容易形成：</p>
+<ul>
+<li>多頁服務相同任務，彼此重疊。</li>
+<li>一頁承擔太多不相容任務。</li>
+<li>內容存在，但沒有清楚導覽與內部連結。</li>
+<li>文件、商品、工具及商業頁互不連接。</li>
+<li>不同團隊用不同詞彙描述同一概念。</li>
+<li>全球市場複製來源架構，卻不符合當地需求。</li>
+</ul>
+<p>內容架構 (content architecture) 的目的，是將使用者需求、領域知識、頁面職責及導覽路徑組成一致系統。</p>
+<pre><code class="language-mermaid">flowchart LR
+    Q[&quot;查詢證據&quot;] --&gt;|&quot;歸納共同任務&quot;| T[&quot;任務模型&quot;]
+    D[&quot;領域知識&quot;] --&gt;|&quot;定義概念與關係&quot;| K[&quot;知識模型&quot;]
+    T --&gt;|&quot;需求端&quot;| A[&quot;內容架構&quot;]
+    K --&gt;|&quot;供給端&quot;| A
+    A --&gt;|&quot;分配單一職責&quot;| P[&quot;頁面契約&quot;]
+    P --&gt;|&quot;透過導覽與連結組成&quot;| J[&quot;使用者旅程&quot;]
+    J --&gt;|&quot;產生搜尋與站內證據&quot;| Q
+</code></pre>
+<p>概念混合：<code>搜尋意圖 × 領域模型 × 資訊架構</code></p>
+<ul>
+<li>搜尋意圖描述使用者想完成什麼。</li>
+<li>領域模型描述事物是什麼、有哪些屬性、如何相關。</li>
+<li>資訊架構決定使用者與搜尋系統如何找到及理解這些內容。</li>
+</ul>
+<h2 id="2">2. 核心術語：不要把主題、實體與關鍵字混為一談</h2>
+<h3 id="21-topic">2.1 主題 (Topic)</h3>
+<p>主題是一個可被討論的知識範圍。例如：</p>
+<ul>
+<li>技術 SEO</li>
+<li>咖啡沖煮</li>
+<li>客戶關係管理</li>
+<li>台灣所得稅</li>
+</ul>
+<p>主題邊界取決於用途。「咖啡」可以是整個網站的領域，也可以只是餐廳網站的一個小分類。</p>
+<h3 id="22-entity">2.2 實體 (Entity)</h3>
+<p>實體是可被識別及區分的事物，例如人物、組織、產品、地點、事件或概念：</p>
+<ul>
+<li><code>Google Search Console</code>：產品／工具。</li>
+<li><code>台北市</code>：地點。</li>
+<li><code>canonical URL</code>：技術概念。</li>
+<li>某一特定鞋款：產品。</li>
+</ul>
+<p>實體不是「SEO 關鍵字技巧」。它首先是內容與資料建模概念。搜尋文件未公開一套可讓網站藉由列出更多實體就自動提高排名的公式。</p>
+<h3 id="23-attribute">2.3 屬性 (Attribute)</h3>
+<p>屬性描述實體的特徵：</p>
+<pre><code class="language-text">產品
+├── 名稱
+├── 品牌
+├── 尺寸
+├── 價格
+├── 庫存
+└── 適用情境
+</code></pre>
+<p>不同任務需要不同屬性。使用者比較跑鞋時重視重量、落差及路面；尋找附近店家時重視地址、距離與營業時間。</p>
+<h3 id="24-relationship">2.4 關係 (Relationship)</h3>
+<p>關係描述兩個概念或實體如何相連：</p>
+<ul>
+<li><code>產品</code> 屬於 <code>分類</code>。</li>
+<li><code>指南</code> 解釋 <code>概念</code>。</li>
+<li><code>工具</code> 實作 <code>公式</code>。</li>
+<li><code>地點</code> 提供 <code>服務</code>。</li>
+<li><code>語言版本 A</code> 是 <code>語言版本 B</code> 的替代版本。</li>
+<li><code>問題</code> 可由 <code>解法</code> 處理。</li>
+</ul>
+<p>關係應由頁面內容、導覽、連結及資料保持一致，而不是只藏在團隊試算表裡。</p>
+<h3 id="25-query-cluster">2.5 查詢群組 (Query Cluster)</h3>
+<p>查詢群組是一組可由同一頁面契約合理服務的查詢。分組依據應是任務相容性，而非只有字面相似。</p>
+<h3 id="26-content-cluster">2.6 內容群組 (Content Cluster)</h3>
+<p>內容群組是一組圍繞相關任務與概念分工的頁面。它不必採固定的「一篇 pillar 加十篇文章」模板；群組可能包含：</p>
+<ul>
+<li>概念指南。</li>
+<li>診斷流程。</li>
+<li>互動工具。</li>
+<li>商品或服務頁。</li>
+<li>規格與 API 文件。</li>
+<li>案例、資料或研究。</li>
+</ul>
+<h2 id="3">3. 六層內容建模</h2>
+<p>可以用六層把搜尋需求轉成網站架構：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>核心問題</th>
+<th>主要產物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>領域</td>
+<td>網站有資格且有能力服務什麼？</td>
+<td>領域邊界</td>
+</tr>
+<tr>
+<td>主題</td>
+<td>領域包含哪些主要知識範圍？</td>
+<td>主題地圖</td>
+</tr>
+<tr>
+<td>實體與概念</td>
+<td>必須識別哪些事物、屬性與關係？</td>
+<td>詞彙表／關係模型</td>
+</tr>
+<tr>
+<td>任務</td>
+<td>使用者要理解、選擇、執行或完成什麼？</td>
+<td>任務地圖</td>
+</tr>
+<tr>
+<td>頁面契約</td>
+<td>哪個頁面負責哪項任務與結果？</td>
+<td>頁面清單與職責</td>
+</tr>
+<tr>
+<td>路徑</td>
+<td>使用者如何發現、移動與完成任務？</td>
+<td>導覽與內部連結</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">領域不是頁面
+主題不是關鍵字清單
+實體不是 Schema.org 標記
+查詢群組不是內容架構
+頁面不是任務的唯一可能形態
+</code></pre>
+<p>六層彼此相連，但不能互相取代。</p>
+<h2 id="4">4. 先定義領域邊界</h2>
+<p>內容架構失控常始於網站沒有明確回答：「我們服務哪些需求，又不服務哪些需求？」</p>
+<h3 id="41">4.1 領域邊界模板</h3>
+<pre><code class="language-text">核心受眾：誰？
+核心問題：哪些持續存在的問題？
+可提供能力：知識、產品、資料、工具或服務？
+第一手證據：有哪些經驗、測試、客戶或資料？
+成果責任：可以幫助使用者完成到哪一步？
+排除範圍：哪些鄰近話題不屬於本站？
+</code></pre>
+<h3 id="42-people-first-content">4.2 概念混合：領域邊界 × People-first content</h3>
+<p>若 SaaS 公司只因搜尋量高而發布旅遊、名人與健康內容，雖可能取得偶發流量，卻很難形成清楚受眾、專業、產品旅程與維護責任。</p>
+<p>Google 的 people-first guidance 建議網站具有主要焦點，並為原本就會覺得內容有用的受眾建立內容。這不是要求網站只能談一個字詞，而是內容應與受眾、能力及目的具有可說明的關係。</p>
+<h3 id="43">4.3 鄰近主題何時可以納入</h3>
+<p>一個鄰近主題若符合以下條件，才值得進入架構：</p>
+<ol>
+<li>與核心受眾的任務連續。</li>
+<li>網站具有可靠能力或證據。</li>
+<li>能連到既有產品、服務或知識路徑。</li>
+<li>有明確維護責任。</li>
+<li>成功可以被觀察。</li>
+</ol>
+<h2 id="5">5. 建立主題地圖，而不是關鍵字清單</h2>
+<p>關鍵字清單通常只有字詞與搜尋量；主題地圖則描述概念、任務與關係。</p>
+<h3 id="51">5.1 主題地圖的基本節點</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>節點</th>
+<th>範例：技術 SEO</th>
+<th>關係問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>概念</td>
+<td>檢索、索引、canonical</td>
+<td>概念如何運作？</td>
+</tr>
+<tr>
+<td>問題</td>
+<td>未索引、重複 URL</td>
+<td>哪個狀態轉換失敗？</td>
+</tr>
+<tr>
+<td>任務</td>
+<td>稽核、除錯、監控</td>
+<td>使用者要完成什麼？</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>Search Console、日誌分析</td>
+<td>工具在哪個步驟使用？</td>
+</tr>
+<tr>
+<td>控制機制</td>
+<td>robots.txt、noindex</td>
+<td>機制作用在哪個階段？</td>
+</tr>
+<tr>
+<td>成果</td>
+<td>正確 URL 可被索引</td>
+<td>如何驗證完成？</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52">5.2 關係類型</h3>
+<pre><code class="language-text">is-a：canonical 是 URL 正規化概念
+part-of：渲染是搜尋處理生命週期的一部分
+used-for：noindex 用於阻止索引
+contrasts-with：redirect 與 canonical 的行為不同
+requires：索引處理通常需要可取得內容
+causes：大量錯誤 URL 可能浪費抓取資源
+measured-by：索引狀態可由網址審查等證據檢查
+</code></pre>
+<p>這些是內容設計中的語意關係，不代表搜尋引擎內部一定使用相同圖譜或命名。</p>
+<h3 id="53">5.3 概念混合：主題地圖 × 教學順序</h3>
+<p>關係不只影響 SEO，也影響學習：</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;搜尋生命週期&quot;] --&gt;|&quot;包含&quot;| B[&quot;探索&quot;]
+    A --&gt;|&quot;包含&quot;| C[&quot;檢索&quot;]
+    A --&gt;|&quot;包含&quot;| D[&quot;索引&quot;]
+    C --&gt;|&quot;受規則影響&quot;| E[&quot;robots.txt&quot;]
+    D --&gt;|&quot;受指令影響&quot;| F[&quot;noindex&quot;]
+    D --&gt;|&quot;包含代表版本選擇&quot;| G[&quot;canonical&quot;]
+    E --&gt;|&quot;不可取代&quot;| F
+    G --&gt;|&quot;不同於&quot;| H[&quot;redirect&quot;]
+</code></pre>
+<p>若讀者尚未理解檢索與索引的差異，就很難正確理解 <code>robots.txt</code> 與 <code>noindex</code>。內容順序應反映前置概念。</p>
+<h2 id="6">6. 從主題地圖到任務地圖</h2>
+<p>主題地圖回答「有哪些知識」；任務地圖回答「使用者要做什麼」。</p>
+<h3 id="61">6.1 任務類型</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>任務類型</th>
+<th>動詞</th>
+<th>典型交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>理解</td>
+<td>定義、區分、解釋</td>
+<td>指南、圖解、詞彙表</td>
+</tr>
+<tr>
+<td>評估</td>
+<td>稽核、衡量、判斷</td>
+<td>清單、評分、報告</td>
+</tr>
+<tr>
+<td>選擇</td>
+<td>比較、取捨、推薦</td>
+<td>比較器、決策樹</td>
+</tr>
+<tr>
+<td>執行</td>
+<td>設定、安裝、建立</td>
+<td>教學、範例、工具</td>
+</tr>
+<tr>
+<td>診斷</td>
+<td>重現、定位、修正</td>
+<td>故障排除流程</td>
+</tr>
+<tr>
+<td>交易</td>
+<td>購買、預約、訂閱</td>
+<td>商品、方案、表單</td>
+</tr>
+<tr>
+<td>維護</td>
+<td>監控、更新、治理</td>
+<td>儀表板、操作規範</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="62">6.2 任務依賴</h3>
+<p>以 canonical 為例：</p>
+<pre><code class="language-text">理解 URL 重複
+  → 區分 redirect 與 canonical
+    → 盤點 URL 群組
+      → 選擇代表 URL
+        → 對齊 redirect／canonical／sitemap／內部連結
+          → 驗證搜尋系統選擇
+            → 持續監控
+</code></pre>
+<p>這個流程可能需要多個頁面或一個工具加文件，而不是一篇無限延長的文章。</p>
+<h3 id="63">6.3 概念混合：任務地圖 × 使用者旅程</h3>
+<p>傳統行銷漏斗常分認知、考慮與轉換；任務地圖提供更具體的行為：</p>
+<pre><code class="language-text">認知：我遇到什麼問題？
+理解：原因與概念是什麼？
+比較：有哪些解法與取捨？
+執行：如何在我的情境落地？
+驗證：如何知道成功？
+維護：如何避免再次失敗？
+</code></pre>
+<p>使用者不一定線性移動，也可能從錯誤訊息直接進入診斷，再回頭補概念。</p>
+<h2 id="7">7. 頁面職責模型</h2>
+<p>內容群組中的頁面應有可區分的職責。</p>
+<h3 id="71-hub">7.1 中心頁 (Hub)</h3>
+<p>目的：提供領域或主題的方向、範圍及主要路徑。</p>
+<p>中心頁不應只是連結清單。它應：</p>
+<ul>
+<li>定義主題邊界。</li>
+<li>幫助不同程度或任務的使用者選路。</li>
+<li>解釋子主題如何相關。</li>
+<li>指向權威的下一層頁面。</li>
+</ul>
+<h3 id="72-concept-page">7.2 概念頁 (Concept page)</h3>
+<p>目的：建立穩定定義、運作模型、相近概念差異、例子及反例。</p>
+<h3 id="73-task-page">7.3 任務頁 (Task page)</h3>
+<p>目的：協助使用者完成一項具體工作，包含前置條件、步驟、驗證及失敗處理。</p>
+<h3 id="74-comparison-page">7.4 比較頁 (Comparison page)</h3>
+<p>目的：依一致維度協助做選擇，揭露取捨與不適用條件。</p>
+<h3 id="75-entity-page">7.5 實體頁 (Entity page)</h3>
+<p>目的：提供某個產品、地點、人物、組織或事件的權威資料與可執行下一步。</p>
+<h3 id="76-tooldata-page">7.6 工具或資料頁 (Tool/data page)</h3>
+<p>目的：以計算、篩選、查詢、監控或資料直接完成任務。</p>
+<h3 id="77-commercial-page">7.7 商業頁 (Commercial page)</h3>
+<p>目的：清楚描述產品、服務、方案、適用情境、限制與交易方式。</p>
+<h3 id="78-url">7.8 頁面職責不是 URL 模板</h3>
+<p>同一頁可以適度包含支援內容，但必須有一項主要責任。例如工具頁可解釋公式，但主要成果仍是完成計算。</p>
+<h2 id="8">8. 頁面顆粒度：何時合併，何時拆分</h2>
+<p>頁面顆粒度 (page granularity) 是內容架構的核心決策。</p>
+<h3 id="81">8.1 合併分數</h3>
+<p>以下條件越一致，越適合由同一頁服務：</p>
+<ul>
+<li>主要受眾。</li>
+<li>使用情境。</li>
+<li>使用者任務。</li>
+<li>完成條件。</li>
+<li>內容形態。</li>
+<li>所需證據。</li>
+<li>維護責任。</li>
+<li>自然下一步。</li>
+</ul>
+<h3 id="82">8.2 拆分條件</h3>
+<p>即使字詞相近，出現以下差異時可能需要拆分：</p>
+<ul>
+<li>任務不同：定義 vs 除錯。</li>
+<li>受眾程度不同：初學者 vs API 實作者。</li>
+<li>答案不同：國家法規、產品版本、產業限制。</li>
+<li>形態不同：文章 vs 計算器。</li>
+<li>更新節奏不同：穩定概念 vs 每日價格。</li>
+<li>權限不同：公開說明 vs 登入後操作。</li>
+</ul>
+<h3 id="83">8.3 反例：過度拆分</h3>
+<pre><code class="language-text">/what-is-canonical
+/canonical-definition
+/canonical-meaning
+/define-canonical-tag
+</code></pre>
+<p>若四頁具有相同契約，只是查詢字面不同，通常應合併成一個完整概念頁。</p>
+<h3 id="84">8.4 反例：過度合併</h3>
+<p>一頁同時包含：</p>
+<ul>
+<li>canonical 基礎定義。</li>
+<li>大型電商參數治理。</li>
+<li>React 實作程式碼。</li>
+<li>Shopify 外掛推薦。</li>
+<li>全球語言版本診斷。</li>
+</ul>
+<p>這些任務、受眾、證據與下一步可能不同。單一長頁不必然是最佳架構。</p>
+<h2 id="9">9. 導覽與內部連結是關係的可執行表示</h2>
+<p>Google 說明連結可用於發現新頁面，也可作為判斷頁面相關性的訊號。每個重要頁面應至少由另一個站內頁面連入。</p>
+<h3 id="91">9.1 導覽的不同角色</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類型</th>
+<th>角色</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全域導覽</td>
+<td>表達核心業務與主要區域</td>
+<td>產品、解決方案、資源、定價</td>
+</tr>
+<tr>
+<td>區域導覽</td>
+<td>在主題或產品範圍內移動</td>
+<td>技術 SEO 各章</td>
+</tr>
+<tr>
+<td>Breadcrumb</td>
+<td>表示當前位置與上層路徑</td>
+<td>首頁 › SEO › 技術 SEO</td>
+</tr>
+<tr>
+<td>內容內連結</td>
+<td>在閱讀脈絡中表達概念或任務關係</td>
+<td><code>noindex</code> 連到索引控制章</td>
+</tr>
+<tr>
+<td>下一步連結</td>
+<td>延續任務</td>
+<td>從診斷進入實作或驗證</td>
+</tr>
+<tr>
+<td>相關內容</td>
+<td>提供非線性探索</td>
+<td>相近概念、案例或工具</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="92">9.2 可抓取連結</h3>
+<p>穩定做法是使用帶有可解析 <code>href</code> 的 HTML anchor：</p>
+<pre><code class="language-html">&lt;a href=&quot;/seo/canonical/&quot;&gt;了解 canonical 選擇&lt;/a&gt;
+</code></pre>
+<p>只依賴自訂 JavaScript 事件、非標準屬性或無 URL 的互動元素，可能讓搜尋系統與輔助科技難以辨識導覽。</p>
+<h3 id="93-anchor-text">9.3 錨文字 (Anchor text)</h3>
+<p>錨文字應簡潔描述目的地，並與周圍句子自然結合。</p>
+<pre><code class="language-text">較弱：按這裡、閱讀更多
+較強：診斷 Google 選擇不同 canonical 的原因
+</code></pre>
+<p>但描述性不等於重複堆疊關鍵字。大量不自然、相鄰且脫離語境的連結，會降低可讀性及關係清晰度。</p>
+<h3 id="94">9.4 概念混合：內部連結 × 前置知識 × 任務下一步</h3>
+<p>一條有效內部連結應能回答至少一項：</p>
+<ul>
+<li>這個概念的前置知識是什麼？</li>
+<li>哪個頁面提供更深證據？</li>
+<li>使用者完成本步後要做什麼？</li>
+<li>哪個工具可以執行任務？</li>
+<li>哪個商業能力可承接需求？</li>
+</ul>
+<p>這比「每篇文章互相加三個連結」更接近真正架構。</p>
+<h2 id="10-url-breadcrumb">10. URL、目錄與 Breadcrumb</h2>
+<h3 id="101-url">10.1 URL 是識別與導覽線索，不是主題模型本身</h3>
+<p>描述性 URL 可幫助使用者理解頁面，也可能在搜尋結果 breadcrumb 中提供線索：</p>
+<pre><code class="language-text">較清楚：/seo/crawling/robots-txt/
+較不清楚：/p?id=8472
+</code></pre>
+<p>但不要把 URL 中出現關鍵字誤認為重大排名優勢。Google 的 SEO Starter Guide 並未宣稱 URL 路徑中的關鍵字本身具有普遍排名優勢。</p>
+<h3 id="102">10.2 目錄的治理價值</h3>
+<p>目錄可以：</p>
+<ul>
+<li>分配內容與維護責任。</li>
+<li>區分更新節奏。</li>
+<li>形成分析與監控範圍。</li>
+<li>在大型網站幫助搜尋系統理解區段更新型態。</li>
+</ul>
+<p>目錄不應只為建立更深路徑而存在。</p>
+<h3 id="103-subdomain-subdirectory">10.3 Subdomain 與 Subdirectory</h3>
+<p>不應把 <code>subdomain vs subdirectory</code> 當成一律適用的 SEO 勝負題。應依：</p>
+<ul>
+<li>產品與品牌邊界。</li>
+<li>部署及權限。</li>
+<li>維護團隊。</li>
+<li>導覽與使用者連續性。</li>
+<li>分析及國際化需求。</li>
+</ul>
+<p>選擇能長期一致治理的架構。</p>
+<h3 id="104-breadcrumb">10.4 Breadcrumb</h3>
+<p>Breadcrumb 可幫助使用者理解位置及回到上層。Breadcrumb structured data 可額外描述這條路徑，影響其在搜尋結果中的呈現方式；但標記不是網站實際導覽的替代品，也不保證特殊呈現。</p>
+<h2 id="11">11. 實體模型與結構化資料不可混為一談</h2>
+<h3 id="111">11.1 實體模型是內容事實</h3>
+<p>先定義：</p>
+<pre><code class="language-text">這是什麼？
+具有哪些屬性？
+和哪些事物相關？
+哪些事實可被證明？
+誰負責更新？
+</code></pre>
+<h3 id="112">11.2 結構化資料是標記格式</h3>
+<p>結構化資料使用標準格式提供頁面意義的明確線索。JSON-LD、Microdata 與 RDFa 是格式；Schema.org 提供大量詞彙；Google 文件則定義 Google Search 支援哪些功能與規則。</p>
+<pre><code class="language-text">真實產品 = 實體
+價格與庫存 = 實體屬性
+頁面可見產品資訊 = 內容
+Product JSON-LD = 描述內容的機器標記
+Rich result = 可能的搜尋呈現
+</code></pre>
+<h3 id="113">11.3 一致性原則</h3>
+<p>結構化資料應：</p>
+<ul>
+<li>描述所在頁面的主要內容。</li>
+<li>與使用者看得到的資訊一致。</li>
+<li>使用正確、完整且可維護的屬性。</li>
+<li>遵循通用與功能特定規範。</li>
+<li>以 Rich Results Test、網址審查及 Search Console 報告驗證。</li>
+</ul>
+<p>有效標記只代表可能具備特定搜尋呈現資格，不保證 Google 顯示 rich result，也不保證排名提升。</p>
+<h3 id="114-cms-schema">11.4 概念混合：內容模型 × CMS schema × 結構化資料</h3>
+<p>最穩定的做法是由同一資料來源產生：</p>
+<pre><code class="language-text">CMS 中的產品價格
+├── 頁面可見價格
+├── 結構化資料 price
+├── 購物流程價格
+└── 分析事件中的產品資訊
+</code></pre>
+<p>若各處由人工分別維護，內容、標記與交易資料容易矛盾。</p>
+<h2 id="12">12. 內容架構與搜尋生命週期</h2>
+<p>架構不只是內容團隊的分類工作，它影響前章的整個搜尋生命週期。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>生命週期階段</th>
+<th>架構影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>探索</td>
+<td>重要頁面是否有可抓取內部連結</td>
+</tr>
+<tr>
+<td>檢索</td>
+<td>導覽是否生成大量低價值 URL</td>
+</tr>
+<tr>
+<td>渲染</td>
+<td>連結與主要內容是否依賴失敗的 JavaScript</td>
+</tr>
+<tr>
+<td>處理</td>
+<td>標題、內容、連結與結構化資料是否一致</td>
+</tr>
+<tr>
+<td>canonical</td>
+<td>重疊頁面與 URL 身分是否清楚</td>
+</tr>
+<tr>
+<td>索引</td>
+<td>每頁是否有獨立任務與可辨識價值</td>
+</tr>
+<tr>
+<td>呈現</td>
+<td>頁面是否符合查詢及情境</td>
+</tr>
+<tr>
+<td>成果</td>
+<td>使用者是否能沿路徑完成任務</td>
+</tr>
+</tbody>
+</table></div>
+<p>概念混合：<code>內容架構 × 技術 SEO</code></p>
+<p>內容團隊決定建立五十個高度相似頁面，會形成 canonical 與索引問題；工程團隊讓每個篩選組合產生 URL，也會形成內容治理問題。兩者不能在發布後才互相交接。</p>
+<h2 id="13">13. 中心—支援模型的正確使用</h2>
+<p>常見模型是 pillar/hub page 與 supporting pages，但不應僵化。</p>
+<h3 id="131">13.1 有效中心頁</h3>
+<p>有效中心頁依使用者選路，而非依「需要排名的最大關鍵字」建立：</p>
+<pre><code class="language-text">技術 SEO 中心
+├── 我是初學者：先理解搜尋生命週期
+├── 我正在稽核：進入技術稽核流程
+├── 我遇到索引問題：進入診斷樹
+├── 我管理大型網站：進入 URL 與抓取治理
+└── 我管理全球網站：進入語言與地區架構
+</code></pre>
+<h3 id="132">13.2 支援頁必須有獨立責任</h3>
+<p>支援頁不是為了湊數。它至少應具備一項：</p>
+<ul>
+<li>獨立任務。</li>
+<li>顯著不同的受眾或情境。</li>
+<li>需要專屬工具、證據或更新節奏。</li>
+<li>無法在中心頁中完整完成的深度。</li>
+</ul>
+<h3 id="133">13.3 雙向關係</h3>
+<pre><code class="language-text">中心頁 → 支援頁：分流與定義範圍
+支援頁 → 中心頁：回到主題脈絡
+支援頁 ↔ 支援頁：前置、比較或下一步
+支援頁 → 工具／產品：完成任務
+</code></pre>
+<p>單向從中心頁大量連出，不足以形成完整使用者旅程。</p>
+<h2 id="14">14. 全球主題架構：共享概念，不盲目共享頁面</h2>
+<p>全球 SEO 需要區分可全球共享的知識核心與必須在地化的需求層。</p>
+<h3 id="141">14.1 四層全球模型</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>可共享程度</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心概念</td>
+<td>通常較高</td>
+<td>canonical 的基本作用</td>
+</tr>
+<tr>
+<td>任務流程</td>
+<td>中等</td>
+<td>稽核步驟受工具與平台影響</td>
+</tr>
+<tr>
+<td>市場事實</td>
+<td>較低</td>
+<td>法規、貨幣、供應、競爭者</td>
+</tr>
+<tr>
+<td>語言表達</td>
+<td>不可只直譯</td>
+<td>查詢用語、語氣、實體名稱</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="142">14.2 全球內容決策</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;來源市場頁面契約&quot;] --&gt;|&quot;抽取穩定核心&quot;| C[&quot;共享概念模型&quot;]
+    C --&gt;|&quot;研究目標市場需求&quot;| M[&quot;市場任務模型&quot;]
+    M --&gt;|&quot;答案與產品相同&quot;| L[&quot;在地化共享頁型&quot;]
+    M --&gt;|&quot;答案、法規或產品不同&quot;| N[&quot;市場專屬頁面契約&quot;]
+    L --&gt;|&quot;品質與可用性驗證&quot;| V[&quot;發布候選&quot;]
+    N --&gt;|&quot;當地證據與責任驗證&quot;| V
+</code></pre>
+<h3 id="143">14.3 翻譯與在地化的差異</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>翻譯</th>
+<th>在地化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轉換語言</td>
+<td>重新驗證任務與答案</td>
+</tr>
+<tr>
+<td>保留來源結構</td>
+<td>可依當地決策流程重組</td>
+</tr>
+<tr>
+<td>常沿用來源實體</td>
+<td>使用當地熟悉實體與術語</td>
+</tr>
+<tr>
+<td>可能沿用 CTA</td>
+<td>確認當地產品、價格與法規可用</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="144-seo">14.4 概念混合：全球 SEO × 內容治理 × 產品能力</h3>
+<p>若產品不支援某國的付款、資料區域或法規要求，建立當地交易頁並不能完成使用者任務。搜尋能見度必須與實際產品能力同步。</p>
+<h2 id="15">15. 內容治理：架構不是一次性專案</h2>
+<h3 id="151">15.1 每個頁面需要責任資料</h3>
+<pre><code class="language-text">主要頁面契約
+主要受眾與市場
+內容 owner
+技術 owner（若有工具或資料）
+來源與證據
+最後實質審查日期
+預期更新觸發
+依賴頁面
+成功指標
+淘汰條件
+</code></pre>
+<h3 id="152">15.2 更新觸發，而非任意更新頻率</h3>
+<p>不同內容有不同觸發：</p>
+<ul>
+<li>法規變更。</li>
+<li>產品版本發布。</li>
+<li>價格或庫存變化。</li>
+<li>官方規範更新。</li>
+<li>Search Console 出現新的相關查詢族群。</li>
+<li>使用者持續在同一步失敗。</li>
+<li>頁面契約與產品能力不再一致。</li>
+</ul>
+<p>只修改日期而沒有實質更新，不能產生真正的新鮮價值。</p>
+<h3 id="153">15.3 內容生命週期</h3>
+<pre><code class="language-mermaid">flowchart LR
+    H[&quot;需求假設&quot;] --&gt;|&quot;通過證據門檻&quot;| D[&quot;設計頁面契約&quot;]
+    D --&gt;|&quot;建立內容或能力&quot;| P[&quot;發布&quot;]
+    P --&gt;|&quot;搜尋與使用者資料&quot;| M[&quot;監控&quot;]
+    M --&gt;|&quot;仍服務相同任務&quot;| U[&quot;更新&quot;]
+    M --&gt;|&quot;契約與他頁重疊&quot;| C[&quot;合併&quot;]
+    M --&gt;|&quot;任務已分化&quot;| S[&quot;拆分&quot;]
+    M --&gt;|&quot;需求或能力消失&quot;| R[&quot;淘汰／redirect&quot;]
+    U --&gt;|&quot;重新驗證&quot;| M
+    C --&gt;|&quot;重新驗證&quot;| M
+    S --&gt;|&quot;重新驗證&quot;| M
+</code></pre>
+<h2 id="16">16. 合併、重新定位與淘汰</h2>
+<h3 id="161">16.1 合併</h3>
+<p>適用於：多頁契約重疊，資料與連結分散。</p>
+<p>處理需包含：</p>
+<ul>
+<li>選擇完整代表頁。</li>
+<li>整合有價值且仍正確的內容。</li>
+<li>適當 redirect 舊 URL。</li>
+<li>更新內部連結、sitemap 與 canonical。</li>
+<li>保留必要分析對照。</li>
+</ul>
+<h3 id="162">16.2 重新定位</h3>
+<p>頁面可能收到與原契約不同、但符合業務的查詢族群。先確認這不是短期雜訊，再決定是否調整主要任務。</p>
+<h3 id="163">16.3 拆分</h3>
+<p>當一頁出現兩項互不相容的主要任務，且各自需要足夠證據、形態與下一步時才拆分。</p>
+<h3 id="164">16.4 淘汰</h3>
+<p>內容沒有流量不一定要刪除；先判斷：</p>
+<ul>
+<li>是否服務重要但低頻任務？</li>
+<li>是否為產品操作必要文件？</li>
+<li>是否有合規、支援或學習價值？</li>
+<li>是否缺乏發現路徑而非沒有需求？</li>
+<li>是否能合併至更完整頁面？</li>
+</ul>
+<p>SEO 指標不是內容存在價值的唯一標準。</p>
+<h2 id="17-seo">17. 混合案例：建立技術 SEO 知識中心</h2>
+<h3 id="171">17.1 錯誤起點</h3>
+<p>團隊匯出 10,000 個關鍵字，依搜尋量排序，要求每個關鍵字建立文章。</p>
+<p>可能結果：</p>
+<ul>
+<li><code>crawling meaning</code>、<code>what is crawling</code>、<code>crawl definition</code> 成為三頁。</li>
+<li><code>robots.txt</code> 頁同時承擔定義、語法、平台設定及除錯。</li>
+<li>Search Console、工具與服務頁沒有被納入任務路徑。</li>
+<li>全球版本直接機器翻譯。</li>
+</ul>
+<h3 id="172">17.2 正確建模</h3>
+<p>第一層：領域</p>
+<pre><code class="language-text">技術 SEO：協助團隊使重要內容可被搜尋系統穩定探索、處理、索引與呈現
+</code></pre>
+<p>第二層：主題</p>
+<pre><code class="language-text">搜尋生命週期
+URL 身分與 canonical
+渲染與內容交付
+網站架構與內部連結
+監控與診斷
+全球版本管理
+</code></pre>
+<p>第三層：任務</p>
+<pre><code class="language-text">理解 → 稽核 → 診斷 → 選擇控制機制 → 實作 → 驗證 → 監控
+</code></pre>
+<p>第四層：頁面職責</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>頁面</th>
+<th>主要任務</th>
+<th>形態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技術 SEO 中心</td>
+<td>選擇學習或工作路徑</td>
+<td>Hub</td>
+</tr>
+<tr>
+<td>搜尋生命週期</td>
+<td>建立共同模型</td>
+<td>概念指南</td>
+</tr>
+<tr>
+<td>未索引診斷</td>
+<td>定位失敗階段</td>
+<td>診斷樹</td>
+</tr>
+<tr>
+<td>robots.txt vs noindex</td>
+<td>選擇控制機制</td>
+<td>比較頁</td>
+</tr>
+<tr>
+<td>URL 稽核器</td>
+<td>找出 URL 群組問題</td>
+<td>工具</td>
+</tr>
+<tr>
+<td>稽核服務</td>
+<td>評估是否需要專家支援</td>
+<td>商業頁</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="173">17.3 連結關係</h3>
+<pre><code class="language-text">概念頁 → 診斷頁：從理解進入問題處理
+診斷頁 → 比較頁：選擇正確控制機制
+比較頁 → 實作文件：執行設定
+實作文件 → 驗證工具：確認結果
+工具 → 服務頁：複雜情況尋求協助
+所有深層頁 → Hub：回到整體脈絡
+</code></pre>
+<h3 id="174">17.4 成果模型</h3>
+<ul>
+<li>架構結果：重要頁有明確契約與至少一條有效發現路徑。</li>
+<li>搜尋結果：相關查詢由預期頁面承接，重疊降低。</li>
+<li>使用者結果：任務完成率提高，往返搜尋降低。</li>
+<li>業務結果：高複雜度任務自然進入工具或服務。</li>
+<li>維護結果：內容 owner 能依觸發更新，而非任意重寫。</li>
+</ul>
+<p>此案例混合：</p>
+<p><code>查詢資料 × 領域模型 × 教學設計 × 內部連結 × 工具產品 × 商業旅程</code></p>
+<h2 id="18">18. 架構稽核方法</h2>
+<h3 id="181">18.1 建立頁面清單</h3>
+<p>每列至少包含：</p>
+<pre><code class="language-text">URL
+頁面標題
+頁面職責
+主要任務
+目標市場／語言
+canonical
+索引狀態
+內部連入／連出
+自然搜尋查詢族群
+站內成果
+owner
+最後審查日期
+</code></pre>
+<h3 id="182">18.2 找出五種結構問題</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>訊號</th>
+<th>處理方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>孤立</td>
+<td>重要頁沒有正常內部連入</td>
+<td>建立合理路徑或重新評估價值</td>
+</tr>
+<tr>
+<td>重疊</td>
+<td>多頁服務相同契約</td>
+<td>合併或明確分工</td>
+</tr>
+<tr>
+<td>過載</td>
+<td>一頁承擔多個不相容任務</td>
+<td>拆分並建立旅程</td>
+</tr>
+<tr>
+<td>斷路</td>
+<td>有內容但沒有下一步</td>
+<td>加入任務連續連結</td>
+</tr>
+<tr>
+<td>空缺</td>
+<td>重要任務沒有頁面或能力承接</td>
+<td>設計最合適交付物</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="183">18.3 關係矩陣</h3>
+<p>對每個頁面回答：</p>
+<ul>
+<li>上層主題是什麼？</li>
+<li>前置概念是什麼？</li>
+<li>主要任務是什麼？</li>
+<li>下一步是什麼？</li>
+<li>哪些頁面可能重疊？</li>
+<li>依賴哪些資料、產品或官方來源？</li>
+</ul>
+<h3 id="184">18.4 不要只用爬蟲資料決策</h3>
+<p>爬蟲能顯示 URL、狀態碼與連結，但無法單獨判斷：</p>
+<ul>
+<li>真正的使用者任務。</li>
+<li>內容是否可信。</li>
+<li>全球市場答案是否相同。</li>
+<li>頁面是否產生產品或業務成果。</li>
+</ul>
+<p>必須混合搜尋資料、站內行為、產品研究、內容審查及技術證據。</p>
+<h2 id="19">19. 衡量內容架構</h2>
+<h3 id="191">19.1 覆蓋不是頁面數</h3>
+<pre><code class="language-text">錯誤覆蓋率 = 已發布頁數／關鍵字數
+較佳覆蓋率 = 有適當交付物承接的重要任務／已確認重要任務
+</code></pre>
+<h3 id="192">19.2 四層架構指標</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>指標範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>結構</td>
+<td>孤立重要頁、重疊契約、無 owner 頁面</td>
+</tr>
+<tr>
+<td>搜尋</td>
+<td>預期頁面承接率、有效索引、查詢重疊</td>
+</tr>
+<tr>
+<td>使用者</td>
+<td>任務路徑完成、返回搜尋、站內搜尋失敗</td>
+</tr>
+<tr>
+<td>維護</td>
+<td>過期內容、更新 SLA、資料一致性錯誤</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="193">19.3 預期頁面承接率</h3>
+<p>對已定義的查詢族群，檢查主要曝光是否由預期契約頁承接：</p>
+<pre><code class="language-text">預期頁面承接率
+= 由預期頁面取得的相關曝光
+  / 該查詢群組總相關曝光
+</code></pre>
+<p>這是站方診斷指標，不是 Google 指標或排名公式。低承接率可能表示頁面重疊、契約不符、技術問題或搜尋系統選擇不同代表頁，必須進一步診斷。</p>
+<h2 id="20">20. 可重現的內容架構流程</h2>
+<h3 id="1_1">步驟 1：定義範圍</h3>
+<p>選擇單一產品、主題或市場，不一次重構全站。</p>
+<h3 id="2_1">步驟 2：收集證據</h3>
+<ul>
+<li>Search Console 查詢與頁面。</li>
+<li>站內搜尋及客服問題。</li>
+<li>現有頁面、產品、工具與文件。</li>
+<li>搜尋結果形態。</li>
+<li>領域專家與第一手資料。</li>
+</ul>
+<h3 id="3_1">步驟 3：建立詞彙與關係</h3>
+<p>先定義概念、實體、屬性與關係，標記未知與爭議，不把推論偽裝成事實。</p>
+<h3 id="4_1">步驟 4：建立任務地圖</h3>
+<p>依理解、評估、選擇、執行、診斷及維護排列任務與依賴。</p>
+<h3 id="5_1">步驟 5：盤點頁面契約</h3>
+<p>每個現有頁面指定一項主要責任；找出重疊、過載、孤立、斷路及空缺。</p>
+<h3 id="6_1">步驟 6：設計最小架構變更</h3>
+<p>一次只處理最高槓桿問題，例如合併三個重複概念頁並修正內部連結。</p>
+<h3 id="7_1">步驟 7：驗證</h3>
+<ul>
+<li>URL、redirect、canonical、sitemap 是否一致。</li>
+<li>重要頁是否有可抓取連結。</li>
+<li>查詢是否由預期頁面承接。</li>
+<li>使用者是否能完成任務。</li>
+<li>維護責任是否清楚。</li>
+</ul>
+<h2 id="21">21. 常見錯誤與修正</h2>
+<h3 id="topic-cluster">錯誤一：Topic cluster 等於固定模板</h3>
+<p>修正：依領域、任務、頁面職責與關係建模，不強迫每個主題一個 pillar 加固定篇數。</p>
+<h3 id="_2">錯誤二：每個關鍵字建立一頁</h3>
+<p>修正：以頁面契約與任務相容性決定顆粒度。</p>
+<h3 id="_3">錯誤三：實體越多，排名越高</h3>
+<p>修正：實體模型用於準確描述事物與關係；不要宣稱未公開的實體密度排名公式。</p>
+<h3 id="schemaorg">錯誤四：加 Schema.org 就建立了知識圖譜</h3>
+<p>修正：先有真實、可見且一致的內容資料，再用支援標記描述；有效標記不保證 rich result。</p>
+<h3 id="_4">錯誤五：內部連結越多越好</h3>
+<p>修正：每條連結應服務發現、前置知識、語意關係或任務下一步。</p>
+<h3 id="url">錯誤六：URL 目錄就是網站架構</h3>
+<p>修正：架構同時包含頁面契約、導覽、連結、資料及責任；URL 只是一種表示。</p>
+<h3 id="hub">錯誤七：Hub 只是一頁連結清單</h3>
+<p>修正：中心頁應定義範圍、解釋關係並協助不同使用者選路。</p>
+<h3 id="_5">錯誤八：全球架構直接複製後翻譯</h3>
+<p>修正：共享穩定概念，但重新驗證當地語言、任務、答案、產品與法規。</p>
+<h3 id="_6">錯誤九：沒有流量就刪除</h3>
+<p>修正：同時評估支援、合規、產品、低頻高價值任務及發現問題。</p>
+<h3 id="_7">錯誤十：架構完成後不再維護</h3>
+<p>修正：為頁面指定 owner、更新觸發、依賴與淘汰條件。</p>
+<h2 id="22">22. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;領域邊界&quot;] --&gt;|&quot;限制值得服務的範圍&quot;| T[&quot;主題地圖&quot;]
+    T --&gt;|&quot;定義事物&quot;| E[&quot;實體與概念&quot;]
+    E --&gt;|&quot;描述特徵&quot;| AT[&quot;屬性&quot;]
+    E --&gt;|&quot;連接事物&quot;| R[&quot;關係&quot;]
+    Q[&quot;查詢與使用者證據&quot;] --&gt;|&quot;歸納&quot;| I[&quot;意圖與任務&quot;]
+    I --&gt;|&quot;映射到領域知識&quot;| P[&quot;頁面契約&quot;]
+    T --&gt;|&quot;提供知識範圍&quot;| P
+    P --&gt;|&quot;選擇交付形態&quot;| F[&quot;指南、工具、實體頁、商業頁&quot;]
+    F --&gt;|&quot;組成&quot;| C[&quot;內容架構&quot;]
+    C --&gt;|&quot;由導覽與內部連結表達&quot;| N[&quot;可發現路徑&quot;]
+    C --&gt;|&quot;由 URL 與 breadcrumb 輔助&quot;| N
+    F --&gt;|&quot;可見事實&quot;| SD[&quot;結構化資料&quot;]
+    SD --&gt;|&quot;提供明確機器線索&quot;| S[&quot;搜尋理解與呈現資格&quot;]
+    N --&gt;|&quot;支援搜尋生命週期&quot;| S
+    S --&gt;|&quot;產生搜尋證據&quot;| M[&quot;衡量&quot;]
+    F --&gt;|&quot;產生任務成果&quot;| M
+    M --&gt;|&quot;更新、合併、拆分或淘汰&quot;| C
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">可持續內容架構
+= 明確領域邊界
+× 真實使用者任務
+× 準確概念與實體關係
+× 單一清楚頁面職責
+× 可抓取且有意義的連結路徑
+× 一致內容與資料
+× 搜尋及使用者成果驗證
+× 長期治理責任
+</code></pre>
+<h2 id="23">23. 章末檢核</h2>
+<ul>
+<li>主題、實體、屬性、關係與查詢群組有何不同？</li>
+<li>主題地圖與任務地圖各回答什麼問題？</li>
+<li>為何內容群組不應套用固定 pillar 模板？</li>
+<li>頁面職責如何影響合併與拆分？</li>
+<li>導覽、內部連結及錨文字如何表達關係？</li>
+<li>URL 目錄與真正內容架構有何差異？</li>
+<li>實體模型與結構化資料為何不可混為一談？</li>
+<li>全球網站中，哪些內容可共享，哪些必須重新驗證？</li>
+<li>如何判斷頁面應更新、重新定位、合併或淘汰？</li>
+<li>為何頁面數不能代表任務覆蓋率？</li>
+</ul>
+<h2 id="_8">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" target="_blank" rel="noopener noreferrer">Google Search Central — SEO Starter Guide</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" target="_blank" rel="noopener noreferrer">Google Search Central — Make your links crawlable</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/url-structure" target="_blank" rel="noopener noreferrer">Google Search Central — URL structure best practices</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/structured-data/breadcrumb" target="_blank" rel="noopener noreferrer">Google Search Central — Breadcrumb structured data</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data" target="_blank" rel="noopener noreferrer">Google Search Central — Introduction to structured data markup</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Consolidate duplicate URLs</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">Google Search Central — Creating helpful, reliable, people-first content</a></li>
+<li><a href="https://schema.org/docs/documents.html" target="_blank" rel="noopener noreferrer">Schema.org — Documentation</a></li>
+</ul>
+<p>本章的主題地圖、任務地圖、頁面職責與承接率是站方的研究及治理模型，不是 Google 公開的排名公式。官方來源支持的是邏輯組織、可抓取連結、描述性錨文字、URL、breadcrumb、canonical 與結構化資料等具體實務；對搜尋系統未公開的內部實體理解方式，不應過度推論。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.5.0 — 申報、觸發複核與退出" />
+  <title>6.5.0 — 申報、觸發複核與退出 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/6.5.0-reporting-trigger-review-and-exit.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.5.0 — 申報、觸發複核與退出</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#6501">6.5.0.1 本章成果</a></li><li><a href="#6502">6.5.0.2 適用與不適用</a></li><li><a href="#6503">6.5.0.3 分析框架</a><ul><li><a href="#65031-reporting-calendar">6.5.0.3.1 Reporting Calendar 欄位</a></li><li><a href="#65032">6.5.0.3.2 申報狀態</a></li><li><a href="#65033-trigger-taxonomy">6.5.0.3.3 Trigger taxonomy</a></li><li><a href="#65034-trigger">6.5.0.3.4 Trigger 等級</a></li><li><a href="#65035-exit-unwind">6.5.0.3.5 Exit / Unwind 組成</a></li></ul></li><li><a href="#6504">6.5.0.4 逐步操作（實際操作）</a></li><li><a href="#6505">6.5.0.5 風險與失敗模式</a></li><li><a href="#6506">6.5.0.6 成立後檢查</a></li><li><a href="#6507">6.5.0.7 退出或重評</a></li><li><a href="#6508">6.5.0.8 術語解釋</a></li><li><a href="#6509">6.5.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="650">6.5.0 — 申報、觸發複核與退出</h1>
+<ul>
+<li>版本：<code>6.5.0</code></li>
+<li>層級：架構成立後的生命週期控制</li>
+<li>前置章節：<a href="6.4.0-execution-four-eyes-and-reconciliation.html">6.4.0 執行、四眼核准與對帳</a></li>
+<li>適用法域：所有人、實體、信託、帳戶、資產及服務提供者具實質連結的法域</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：專案團隊維護義務與證據日曆；實際法律、稅務、監管或移民提交由依法負責或獲正式授權的人員完成</li>
+<li>下一步：<a href="6.6.0-state-machine-and-gates.html">6.6.0 狀態機與閘門</a></li>
+</ul>
+<h2 id="6501">6.5.0.1 本章成果</h2>
+<p>本章使架構在成立後持續可治理，產出：</p>
+<ul>
+<li><code>Reporting Calendar</code>：按法域、責任人、截止日及觸發事件管理申報。</li>
+<li><code>Trigger Register</code>：偵測事實、法律、提供者及風險變更。</li>
+<li><code>Exit / Unwind Plan</code>：在開始時即定義如何合法停止、移轉、清算或關閉安排。</li>
+</ul>
+<p>本章將<code>已準備</code>、<code>已簽署</code>、<code>已提交</code>、<code>已接受</code>及<code>已繳納</code>視為不同狀態，任何一項不得推定下一項已完成。</p>
+<h2 id="6502">6.5.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>稅務、CRS／FATCA、公司、信託、實益擁有人、移民及監管申報。</li>
+<li>年度帳目、受益分配、董事／受託人決議及持續實質要求。</li>
+<li>客戶、家族、資產、控制、居住、法規及提供者變更。</li>
+<li>帳戶、服務、公司、信託或其他安排的退出與後續義務。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>由專案團隊自行決定法定期限或申報內容。</li>
+<li>將行事曆提醒視為已提交證據。</li>
+<li>因沒有收到客戶通知而推定事實沒有改變。</li>
+<li>為避開申報、債權人、法院、調查或制裁而設計退出。</li>
+<li>在所有權、受益權、負債、稅務或法律保全未釐清時分配資產。</li>
+</ul>
+<h2 id="6503">6.5.0.3 分析框架</h2>
+<h3 id="65031-reporting-calendar">6.5.0.3.1 Reporting Calendar 欄位</h3>
+<pre><code class="language-text">Obligation-ID
+Jurisdiction
+Person / Entity / Trust / Account
+Authority
+Legal source and last verified date
+Obligation type
+Tax period or triggering event
+Statutory due date
+Internal preparation date
+Responsible filer
+Independent approver
+Submission channel
+Supporting documents
+Status
+Submission receipt
+Payment / assessment evidence
+Correction deadline
+Retention date
+Trigger dependencies
+</code></pre>
+<p>每一 Obligation-ID 必須由相關法域專業人士確認法律來源、責任主體及期限。</p>
+<h3 id="65032">6.5.0.3.2 申報狀態</h3>
+<pre><code class="language-mermaid">flowchart LR
+    I[&quot;Identified&quot;] --&gt;|&quot;owner and legal source confirmed&quot;| P[&quot;Preparing&quot;]
+    P --&gt;|&quot;data complete&quot;| R[&quot;Ready for Review&quot;]
+    R --&gt;|&quot;independent approval&quot;| S[&quot;Submitted&quot;]
+    S --&gt;|&quot;authority receipt obtained&quot;| A[&quot;Acknowledged&quot;]
+    A --&gt;|&quot;assessment or payment complete&quot;| C[&quot;Closed for Period&quot;]
+    S --&gt;|&quot;rejected or correction required&quot;| X[&quot;Correction&quot;]
+    X --&gt;|&quot;resubmitted&quot;| S
+</code></pre>
+<h3 id="65033-trigger-taxonomy">6.5.0.3.3 Trigger taxonomy</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人與家庭</td>
+<td>居住、稅務居民、公民、婚姻、死亡、失能、出生、受益人</td>
+</tr>
+<tr>
+<td>所有權與控制</td>
+<td>股東、董事、UBO、受託人、保護人、投資管理人、簽署權</td>
+</tr>
+<tr>
+<td>資產與負債</td>
+<td>新帳戶、重大取得／處分、貸款、擔保、抵押、流動性</td>
+</tr>
+<tr>
+<td>合規與法律</td>
+<td>PEP、制裁、負面資訊、訴訟、稅務／監管調查、法院命令</td>
+</tr>
+<tr>
+<td>申報與稅務</td>
+<td>CRS／FATCA 分類、TIN、自我證明、條約或期限改變</td>
+</tr>
+<tr>
+<td>提供者</td>
+<td>牌照、信用、合併、停業、服務範圍、資料外洩</td>
+</tr>
+<tr>
+<td>產品與操作</td>
+<td>到期、贖回限制、未交收、追繳、契約違約、對帳差異</td>
+</tr>
+<tr>
+<td>法規</td>
+<td>法律、條約、監管指引、制裁名單或官方實務變更</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="65034-trigger">6.5.0.3.4 Trigger 等級</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>等級</th>
+<th>內部處理目標</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>critical</code></td>
+<td>立即</td>
+<td>凍結受影響工作流並升級</td>
+</tr>
+<tr>
+<td><code>high</code></td>
+<td>一個工作日內分流</td>
+<td>指定 owner、專業範圍及臨時控制</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td>五個工作日內評估</td>
+<td>更新事實及決定是否重簽</td>
+</tr>
+<tr>
+<td><code>low</code></td>
+<td>下一次定期覆核</td>
+<td>納入週期性更新</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上只是內部目標，不是法定期限；任何更短的法定或 provider 期限優先。</p>
+<h3 id="65035-exit-unwind">6.5.0.3.5 Exit / Unwind 組成</h3>
+<ul>
+<li>退出原因、合法決策人及授權。</li>
+<li>cut-off 日期的資產、負債、權限、合約及未決操作。</li>
+<li>法律、稅務、監管、受益人、債權人及法院限制。</li>
+<li>通知期、流動性、估值、費用、稅項及交收條件。</li>
+<li>Provider 正式退出或移轉程序。</li>
+<li>最終對帳、未決申報及後續責任移交。</li>
+<li>帳戶、實體、信託或服務關係的合法關閉證據。</li>
+<li>系統與資料室撤權、資料保存、legal hold 及合法刪除。</li>
+</ul>
+<h2 id="6504">6.5.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建立義務清單</td>
+<td>法域專業人士、申報協調人</td>
+<td>從所有 memo、實體、帳戶、信託及資產抽取義務</td>
+<td>Obligation register</td>
+<td>所有義務有法律來源</td>
+<td>期限、責任主體或法域未被專業確認</td>
+</tr>
+<tr>
+<td>指定申報責任</td>
+<td>客戶、專業人士</td>
+<td>指定 preparer、reviewer、filer 及 payer</td>
+<td>RACI、正式授權</td>
+<td>每個狀態有唯一 owner</td>
+<td>提交人未獲授權或無相應資格</td>
+</tr>
+<tr>
+<td>建立雙時鐘</td>
+<td>申報協調人</td>
+<td>同時管理固定日曆期限與事件觸發期限</td>
+<td>Calendar、trigger linkage</td>
+<td>定期與事件義務均可見</td>
+<td>只建立年度提醒而忽略事件義務</td>
+</tr>
+<tr>
+<td>準備與核准</td>
+<td>實際申報人、獨立 reviewer</td>
+<td>收集資料、交叉核對其他法域申報及取得簽署</td>
+<td>Workpapers、approval</td>
+<td>申報內容與事實一致</td>
+<td>稅務居民、分類、數字或所有權有矛盾</td>
+</tr>
+<tr>
+<td>正式提交</td>
+<td>獲授權 filer</td>
+<td>使用主管機關正式渠道提交並取得回執</td>
+<td>Filing receipt</td>
+<td>狀態可標為 Submitted</td>
+<td>只有草稿、截圖或電郵未獲正式接收</td>
+</tr>
+<tr>
+<td>完成後續</td>
+<td>責任人</td>
+<td>追蹤評稅、付款、補件、修正及通知</td>
+<td>Assessment、payment、correction receipt</td>
+<td>當期義務完整結案</td>
+<td>被拒絕、逾期或需修正卻未升級</td>
+</tr>
+<tr>
+<td>蒐集 triggers</td>
+<td>案件負責人、客戶、providers</td>
+<td>使用客戶定期確認、provider 通知與官方 law watch</td>
+<td>Trigger register</td>
+<td>變更可被主動發現</td>
+<td>客戶拒絕更新或來源監測中斷</td>
+</tr>
+<tr>
+<td>分級與凍結</td>
+<td>合規負責人</td>
+<td>分級事件，凍結受影響 gate，指定專業 owner</td>
+<td>Trigger-ID、freeze record</td>
+<td>重大事件不會帶病執行</td>
+<td>critical 事件仍允許操作</td>
+</tr>
+<tr>
+<td>重做分析</td>
+<td>Fact-find、專業人士</td>
+<td>更新 Fact Snapshot、CDD、memo、Decision-ID 及 sign-off</td>
+<td>Refreshed evidence chain</td>
+<td>新事實有完整新核准</td>
+<td>沿用舊意見或未處理法域衝突</td>
+</tr>
+<tr>
+<td>啟動退出</td>
+<td>客戶合法決策人、退出負責人</td>
+<td>建立 cut-off inventory，取得法律與稅務退出意見</td>
+<td>Exit-ID、approved plan</td>
+<td>退出有合法順序與責任</td>
+<td>權利、負債、受益、制裁或 legal hold 未釐清</td>
+</tr>
+<tr>
+<td>執行退出</td>
+<td>客戶、專業人士、providers</td>
+<td>客戶直接指示 provider；完成通知、清償、移轉、關閉及申報</td>
+<td>Provider confirmations、filings</td>
+<td>安排合法停止或轉移</td>
+<td>要求專案團隊代客操作或規避合法義務</td>
+</tr>
+<tr>
+<td>最終結案</td>
+<td>對帳人、資料管理人</td>
+<td>最終對帳、撤權、移交義務、保存與合法刪除</td>
+<td>Closure pack</td>
+<td>無孤兒資產、權限或義務</td>
+<td>無法對帳或仍有未決申報與責任</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6505">6.5.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把「已準備」當成「已提交」</td>
+<td>漏報與逾期</td>
+<td>分離狀態並要求主管機關回執</td>
+</tr>
+<tr>
+<td>只按年度複核</td>
+<td>事件義務長期未處理</td>
+<td>建立雙時鐘與 trigger register</td>
+</tr>
+<tr>
+<td>法律來源沒有 last verified date</td>
+<td>規則改變後仍沿用舊期限</td>
+<td>每項 Obligation-ID 記錄來源與查核日</td>
+</tr>
+<tr>
+<td>多法域申報內容不一致</td>
+<td>調查、補稅或處罰風險</td>
+<td>提交前進行 cross-return consistency review</td>
+</tr>
+<tr>
+<td>客戶未通知被當成「無變更」</td>
+<td>事實資料失真</td>
+<td>定期取得明確 no-change attestation</td>
+</tr>
+<tr>
+<td>制裁疑似命中立即當成確定命中</td>
+<td>不當阻斷或錯誤判定</td>
+<td>先凍結，交由合規／法律確認是否為真實命中及適用措施</td>
+</tr>
+<tr>
+<td>出現債權人後倉促退出</td>
+<td>可能構成不當移轉或妨礙執行</td>
+<td>立即停止並取得相關法域法律意見</td>
+</tr>
+<tr>
+<td>關閉帳戶後刪除所有紀錄</td>
+<td>無法回應申報、爭議或調查</td>
+<td>依保存規則與 legal hold 建立 archive manifest</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6506">6.5.0.6 成立後檢查</h2>
+<ul>
+<li>每項 Obligation-ID 有當期法律來源、責任人及正式到期日。</li>
+<li>所有提交都有主管機關回執，而非只有內部完成標記。</li>
+<li>付款、評稅、補件與修正均與原 filing 建立關聯。</li>
+<li>客戶已按風險頻率提供 no-change 或 change attestation。</li>
+<li>官方規則、制裁及 provider status 的監測來源仍可用。</li>
+<li>所有 critical/high triggers 有 owner、凍結、專業評估及結案證據。</li>
+<li>退出計畫仍反映現有資產、合約、受益人、負債及流動性。</li>
+<li>已關閉安排沒有孤兒帳戶、殘留授權、未結申報或未處理資料。</li>
+</ul>
+<h2 id="6507">6.5.0.7 退出或重評</h2>
+<p>退出不是單一交易，而是以下完成條件的集合：</p>
+<pre><code class="language-text">合法決定
+  + 法律／稅務退出意見
+  + Provider 正式執行
+  + 所有負債與費用處理
+  + 最終三方對帳
+  + 申報與後續義務移交
+  + 權限撤銷
+  + 證據保存或合法刪除
+</code></pre>
+<p>以下情況不得繼續分配、移轉或關閉：</p>
+<ul>
+<li>所有權、受益權、簽署權或客戶能力有爭議。</li>
+<li>存在法院命令、legal hold、制裁、凍結或調查限制。</li>
+<li>已知或可合理預見的債權人權利尚未由律師確認。</li>
+<li>稅務、貸款、擔保、費用或其他負債未釐清。</li>
+<li>退出目的、目的帳戶或接收人無法合理說明。</li>
+<li>最終資產與現金無法對帳。</li>
+</ul>
+<h2 id="6508">6.5.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Obligation-ID</code></td>
+<td>單一申報、通知、付款或持續義務的識別碼</td>
+</tr>
+<tr>
+<td><code>Reporting Calendar</code></td>
+<td>記錄義務、法律來源、責任人、狀態及證據的正式日曆</td>
+</tr>
+<tr>
+<td><code>Trigger</code></td>
+<td>使既有事實、決定、意見或控制需要重評的事件</td>
+</tr>
+<tr>
+<td><code>No-change attestation</code></td>
+<td>客戶對指定期間沒有重大事實變更所作的明確確認</td>
+</tr>
+<tr>
+<td><code>Double clock</code></td>
+<td>同時管理固定日期與事件發生後期限</td>
+</tr>
+<tr>
+<td><code>Cut-off inventory</code></td>
+<td>在指定退出日期鎖定的資產、負債、權限與未決事項清單</td>
+</tr>
+<tr>
+<td><code>Unwind</code></td>
+<td>依合法程序撤銷、移轉、清算或關閉既有安排</td>
+</tr>
+<tr>
+<td><code>Closure pack</code></td>
+<td>證明退出、對帳、申報、撤權及保存已完成的結案證據集</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6509">6.5.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">OECD Consolidated Text of the Common Reporting Standard 2025</a></li>
+<li><a href="https://www.iras.gov.sg/taxes/international-tax/common-reporting-standard-%28crs%29/crs-overview-and-latest-developments" target="_blank" rel="noopener noreferrer">IRAS Common Reporting Standard Overview and Latest Developments</a></li>
+<li><a href="https://www.iras.gov.sg/taxes/international-tax/international-tax-agreements-concluded-by-singapore/exchange-of-information-arrangements" target="_blank" rel="noopener noreferrer">IRAS Exchange of Information Arrangements</a></li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Peps-r12-r22.html" target="_blank" rel="noopener noreferrer">FATF Guidance on Politically Exposed Persons</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.4.0 — 內部連結與頁面重要性工程：把內容架構轉成可發現的任務路徑" />
+  <title>1.4.0 — 內部連結與頁面重要性工程：把內容架構轉成可發現的任務路徑 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.4.0-internal-linking-page-importance.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.4.0 — 內部連結與頁面重要性工程：把內容架構轉成可發現的任務路徑</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 內部連結是架構的執行層</a></li><li><a href="#2">2. 連結的技術契約</a><ul><li><a href="#21">2.1 可抓取連結的必要元素</a></li><li><a href="#22-javascript">2.2 JavaScript 可以增強，不應隱藏核心路徑</a></li><li><a href="#23-web">2.3 概念混合：可抓取性 × Web 可存取性 × 漸進增強</a></li></ul></li><li><a href="#3">3. 內部連結的七種職責</a><ul><li><a href="#31">3.1 全域導覽不是全站頁面清單</a></li><li><a href="#32">3.2 脈絡連結不是「相關文章」替代品</a></li><li><a href="#33">3.3 任務連結應延續成果</a></li></ul></li><li><a href="#4">4. 頁面重要性是多維決策</a><ul><li><a href="#41">4.1 不應使用單一分數自動決策</a></li><li><a href="#42">4.2 概念混合：頁面重要性 × 連結配置 × 維護資源</a></li></ul></li><li><a href="#5">5. 錨文字與周圍脈絡</a><ul><li><a href="#51">5.1 錨文字品質</a></li><li><a href="#52">5.2 周圍文字建立關係</a></li><li><a href="#53">5.3 不要機械化精準匹配</a></li><li><a href="#54">5.4 圖片連結</a></li></ul></li><li><a href="#6">6. 連結位置與顯著性</a><ul><li><a href="#61">6.1 以使用者需要決定位置</a></li><li><a href="#62">6.2 隱藏與互動式導覽</a></li><li><a href="#63">6.3 概念混合：連結顯著性 × 視覺層級 × 資訊氣味</a></li></ul></li><li><a href="#7">7. 點擊深度不是唯一架構指標</a><ul><li><a href="#71">7.1 深度的限制</a></li><li><a href="#72">7.2 更完整的可達性模型</a></li><li><a href="#73-hub">7.3 Hub 的真正作用</a></li></ul></li><li><a href="#8">8. 孤立頁與半孤立頁</a><ul><li><a href="#81-orphan-page">8.1 孤立頁 (Orphan page)</a></li><li><a href="#82">8.2 半孤立頁</a></li><li><a href="#83">8.3 孤立頁處理決策</a></li></ul></li><li><a href="#9">9. 連結過載與樣板膨脹</a><ul><li><a href="#91">9.1 過載來源</a></li><li><a href="#92">9.2 過載的跨領域成本</a></li><li><a href="#93">9.3 修正順序</a></li></ul></li><li><a href="#10">10. 分頁與「載入更多」</a><ul><li><a href="#101">10.1 分頁基本契約</a></li><li><a href="#102-infinite-scroll">10.2 Infinite scroll 的可搜尋降級</a></li><li><a href="#103">10.3 概念混合：分頁 × 產品探索 × 搜尋發現</a></li></ul></li><li><a href="#11-faceted-navigation-url">11. Faceted navigation 與 URL 空間</a><ul><li><a href="#111">11.1 先分三類</a></li><li><a href="#112">11.2 若不需要搜尋呈現</a></li><li><a href="#113">11.3 若允許抓取</a></li><li><a href="#114-nofollow">11.4 nofollow 的限制</a></li></ul></li><li><a href="#12-canonicalredirect">12. Canonical、redirect 與內部連結一致性</a><ul><li><a href="#121">12.1 訊號衝突</a></li><li><a href="#122">12.2 修正原則</a></li></ul></li><li><a href="#13">13. 全球網站的內部連結</a><ul><li><a href="#131">13.1 語言切換器不是自動翻譯器</a></li><li><a href="#132-hub-hub">13.2 全球 Hub 與市場 Hub</a></li><li><a href="#133">13.3 概念混合：內部連結 × 全球在地化 × 產品可用性</a></li></ul></li><li><a href="#14">14. 外部連結與信任邊界</a><ul><li><a href="#141">14.1 正常外部引用</a></li><li><a href="#142">14.2 關係屬性</a></li><li><a href="#143">14.3 概念混合：連結 × 編輯責任 × 商業揭露</a></li></ul></li><li><a href="#15">15. 內部連結稽核資料模型</a><ul><li><a href="#151">15.1 為何不能只計數</a></li></ul></li><li><a href="#16">16. 診斷流程</a></li><li><a href="#17">17. 驗證證據</a><ul><li><a href="#171">17.1 技術證據</a></li><li><a href="#172">17.2 使用者證據</a></li><li><a href="#173">17.3 商業與維護證據</a></li><li><a href="#174">17.4 不可直接證明</a></li></ul></li><li><a href="#18">18. 可重現的連結改善實驗</a><ul><li><a href="#1_1">步驟 1：選擇單一任務群組</a></li><li><a href="#2_1">步驟 2：定義預期路徑</a></li><li><a href="#3_1">步驟 3：建立基線</a></li><li><a href="#4_1">步驟 4：實作最小完整改動</a></li><li><a href="#5_1">步驟 5：技術驗證</a></li><li><a href="#6_1">步驟 6：等待及觀察</a></li><li><a href="#7_1">步驟 7：決策</a></li></ul></li><li><a href="#19">19. 混合案例：大型電商分類與商品發現</a><ul><li><a href="#191">19.1 現況</a></li><li><a href="#192">19.2 根因圖</a></li><li><a href="#193">19.3 整合方案</a></li><li><a href="#194">19.4 概念混合</a></li><li><a href="#195">19.5 成功門檻</a></li></ul></li><li><a href="#20">20. 常見錯誤與修正</a><ul><li><a href="#_2">錯誤一：更多內部連結一定更好</a></li><li><a href="#_3">錯誤二：使用完全相同錨文字建立權重</a></li><li><a href="#footer">錯誤三：Footer 連結解決所有孤立頁</a></li><li><a href="#_4">錯誤四：所有頁都必須三次點擊到達</a></li><li><a href="#javascript">錯誤五：JavaScript 看得到就等於可抓取</a></li><li><a href="#infinite-scroll">錯誤六：Infinite scroll 自動暴露全部商品</a></li><li><a href="#canonical">錯誤七：所有分頁 canonical 到第一頁</a></li><li><a href="#canonical-facet">錯誤八：canonical 可以阻止 facet 抓取</a></li><li><a href="#nofollow-url">錯誤九：nofollow 能完整封閉 URL 空間</a></li><li><a href="#_5">錯誤十：內部連結數就是頁面重要性</a></li><li><a href="#pagerank">錯誤十一：排名上升證明 PageRank 分配公式</a></li><li><a href="#footer_1">錯誤十二：全球 Footer 列國家等於全球架構</a></li></ul></li><li><a href="#21_1">21. 本章概念總圖</a></li><li><a href="#22">22. 章末檢核</a></li><li><a href="#_6">參考來源</a></li></ul>
+      </details>
+<h1 id="140">1.4.0 — 內部連結與頁面重要性工程：把內容架構轉成可發現的任務路徑</h1>
+<p>版本：<code>1.4.0</code></p>
+<p>層級：中階</p>
+<p>前置章節：<a href="1.3.0-topic-entities-content-architecture.html">1.3.0 — 主題模型、實體與內容架構</a></p>
+<p>延伸概念：前章「內部連結 × 前置知識 × 任務下一步」</p>
+<p>下一步：深入「內容品質、證據與信任系統」，或延伸「大型網站抓取與 URL 空間治理」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>區分導覽連結、脈絡連結、任務連結、breadcrumb、分頁連結與索引控制。</li>
+<li>將頁面重要性拆成業務價值、使用者任務、架構角色、搜尋需求與維護責任，而非只看流量。</li>
+<li>設計可抓取、可理解、可使用且不製造無限 URL 空間的內部連結系統。</li>
+<li>以錨文字、周圍文字、連結目的與頁面契約共同表達頁面關係。</li>
+<li>診斷孤立頁、連結過載、錯誤 canonical、分頁斷鏈、facet 爆炸及 JavaScript 導覽問題。</li>
+<li>用搜尋、爬蟲、伺服器與使用者資料驗證連結改動，不宣稱存在公開的神奇數量或 PageRank 公式。</li>
+</ol>
+<h2 id="1">1. 內部連結是架構的執行層</h2>
+<p>前章將內容架構定義為領域、任務、頁面職責及關係的整體設計。若這些關係只存在於圖表或試算表，使用者與搜尋系統仍無法沿路徑移動。</p>
+<p>內部連結 (internal link) 是同一網站控制範圍內，從一個可存取資源指向另一個資源的連結。它至少同時承擔四種作用：</p>
+<pre><code class="language-text">發現：目的 URL 存在
+關係：來源與目的頁如何相關
+導航：使用者可以往哪裡走
+優先序：網站選擇在哪些位置持續呈現哪些頁面
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;內容架構&quot;] --&gt;|&quot;定義頁面關係&quot;| L[&quot;內部連結&quot;]
+    L --&gt;|&quot;提供 URL 路徑&quot;| D[&quot;搜尋探索&quot;]
+    L --&gt;|&quot;提供下一步&quot;| U[&quot;使用者導航&quot;]
+    L --&gt;|&quot;搭配錨文字與脈絡&quot;| M[&quot;關係理解&quot;]
+    D --&gt;|&quot;形成搜尋證據&quot;| V[&quot;驗證&quot;]
+    U --&gt;|&quot;形成任務成果&quot;| V
+    V --&gt;|&quot;修正架構與連結&quot;| A
+</code></pre>
+<p>概念混合：<code>內容架構 × 搜尋探索 × 使用者旅程</code></p>
+<p>內部連結不是發布後補上的 SEO 裝飾；它是內容模型轉成可執行網站體驗的介面。</p>
+<h2 id="2">2. 連結的技術契約</h2>
+<p>Google 建議使用帶有可解析 <code>href</code> 的 HTML <code>&lt;a&gt;</code> 元素。最穩定的形式是：</p>
+<pre><code class="language-html">&lt;a href=&quot;/seo/canonical/&quot;&gt;了解 canonical URL&lt;/a&gt;
+</code></pre>
+<h3 id="21">2.1 可抓取連結的必要元素</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元素</th>
+<th>目的</th>
+<th>常見錯誤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;a&gt;</code></td>
+<td>表達超連結語意</td>
+<td>用 <code>span</code> 或 <code>div</code> 模擬連結</td>
+</tr>
+<tr>
+<td><code>href</code></td>
+<td>提供可解析目的 URL</td>
+<td>只有 click handler</td>
+</tr>
+<tr>
+<td>真實 URL</td>
+<td>讓瀏覽器與爬蟲導航</td>
+<td><code>javascript:</code> 或不可解析值</td>
+</tr>
+<tr>
+<td>可理解文字／圖片替代文字</td>
+<td>描述目的地</td>
+<td>空連結或只有無意義圖示</td>
+</tr>
+<tr>
+<td>正常回應</td>
+<td>兌現連結承諾</td>
+<td>錯誤、循環 redirect、登入牆</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-javascript">2.2 JavaScript 可以增強，不應隱藏核心路徑</h3>
+<p>以下模式有風險：</p>
+<pre><code class="language-html">&lt;span onclick=&quot;navigate('/seo/canonical')&quot;&gt;Canonical&lt;/span&gt;
+&lt;div routerLink=&quot;/seo/canonical&quot;&gt;Canonical&lt;/div&gt;
+&lt;a href=&quot;javascript:openPage()&quot;&gt;Canonical&lt;/a&gt;
+</code></pre>
+<p>JavaScript 產生連結並非一律失敗；若渲染後形成標準 <code>&lt;a href="..."&gt;</code>，Google 可能處理。但核心導覽若依賴執行、API、使用者點擊或特定狀態，會增加搜尋、可存取性與可靠性風險。</p>
+<h3 id="23-web">2.3 概念混合：可抓取性 × Web 可存取性 × 漸進增強</h3>
+<p>正常 anchor 同時支援：</p>
+<ul>
+<li>搜尋爬蟲發現 URL。</li>
+<li>鍵盤操作與輔助科技。</li>
+<li>開新分頁、複製連結與瀏覽器歷史。</li>
+<li>JavaScript 失敗時的基本導航。</li>
+</ul>
+<p>因此優先使用平台原生語意，不只是為搜尋引擎提供特例。</p>
+<h2 id="3">3. 內部連結的七種職責</h2>
+<p>不是所有內部連結都具有相同目的。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>職責</th>
+<th>使用者問題</th>
+<th>典型位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全域導覽</td>
+<td>網站主要提供什麼？</td>
+<td>Header、主要選單</td>
+</tr>
+<tr>
+<td>區域導覽</td>
+<td>這個產品或主題有哪些部分？</td>
+<td>Sidebar、section nav</td>
+</tr>
+<tr>
+<td>階層定位</td>
+<td>我目前在哪裡？</td>
+<td>Breadcrumb</td>
+</tr>
+<tr>
+<td>脈絡解釋</td>
+<td>這個概念需要哪個補充？</td>
+<td>內文</td>
+</tr>
+<tr>
+<td>任務下一步</td>
+<td>完成本步後做什麼？</td>
+<td>步驟末、CTA</td>
+</tr>
+<tr>
+<td>集合遍歷</td>
+<td>如何查看其餘項目？</td>
+<td>Pagination、列表</td>
+</tr>
+<tr>
+<td>狀態／替代關係</td>
+<td>是否有其他語言、版本或格式？</td>
+<td>Language switcher、版本列</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="31">3.1 全域導覽不是全站頁面清單</h3>
+<p>全域導覽應表達核心產品、受眾及主要工作區。把所有內容塞入 mega menu 可能：</p>
+<ul>
+<li>增加認知負荷。</li>
+<li>讓重要與次要頁面難以區分。</li>
+<li>在每頁重複大量低價值連結。</li>
+<li>使行動裝置及輔助科技操作困難。</li>
+</ul>
+<h3 id="32">3.2 脈絡連結不是「相關文章」替代品</h3>
+<p>脈絡連結應出現在關係成立的位置。例如解釋 <code>noindex</code> 時連到「檢索與索引的差異」，能補足前置知識。頁尾自動列出共享標籤的十篇文章，不一定能表達任務關係。</p>
+<h3 id="33">3.3 任務連結應延續成果</h3>
+<pre><code class="language-mermaid">flowchart LR
+    C[&quot;概念頁&quot;] --&gt;|&quot;需要選擇方法&quot;| P[&quot;比較頁&quot;]
+    P --&gt;|&quot;選定方法&quot;| I[&quot;實作頁&quot;]
+    I --&gt;|&quot;完成設定&quot;| V[&quot;驗證工具&quot;]
+    V --&gt;|&quot;驗證失敗&quot;| T[&quot;故障排除&quot;]
+    V --&gt;|&quot;驗證成功&quot;| O[&quot;監控與成果&quot;]
+</code></pre>
+<p>概念混合：<code>內部連結 × 任務狀態機</code></p>
+<p>連結文字應描述下一個任務，而不只是目的頁名稱。</p>
+<h2 id="4">4. 頁面重要性是多維決策</h2>
+<p>頁面重要性 (page importance) 不是搜尋量或內部連結數的同義詞。站方可以用多維模型定義優先序：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>維度</th>
+<th>問題</th>
+<th>證據範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用者必要性</td>
+<td>缺少此頁是否無法完成重要任務？</td>
+<td>研究、客服、任務測試</td>
+</tr>
+<tr>
+<td>業務價值</td>
+<td>是否支援收入、採用、留存或降本？</td>
+<td>轉換、產品使用、成本</td>
+</tr>
+<tr>
+<td>架構角色</td>
+<td>是否為必要中心、前置概念或唯一資料來源？</td>
+<td>任務圖、內容模型</td>
+</tr>
+<tr>
+<td>搜尋需求</td>
+<td>是否存在相關且持續的搜尋需求？</td>
+<td>Search Console、SERP、研究</td>
+</tr>
+<tr>
+<td>風險與責任</td>
+<td>錯誤內容是否造成重大後果？</td>
+<td>法規、支援、事件紀錄</td>
+</tr>
+<tr>
+<td>獨特能力</td>
+<td>網站是否有第一手資料、工具或產品？</td>
+<td>研究、測試、專家</td>
+</tr>
+<tr>
+<td>維護狀態</td>
+<td>是否有人負責保持正確？</td>
+<td>owner、SLA、更新觸發</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="41">4.1 不應使用單一分數自動決策</h3>
+<p>可建立內部評分協助排序，但它不是排名公式。例如：</p>
+<pre><code class="language-text">站方優先序
+= 任務重要性
++ 業務價值
++ 架構必要性
++ 證據信心
+- 維護風險
+</code></pre>
+<p>分數只能比較站方工作，不表示 Google 使用相同權重。</p>
+<h3 id="42">4.2 概念混合：頁面重要性 × 連結配置 × 維護資源</h3>
+<p>重要頁面通常應：</p>
+<ul>
+<li>從適當中心或工作流程可達。</li>
+<li>不依賴偶然的深層連結。</li>
+<li>有清楚 owner 與更新觸發。</li>
+<li>被監控是否正常回應、索引及完成任務。</li>
+</ul>
+<p>增加連結但不維護內容，只會更有效率地把使用者送到錯誤答案。</p>
+<h2 id="5">5. 錨文字與周圍脈絡</h2>
+<p>錨文字 (anchor text) 是可點擊文字；周圍文字提供關係脈絡。Google 建議錨文字具描述性、簡潔且自然。</p>
+<h3 id="51">5.1 錨文字品質</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錨文字</th>
+<th>問題／優點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>按這裡</code></td>
+<td>脫離句子後不知目的地</td>
+</tr>
+<tr>
+<td><code>閱讀更多</code></td>
+<td>多個連結彼此無法區分</td>
+</tr>
+<tr>
+<td><code>canonical</code></td>
+<td>有主題，但未描述目的任務</td>
+</tr>
+<tr>
+<td><code>比較 redirect 與 canonical</code></td>
+<td>描述內容與任務</td>
+</tr>
+<tr>
+<td><code>診斷 Google 選錯 canonical</code></td>
+<td>描述具體問題與結果</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52">5.2 周圍文字建立關係</h3>
+<pre><code class="language-markdown">若 Google 選擇的代表 URL 與預期不同，先檢查 canonical 訊號是否一致.
+</code></pre>
+<p>這段文字表達：</p>
+<ul>
+<li>症狀：代表 URL 不符預期。</li>
+<li>下一步：檢查訊號。</li>
+<li>目的頁：canonical 診斷。</li>
+</ul>
+<h3 id="53">5.3 不要機械化精準匹配</h3>
+<p>以下做法會降低自然度：</p>
+<ul>
+<li>每次都使用完全相同、刻意堆疊的錨文字。</li>
+<li>在無關段落插入高搜尋量詞。</li>
+<li>一行排列大量無上下文連結。</li>
+<li>為連結而改寫不自然句子。</li>
+</ul>
+<p>錨文字首先要幫助讀者預測目的地。</p>
+<h3 id="54">5.4 圖片連結</h3>
+<p>圖片作為連結時，<code>alt</code> text 同時是圖片的文字替代，也可能成為該圖片連結的 anchor
+context。它應描述圖片在此情境下的功能或目的；不能用關鍵字堆疊取代可理解描述，也
+不能因此宣稱圖片會被索引、獲得圖片搜尋曝光或提升排名。</p>
+<h4 id="hands-on-audit">圖片連結 hands-on audit</h4>
+<p>對每個代表性圖片連結逐項記錄：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>PASS 條件</th>
+<th>失敗處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML discovery</td>
+<td>使用可解析的 <code>&lt;img src="..."&gt;</code>；不是只放在 CSS <code>background-image</code></td>
+<td>補可抓取的 HTML image element 與穩定 <code>src</code></td>
+</tr>
+<tr>
+<td>Link purpose</td>
+<td><code>href</code> 目的地與周圍文字／任務一致</td>
+<td>改成描述目的地或移除沒有任務的連結</td>
+</tr>
+<tr>
+<td>Alt meaning</td>
+<td><code>alt</code> 描述圖片內容或連結功能，裝飾圖使用空 <code>alt</code></td>
+<td>重寫為自然、可理解的描述；移除 keyword stuffing</td>
+</tr>
+<tr>
+<td>URL consistency</td>
+<td>同一圖片在站內使用一致 URL，並能回應預期 HTTP status</td>
+<td>合併 URL variant、修正 redirect 或失效資源</td>
+</tr>
+</tbody>
+</table></div>
+<p>這個 audit 只驗站方 HTML、連結與可及性 contract；Google 的圖片理解仍取決於頁面內容、
+圖片處理與其他搜尋系統狀態，必須另以 live evidence 驗證。</p>
+<h2 id="6">6. 連結位置與顯著性</h2>
+<p>連結位置會影響人是否看見及使用，但 Google 未公開「正文連結必定比 Footer 傳遞多少權重」的通用公式。</p>
+<h3 id="61">6.1 以使用者需要決定位置</h3>
+<ul>
+<li>全站核心能力：全域導覽。</li>
+<li>主題內選路：中心頁及區域導覽。</li>
+<li>前置概念：首次需要它的內文脈絡。</li>
+<li>執行下一步：完成當前步驟之後。</li>
+<li>法務及輔助資訊：適合 Footer，但不要假裝是主要任務。</li>
+</ul>
+<h3 id="62">6.2 隱藏與互動式導覽</h3>
+<p>Accordion、tab 或 mobile menu 不一定有 SEO 問題，前提是：</p>
+<ul>
+<li>連結存在於可處理的頁面或渲染結果。</li>
+<li>使用者可以理解及操作。</li>
+<li>不需提交表單或觸發不可預期 API 才生成 URL。</li>
+<li>核心路徑不因腳本失敗消失。</li>
+</ul>
+<h3 id="63">6.3 概念混合：連結顯著性 × 視覺層級 × 資訊氣味</h3>
+<p>資訊氣味 (information scent) 是使用者從標題、連結文字及周圍脈絡判斷目的地是否值得前往的線索。視覺顯著但文字模糊的按鈕，不一定比自然句子中的精確連結更有效。</p>
+<h2 id="7">7. 點擊深度不是唯一架構指標</h2>
+<p>點擊深度 (click depth) 是從選定起點到目的頁最少需要幾次連結。它有助發現深層孤立頁，但不能單獨定義重要性。</p>
+<h3 id="71">7.1 深度的限制</h3>
+<ul>
+<li>起點選擇不同，深度不同。</li>
+<li>全站 Footer 連結可讓所有頁都變成一層，但不代表架構清楚。</li>
+<li>某些專業頁合理地只在特定工作流程中出現。</li>
+<li>搜尋使用者可能直接進入深層頁，再需要向上導航。</li>
+</ul>
+<h3 id="72">7.2 更完整的可達性模型</h3>
+<pre><code class="language-text">可達性
+= 是否有可抓取路徑
+× 路徑是否符合任務
+× 錨文字是否可預測
+× 頁面是否正常回應
+× 不同入口是否能繼續導航
+</code></pre>
+<h3 id="73-hub">7.3 Hub 的真正作用</h3>
+<p>Hub 降低的不是所有頁面的數學深度，而是使用者在主題中選路的成本。它應說明分支差異，而非單純放置更多連結。</p>
+<h2 id="8">8. 孤立頁與半孤立頁</h2>
+<h3 id="81-orphan-page">8.1 孤立頁 (Orphan page)</h3>
+<p>孤立頁沒有從可抓取站內頁面連入。它可能透過 sitemap、外部連結或歷史紀錄被發現，但缺少站內架構關係。</p>
+<h3 id="82">8.2 半孤立頁</h3>
+<p>頁面 technically 有連入，但仍可能實質孤立：</p>
+<ul>
+<li>只從 XML sitemap 發現。</li>
+<li>只在過期 sitemap 或 HTML map 中出現。</li>
+<li>只從無關 Footer 連入。</li>
+<li>連結需登入、搜尋或互動後才生成。</li>
+<li>所有連入來源都被 <code>noindex</code>、阻擋或淘汰。</li>
+</ul>
+<h3 id="83">8.3 孤立頁處理決策</h3>
+<pre><code class="language-mermaid">flowchart TD
+    O[&quot;發現孤立或半孤立頁&quot;] --&gt;|&quot;檢查頁面契約&quot;| V[&quot;是否仍有獨立價值？&quot;]
+    V --&gt;|&quot;是，且任務清楚&quot;| R[&quot;找到合理來源與路徑&quot;]
+    R --&gt;|&quot;新增描述性連結&quot;| M[&quot;監控發現與使用&quot;]
+    V --&gt;|&quot;與他頁重疊&quot;| C[&quot;合併並 redirect&quot;]
+    V --&gt;|&quot;需求消失&quot;| D[&quot;淘汰或適當回應&quot;]
+    V --&gt;|&quot;尚無證據&quot;| H[&quot;保留假設並研究&quot;]
+</code></pre>
+<p>不要為了消除 orphan 報表，從任意頁面硬加連結。先確認頁面是否值得存在。</p>
+<h2 id="9">9. 連結過載與樣板膨脹</h2>
+<p>Google 沒有提供普遍適用的內部連結上限；實務問題是頁面是否有多到使用者無法合理使用的連結。</p>
+<h3 id="91">9.1 過載來源</h3>
+<ul>
+<li>Mega menu 列出所有分類與地區。</li>
+<li>Footer 複製大量 SEO 落地頁。</li>
+<li>Tag cloud 自動產生數百連結。</li>
+<li>每個產品列出所有可能篩選組合。</li>
+<li>每篇文章自動加入大量「相關」內容。</li>
+<li>日曆、分頁或參數形成近無限路徑。</li>
+</ul>
+<h3 id="92">9.2 過載的跨領域成本</h3>
+<p><code>連結過載 × 認知負荷 × 抓取資源 × 維護成本</code></p>
+<ul>
+<li>使用者難以判斷主要路徑。</li>
+<li>搜尋爬蟲遇到龐大 URL 空間。</li>
+<li>模板改動影響全站。</li>
+<li>失效與 redirect 連結數增加。</li>
+<li>分析資料被大量低價值 URL 稀釋。</li>
+</ul>
+<h3 id="93">9.3 修正順序</h3>
+<ol>
+<li>定義哪些任務需要哪些路徑。</li>
+<li>限制模板只呈現當前情境有用的連結。</li>
+<li>治理 URL 生成，而非只隱藏連結。</li>
+<li>對無價值組合給出一致抓取與索引策略。</li>
+<li>監控伺服器日誌及重要 URL 發現速度。</li>
+</ol>
+<h2 id="10">10. 分頁與「載入更多」</h2>
+<p>集合頁常需要 pagination 或 incremental loading。搜尋爬蟲通常不會替使用者點擊按鈕或捲動頁面，因此必須提供可抓取 URL 路徑。</p>
+<h3 id="101">10.1 分頁基本契約</h3>
+<ul>
+<li>每頁具有獨立 URL，例如 <code>?page=2</code>。</li>
+<li>使用 <code>&lt;a href&gt;</code> 連接下一頁，必要時連回前頁或第一頁。</li>
+<li>不只用 URL fragment 表達頁碼。</li>
+<li>每個分頁通常 self-canonical，不把所有頁 canonical 到第一頁。</li>
+<li>無效頁碼回應適當 <code>404</code>。</li>
+</ul>
+<h3 id="102-infinite-scroll">10.2 Infinite scroll 的可搜尋降級</h3>
+<pre><code class="language-text">使用者介面：連續捲動
+搜尋與基本導航：page=1 → page=2 → page=3
+</code></pre>
+<p>前端可以在背景載入下一頁，但每批內容仍應具有穩定、可分享、可回復及可抓取 URL。</p>
+<h3 id="103">10.3 概念混合：分頁 × 產品探索 × 搜尋發現</h3>
+<p>如果商品只在第十次捲動後出現，且沒有對應連結 URL：</p>
+<ul>
+<li>搜尋系統可能無法經分類路徑發現商品。</li>
+<li>使用者重新整理後失去位置。</li>
+<li>分析難以識別哪一批內容被看見。</li>
+<li>輔助科技操作困難。</li>
+</ul>
+<h2 id="11-faceted-navigation-url">11. Faceted navigation 與 URL 空間</h2>
+<p>Facet 允許使用者按顏色、尺寸、品牌、價格等條件篩選。它能改善產品探索，也可能產生近無限 URL 組合。</p>
+<h3 id="111">11.1 先分三類</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類型</th>
+<th>範例</th>
+<th>策略方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有獨立搜尋需求</td>
+<td><code>紅色女用登山鞋</code></td>
+<td>可能建立穩定可索引落地頁</td>
+</tr>
+<tr>
+<td>只服務站內互動</td>
+<td>任意價格排序</td>
+<td>通常不需搜尋索引</td>
+</tr>
+<tr>
+<td>無效或空組合</td>
+<td>不存在尺寸＋品牌</td>
+<td><code>404</code> 或禁止生成</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="112">11.2 若不需要搜尋呈現</h3>
+<p>Google 建議可用 <code>robots.txt</code> 阻擋不需抓取的 filtered URLs，或以 URL fragment 實作不參與抓取的狀態。選擇前仍需確認：</p>
+<ul>
+<li>重要產品是否另有可抓取路徑。</li>
+<li>已知 URL 的索引移除需求是否另行處理。</li>
+<li>規則不會阻擋有價值落地頁。</li>
+</ul>
+<h3 id="113">11.3 若允許抓取</h3>
+<ul>
+<li>參數使用一致格式與順序。</li>
+<li>避免同一條件產生排列不同的 URL。</li>
+<li>重複、無效、空結果及不存在分頁回應 <code>404</code>。</li>
+<li>控制內部連結只暴露有意義組合。</li>
+<li>canonical 可整合代表版本，但不是即時抓取阻擋。</li>
+</ul>
+<h3 id="114-nofollow">11.4 <code>nofollow</code> 的限制</h3>
+<p>對 facet 連結加 <code>nofollow</code> 只有在每條通往該 URL 的連結都一致處理時才可能有效；外部或其他內部路徑仍可暴露 URL。它不是 URL 空間治理的完整替代方案。</p>
+<h2 id="12-canonicalredirect">12. Canonical、redirect 與內部連結一致性</h2>
+<p>內部連結應盡量直接指向站方預期的 canonical URL。</p>
+<h3 id="121">12.1 訊號衝突</h3>
+<pre><code class="language-text">導航連到 A
+A canonical 到 B
+B redirect 到 C
+sitemap 列 A 與 B
+breadcrumb 又連到 D
+</code></pre>
+<p>這會增加：</p>
+<ul>
+<li>使用者額外跳轉。</li>
+<li>搜尋系統處理多個 URL 的成本。</li>
+<li>分析與快取分散。</li>
+<li>維護錯誤機率。</li>
+</ul>
+<h3 id="122">12.2 修正原則</h3>
+<pre><code class="language-text">一個頁面身分
+├── 內部連結直接指向預期 URL
+├── canonical 宣告相同 URL
+├── sitemap 列相同 URL
+├── redirect 收斂淘汰版本
+└── breadcrumb 與語言切換使用正確版本
+</code></pre>
+<p>概念混合：<code>內部連結 × URL 身分 × canonical 訊號工程</code></p>
+<p>canonical 不是讓團隊可以忽略錯誤連結的清理機制。</p>
+<h2 id="13">13. 全球網站的內部連結</h2>
+<p>全球網站同時具有主題、語言、地區及產品可用性關係。</p>
+<h3 id="131">13.1 語言切換器不是自動翻譯器</h3>
+<p>語言／地區切換連結應：</p>
+<ul>
+<li>指向相對應的實際頁面。</li>
+<li>使用可理解的語言或地區名稱。</li>
+<li>在沒有等價頁時採取一致降級策略。</li>
+<li>不把所有深層頁都送回另一語言首頁。</li>
+<li>與 <code>hreflang</code>、canonical 及 sitemap 的版本關係一致。</li>
+</ul>
+<h3 id="132-hub-hub">13.2 全球 Hub 與市場 Hub</h3>
+<pre><code class="language-text">全球主題 Hub：共享穩定概念與市場選擇
+市場 Hub：當地任務、產品、法規與內容路徑
+語言版本頁：服務實際語言需求
+</code></pre>
+<p>不要因全球 Footer 列出所有國家，就假設每個市場已建立完整內容架構。</p>
+<h3 id="133">13.3 概念混合：內部連結 × 全球在地化 × 產品可用性</h3>
+<p>連到當地無法購買、無法配送或不符合規範的頁面，技術上可抓取，使用者任務仍失敗。全球連結需要與產品能力及市場事實同步。</p>
+<h2 id="14">14. 外部連結與信任邊界</h2>
+<p>雖然本章聚焦內部連結，外部引用也是內容關係的一部分。</p>
+<h3 id="141">14.1 正常外部引用</h3>
+<p>相關官方來源、原始研究與補充脈絡可幫助讀者驗證內容。不是所有外部連結都應自動 <code>nofollow</code>。</p>
+<h3 id="142">14.2 關係屬性</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th>可用屬性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>付費或補償連結</td>
+<td><code>rel="sponsored"</code> 或 <code>nofollow</code></td>
+</tr>
+<tr>
+<td>使用者產生內容</td>
+<td><code>rel="ugc"</code> 或 <code>nofollow</code></td>
+</tr>
+<tr>
+<td>不信任且不願背書</td>
+<td><code>rel="nofollow"</code></td>
+</tr>
+<tr>
+<td>一般可信編輯引用</td>
+<td>通常不需特殊限定</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="143">14.3 概念混合：連結 × 編輯責任 × 商業揭露</h3>
+<p>連結屬性不是信任內容的替代品。仍需揭露利益關係、選擇來源、檢查目的頁及維護失效引用。</p>
+<h2 id="15">15. 內部連結稽核資料模型</h2>
+<p>每條連結至少包含：</p>
+<pre><code class="language-text">source_url
+source_page_contract
+destination_url
+destination_page_contract
+anchor_text
+surrounding_context
+placement_type
+crawlable
+http_status
+redirect_target
+canonical_target
+market_language
+first_seen
+last_verified
+</code></pre>
+<p>每個頁面聚合：</p>
+<pre><code class="language-text">有效內部連入數
+有效內部連出數
+獨特來源頁數
+來源頁職責分布
+錨文字分布
+最短合理任務路徑
+孤立／半孤立狀態
+redirect 或非 canonical 連入
+搜尋與站內成果
+</code></pre>
+<h3 id="151">15.1 為何不能只計數</h3>
+<p>十個全站 Footer 連結與兩個高度相關任務連結，使用目的不同。稽核應保留來源、位置、脈絡及頁面契約，不能只輸出 link count。</p>
+<h2 id="16">16. 診斷流程</h2>
+<pre><code class="language-mermaid">flowchart TD
+    S[&quot;症狀：頁面難以發現或使用&quot;] --&gt;|&quot;確認 URL 與契約&quot;| P[&quot;頁面值得存在嗎？&quot;]
+    P --&gt;|&quot;否&quot;| X[&quot;合併、淘汰或重新定位&quot;]
+    P --&gt;|&quot;是&quot;| C[&quot;是否有可抓取連入？&quot;]
+    C --&gt;|&quot;否&quot;| A[&quot;建立合理架構路徑&quot;]
+    C --&gt;|&quot;是&quot;| H[&quot;目的 URL 是否正常？&quot;]
+    H --&gt;|&quot;錯誤或 redirect&quot;| F[&quot;修正 URL 身分與連結&quot;]
+    H --&gt;|&quot;正常&quot;| R[&quot;錨文字與位置符合任務嗎？&quot;]
+    R --&gt;|&quot;否&quot;| T[&quot;改善脈絡與下一步&quot;]
+    R --&gt;|&quot;是&quot;| U[&quot;使用者是否採用路徑？&quot;]
+    U --&gt;|&quot;否&quot;| E[&quot;研究資訊氣味與頁面體驗&quot;]
+    U --&gt;|&quot;是&quot;| V[&quot;監控搜尋與任務成果&quot;]
+</code></pre>
+<h2 id="17">17. 驗證證據</h2>
+<h3 id="171">17.1 技術證據</h3>
+<ul>
+<li>爬蟲輸出：source、destination、status、redirect、canonical。</li>
+<li>原始及渲染 HTML：anchor 是否存在。</li>
+<li>URL Inspection：Google 取得的渲染內容。</li>
+<li>伺服器日誌：Googlebot 是否發現及重訪重要 URL。</li>
+<li>Search Console：索引狀態、頁面與查詢資料。</li>
+</ul>
+<h3 id="172">17.2 使用者證據</h3>
+<ul>
+<li>導覽路徑採用率。</li>
+<li>下一步連結點擊。</li>
+<li>任務完成率。</li>
+<li>站內搜尋及返回搜尋行為。</li>
+<li>可用性測試與輔助科技測試。</li>
+</ul>
+<h3 id="173">17.3 商業與維護證據</h3>
+<ul>
+<li>產品啟用、購買、詢價或支援轉移。</li>
+<li>Broken-link 發生率。</li>
+<li>非 canonical 內部連結數。</li>
+<li>無 owner 或過期頁面數。</li>
+</ul>
+<h3 id="174">17.4 不可直接證明</h3>
+<pre><code class="language-text">內部連結增加後排名上升
+≠ 已證明只有連結造成
+</code></pre>
+<p>同期內容更新、抓取、競爭、季節及演算法都可能影響結果。應記錄基線、改動範圍、時間與混雜因素。</p>
+<h2 id="18">18. 可重現的連結改善實驗</h2>
+<h3 id="1_1">步驟 1：選擇單一任務群組</h3>
+<p>例如「未索引診斷」，不要一次改全站。</p>
+<h3 id="2_1">步驟 2：定義預期路徑</h3>
+<pre><code class="language-text">搜尋生命週期
+  → 未索引診斷
+    → noindex／canonical 比較
+      → 實作
+        → 驗證
+</code></pre>
+<h3 id="3_1">步驟 3：建立基線</h3>
+<ul>
+<li>頁面是否已索引。</li>
+<li>哪些來源頁連入。</li>
+<li>anchor 與 placement。</li>
+<li>搜尋曝光、點擊。</li>
+<li>使用者下一步與完成率。</li>
+</ul>
+<h3 id="4_1">步驟 4：實作最小完整改動</h3>
+<p>只新增或修正能表達該路徑的連結，同時移除錯誤 redirect 或非 canonical 目的地。</p>
+<h3 id="5_1">步驟 5：技術驗證</h3>
+<ul>
+<li><code>&lt;a href&gt;</code> 可解析。</li>
+<li>回應為預期狀態。</li>
+<li>canonical、sitemap 及內部連結一致。</li>
+<li>桌面、行動及無 JavaScript 基本路徑可用。</li>
+</ul>
+<h3 id="6_1">步驟 6：等待及觀察</h3>
+<p>搜尋發現與重新處理需要時間。先看日誌與索引證據，再看相關查詢與使用者成果。</p>
+<h3 id="7_1">步驟 7：決策</h3>
+<p>保留、修改或回滾；不要把一次相關性變化升格為普遍公式。</p>
+<h2 id="19">19. 混合案例：大型電商分類與商品發現</h2>
+<h3 id="191">19.1 現況</h3>
+<ul>
+<li>商品只能透過 infinite scroll 第八批出現。</li>
+<li>Facet 生成數百萬參數 URL。</li>
+<li>所有分頁 canonical 到第一頁。</li>
+<li>Mega menu 列出數千個分類。</li>
+<li>內部連結仍指向 redirect 舊商品 URL。</li>
+</ul>
+<h3 id="192">19.2 根因圖</h3>
+<pre><code class="language-text">商品發現不足
+├── 分頁沒有可抓取 href
+├── 無限捲動依賴互動
+├── 有價值 facet 與無價值組合未分流
+├── canonical 把不同商品集合錯誤收斂
+└── 連結量龐大但任務路徑不清
+</code></pre>
+<h3 id="193">19.3 整合方案</h3>
+<ol>
+<li>為每批列表建立穩定 page URL 及 sequential links。</li>
+<li>每個有效分頁 self-canonical。</li>
+<li>將 facet 分成搜尋落地頁、站內互動及無效組合。</li>
+<li>只對有獨立任務的 facet 建立正常內部路徑。</li>
+<li>無效與空組合回應 <code>404</code>，停止重複生成。</li>
+<li>清理 redirect 及非 canonical 內部連結。</li>
+<li>讓 menu 服務主要選路，其餘分類由區域 Hub 承接。</li>
+</ol>
+<h3 id="194">19.4 概念混合</h3>
+<p><code>內部連結 × 分頁 × Facet × URL 治理 × 商品探索 × 伺服器容量</code></p>
+<h3 id="195">19.5 成功門檻</h3>
+<ul>
+<li>重要商品可從分類頁經正常 anchor 發現。</li>
+<li>無效 URL 抓取與伺服器負載下降。</li>
+<li>非 canonical 內部連結下降。</li>
+<li>使用者找到商品的任務完成率提高。</li>
+<li>有價值分類由預期 URL 承接相關查詢。</li>
+</ul>
+<h2 id="20">20. 常見錯誤與修正</h2>
+<h3 id="_2">錯誤一：更多內部連結一定更好</h3>
+<p>修正：Google 沒有提供神奇數量；以使用者可用性、任務關係及 URL 治理決定。</p>
+<h3 id="_3">錯誤二：使用完全相同錨文字建立權重</h3>
+<p>修正：準確、自然描述目的地，不機械堆疊。</p>
+<h3 id="footer">錯誤三：Footer 連結解決所有孤立頁</h3>
+<p>修正：先確認頁面價值，再從合理 Hub、前置內容或工作流程連入。</p>
+<h3 id="_4">錯誤四：所有頁都必須三次點擊到達</h3>
+<p>修正：點擊深度只是線索；路徑是否符合任務更重要。</p>
+<h3 id="javascript">錯誤五：JavaScript 看得到就等於可抓取</h3>
+<p>修正：檢查渲染後是否為正常 anchor，並保留核心導航降級路徑。</p>
+<h3 id="infinite-scroll">錯誤六：Infinite scroll 自動暴露全部商品</h3>
+<p>修正：提供獨立 URL 與 sequential <code>&lt;a href&gt;</code> 分頁。</p>
+<h3 id="canonical">錯誤七：所有分頁 canonical 到第一頁</h3>
+<p>修正：不同商品集合的分頁通常使用 self-canonical。</p>
+<h3 id="canonical-facet">錯誤八：canonical 可以阻止 facet 抓取</h3>
+<p>修正：canonical 是代表版本訊號，不是即時抓取阻擋。</p>
+<h3 id="nofollow-url">錯誤九：<code>nofollow</code> 能完整封閉 URL 空間</h3>
+<p>修正：只要仍有其他路徑暴露 URL，就不能依賴單點 <code>nofollow</code>。</p>
+<h3 id="_5">錯誤十：內部連結數就是頁面重要性</h3>
+<p>修正：同時評估任務、業務、架構、證據及維護責任。</p>
+<h3 id="pagerank">錯誤十一：排名上升證明 PageRank 分配公式</h3>
+<p>修正：Google 未公開可供站方精確操作的內部 PageRank 公式；記錄混雜因素並限制結論。</p>
+<h3 id="footer_1">錯誤十二：全球 Footer 列國家等於全球架構</h3>
+<p>修正：確保每個目的地具有可用產品、正確語言、任務路徑及版本訊號。</p>
+<h2 id="21_1">21. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    PC[&quot;頁面契約&quot;] --&gt;|&quot;決定頁面職責&quot;| PI[&quot;站方頁面重要性&quot;]
+    PI --&gt;|&quot;影響導覽與監控&quot;| IA[&quot;內部連結架構&quot;]
+    IA --&gt;|&quot;需要標準 anchor href&quot;| CR[&quot;可抓取路徑&quot;]
+    IA --&gt;|&quot;由錨文字與周圍文字說明&quot;| REL[&quot;頁面關係&quot;]
+    IA --&gt;|&quot;延續&quot;| TASK[&quot;使用者任務&quot;]
+    CR --&gt;|&quot;支援&quot;| DISC[&quot;URL 探索&quot;]
+    REL --&gt;|&quot;支援&quot;| UNDER[&quot;內容理解&quot;]
+    TASK --&gt;|&quot;產生&quot;| OUT[&quot;使用者成果&quot;]
+    PAGE[&quot;Pagination&quot;] --&gt;|&quot;暴露集合項目&quot;| CR
+    FACET[&quot;Facet 治理&quot;] --&gt;|&quot;限制無效 URL 空間&quot;| CR
+    CAN[&quot;Canonical 與 redirect&quot;] --&gt;|&quot;統一 URL 身分&quot;| CR
+    GLOBAL[&quot;語言與市場關係&quot;] --&gt;|&quot;建立正確版本路徑&quot;| IA
+    DISC --&gt;|&quot;搜尋證據&quot;| VAL[&quot;驗證&quot;]
+    UNDER --&gt;|&quot;搜尋證據&quot;| VAL
+    OUT --&gt;|&quot;站內證據&quot;| VAL
+    VAL --&gt;|&quot;更新頁面職責與連結&quot;| PC
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">有效內部連結系統
+= 值得存在的頁面
+× 清楚頁面契約
+× 標準可抓取連結
+× 準確錨文字與脈絡
+× 符合任務的導航位置
+× 一致 URL 身分
+× 受控分頁與 Facet 空間
+× 搜尋及使用者成果驗證
+</code></pre>
+<h2 id="22">22. 章末檢核</h2>
+<ul>
+<li>內部連結同時承擔哪四種作用？</li>
+<li>什麼技術形式最適合建立可抓取連結？</li>
+<li>全域、脈絡、任務、breadcrumb 與分頁連結有何不同？</li>
+<li>頁面重要性為何不能只看搜尋流量或連結數？</li>
+<li>錨文字及周圍文字如何共同表達關係？</li>
+<li>點擊深度與真正可達性有何差異？</li>
+<li>孤立頁為何不應一律從 Footer 加連結？</li>
+<li>Infinite scroll 如何提供搜尋與無腳本降級路徑？</li>
+<li>Facet URL 應如何依搜尋價值分類？</li>
+<li>canonical、redirect、sitemap 與內部連結為何要一致？</li>
+<li>全球語言切換器需同時考慮哪些產品與版本條件？</li>
+<li>如何驗證連結改動，而不宣稱未公開的排名公式？</li>
+</ul>
+<h2 id="_6">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" target="_blank" rel="noopener noreferrer">Google Search Central — Make your links crawlable</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9012289" target="_blank" rel="noopener noreferrer">Google Search Console Help — URL Inspection Tool</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/google-images" target="_blank" rel="noopener noreferrer">Google Search Central — Google image SEO best practices</a></li>
+<li><a href="https://www.w3.org/WAI/tutorials/images/" target="_blank" rel="noopener noreferrer">W3C WAI — Images Tutorial</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links" target="_blank" rel="noopener noreferrer">Google Search Central — Qualify outbound links</a></li>
+<li><a href="https://developers.google.com/crawling/docs/faceted-navigation" target="_blank" rel="noopener noreferrer">Google Search Central — Faceted navigation</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading" target="_blank" rel="noopener noreferrer">Google Search Central — Pagination and incremental page loading</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Consolidate duplicate URLs</a></li>
+<li><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" target="_blank" rel="noopener noreferrer">Google Search Central — SEO Starter Guide</a></li>
+</ul>
+<p>本章的頁面優先序、任務路徑及連結稽核欄位是站方治理模型，不是 Google 公開的 PageRank 或排名公式。官方文件支持可抓取 anchor、描述性錨文字、相關脈絡、重要頁至少有站內連入、分頁 URL、Facet 治理及 URL 訊號一致性；不存在適用所有網站的神奇內部連結數量。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

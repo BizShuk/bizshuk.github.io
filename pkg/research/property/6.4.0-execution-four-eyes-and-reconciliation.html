@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.4.0 — 執行、四眼核准與對帳" />
+  <title>6.4.0 — 執行、四眼核准與對帳 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/6.4.0-execution-four-eyes-and-reconciliation.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.4.0 — 執行、四眼核准與對帳</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#6401">6.4.0.1 本章成果</a></li><li><a href="#6402">6.4.0.2 適用與不適用</a></li><li><a href="#6403">6.4.0.3 分析框架</a><ul><li><a href="#64031">6.4.0.3.1 安全執行路徑</a></li><li><a href="#64032-execution-instruction">6.4.0.3.2 Execution Instruction 最低欄位</a></li><li><a href="#64033-four-eyes">6.4.0.3.3 Four-eyes 核對項目</a></li><li><a href="#64034-three-way-reconciliation">6.4.0.3.4 Three-way Reconciliation</a></li></ul></li><li><a href="#6404">6.4.0.4 逐步操作（實際操作）</a></li><li><a href="#6405">6.4.0.5 風險與失敗模式</a></li><li><a href="#6406">6.4.0.6 成立後檢查</a></li><li><a href="#6407">6.4.0.7 退出或重評</a></li><li><a href="#6408">6.4.0.8 術語解釋</a></li><li><a href="#6409">6.4.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="640">6.4.0 — 執行、四眼核准與對帳</h1>
+<ul>
+<li>版本：<code>6.4.0</code></li>
+<li>層級：受監管執行與作業完整性控制</li>
+<li>前置章節：<a href="6.3.0-decision-jurisdiction-and-sign-off.html">6.3.0 決策、法域分析與專業簽核</a></li>
+<li>適用法域：跨法域作業基線；交易、支付、保管、適合度及授權規則以各提供者及法域要求為準</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：客戶或合法受託人直接向持牌機構發出指示；專案團隊只驗證 readiness 與保存非操作性證據，不傳送、輸入或執行交易</li>
+<li>下一步：<a href="6.5.0-reporting-trigger-review-and-exit.html">6.5.0 申報、觸發複核與退出</a></li>
+</ul>
+<h2 id="6401">6.4.0.1 本章成果</h2>
+<p>本章建立三道連續控制：</p>
+<ol>
+<li><code>Execution Instruction</code>：由合法授權人透過提供者正式渠道直接發出。</li>
+<li><code>Four-eyes Approval</code>：由與 maker 分離的 checker 驗證授權、內容及條件。</li>
+<li><code>Three-way Reconciliation</code>：將客戶指示、提供者確認及實際銀行／託管落帳互相核對。</li>
+</ol>
+<p>完成不代表投資結果有利；只表示操作有可重建的授權、執行及落帳證據。</p>
+<h2 id="6402">6.4.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>同名帳戶間的資產或現金移轉。</li>
+<li>由持牌機構執行的投資、外匯、保管、贖回、分配或其他受監管活動。</li>
+<li>信託、公司或其他法律安排依治理文件作出的正式操作。</li>
+<li>帳戶開立後的提供者接受、交收確認及持有紀錄核對。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>專案團隊代客登入、輸入、點擊、簽署或確認交易。</li>
+<li>使用專案人員、介紹人或無關第三方帳戶收付。</li>
+<li>由未驗證電郵、聊天訊息或電話臨時更改收款帳戶。</li>
+<li>共享登入、共享 OTP、空白簽署、預先核准或事後補簽。</li>
+<li>以內部四眼核准取代持牌機構的適合度、產品治理、CDD 或制裁審查。</li>
+</ul>
+<h2 id="6403">6.4.0.3 分析框架</h2>
+<h3 id="64031">6.4.0.3.1 安全執行路徑</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;Client Decision&quot;] --&gt;|&quot;binds exact facts and conditions&quot;| S[&quot;Professional Sign-offs&quot;]
+    S --&gt;|&quot;all conditions evidenced&quot;| P[&quot;Provider Formal Form&quot;]
+    P --&gt;|&quot;completed by authorised person&quot;| I[&quot;Client Instruction&quot;]
+    I --&gt;|&quot;submitted through authenticated channel&quot;| C[&quot;Provider Controls&quot;]
+    C --&gt;|&quot;maker-checker and regulatory checks&quot;| E[&quot;Execution / Transfer&quot;]
+    E --&gt;|&quot;issues confirmation&quot;| R[&quot;Three-way Reconciliation&quot;]
+    R --&gt;|&quot;no unexplained break&quot;| L[&quot;Lifecycle Monitoring&quot;]
+</code></pre>
+<h3 id="64032-execution-instruction">6.4.0.3.2 Execution Instruction 最低欄位</h3>
+<ul>
+<li><code>Instruction-ID</code>、Matter-ID 及 Decision-ID。</li>
+<li>客戶／實體法律名稱與帳戶識別。</li>
+<li>指示人的姓名、法律身分及授權來源。</li>
+<li>使用提供者正式表格或認證系統。</li>
+<li>操作內容、資產、幣別、數量／金額、日期及有效期限。</li>
+<li>來源與目的帳戶、法律所有人及實益擁有人。</li>
+<li>費用、稅項、交收、通知及取消條件。</li>
+<li>相關 provider disclosures 與客戶確認。</li>
+<li>maker、checker 及提供者接受時間戳。</li>
+<li>指示變更、撤銷與取代版本。</li>
+</ul>
+<p>任何實際欄位及產品判定由持牌機構依其規則提供；本章不創造替代交易表格。</p>
+<h3 id="64033-four-eyes">6.4.0.3.3 Four-eyes 核對項目</h3>
+<pre><code class="language-text">客戶身分
+授權簽署權
+Mandate scope
+Decision-ID
+Fact Snapshot
+Professional conditions
+Provider licence and account status
+Asset / currency / amount / date
+Source and destination legal owner
+Fees / tax / settlement conditions
+Sanctions and provider controls
+Instruction expiry and change status
+</code></pre>
+<p>checker 的核准只適用於一份固定版本與一筆指定操作；內容變更後原核准失效。</p>
+<h3 id="64034-three-way-reconciliation">6.4.0.3.4 Three-way Reconciliation</h3>
+<pre><code class="language-text">Leg 1: 客戶正式指示
+Leg 2: 提供者接受、成交或移轉確認
+Leg 3: 銀行、託管或登記系統實際落帳
+</code></pre>
+<p>帳戶、法律所有人、方向、資產及幣別採零容忍；只有預先揭露且有證據的費用、稅項、匯差或舍入可以形成受控差異。</p>
+<h2 id="6404">6.4.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>驗證 execution readiness</td>
+<td>專案負責人、independent reviewer</td>
+<td>確認 mandate、Decision-ID、Fact Snapshot、sign-off 及條件均有效</td>
+<td>Readiness checklist</td>
+<td>只有已完整核准方案進入操作</td>
+<td>任一依賴缺失、過期或事實變更</td>
+</tr>
+<tr>
+<td>驗證提供者</td>
+<td>合規負責人、客戶</td>
+<td>使用官方名錄及 provider 文件核對法律實體、牌照、活動與帳戶狀態</td>
+<td>Licence check、provider onboarding</td>
+<td>提供者適用於該活動與客戶</td>
+<td>提供者找不到、受限制或範圍不符</td>
+</tr>
+<tr>
+<td>驗證帳戶</td>
+<td>客戶、provider</td>
+<td>使用事先建立的可信渠道確認來源、目的帳戶及所有人</td>
+<td>Provider-issued account evidence、callback log</td>
+<td>帳戶資料獨立確認</td>
+<td>帳戶只由同一封臨時電郵提供或發生突然變更</td>
+</tr>
+<tr>
+<td>準備指示</td>
+<td>客戶端或 provider maker</td>
+<td>使用 provider 正式格式填寫唯一 Instruction-ID</td>
+<td>Draft instruction、maker trail</td>
+<td>指示完整且不含空白</td>
+<td>指示含糊、超範圍、第三方無合理關係</td>
+</tr>
+<tr>
+<td>取得客戶授權</td>
+<td>客戶／受託人／公司授權人</td>
+<td>依有效治理文件簽署或在認證系統確認</td>
+<td>Signature、system authentication</td>
+<td>有合法且具體的客戶授權</td>
+<td>簽署權不足、能力疑問或授權過期</td>
+</tr>
+<tr>
+<td>完成四眼覆核</td>
+<td>provider 或客戶組織 checker</td>
+<td>逐項核對，確認與 maker 分離；限制核准範圍與期限</td>
+<td>Checker checklist、audit trail</td>
+<td>內容與前置決定一致</td>
+<td>自批、共享帳號、預先空白核准或內容已改變</td>
+</tr>
+<tr>
+<td>直接提交</td>
+<td>客戶、provider</td>
+<td>客戶由 provider 認證渠道直接提交；專案團隊不作中介</td>
+<td>Provider receipt</td>
+<td>指示進入正確受監管渠道</td>
+<td>要求專案團隊代傳、代登、代收 OTP 或資金</td>
+</tr>
+<tr>
+<td>提供者執行</td>
+<td>持牌機構</td>
+<td>完成自身 CDD、適合度、產品揭露、制裁及作業控制</td>
+<td>Acceptance／rejection、confirmation</td>
+<td>提供者獨立接受或拒絕</td>
+<td>Provider control 未完成或拒絕</td>
+</tr>
+<tr>
+<td>三方對帳</td>
+<td>獨立對帳人</td>
+<td>核對指示、提供者確認與落帳；建立 break ticket</td>
+<td>Recon-ID、source statements</td>
+<td>數量、所有權、帳戶及費用一致</td>
+<td>未解差異、未知第三方、重複、未交收或來源紀錄缺失</td>
+</tr>
+<tr>
+<td>結案操作</td>
+<td>對帳人、案件負責人</td>
+<td>確認差異結案、更新資產 register 及 reporting triggers</td>
+<td>Closure checklist</td>
+<td>操作正式完成並進入維護</td>
+<td>以人工 journal 或刪改來源掩蓋差異</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6405">6.4.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電郵遭劫持並更改帳戶</td>
+<td>資金轉至詐騙帳戶</td>
+<td>使用 provider 認證渠道與既有可信聯絡方式獨立驗證</td>
+</tr>
+<tr>
+<td>專案團隊成為指示通道</td>
+<td>未持牌操作、內容被改動</td>
+<td>客戶直接向 provider 提交，專案只收事後非操作性證據</td>
+</tr>
+<tr>
+<td>maker 與 checker 共用帳號</td>
+<td>無法證明獨立覆核</td>
+<td>個人帳號、MFA、角色分離與 audit trail</td>
+</tr>
+<tr>
+<td>checker 只看封面不看附件</td>
+<td>條件或帳戶差異未被發現</td>
+<td>使用逐欄 checklist 並連結固定版本</td>
+</tr>
+<tr>
+<td>核准後修改指示</td>
+<td>原核准不再適用</td>
+<td>修改即撤銷舊 Instruction-ID 並重新核准</td>
+</tr>
+<tr>
+<td>把 provider receipt 當作落帳</td>
+<td>未交收或部分交收未被發現</td>
+<td>必須取得 Leg 3 的銀行／託管實際紀錄</td>
+</tr>
+<tr>
+<td>對帳差異被當作「時間差」永久掛起</td>
+<td>重複、漏失或欺詐</td>
+<td>設 break owner、期限、凍結後續操作及獨立結案</td>
+</tr>
+<tr>
+<td>以四眼核准證明投資適合</td>
+<td>控制目的被誤用</td>
+<td>四眼只核授權與一致性，適合度由持牌機構負責</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6406">6.4.0.6 成立後檢查</h2>
+<ul>
+<li>每筆操作均有唯一 Instruction-ID 與 provider confirmation。</li>
+<li>客戶指示由客戶或合法受託人直接送入 provider 認證渠道。</li>
+<li>maker、checker 與對帳人的帳號及時間戳可被驗證。</li>
+<li>沒有共享登入、共享 OTP、空白簽署或回溯核准。</li>
+<li>實際落帳的帳戶、所有人、資產、幣別及方向與指示一致。</li>
+<li>所有費用、稅項、匯差及舍入均可由 provider 文件解釋。</li>
+<li>break log 沒有逾期且未升級的重大差異。</li>
+<li>資產 register、成本資料及申報日曆已依實際落帳更新。</li>
+</ul>
+<h2 id="6407">6.4.0.7 退出或重評</h2>
+<p>以下事件立即停止執行並回到 readiness review：</p>
+<ul>
+<li>指示人、授權、客戶能力或 provider account status 改變。</li>
+<li>帳戶、受益人、資產、金額、幣別、日期或費用在核准後改變。</li>
+<li>出現制裁疑似命中、法律保全、法院命令或 provider freeze。</li>
+<li>Provider 拒絕、部分執行、未交收或要求不同資金路徑。</li>
+<li>發現未知第三方、重複操作、憑證外洩或通訊渠道被劫持。</li>
+<li>對帳差異無法在內部政策期限內解決。</li>
+</ul>
+<p>取消或退出操作時，客戶應直接使用 provider 正式撤銷程序；專案團隊只追蹤撤銷接受、最終落帳及對帳證據。</p>
+<h2 id="6408">6.4.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Execution Instruction</code></td>
+<td>由合法授權人向持牌機構發出的具體正式指示</td>
+</tr>
+<tr>
+<td><code>Authenticated channel</code></td>
+<td>由提供者控制、可驗證身分並留有 audit trail 的正式渠道</td>
+</tr>
+<tr>
+<td><code>Four-eyes</code></td>
+<td>至少兩個獨立角色先後建立及核對同一操作</td>
+</tr>
+<tr>
+<td><code>Readiness</code></td>
+<td>所有執行前法律、稅務、授權、提供者及證據條件均已完成</td>
+</tr>
+<tr>
+<td><code>Provider confirmation</code></td>
+<td>持牌機構對接受、拒絕、成交、移轉或交收發出的正式紀錄</td>
+</tr>
+<tr>
+<td><code>Three-way reconciliation</code></td>
+<td>將客戶指示、provider confirmation 及實際落帳互相比對</td>
+</tr>
+<tr>
+<td><code>Break</code></td>
+<td>三方資料之間尚未被合理解釋並獨立結案的差異</td>
+</tr>
+<tr>
+<td><code>Zero tolerance field</code></td>
+<td>不允許以金額容差或人工判斷接受差異的識別欄位</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6409">6.4.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations, including Recommendation 16 on Wire Transfers</a></li>
+<li><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Basel Committee Principles for the Sound Management of Operational Risk</a></li>
+<li><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">Monetary Authority of Singapore Financial Institutions Directory</a></li>
+<li><a href="https://www.sc.com.my/regulation/licensing" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia Licensing Framework</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

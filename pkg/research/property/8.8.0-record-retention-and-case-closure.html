@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="8.8.0 — 紀錄保存與案件關閉" />
+  <title>8.8.0 — 紀錄保存與案件關閉 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/8.8.0-record-retention-and-case-closure.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>8.8.0 — 紀錄保存與案件關閉</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#8801">8.8.0.1 本章成果</a></li><li><a href="#8802">8.8.0.2 適用情境與不適用情境</a></li><li><a href="#8803">8.8.0.3 分析框架</a><ul><li><a href="#88031-retention-matrix">8.8.0.3.1 Retention Matrix</a></li><li><a href="#88032">8.8.0.3.2 固定關閉路徑</a></li></ul></li><li><a href="#8804">8.8.0.4 實際操作</a></li><li><a href="#8805">8.8.0.5 風險與失敗模式</a></li><li><a href="#8806">8.8.0.6 成立後檢查</a></li><li><a href="#8807">8.8.0.7 退出或重評</a></li><li><a href="#8808">8.8.0.8 術語解釋</a></li><li><a href="#8809">8.8.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="880">8.8.0 — 紀錄保存與案件關閉</h1>
+<p>版本：<code>8.8.0</code></p>
+<p>層級：最終證據生命週期、合法處置與 G7 關閉</p>
+<p>前置章節：<a href="8.7.0-complaint-dispute-and-legal-hold.html">8.7.0 客訴、爭議與法律保全</a></p>
+<p>適用法域：委託、CDD、交易、稅務、公司／信託、金融服務、資料保護、專業責任、合約、調查與爭議紀錄具實質連結的全部法域</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：專案團隊可維護 retention matrix、archive、權限、處置與 closure evidence；法定保存、legal hold、特權、跨境移交、申報、刪除與案件法律終結由相應律師、隱私／合規 owner、主管機關及合法資料控制者判定</p>
+<p>下一步：<a href="index.html">README 章節索引</a></p>
+<h2 id="8801">8.8.0.1 本章成果</h2>
+<p>本章把「停止服務」與「案件可關閉」分開，建立：</p>
+<ul>
+<li><code>Record Class Register</code>：紀錄類別、法域、法律／合約來源、owner、起算事件、期限、處置及證據。</li>
+<li><code>Retention-ID</code>：每一保存決定的依據、最後查核日、適用人物／實體／案件與衝突處理。</li>
+<li><code>Legal Hold Register</code>：hold 範圍、owner、custodian、定期覆核及只有有權者可解除的狀態。</li>
+<li>最終資產、負債、權限、申報、客訴、事故、提供者與資料對帳。</li>
+<li>安全封存、合法移交、可證明刪除／匿名化與處置抽樣。</li>
+<li><code>Closure Certificate</code>：證明 G7 前置完成、未結義務已移交且沒有孤兒資產、權限或資料。</li>
+</ul>
+<p>保存期屆滿只會觸發覆核，不會自動刪除；legal hold、調查、申報、爭議或其他適用義務存在時，維持停止處置。</p>
+<h2 id="8802">8.8.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>委託終止、架構拆解、帳戶／實體／信託／provider 關閉或案件失聯。</li>
+<li>CDD、SoW／SoF、專業意見、決定、指示、交易、對帳、申報、事故與客訴紀錄。</li>
+<li>固定保存週期屆滿、資料最小化覆核、系統遷移、後任顧問移交或合法刪除。</li>
+<li>訴訟、仲裁、主管機關、稅務、執法、保險或內部調查的 legal hold。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>使用單一「七年」或「永久」政策覆蓋所有法域、紀錄與目的。</li>
+<li>因客戶要求、儲存成本、員工離職或案件結束立即刪除。</li>
+<li>因「以後可能有用」而無期限保留所有個資與憑證。</li>
+<li>只刪主系統，忽略郵件、聊天、錄音、備份、provider、紙本、export 與裝置副本。</li>
+</ul>
+<h2 id="8803">8.8.0.3 分析框架</h2>
+<h3 id="88031-retention-matrix">8.8.0.3.1 Retention Matrix</h3>
+<pre><code class="language-text">Retention-ID
+Record class and Artifact types
+Matter / person / entity / account / jurisdiction
+Legal, regulatory, professional and contractual sources
+Purpose and permitted uses
+Trigger date and calculation rule
+Minimum / maximum / review date
+Legal-hold and investigation status
+System, backup, paper and provider locations
+Data owner and disposal approver
+Archive / transfer / delete / anonymise method
+Execution and verification evidence
+Last rule refresh and next review
+</code></pre>
+<p>FATF Recommendation 11 對其涵蓋的金融機構提出至少五年 CDD 與交易紀錄基線，但不代表本專案所有紀錄一律五年；各資料控制者須以實際法域、角色、法律、合約、爭議與目的確認。</p>
+<h3 id="88032">8.8.0.3.2 固定關閉路徑</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D[&quot;偵測期限或關案條件&quot;] --&gt;|&quot;執行 eligibility review&quot;| F[&quot;凍結自動刪除與非核准變更&quot;]
+    F --&gt;|&quot;固定 manifest 與 hold 狀態&quot;| P[&quot;保存證據&quot;]
+    P --&gt;|&quot;法律、隱私與合規判定&quot;| E[&quot;通報與升級&quot;]
+    E --&gt;|&quot;核准封存、移交或處置&quot;| A[&quot;替代或復原&quot;]
+    A --&gt;|&quot;核對所有副本與義務&quot;| R[&quot;對帳&quot;]
+    R --&gt;|&quot;G7 與處置驗證通過&quot;| V[&quot;受控關閉&quot;]
+    V --&gt;|&quot;抽樣、根因與制度改善&quot;| C[&quot;復盤&quot;]
+</code></pre>
+<p>任何 hold、申報、資產、權限、客訴、事故或差異未解，案件只能是<code>monitored</code>或<code>stopped</code>，不能是<code>closed</code>。</p>
+<h2 id="8804">8.8.0.4 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段／目的</th>
+<th>Owner／執行者</th>
+<th>Input／輸入</th>
+<th>Action／操作</th>
+<th>Evidence／證據</th>
+<th>Expected／預期結果</th>
+<th>Stop／停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偵測關案／處置資格</td>
+<td>案件負責人、records owner、G7 owner</td>
+<td>服務終止、期限警示、unwind、申報、incident／complaint 狀態</td>
+<td>配置 Closure-ID；列關案原因、所有依賴、Record Classes、systems、custodians 與未知事項</td>
+<td>Closure checklist、record map、status snapshot</td>
+<td>關案範圍完整且有 owner</td>
+<td>資產、義務、資料位置、關係人或狀態無法列全</td>
+</tr>
+<tr>
+<td>凍結自動刪除與變更</td>
+<td>Records／IT owner、legal-hold owner</td>
+<td>Retention alerts、hold register、system lifecycle、關案清單</td>
+<td>暫停自動 purge、帳號刪除、覆寫與非核准搬移；限制新增並保留必要存取</td>
+<td>Preservation／freeze log、access snapshot</td>
+<td>評估期間不遺失證據或 metadata</td>
+<td>系統無法停止刪除、備份輪替或第三方處置</td>
+</tr>
+<tr>
+<td>保存基準證據</td>
+<td>資料管理人、custodians、independent reviewer</td>
+<td>Evidence manifest、mail、chat、voice、files、databases、backups、paper、provider exports</td>
+<td>固定完整 inventory、hash、版本、權限、保管鏈、hold 與 retention metadata</td>
+<td>Archive manifest、hashes、custodian attestations</td>
+<td>所有相關正本／副本與位置可追溯</td>
+<td>未知副本、原始格式不可讀、audit log 或保管鏈缺失</td>
+</tr>
+<tr>
+<td>合法判定與升級</td>
+<td>律師、privacy、compliance、tax／reporting、records owner</td>
+<td>Retention Matrix、法域、紀錄類別、目的、hold、調查與合約</td>
+<td>確認起算、最低／最高、限制、跨境、特權、移交、刪除及通知；衝突採書面處理</td>
+<td>Signed retention decision、Rule sources、hold review</td>
+<td>每一 Record Class 有可辯護處置與日期</td>
+<td>法律來源過期、法域衝突、hold owner 或必要同意不明</td>
+</tr>
+<tr>
+<td>建立合法替代／移交</td>
+<td>客戶合法代表、後任 provider／adviser、records／security owner</td>
+<td>授權、接收人、目的、資料範圍、格式、保護與持續義務</td>
+<td>驗證接收身分、權限、合法基礎、安全通道與可讀性；移交副本及 manifest，不移交無關資料</td>
+<td>Transfer agreement、encryption／delivery receipt、acceptance</td>
+<td>持續義務與必要紀錄有合法新 owner</td>
+<td>接收人未授權、保護不足、目的不符或 legal hold 限制移交</td>
+</tr>
+<tr>
+<td>執行封存／處置</td>
+<td>Records／IT owner、approved vendor、independent checker</td>
+<td>核准 Retention-ID、system map、backup schedule、方法</td>
+<td>封存為可讀唯讀格式；對可刪資料依核准方式刪除／銷毀／匿名化；保留處置證據而不保留被刪內容</td>
+<td>Archive verification、deletion／destruction certificate、vendor log</td>
+<td>資料既不過早刪除，也不無限保留</td>
+<td>工具不能覆蓋所有副本、方法不可驗證或範圍含 hold 資料</td>
+</tr>
+<tr>
+<td>全域對帳</td>
+<td>Independent reviewer、records／access／reporting owners</td>
+<td>Pre／post manifest、systems、providers、backups、assets、accounts、obligations、holds</td>
+<td>核對留存、移交、刪除、權限、申報、資產與未結義務；抽樣開啟 archive 並測試 search／restore</td>
+<td>Closure reconciliation、restore test、exception log</td>
+<td>沒有孤兒資料、帳戶、權限、資產或義務</td>
+<td>Archive 不可讀、刪除不完整、權限殘留或未結差異</td>
+</tr>
+<tr>
+<td>G7 關閉與復盤</td>
+<td>G7 owner、legal-hold owner、independent approver</td>
+<td>完整對帳、未結事項移交、hold 狀態、處置與測試</td>
+<td>發布 Closure Certificate；撤銷非必要權限；設定未結義務 review；檢討延遲、過度保留、漏存與改善</td>
+<td>Signed Closure Certificate、access revocation、post-mortem、action tracker</td>
+<td>Closed 狀態可由證據重建</td>
+<td>任一 hold、申報、客訴、事故、資產、權限或無 owner 義務未解</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8805">8.8.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有紀錄套同一期限</td>
+<td>違反特定保存或資料最小化要求</td>
+<td>依 Record Class、角色、法域、目的與起算分開判定</td>
+</tr>
+<tr>
+<td>到期日觸發自動永久刪除</td>
+<td>未先檢查 hold、調查或新義務</td>
+<td>到期只觸發 eligibility review</td>
+</tr>
+<tr>
+<td>只保存 PDF export</td>
+<td>metadata、權限、版本與可重做性流失</td>
+<td>保存原生格式、manifest、hash、必要 software／schema</td>
+</tr>
+<tr>
+<td>只刪 production database</td>
+<td>備份、郵件、裝置與 provider 副本殘留</td>
+<td>System／copy map 與全域處置對帳</td>
+</tr>
+<tr>
+<td>Hold 被案件 owner 自行解除</td>
+<td>爭議證據遭刪除</td>
+<td>只有指定 legal-hold authority 書面解除</td>
+</tr>
+<tr>
+<td>客戶失聯被標為 closed</td>
+<td>申報、資產、資料與權限成為孤兒</td>
+<td>失聯維持 hold／escalate，G7 未過不得 closed</td>
+</tr>
+<tr>
+<td>刪除證明含完整敏感內容</td>
+<td>以證明刪除之名再次保留</td>
+<td>證明只留範圍、方法、時間、執行／覆核人與結果</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8806">8.8.0.6 成立後檢查</h2>
+<ul>
+<li>每一 Record Class 有官方／契約來源、起算事件、review date、owner 與 last verified date。</li>
+<li>Retention Matrix 與實際 production、archive、backup、paper、endpoint 及 provider location 一致。</li>
+<li>Legal Hold Register 無逾期覆核、無 owner 或非有權解除紀錄。</li>
+<li>Archive 定期抽樣可讀、可搜尋、可驗證完整性且存取符合最小權限。</li>
+<li>Disposal vendor、工具與刪除方法有獨立驗證，不能只依自我聲明。</li>
+<li>Closed 案件均有 G7 Closure Certificate、最終對帳、撤權及未結義務移交證據。</li>
+</ul>
+<h2 id="8807">8.8.0.7 退出或重評</h2>
+<p>規則、系統、儲存地、provider、資料用途、調查、爭議、客戶身分或 legal hold 改變時，立即重評受影響 Retention-ID；不得把舊處置核准套用至新範圍。</p>
+<p>案件關閉後發現新資產、申報、爭議、資料、未授權權限或證據缺口時，使用新 Trigger-ID 重新開啟案件並保留原 Closure Certificate，不得改寫歷史。任何 hold 解除均須由有權者書面確認；事故或關案流程不能繞過控制。</p>
+<h2 id="8808">8.8.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Record Class</code></td>
+<td>具有相同目的、義務、敏感度與生命週期的一組紀錄</td>
+</tr>
+<tr>
+<td><code>Retention-ID</code></td>
+<td>單一保存／處置規則、法源、範圍與決定的識別</td>
+</tr>
+<tr>
+<td><code>Trigger date</code></td>
+<td>保存期間開始計算的特定事件日期，例如交易完成或關係終止</td>
+</tr>
+<tr>
+<td><code>Defensible disposal</code></td>
+<td>依書面規則、hold check、批准、完整範圍與驗證證據執行的合法處置</td>
+</tr>
+<tr>
+<td><code>Archive manifest</code></td>
+<td>列出封存紀錄、版本、格式、位置、hash、權限、期限與 hold 的索引</td>
+</tr>
+<tr>
+<td><code>Closure Certificate</code></td>
+<td>支持 G7 並證明資產、義務、權限、資料及未結事項均被妥善處理的正式證明</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8809">8.8.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF — The FATF Recommendations</a>，Recommendation 11 的 CDD 與交易紀錄保存國際基線。</li>
+<li><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">OECD — Consolidated Text of the Common Reporting Standard 2025</a>，CRS 盡職審查、申報與紀錄基準；國內保存義務仍依實施法。</li>
+<li><a href="https://www.pdpc.gov.sg/overview-of-pdpa/the-legislation/personal-data-protection-act/data-protection-obligations" target="_blank" rel="noopener noreferrer">PDPC Singapore — Data Protection Obligations</a>，目的、保護、保存限制、跨境與 breach notification 義務入口。</li>
+<li><a href="https://www.pdpc.gov.sg/guidelines-and-consultation/2020/03/advisory-guidelines-on-key-concepts-in-the-personal-data-protection-act" target="_blank" rel="noopener noreferrer">PDPC Singapore — Advisory Guidelines on Key Concepts in the PDPA</a>，保存限制及其他個資義務官方指引。</li>
+<li><a href="https://sso.agc.gov.sg/SL/SCJA1969-S914-2021?ProvIds=P11-" target="_blank" rel="noopener noreferrer">Singapore Statutes Online — Rules of Court 2021, Order 11</a>，訴訟文件提出、持續義務、特權與機密規則入口。</li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

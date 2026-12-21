@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="3.0.0 — Capstone：從問題到發布的完整 A/B 實驗" />
+  <title>3.0.0 — Capstone：從問題到發布的完整 A/B 實驗 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/3.0.0-capstone-end-to-end-experiment.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>3.0.0 — Capstone：從問題到發布的完整 A/B 實驗</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">進入閘門</a></li><li><a href="#_2">本章成果</a></li><li><a href="#_3">案例與資料</a></li><li><a href="#_4">逐步流程</a><ul><li><a href="#1-gate">步驟 1：通過前置 gate 並建立實驗封包</a></li><li><a href="#2-estimand">步驟 2：把產品問題寫成反事實、假設與 estimand</a></li><li><a href="#3">步驟 3：對齊實驗單位、指派、曝露與干擾假設</a></li><li><a href="#4-primarysecondaryguardrail">步驟 4：鎖定 primary、secondary、guardrail 與事件口徑</a></li><li><a href="#5-baselinemde-power">步驟 5：由 baseline、MDE 與 power 規劃樣本</a></li><li><a href="#6">步驟 6：預先鎖定執行、成熟與停止規則</a></li><li><a href="#7-srm">步驟 7：先做資料品質與 SRM，再看效果</a></li><li><a href="#8-primarysecondary-guardrail">步驟 8：估計 primary、secondary 與 guardrail</a></li><li><a href="#9-gate">步驟 9：執行復現腳本並由 gate 作決策</a></li><li><a href="#10-ship_b-rollout">步驟 10：把 SHIP_B 轉成可回退的 rollout 與學習</a></li></ul></li><li><a href="#_5">常見錯誤</a></li><li><a href="#_6">自我檢核與答案</a><ul><li><a href="#_7">問題</a></li><li><a href="#_8">答案</a></li></ul></li><li><a href="#_9">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_10">參考來源</a></li></ul>
+      </details>
+<h1 id="300-capstone-ab">3.0.0 — Capstone：從問題到發布的完整 A/B 實驗</h1>
+<p>版本：<code>3.0.0</code></p>
+<p>層級：<code>3.x 綜合實作 (Capstone)</code></p>
+<p>前置章節：<code>1.8.0</code> gate、<code>2.1.0</code>、<code>2.2.0</code>、<code>2.3.0</code>、<code>2.4.0</code></p>
+<p>進入條件：完成並通過 <code>1.8.0 廣度整合閘門 (Breadth Integration Gate)</code>，再完成全部 <code>2.x</code> 深度教材。</p>
+<p>下一步：以相同封包與 gate 執行真實產品實驗；不得以更多進階方法替代尚未完成的基礎設計。</p>
+<p>完成產物：一份可審查的 experiment packet、一個可重現 readout 與一個可執行 rollout 決策。</p>
+<p>本章用虛構產品 <code>OrbitNote</code> 的 <code>Starter Map</code> 實驗，串連業務問題、<code>估計目標 (estimand)</code>、<code>隨機指派 (random assignment)</code>、<code>曝露 (exposure)</code>、指標、檢定力、執行品質、推論、決策與 rollout。聚合統計來自固定 CSV，並可用 Python 標準函式庫執行<code>聚合重現 (aggregate reproduction, AGGREGATE_REPRODUCTION)</code>；unit-level QA、版本 lineage inventory、併發實驗 registry、主張適用性 ledger 與治理 review 則只以<code>證據清單 (evidence manifest)</code>中已審查的<code>案例前提 (case assertion, CASE_ASSERTION)</code>作為 worked-case 前提。兩者的證據邊界不可互換。</p>
+<pre><code class="language-mermaid">flowchart LR
+    Q[&quot;決策問題&quot;] --&gt;|&quot;固定反事實與價值門檻&quot;| E[&quot;Estimand&quot;]
+    E --&gt;|&quot;對齊單位與資料&quot;| D[&quot;設計與指標&quot;]
+    D --&gt;|&quot;預先鎖定樣本與停止規則&quot;| O[&quot;執行&quot;]
+    O --&gt;|&quot;先查 SRM 與資料品質&quot;| A[&quot;分析&quot;]
+    A --&gt;|&quot;效果、CI、護欄 gate&quot;| C[&quot;決策&quot;]
+    C --&gt;|&quot;分階段交付與監控&quot;| R[&quot;Rollout&quot;]
+    R --&gt;|&quot;保存可重用知識&quot;| L[&quot;Learning system&quot;]
+</code></pre>
+<h2 id="_1">進入閘門</h2>
+<p>本章不是略過基礎概念的捷徑。開始前必須完成：</p>
+<ul>
+<li><a href="1.8.0-breadth-integration-gate.html"><code>1.8.0 廣度整合閘門</code></a>，且其退出條件全部通過。</li>
+<li><a href="2.1.0-design-power-and-variance-reduction.html"><code>2.1.0 設計、檢定力與變異縮減</code></a>。</li>
+<li><a href="2.2.0-estimation-testing-and-multiplicity.html"><code>2.2.0 估計、檢定與多重性</code></a>。</li>
+<li><a href="2.3.0-complex-experiment-environments.html"><code>2.3.0 複雜實驗環境</code></a>。</li>
+<li><a href="2.4.0-platform-governance-and-learning-system.html"><code>2.4.0 平台治理與學習系統</code></a>。</li>
+</ul>
+<p>若無法在不查答案的情況下解釋下列關係，應回到對應章節：</p>
+<pre><code class="language-text">業務決策
+→ estimand
+→ experimental / assignment / analysis unit
+→ assignment 與 exposure
+→ primary / secondary / guardrail
+→ baseline / practical threshold / MDE / alpha / power / sample size
+→ fixed-horizon 或 valid sequential rule
+→ data quality / SRM
+→ estimate / uncertainty / multiplicity
+→ ship / hold / stop / learn
+</code></pre>
+<h2 id="_2">本章成果</h2>
+<p>完成本章後，讀者能：</p>
+<ol>
+<li>用同一份 experiment packet 鎖定問題、設計、執行、分析與決策。</li>
+<li>區分指派、曝露與 <code>意向處置分析 (intention-to-treat, ITT)</code>，保持分析分母不受 treatment 後行為改寫。</li>
+<li>從 baseline、MDE、alpha 與 power 重算二元主要指標所需樣本。</li>
+<li>用聚合資料重算 SRM 與差異曝露率，並把它們和 unit-level <code>CASE_ASSERTION</code> 前提分開判讀。</li>
+<li>手算並用程式復現主要效果、標準誤、p-value、95% CI 與相對提升。</li>
+<li>以 CI 上界和預先非劣效界線判定全部護欄指標。</li>
+<li>分開確認性 primary 結論與探索性 secondary 解讀。</li>
+<li>只在統計建議、data-quality premises、<code>P12–P15</code> platform contract 與治理 gate 全部通過時，得出 worked-case 的條件式 <code>SHIP_B</code>，並設計不改寫既有指派的漸進 rollout。</li>
+</ol>
+<h2 id="_3">案例與資料</h2>
+<p><code>OrbitNote</code> 是虛構的個人筆記產品。新使用者第一次進入編輯器時：</p>
+<ul>
+<li><code>A／對照組 (control)</code>：顯示空白筆記。</li>
+<li><code>B／處置組 (treatment)</code>：顯示含三個寫作提示的 Starter Map。</li>
+</ul>
+<p>產品團隊觀察到許多新使用者停在空白頁，因此推測 Starter Map 能降低 <code>空白頁摩擦 (blank-page friction)</code>。系統自動插入的提示不能算成使用者產出，否則 treatment 會機械式抬高 outcome。</p>
+<p>本章產物：</p>
+<ul>
+<li><a href="templates/experiment-packet.html">實驗封包模板</a></li>
+<li><a href="data/capstone-experiment.csv">Capstone 聚合資料</a></li>
+<li><a href="data/capstone-evidence-manifest.json">Capstone 證據清單 (evidence manifest)</a></li>
+<li><a href="scripts/reproduce_capstone.py">無第三方依賴的復現腳本</a></li>
+</ul>
+<p><code>證據清單</code>使用 breaking schema <code>2.0.0</code>，並以 CSV 的 <code>sha256=d626e654d3176e5602d5872682d90f1183b1a237bb308679c4bfadbfdef80c50</code> 綁定固定 aggregate fixture。<code>聚合重現 (AGGREGATE_REPRODUCTION)</code>只表示腳本驗證該 hash 並重算 CSV 內的統計；除它以外的 QA、版本 lineage、併發實驗、主張範圍、治理與方法適用性紀錄全部是<code>案例前提 (CASE_ASSERTION)</code>。Manifest 以 <code>proves_production_truth=false</code> 與 <code>proves_unit_level_completeness=false</code> 固定這個邊界；Schema 或腳本通過，不證明 production source truth、unit-level 行為或資料完整性。</p>
+<p>從專案根目錄執行：</p>
+<pre><code class="language-bash">python3 scripts/reproduce_capstone.py
+</code></pre>
+<p>最後一行必須是：</p>
+<pre><code class="language-text">verification: PASS
+</code></pre>
+<h2 id="_4">逐步流程</h2>
+<h3 id="1-gate">步驟 1：通過前置 gate 並建立實驗封包</h3>
+<p><code>執行目的</code></p>
+<p>確認讀者已能獨立完成廣度整合與深度方法選擇，並讓所有決策規則在看到結果前留下可稽核版本。</p>
+<p><code>操作或例子</code></p>
+<ol>
+<li>逐項確認 <code>1.8.0</code> 與 <code>2.1.0</code> 至 <code>2.4.0</code> 的退出條件。</li>
+<li>複製 <a href="templates/experiment-packet.html">experiment packet 模板</a> 到實驗工作位置。</li>
+<li>填寫實驗 ID、負責人、版本、預計開始與結果成熟時間。</li>
+<li>在 treatment 第一個單位被指派前鎖定 packet 版本。</li>
+<li>任何後續修訂都必須記錄時間、原因、修改者，以及修改是否在看過分組結果後發生。</li>
+</ol>
+<p>範例中繼資料：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>實驗 ID</td>
+<td><code>orbitnote_onboarding_starter_map_v1</code></td>
+</tr>
+<tr>
+<td>分析版本</td>
+<td><code>capstone-3.0.0</code></td>
+</tr>
+<tr>
+<td>方法</td>
+<td>固定樣本、50/50、兩組獨立比例</td>
+</tr>
+<tr>
+<td>招募期</td>
+<td>連續 14 日，涵蓋兩個完整週期</td>
+</tr>
+<tr>
+<td>Outcome 成熟</td>
+<td>最後指派後等待 14 日</td>
+</tr>
+<tr>
+<td>主要決策</td>
+<td>Starter Map 是否逐步發布給全部符合資格的新 Web 使用者</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>預期結果</code></p>
+<p>一份帶版本、負責人與成熟時間的 packet。讀者能指出哪些欄位是設計前承諾，哪些是實驗後結果，且不以「之後看數據再決定」代替 gate。</p>
+<h3 id="2-estimand">步驟 2：把產品問題寫成反事實、假設與 estimand</h3>
+<p><code>執行目的</code></p>
+<p>把「Starter Map 看起來更友善」轉成可識別、可估計且能驅動發布的因果問題。</p>
+<p><code>操作或例子</code></p>
+<p>決策問題：</p>
+<blockquote>
+<p>對符合資格的新個人版 Web 使用者，全面提供 Starter Map，而非空白筆記，是否能產生足夠且安全的七日啟用提升？</p>
+</blockquote>
+<p>作用機制：</p>
+<pre><code class="language-text">Starter Map
+→ 降低不知道寫什麼的摩擦
+→ 首次工作階段更可能建立自己的筆記
+→ 七日內跨日形成寫作行為
+</code></pre>
+<p>主要因果假設：</p>
+<blockquote>
+<p>Starter Map 相較空白筆記，能提高七日啟用率，且不讓帳號刪除、編輯器錯誤或客服聯絡率超過預定傷害界線。</p>
+</blockquote>
+<p>定義：</p>
+<ul>
+<li>目標人口：新註冊個人版 Web 使用者。</li>
+<li>纳入：完成註冊、尚未加入既有團隊、首次符合 onboarding 資格。</li>
+<li>指派前排除：員工、QA、機器人、已知重複測試帳號。</li>
+<li>Outcome：指派後 168 小時內建立至少 3 篇自己的非範本筆記，且分布在至少 2 個不同日曆日。</li>
+<li>效果尺度：B 組七日啟用率減 A 組七日啟用率的絕對百分點差。</li>
+<li>事件處理：未曝露、離開或刪除帳號仍留在原指派組；未達條件即 (Y=0)。</li>
+</ul>
+<p>主要 estimand：</p>
+<p>[
+\Delta_{ITT}
+=E[Y(B)-Y(A)]
+]</p>
+<p>假設：</p>
+<p>[
+H_0:\Delta_{ITT}=0
+]</p>
+<p>[
+H_1:\Delta_{ITT}\neq0
+]</p>
+<p>採雙尾 (\alpha=0.05)。預期方向雖為正，仍在實驗前選擇雙尾檢定，以辨識意外負向效果。</p>
+<p><code>預期結果</code></p>
+<p>Estimand 同時包含人口、A/B 條件、outcome、168 小時時間窗、事件處理與效果尺度。讀者能說明「只分析看過 Starter Map 的人」已經改變 estimand。
+這組欄位對齊 <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1) 的 estimand 屬性</a>：population、treatment condition、variable、intercurrent-event strategy 與 population-level summary 必須共同界定要估計的處理效果；本案例再把 outcome window 寫入 metric contract。</p>
+<h3 id="3">步驟 3：對齊實驗單位、指派、曝露與干擾假設</h3>
+<p><code>執行目的</code></p>
+<p>確保每個人只接受一個穩定版本，並避免把 treatment 後的曝露當成 primary 分母條件。</p>
+<p><code>操作或例子</code></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>元素</th>
+<th>OrbitNote 契約</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>實驗單位</td>
+<td>唯一 <code>user_id</code></td>
+</tr>
+<tr>
+<td>指派單位</td>
+<td>唯一 <code>user_id</code></td>
+</tr>
+<tr>
+<td>分析單位</td>
+<td>唯一 <code>user_id</code></td>
+</tr>
+<tr>
+<td>指派時點</td>
+<td>完成註冊且通過資格規則後、載入編輯器前</td>
+</tr>
+<tr>
+<td>配置</td>
+<td>A:B = <code>50:50</code></td>
+</tr>
+<tr>
+<td>穩定鍵</td>
+<td>伺服器持久化 <code>experiment_id + user_id</code></td>
+</tr>
+<tr>
+<td>曝露事件</td>
+<td>編輯器成功顯示，且目標元件可見至少 1 秒</td>
+</tr>
+<tr>
+<td>Primary 分母</td>
+<td>所有已指派使用者</td>
+</tr>
+<tr>
+<td>Triggered 分析</td>
+<td>只作交付診斷，不作發布的主要因果證據</td>
+</tr>
+</tbody>
+</table></div>
+<p>工程上至少記錄：</p>
+<pre><code class="language-text">assignment:
+  experiment_id, user_id, variant, assigned_at, allocator_version
+
+exposure:
+  experiment_id, user_id, variant, exposed_at, component_version
+
+outcome:
+  user_id, note_id, authored_at, is_template, event_version
+</code></pre>
+<p>干擾判斷：</p>
+<ul>
+<li>個人筆記 onboarding 不共享庫存、排序或價格，主要假設是一位使用者的 Starter Map 不改變另一位的 outcome。</li>
+<li>排除已加入團隊的使用者，降低協作邀請造成的跨單位外溢。</li>
+<li>若日後 Starter Map 會自動分享範本或改變推薦模型，普通 user-level A/B 不再足夠，必須重做干擾設計。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p><code>experimental unit = assignment unit = analysis unit = user_id</code>。Assignment 發生在 treatment 前；exposure 發生在成功交付後；ITT 不會因曝露成功與否而改變分母。</p>
+<h3 id="4-primarysecondaryguardrail">步驟 4：鎖定 primary、secondary、guardrail 與事件口徑</h3>
+<p><code>執行目的</code></p>
+<p>避免 treatment 直接生成內容而污染指標，也避免看到結果後挑選成功 metric。</p>
+<p><code>操作或例子</code></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>指標</th>
+<th>分子</th>
+<th>分母</th>
+<th>時間窗</th>
+<th>決策規則</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary</td>
+<td>七日啟用率</td>
+<td>建立至少 3 篇非範本筆記，且跨至少 2 日的使用者</td>
+<td>所有已指派使用者</td>
+<td>168 小時</td>
+<td>雙側 (p&lt;0.05)，且點估計至少達實用門檻 <code>+1.00 pp</code></td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td>首次工作階段產出率</td>
+<td>首次工作階段建立至少 1 篇非範本筆記</td>
+<td>所有已指派使用者</td>
+<td>首次工作階段</td>
+<td>機制診斷，不作獨立 ship gate</td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td>D14 留存作者率</td>
+<td>第 8–14 日建立至少 1 篇非範本筆記</td>
+<td>所有已指派使用者</td>
+<td>第 8–14 日</td>
+<td>探索性長期訊號</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>七日帳號刪除率</td>
+<td>七日內刪除帳號的使用者</td>
+<td>所有已指派使用者</td>
+<td>168 小時</td>
+<td>B−A 的 90% 雙側 Newcombe CI 上界 <code>&lt; +0.50 pp</code></td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>編輯器錯誤使用者率</td>
+<td>首次工作階段至少一次未捕捉錯誤</td>
+<td>所有已指派使用者</td>
+<td>首次工作階段</td>
+<td>B−A 的 90% 雙側 Newcombe CI 上界 <code>&lt; +0.40 pp</code></td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>七日客服聯絡率</td>
+<td>七日內建立 onboarding／編輯器工單</td>
+<td>所有已指派使用者</td>
+<td>168 小時</td>
+<td>B−A 的 90% 雙側 Newcombe CI 上界 <code>&lt; +0.60 pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>必要資料規則：</p>
+<ul>
+<li>Starter Map 自動提示的 <code>is_template=true</code>，不能進入任何 authored-note 分子。</li>
+<li>以 <code>user_id + note_id</code> 去重，重送事件不能重複計數。</li>
+<li>使用伺服器時間建立 168 小時 window；日曆日以預先固定的使用者時區規則判斷。</li>
+<li>Account deletion 不從 primary 分母移除。</li>
+<li>事件 pipeline 未通過版本與完整性對帳時，不得把沒有事件直接解釋為 (Y=0)。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>一份能直接轉成查詢與測試的 metric contract。Primary 只有一個；secondary 不會事後升格；每個 guardrail 都有數值邊界。</p>
+<h3 id="5-baselinemde-power">步驟 5：由 baseline、MDE 與 power 規劃樣本</h3>
+<p><code>執行目的</code></p>
+<p>在實驗開始前量化可用流量能可靠回答的主要問題，並分清 <code>實用門檻 (practical threshold)</code> 與 <code>最小可偵測效果 (minimum detectable effect, MDE)</code>。</p>
+<p><code>操作或例子</code></p>
+<p>規劃輸入：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>參數</th>
+<th style="text-align: right;">值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline (p_A)</td>
+<td style="text-align: right;"><code>20.00%</code></td>
+</tr>
+<tr>
+<td>實用門檻</td>
+<td style="text-align: right;"><code>+1.00 pp</code></td>
+</tr>
+<tr>
+<td>MDE</td>
+<td style="text-align: right;"><code>+2.00 pp</code>，即相對 baseline <code>+10%</code></td>
+</tr>
+<tr>
+<td>規劃 (p_B)</td>
+<td style="text-align: right;"><code>22.00%</code></td>
+</tr>
+<tr>
+<td>Alpha</td>
+<td style="text-align: right;">雙尾 <code>0.05</code></td>
+</tr>
+<tr>
+<td>Power</td>
+<td style="text-align: right;"><code>0.80</code></td>
+</tr>
+<tr>
+<td>Allocation</td>
+<td style="text-align: right;"><code>1:1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>以下是本章對兩個獨立 Bernoulli 組、<code>1:1</code> 配置所採用的常態近似推導；它忽略 continuity correction 與雙側 power 方程中通常很小的反向尾項，因此是規劃近似，不是 exact binomial 保證。Stata 的 <a href="https://www.stata.com/manuals/pss-2powertwoproportions.pdf" target="_blank" rel="noopener noreferrer">two-sample proportions power technical manual</a> 直接列出兩獨立比例的 pooled／alternative variance 與完整雙側 power 方程，正式平台應以該完整方程、simulation 或經驗證套件校準。</p>
+<p>[
+n=
+\frac{
+\left[
+z_{1-\alpha/2}\sqrt{2\bar p(1-\bar p)}
++z_{power}\sqrt{p_A(1-p_A)+p_B(1-p_B)}
+\right]^2
+}{
+(p_B-p_A)^2
+}
+]</p>
+<p>[
+\bar p=(0.20+0.22)/2=0.21
+]</p>
+<p>代入 (z_{0.975}=1.960)、(z_{0.80}=0.842)：</p>
+<p>[
+n=6509.47
+]</p>
+<p>因此最低每組 <code>6,510</code>，計畫招募約每組 <code>6,600</code>，總數 <code>13,200</code>。實用門檻是產品價值輸入；MDE 是本設計對零效果雙側檢定在指定 power 下能可靠偵測的規劃效果，兩者不可互換。本案例的 joint primary gate 是「雙側 (p&lt;0.05) 且點估計至少 +1.00 pp」。規劃公式在 (p_A=0.20)、(p_B=0.22) 下使用 (\bar p=0.21)；其 alpha 臨界分量約為 (1.96\sqrt{2(0.21)(0.79)/6510}=1.399) pp，高於實用門檻。這不是所有可能觀察率下的固定拒絕界線，而是規劃模型中的尺度比較；在該模型下，<code>+1.00 pp</code> 點估計門檻不會比雙側顯著性門檻更嚴。把完整 joint rule 代入同一常態近似，在真實效果 <code>+2.00 pp</code> 下得到 power <code>0.80003</code>，達到 80% 目標。</p>
+<p>Guardrail 也必須在看資料前規劃。本低風險 onboarding 案例對每項護欄使用 one-sided (\alpha_g=0.05)、power <code>0.80</code>，並以 90% 雙側區間的上界作等價判斷。若真實傷害為 0、兩臂率皆近似 baseline，等配置的簡化 non-inferiority 樣本量為：</p>
+<p>[
+n_g \approx
+\frac{
+2p_g(1-p_g)
+\left(z_{1-\alpha_g}+z_{0.80}\right)^2
+}{
+\Delta_g^2
+}.
+]</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th style="text-align: right;">規劃 baseline</th>
+<th style="text-align: right;">Harm margin (\Delta_g)</th>
+<th style="text-align: right;">One-sided alpha</th>
+<th style="text-align: right;">Power</th>
+<th style="text-align: right;">每組需求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>七日帳號刪除</td>
+<td style="text-align: right;"><code>1.20%</code></td>
+<td style="text-align: right;"><code>+0.50 pp</code></td>
+<td style="text-align: right;"><code>0.05</code></td>
+<td style="text-align: right;"><code>0.80</code></td>
+<td style="text-align: right;"><code>5,865</code></td>
+</tr>
+<tr>
+<td>編輯器錯誤使用者</td>
+<td style="text-align: right;"><code>0.50%</code></td>
+<td style="text-align: right;"><code>+0.40 pp</code></td>
+<td style="text-align: right;"><code>0.05</code></td>
+<td style="text-align: right;"><code>0.80</code></td>
+<td style="text-align: right;"><code>3,845</code></td>
+</tr>
+<tr>
+<td>七日客服聯絡</td>
+<td style="text-align: right;"><code>1.50%</code></td>
+<td style="text-align: right;"><code>+0.60 pp</code></td>
+<td style="text-align: right;"><code>0.05</code></td>
+<td style="text-align: right;"><code>0.80</code></td>
+<td style="text-align: right;"><code>5,075</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>整體樣本取所有必要 gate 的最大值：</p>
+<pre><code class="language-text">max(6,510, 5,865, 3,845, 5,075) = 6,510 per arm
+</code></pre>
+<p>三項安全主張是 <code>all-must-pass</code> 的 intersection-union rule：只要任一項未證明低於 margin，整體 ship gate 就失敗；在這種 conjunction 下，各 component 使用 one-sided <code>0.05</code> 不會因「成功機會變多」而膨脹整體 false-safe 宣稱。若組織選擇更保守的 one-sided <code>0.025</code>（等價 95% 雙側上界），帳號刪除約需每組 <code>7,445</code>，就不能沿用本案例樣本。</p>
+<p><code>預期結果</code></p>
+<p>一份能重算 primary 與所有必要 guardrail 的樣本計畫。讀者能解釋為何實驗可能偵測不到 <code>+1 pp</code>，也能說明：若 primary 改要求「95% CI 下界高於 +1 pp」，或 guardrail 改用更小 one-sided alpha，就必須重新規劃樣本，不能機械沿用每組 <code>6,510</code>。</p>
+<h3 id="6">步驟 6：預先鎖定執行、成熟與停止規則</h3>
+<p><code>執行目的</code></p>
+<p>避免每天查看固定樣本 p-value 並在第一次顯著時停止，也避免最後一批使用者的 outcome 尚未成熟就分析。</p>
+<p><code>操作或例子</code></p>
+<p>OrbitNote 採固定樣本設計：</p>
+<pre><code class="language-text">招募：連續 14 日
+最低成熟樣本：A、B 各至少 6,510
+Outcome 成熟：最後指派後等待 14 日
+正式 efficacy look：1 次
+SRM 與技術品質監控：可每日查看
+主要效果與 secondary：成熟前對執行團隊遮蔽
+提早停止：只限重大產品、安全、隱私或事件事故
+</code></pre>
+<p>上線前檢查：</p>
+<ol>
+<li>同一 <code>user_id</code> 不得同時出現在 A 與 B。</li>
+<li>Assignment 必須早於 exposure 與所有 outcome。</li>
+<li>Variant 跨 session、裝置與 retry 保持一致。</li>
+<li>Starter Map 範本內容帶 <code>is_template=true</code>。</li>
+<li>A、B 都能正確發出 exposure 與 editor-error 事件。</li>
+<li>事件版本、bot filter 與資格規則固定。</li>
+<li>Dashboard 可顯示品質指標，但正式效果欄位在 maturity 前鎖住。</li>
+</ol>
+<p>本教材沒有加入巨大的 raw event JSONL。上述 unit-level 檢查必須在真實系統留下可查詢證據；在本固定案例中，它們只會以 <a href="data/capstone-evidence-manifest.json">Capstone evidence manifest</a> 的具 owner、時間、限制與 evidence reference 的 <code>CASE_ASSERTION</code> 表達。Aggregate CSV 本身不能證明任何一項。</p>
+<p><code>預期結果</code></p>
+<p>一個涵蓋完整週期與 outcome maturity 的固定樣本流程。即使過程中數值看似顯著，也不會改變停止時間或 primary。</p>
+<h3 id="7-srm">步驟 7：先做資料品質與 SRM，再看效果</h3>
+<p><code>執行目的</code></p>
+<p>確認隨機指派與交付 pipeline 沒有系統性故障；SRM 失敗時不能用 efficacy p-value 補救。</p>
+<p><code>操作或例子</code></p>
+<p>實際指派：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align: right;">觀察數</th>
+<th style="text-align: right;">50/50 預期數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">6,635</td>
+<td style="text-align: right;">6,600</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">6,565</td>
+<td style="text-align: right;">6,600</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align: right;">13,200</td>
+<td style="text-align: right;">13,200</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>樣本比例不符 (sample ratio mismatch, SRM)</code>：</p>
+<p>[
+\chi^2
+=\frac{(6635-6600)^2}{6600}
++\frac{(6565-6600)^2}{6600}
+=0.371212
+]</p>
+<p>自由度為 1：</p>
+<pre><code class="language-text">SRM p-value = 0.542344
+預定 SRM threshold = 0.001
+結果 = PASS
+</code></pre>
+<p>曝露診斷：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align: right;">已曝露／已指派</th>
+<th style="text-align: right;">曝露率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">6,410／6,635</td>
+<td style="text-align: right;">96.608892%</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">6,336／6,565</td>
+<td style="text-align: right;">96.511805%</td>
+</tr>
+</tbody>
+</table></div>
+<p>B−A 為 <code>−0.097087 pp</code>，95% CI <code>[−0.718912, +0.524738] pp</code>，(p=0.759594)。沒有差異性交付跡象，但這不把 primary 分母改成已曝露者。</p>
+<p>固定案例還需要下列十項 QA premises；它們都在 manifest 中記為 <code>PASS</code> 與 <code>CASE_ASSERTION</code>，每項均有 <code>evidence_ref</code>、<code>owner</code>、<code>checked_at</code> 與 <code>limitation</code>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Required QA ID</th>
+<th>本案例前提</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assignment_uniqueness</code></td>
+<td>每個符合資格的 <code>user_id</code> 只有一筆有效指派</td>
+</tr>
+<tr>
+<td><code>variant_stability</code></td>
+<td>跨 session、裝置與 retry 維持相同 variant</td>
+</tr>
+<tr>
+<td><code>temporal_ordering</code></td>
+<td>Assignment 早於 exposure 與 outcome</td>
+</tr>
+<tr>
+<td><code>eligibility_exclusions</code></td>
+<td>員工、QA、bot、測試重複帳號與團隊使用者依凍結規則排除</td>
+</tr>
+<tr>
+<td><code>event_dedup</code></td>
+<td>重送事件不重複計數</td>
+</tr>
+<tr>
+<td><code>template_exclusion</code></td>
+<td>Starter Map 自動內容不進 authored-note 分子</td>
+</tr>
+<tr>
+<td><code>version_allowlist</code></td>
+<td>Assignment、allocator、component、event 與 metric 只接受凍結版本</td>
+</tr>
+<tr>
+<td><code>outcome_maturity</code></td>
+<td>納入單位皆有完整 outcome window 與 late-event watermark</td>
+</tr>
+<tr>
+<td><code>aggregate_reconciliation</code></td>
+<td>固定 aggregate 已對帳至案例假定的 source query</td>
+</tr>
+<tr>
+<td><code>source_completeness</code></td>
+<td>案例假定的來源、join coverage 與 missingness 檢查完成</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中 <code>aggregate_reconciliation</code> 與 <code>source_completeness</code> 仍是 premise：腳本能重算 checked-in aggregate，不會因此取得 production source rows，也不能反向證明 production completeness。真實實驗若拿不出對應 unit-level evidence，<code>data_quality_premises</code> 必須是 <code>FAIL</code>，不可沿用本案例的 pass。</p>
+<p>固定案例的 <code>P12</code> 版本 lineage 另以 manifest 的 <code>version_lineage_contract</code> 保存，不以 <code>version_allowlist</code> 一句話代替完整 inventory：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Manifest field</th>
+<th>固定案例值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>result</code></td>
+<td><code>PASS</code></td>
+</tr>
+<tr>
+<td><code>verification_mode</code></td>
+<td><code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>inventory_snapshot_id</code></td>
+<td><code>orbitnote-version-inventory-2026-07-23</code></td>
+</tr>
+<tr>
+<td><code>inventory_snapshot_version</code></td>
+<td><code>v1</code></td>
+</tr>
+<tr>
+<td><code>checked_at</code></td>
+<td><code>2026-07-23T00:00:00Z</code></td>
+</tr>
+<tr>
+<td><code>assignment_contract_version</code></td>
+<td><code>assignment-contract/v3</code></td>
+</tr>
+<tr>
+<td><code>allocator_version</code></td>
+<td><code>allocator/2026.07.20</code></td>
+</tr>
+<tr>
+<td><code>configuration_contract_version</code></td>
+<td><code>starter-map-config/v4</code></td>
+</tr>
+<tr>
+<td><code>treatment_build_version</code></td>
+<td><code>starter-map-web/2026.07.22.1</code></td>
+</tr>
+<tr>
+<td><code>event_schema_versions.assignment</code></td>
+<td><code>experiment-assignment/v2</code></td>
+</tr>
+<tr>
+<td><code>event_schema_versions.exposure</code></td>
+<td><code>starter-map-render/v3</code></td>
+</tr>
+<tr>
+<td><code>event_schema_versions.outcome</code></td>
+<td><code>activation-d7/v5</code></td>
+</tr>
+<tr>
+<td><code>metric_definition_version</code></td>
+<td><code>activation-and-guardrails/v7</code></td>
+</tr>
+<tr>
+<td><code>analysis_query_version</code></td>
+<td><code>orbitnote-capstone-query/v1</code></td>
+</tr>
+<tr>
+<td><code>data_snapshot_sha256</code></td>
+<td><code>d626e654d3176e5602d5872682d90f1183b1a237bb308679c4bfadbfdef80c50</code></td>
+</tr>
+<tr>
+<td><code>join_contract_version</code></td>
+<td><code>assignment-exposure-outcome-join/v3</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.assignment_contract</code></td>
+<td><code>assignment-contract/v3</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.allocator</code></td>
+<td><code>allocator/2026.07.20</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.configuration_contract</code></td>
+<td><code>starter-map-config/v4</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.treatment_build</code></td>
+<td><code>starter-map-web/2026.07.22.1</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.assignment_event_schema</code></td>
+<td><code>experiment-assignment/v2</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.exposure_event_schema</code></td>
+<td><code>starter-map-render/v3</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.outcome_event_schema</code></td>
+<td><code>activation-d7/v5</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.metric_definition</code></td>
+<td><code>activation-and-guardrails/v7</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.analysis_query</code></td>
+<td><code>orbitnote-capstone-query/v1</code></td>
+</tr>
+<tr>
+<td><code>expected_version_allowlist.join_contract</code></td>
+<td><code>assignment-exposure-outcome-join/v3</code></td>
+</tr>
+<tr>
+<td><code>compatibility_result</code></td>
+<td><code>PASS</code></td>
+</tr>
+<tr>
+<td><code>drift_decision</code></td>
+<td><code>NO_UNRESOLVED_DRIFT</code></td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td><code>orbitnote-data-lineage-owner</code></td>
+</tr>
+<tr>
+<td><code>evidence_ref</code></td>
+<td><code>case-assertion://orbitnote/lineage/version-inventory</code></td>
+</tr>
+<tr>
+<td><code>limitation</code></td>
+<td>The complete version inventory is a fictional worked-case premise; no production registry export or unit-level lineage trace is included.</td>
+</tr>
+</tbody>
+</table></div>
+<p>每個觀察版本都必須和 <code>expected_version_allowlist</code> 逐欄相符，且 <code>data_snapshot_sha256</code> 必須等於 aggregate hash，才得到 <code>data_lineage_gate: PASS</code>。這份 inventory 是虛構案例前提；沒有附 production registry export 或 unit-level lineage trace。真實版本無法唯一重建、allowlist 不符或存在未解釋 drift 時必須 <code>HOLD</code>。</p>
+<p>固定案例的 <code>P13</code> 併發實驗審查由 <code>platform_context_review</code> 提供正向證據：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Manifest field</th>
+<th>固定案例值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>result</code></td>
+<td><code>PASS</code></td>
+</tr>
+<tr>
+<td><code>verification_mode</code></td>
+<td><code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>registry_snapshot_id</code></td>
+<td><code>orbitnote-experiment-registry-2026-07-23</code></td>
+</tr>
+<tr>
+<td><code>registry_snapshot_version</code></td>
+<td><code>v1</code></td>
+</tr>
+<tr>
+<td><code>checked_at</code></td>
+<td><code>2026-07-23T00:00:00Z</code></td>
+</tr>
+<tr>
+<td><code>concurrent_experiment_ids</code></td>
+<td><code>[]</code>；由 registry snapshot 證明沒有同時活動實驗</td>
+</tr>
+<tr>
+<td><code>namespace</code></td>
+<td><code>onboarding</code></td>
+</tr>
+<tr>
+<td><code>layer</code></td>
+<td><code>starter-map</code></td>
+</tr>
+<tr>
+<td><code>randomization_unit</code></td>
+<td><code>stable logged-in user_id</code></td>
+</tr>
+<tr>
+<td><code>shared_surfaces</code></td>
+<td><code>["web/onboarding/starter-map"]</code></td>
+</tr>
+<tr>
+<td><code>shared_resources</code></td>
+<td><code>["assignment-namespace/onboarding"]</code></td>
+</tr>
+<tr>
+<td><code>overlap_decision</code></td>
+<td><code>NO_CONCURRENT_EXPERIMENTS</code></td>
+</tr>
+<tr>
+<td><code>interaction_action</code></td>
+<td>HOLD if the registry snapshot, namespace isolation, shared-surface inventory, or interaction assessment cannot be reconstructed.</td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td><code>orbitnote-experiment-platform-owner</code></td>
+</tr>
+<tr>
+<td><code>evidence_ref</code></td>
+<td><code>case-assertion://orbitnote/platform/concurrency-review</code></td>
+</tr>
+<tr>
+<td><code>limitation</code></td>
+<td>The registry snapshot and no-overlap conclusion are fictional worked-case premises; no production registry export is included.</td>
+</tr>
+</tbody>
+</table></div>
+<p>空清單不是「未檢查」。只有 snapshot、共同表面與共享資源 inventory 都可重建，才得到 <code>platform_context_gate: PASS</code>；本教材仍沒有附 production registry export。</p>
+<p><code>預期結果</code></p>
+<p>Aggregate reproduction 得到 SRM 與差異曝露診斷；manifest 另外把唯一指派、完整版本 inventory、併發實驗 registry 與 outcome maturity 等 worked-case premises明列為條件。若 SRM (p&lt;0.001)，任何必要 premise 缺失／失敗，或 lineage／platform context 不可重建，正確結果是停止 readout、診斷 allocator／logging／eligibility／registry，而不是繼續解讀效果。</p>
+<h3 id="8-primarysecondary-guardrail">步驟 8：估計 primary、secondary 與 guardrail</h3>
+<p><code>執行目的</code></p>
+<p>用預先指定 estimator 同時呈現效果大小、不確定性與決策門檻，而不是只報 lift 或 p-value。</p>
+<p><code>操作或例子</code></p>
+<p>本案例使用兩組比例差與 unpooled Wald 標準誤：</p>
+<p>[
+\hat\Delta=\hat p_B-\hat p_A
+]</p>
+<p>[
+SE(\hat\Delta)
+=\sqrt{
+\frac{\hat p_A(1-\hat p_A)}{n_A}
++\frac{\hat p_B(1-\hat p_B)}{n_B}
+}
+]</p>
+<p>Primary：</p>
+<p>[
+\hat p_A=1327/6635=0.200000
+]</p>
+<p>[
+\hat p_B=1477/6565=0.224981
+]</p>
+<p>[
+\hat\Delta=0.024981
+]</p>
+<p>[
+SE=0.007119,\qquad z=3.509
+]</p>
+<p>結果：</p>
+<ul>
+<li>絕對提升：<code>+2.498096 pp</code>。</li>
+<li>相對提升：<code>+12.49%</code>。</li>
+<li>雙尾 (p=0.000449)。</li>
+<li>95% CI：<code>[+1.102879, +3.893313] pp</code>。</li>
+</ul>
+<p>全部結果：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色／指標</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">B−A</th>
+<th style="text-align: right;">預定區間</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary：七日啟用</td>
+<td style="text-align: right;">1,327／6,635 = 20.000%</td>
+<td style="text-align: right;">1,477／6,565 = 22.498%</td>
+<td style="text-align: right;"><code>+2.498 pp</code></td>
+<td style="text-align: right;"><code>[+1.103, +3.893] pp</code></td>
+<td>(p=0.000449)，通過</td>
+</tr>
+<tr>
+<td>Secondary：首次工作階段產出</td>
+<td style="text-align: right;">2,521／6,635 = 37.995%</td>
+<td style="text-align: right;">2,954／6,565 = 44.996%</td>
+<td style="text-align: right;"><code>+7.001 pp</code></td>
+<td style="text-align: right;"><code>[+5.324, +8.678] pp</code></td>
+<td>支持作用機制</td>
+</tr>
+<tr>
+<td>Secondary：D14 留存作者</td>
+<td style="text-align: right;">995／6,635 = 14.996%</td>
+<td style="text-align: right;">1,064／6,565 = 16.207%</td>
+<td style="text-align: right;"><code>+1.211 pp</code></td>
+<td style="text-align: right;"><code>[−0.027, +2.449] pp</code></td>
+<td>(p=0.055228)，方向正向但不確定</td>
+</tr>
+<tr>
+<td>Guardrail：帳號刪除</td>
+<td style="text-align: right;">80／6,635 = 1.206%</td>
+<td style="text-align: right;">82／6,565 = 1.249%</td>
+<td style="text-align: right;"><code>+0.043 pp</code></td>
+<td style="text-align: right;">90% Newcombe <code>[−0.274, +0.362] pp</code></td>
+<td>上界 <code>&lt; +0.50 pp</code></td>
+</tr>
+<tr>
+<td>Guardrail：編輯器錯誤</td>
+<td style="text-align: right;">33／6,635 = 0.497%</td>
+<td style="text-align: right;">35／6,565 = 0.533%</td>
+<td style="text-align: right;"><code>+0.036 pp</code></td>
+<td style="text-align: right;">90% Newcombe <code>[−0.172, +0.245] pp</code></td>
+<td>上界 <code>&lt; +0.40 pp</code></td>
+</tr>
+<tr>
+<td>Guardrail：客服聯絡</td>
+<td style="text-align: right;">100／6,635 = 1.507%</td>
+<td style="text-align: right;">103／6,565 = 1.569%</td>
+<td style="text-align: right;"><code>+0.062 pp</code></td>
+<td style="text-align: right;">90% Newcombe <code>[−0.292, +0.417] pp</code></td>
+<td>上界 <code>&lt; +0.60 pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>多重性解讀：</p>
+<ul>
+<li>唯一 primary 是確認性假設，使用完整雙尾 (\alpha=0.05)。</li>
+<li>Secondary 是機制與長期方向性學習，不因其中一項顯著而增加正式成功宣稱。</li>
+<li>Guardrail 依各自預定的最大傷害界線與 one-sided (\alpha=0.05) 判讀；90% 雙側 Newcombe 上界等價保留 5% upper tail。<a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Newcombe 對兩獨立比例差的 11 種區間比較</a> 是本案例採 score-based interval、避免以低事件率 Wald interval 作安全證據的直接方法來源。</li>
+<li>D14 的 (p=0.055228) 不能被改寫成「幾乎顯著」，也不能證明長期效果為零。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>Primary、secondary 與全部 guardrail 的 numerator、denominator、rate、effect、CI 與角色都能由 CSV 重現。讀者不會用 secondary 挑選或 guardrail 的非顯著 p-value 取代預定 gate。</p>
+<h3 id="9-gate">步驟 9：執行復現腳本並由 gate 作決策</h3>
+<p><code>執行目的</code></p>
+<p>把 readout 轉成機器可驗證的決策，並讓任何資料、預期值或結論漂移造成非零退出碼。</p>
+<p><code>操作或例子</code></p>
+<p>從專案根目錄執行：</p>
+<pre><code class="language-bash">python3 scripts/reproduce_capstone.py
+echo $?
+</code></pre>
+<p>腳本只使用 Python 標準函式庫，會：</p>
+<ol>
+<li>驗證 manifest schema <code>2.0.0</code>、固定 QA IDs、治理 domains、<code>P12–P15</code> platform contracts、<code>方法適用性清單 (method applicability ledger)</code>與 CSV SHA-256 綁定。</li>
+<li>驗證 CSV 欄位、metric ID、角色與聚合 counts。</li>
+<li>分別重算 primary 與三個 guardrail 的樣本需求，並取整體最大值 <code>6,510</code>。</li>
+<li>重算 SRM (\chi^2) 與 p-value。</li>
+<li>重算 primary、secondary、diagnostic 的 95% Wald CI，以及 guardrail 的 90% Newcombe CI、rate、差與 p-value。</li>
+<li>比對 CSV 的 expected values；超出六位小數容忍度即失敗。</li>
+<li>執行下列四個統計 gates，產生 <code>statistical_recommendation</code>：</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statistical gate ID</th>
+<th>規則</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sample_size</code></td>
+<td>A、B 都至少 6,510</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>srm</code></td>
+<td>SRM (p\ge0.001)</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>primary</code></td>
+<td>雙側 (p&lt;0.05)，且點估計 <code>≥ +1.00 pp</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>guardrails</code></td>
+<td>每個 90% Newcombe CI 上界低於自己的 harm margin</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="8">
+<li>以同一組 production gate helpers 執行 in-memory fail-closed truth tables，確認任一 statistical、data-quality、lineage、concurrency、security、claim-scope、governance 或 readiness 前提失敗時都只能得到 <code>HOLD</code>。</li>
+<li>驗證 <code>P12</code> data lineage、<code>P13</code> concurrent platform context、<code>P14</code> security hard stop 與 <code>P15</code> claim applicability，再由四者 conjunction 形成 <code>platform_contract_gate</code>。</li>
+<li>只有 statistical recommendation、data-quality premises、platform contract 與 governance 全部通過，才形成最終條件式決策。</li>
+</ol>
+<p>四個 statistical gate 全部通過只產生統計建議 <code>SHIP_B</code>，不能自行成為最終發布決策。腳本的分層輸出為：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>輸出層</th>
+<th>固定案例結果</th>
+<th>證據邊界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case_evidence_contract</code></td>
+<td><code>PASS</code></td>
+<td>Manifest schema、固定 labels 與 aggregate hash 綁定通過；不驗證 production truth</td>
+</tr>
+<tr>
+<td><code>data_quality_premises</code></td>
+<td><code>PASS</code></td>
+<td>十項必要 QA 都是已審查的 <code>CASE_ASSERTION</code>，不是 raw unit-level reproduction</td>
+</tr>
+<tr>
+<td><code>statistical_recommendation</code></td>
+<td><code>SHIP_B</code></td>
+<td>四個 aggregate statistical gates 全部 <code>PASS</code></td>
+</tr>
+<tr>
+<td><code>data_lineage_gate</code></td>
+<td><code>PASS</code></td>
+<td>完整版本 inventory、allowlist、compatibility 與 aggregate snapshot 相符；為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>platform_context_gate</code></td>
+<td><code>PASS</code></td>
+<td>Registry snapshot 證明本案例沒有併發實驗重疊；為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>claim_applicability_gate</code></td>
+<td><code>PASS</code></td>
+<td>六個 scope dimensions 與 claim lifecycle record 完整；為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>platform_contract_gate</code></td>
+<td><code>PASS</code></td>
+<td><code>data_lineage AND platform_context AND security_hard_stop AND claim_applicability</code></td>
+</tr>
+<tr>
+<td><code>governance_gate</code></td>
+<td><code>PASS</code></td>
+<td>六個 domain 都 <code>PASS</code>、<code>veto=NONE</code>、reviewer 獨立於 owner，security hard stop 及 rollout／rollback readiness 也都通過</td>
+</tr>
+<tr>
+<td><code>decision</code></td>
+<td><code>SHIP_B</code></td>
+<td>僅因 premises、statistical recommendation、platform contract 與 governance gate 同時通過</td>
+</tr>
+</tbody>
+</table></div>
+<p>治理紀錄固定為：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Result</th>
+<th>Veto</th>
+<th>Independent reviewer</th>
+<th>Rationale／evidence 邊界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>privacy</code></td>
+<td><code>PASS</code></td>
+<td><code>NONE</code></td>
+<td><code>orbitnote-independent-privacy-reviewer</code></td>
+<td>Aggregate-only decision dataset；production data-flow／retention workpaper 未附，為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>ethics</code></td>
+<td><code>PASS</code></td>
+<td><code>NONE</code></td>
+<td><code>orbitnote-independent-ethics-reviewer</code></td>
+<td>可回退 onboarding 與 harm stop authority；production ethics workpaper 未附，為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>security</code></td>
+<td><code>PASS</code></td>
+<td><code>NONE</code></td>
+<td><code>orbitnote-independent-security-reviewer</code></td>
+<td>具體 hard-stop signal、threshold、controls、stop authority、kill switch 與 rollback readiness 都通過；production threat model／drill 未附，為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>fairness</code></td>
+<td><code>PASS</code></td>
+<td><code>NONE</code></td>
+<td><code>orbitnote-independent-fairness-reviewer</code></td>
+<td>假定 eligibility／exclusion 無不合理差別影響；CSV 無 segment evidence，為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>accessibility</code></td>
+<td><code>PASS</code></td>
+<td><code>NONE</code></td>
+<td><code>orbitnote-independent-accessibility-reviewer</code></td>
+<td>假定 keyboard、screen reader、focus 與 contrast 已審；測試紀錄未附，為 <code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>reversibility</code></td>
+<td><code>PASS</code></td>
+<td><code>NONE</code></td>
+<td><code>orbitnote-independent-reversibility-reviewer</code></td>
+<td>假定 staged rollout 與獨立 rollback path 已審；production drill、kill-switch trace 與 recovery-time evidence 未附，為 <code>CASE_ASSERTION</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>任一 review <code>FAIL</code>、任一 <code>veto</code> 不是 <code>NONE</code>、reviewer 不獨立、<code>rollout_readiness=FAIL</code> 或 <code>rollback_readiness=FAIL</code>，<code>governance_gate</code> 即失敗。Manifest 同時保存每項完整 rationale 與 <code>evidence_ref</code>；本表只摘要，不取代該紀錄。</p>
+<p>這個六-domain <code>governance_gate</code> 是本案例的發布核准契約，不取代 experiment packet 的完整風險登錄。<code>validity</code> 由 <code>case_evidence_contract</code>、<code>data_quality_premises</code> 與 statistical gates 承接；<code>reversibility</code> 則同時要求獨立 review、rollout readiness 與 rollback readiness 都通過。真實實驗仍需在完整 risk register 留下七域的 production evidence。</p>
+<p><code>P14</code> 的 security review 不是單一核取方塊；其 <code>hard_stop_contract</code> 固定為：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Manifest field</th>
+<th>固定案例值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>result</code></td>
+<td><code>PASS</code></td>
+</tr>
+<tr>
+<td><code>verification_mode</code></td>
+<td><code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>signal</code></td>
+<td>unauthorized assignment/config change or privileged-access anomaly</td>
+</tr>
+<tr>
+<td><code>unacceptable_threshold</code></td>
+<td>any confirmed unauthorized change or access affecting assignment, treatment delivery, telemetry, or rollback controls</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td>signed configuration allowlist, least-privilege access, append-only audit events, and continuous authorization monitoring</td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td><code>orbitnote-security-incident-commander</code></td>
+</tr>
+<tr>
+<td><code>stop_new_exposure_action</code></td>
+<td>freeze new Starter Map assignments and disable treatment exposure immediately</td>
+</tr>
+<tr>
+<td><code>rollback_target</code></td>
+<td>restore control onboarding for every eligible new user</td>
+</tr>
+<tr>
+<td><code>rollback_path_and_authority</code></td>
+<td>the security incident commander invokes the independently operable server-side kill switch; the release owner verifies control restoration</td>
+</tr>
+<tr>
+<td><code>rollback_readiness.result</code></td>
+<td><code>PASS</code></td>
+</tr>
+<tr>
+<td><code>rollback_readiness.verification_mode</code></td>
+<td><code>CASE_ASSERTION</code></td>
+</tr>
+<tr>
+<td><code>rollback_readiness.evidence_ref</code></td>
+<td><code>case-assertion://orbitnote/security/rollback-readiness-drill</code></td>
+</tr>
+<tr>
+<td><code>rollback_readiness.limitation</code></td>
+<td>The rollback drill is a fictional worked-case premise; no production drill trace is included.</td>
+</tr>
+<tr>
+<td><code>checked_at</code></td>
+<td><code>2026-07-23T00:00:00Z</code></td>
+</tr>
+<tr>
+<td><code>evidence_ref</code></td>
+<td><code>case-assertion://orbitnote/security/hard-stop-contract</code></td>
+</tr>
+<tr>
+<td><code>limitation</code></td>
+<td>The controls, stop authority, kill switch, and rollback path are fictional worked-case premises; no production drill is included.</td>
+</tr>
+</tbody>
+</table></div>
+<p>任何 signal 跨越 threshold，或 controls、owner、stop action、rollback target／path／authority、readiness 任一缺失，<code>security_hard_stop=FAIL</code>。它同時令 <code>platform_contract_gate</code> 與 <code>governance_gate</code> 失敗，不等待 primary、p-value 或一般 guardrail。</p>
+<p><code>方法適用性清單 (method applicability ledger)</code>在 manifest 中使用 <code>applicability_ledger</code> 欄位：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method ID</th>
+<th>Status</th>
+<th>選擇與理由</th>
+<th>Evidence／assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fixed_ab</code></td>
+<td><code>APPLICABLE</code></td>
+<td>Selected；單一穩定二元 treatment、user-level 50/50 與一次成熟 readout</td>
+<td>假定固定指派與分析計畫在看結果前鎖定</td>
+</tr>
+<tr>
+<td><code>triggered</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>Exposure 只作診斷；不改 primary ITT</td>
+<td>假定全部 assigned users 留在分母</td>
+</tr>
+<tr>
+<td><code>survival</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>Confirmatory outcome 是成熟 D7 binary endpoint</td>
+<td>假定每個單位都有完整 168 小時機會</td>
+</tr>
+<tr>
+<td><code>cuped</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>新 user 沒有固定且已驗證的 pre-period covariate</td>
+<td>Aggregate contract 沒有 pre-treatment covariate</td>
+</tr>
+<tr>
+<td><code>sequential</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>固定樣本且只有一次 efficacy look</td>
+<td>Interim 只看 safety 與 data quality</td>
+</tr>
+<tr>
+<td><code>bayesian</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>未預註冊 prior、posterior 或 utility rule</td>
+<td>分析契約採 frequentist CI 與 p-value gates</td>
+</tr>
+<tr>
+<td><code>hte</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>沒有 subgroup claim、interaction test、multiplicity 或 power plan</td>
+<td>Segment 結果最多是 exploratory</td>
+</tr>
+<tr>
+<td><code>interference</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>個人 Web user 且排除 team user</td>
+<td>識別假設為使用者間沒有實質 spillover</td>
+</tr>
+<tr>
+<td><code>interleaving</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>不是 within-user ranking preference 問題</td>
+<td>Treatment 是持續 onboarding experience</td>
+</tr>
+<tr>
+<td><code>bandit</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>Adaptive allocation 不符合固定 50/50 比較</td>
+<td>假定 assignment probability 不隨 reward 改變</td>
+</tr>
+<tr>
+<td><code>quasi</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>案例採隨機指派</td>
+<td>假定 eligibility 後進行 deterministic randomized bucketing</td>
+</tr>
+<tr>
+<td><code>fractional_factorial</code></td>
+<td><code>NOT_APPLICABLE</code></td>
+<td>只有一個 bundled binary treatment</td>
+<td>Starter Map 作為單一 variant 評估</td>
+</tr>
+</tbody>
+</table></div>
+<p>這份方法清單只回答本案例為何選 fixed A/B；不取代 experiment packet 的<code>主張適用性清單 (claim applicability ledger)</code>，後者界定 population、surface、context、treatment version、outcome window 與 supported claim 的可推廣範圍。</p>
+<p><code>P15</code> 在 manifest 中保存獨立的 <code>claim_applicability_ledger</code> 紀錄，不能拿方法清單代替：</p>
+<pre><code class="language-text">record_id: orbitnote-claim-applicability-2026-07-23-v1
+result: PASS
+verification_mode: CASE_ASSERTION
+ledger_snapshot_id: orbitnote-claim-ledger-2026-07-23
+ledger_snapshot_version: v1
+checked_at: 2026-07-23T00:00:00Z
+claim_id: orbitnote-starter-map-d7-activation-v1
+claim_text: For eligible new personal Web users, Starter Map build starter-map-web/2026.07.22.1 improves D7 activation and passes the three preregistered short-term guardrails in the fixed worked case.
+claim_status: active
+review_by: 2026-10-23T00:00:00Z
+replication_status: REQUIRED_BEFORE_SCOPE_EXPANSION
+supersession_invalidation_policy: Mark superseded when a reviewed replacement claim is approved; mark invalidated on unresolved lineage, QA, governance, or contradictory replication evidence.
+owner: orbitnote-decision-owner
+evidence_ref: case-assertion://orbitnote/claims/starter-map-d7
+limitation: This ledger row governs only the fictional worked case and does not prove production truth or support excluded populations, surfaces, contexts, versions, windows, or claims.
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>dimensions</code> key</th>
+<th><code>supported_scope</code></th>
+<th><code>excluded_scope</code></th>
+<th><code>evidence_and_version</code></th>
+<th><code>residual_action_and_owner</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>population</code></td>
+<td>new personal Web users with a stable logged-in user_id</td>
+<td>team users, employees, QA accounts, bots, and duplicate accounts</td>
+<td>eligibility contract orbitnote-eligibility/v3</td>
+<td>experiment owner must rerun before expanding eligibility</td>
+</tr>
+<tr>
+<td><code>product_surface</code></td>
+<td>OrbitNote Web onboarding Starter Map</td>
+<td>mobile applications and team onboarding</td>
+<td>surface inventory orbitnote-web-onboarding/v2</td>
+<td>product owner must commission a surface-specific experiment</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>English-language personal Web onboarding in the worked-case locale</td>
+<td>other locales, devices, and collaborative contexts</td>
+<td>context registry orbitnote-context/v1</td>
+<td>localization owner must validate each added locale</td>
+</tr>
+<tr>
+<td><code>treatment_version</code></td>
+<td>starter-map-web/2026.07.22.1</td>
+<td>all other Starter Map builds or configurations</td>
+<td>treatment artifact manifest starter-map-web/2026.07.22.1</td>
+<td>release owner must revalidate any behavior-changing build</td>
+</tr>
+<tr>
+<td><code>outcome_window</code></td>
+<td>D7 activation and the three preregistered short-term guardrails after 168 hours of maturity</td>
+<td>long-term retention, delayed harms, and immature cohorts</td>
+<td>metric definitions activation-and-guardrails/v7</td>
+<td>metrics owner must run a separately powered long-term study</td>
+</tr>
+<tr>
+<td><code>decision_claim</code></td>
+<td>the fixed worked-case D7 activation recommendation with account deletion, editor error, and support contact guardrails</td>
+<td>production truth, universal rollout safety, causal long-term retention, and any unmeasured outcome</td>
+<td>aggregate reproduction plus CASE_ASSERTION manifest v2.0.0</td>
+<td>decision owner must HOLD outside the supported claim scope</td>
+</tr>
+</tbody>
+</table></div>
+<p>這筆紀錄明列 owner、review time、evidence reference、limitation，以及相反證據出現時的 supersession／invalidation policy。只有六個 dimension 全部完整、scope 未被偷擴、ledger snapshot 可重建，才得到 <code>claim_applicability_gate: PASS</code>。</p>
+<p>最終決策規則是：</p>
+<pre><code class="language-text">statistical_recommendation = SHIP_B
+AND data_quality_premises = PASS
+AND governance_gate = PASS
+AND platform_contract_gate = PASS
+→ decision = SHIP_B
+otherwise
+→ decision = HOLD
+</code></pre>
+<p>固定 worked case 的輸出尾段為：</p>
+<pre><code class="language-text">case_evidence_contract: PASS (... proves_production_truth=false, proves_unit_level_completeness=false)
+data_quality_premises: PASS
+statistical_recommendation: SHIP_B
+data_lineage_gate: PASS (... inventory_snapshot=PASS, compatibility=PASS, drift_decision=NO_UNRESOLVED_DRIFT)
+platform_context_gate: PASS (... registry_snapshot=PASS, overlap_decision=NO_CONCURRENT_EXPERIMENTS)
+claim_applicability_gate: PASS (... ledger_snapshot=PASS, six_scope_dimensions=PASS)
+platform_contract_gate: PASS (data_lineage AND platform_context AND security_hard_stop AND claim_applicability)
+governance_gate: PASS (... reversibility=PASS/veto=NONE; rollout_readiness=PASS, rollback_readiness=PASS ...)
+decision: SHIP_B
+verification: PASS
+exit code: 0
+</code></pre>
+<p>若 manifest schema／labels／hash、counts、expected statistics、sample plan、<code>P12–P15</code> platform contract 或條件式決策漂移，腳本會向 stderr 列出差異並以 <code>1</code> 結束。<code>verification: PASS</code> 只代表 fixture contract 與 aggregate reproduction 一致；不代表腳本已驗證 production QA、registry、治理事實或來源完整性。</p>
+<p><code>預期結果</code></p>
+<p>同一份 aggregate fixture 加上同一組明示 case premises，必然得到同一個條件式 <code>SHIP_B</code>。Readout 不靠手動複製 dashboard 數字，也不容許數據、QA、lineage、併發實驗、security、claim scope 或治理 veto 變了但結論仍沿用舊文字。</p>
+<h3 id="10-ship_b-rollout">步驟 10：把 SHIP_B 轉成可回退的 rollout 與學習</h3>
+<p><code>執行目的</code></p>
+<p>避免「實驗通過」直接等同無監控全量切換，並保護既有使用者不在 onboarding 中途換 variant。</p>
+<p><code>操作或例子</code></p>
+<p>決策理由：</p>
+<ul>
+<li>Evidence manifest 與 aggregate CSV hash 綁定通過；十項 unit-level QA 皆以有 owner、時間、限制與 reference 的 <code>CASE_ASSERTION</code> 明列為 worked-case premises。</li>
+<li>Aggregate reproduction 的 SRM 與差異曝露檢查通過，但這兩項統計不替代其他 unit-level QA。</li>
+<li>Primary 提升 <code>+2.498 pp</code>，95% CI <code>[+1.103, +3.893] pp</code>；雙側 (p=0.000449)，且點估計高於實用門檻 <code>+1.00 pp</code>。</li>
+<li>首次工作階段結果支持降低空白頁摩擦的作用機制。</li>
+<li>D14 指標仍不確定，因此只能承諾七日啟用改善，不能宣稱已提高長期留存。</li>
+<li>三個 guardrail 的 CI 上界全部低於預定 harm margin。</li>
+<li><code>version_lineage_contract</code> 的完整 inventory 與 allowlist 相符，aggregate snapshot 也一致，因此 <code>data_lineage_gate=PASS</code>；它仍只是 <code>CASE_ASSERTION</code>。</li>
+<li><code>platform_context_review</code> 的 registry snapshot 證明固定案例沒有併發實驗重疊，因此 <code>platform_context_gate=PASS</code>；空清單本身不是證據。</li>
+<li>Security hard-stop contract 有明確 signal、threshold、controls、stop owner、kill switch 與 rollback readiness；任一失敗都同時阻斷 platform contract 與 governance。</li>
+<li><code>claim_applicability_ledger</code> 只支持新個人版 Web users、固定 Starter Map build、成熟 D7 activation 與三個短期 guardrails，不支持 production truth 或長期 retention。</li>
+<li><code>privacy</code>、<code>ethics</code>、<code>security</code>、<code>fairness</code>、<code>accessibility</code> 與 <code>reversibility</code> 六項治理 review 都是獨立 reviewer 的 <code>PASS</code>，且 <code>veto=NONE</code>；在教材中仍只屬 <code>CASE_ASSERTION</code>。</li>
+</ul>
+<p>因此 <code>SHIP_B</code> 是在上述案例前提成立時的 worked-case conditional decision，不是 CSV 或腳本單獨核准的 production decision。移植到真實產品時，必須用 production evidence 替換 assertions；任何 QA、lineage、concurrency、security、claim-scope 前提缺證據或治理 veto 都得到 <code>HOLD</code>。</p>
+<p>Rollout：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th style="text-align: right;">新使用者的 B 總配置</th>
+<th>最短觀察</th>
+<th>晉級 gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>實驗結束時</td>
+<td style="text-align: right;">50%</td>
+<td>已完成成熟 readout</td>
+<td><code>SHIP_B</code></td>
+</tr>
+<tr>
+<td>Ring 1</td>
+<td style="text-align: right;">55%</td>
+<td>24 小時</td>
+<td>Assignment、曝露、editor error 無事故</td>
+</tr>
+<tr>
+<td>Ring 2</td>
+<td style="text-align: right;">75%</td>
+<td>72 小時</td>
+<td>技術 gate 持續通過；客服無異常尖峰</td>
+</tr>
+<tr>
+<td>Ring 3</td>
+<td style="text-align: right;">100%</td>
+<td>持續</td>
+<td>成熟 D7 cohort 的三個 guardrail 仍低於界線</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中 Ring 1 是把原控制流量的 10% 切到 B，因此總 B 配置由 50% 變為 55%；Ring 2 是把原控制流量的 50% 切到 B，因此總 B 配置為 75%。</p>
+<p>操作規則：</p>
+<ul>
+<li>已指派使用者維持原 variant，直到 onboarding window 結束。</li>
+<li>Rollback 只改變後續新使用者；不得刪除已由使用者編輯的 Starter Map 內容。</li>
+<li>未捕捉 editor error 超過基準加 <code>0.40 pp</code> 時自動停止擴量。</li>
+<li>帳號刪除或客服聯絡的成熟 D7 cohort 超過 gate 時，進入人工 rollback review。</li>
+<li>上線後保留 D14 與更長期 cohort 追蹤；若要宣稱 retention 改善，必須另有足夠 power 的確認性設計。</li>
+<li>將 hypothesis、packet、程式版本、readout、限制與 rollout 事故寫入實驗學習系統。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>產品團隊取得一個具 owner、階段、gate 與回退語義的 rollout。結論精確限制為「提高七日啟用且未越過預定短期護欄」，不外推成尚未被資料證明的長期留存效果。</p>
+<h2 id="_5">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>可觀察錯法</th>
+<th>為何錯</th>
+<th>可執行修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未通過 <code>1.8.0</code> 與全部 <code>2.x</code> 就直接套用樣本量或檢定公式。</td>
+<td>公式不能補上未定義的決策問題、<code>估計目標 (estimand)</code>、指派、指標口徑、干擾假設與治理邊界；即使算式正確，答案也可能不對應要做的決策。</td>
+<td>先完成各章退出條件並在實驗封包留下 gate 證據；任一前置條件未通過便回到對應章節，不進入 Capstone 分析。</td>
+</tr>
+<tr>
+<td>看到處置組前景好，才把首次工作階段產出改為 primary。</td>
+<td>看過結果後換 primary 會引入選擇性報告與未控制的多重性，原本的確認性錯誤率不再成立。</td>
+<td>在第一位使用者進入前鎖定 primary 的 metric ID、事件口徑、分母、window、方向與門檻；事後新增指標只能標為 exploratory，或另開預先規劃的新實驗。</td>
+</tr>
+<tr>
+<td>把 Starter Map 自動內容算成使用者產出。</td>
+<td>處置本身會機械式增加 outcome，觀察到的提升不代表使用者克服空白頁摩擦。</td>
+<td>在事件契約排除模板預填字元，要求可驗證的使用者編輯動作，並以 A／B fixture 測試「只載入模板不會成功、真實編輯才會成功」。</td>
+</tr>
+<tr>
+<td>只分析已曝露使用者，卻把結果稱為全體符合資格人口的 ITT。</td>
+<td>曝露是指派後事件；以它篩選分母會破壞隨機化，且估計母體已從所有已指派使用者改成 treatment 後子群。</td>
+<td>Primary 保留所有已指派使用者並按原指派分析；若要估計 triggered estimand，須事前另定觸發規則、識別假設與可比性，且不得冒充 primary ITT。</td>
+</tr>
+<tr>
+<td>將事件數當成獨立樣本，而隨機化單位其實是 user。</td>
+<td>同一使用者的重複事件彼此相關，會形成偽重複、放大有效樣本並低估不確定性。</td>
+<td>先按使用者聚合成預定 outcome；若 estimand 必須保留重複事件，則使用與指派單位相容的 cluster-aware estimator／standard error，並在樣本規劃中反映相關性。</td>
+</tr>
+<tr>
+<td>用 MDE 取代<code>實用門檻 (practical threshold)</code>，或把 MDE 說成系統能看到的最小非零效果。</td>
+<td>MDE 是指定樣本、alpha 與 power 下的規劃量，不是業務價值界線，也不是低於它的真實效果必然無法被觀察。</td>
+<td>在看資料前分別記錄實用門檻與 MDE；前者決定效果是否值得採取行動，後者用於檢定力與樣本規劃，決策時不得互換。</td>
+</tr>
+<tr>
+<td>每天查看固定樣本 p-value，在第一次顯著時停止。</td>
+<td>重複查看並依結果停止會膨脹型一錯誤率，固定樣本 p-value 已不再有原本解讀。</td>
+<td>二選一：執行一次成熟 fixed-horizon readout；或在開始前鎖定有效的 sequential design、查看時點、alpha spending／e-value 規則與停止界線。</td>
+</tr>
+<tr>
+<td>SRM 失敗後仍繼續解讀 primary。</td>
+<td>SRM 可能表示分桶、資格、掉量或紀錄管線失效，隨機比較的可信度已受損；效果顯著不能修復設計完整性。</td>
+<td>Fail closed：停止效果解讀與放量，依 assignment、eligibility、exposure、logging 分層追查；只有找到原因、界定受影響資料並經預定處置後，才能重啟或重新執行實驗。</td>
+</tr>
+<tr>
+<td>以 guardrail 的 (p&gt;0.05) 宣稱已證明沒有傷害。</td>
+<td>未拒絕「零差異」可能只是樣本不足；它沒有證明傷害小於事前可接受界線。</td>
+<td>對每個 guardrail 事前指定 harm margin 與 one-sided (\alpha=0.05)，以 90% 雙側 Newcombe CI 的 B−A 上界和 margin 比較；三項都必須滿足上界低於各自 margin，任一不通過即 <code>guardrails=FAIL</code>。</td>
+</tr>
+<tr>
+<td>把 D14 的 (p=0.055) 描述為「幾乎成功」，或事後延長 window。</td>
+<td>顯著性門檻不是可事後議價的連續分數；改 window 又增加未登錄的分析選擇，會誇大證據。</td>
+<td>依原 window 報告 estimate、CI、p-value 與 exploratory 身分，明寫目前不支持長期留存主張；若要確認 D14 或更長期效果，另做具足夠 power 的預先規劃設計。</td>
+</tr>
+<tr>
+<td>只報相對提升 <code>12.49%</code>，不報 baseline、絕對差與 CI。</td>
+<td>相對值在低 baseline 下容易顯得巨大，且不呈現可採取行動的規模或不確定性。</td>
+<td>同列 A、B 的 numerator／denominator／rate、絕對差、相對差與 CI，再把絕對效果和事前實用門檻比較。</td>
+</tr>
+<tr>
+<td>將 50% 實驗直接跳到 100%，且不保留 rollback 語義。</td>
+<td>實驗樣本的統計結論不會自動驗證全量容量、依賴服務、告警或回復路徑；全量切換會一次放大未知營運風險。</td>
+<td>採 55% → 75% → 100% 漸進 rollout，逐級固定 owner、最短觀察窗、SLI、閾值與 rollback target；未通過任何一級 ramp gate 就停止新增曝露或回滾。</td>
+</tr>
+<tr>
+<td>在既有使用者 onboarding 中途切換 variant。</td>
+<td>同一人的處置路徑被污染，指派黏著與 estimand 都被改寫，也可能讓介面狀態不可恢復。</td>
+<td>讓既有使用者維持原 variant 到預定 window 結束；只對後續新使用者改配置，若要測試 migration，將它定義成另一個具獨立風險與 outcome 的 intervention。</td>
+</tr>
+<tr>
+<td>CSV 數字更新後手動保留舊決策，未執行復現腳本。</td>
+<td>資料、hash、expected statistics 與文字決策可能彼此漂移，讀者無法知道舊結論是否仍由現有 fixture 支持。</td>
+<td>每次修改 CSV、manifest 或決策規則都執行 <code>python3 scripts/reproduce_capstone.py</code>；非零退出碼即阻止沿用決策，readout 必須由同一版契約重算而非手動複製。</td>
+</tr>
+<tr>
+<td>把 aggregate CSV 的 SRM、counts 或 hash 通過，誤寫成已證明 assignment uniqueness、event dedup、source completeness 或其他 unit-level QA。</td>
+<td>聚合總數無法識別重複使用者、遺失事件、錯誤 joining、production lineage 或被抵銷的逐單位異常；這超出<code>聚合重現 (aggregate reproduction, AGGREGATE_REPRODUCTION)</code>的證據邊界。</td>
+<td>在教材 fixture 中把這些條件明列為具 owner、reviewer、限制與 evidence reference 的<code>案例前提 (case assertion, CASE_ASSERTION)</code>；真實發布前則以可重播的 unit-level QA 與 production lineage 證據取代 assertion。</td>
+</tr>
+<tr>
+<td>把 manifest schema 通過當成 production truth，或把 <code>CASE_ASSERTION</code> 當成腳本已重播 raw evidence。</td>
+<td>Schema 只驗證宣告的形狀與固定值，assertion 只記錄 worked-case 前提；兩者都不能證明宣告內容真實、完整或來自 production。</td>
+<td>保持 <code>proves_production_truth=false</code> 與 <code>proves_unit_level_completeness=false</code>，並讓每項 assertion 帶有 owner、獨立 reviewer、限制與 reference；對真實系統另驗證 raw source、轉換 lineage、時間範圍與完整性。</td>
+</tr>
+<tr>
+<td>看到<code>統計建議 (statistical recommendation)</code>為 <code>SHIP_B</code> 就直接發布。</td>
+<td><code>sample_size</code>、<code>srm</code>、<code>primary</code>、<code>guardrails</code> 四項統計閘門只產生候選動作；它不核准資料前提、platform contract、治理否決或 production 發布。</td>
+<td>只在十項 <code>data_quality_premises=PASS</code>、<code>statistical_recommendation=SHIP_B</code>、<code>platform_contract_gate=PASS</code> 與 <code>governance_gate=PASS</code> 同時成立時，才形成 worked-case 的<code>條件式決策 (conditional decision)</code>；否則固定為 <code>HOLD</code>。</td>
+</tr>
+<tr>
+<td>六個治理 domain 顯示 <code>PASS</code>，但 reviewer 與 owner 相同，或沒有 rollout／rollback readiness 證據。</td>
+<td>自我核准不能提供獨立檢查；沒有可執行放量與回退路徑時，紙面 review 也不能證明處置可安全交付或撤回。</td>
+<td>要求每個 domain 由獨立 reviewer 審查且 <code>veto=NONE</code>，並分別以演練、owner、閾值、kill／rollback path 證明 <code>rollout_readiness=PASS</code> 與 <code>rollback_readiness=PASS</code>；任一缺失即令 <code>governance_gate=FAIL</code>。</td>
+</tr>
+<tr>
+<td>未登錄同一母體上的<code>併發實驗 (concurrent experiments)</code>，便把 Starter Map 效果視為單一處置效果。</td>
+<td>共享隨機化單位、surface 或底層服務的另一實驗可能改變處置內容或形成交互作用，原 estimand 與可推廣範圍因此不再成立。</td>
+<td>在啟動前登錄 experiment portfolio、namespace／layer、互斥與相容矩陣；有合理交互作用時採互斥、預先規劃 joint cells／interaction analysis，或把結論限制在實際同時運行的版本組合。</td>
+</tr>
+<tr>
+<td><code>security=PASS</code> 只寫「已審查」，沒有威脅、訊號、閾值、控制與硬性停止契約。</td>
+<td>模糊核取方塊無法判定何時新增曝露已不安全，也無法重現 reviewer 的判斷；aggregate 統計更不能替代 production threat evidence。</td>
+<td>固定受保護資產、威脅情境、受影響人口、leading signal、數值／事件閾值、access control、fail-safe、kill switch、owner 與<code>硬性安全停止 (hard safety stop)</code>；保存獨立 security evidence reference 與 rollback drill，任何閾值觸發即先停新增曝露，不等待顯著性。</td>
+</tr>
+<tr>
+<td>只在 QA 列寫 <code>version_allowlist=PASS</code>，卻沒有完整 version inventory 與相容性結果。</td>
+<td>一個布林值不能重建 assignment、allocator、config、treatment build、event schemas、metric、query、join 與 data snapshot 的實際組合；未解 drift 仍可能改變 estimand 或結果。</td>
+<td>保存逐欄 <code>version_lineage_contract</code>、expected allowlist、inventory snapshot 與 aggregate SHA-256；任一版本缺失、不符或 drift 未解即令 <code>data_lineage_gate=FAIL</code>。</td>
+</tr>
+<tr>
+<td>只寫「結果適用新使用者」，沒有不可變 claim record、排除範圍或失效生命週期。</td>
+<td>模糊主張會把固定 Web build、locale、D7 window 與短期 guardrails 偷擴成 mobile、team、長期 retention 或 production truth，且相反證據出現後仍無法撤回。</td>
+<td>建立具 record ID、owner、review date、replication status、supersession／invalidation policy 的<code>主張適用性清單 (claim applicability ledger)</code>，逐列鎖定六個 scope dimensions；超出任一範圍即 <code>HOLD</code>。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">自我檢核與答案</h2>
+<h3 id="_7">問題</h3>
+<ol>
+<li>為什麼 primary 使用所有已指派者，而不是只使用已曝露者？</li>
+<li>Starter Map 自動插入三個提示，為什麼不能直接算成三篇筆記？</li>
+<li>本案例的 experimental、assignment 與 analysis unit 各是什麼？</li>
+<li>實用門檻 <code>+1 pp</code> 與 MDE <code>+2 pp</code> 分別回答什麼問題？</li>
+<li>每組最低樣本是多少？實際兩組是否都達標？</li>
+<li>手算 SRM 的 (\chi^2) 與 p-value 是多少？結論是什麼？</li>
+<li>Primary 的 A、B rate、絕對差、相對提升與 95% CI 是多少？</li>
+<li>為什麼 Primary 可以拒絕 (H_0)？</li>
+<li>D14 留存作者率能否宣稱 treatment 有效？為什麼？</li>
+<li>帳號刪除率 (p&gt;0.05) 是否足以判定護欄通過？</li>
+<li>四個 statistical gate 產生什麼 recommendation？<code>P12–P15</code> 各自形成哪些 platform gate？最終 <code>SHIP_B</code> 還需要什麼 conjunction？</li>
+<li>為什麼 rollout 不應中途切換既有使用者的 variant？</li>
+</ol>
+<h3 id="_8">答案</h3>
+<ol>
+<li>曝露是 treatment 後事件，條件化它可能破壞隨機化可比性；ITT 衡量把政策指派給全部符合資格使用者的效果。</li>
+<li>自動內容是 treatment 本身，不是使用者行為；計入會讓 B 在沒有真實行為改變時也機械式提高 outcome。</li>
+<li>三者都是唯一 <code>user_id</code>，因此 estimator 的獨立單位與隨機化一致。</li>
+<li>實用門檻是產品值得發布的最小效果；MDE 是在指定 alpha、power、baseline 與樣本下可可靠偵測的規劃效果。</li>
+<li>每組最低 <code>6,510</code>；A 有 <code>6,635</code>、B 有 <code>6,565</code>，皆達標。</li>
+<li>(\chi^2=0.371212)、(p=0.542344)；高於 <code>0.001</code>，沒有 SRM 警訊。</li>
+<li>A=<code>20.000%</code>、B=<code>22.498%</code>、差=<code>+2.498 pp</code>、相對提升=<code>+12.49%</code>、95% CI=<code>[+1.103,+3.893] pp</code>。</li>
+<li>雙尾 (p=0.000449&lt;0.05)，95% CI 不含 0，且點估計 <code>+2.498 pp</code>高於實用門檻 <code>+1.00 pp</code>。</li>
+<li>不能。估計為 <code>+1.211 pp</code>，但 95% CI <code>[-0.027,+2.449] pp</code> 包含 0，且它是 secondary；只能說方向正向但不確定。</li>
+<li>不足。護欄依預定 one-sided alpha、區間上界與 harm margin 比較；本例 90% Newcombe 上界 <code>+0.362 pp</code> 低於 <code>+0.50 pp</code> 才通過。</li>
+<li><code>sample_size</code>、<code>srm</code>、<code>primary</code>、<code>guardrails</code> 四個 gate 全部 <code>PASS</code>，只產生 <code>statistical_recommendation=SHIP_B</code>。<code>P12</code> 是 <code>data_lineage_gate</code>、<code>P13</code> 是 <code>platform_context_gate</code>、<code>P14</code> 是 security hard-stop、<code>P15</code> 是 <code>claim_applicability_gate</code>；四者全通過才有 <code>platform_contract_gate=PASS</code>。最終還要十項 <code>data_quality_premises=PASS</code>、六個治理 domain 與 rollout／rollback readiness 全部通過、所有 veto 為 <code>NONE</code>，才得到 worked-case <code>decision=SHIP_B</code>。</li>
+<li>中途切換會產生隱藏 treatment 版本、污染 outcome window，也會讓使用者體驗不連續；既有 assignment 應保持穩定。</li>
+</ol>
+<h2 id="_9">退出條件</h2>
+<p>只有同時滿足以下條件，才算完成 Capstone：</p>
+<ul>
+<li>[ ] 已通過 <code>1.8.0</code> gate 與 <code>2.1.0</code> 至 <code>2.4.0</code> 所有退出條件。</li>
+<li>[ ] 能不看答案寫出 OrbitNote 的決策問題、作用機制、假設與完整 estimand。</li>
+<li>[ ] 能說明 assignment、exposure 與 ITT 的時間順序及分母差異。</li>
+<li>[ ] 能由 metric contract 排除範本內容、重複事件與 treatment 後分母。</li>
+<li>[ ] 能由 baseline、MDE、alpha、power 重算每組最低 <code>6,510</code>。</li>
+<li>[ ] 能手算 SRM 並判斷 <code>p=0.542344</code> 通過 <code>0.001</code> gate。</li>
+<li>[ ] 能手算 primary effect、SE、p-value、CI 與相對提升。</li>
+<li>[ ] 能逐一用 CI 上界判斷三個 guardrail。</li>
+<li>[ ] 能區分 primary 的確認性結論與 secondary 的探索性解讀。</li>
+<li>[ ] 能解釋四個 statistical gates 為何全部 <code>PASS</code>，以及它們為何只產生 statistical recommendation。</li>
+<li>[ ] 能逐項指出十個 required QA IDs，並說明 <code>CASE_ASSERTION</code> 與 production evidence 的差異。</li>
+<li>[ ] 能由完整版本 inventory、allowlist、compatibility、drift decision 與 aggregate snapshot 判斷 <code>data_lineage_gate</code>，而非只看單一 <code>version_allowlist</code> QA。</li>
+<li>[ ] 能由 registry snapshot、namespace／layer、shared surfaces／resources、concurrent IDs 與 overlap decision 判斷 <code>platform_context_gate</code>；空 experiment list 必須有 snapshot 證據。</li>
+<li>[ ] 能由 security signal、unacceptable threshold、controls、stop authority、kill switch、rollback target／path 與 readiness 判斷 hard-stop contract；任一缺失都必須 <code>HOLD</code>。</li>
+<li>[ ] 能以固定 record ID 重建<code>主張適用性清單 (claim applicability ledger)</code>的六個 scope dimensions、review date、replication status 與 supersession／invalidation policy。</li>
+<li>[ ] 能說明只有 data lineage、platform context、security hard stop 與 claim applicability 全部通過，<code>platform_contract_gate</code> 才是 <code>PASS</code>。</li>
+<li>[ ] 能確認 <code>privacy</code>、<code>ethics</code>、<code>security</code>、<code>fairness</code>、<code>accessibility</code>、<code>reversibility</code> 六項 review 均為獨立 reviewer 的 <code>PASS</code> 且 <code>veto=NONE</code>。</li>
+<li>[ ] 能由方法適用性清單說明為何本案例選 fixed A/B、其他方法為何不適用，並能與界定產品主張範圍的主張適用性清單區分。</li>
+<li>[ ] 能從專案根目錄執行 <code>python3 scripts/reproduce_capstone.py</code> 並取得 <code>verification: PASS</code> 與退出碼 0。</li>
+<li>[ ] 能刻意改動一個 CSV expected value，確認腳本以非零退出碼報 drift，之後還原資料。</li>
+<li>[ ] 已完成 experiment packet 的全部欄位，且沒有未解釋空白。</li>
+<li>[ ] 能提出不切換既有 assignment、具晉級與 rollback gate 的 rollout。</li>
+<li>[ ] 能把結論限制在資料支持的七日啟用與短期護欄，不宣稱已證明長期留存。</li>
+<li>[ ] 能把 <code>SHIP_B</code> 限定為 statistical recommendation、data-quality premises、platform contract 與 governance gate 全部成立下的 worked-case conditional decision，不宣稱 aggregate reproduction 已證明 production truth 或 completeness。</li>
+</ul>
+<p>若任何一項未完成，返回對應步驟或前置章節；不能以閱讀更多進階方法取代退出條件。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>下列定義沿用 <a href="docs/terminology.html"><code>docs/terminology.md</code></a>；本章只補充其在 OrbitNote 案例中的具體角色，不另建第二套定義。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本案例中的角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>反事實 (counterfactual)</code></td>
+<td>同一位符合資格使用者在 Starter Map 與空白筆記下不可同時觀察的兩個 outcome。</td>
+</tr>
+<tr>
+<td><code>估計目標 (estimand)</code></td>
+<td>全體符合資格且被指派使用者之七日啟用 ITT 絕對差。</td>
+</tr>
+<tr>
+<td><code>隨機指派 (random assignment)</code></td>
+<td>在載入編輯器前，以 <code>user_id</code> 穩定分到 A 或 B。</td>
+</tr>
+<tr>
+<td><code>指派單位 (assignment unit)</code></td>
+<td>唯一 <code>user_id</code>。</td>
+</tr>
+<tr>
+<td><code>曝露 (exposure)</code></td>
+<td>目標元件成功顯示且可見至少 1 秒；不是 primary 的納入條件。</td>
+</tr>
+<tr>
+<td><code>意向處置效果 (intention-to-treat effect, ITT)</code></td>
+<td>依原指派分析全部單位，不因是否曝露、離開或刪除而換組或排除。</td>
+</tr>
+<tr>
+<td><code>主要指標 (primary metric)</code></td>
+<td>唯一確認性的七日啟用率。</td>
+</tr>
+<tr>
+<td><code>次要指標 (secondary metric)</code></td>
+<td>用於作用機制與長期方向學習，不增加正式成功宣稱。</td>
+</tr>
+<tr>
+<td><code>護欄指標 (guardrail metric)</code></td>
+<td>保護帳號留存、編輯器可靠性與客服負擔的 harm 指標。</td>
+</tr>
+<tr>
+<td><code>樣本比例不符 (sample ratio mismatch, SRM)</code></td>
+<td>觀察配置偏離 50/50 預期程度的資料品質診斷。</td>
+</tr>
+<tr>
+<td><code>信賴區間 (confidence interval, CI)</code></td>
+<td>以重複抽樣長期覆蓋率表達 estimator 不確定性的區間程序。</td>
+</tr>
+<tr>
+<td><code>檢定力 (statistical power)</code></td>
+<td>當規劃替代效果成立時，分析拒絕虛無假設的機率。</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code></td>
+<td>本設計在指定 alpha、power 與 baseline 下規劃可可靠偵測的效果。</td>
+</tr>
+<tr>
+<td><code>實用門檻 (practical threshold)</code></td>
+<td>即使統計上可辨識，仍必須達到才值得產品決策的效果門檻。</td>
+</tr>
+<tr>
+<td><code>固定樣本設計 (fixed-horizon design)</code></td>
+<td>在預定樣本與 outcome maturity 後只作一次正式效果判定。</td>
+</tr>
+<tr>
+<td><code>干擾 (interference)</code></td>
+<td>一位使用者的 assignment 影響另一位使用者 outcome；本案例以個人範圍與資格規則降低此風險。</td>
+</tr>
+<tr>
+<td><code>全面發布 (rollout)</code></td>
+<td>實驗決策後，依流量階段、監控 gate 與回退規則逐步交付 treatment。</td>
+</tr>
+<tr>
+<td><code>證據清單 (evidence manifest)</code></td>
+<td>以 schema <code>2.0.0</code> 綁定固定 aggregate fixture、QA、版本 lineage、併發實驗、主張範圍、治理 review、方法選擇與驗證邊界的機器可讀契約；不自行證明 production 事實。</td>
+</tr>
+<tr>
+<td><code>案例前提 (case assertion, CASE_ASSERTION)</code></td>
+<td>Worked case 明示存在、但本專案沒有用 production source evidence 證明的假設性紀錄。</td>
+</tr>
+<tr>
+<td><code>聚合重現 (aggregate reproduction, AGGREGATE_REPRODUCTION)</code></td>
+<td>對固定 CSV hash、schema 與統計輸出的重算；邊界止於聚合 fixture。</td>
+</tr>
+<tr>
+<td><code>方法適用性清單 (method applicability ledger)</code></td>
+<td>記錄 fixed A/B 為何選用，以及 triggered、survival、CUPED、sequential 與 quasi 為何排除。</td>
+</tr>
+<tr>
+<td><code>資料血緣 (data lineage)</code></td>
+<td>以完整版本 inventory、allowlist、compatibility 與 data snapshot 重建 assignment 至 readout；本案例只以 <code>CASE_ASSERTION</code> 表達。</td>
+</tr>
+<tr>
+<td><code>併發實驗 (concurrent experiments)</code></td>
+<td>由 registry snapshot 識別共同母體、surface 與 resource 上的其他實驗；空清單也必須有可重建證據。</td>
+</tr>
+<tr>
+<td><code>硬性安全停止 (hard safety stop)</code></td>
+<td>Security signal 跨越不可接受 threshold 時，立即停止新增曝露並啟動已驗證 rollback，不等待統計結果。</td>
+</tr>
+<tr>
+<td><code>主張適用性清單 (claim applicability ledger)</code></td>
+<td>以不可變 record 界定 population、surface、context、treatment version、outcome window 與 decision claim 的支持／排除範圍及失效生命週期。</td>
+</tr>
+<tr>
+<td><code>平台契約閘門 (platform contract gate)</code></td>
+<td>只有 data lineage、platform context、security hard stop 與 claim applicability 四者全 <code>PASS</code> 才通過的 fail-closed conjunction。</td>
+</tr>
+<tr>
+<td><code>統計建議 (statistical recommendation)</code></td>
+<td>四個 statistical gates 的 conjunction 所產生的 <code>SHIP_B</code> 候選動作，不是發布核准。</td>
+</tr>
+<tr>
+<td><code>條件式決策 (conditional decision)</code></td>
+<td>只有 statistical recommendation、十項 data-quality premises、<code>P12–P15</code> platform contract 與六域 governance gate 全部通過時成立的 worked-case <code>SHIP_B</code>。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_10">參考來源</h2>
+<ul>
+<li>International Council for Harmonisation, <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1): Addendum on Estimands and Sensitivity Analysis in Clinical Trials</a>：estimand 的人口、處理、outcome、事件處理與摘要尺度需彼此對齊。</li>
+<li>StataCorp, <a href="https://www.stata.com/manuals/pss-2powertwoproportions.pdf" target="_blank" rel="noopener noreferrer">Power analysis for a two-sample proportions test</a>：兩獨立比例的 pooled／alternative variance、完整雙側 power 方程與樣本量計算。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm" target="_blank" rel="noopener noreferrer">What are confidence intervals?</a>：信賴區間的長期覆蓋率解釋。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc15.htm" target="_blank" rel="noopener noreferrer">Relationship between a test and a confidence interval</a>：相應檢定與信賴區間的對偶關係。</li>
+<li>Newcombe, <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Interval estimation for the difference between independent proportions: comparison of eleven methods</a>：兩獨立比例差的 score-based interval 與其他方法之 coverage 比較。</li>
+<li>Wasserstein 與 Lazar, <a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">The ASA Statement on p-Values: Context, Process, and Purpose</a>：p-value 的正確使用、限制與完整報告原則。</li>
+<li>W3C, <a href="https://www.w3.org/TR/intersection-observer/" target="_blank" rel="noopener noreferrer">Intersection Observer</a>：以可見性條件定義前端元件曝露事件時可參考的標準機制。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

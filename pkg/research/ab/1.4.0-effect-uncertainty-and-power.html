@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.4.0 — 效果、不確定性與實驗規模全景" />
+  <title>1.4.0 — 效果、不確定性與實驗規模全景 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.4.0-effect-uncertainty-and-power.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.4.0 — 效果、不確定性與實驗規模全景</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#_2">先備知識</a></li><li><a href="#_3">核心心智圖</a></li><li><a href="#_4">逐步流程</a><ul><li><a href="#1">步驟 1：先固定要估計的效果</a></li><li><a href="#2">步驟 2：分開目標、計算規則與本次數字</a></li><li><a href="#3">步驟 3：把效果大小與不確定性放在一起</a></li><li><a href="#4">步驟 4：理解檢定回答的問題</a></li><li><a href="#5-powermde">步驟 5：連接 power、MDE、樣本量與變異</a></li><li><a href="#6">步驟 6：看見變異縮減在流程中的位置</a></li><li><a href="#7">步驟 7：把「一次判斷」擴展到整個決策系統</a></li><li><a href="#8">步驟 8：用一張摘要卡完成全景判讀</a></li></ul></li><li><a href="#_5">常見錯誤</a></li><li><a href="#_6">自我檢核</a><ul><li><a href="#_7">問題</a></li><li><a href="#_8">答案</a></li></ul></li><li><a href="#_9">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_10">參考來源</a></li></ul>
+      </details>
+<h1 id="140">1.4.0 — 效果、不確定性與實驗規模全景</h1>
+<p>版本：<code>1.4.0</code></p>
+<p>層級：廣度層</p>
+<p>前置章節：<code>1.0.0</code>、<code>1.1.0</code>、<code>1.2.0</code>、<code>1.3.0</code></p>
+<p>進入條件：完成前置章節的概念練習；本章只建立完整統計心智圖，不進行進階方法推導。</p>
+<p>下一步：<code>1.5.0 實驗操作與品質</code></p>
+<p>本章把 A/B 實驗中的效果、估計、不確定性、檢定、實驗規模與決策放進同一張地圖。這是第一階段的廣度章節：目標是先知道每個概念回答什麼問題、彼此如何銜接，以及混用時會造成什麼錯誤；公式推導與方法選型留到第二階段。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者能：</p>
+<ul>
+<li>依序說明 <code>估計目標 (estimand)</code>、<code>估計量 (estimator)</code>、<code>估計值 (estimate)</code>、<code>標準誤 (standard error)</code>、<code>信賴區間 (confidence interval)</code> 與決策的關係。</li>
+<li>區分效果大小、統計不確定性、統計顯著性與業務重要性。</li>
+<li>說明 <code>檢定力 (power)</code>、<code>最小可偵測效果 (minimum detectable effect, MDE)</code>、樣本量與變異的方向性關係。</li>
+<li>說明變異縮減、多重檢定、序列檢定、Bayesian 推論與處置效果異質性位於實驗流程的哪一段。</li>
+<li>讀懂一份實驗摘要是否缺少必要的統計環節，而不在本章過早選定進階方法。</li>
+</ul>
+<h2 id="_2">先備知識</h2>
+<ul>
+<li>能分辨對照組與處置組。</li>
+<li>知道隨機化用來建立可比較的組別。</li>
+<li>能讀取平均值、比例與百分點差。</li>
+</ul>
+<h2 id="_3">核心心智圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    D[&quot;業務決策&quot;] --&gt;|&quot;改寫成可估計問題&quot;| E[&quot;估計目標 estimand&quot;]
+    E --&gt;|&quot;指定資料計算規則&quot;| R[&quot;估計量 estimator&quot;]
+    X[&quot;隨機化與觀測資料&quot;] --&gt;|&quot;提供可識別資料&quot;| R
+    R --&gt;|&quot;套用於本次資料&quot;| V[&quot;估計值 estimate&quot;]
+    V --&gt;|&quot;搭配抽樣變異&quot;| U[&quot;不確定性 uncertainty&quot;]
+    U --&gt;|&quot;區間表達&quot;| CI[&quot;信賴區間 CI&quot;]
+    U --&gt;|&quot;決策規則&quot;| HT[&quot;假設檢定 hypothesis test&quot;]
+    P[&quot;Power / MDE / 樣本量&quot;] --&gt;|&quot;在實驗前規劃精度&quot;| U
+    VR[&quot;變異縮減&quot;] --&gt;|&quot;降低標準誤&quot;| U
+    MT[&quot;多重檢定&quot;] --&gt;|&quot;控制一組決策的錯誤率&quot;| HT
+    ST[&quot;序列檢定&quot;] --&gt;|&quot;支援多次查看與停止&quot;| HT
+    B[&quot;Bayesian 推論&quot;] --&gt;|&quot;以 posterior 與損失表達決策&quot;| D
+    H[&quot;處置效果異質性 HTE&quot;] --&gt;|&quot;將平均效果展開到子群&quot;| E
+    CI --&gt;|&quot;結合實用門檻&quot;| D
+    HT --&gt;|&quot;結合預先規則&quot;| D
+</code></pre>
+<p>最短關係式如下：</p>
+<p><code>決策問題 → estimand → 設計與資料 → estimator → estimate ± uncertainty → error control → 決策</code></p>
+<h2 id="_4">逐步流程</h2>
+<h3 id="1">步驟 1：先固定要估計的效果</h3>
+<p><code>執行目的</code></p>
+<p>避免看到資料後才更換人口、指標、時間窗或效果尺度。統計方法只能估計已被清楚定義的目標。</p>
+<p><code>操作或例子</code></p>
+<p>把「Starter Map 有沒有比較好」改寫為：</p>
+<blockquote>
+<p>對所有符合資格且被隨機指派的新個人 Web 使用者，比較 Starter Map 與空白筆記在分派後 168 小時內達成 D7 activation 的平均值，主要效果尺度為絕對百分點差。</p>
+</blockquote>
+<p>這個拆解直接對應 <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a> 的 estimand 框架：先固定 population、treatment conditions、variable、intercurrent-event strategy 與 population-level summary，再選 estimator；本教材把產品結果的 168 小時 window 額外明列。ICH E9(R1) 是臨床試驗指南，本章只轉用「問題、設計、分析與解讀必須對齊」的統計原則，不宣稱 OrbitNote 受其監管。</p>
+<p>以潛在結果表示平均處置效果：</p>
+<pre><code class="language-text">ATE = E[Y(1) - Y(0)]
+</code></pre>
+<p>其中 <code>Y(1)</code> 是同一使用者在 Starter Map 下的潛在結果，<code>Y(0)</code> 是在空白筆記下的潛在結果。個別使用者無法同時觀察兩者，因此需要隨機化建立可比較組別。<a href="https://doi.org/10.1037/h0037350" target="_blank" rel="noopener noreferrer">Rubin 1974</a>以每個單位在不同處置下的潛在結果定義因果效果，並指出每個單位只能觀察其中一個結果的根本問題；本例的二元 activation 與 ATE 是該框架在固定線上實驗案例中的應用。</p>
+<p><code>預期結果</code></p>
+<p>讀者能指出 estimand 至少包含目標人口、處置與對照、結果變數、觀察時間與效果尺度；也能說明「轉換率差」與「相對提升」是不同尺度。</p>
+<h3 id="2">步驟 2：分開目標、計算規則與本次數字</h3>
+<p><code>執行目的</code></p>
+<p>建立 <code>estimand → estimator → estimate</code> 的語言邊界，避免把分析方法誤當成研究問題。</p>
+<p><code>操作或例子</code></p>
+<ul>
+<li><code>Estimand</code>：D7 activation rate 的平均處置效果。</li>
+<li><code>Estimator</code>：Starter Map 組 activation rate 減空白筆記組 activation rate。</li>
+<li><code>Estimate</code>：固定案例資料得到 <code>0.224981 - 0.200000 = 0.024981</code>，即約 <code>+2.50</code> 個百分點。</li>
+</ul>
+<pre><code class="language-text">effect_hat = mean(Y_treatment) - mean(Y_control)
+</code></pre>
+<p>同一 estimand 可能由不同 estimator 估計，例如未調整平均差、分層加權平均差或使用實驗前 covariate 的 regression-adjusted estimator。</p>
+<p><code>預期結果</code></p>
+<p>讀者不會用「我們的 estimand 是 t-test」這類說法；他能先描述目標，再描述計算規則與結果。</p>
+<h3 id="3">步驟 3：把效果大小與不確定性放在一起</h3>
+<p><code>執行目的</code></p>
+<p>避免只報一個 lift，或只報一個 p-value。決策需要同時看到效果方向、效果大小與估計精度。</p>
+<p><code>操作或例子</code></p>
+<p>大樣本常見的兩側信賴區間形式為：</p>
+<pre><code class="language-text">CI = estimate ± critical_value × standard_error
+</code></pre>
+<p>固定案例的估計差約為 <code>+2.498</code> 個百分點、標準誤約為 <code>0.712</code> 個百分點，近似 95% CI 為：</p>
+<pre><code class="language-text">2.498 ± 1.96 × 0.712 ≈ [1.10, 3.89] 個百分點
+</code></pre>
+<p>信賴區間的頻率學解釋是：若依同一程序重複抽樣與建構區間，長期約 95% 的區間覆蓋真實參數；不是「本次參數有 95% 機率落在此區間」。<a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH 的 CI 說明</a>直接以重複從同一母體抽樣時，約 95% 所建區間涵蓋真值來解釋 95% confidence level；它支持的是指定程序與假設下的長期覆蓋，不保證本次近似式在小樣本、相依資料或模型錯置時仍有 95% coverage。</p>
+<p><code>預期結果</code></p>
+<p>讀者能用「估計效果 + CI + 實用門檻」描述證據，不把統計顯著直接等同業務值得發布。</p>
+<h3 id="4">步驟 4：理解檢定回答的問題</h3>
+<p><code>執行目的</code></p>
+<p>建立 p-value、錯誤率與 CI 的位置，不把 p-value 當成效果大小或假設為真的機率。</p>
+<p><code>操作或例子</code></p>
+<p>兩側優越性問題可寫成：</p>
+<pre><code class="language-text">H0: effect = 0
+H1: effect != 0
+</code></pre>
+<p><code>p-value</code> 是在虛無假設與分析模型成立時，取得至少同樣極端檢定統計量的機率。預先設定的 <code>alpha</code> 控制長期第一類錯誤率；<code>beta</code> 是指定替代效果下未拒絕虛無假設的機率，而 <code>power = 1 - beta</code>。<a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">ASA 的正式聲明</a>也明確指出，p-value 不衡量假設為真的機率或結果的實務重要性。</p>
+<p>同一假設、同一模型、同一標準誤與同一尾端規則下，兩側檢定與信賴區間具有對偶關係：若 95% CI 不含 0，對應的雙側 <code>alpha = 0.05</code> 檢定會拒絕零效果。<a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc15.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH 的 test–CI 對應</a>直接示範假設值不在相應區間內若且唯若檢定拒絕；若兩者使用不同 estimator、variance、校正、單／雙側方向或 multiplicity 規則，就不能套用這個簡化對偶。</p>
+<p><code>預期結果</code></p>
+<p>讀者能說明 p-value 不提供「H0 為真的機率」，也知道不顯著可能代表效果小、資料不足或變異過大。</p>
+<h3 id="5-powermde">步驟 5：連接 power、MDE、樣本量與變異</h3>
+<p><code>執行目的</code></p>
+<p>在實驗開始前判斷實驗是否有能力回答問題，而不是在實驗後用 observed power 解釋結果。</p>
+<p><code>操作或例子</code></p>
+<p>對兩組等樣本、共同變異為 <code>sigma²</code> 的平均差，常態近似的每組樣本量關係為：</p>
+<pre><code class="language-text">n_per_arm ≈ 2 × sigma² × (z_(1-alpha/2) + z_(power))² / MDE²
+</code></pre>
+<p>方向性關係：</p>
+<ul>
+<li>更小的 MDE 需要更多樣本。</li>
+<li>更高的 power 需要更多樣本。</li>
+<li>更大的 outcome variance 需要更多樣本。</li>
+<li>MDE 減半，在其他條件相同時，樣本量約增加為四倍。</li>
+</ul>
+<p>二元 outcome 的正式規劃必須明定兩組比例、alpha、power、配置與近似方式；以下採用 <a href="https://doi.org/10.2307/2529990" target="_blank" rel="noopener noreferrer">Fleiss、Tytun 與 Ury 的兩個獨立比例 closed-form 樣本量近似</a>，並用數值搜尋反解 MDE。它忽略 continuity correction 與完整雙側 power 方程中通常很小的反向尾項；<a href="https://www.stata.com/manuals/pss-2powertwoproportions.pdf" target="_blank" rel="noopener noreferrer">Stata <code>power twoproportions</code> 技術手冊</a>則列出完整方程與其他求解方法。因為近似式中的變異也隨 treatment rate 改變，不能把 baseline variance 當成固定值：</p>
+<pre><code class="language-python">from math import sqrt
+from statistics import NormalDist
+
+
+def required_per_arm(p0, p1, alpha, power):
+    p_bar = (p0 + p1) / 2
+    z_alpha = NormalDist().inv_cdf(1 - alpha / 2)
+    z_power = NormalDist().inv_cdf(power)
+    numerator = (
+        z_alpha * sqrt(2 * p_bar * (1 - p_bar))
+        + z_power * sqrt(p0 * (1 - p0) + p1 * (1 - p1))
+    ) ** 2
+    return numerator / (p1 - p0) ** 2
+
+
+baseline = 0.20
+n_per_arm = 6_510
+alpha = 0.05
+target_power = 0.80
+
+low, high = 0.0, 0.10
+for _ in range(80):
+    candidate = (low + high) / 2
+    if required_per_arm(
+        baseline, baseline + candidate, alpha, target_power
+    ) &gt; n_per_arm:
+        low = candidate
+    else:
+        high = candidate
+mde = high
+
+print(f&quot;MDE absolute: {mde:.4f}&quot;)
+print(f&quot;MDE percentage points: {100 * mde:.2f}&quot;)
+print(f&quot;MDE relative to baseline: {100 * mde / baseline:.1f}%&quot;)
+</code></pre>
+<p>輸出約為 <code>0.0200</code>、<code>2.00</code> percentage points 與 baseline 的 <code>10.0%</code>。這仍是建立直覺的常態近似，不取代針對實際 estimator、分群、流失、序列規則與多重性所做的正式規劃。</p>
+<p><code>預期結果</code></p>
+<p>讀者能預測改變 MDE、variance、power 或 sample size 時的方向，並知道產品<code>實用門檻 (practical threshold)</code>應先於樣本量計算；若 MDE 大於實用門檻，必須明示設計無法對所有仍有價值的效果提供目標 power 所代表的預定偵測機率。</p>
+<h3 id="6">步驟 6：看見變異縮減在流程中的位置</h3>
+<p><code>執行目的</code></p>
+<p>理解變異縮減不是改大效果，而是在不改變 estimand 的前提下提高估計精度。</p>
+<p><code>操作或例子</code></p>
+<p>若 <code>X</code> 是處置前、與結果相關的 covariate，Deng、Xu、Kohavi 與 Walker 提出的<a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">CUPED</a>利用實驗前資料降低指標變異；其基本形式為：</p>
+<pre><code class="language-text">Y_adjusted = Y - theta × (X - E[X])
+</code></pre>
+<p>概念地圖：</p>
+<pre><code class="language-text">設計端：stratification / blocking
+分析端：ANCOVA / regression adjustment / CUPED / CUPAC
+共同目標：降低 standard error，縮窄 CI，提高固定樣本下的 power
+</code></pre>
+<p>處置後變數可能是 mediator 或 collider，不能當成一般的 pre-treatment covariate 使用；Rosenbaum 的<a href="https://doi.org/10.2307/2981697" target="_blank" rel="noopener noreferrer">處置後共變數調整研究</a>直接說明這類調整通常會造成偏誤。Winsorization、只分析被觸發者等方法也可能改變 estimand，不能只因 CI 變窄就採用。</p>
+<p><code>預期結果</code></p>
+<p>讀者能說明變異縮減的收益與基本安全邊界，並把方法選型留到 <code>2.1.0</code>。</p>
+<h3 id="7">步驟 7：把「一次判斷」擴展到整個決策系統</h3>
+<p><code>執行目的</code></p>
+<p>看見單一固定樣本檢定以外的錯誤來源，建立多重、序列、Bayesian 與異質性分析的全景位置。</p>
+<p><code>操作或例子</code></p>
+<pre><code class="language-text">多個指標／版本／子群 → multiple testing → FWER 或 FDR
+多次查看／提前停止   → sequential testing → alpha spending 或 always-valid inference
+以機率與損失決策     → Bayesian inference → posterior、ROPE、expected loss
+平均效果可能不同     → HTE / CATE → interaction、partial pooling、honest validation
+</code></pre>
+<p>它們不是可以任意混搭的標籤：</p>
+<ul>
+<li>多重檢定處理一個 family 內同時做許多判斷；<a href="https://www.jstor.org/stable/4615733" target="_blank" rel="noopener noreferrer">Holm 的 sequentially rejective procedure</a>控制 FWER，而<a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" target="_blank" rel="noopener noreferrer">Benjamini–Hochberg procedure</a>控制的是不同目標 FDR，兩者不可混稱。</li>
+<li>序列檢定處理資料隨時間累積與停止規則；<a href="https://doi.org/10.1093/biomet/64.2.191" target="_blank" rel="noopener noreferrer">Pocock 的 group-sequential 研究</a>顯示，多次查看必須納入預先設計的停止與錯誤控制。</li>
+<li>Bayesian 推論用 prior、likelihood 與 posterior 表達不確定性，但仍須校準決策成本與選擇機制；<a href="https://doi.org/10.1201/b16018" target="_blank" rel="noopener noreferrer">Bayesian Data Analysis</a>提供前述推論元件，卻不使產品損失函數自動成立。</li>
+<li>HTE 將 estimand 擴展到條件平均效果，會同時增加 power 與 multiplicity 問題；Athey 與 Imbens 的<a href="https://doi.org/10.1073/pnas.1510489113" target="_blank" rel="noopener noreferrer">異質效果 recursive partitioning 研究</a>以 honest sample splitting 示範探索與估計不可使用同一份資訊。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>讀者能把一個實驗的風險分類到正確方法家族，而不以 Bonferroni 修正所有問題，也不以 Bayesian 標籤迴避實驗設計。</p>
+<h3 id="8">步驟 8：用一張摘要卡完成全景判讀</h3>
+<p><code>執行目的</code></p>
+<p>確認讀者能由問題一路走到決策，並找出缺失環節。</p>
+<p><code>操作或例子</code></p>
+<p>為任一 A/B 實驗填寫：</p>
+<pre><code class="language-text">決策：
+目標人口：
+處置與控制：
+隨機化單位：
+主要 estimand：
+primary / guardrail metrics：
+estimator：
+uncertainty 表達：
+alpha / power / MDE / sample size：
+variance reduction：
+multiple-testing family：
+查看與停止規則：
+Bayesian decision rule（若使用）：
+HTE plan（若使用）：
+ship / hold / stop / learn 規則：
+</code></pre>
+<p><code>預期結果</code></p>
+<p>每個欄位都有明確內容；若某欄不適用，讀者能說明理由，而不是留白或事後決定。</p>
+<h2 id="_5">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯法</th>
+<th>為何錯</th>
+<th>可執行修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把<code>估計目標 (estimand)</code>寫成「t-test」或「p-value」</td>
+<td>估計目標回答要估什麼；t-test 是方法，p-value 是資料與虛無模型不相容程度的摘要，兩者都未定義母體、處置、結果、時間與效果尺度</td>
+<td>先用六要素寫完整估計目標，再分別指定<code>估計量 (estimator)</code>、不確定性程序與檢定</td>
+</tr>
+<tr>
+<td>只報相對提升，未報基準率、絕對效果與<code>信賴區間 (confidence interval, CI)</code></td>
+<td>相同相對提升在不同基準率可能代表完全不同的使用者價值，且點估計未呈現精確度</td>
+<td>固定同表報 control rate、treatment rate、絕對 pp 差、相對差、CI 與樣本數</td>
+</tr>
+<tr>
+<td>把 95% CI 解釋為參數在本次區間內的機率是 95%</td>
+<td>頻率學派參數在模型中固定；95% 描述建構程序在重複抽樣中的長期涵蓋率，不是本次參數機率</td>
+<td>寫成「依此程序得到的 95% CI 為……」並用區間是否跨零、實用門檻或 NIM 說明決策含義</td>
+</tr>
+<tr>
+<td>把 <code>p &lt; 0.05</code> 解釋為效果很大、結果可重現或產品一定值得發布</td>
+<td>p-value 同時受效果、樣本量與變異影響，也不評估產品價值、治理風險或未來重現機率</td>
+<td>同時檢查效果尺度、CI、實用門檻、所有必要護欄與治理 gate，再依事前決策規則給建議</td>
+</tr>
+<tr>
+<td>把不顯著解釋為已證明沒有差異</td>
+<td>未拒絕零假設可能只是樣本不足或區間太寬；「沒有證據」不等於「證明沒有」</td>
+<td>報告 CI 能排除與不能排除的效果；若目標是證明差異足夠小，事前設計等效性或<code>非劣效性檢定 (non-inferiority test)</code></td>
+</tr>
+<tr>
+<td>用實驗後觀察到的效果重算 observed power，再把它當成額外證據</td>
+<td>observed power 通常是 p-value 的單調重述，不會增加本次資料之外的資訊，且容易把隨機點估計當真值</td>
+<td>保留事前 power 作設計紀錄；期末用效果估計、CI、樣本量與敏感度分析描述證據</td>
+</tr>
+<tr>
+<td>把<code>最小可偵測效果 (minimum detectable effect, MDE)</code>當成「系統能觀察到的最小非零效果」</td>
+<td>小於 MDE 的效果仍可能被估計或偶然顯著；MDE 只是在指定 alpha、power、變異、分流與方法下的規劃量</td>
+<td>在樣本量文件中列全套設計輸入，並把 MDE 與<code>實用門檻 (practical threshold)</code>分欄比較</td>
+</tr>
+<tr>
+<td>使用處置後 covariate 做<code>變異縮減 (variance reduction)</code></td>
+<td>處置後變數可能位於因果路徑或受處置影響，調整它會改變估計目標並引入偏誤</td>
+<td>只使用指派前已量測且不受處置影響的協變數；鎖定取值截止時間並以 A/A 或模擬驗證實作</td>
+</tr>
+<tr>
+<td>固定樣本檢定期間反覆查看，一顯著就停止</td>
+<td>未校正的重複查看提高整體第一類錯誤率，停止時間也與結果相依</td>
+<td>要麼遵守事前固定樣本與單次讀出，要麼在啟動前採用 group-sequential、alpha-spending 或 anytime-valid 程序並記錄停止界線</td>
+</tr>
+<tr>
+<td>先搜尋很多子群，再只報有顯著結果的切片</td>
+<td>多重搜尋與選擇性報告會製造偽陽性；「一組顯著、另一組不顯著」也不等於組間效果不同</td>
+<td>事前限定少量異質性假設並直接檢定 interaction；其餘切片標為探索性、完整揭露搜尋範圍並在新實驗驗證</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">自我檢核</h2>
+<h3 id="_7">問題</h3>
+<ol>
+<li><code>Estimand</code>、<code>estimator</code>、<code>estimate</code> 各自回答什麼？</li>
+<li>一個 lift 是 <code>+20%</code>，是否足以判斷值得發布？</li>
+<li>MDE 減半，而 alpha、power、variance 不變，樣本量約如何改變？</li>
+<li>為什麼不應把處置後活躍度直接放入 CUPED？</li>
+<li>每天查看固定樣本 p-value 並在第一次顯著時停止，缺少哪一類控制？</li>
+<li>「桌面使用者顯著、行動使用者不顯著」是否證明效果因裝置而異？</li>
+</ol>
+<h3 id="_8">答案</h3>
+<ol>
+<li>Estimand 是目標因果量；estimator 是資料計算規則；estimate 是本次算出的數字。</li>
+<li>不足。還需要基準率、絕對差、CI、guardrail、成本與實用門檻。</li>
+<li>約變成四倍，因樣本量與 <code>1 / MDE²</code> 成比例。</li>
+<li>它可能受 treatment 影響，調整它可能阻斷真實效果或引入 collider bias。</li>
+<li>缺少 sequential inference；應使用預先規劃的 group-sequential 或 always-valid 方法。</li>
+<li>否。需直接估計並檢定 treatment-by-device interaction，並處理 subgroup multiplicity。</li>
+</ol>
+<h2 id="_9">退出條件</h2>
+<p>只有同時滿足以下條件，才算完成本章：</p>
+<ul>
+<li>[ ] 能由決策問題寫出包含人口、結果、時間與效果尺度的 estimand。</li>
+<li>[ ] 能正確排列 <code>estimand → estimator → estimate → uncertainty → decision</code>。</li>
+<li>[ ] 能以自己的話解釋 CI、p-value、power 與 MDE，且不犯常見機率解讀錯誤。</li>
+<li>[ ] 能說明樣本量、MDE、variance 與 power 的方向性關係。</li>
+<li>[ ] 能將 variance reduction、multiple testing、sequential testing、Bayesian 與 HTE 放到正確位置。</li>
+<li>[ ] 能完成步驟 8 的摘要卡。</li>
+</ul>
+<p>本章通過後仍應完成第一階段其餘章節與 <code>1.8</code> 全景閘門；不得因已會計算單一公式而跳入第二階段。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本節不另立正式定義；各術語的唯一正式定義以<a href="docs/terminology.html">中央術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>估計目標 (estimand)</code></td>
+<td>由目標人口、處置條件、結果、時間、事件處理與效果尺度共同定義的待估量。</td>
+</tr>
+<tr>
+<td><code>估計量 (estimator)</code></td>
+<td>將觀測資料映射為 estimand 估計值的規則。</td>
+</tr>
+<tr>
+<td><code>估計值 (estimate)</code></td>
+<td>Estimator 套用於本次資料後得到的數值。</td>
+</tr>
+<tr>
+<td><code>標準誤 (standard error, SE)</code></td>
+<td>Estimator 在重複抽樣或重複隨機化下的變動尺度。</td>
+</tr>
+<tr>
+<td><code>信賴區間 (confidence interval, CI)</code></td>
+<td>具有指定長期覆蓋率的區間建構程序及其本次結果。</td>
+</tr>
+<tr>
+<td><code>p 值 (p-value)</code></td>
+<td>在虛無假設與模型成立下，觀察到至少同樣極端檢定統計量的機率。</td>
+</tr>
+<tr>
+<td><code>檢定力 (statistical power)</code></td>
+<td>在指定替代效果成立時，分析程序拒絕虛無假設的機率，即 <code>1 - beta</code>。</td>
+</tr>
+<tr>
+<td><code>最小可偵測效果 (minimum detectable effect, MDE)</code></td>
+<td>在指定 alpha、power、variance 與設計下，規劃可達到目標檢定力的效果大小。</td>
+</tr>
+<tr>
+<td><code>變異縮減 (variance reduction)</code></td>
+<td>在維持目標 estimand 與有效推論的前提下降低 estimator variance 的方法。</td>
+</tr>
+<tr>
+<td><code>多重檢定 (multiple testing)</code></td>
+<td>同一決策 family 中進行多個推論時，控制整體錯誤率的問題與方法。</td>
+</tr>
+<tr>
+<td><code>序列檢定 (sequential testing)</code></td>
+<td>資料逐步累積、允許多次查看或提前停止時仍維持有效推論的方法。</td>
+</tr>
+<tr>
+<td><code>處置效果異質性 (heterogeneous treatment effects, HTE)</code></td>
+<td>處置效果隨處置前特徵或子群而不同的現象與估計問題。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_10">參考來源</h2>
+<ul>
+<li>International Council for Harmonisation, <a href="https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf" target="_blank" rel="noopener noreferrer">ICH E9(R1): Addendum on Estimands and Sensitivity Analysis in Clinical Trials</a>：estimand 的屬性，以及問題、設計、分析與解讀需要對齊。</li>
+<li>Rubin, <a href="https://doi.org/10.1037/h0037350" target="_blank" rel="noopener noreferrer">Estimating causal effects of treatments in randomized and nonrandomized studies</a>：以單位在不同處置下的潛在結果定義因果效果與不可同時觀察問題。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm" target="_blank" rel="noopener noreferrer">What are confidence intervals?</a>：信賴區間的重複抽樣覆蓋率解釋。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc15.htm" target="_blank" rel="noopener noreferrer">Relationship between a test and a confidence interval</a>：檢定與相應信賴區間的對偶關係。</li>
+<li>Stata, <a href="https://www.stata.com/manuals/pss-2powertwoproportions.pdf" target="_blank" rel="noopener noreferrer"><code>power twoproportions</code> — Power analysis for a two-sample proportions test</a>：兩個獨立比例的 power equation、allocation 與 sample-size methods。</li>
+<li>Fleiss, Tytun &amp; Ury, <a href="https://doi.org/10.2307/2529990" target="_blank" rel="noopener noreferrer">A Simple Approximation for Calculating Sample Sizes for Comparing Independent Proportions</a>：本章使用的 closed-form planning approximation。</li>
+<li>Deng, Xu, Kohavi and Walker, <a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data</a>：CUPED 以處置前資料降低變異。</li>
+<li>Rosenbaum, <a href="https://doi.org/10.2307/2981697" target="_blank" rel="noopener noreferrer">The Consequences of Adjustment for a Concomitant Variable that Has Been Affected by the Treatment</a>：處置後共變數調整的偏誤風險。</li>
+<li>Holm, <a href="https://www.jstor.org/stable/4615733" target="_blank" rel="noopener noreferrer">A Simple Sequentially Rejective Multiple Test Procedure</a>，以及 Benjamini and Hochberg, <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" target="_blank" rel="noopener noreferrer">Controlling the False Discovery Rate</a>：不同 multiplicity 目標與控制程序。</li>
+<li>Pocock, <a href="https://doi.org/10.1093/biomet/64.2.191" target="_blank" rel="noopener noreferrer">Group Sequential Methods in the Design and Analysis of Clinical Trials</a>：多次查看與提前停止的 group-sequential 邊界。</li>
+<li>Gelman et al., <a href="https://doi.org/10.1201/b16018" target="_blank" rel="noopener noreferrer">Bayesian Data Analysis</a>：prior、likelihood、posterior 與 Bayesian 推論。</li>
+<li>Athey and Imbens, <a href="https://doi.org/10.1073/pnas.1510489113" target="_blank" rel="noopener noreferrer">Recursive Partitioning for Heterogeneous Causal Effects</a>：HTE、honest estimation 與子群推論。</li>
+<li>American Statistical Association, <a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">Statement on Statistical Significance and P-Values</a>：p-value 的適當解釋與限制。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

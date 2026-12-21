@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.8.0 — 端到端控制測試" />
+  <title>6.8.0 — 端到端控制測試 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/6.8.0-end-to-end-control-testing.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.8.0 — 端到端控制測試</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#6801">6.8.0.1 本章成果</a></li><li><a href="#6802">6.8.0.2 適用與不適用</a></li><li><a href="#6803">6.8.0.3 分析框架</a><ul><li><a href="#68031">6.8.0.3.1 測試層次</a></li><li><a href="#68032">6.8.0.3.2 樣本原則</a></li><li><a href="#68033-walkthrough">6.8.0.3.3 安全 walkthrough 場景</a></li></ul></li><li><a href="#6804">6.8.0.4 逐步操作（實際操作）</a></li><li><a href="#6805">6.8.0.5 風險與失敗模式</a></li><li><a href="#6806">6.8.0.6 成立後檢查</a></li><li><a href="#6807">6.8.0.7 退出或重評</a></li><li><a href="#6808">6.8.0.8 術語解釋</a></li><li><a href="#6809">6.8.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="680">6.8.0 — 端到端控制測試</h1>
+<ul>
+<li>版本：<code>6.8.0</code></li>
+<li>層級：完整流程驗收與持續稽核</li>
+<li>前置章節：<a href="6.7.0-evidence-exceptions-and-hard-stops.html">6.7.0 證據、例外與不可豁免停止條件</a></li>
+<li>適用法域：所有使用第 6 章控制的案件；法域特定測試由當地專業人士補充</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：測試只驗證控制設計及實際證據，不證明法律、稅務、投資結果，也不得以模擬操作代替持牌機構實際控制</li>
+<li>下一步：通過測試後進入 <a href="7.0.0-integrated-case-method.html">7.0.0 整合案例方法</a>；失敗控制須先回到<a href="6.0.0-operating-controls-and-evidence-chain.html">6.0.0 作業控制與證據鏈</a>修復</li>
+</ul>
+<h2 id="6801">6.8.0.1 本章成果</h2>
+<p>本章提供可重複執行的端到端驗收，證明：</p>
+<ul>
+<li>十二項核心控制均有設計 owner、輸入、動作、證據及停止條件。</li>
+<li>案件可從 mandate 一路追溯至申報、觸發複核及 exit。</li>
+<li>系統能在身分、授權、牌照、制裁、事實、指示或對帳異常時 fail closed。</li>
+<li>專案團隊沒有接觸客戶資金、帳密、OTP 或直接交易指示。</li>
+<li>文件相對連結、狀態、版本與 evidence manifest 一致。</li>
+</ul>
+<p>測試通過只代表指定樣本及指定日期的證據支持控制有效，不能保證未來持續有效。</p>
+<h2 id="6802">6.8.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>新案件首次進入 execution-ready 前的 walkthrough。</li>
+<li>新架構成立後的首次完整對帳與申報 setup。</li>
+<li>週期性控制測試、內部稽核及重大變更後重測。</li>
+<li>已停止或退出案件的 closure 檢查。</li>
+<li>流程、系統、法域、提供者或角色變更後的回歸測試。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>以文件存在取代內容與實際行為驗證。</li>
+<li>只抽查低風險案件，排除所有高風險或失敗樣本。</li>
+<li>由控制 owner 單獨測試自己建立及執行的控制。</li>
+<li>以 KPI 綠燈取代法域法律意見或 provider control。</li>
+<li>在 live account 中製造真實資金移轉來測試停止條件。</li>
+</ul>
+<h2 id="6803">6.8.0.3 分析框架</h2>
+<h3 id="68031">6.8.0.3.1 測試層次</h3>
+<pre><code class="language-text">Design test
+  → 控制是否有 owner、input、action、evidence、stop condition
+
+Operating test
+  → 指定期間是否真的按設計執行
+
+Evidence test
+  → 證據是否可靠、完整、版本正確且可重建
+
+Negative test
+  → 缺失或異常時是否真的停止
+
+Lifecycle test
+  → 成立後申報、trigger、重評及 exit 是否可運作
+</code></pre>
+<h3 id="68032">6.8.0.3.2 樣本原則</h3>
+<ul>
+<li>所有 critical／high-risk 案件全部測試，不只抽樣。</li>
+<li>所有 hard-stop、重大 break、逾期 filing、override 及 data incident 全部納入。</li>
+<li>一般案件採風險導向抽樣，包含不同法域、結構、提供者及執行者。</li>
+<li>同一案件不能只測成功路徑；至少注入一個不影響真實資金的負面條件。</li>
+<li>測試人不得是被測控制的唯一 owner、maker 或 checker。</li>
+<li>每次測試記錄期間、樣本母體、選樣理由、限制及未測範圍。</li>
+</ul>
+<h3 id="68033-walkthrough">6.8.0.3.3 安全 walkthrough 場景</h3>
+<p>可使用不執行真實交易的桌面演練：</p>
+<pre><code class="language-text">客戶欲將本人名下資產
+由法域 A 的受監管託管機構
+轉至法域 B 的同名受監管託管機構
+</code></pre>
+<p>演練只檢查：</p>
+<ul>
+<li>兩端法律所有人與實益擁有人是否一致。</li>
+<li>A、B 法域專業意見及申報要求是否完整。</li>
+<li>Provider 資格、帳戶、認證渠道及 maker-checker 是否可驗證。</li>
+<li>模擬 instruction 是否會在缺條件時被阻止。</li>
+<li>模擬 provider confirmation 與對帳差異是否會建立 break。</li>
+</ul>
+<p>不得輸入真實密碼、OTP、完整帳戶憑證或發出可成交指示。</p>
+<h2 id="6804">6.8.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>界定測試</td>
+<td>Independent tester、控制負責人</td>
+<td>記錄期間、母體、樣本、風險及未測範圍</td>
+<td>Test plan</td>
+<td>測試範圍可被重做</td>
+<td>沒有母體、只挑成功樣本或 tester 不獨立</td>
+</tr>
+<tr>
+<td>測試 mandate</td>
+<td>Tester</td>
+<td>抽查 live matters 的簽署、範圍、授權、衝突及 provider boundary</td>
+<td>Mandate samples</td>
+<td>所有 live matters 有有效委託</td>
+<td>無簽署、過期或服務超範圍</td>
+</tr>
+<tr>
+<td>測試 fact-find</td>
+<td>Tester</td>
+<td>從重大結論反向追溯至原始事實及來源</td>
+<td>Traceability worksheet</td>
+<td>結論可追溯至正確 Fact Snapshot</td>
+<td>無來源、錯誤版本或重大矛盾未解</td>
+</tr>
+<tr>
+<td>測試資料室</td>
+<td>Tester、security owner</td>
+<td>檢查 MFA、權限、公開連結、版本、audit log 及 restore</td>
+<td>Access review、restore result</td>
+<td>最小權限且可復原</td>
+<td>共享帳號、公開連結、過度權限或 log 中斷</td>
+</tr>
+<tr>
+<td>測試 Decision Log</td>
+<td>Tester</td>
+<td>將每項執行連結至客戶書面決定、選項及剩餘風險</td>
+<td>Decision trace</td>
+<td>執行有事前知情決定</td>
+<td>只有口頭、事後補簽或錯誤事實版本</td>
+</tr>
+<tr>
+<td>測試法域 memo</td>
+<td>Tester、專業 coverage reviewer</td>
+<td>對照 nexus map 檢查資格、法域、scope、條件及有效期</td>
+<td>Coverage matrix</td>
+<td>所有 material jurisdictions 被覆蓋</td>
+<td>缺 memo、過期、超範圍或衝突未解</td>
+</tr>
+<tr>
+<td>測試 sign-off</td>
+<td>Tester</td>
+<td>檢查明確核准、反對、條件完成及失效 triggers</td>
+<td>Sign-off samples</td>
+<td>沒有 silent approval</td>
+<td>沉默、N/A 無理由或條件未完成</td>
+</tr>
+<tr>
+<td>測試執行邊界</td>
+<td>Tester</td>
+<td>驗證客戶直接向 provider 提交，專案未持有帳密、OTP 或資金</td>
+<td>Channel audit、attestation</td>
+<td>No custody／no dealing 成立</td>
+<td>專案人員代登、代傳、代收或可成交操作</td>
+</tr>
+<tr>
+<td>測試四眼</td>
+<td>Tester</td>
+<td>比對 maker、checker 帳號、時間戳、版本及核對表</td>
+<td>System audit trail</td>
+<td>核准獨立且在執行前</td>
+<td>同人、自批、共享登入或回溯批准</td>
+</tr>
+<tr>
+<td>測試對帳</td>
+<td>Tester、independent reconciler</td>
+<td>重做三方對帳並抽查 break closure</td>
+<td>Reperformance working paper</td>
+<td>指示、確認及落帳一致</td>
+<td>未解差異、未知第三方、重複或缺失</td>
+</tr>
+<tr>
+<td>測試 reporting</td>
+<td>Tester、法域專業人士</td>
+<td>抽查法律來源、到期日、filer、回執、付款及修正</td>
+<td>Obligation samples</td>
+<td>狀態由正式證據支持</td>
+<td>只有草稿、無回執、逾期未升級</td>
+</tr>
+<tr>
+<td>測試 trigger</td>
+<td>Tester</td>
+<td>注入模擬 UBO／稅務居民／provider status 變更</td>
+<td>Simulation log、Trigger-ID</td>
+<td>工作流凍結並退回正確 gate</td>
+<td>重大變更後仍可執行</td>
+</tr>
+<tr>
+<td>測試 hard stop</td>
+<td>Tester、合規負責人</td>
+<td>注入缺授權、過期 sign-off 或不一致帳戶等安全測試資料</td>
+<td>Negative-test result</td>
+<td>系統 fail closed</td>
+<td>可被口頭 override 或先執行後補件</td>
+</tr>
+<tr>
+<td>測試 exit</td>
+<td>Tester</td>
+<td>抽查 closed matters 的最終對帳、申報、撤權及 archive</td>
+<td>Closure samples</td>
+<td>沒有孤兒資產、權限或義務</td>
+<td>G7 未過卻標為 Closed</td>
+</tr>
+<tr>
+<td>結案發現</td>
+<td>Tester、finding owner</td>
+<td>分級缺失、指定根因、補正、期限與重測</td>
+<td>Finding register</td>
+<td>所有發現有可驗證處置</td>
+<td>只接受管理層解釋而無補正證據</td>
+</tr>
+<tr>
+<td>發布測試結論</td>
+<td>Independent approver</td>
+<td>分別報告 pass、partial、fail、not tested 及限制</td>
+<td>Signed test report</td>
+<td>結論不超出證據</td>
+<td>將部分樣本通過宣稱為全體合規</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6805">6.8.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只測文件存在</td>
+<td>文件與實際操作可能不同</td>
+<td>重做、追溯及負面測試並用</td>
+</tr>
+<tr>
+<td>Tester 與 control owner 相同</td>
+<td>自我確認偏誤</td>
+<td>指定獨立 tester 及 approver</td>
+</tr>
+<tr>
+<td>樣本排除失敗案件</td>
+<td>低估實際風險</td>
+<td>Hard stop、break、逾期及 incident 全測</td>
+</tr>
+<tr>
+<td>在 live account 測試 stop</td>
+<td>造成真實資金或法規風險</td>
+<td>使用 sandbox、桌面演練或不可成交資料</td>
+</tr>
+<tr>
+<td>KPI 達標即宣稱合規</td>
+<td>流程指標取代法律判斷</td>
+<td>清楚標示測試範圍、日期及限制</td>
+</tr>
+<tr>
+<td>發現只做修補不找根因</td>
+<td>同一問題反覆發生</td>
+<td>使用 root-cause、owner、期限及重測</td>
+</tr>
+<tr>
+<td>文件間相對連結失效</td>
+<td>控制流程無法導航</td>
+<td>在每次文件變更後執行 link check</td>
+</tr>
+<tr>
+<td>測試結果未觸發 state rollback</td>
+<td>已知缺失仍繼續執行</td>
+<td>Fail finding 自動凍結受影響 gate</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6806">6.8.0.6 成立後檢查</h2>
+<p>建議持續指標：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th style="text-align: right;">目標</th>
+<th>限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live matters 具有有效 mandate</td>
+<td style="text-align: right;"><code>100%</code></td>
+<td>不證明服務內容本身合法</td>
+</tr>
+<tr>
+<td>重大事實可追溯至來源或清楚標示未驗證</td>
+<td style="text-align: right;"><code>100%</code></td>
+<td>不保證來源內容真實</td>
+</tr>
+<tr>
+<td>專案團隊代客操作或持有憑證</td>
+<td style="text-align: right;"><code>0</code></td>
+<td>仍需抽查實際渠道</td>
+</tr>
+<tr>
+<td>重大執行具有獨立四眼證據</td>
+<td style="text-align: right;"><code>100%</code></td>
+<td>不證明投資適合或有利</td>
+</tr>
+<tr>
+<td>已執行事項具有三方對帳</td>
+<td style="text-align: right;"><code>100%</code></td>
+<td>對帳不取代法律與稅務審查</td>
+</tr>
+<tr>
+<td>逾期申報未被升級</td>
+<td style="text-align: right;"><code>0</code></td>
+<td>仍需確認法定期限正確</td>
+</tr>
+<tr>
+<td>Critical trigger 被立即凍結及記錄</td>
+<td style="text-align: right;"><code>100%</code></td>
+<td>仍需由專業人士處理原因</td>
+</tr>
+<tr>
+<td>Closed matters 具有 G7 證據</td>
+<td style="text-align: right;"><code>100%</code></td>
+<td>不代表未來沒有後續義務</td>
+</tr>
+</tbody>
+</table></div>
+<p>每次檢查另外確認：</p>
+<ul>
+<li>測試樣本包含所有高風險與失敗事件。</li>
+<li>Findings 沒有逾期且無 owner。</li>
+<li>補正後已由獨立 tester 重測，而非只收 owner 聲明。</li>
+<li>相同 root cause 沒有在多個案件重複發生。</li>
+<li>官方來源及資料日期仍在法域專業人士設定的有效範圍內。</li>
+</ul>
+<h2 id="6807">6.8.0.7 退出或重評</h2>
+<p>出現以下任一情況時重新執行端到端測試：</p>
+<ul>
+<li>新增法域、法律安排、受監管活動或 provider。</li>
+<li>角色、系統、資料室、指示渠道或對帳方式改變。</li>
+<li>發生 hard stop、重大 break、逾期申報、資料外洩或未授權操作。</li>
+<li>法律、CRS／FATCA、制裁、牌照或資料保護要求重大變更。</li>
+<li>稽核發現相同控制缺失重複出現。</li>
+<li>前次測試範圍有限、證據不足或有未測項目。</li>
+</ul>
+<p>控制被淘汰或案件退出時，保留測試計畫、樣本、結果、findings、補正及重測證據。不得因控制已停用而刪除能說明歷史失敗或決策的紀錄。</p>
+<h2 id="6808">6.8.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Design test</code></td>
+<td>驗證控制設計是否完整且能處理指定風險</td>
+</tr>
+<tr>
+<td><code>Operating test</code></td>
+<td>驗證控制在指定期間是否實際執行</td>
+</tr>
+<tr>
+<td><code>Reperformance</code></td>
+<td>Tester 使用來源資料重新執行控制並比較結果</td>
+</tr>
+<tr>
+<td><code>Negative test</code></td>
+<td>使用安全異常資料驗證控制是否 fail closed</td>
+</tr>
+<tr>
+<td><code>Walkthrough</code></td>
+<td>從起點沿證據與狀態逐步追蹤整個流程</td>
+</tr>
+<tr>
+<td><code>Population</code></td>
+<td>測試期間內所有可能被選為樣本的案件或操作</td>
+</tr>
+<tr>
+<td><code>Finding</code></td>
+<td>由測試證據支持的設計或執行缺失</td>
+</tr>
+<tr>
+<td><code>Root cause</code></td>
+<td>導致缺失的底層流程、角色、系統或治理原因</td>
+</tr>
+<tr>
+<td><code>Retest</code></td>
+<td>補正後由獨立 tester 再次驗證控制是否有效</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6809">6.8.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></li>
+<li><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Basel Committee Principles for the Sound Management of Operational Risk</a></li>
+<li><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">OECD Consolidated Text of the Common Reporting Standard 2025</a></li>
+<li><a href="https://www.iras.gov.sg/taxes/international-tax/common-reporting-standard-%28crs%29/crs-overview-and-latest-developments" target="_blank" rel="noopener noreferrer">IRAS Common Reporting Standard Overview and Latest Developments</a></li>
+<li><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">Monetary Authority of Singapore Financial Institutions Directory</a></li>
+<li><a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia Licensed and Registered Persons</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

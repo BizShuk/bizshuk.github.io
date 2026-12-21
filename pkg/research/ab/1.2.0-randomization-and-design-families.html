@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.2.0 — 隨機化與實驗設計家族地圖 (Randomization and Design Families)" />
+  <title>1.2.0 — 隨機化與實驗設計家族地圖 (Randomization and Design Families) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.2.0-randomization-and-design-families.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.2.0 — 隨機化與實驗設計家族地圖 (Randomization and Design Families)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#_2">先備知識</a></li><li><a href="#_3">四軸框架</a></li><li><a href="#_4">逐步流程</a><ul><li><a href="#1">步驟 1：先分開五種單位與四種失效語言</a></li><li><a href="#2-ab">步驟 2：以個體固定雙臂 A/B 建立有效基準</a></li><li><a href="#3-cluster">步驟 3：在交付或干擾以群組為界時改用 Cluster</a></li><li><a href="#4-switchback">步驟 4：整個系統只能共享一種狀態時使用 Switchback</a></li><li><a href="#5-interleaving">步驟 5：排名差異微小時以 Interleaving 取得相對偏好</a></li><li><a href="#6-fixed-multi-arm">步驟 6：多個互斥完整方案使用 Fixed Multi-arm</a></li><li><a href="#7-factorial-fractional-factorial">步驟 7：可組合因素使用 Factorial 或 Fractional Factorial</a></li><li><a href="#8-reward-bandit">步驟 8：目標是累積 Reward 時才考慮 Bandit</a></li><li><a href="#9">步驟 9：完成設計選擇路徑與摘要卡</a></li></ul></li><li><a href="#_5">設計家族速查</a></li><li><a href="#_6">常見錯誤</a></li><li><a href="#_7">自我檢核</a><ul><li><a href="#_8">問題</a></li><li><a href="#_9">答案</a></li></ul></li><li><a href="#_10">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_11">參考來源</a></li></ul>
+      </details>
+<h1 id="120-randomization-and-design-families">1.2.0 — 隨機化與實驗設計家族地圖 (Randomization and Design Families)</h1>
+<pre><code class="language-text">版本：1.2.0
+層級：1.x 廣度地圖
+前置章節：1.1.0 從產品問題到因果問題、假設與估計目標
+進入條件：已能寫出目標母體、處置、結果、時間窗與效果尺度構成的估計目標
+下一步：1.3.0 指標與資料蒐集
+</code></pre>
+<p>本章建立 A/B 實驗設計的第一張廣度地圖。目標不是立刻推導每一種設計的公式，而是先判斷：誰被隨機指派、誰真正接受處置、資料列代表什麼、哪些單位提供獨立資訊、候選方案如何組成，以及實驗到底要精確估計效果還是邊學邊最佳化。</p>
+<p>普通的 <code>個體固定雙臂 A/B (individual fixed two-arm A/B)</code> 是重要基準，但不是所有問題的預設答案。它遇到相關資料時不一定失效；真正的問題可能是推論層級用錯、跨單位干擾造成偏誤、有效獨立單位不足、相對訊號太弱而低效率，或業務問題本來就不是雙臂平均效果。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者能：</p>
+<ul>
+<li>分開描述 <code>設計 (design)</code>、<code>處置空間 (treatment space)</code>、<code>配置目標 (allocation objective)</code> 與 <code>場景 (scenario)</code>。</li>
+<li>區分 <code>隨機化單位 (randomization unit)</code>、<code>曝露單位 (exposure unit)</code>、<code>觀測單位 (observation unit)</code>、<code>分析單位 (analysis unit)</code> 與 <code>推論單位 (unit of inference)</code>。</li>
+<li>說明普通 individual fixed two-arm A/B 何時有效，以及 <code>偏誤 (bias)</code>、<code>低效率 (inefficiency)</code>、<code>資訊不足 (insufficient information)</code>、<code>目標錯配 (objective mismatch)</code> 四種不同問題。</li>
+<li>在個體固定雙臂、<code>群集隨機實驗 (cluster-randomized experiment)</code>、<code>切換實驗 (switchback experiment)</code>、<code>互插實驗 (interleaving experiment)</code>、<code>固定多臂實驗 (fixed multi-arm experiment)</code>、<code>因子設計 (factorial design)</code>／<code>部分因子設計 (fractional factorial design)</code> 與 <code>多臂吃角子老虎 (multi-armed bandit, MAB)</code> 之間選擇第一個合理候選。</li>
+<li>說明每種設計的有效樣本來源、主要假設、可回答問題與不可回答問題。</li>
+<li>在進入功效、估計與平台實作的深度章節前，完成一份可審查的設計選擇卡。</li>
+</ul>
+<h2 id="_2">先備知識</h2>
+<ul>
+<li>能分辨對照組、處置組與結果指標。</li>
+<li>知道隨機指派的目的是建立可比較的反事實群組。</li>
+<li>知道同一使用者的多筆事件通常彼此相關。</li>
+<li>能描述一個產品改動是互斥完整方案，還是可組合的功能因素。</li>
+</ul>
+<h2 id="_3">四軸框架</h2>
+<p>同一個實驗名稱常把四種問題混在一起。選型前先拆開：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>軸</th>
+<th>要回答的問題</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design</td>
+<td>隨機化發生在哪個單位、時間與相依結構？</td>
+<td>個體、cluster、system × time block、同頁交錯</td>
+</tr>
+<tr>
+<td>Treatment space</td>
+<td>候選處置彼此是什麼關係？</td>
+<td>兩個互斥方案、多個互斥方案、可交叉因素、排名政策</td>
+</tr>
+<tr>
+<td>Allocation objective</td>
+<td>分派機率是否固定？主要追求推論還是累積 reward？</td>
+<td>固定 50/50、固定多臂、自適應 bandit</td>
+</tr>
+<tr>
+<td>Scenario</td>
+<td>哪些產品現實限制設計？</td>
+<td><code>干擾 (interference)</code>、污染、<code>殘留效應 (carryover effect)</code>、低流量、共享市場、延遲 outcome</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此：</p>
+<ul>
+<li>Cluster、switchback 與 individual 描述的是隨機化和相依結構。</li>
+<li>Two-arm、multi-arm 與 factorial 描述的是處置空間。</li>
+<li>Fixed allocation 與 bandit 描述的是配置目標。</li>
+<li>Interleaving 同時加入特殊的呈現與歸因機制，主要服務排名場景。</li>
+</ul>
+<p>這些標籤不是完全互斥。例如可以有 cluster multi-arm，也可以在多個市場內做 switchback；factorial 也能以 cluster 為隨機化單位。本章的選擇路徑只找第一個主導設計，再把其他軸補齊。</p>
+<pre><code class="language-mermaid">flowchart TD
+    Q[&quot;業務問題與 estimand&quot;] --&gt;|&quot;列出五種單位&quot;| U[&quot;Randomization / Exposure / Observation / Analysis / Inference&quot;]
+    U --&gt;|&quot;跨單位干擾或污染&quot;| C[&quot;Cluster randomization&quot;]
+    U --&gt;|&quot;整個系統同時只能有一種狀態&quot;| S[&quot;Switchback&quot;]
+    U --&gt;|&quot;排名可在同一頁安全混合&quot;| I[&quot;Interleaving&quot;]
+    U --&gt;|&quot;可做個體隨機指派&quot;| T[&quot;檢查 treatment space&quot;]
+    T --&gt;|&quot;兩個互斥方案&quot;| A[&quot;Individual fixed two-arm&quot;]
+    T --&gt;|&quot;多個互斥方案&quot;| M[&quot;Fixed multi-arm&quot;]
+    T --&gt;|&quot;可交叉因素&quot;| F[&quot;Factorial / Fractional factorial&quot;]
+    A --&gt;|&quot;目標改為累積 reward&quot;| B[&quot;Bandit allocation&quot;]
+    M --&gt;|&quot;目標改為累積 reward&quot;| B
+    C --&gt;|&quot;再指定處置空間&quot;| T
+    S --&gt;|&quot;再指定處置空間&quot;| T
+</code></pre>
+<h2 id="_4">逐步流程</h2>
+<h3 id="1">步驟 1：先分開五種單位與四種失效語言</h3>
+<p><code>執行目的</code></p>
+<p>避免看到同一使用者有多筆事件或資料存在相關性，就直接宣告普通 A/B 無效。相關性可能只要求正確聚合或標準誤；只有當指派、曝露、干擾邊界或推論假設被破壞時，才需要改變設計或因果解讀。</p>
+<p><code>操作</code></p>
+<p>對候選實驗填寫：</p>
+<pre><code class="language-text">Randomization unit：誰被獨立隨機指派？
+Exposure unit：誰真正看見或受到處置？
+Observation unit：原始資料一列代表什麼？
+Analysis unit：資料在哪個層級形成分析值並估計變異？
+Inference unit：研究結論要描述哪一類實體？
+</code></pre>
+<p>例：結帳頁以使用者 sticky randomization。</p>
+<pre><code class="language-text">Randomization unit：user
+Exposure unit：user
+Observation unit：checkout event
+Analysis unit：user
+Inference unit：user
+</code></pre>
+<p>同一使用者的 12 筆 checkout events 不是 12 個獨立隨機樣本。可以先聚合成 user-level outcome，或使用以 user 為 cluster 的有效推論；不需要只因事件相關便改成 cluster randomization。</p>
+<p>接著分類普通 A/B 的問題：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題類型</th>
+<th>判斷</th>
+<th>例子</th>
+<th>修正方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>偏誤 (bias)</code></td>
+<td>比較不再代表目標反事實</td>
+<td>處置使用者影響控制使用者、對照組也收到功能</td>
+<td>重畫干擾邊界、改 cluster 或 switchback</td>
+</tr>
+<tr>
+<td><code>低效率 (inefficiency)</code></td>
+<td>估計方向可有效，但變異太大</td>
+<td>排名差異被查詢異質性淹沒</td>
+<td>配對、interleaving、blocking、變異縮減</td>
+</tr>
+<tr>
+<td><code>資訊不足 (insufficient information)</code></td>
+<td>獨立單位或支持範圍不足</td>
+<td>只有 4 個 clusters、bandit 將某 arm 機率降到 0</td>
+<td>增加獨立單位、保留 positivity、延長設計</td>
+</tr>
+<tr>
+<td><code>目標錯配 (objective mismatch)</code></td>
+<td>設計回答的問題不是決策問題</td>
+<td>想估 A×B interaction 卻只做兩個分離 A/B</td>
+<td>改 factorial、multi-arm 或 bandit objective</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>預期結果</code></p>
+<p>讀者能用具體語言指出問題發生在哪一層，不再用「有 correlation，所以 A/B 失效」概括所有情況。</p>
+<h3 id="2-ab">步驟 2：以個體固定雙臂 A/B 建立有效基準</h3>
+<p><code>執行目的</code></p>
+<p>知道何時應保留最簡單、最容易審查的設計，而不是為了進階而進階。</p>
+<p><code>操作</code></p>
+<p>選擇 <code>個體固定雙臂 A/B (individual fixed two-arm A/B)</code> 的典型條件：</p>
+<ul>
+<li>只有控制 A 與處置 B 兩個互斥方案。</li>
+<li>處置能在個體層穩定交付。</li>
+<li>個體之間沒有決策重要的干擾或污染。</li>
+<li>分派機率在實驗期間固定，例如 50/50。</li>
+<li>主要目標是估計 B 相對 A 的平均因果效果，而不是實驗期間最大化 reward。</li>
+</ul>
+<p>這個基準要求同一單位取得一致 assignment，並以同時期 control 建立比較；Kohavi 等人的<a href="https://www.microsoft.com/en-us/research/publication/online-experimentation-at-microsoft/" target="_blank" rel="noopener noreferrer">Microsoft 線上實驗研究</a>直接描述了這類固定分派與受控比較的實務基礎。</p>
+<p>基本流程：</p>
+<ol>
+<li>在 eligibility gate 之後，以 user、account、device 或其他正確單位隨機指派。</li>
+<li>維持 sticky assignment，避免同一單位跨臂。</li>
+<li>以隨機化單位建立主要 outcome，例如「每位 user 在 14 日內是否購買」。</li>
+<li>比較兩臂的 user-level 平均值，或使用與 user clustering 一致的 estimator。</li>
+<li>另外檢查曝露成功、<code>樣本比例不符 (sample ratio mismatch, SRM)</code>、流失與 <code>護欄指標 (guardrail metric)</code>。</li>
+</ol>
+<p>例：</p>
+<pre><code class="language-text">Treatment space：舊結帳頁 A、新結帳頁 B
+Allocation objective：固定 50/50，追求精確推論
+Randomization / Exposure：user / user
+Observation / Analysis / Inference：events / user / user
+</code></pre>
+<p>普通 A/B 在以下情況不是「偏誤」，但可能需要更多資料：</p>
+<ul>
+<li>outcome 本身變異大。</li>
+<li>基準率很低。</li>
+<li>真實效果很小。</li>
+<li>同一 user 的事件高度相關但分析已正確以 user 推論。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>讀者能寫出普通 A/B 的有效條件與分析層級，也能解釋為何數百萬 event rows 不等於數百萬個獨立樣本。</p>
+<h3 id="3-cluster">步驟 3：在交付或干擾以群組為界時改用 Cluster</h3>
+<p><code>執行目的</code></p>
+<p>當個體隨機化會造成污染、不可一致交付或跨單位干擾時，把指派邊界擴大到能隔離處置的群組。</p>
+<p><code>操作</code></p>
+<p><code>群集隨機實驗 (cluster-randomized experiment)</code> 將店舖、學校、公司、家庭、地區或社交群組整體指派至處置。</p>
+<p>先判斷是否有設計理由：</p>
+<ul>
+<li>功能由整間店、整個團隊或整個 tenant 共同使用。</li>
+<li>同一 cluster 內成員會互相傳播資訊或模仿行為。</li>
+<li>工作人員無法同時對不同個體維持兩套流程。</li>
+<li>個體層分派會使對照組實際受到處置。</li>
+</ul>
+<p>再明確記錄：</p>
+<pre><code class="language-text">Randomization unit：store
+Exposure unit：store 內 shoppers 與 staff
+Observation unit：transaction 或 shopper
+Analysis unit：store
+Inference unit：平均 shopper 或平均 store，依 estimand 決定
+</code></pre>
+<p>同群成員 outcome 通常相關，因此有效資訊主要由被隨機指派的 clusters 提供，而不是由 cluster 內事件列數提供。即使有大量 users，少量 clusters 仍會限制精確度；<code>群內相關係數 (intracluster correlation coefficient, ICC)</code>、cluster 數與大小不均都要留到 <code>2.1.0</code> 做正式 power 規劃。<a href="https://www.bmj.com/content/345/bmj.e5661" target="_blank" rel="noopener noreferrer">CONSORT cluster extension</a>要求明示群集數、大小、ICC、指派與分析層級，直接支援這個資訊邊界。</p>
+<p>分析時先選 estimand：</p>
+<ul>
+<li><code>參與者平均效果 (participant-average effect)</code>：大 cluster 權重較高，回答隨機抽一位參與者時的平均效果。</li>
+<li><code>群集平均效果 (cluster-average effect)</code>：每個 cluster 權重相同，回答隨機抽一個 cluster 時的平均效果。</li>
+</ul>
+<p>當 cluster 大小與效果相關時，兩者可能不同。Kahan 等人的<a href="https://doi.org/10.1093/ije/dyac131" target="_blank" rel="noopener noreferrer">cluster-randomized estimands 研究</a>正式區分 participant-average 與 cluster-average 效果，並說明 informative cluster size 下兩者可回答不同問題。分析方法必須尊重 cluster 層隨機化；估計量、標準誤與小樣本修正留到 <code>2.1.0</code> 與 <code>2.3.0</code>。</p>
+<p>不用 cluster randomization 的理由也要寫清楚：如果問題只是同一 user 有多筆相關事件，而 user 本身可獨立指派且無跨 user 干擾，以 user 作為分析單位或變異估計的 cluster 即可。</p>
+<p><code>預期結果</code></p>
+<p>讀者能說明 cluster 是為了交付、污染或干擾邊界而選，不是把相關資料一律群集分派；也能以 clusters 而非 participants 計算有效資訊。</p>
+<h3 id="4-switchback">步驟 4：整個系統只能共享一種狀態時使用 Switchback</h3>
+<p><code>執行目的</code></p>
+<p>處理 marketplace、物流、供需平衡、撮合或基礎設施中「同一時間整個系統只能運行一種政策」的情況。</p>
+<p><code>操作</code></p>
+<p><code>切換實驗 (switchback experiment)</code> 將 system × time block 隨機指派到控制或處置。它不是固定的 <code>ABABAB</code> 時間序列；固定交替會讓處置與周期、趨勢或其他同步事件形成可預測關係。Bojinov、Simchi-Levi 與 Zhao 的<a href="https://arxiv.org/abs/2009.00148" target="_blank" rel="noopener noreferrer">Switchback 設計與分析</a>直接處理時間區塊隨機化、carryover 與 randomization-based inference。</p>
+<p>例：叫車平台比較兩個派單政策。</p>
+<pre><code class="language-text">Randomization unit：city × 2-hour block
+Exposure unit：該城市與時段內的 riders、drivers 與 orders
+Observation unit：ride request 或 completed ride
+Analysis unit：隨機化的 city × time blocks
+Inference unit：目標城市與時段中的共享政策效果
+</code></pre>
+<p>廣度設計流程：</p>
+<ol>
+<li>依業務機制決定 block 長度。</li>
+<li>以 hour-of-week、城市或需求區間建立可比較 strata。</li>
+<li>在 strata 內隨機排列 A/B，而非使用固定 ABAB。</li>
+<li>事前界定 <code>殘留效應 (carryover effect)</code> 可能持續多久。</li>
+<li>必要時加入 burn-in、washout 或只分析成熟區段。</li>
+<li>分析需保留 time block、seasonality 與 <code>序列相關 (serial correlation)</code>；正式估計方法留到 <code>2.3.0</code>。</li>
+</ol>
+<p>主要假設：</p>
+<ul>
+<li><code>無前視假設 (non-anticipation)</code>：現在的 outcome 不受未來尚未實施的 treatment 影響。</li>
+<li>Carryover 有有限且可處理的時間範圍。</li>
+<li>處置可逆，系統能在 block 邊界後回到可比較狀態。</li>
+<li>同步季節性、趨勢與突發事件不會因不良分派規則與 treatment 完全混淆。</li>
+</ul>
+<p>適合：</p>
+<ul>
+<li>共享供需、市場均衡或服務容量使 user-level split 互相干擾。</li>
+<li>處置能頻繁切換，且系統會在有限時間內清算。</li>
+</ul>
+<p>不適合：</p>
+<ul>
+<li>教育、訂閱習慣、模型訓練或品牌認知等長期學習效果。</li>
+<li>不可逆 migration、永久價格承諾或長期網路形成。</li>
+<li>實驗期間只能形成極少 time blocks。</li>
+<li>Carryover horizon 接近或超過整個實驗。</li>
+</ul>
+<p>單一 block 內有一百萬筆 orders，仍不代表有一百萬個獨立 switchback observations；有效資訊主要由隨機 blocks 及其時間結構決定。</p>
+<p><code>預期結果</code></p>
+<p>讀者能畫出 system × time 的隨機化表，說明 block、carryover、seasonality、serial correlation 與有效樣本，並拒絕把固定 ABAB 當成隨機實驗。</p>
+<h3 id="5-interleaving">步驟 5：排名差異微小時以 Interleaving 取得相對偏好</h3>
+<p><code>執行目的</code></p>
+<p>在搜尋、推薦或 feed 排名中，利用同一 query、user 與 impression 的配對比較提高相對排名訊號。</p>
+<p><code>操作</code></p>
+<p>互插實驗將排序器 A、B 的結果交錯成一個列表，再把點擊或其他動作歸因至來源排序器。<a href="https://www.cs.cornell.edu/people/tj/publications/chapelle_etal_12a.pdf" target="_blank" rel="noopener noreferrer">大規模 interleaving 驗證研究</a>檢驗 Balanced 與 Team-Draft 方法的敏感度及限制；Radlinski 與 Craswell 的<a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2013/02/Radlinski_Optimized_WSDM2013.pdf.pdf" target="_blank" rel="noopener noreferrer">Optimized Interleaving</a>則說明混合公平性與體驗約束為何屬核心設計條件。</p>
+<p>廣度層只需確認四件事：</p>
+<ol>
+<li>兩個 rankers 使用可比較的候選集合與呈現方式。</li>
+<li>混合機制不應系統性偏向任一 ranker。</li>
+<li>每次互動可追溯到來源 ranker。</li>
+<li>輸出只解讀為相對偏好；具體 Team-Draft 演算法與偏好估計留到排名專門研究。</li>
+</ol>
+<p>普通 user-bucket A/B 在這裡通常仍可識別絕對 KPI 效果，問題多半是：</p>
+<ul>
+<li><code>低效率</code>：query 與 user 異質性遠大於排序差異。</li>
+<li><code>目標錯配</code>：CTR、點擊數或放棄率未必隨排名品質單調變化。</li>
+</ul>
+<p>Interleaving 的輸出是「在指定流量與混合機制下，哪個 ranker 較常獲得相對偏好」，不是 CTR、營收、滿意度或延遲的絕對處置效果。候選 ranker 應先通過安全門檻，勝者仍需 fixed A/B 驗證絕對 KPI。</p>
+<p>必要假設：</p>
+<ul>
+<li>混合與 ownership 對無資訊點擊者不偏向任一方。</li>
+<li>點擊能提供項目層級偏好訊號。</li>
+<li>混合列表沒有破壞原排序的版面、多樣性或商業限制。</li>
+<li>兩方共享 snippets、候選可用性與 latency。</li>
+</ul>
+<p>若 rankers 超過兩個，可研究 <code>多重交錯 (multileaving)</code>，但不能只因能形成 pairwise preference，就假設偏好具傳遞性或可直接取代 multi-arm。</p>
+<p><code>預期結果</code></p>
+<p>讀者能把 interleaving 定位為排名專用的相對、同曝露比較，知道它主要解決敏感度與訊號問題，而不是所有產品 KPI 的通用 A/B 替代品。</p>
+<h3 id="6-fixed-multi-arm">步驟 6：多個互斥完整方案使用 Fixed Multi-arm</h3>
+<p><code>執行目的</code></p>
+<p>在同一時期與共同控制下比較多個不可拆解的候選方案，避免逐一 A/B 的重複控制、時間漂移與事後挑最大值。</p>
+<p><code>操作</code></p>
+<p>固定多臂實驗把一個 categorical treatment space 展開為一個控制與多個互斥 arms，並在實驗期間維持預先指定的分派機率。</p>
+<p>例：</p>
+<pre><code class="language-text">A：現行結帳頁
+B：極簡結帳頁
+C：信任訊號版結帳頁
+D：一步式結帳頁
+</code></pre>
+<p>每位 user 只會進一個 arm。這四個方案若不能合理拆成共同因素，就是 multi-arm，不是 factorial。</p>
+<p>分析問題需事前固定：</p>
+<ul>
+<li><code>Any-vs-control</code>：每個處置與共同控制比較。</li>
+<li><code>All-pairwise</code>：所有 arms 彼此比較。</li>
+<li><code>Omnibus</code>：是否至少有一個平均值不同。</li>
+<li><code>Best-arm selection</code>：選出值得進確認階段的候選。</li>
+</ul>
+<p>共同控制可節省流量，但多個比較仍會造成 <code>多重性 (multiplicity)</code>。Dunnett 的<a href="https://sciences.ucf.edu/biology/pascencio/wp-content/uploads/sites/24/2016/11/Dunnetts-table.pdf" target="_blank" rel="noopener noreferrer">共同控制多重比較方法</a>直接針對多個處置與同一控制的 simultaneous comparisons。本章只要求在看資料前固定 comparison family，並知道 omnibus、各處置對控制與 all-pairwise 回答不同問題；誤差率控制與配置比例留到 <code>2.1.0</code>、<code>2.2.0</code>。</p>
+<p>普通逐次 A/B 的問題要分開：</p>
+<ul>
+<li>同期、同 eligibility 下各自有效時，不一定有統計偏誤。</li>
+<li>不同時間依序測試可能引入非 concurrent comparison。</li>
+<li>重複使用控制降低整體效率。</li>
+<li>從許多未修正結果挑最大值會提高假陽性與 <code>勝者詛咒 (winner's curse)</code>。</li>
+</ul>
+<p><code>預期結果</code></p>
+<p>讀者能先定義 comparison family，並知道「觀察最大 arm」不等於已確認的真實最佳方案。</p>
+<h3 id="7-factorial-fractional-factorial">步驟 7：可組合因素使用 Factorial 或 Fractional Factorial</h3>
+<p><code>執行目的</code></p>
+<p>同時估計多個因素的平均效果與交互作用，避免把可組合產品決策誤當成一連串互不相關的 A/B。</p>
+<p><code>操作</code></p>
+<p>因子設計將因素及其 levels 交叉。</p>
+<p>例：</p>
+<pre><code class="language-text">因素 A：舊標題 / 新標題
+因素 B：舊 CTA / 新 CTA
+</code></pre>
+<p><code>全因子設計 (full factorial design)</code> 包含所有四個 cells；NIST/SEMATECH 的<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm" target="_blank" rel="noopener noreferrer">全因子設計說明</a>給出二層因素編碼、完整組合與設計規模的基礎：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>標題 A</th>
+<th>CTA B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>舊</td>
+<td>舊</td>
+</tr>
+<tr>
+<td>2</td>
+<td>新</td>
+<td>舊</td>
+</tr>
+<tr>
+<td>3</td>
+<td>舊</td>
+<td>新</td>
+</tr>
+<tr>
+<td>4</td>
+<td>新</td>
+<td>新</td>
+</tr>
+</tbody>
+</table></div>
+<p>它和四臂實驗可以顯示同樣四種體驗，但 estimand 不同：</p>
+<ul>
+<li>四臂模型把每個 cell 當完整 package，主要比較各 arm 對控制。</li>
+<li>2×2 factorial 利用結構估 A 主效應、B 主效應與 A×B <code>交互作用 (interaction)</code>。</li>
+</ul>
+<p>普通分離 A/B 的主要問題是 <code>目標錯配</code>：如果最後要同時發布 A 與 B，只估各自在另一因素固定時的效果，無法知道組合是加成、協同或抵消。這不代表每個 A/B 的隨機比較本身必然有偏。</p>
+<p>當完整組合過多時，可用部分因子設計選擇有結構的部分 cells。代價是某些主效應或 interactions 會形成 <code>別名混淆 (aliasing)</code>，因此需要效果稀疏或高階 interaction 可忽略等額外假設；NIST/SEMATECH 的<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">部分因子解析度說明</a>直接列出 generators、aliasing 與 Resolution III／IV／V 的關係。如何選 fraction、解析度與後續確認留到深度設計章節。</p>
+<p>Factorial 只描述 treatment space。其 randomization unit 仍可是 user、store 或 time block，因此還需另外指定：</p>
+<pre><code class="language-text">Design：individual / cluster / switchback
+Treatment space：2 × 2 factorial
+Allocation objective：fixed inference
+Scenario：是否有 invalid combinations、interference 或 carryover
+</code></pre>
+<p><code>預期結果</code></p>
+<p>讀者能依「互斥完整方案」或「可交叉因素」區分 multi-arm 與 factorial，並知道 fractional factorial 用較少 cells 換取 alias 假設，而不是免費增加容量。</p>
+<h3 id="8-reward-bandit">步驟 8：目標是累積 Reward 時才考慮 Bandit</h3>
+<p><code>執行目的</code></p>
+<p>區分「固定分派以學得各 arm 效果」與「自適應分派以減少實驗期間損失」兩種不同最佳化目標。</p>
+<p><code>操作</code></p>
+<p>多臂吃角子老虎可使用和 fixed multi-arm 相同的候選 arms，但會依累積 outcome 動態更新分派機率。Auer、Cesa-Bianchi 與 Schapire 的<a href="https://www.microsoft.com/en-us/research/publication/the-nonstochastic-multiarmed-bandit-problem/" target="_blank" rel="noopener noreferrer">非隨機多臂吃角子老虎研究</a>以 exploration／exploitation 與 regret 界定這類自適應配置的核心目標。</p>
+<pre><code class="language-text">Fixed experiment：
+主要目標 = causal estimation / precise comparison
+分派機率 = 事前固定
+
+Bandit：
+主要目標 = cumulative reward / low regret
+分派機率 = 隨 history、context 與 reward 更新
+</code></pre>
+<p>Bandit 適合：</p>
+<ul>
+<li>大量重複決策。</li>
+<li>Reward 快速、密集且可正確歸因。</li>
+<li>實驗期間把流量給較差 arm 的機會成本很高。</li>
+<li>系統能持續探索、監控與回滾。</li>
+</ul>
+<p>Bandit 不適合：</p>
+<ul>
+<li>主要需求是每個 arm 的精確平均處置效果。</li>
+<li>Outcome 稀疏、延遲很久或會被後續行為污染。</li>
+<li>有長期學習、novelty、網路效應或不可逆處置。</li>
+<li>公平、安全或合規要求不允許動態不等分配。</li>
+</ul>
+<p>最低操作邊界是：預先定義 reward 與 guardrails、保留必要探索、記錄每次實際配置機率，並另有確認長期效果的固定隨機實驗。自適應收集會改變傳統估計與檢定的適用條件；Shin、Ramdas 與 Rinaldo 的<a href="https://epubs.siam.org/doi/10.1137/20M1361249" target="_blank" rel="noopener noreferrer">自適應抽樣樣本平均研究</a>證明 sampling、stopping 與 selection 可使 naive sample mean 產生偏誤或風險。演算法、propensity weighting 與 off-policy evaluation 留到深度教材。</p>
+<p>普通 A/B 若能回答平均效果，卻無法最小化實驗期間 regret，屬於 <code>目標錯配</code>，不是統計失效。反過來，因追求較高短期 reward 而改用 bandit，也不能假裝仍取得 fixed A/B 的同等估計精度。</p>
+<p><code>預期結果</code></p>
+<p>讀者能把 bandit 放在 allocation-objective 軸，而不是把它當成 multi-arm 的同義詞；也能指出探索、可稽核配置與長期確認是最低治理條件。</p>
+<h3 id="9">步驟 9：完成設計選擇路徑與摘要卡</h3>
+<p><code>執行目的</code></p>
+<p>把各設計家族收斂為一個可審查的選擇，而不是看到方法名稱就直接套用。</p>
+<p><code>操作</code></p>
+<p>依序回答：</p>
+<ol>
+<li>個體之間是否存在決策重要的污染或 interference？
+   - 是：先找可隔離的 cluster。</li>
+<li>整個 marketplace 或 system 是否同時只能運行一種政策？
+   - 是：評估可逆性、carryover 與 switchback blocks。</li>
+<li>問題是否只比較 ranking，且同一頁混合結果安全？
+   - 是：interleaving 可先做相對篩選。</li>
+<li>Treatment space 是否能拆成可交叉因素？
+   - 是：factorial；cells 過多且接受 alias 假設時才用 fractional factorial。</li>
+<li>是否有超過兩個互斥完整方案？
+   - 是：fixed multi-arm。</li>
+<li>主要目標是否從精確推論改為實驗期間累積 reward？
+   - 是：在可觀測、快速 reward 與最低探索條件下考慮 bandit。</li>
+<li>上述條件皆否：
+   - 保留 individual fixed two-arm A/B。</li>
+</ol>
+<p>填寫設計摘要卡：</p>
+<pre><code class="language-text">決策與 estimand：
+Randomization unit：
+Exposure unit：
+Observation unit：
+Analysis unit：
+Inference unit：
+Interference / contamination boundary：
+Carryover / learning horizon：
+Treatment space：
+Allocation objective：
+Scenario：
+Chosen design family：
+Fixed or adaptive assignment：
+Primary comparison / interaction family：
+Effective sample source：
+Planned estimator / uncertainty unit：
+Absolute KPI confirmation plan：
+Failure mode and fallback：
+</code></pre>
+<p>最後用一句話解釋選擇：</p>
+<blockquote>
+<p>因為處置由整間店交付且店內顧客會互相污染，本實驗以 store 做 cluster randomization；四個候選是互斥完整方案，因此 treatment space 為 fixed multi-arm；主要 estimand 描述平均 shopper，而變異估計必須尊重 store 層隨機化。</p>
+</blockquote>
+<p><code>預期結果</code></p>
+<p>摘要卡每一欄都有內容；讀者能說明選定設計如何對齊 estimand、相依結構、處置空間與配置目標，也能指出下一個最重要的風險。</p>
+<h2 id="_5">設計家族速查</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>家族</th>
+<th>典型隨機化單位</th>
+<th>有效資訊主要來自</th>
+<th>最適合回答</th>
+<th>Ordinary A/B 的主要不足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual fixed two-arm</td>
+<td>user / account / device</td>
+<td>隨機個體</td>
+<td>B 對 A 的平均效果</td>
+<td>基準設計</td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>store / school / tenant / network</td>
+<td>隨機 clusters</td>
+<td>可隔離群組的處置效果</td>
+<td>干擾、污染或 cluster-level delivery 造成偏誤</td>
+</tr>
+<tr>
+<td>Switchback</td>
+<td>system × time block</td>
+<td>隨機 time blocks</td>
+<td>共享系統的可逆短期政策效果</td>
+<td>同期跨單位干擾，user split 不能形成隔離反事實</td>
+</tr>
+<tr>
+<td>Interleaving</td>
+<td>ranking impression</td>
+<td>有互動的配對 impressions／users</td>
+<td>Ranker 相對偏好</td>
+<td>絕對指標變異大或與排名品質目標錯配</td>
+</tr>
+<tr>
+<td>Fixed multi-arm</td>
+<td>user 或其他 design unit</td>
+<td>各固定 arms 的隨機單位</td>
+<td>多個互斥方案對共同控制</td>
+<td>逐次 A/B 低效率、非 concurrent、multiplicity</td>
+</tr>
+<tr>
+<td>Factorial</td>
+<td>user、cluster 或 block</td>
+<td>各 crossed cells</td>
+<td>主效應與 interactions</td>
+<td>分離 A/B 無法回答組合效果</td>
+</tr>
+<tr>
+<td>Fractional factorial</td>
+<td>user、cluster 或 block</td>
+<td>有結構的部分 cells</td>
+<td>多因素篩選</td>
+<td>完整 factorial cells 過多；代價是 alias</td>
+</tr>
+<tr>
+<td>Bandit</td>
+<td>每次決策事件</td>
+<td>有 propensity 的 adaptive decisions</td>
+<td>累積 reward 與 policy learning</td>
+<td>Fixed A/B 未最佳化實驗期 reward</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">常見錯誤</h2>
+<ul>
+<li>錯法：看到事件列彼此相關，就把一般 A/B 宣告無效。為何錯：事件內相關常只是分析單位錯置，不代表個體層隨機指派失效。修正：回到步驟 1 至步驟 2，先依使用者聚合或採用尊重相依結構的推論；只有交付或干擾以群組為界時才改設計。</li>
+<li>錯法：隨機化單位是使用者，卻把每個 pageview 當成獨立樣本。為何錯：同一使用者內 pageview 相關，會低估標準誤並誇大檢定力。修正：回到步驟 1，將分析值聚合到使用者，或使用與使用者層指派相符的變異估計。</li>
+<li>錯法：<code>群集隨機實驗 (cluster-randomized experiment)</code>有數百萬參與者、只有十個群集，仍以參與者數宣稱高檢定力。為何錯：資訊主要來自獨立指派的群集數，少量群集也使變異估計不穩。修正：回到步驟 3，以群集數、群集大小分布與群內相關係數規劃檢定力，必要時增加群集而非只增加群內個體。</li>
+<li>錯法：未先定義參與者平均效果或<code>群集平均效果 (cluster-average effect)</code>。為何錯：群集大小不同時，兩種加權回答不同政策問題，分析者可事後挑選有利結果。修正：在步驟 3 先依決策對象鎖定估計目標及群集權重，再選估計量與標準誤。</li>
+<li>錯法：為了「更穩」而採群集隨機化，卻沒有交付、污染或干擾理由。為何錯：群集化通常降低有效樣本量，且不能自動修復遙測或分桶問題。修正：回到步驟 3，只有處置必須整群交付或個體間干擾不可接受時才使用；否則保留個體固定雙臂設計。</li>
+<li>錯法：把<code>切換實驗 (switchback experiment)</code>寫成固定 ABAB。為何錯：固定序列會讓處置與時間趨勢、星期或周期完全或高度混淆。修正：回到步驟 4，在有效時間區塊內隨機化或平衡序列，並預先納入時段與周期控制。</li>
+<li>錯法：只增加切換區塊內事件數，忽略有效區塊、<code>殘留效應 (carryover effect)</code>與<code>序列相關 (serial correlation)</code>。為何錯：同區塊事件不是新的獨立指派，更多事件不能補足區塊數或消除跨區塊相依。修正：在步驟 4 以有效區塊數規劃精確度，設定 washout，並採區塊層或時間相依穩健推論。</li>
+<li>錯法：用切換實驗測不可逆 migration、長期學習或無法清算的 marketplace 狀態。為何錯：前一處置留下的狀態無法在下一區塊重置，導致處置歷史與當前效果混合。修正：回到步驟 4，先證明狀態可逆且 washout 足夠；否則改用群集、分階段 rollout 或其他能承載長期狀態的設計。</li>
+<li>錯法：把<code>互插實驗 (interleaving experiment)</code>的偏好分數解讀成 CTR、滿意度或營收的絕對提升。為何錯：互插主要識別同一序列內兩個排序器的相對偏好，分數尺度不是產品指標尺度。修正：回到步驟 5，只用它篩選排序器；要估計絕對產品效果時再做固定 A/B。</li>
+<li>錯法：排序器同時改了候選集合與卡片呈現，仍把所有點擊差歸因給排序。為何錯：候選、呈現與排序機制不可分離，點擊歸因也可能失去對稱性。修正：在步驟 5 固定候選集合、呈現與歸因規則；若不能固定，將主張改為整體搜尋體驗差異。</li>
+<li>錯法：多個互斥完整方案使用多次未修正的 pairwise t-tests，再挑最大分支。為何錯：比較次數增加會提高至少一次假陽性的機率，挑最大值還會產生贏家詛咒。修正：回到步驟 6，預先指定主要比較、總體檢定與多重性控制，並保留選後確認。</li>
+<li>錯法：把總體檢定顯著解讀成每個<code>多分支實驗 (multi-arm experiment)</code>的處置都有效。為何錯：總體檢定只支持至少一組不同，不能指出哪組、方向或實用大小。修正：在步驟 6 通過總體檢定後執行事前指定且已校正的比較，逐一報告效果與信賴區間。</li>
+<li>錯法：因為 2×2<code>因子設計 (factorial design)</code>有四個 cells，就把它當成無結構四分支實驗。為何錯：這會遺失因素主效應與<code>交互作用 (interaction)</code>的估計目標，也浪費設計結構。修正：回到步驟 7，以因素編碼建立主效應及交互作用 contrasts，並依這些估計目標規劃樣本。</li>
+<li>錯法：<code>部分因子設計 (fractional factorial design)</code>看到<code>別名混淆 (aliasing)</code>訊號後，任意指定其中一個效果為原因。為何錯：同一別名集合的效果在原 fraction 中不可分離識別。修正：在步驟 7 報告完整別名結構，只把訊號視為候選；以折疊追加設計或新確認實驗拆解。</li>
+<li>錯法：把<code>多臂吃角子老虎 (multi-armed bandit)</code>當成更快得到傳統 A/B p-value 的工具。為何錯：自適應配置以降低累積遺憾為目標，樣本路徑與傳統固定隨機推論不同。修正：回到步驟 8 先選配置目標；若要確認性效果推論，使用固定 A/B 或採預先規定且有效的自適應推論方法。</li>
+<li>錯法：多臂吃角子老虎未保存每次實際<code>分派機率 (assignment propensity)</code>，或過早把某分支機率降為零。為何錯：缺少傾向紀錄就無法重建配置；零機率會破壞該情境下的支持並阻斷反事實評估。修正：在步驟 8 對每次決策保存情境、候選分支、實際分派機率與回饋，並設定正的探索下限。</li>
+<li>錯法：混用設計、<code>處置空間 (treatment space)</code>與<code>配置目標 (allocation objective)</code>，例如宣稱「群集和多分支二選一」。為何錯：三者回答不同問題，可以同時組合；錯誤排他會漏掉真正的交付與決策限制。修正：回到步驟 9，分三欄依序選隨機化結構、候選處置集合與流量目標，再檢查組合是否相容。</li>
+<li>錯法：只依實作方便選設計，未先固定<code>估計目標 (estimand)</code>、干擾邊界與決策規則。為何錯：方法會主導問題，最後得到的效果可能不是決策需要的量。修正：回到步驟 1 與步驟 9，先鎖定母體、效果尺度、相依結構、可逆性與決策門檻，再從摘要卡選擇設計。</li>
+</ul>
+<h2 id="_7">自我檢核</h2>
+<h3 id="_8">問題</h3>
+<ol>
+<li>同一 user 有 50 筆 events，是否代表 ordinary A/B 必須改成 cluster randomization？</li>
+<li>Randomization、observation、analysis 與 inference unit 可以不同嗎？請舉例。</li>
+<li>一個 cluster trial 有 12 間店、每店 100,000 筆交易；有效獨立資訊主要接近 12 還是 1,200,000？</li>
+<li>Participant-average 與 cluster-average estimand 為何可能不同？</li>
+<li>為什麼固定 ABAB 不是合格 switchback randomization？</li>
+<li>Switchback 的三個核心時間風險是什麼？</li>
+<li>Interleaving 勝出是否足以宣稱營收會提升？</li>
+<li>四個互斥完整頁面與兩個二元因素的 2×2 cells，分析問題有何不同？</li>
+<li>Fractional factorial 用較少 cells 換取什麼代價？</li>
+<li>Fixed multi-arm 與 bandit 的 treatment space 可以相同嗎？最大差異在哪裡？</li>
+<li>Ordinary A/B 在 ranking 場景需要大量資料，這是偏誤還是低效率？</li>
+<li>若 user-level 處置會改變其他 users 的供給，應先考慮哪兩個設計家族？</li>
+<li>Bandit 最低需要保留哪些治理能力？</li>
+</ol>
+<h3 id="_9">答案</h3>
+<ol>
+<li>不必。若 user 可獨立分派且無跨 user 干擾，可聚合成 user-level outcome 或使用 user-clustered inference。</li>
+<li>可以。例如 user 被隨機指派、checkout event 被觀測、user 作為分析單位，而結論描述目標使用者。</li>
+<li>主要接近 12 個隨機 clusters；大量交易提高 cluster outcome 的測量精度，但不能創造新的獨立指派。</li>
+<li>前者依參與者加權、後者每 cluster 等權；當 cluster 大小與 outcome 或 treatment effect 相關時，答案不同。</li>
+<li>Treatment 可被時間順序預測，並可能與趨勢或周期完全混淆；switchback 應在預先定義的時間結構內隨機化。</li>
+<li>Carryover、anticipation 與 seasonality／serial correlation。</li>
+<li>不足。它提供 ranker 相對偏好；仍需 fixed experiment 驗證營收、滿意度、延遲與其他絕對 KPI。</li>
+<li>Multi-arm 估每個完整 package 對控制或彼此的效果；factorial 估因素主效應與 interaction。</li>
+<li>換取 aliasing，以及效果稀疏、高階 interaction 可忽略等額外假設。</li>
+<li>可以。Fixed multi-arm 維持事前配置、主要追求推論；bandit 動態配置、主要追求累積 reward 或低 regret。</li>
+<li>通常是低效率；若絕對 click metric 本身不對應使用者效用，還可能是目標錯配。</li>
+<li>若能找到可隔離群組，考慮 cluster；若整個共享系統同時只能有一個狀態且處置可逆，考慮 switchback。</li>
+<li>預先定義 reward 與 guardrails、保留探索、記錄實際配置機率，並以固定隨機實驗確認長期效果。</li>
+</ol>
+<h2 id="_10">退出條件</h2>
+<p>只有同時滿足以下條件，才算完成本章：</p>
+<ul>
+<li>[ ] 能對一個實驗分別寫出 randomization、exposure、observation、analysis 與 inference unit。</li>
+<li>[ ] 能將 ordinary A/B 的問題分類為 bias、inefficiency、insufficient information 或 objective mismatch。</li>
+<li>[ ] 能說明相關 events 不會自動使 individual randomization 失效。</li>
+<li>[ ] 能以 clusters 而非 cluster 內 users 說明 cluster experiment 的主要有效樣本。</li>
+<li>[ ] 能區分 participant-average 與 cluster-average estimand。</li>
+<li>[ ] 能說明 switchback 是 system × time block randomization，而不是固定 ABAB。</li>
+<li>[ ] 能列出 switchback 的 carryover、non-anticipation、seasonality 與 serial-correlation 邊界。</li>
+<li>[ ] 能說明 interleaving 估相對 ranker preference，而非絕對 KPI treatment effect。</li>
+<li>[ ] 能區分 mutually exclusive multi-arm 與 crossed-factor factorial。</li>
+<li>[ ] 能說明 fractional factorial 以較少 cells 換取 alias 與額外假設。</li>
+<li>[ ] 能說明 bandit 改變的是 allocation objective，並列出探索、可稽核配置與長期確認要求。</li>
+<li>[ ] 能完成步驟 9 的設計摘要卡，並以一句話捍衛設計選擇。</li>
+</ul>
+<p>完成後仍須通過第一階段整合閘門；若任何單位、干擾邊界、carryover horizon 或 treatment space 仍含糊，先回到本章，不進入深度設計與功效計算。</p>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本節不另立正式定義；各術語的唯一正式定義以<a href="docs/terminology.html">中央術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>實驗設計 (experimental design)</code></td>
+<td>規定隨機指派、曝露、時間、相依結構與可識別比較如何形成的整體安排。</td>
+</tr>
+<tr>
+<td><code>處置空間 (treatment space)</code></td>
+<td>實驗中可被分派的候選處置集合，以及候選是互斥 arms、可交叉 factors 或政策的結構。</td>
+</tr>
+<tr>
+<td><code>配置目標 (allocation objective)</code></td>
+<td>決定流量配置優先追求精確因果推論、正確選擇，或實驗期間累積 reward 的目標。</td>
+</tr>
+<tr>
+<td><code>場景 (scenario)</code></td>
+<td>由交付、干擾、時間、風險、流量與 outcome delay 等現實條件形成的設計邊界。</td>
+</tr>
+<tr>
+<td><code>隨機指派 (random assignment)</code></td>
+<td>依已知隨機機制分配處置，使處置前特徵不系統性決定分支。</td>
+</tr>
+<tr>
+<td><code>隨機化單位 (randomization unit)</code></td>
+<td>被獨立指派至實驗分支的最小實體，例如使用者、裝置、workspace、租戶、地區或時間區塊。</td>
+</tr>
+<tr>
+<td><code>曝露單位 (exposure unit)</code></td>
+<td>實際接觸處置或因處置而改變經驗的實體，可能與隨機化單位不同。</td>
+</tr>
+<tr>
+<td><code>觀測單位 (observation unit)</code></td>
+<td>產生一筆原始結果或事件測量的實體，例如頁面瀏覽、工作階段或訂單。</td>
+</tr>
+<tr>
+<td><code>分析單位 (analysis unit)</code></td>
+<td>產生分析值並決定變異估計層級的單位；推論必須尊重實際隨機化與相依結構。</td>
+</tr>
+<tr>
+<td><code>推論單位 (unit of inference)</code></td>
+<td>研究結論欲描述的實體層級，例如平均使用者或平均 workspace。</td>
+</tr>
+<tr>
+<td><code>個體固定雙臂 A/B (individual fixed two-arm A/B)</code></td>
+<td>個體被固定機率分派至兩個互斥 arms，主要估計兩臂平均效果的基準設計。</td>
+</tr>
+<tr>
+<td><code>干擾 (interference)</code></td>
+<td>某單位的潛在結果取決於其他單位的指派或曝露狀態。</td>
+</tr>
+<tr>
+<td><code>污染 (contamination)</code></td>
+<td>控制單位實際接觸處置，或處置交付跨越原定分派邊界。</td>
+</tr>
+<tr>
+<td><code>群集隨機實驗 (cluster-randomized experiment)</code></td>
+<td>將整個群集而非群集內個體指派至同一分支的實驗；分析須尊重群集層隨機化。</td>
+</tr>
+<tr>
+<td><code>群內相關係數 (intracluster correlation coefficient, ICC)</code></td>
+<td>同一群集內單位結果的相關或相似程度。</td>
+</tr>
+<tr>
+<td><code>設計效應 (design effect)</code></td>
+<td>複雜或群集設計相對同樣本量獨立抽樣造成的估計變異膨脹倍數。</td>
+</tr>
+<tr>
+<td><code>參與者平均效果 (participant-average effect)</code></td>
+<td>以目標參與者分布加權的平均處置效果。</td>
+</tr>
+<tr>
+<td><code>群集平均效果 (cluster-average effect)</code></td>
+<td>每個目標 cluster 等權時的平均處置效果。</td>
+</tr>
+<tr>
+<td><code>切換實驗 (switchback experiment)</code></td>
+<td>以市場、地區或系統為單位，依隨機時間區塊在處置與對照之間切換的實驗。</td>
+</tr>
+<tr>
+<td><code>殘留效應 (carryover effect)</code></td>
+<td>前一時間區段的處置持續影響後一時間區段結果的現象。</td>
+</tr>
+<tr>
+<td><code>無前視假設 (non-anticipation)</code></td>
+<td>目前 outcome 不受未來尚未實施的處置影響。</td>
+</tr>
+<tr>
+<td><code>序列相關 (serial correlation)</code></td>
+<td>相鄰或接近時間 blocks 的 outcomes 彼此相關。</td>
+</tr>
+<tr>
+<td><code>互插實驗 (interleaving experiment)</code></td>
+<td>在同一使用者的結果序列中交錯兩個排序系統，並以選擇或互動歸因比較相對偏好的實驗。</td>
+</tr>
+<tr>
+<td><code>多分支實驗 (multi-arm experiment)</code></td>
+<td>以事前固定機率同時比較一個控制與多個互斥處置 arms 的實驗。</td>
+</tr>
+<tr>
+<td><code>因子設計 (factorial design)</code></td>
+<td>交叉多個 factors 與 levels，以估計主效應及 interactions 的處置空間設計。</td>
+</tr>
+<tr>
+<td><code>全因子設計 (full factorial design)</code></td>
+<td>包含所有因素層級組合的 factorial design。</td>
+</tr>
+<tr>
+<td><code>部分因子設計 (fractional factorial design)</code></td>
+<td>只執行有結構的部分因素組合，以較少 cells 換取 alias 假設的設計。</td>
+</tr>
+<tr>
+<td><code>交互作用 (interaction)</code></td>
+<td>一個 factor 的效果隨另一 factor level 改變。</td>
+</tr>
+<tr>
+<td><code>別名混淆 (aliasing)</code></td>
+<td>不同主效應或 interactions 由同一資料 contrast 表示，無法在該 fraction 內分離辨識。</td>
+</tr>
+<tr>
+<td><code>多臂吃角子老虎 (multi-armed bandit)</code></td>
+<td>自適應將更多流量分給目前表現較佳分支以降低累積遺憾；首要目標不是無偏確認性推論。</td>
+</tr>
+<tr>
+<td><code>探索 (exploration)</code></td>
+<td>分配流量取得不確定 arms 的新資訊。</td>
+</tr>
+<tr>
+<td><code>利用 (exploitation)</code></td>
+<td>將較多流量配置給目前看似較佳的 arm，以提高即期 reward。</td>
+</tr>
+<tr>
+<td><code>分派機率 (assignment propensity)</code></td>
+<td>在指定 history 與 context 下，一個 arm 實際被分派的機率。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_11">參考來源</h2>
+<ul>
+<li>Kohavi et al., <a href="https://www.microsoft.com/en-us/research/publication/online-experimentation-at-microsoft/" target="_blank" rel="noopener noreferrer">Online Experimentation at Microsoft</a>：個體固定分派、線上控制實驗的價值與可信實驗基礎。</li>
+<li>Campbell et al., <a href="https://www.bmj.com/content/bmj/345/bmj.e5661.full.pdf" target="_blank" rel="noopener noreferrer">CONSORT 2010 statement: extension to cluster randomised trials</a>：Cluster 設計、ICC、design effect、分析單位與報告要求。</li>
+<li>Bojinov, Simchi-Levi and Zhao, <a href="https://arxiv.org/abs/2009.00148" target="_blank" rel="noopener noreferrer">Design and Analysis of Switchback Experiments</a>：Switchback randomization、carryover、設計與 randomization-based inference。</li>
+<li>Chapelle et al., <a href="https://www.cs.cornell.edu/people/tj/publications/chapelle_etal_12a.pdf" target="_blank" rel="noopener noreferrer">Large-Scale Validation and Analysis of Interleaved Search Evaluation</a>：Balanced／Team-Draft interleaving、偏好估計、敏感度與方法限制。</li>
+<li>Radlinski and Craswell, <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2013/02/Radlinski_Optimized_WSDM2013.pdf.pdf" target="_blank" rel="noopener noreferrer">Optimized Interleaving for Online Retrieval Evaluation</a>：Interleaving 的公平性、體驗限制與最佳化設計條件。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm" target="_blank" rel="noopener noreferrer">Full factorial designs</a>：全因子 cells、二層編碼與設計規模。</li>
+<li>NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3344.htm" target="_blank" rel="noopener noreferrer">Fractional factorial design resolution</a>：Generators、aliasing 與 Resolution III／IV／V。</li>
+<li>Dunnett, <a href="https://sciences.ucf.edu/biology/pascencio/wp-content/uploads/sites/24/2016/11/Dunnetts-table.pdf" target="_blank" rel="noopener noreferrer">New Tables for Multiple Comparisons with a Control</a>：多個處置對共同控制的 simultaneous comparisons 與控制配置。</li>
+<li>Auer, Cesa-Bianchi and Schapire, <a href="https://www.microsoft.com/en-us/research/publication/the-nonstochastic-multiarmed-bandit-problem/" target="_blank" rel="noopener noreferrer">The Nonstochastic Multiarmed Bandit Problem</a>：Bandit 的 exploration／exploitation 與 regret 目標。</li>
+<li>Shin, Ramdas and Rinaldo, <a href="https://epubs.siam.org/doi/10.1137/20M1361249" target="_blank" rel="noopener noreferrer">On the Bias, Risk, and Consistency of Sample Means in Multi-Armed Bandits</a>：Adaptive sampling、stopping 與 selection 對 naive sample means 的影響。</li>
+<li>Wang, Agarwal and Dudík, <a href="https://www.microsoft.com/en-us/research/publication/optimal-adaptive-off-policy-evaluation-contextual-bandits/" target="_blank" rel="noopener noreferrer">Optimal and Adaptive Off-policy Evaluation in Contextual Bandits</a>：Propensity、IPS、doubly robust 與 adaptive policy evaluation。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

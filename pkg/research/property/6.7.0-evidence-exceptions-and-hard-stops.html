@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.7.0 — 證據、例外與不可豁免停止條件" />
+  <title>6.7.0 — 證據、例外與不可豁免停止條件 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/6.7.0-evidence-exceptions-and-hard-stops.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.7.0 — 證據、例外與不可豁免停止條件</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#6701">6.7.0.1 本章成果</a></li><li><a href="#6702">6.7.0.2 適用與不適用</a></li><li><a href="#6703">6.7.0.3 分析框架</a><ul><li><a href="#67031-artifact">6.7.0.3.1 Artifact 最低欄位</a></li><li><a href="#67032-artifact">6.7.0.3.2 Artifact 狀態</a></li><li><a href="#67033-hard-stops">6.7.0.3.3 不可豁免 hard stops</a></li><li><a href="#67034">6.7.0.3.4 有限例外</a></li><li><a href="#67035">6.7.0.3.5 保存原則</a></li></ul></li><li><a href="#6704">6.7.0.4 逐步操作（實際操作）</a></li><li><a href="#6705">6.7.0.5 風險與失敗模式</a></li><li><a href="#6706">6.7.0.6 成立後檢查</a></li><li><a href="#6707">6.7.0.7 退出或重評</a></li><li><a href="#6708">6.7.0.8 術語解釋</a></li><li><a href="#6709">6.7.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="670">6.7.0 — 證據、例外與不可豁免停止條件</h1>
+<ul>
+<li>版本：<code>6.7.0</code></li>
+<li>層級：證據治理與風險停止控制</li>
+<li>前置章節：<a href="6.6.0-state-machine-and-gates.html">6.6.0 狀態機與閘門</a></li>
+<li>適用法域：跨法域證據基線；保存、隱私、披露、可疑事項及 legal hold 依適用法律處理</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：專案團隊可管理證據與內部停止條件；是否依法通報、凍結、披露或拒絕服務由相應法域的合規負責人、持牌機構或法律顧問決定</li>
+<li>下一步：<a href="6.8.0-end-to-end-control-testing.html">6.8.0 端到端控制測試</a></li>
+</ul>
+<h2 id="6701">6.7.0.1 本章成果</h2>
+<p>本章建立：</p>
+<ul>
+<li>一份不可覆寫的 <code>Evidence Manifest</code>。</li>
+<li>統一的 Artifact-ID、版本、狀態、來源與存取欄位。</li>
+<li>一組任何人都不能商業豁免的 <code>hard stops</code>。</li>
+<li>只適用於非重大程序缺失的有限例外流程。</li>
+<li>證據保留、legal hold、移交與合法刪除規則。</li>
+</ul>
+<p>本章的核心判斷是：</p>
+<pre><code class="language-text">證據完整性 ≠ 內容真實性
+流程例外 ≠ 法律豁免
+管理層批准 ≠ 主管機關核准
+客戶 indemnity ≠ 可以忽略法定責任
+</code></pre>
+<h2 id="6702">6.7.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>mandate、身分、UBO、Fact Snapshot、memo、sign-off、instruction、provider confirmation、reconciliation、filing 及 exit 證據。</li>
+<li>權限、版本、時間戳、雜湊、來源、保存、legal hold 及刪除。</li>
+<li>Hard stop 的辨識、凍結、升級及結案。</li>
+<li>非重大程序例外的補償控制及到期管理。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>用雜湊、數位簽章或 audit log 證明內容本身真實。</li>
+<li>以 exception 覆蓋身分、授權、合法性、牌照、制裁、資金來源或專業意見。</li>
+<li>刪除被取代、拒絕、反對或停止的歷史證據以美化案件。</li>
+<li>將內部 hard-stop 清單視為所有法域的完整法律清單。</li>
+<li>未經法律或合規確認即通知客戶可能涉及的可疑事項處理。</li>
+</ul>
+<h2 id="6703">6.7.0.3 分析框架</h2>
+<h3 id="67031-artifact">6.7.0.3.1 Artifact 最低欄位</h3>
+<pre><code class="language-text">Matter-ID
+Control-ID
+Artifact-ID
+Artifact type
+Owner
+Source and acquisition method
+Related persons / entities / assets / jurisdictions
+Created date / effective date / expiry date / timezone
+Bound Fact Snapshot
+Status
+Previous and superseding versions
+Approver and timestamp
+Confidentiality classification
+Permitted access roles
+Hash and original location
+Retention-until date
+Legal-hold status
+Deletion or transfer evidence
+</code></pre>
+<h3 id="67032-artifact">6.7.0.3.2 Artifact 狀態</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>定義</th>
+<th>是否可支持 gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>draft</code></td>
+<td>尚未完成或簽署</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>pending review</code></td>
+<td>已提交獨立覆核</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>approved</code></td>
+<td>已由正確角色明確核准</td>
+<td>可，在有效期內</td>
+</tr>
+<tr>
+<td><code>superseded</code></td>
+<td>已被新版本正式取代</td>
+<td>否，只保留歷史</td>
+</tr>
+<tr>
+<td><code>expired</code></td>
+<td>已超過有效期</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>withdrawn</code></td>
+<td>原作者或有權人撤回</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>rejected</code></td>
+<td>未通過審查</td>
+<td>否，保留拒絕原因</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="67033-hard-stops">6.7.0.3.3 不可豁免 hard stops</h3>
+<p>以下任何一項出現時，受影響工作流立即停止：</p>
+<ol>
+<li>客戶、實益擁有人或控制人無法辨識。</li>
+<li>客戶、受託人、公司或簽署人無合法權限。</li>
+<li>財富來源或特定資金來源無法合理說明。</li>
+<li>文件疑似虛假、遭未授權修改或與可靠來源重大矛盾。</li>
+<li>確認適用的制裁禁止、法院凍結或 legal hold。</li>
+<li>要求隱匿帳戶、資產、所得、控制、受益或資金路徑。</li>
+<li>要求欺騙銀行、受託人、稅務機關、法院或監管機構。</li>
+<li>服務提供者沒有相應牌照、資格或合法執業範圍。</li>
+<li>必要法律、稅務或其他專業意見缺失、過期、反對或條件未完成。</li>
+<li>要求專案團隊接觸資金、網銀、交易密碼、OTP 或代為發出指示。</li>
+<li>來源與目的帳戶、所有人、受益人或資金目的不一致。</li>
+<li>存在無法解釋的對帳差異、未知第三方、重複或資產缺失。</li>
+<li>安排可能損害既有或可合理預見的債權人、妨礙調查或規避依法執行。</li>
+<li>客戶拒絕提供完成 CDD、法域分析或申報所需的重要資料。</li>
+</ol>
+<p>疑似制裁命中應先凍結受影響流程並由適當合規或法律角色排除；PEP 身分本身不是非法，也不應自動等同拒絕，但必須依適用要求完成強化審查與核准。</p>
+<h3 id="67034">6.7.0.3.4 有限例外</h3>
+<p>例外只可處理不影響以下事項的非重大程序缺失：</p>
+<pre><code class="language-text">合法性
+身分與 UBO
+授權
+牌照與專業資格
+資金與資產路徑
+制裁與法院限制
+專業結論與條件
+申報正確性
+四眼獨立性
+對帳完整性
+</code></pre>
+<p>每一 Exception-ID 必須包含問題、非重大理由、風險、補償控制、owner、獨立 approver、適用範圍、生效日、到期日及補正計畫。不得有口頭、永久、空白或回溯例外。</p>
+<h3 id="67035">6.7.0.3.5 保存原則</h3>
+<ul>
+<li>保存期限取適用法律、專業要求、合約、調查及 legal hold 的交集，而非任意選擇最短期限。</li>
+<li>FATF Recommendation 11 對相關金融機構提出至少五年的 CDD 與交易紀錄基線；是否直接適用本專案須由法律顧問確認。</li>
+<li>Legal hold 優先於一般刪除日。</li>
+<li>不再需要且沒有 legal hold 的個人資料，依適用法律安全刪除或匿名化。</li>
+<li>跨境移交前確認接收人、法律基礎、目的限制及可比較的保護。</li>
+</ul>
+<h2 id="6704">6.7.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>登錄新證據</td>
+<td>Artifact owner、資料管理人</td>
+<td>配置 Artifact-ID，記錄來源、版本、關聯、權限與有效期</td>
+<td>Manifest entry</td>
+<td>證據可被唯一識別</td>
+<td>來源、owner 或關聯 Matter-ID 不明</td>
+</tr>
+<tr>
+<td>驗證完整性</td>
+<td>資料管理人</td>
+<td>保存原件唯讀副本、計算雜湊、記錄上傳者與時間</td>
+<td>Hash、upload log</td>
+<td>可偵測未授權修改</td>
+<td>原件缺失或雜湊異常</td>
+</tr>
+<tr>
+<td>驗證真實性</td>
+<td>Control owner</td>
+<td>與可靠獨立來源、官方名錄或 provider 紀錄交叉核對</td>
+<td>Verification record</td>
+<td>完整性與真實性分別處理</td>
+<td>只以雜湊或客戶陳述證明真實</td>
+</tr>
+<tr>
+<td>執行獨立覆核</td>
+<td>Reviewer</td>
+<td>核對內容、版本、scope、簽署與前置依賴</td>
+<td>Review checklist</td>
+<td>Artifact 可被標為 approved</td>
+<td>Reviewer 與作者不獨立或使用錯誤版本</td>
+</tr>
+<tr>
+<td>監測到期與變更</td>
+<td>資料管理人、案件負責人</td>
+<td>對 expiry、withdrawal、trigger 建立通知並凍結下游</td>
+<td>Expiry alert、Trigger-ID</td>
+<td>過期證據不再被 gate 使用</td>
+<td>系統仍把 expired artifact 視為有效</td>
+</tr>
+<tr>
+<td>辨識 hard stop</td>
+<td>任一團隊成員、合規負責人</td>
+<td>建立 hard-stop ticket、保全證據、凍結受影響狀態</td>
+<td>Stop-ID、freeze log</td>
+<td>不安全動作立即停止</td>
+<td>商業主管要求先行放行</td>
+</tr>
+<tr>
+<td>合規升級</td>
+<td>合規負責人、相關 provider／法律顧問</td>
+<td>依適用法律決定調查、拒絕、通報或其他處置</td>
+<td>Restricted escalation record</td>
+<td>由有權角色處理</td>
+<td>無權人員自行作法律或通報判斷</td>
+</tr>
+<tr>
+<td>評估例外</td>
+<td>Control owner、independent approver</td>
+<td>證明問題非重大，設補償控制與到期日</td>
+<td>Exception-ID</td>
+<td>只暫時管理程序缺失</td>
+<td>涉及任何不可豁免事項</td>
+</tr>
+<tr>
+<td>結案例外</td>
+<td>Exception owner</td>
+<td>完成補正、驗證結果、撤銷 exception</td>
+<td>Remediation evidence</td>
+<td>例外不永久化</td>
+<td>到期仍未補正或範圍擴張</td>
+</tr>
+<tr>
+<td>執行保存／刪除</td>
+<td>資料管理人、法律／隱私 owner</td>
+<td>檢查 retention 與 legal hold，執行封存、移交或刪除</td>
+<td>Archive manifest、transfer／deletion certificate</td>
+<td>資料生命週期可被證明</td>
+<td>Legal hold 未解除或接收人未獲授權</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6705">6.7.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原檔被新版本覆寫</td>
+<td>無法重建歷史決策</td>
+<td>新版本另建 Artifact-ID，舊版標 superseded</td>
+</tr>
+<tr>
+<td>雜湊被當成內容真實</td>
+<td>不實資料被完整保存</td>
+<td>另做 independent-source verification</td>
+</tr>
+<tr>
+<td>例外沒有到期日</td>
+<td>臨時缺口永久化</td>
+<td>強制 expiry、owner 及 remediation</td>
+</tr>
+<tr>
+<td>管理層豁免 hard stop</td>
+<td>法律與合規防線失效</td>
+<td>Hard stop 不接受商業 override</td>
+</tr>
+<tr>
+<td>所有 stop 資訊廣泛分享</td>
+<td>可能違反保密或 tipping-off 限制</td>
+<td>使用 restricted escalation channel</td>
+</tr>
+<tr>
+<td>疑似制裁命中直接當真</td>
+<td>誤阻斷合法客戶</td>
+<td>先凍結，再依多重識別資料排除 false positive</td>
+</tr>
+<tr>
+<td>文件永久保存</td>
+<td>隱私與資安風險累積</td>
+<td>明確 retention、legal hold 及刪除證據</td>
+</tr>
+<tr>
+<td>過早刪除</td>
+<td>無法回應申報、爭議或調查</td>
+<td>刪除前取得 legal／privacy approval</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6706">6.7.0.6 成立後檢查</h2>
+<ul>
+<li>所有 gate 使用的 Artifact 均為 <code>approved</code>且未過期。</li>
+<li>每份 professional opinion 綁定正確 Fact Snapshot。</li>
+<li>每份 client instruction 綁定正確 Decision-ID 與 provider receipt。</li>
+<li>Superseded、withdrawn、rejected 及 stopped 證據仍可重建。</li>
+<li>權限矩陣與實際資料室存取一致。</li>
+<li>Exception register 沒有過期、永久或無 owner 的項目。</li>
+<li>Hard-stop tickets 沒有被商業主管直接關閉。</li>
+<li>Legal hold、retention 及刪除狀態沒有互相衝突。</li>
+<li>跨境資料接收人及目的仍符合原授權。</li>
+</ul>
+<h2 id="6707">6.7.0.7 退出或重評</h2>
+<p>證據治理應在以下事件發生時重評：</p>
+<ul>
+<li>使用新的資料室、雲端、AI 工具、外包者或跨境儲存地。</li>
+<li>法律、隱私、保存、披露或 legal hold 要求改變。</li>
+<li>發生未授權存取、文件變造、audit log 中斷或資料外洩。</li>
+<li>多次出現相同 Exception-ID 類型。</li>
+<li>Hard stop 無法被現有 workflow 即時凍結。</li>
+<li>提供者或專業人士撤回、修改或拒絕既有證據。</li>
+</ul>
+<p>案件退出時，先凍結 manifest，再完成最終存取清單、legal hold、archive、移交與合法刪除。不得因客戶要求立即刪除而忽略適用保存義務，也不得因「可能有用」而無期限保留。</p>
+<h2 id="6708">6.7.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Evidence Manifest</code></td>
+<td>所有證據、版本、來源、狀態、權限及保存資訊的正式索引</td>
+</tr>
+<tr>
+<td><code>Artifact</code></td>
+<td>支持某項事實、決定、核准、操作或結案的單一證據物件</td>
+</tr>
+<tr>
+<td><code>Hash</code></td>
+<td>用於偵測檔案內容是否改變的完整性值，不證明內容真實</td>
+</tr>
+<tr>
+<td><code>Hard stop</code></td>
+<td>不能以商業或一般管理例外放行的停止條件</td>
+</tr>
+<tr>
+<td><code>Exception</code></td>
+<td>對非重大程序缺失作出的限時、受控、可撤銷安排</td>
+</tr>
+<tr>
+<td><code>Compensating control</code></td>
+<td>在原控制暫時無法完成時降低風險的替代程序</td>
+</tr>
+<tr>
+<td><code>Tipping off</code></td>
+<td>可能被適用法律禁止的可疑事項通報或調查資訊披露</td>
+</tr>
+<tr>
+<td><code>Retention</code></td>
+<td>資料必須或允許被保存的期間與條件</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6709">6.7.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations 10, 11, 12 and 18</a></li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Peps-r12-r22.html" target="_blank" rel="noopener noreferrer">FATF Guidance on Politically Exposed Persons</a></li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Transparency-and-beneficial-ownership.html" target="_blank" rel="noopener noreferrer">FATF Guidance on Transparency and Beneficial Ownership</a></li>
+<li><a href="https://www.pdpc.gov.sg/overview-of-pdpa/data-protection/individual/individuals-overview" target="_blank" rel="noopener noreferrer">Singapore Personal Data Protection Commission — Individuals Overview</a></li>
+<li><a href="https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list" target="_blank" rel="noopener noreferrer">United Nations Security Council Consolidated List</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

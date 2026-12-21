@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.5.0 — Core Web Vitals 證據實驗室：從 visit-level p75 到 release gate" />
+  <title>2.5.0 — Core Web Vitals 證據實驗室：從 visit-level p75 到 release gate | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/2.5.0-core-web-vitals-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.5.0 — Core Web Vitals 證據實驗室：從 visit-level p75 到 release gate</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1-metric-contract">1. 先固定 metric contract</a></li><li><a href="#2-field-lab">2. Field 與 lab 是兩條證據線</a></li><li><a href="#3-p75-threshold">3. p75 與 threshold</a></li><li><a href="#4-28-day-window-release-attribution">4. 28-day window 與 release attribution</a></li><li><a href="#5-artifact-exact-headers">5. 四份 artifact 與 exact headers</a></li><li><a href="#6-regression-budget-release-gate">6. Regression budget 與 release gate</a></li><li><a href="#hands-on-runbook">Hands-on runbook</a><ul><li><a href="#1-field-p75-exact-answer">步驟 1：重播 field p75 與 exact answer</a></li><li><a href="#2-fieldlab-isolation-inp-boundary">步驟 2：檢查 field／lab isolation 與 INP boundary</a></li><li><a href="#3-broken-diagnostics">步驟 3：注入並比對多軸 broken diagnostics</a></li><li><a href="#4-boundary-case-release-rule">步驟 4：手算 boundary case 並驗證 release rule</a></li><li><a href="#5-mutation-verifier-golden-printer">步驟 5：做隔離 mutation，證明 verifier 不是 golden printer</a></li><li><a href="#6-rollbackbundle-workspace">步驟 6：驗證 rollback、bundle 與全 workspace</a></li></ul></li><li><a href="#_2">章末檢核</a></li><li><a href="#_3">參考來源</a></li></ul>
+      </details>
+<h1 id="250-core-web-vitals-visit-level-p75-release-gate">2.5.0 — Core Web Vitals 證據實驗室：從 visit-level p75 到 release gate</h1>
+<p>版本：<code>2.5.0</code>
+層級：實作
+前置章節：<a href="1.9.0-seo-measurement-experiments-causal-inference.html">1.9.0 — SEO 衡量、實驗與因果推論</a>、<a href="2.4.0-javascript-seo-evidence-lab.html">2.4.0 — JavaScript SEO 渲染證據實驗室</a>
+下一步：<a href="2.6.0-ai-search-evidence-lab.html">2.6.0 — AI 搜尋觀察證據實驗室：從 sampling frame 到 outcome boundary</a></p>
+<h2 id="_1">本章成果</h2>
+<p>本章把 Core Web Vitals (CWV) 從「跑一次 Lighthouse 看分數」改造成可注入故障、精確重算、
+修復與回滾的 evidence lab。完成後，讀者能：</p>
+<ol>
+<li>分開真實使用者 field evidence 與受控 lab diagnostic，不讓 lab 取代 field。</li>
+<li>先取得每次 visit 的 LCP／INP／CLS，再依 page type、form factor、release window 計算
+   <code>p75</code>，不跨群 pooling 或平均 group p75。</li>
+<li>固定 metric contract、28-day window、page-type threshold 與事前 regression budget。</li>
+<li>以 <code>Decimal</code> 和明示的 nearest-rank convention 重播 exact p75、delta 與 release gate。</li>
+<li>驗證 broken／fixed／rollback、golden diagnostics、mutation 與四檔 byte parity。</li>
+<li>將 synthetic gate 與 production decision 分開；缺少 live field coverage 時永遠 <code>HOLD</code>。</li>
+</ol>
+<h2 id="1-metric-contract">1. 先固定 metric contract</h2>
+<p>截至 <code>2026-07-24</code>，目前 stable Core Web Vitals 是：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Visit-level 值</th>
+<th>跨 visits 的判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LCP</td>
+<td>該 visit 最終有效的 Largest Contentful Paint candidate</td>
+<td><code>p75</code></td>
+</tr>
+<tr>
+<td>INP</td>
+<td>該 visit 最差或接近最差的 Interaction to Next Paint</td>
+<td><code>p75</code></td>
+</tr>
+<tr>
+<td>CLS</td>
+<td>該 visit 全生命週期中分數最大的 layout-shift session window</td>
+<td><code>p75</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>INP 不是把全站所有 interactions 攤平後直接取 <code>p75</code>。它先在每次 visit 內取得代表值；
+互動很多時，每 <code>50</code> 次 interactions 會忽略一個最高值，再跨 visits 取 percentile。
+CLS 也不是整個頁面生命週期的 shift 總和；目前定義取最大的 session window，window 內
+相鄰 shift 間距小於 <code>1</code> 秒且總長最多 <code>5</code> 秒。LCP 必須使用 visit 最終有效 candidate。</p>
+<p>INP 已於 <code>2024-03-12</code> 取代 FID。Stable 不代表永不改變，因此 fixture 的 <code>LCP_v1</code>、
+<code>INP_v1</code>、<code>CLS_v1</code> 與 <code>TBT_v1</code> 只是本站 lab row contract；整體 dated contract 明示為：</p>
+<pre><code class="language-text">cwv_lcp_inp_cls_2026_07_24
+</code></pre>
+<p>它不是 Google 發布的官方版本號。Production bundle 還要保存 browser、<code>web-vitals</code>
+library、Lighthouse、設定與 raw artifact version／hash，才可比較相同 measurement contract。</p>
+<h2 id="2-field-lab">2. Field 與 lab 是兩條證據線</h2>
+<pre><code class="language-text">Field visits
+→ page_type × form_factor × release window
+→ visit-level LCP／INP／CLS distribution
+→ p75 threshold + regression budget
+→ synthetic field gate
+
+Pinned lab runs
+→ controlled environment
+→ LCP／TBT／navigation CLS median
+→ diagnostic only
+→ 不得進 field denominator
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>能回答</th>
+<th>不能回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CrUX field</td>
+<td>合格 Chrome population 的真實使用者分布與 28-day rolling trend</td>
+<td>單一 release 的精確因果、所有瀏覽器或所有使用者</td>
+</tr>
+<tr>
+<td>自有 RUM field</td>
+<td>已 instrumented visits 的 route／release distribution</td>
+<td>未觀測使用者、未校正 sample bias 或搜尋排名效果</td>
+</tr>
+<tr>
+<td>Lighthouse／DevTools lab</td>
+<td>Pinned profile 下的可重現診斷與修復方向</td>
+<td>真實使用者 p75、全站 CWV pass 或排名改善</td>
+</tr>
+<tr>
+<td>單次 Lighthouse</td>
+<td>該次受控環境 observation</td>
+<td>穩定 regression 結論或 production release evidence</td>
+</tr>
+</tbody>
+</table></div>
+<p>標準 Lighthouse navigation 沒有真實 interaction，不能量到 <code>INP</code>；<code>TBT</code> 只是潛在 INP
+問題的 lab proxy。Navigation CLS 也可能漏掉 post-load layout shifts。本 lab 因此用三次
+pinned runs 的 median 降低單次變異，但仍將 lab window 固定為 <code>diagnostic_only</code>。</p>
+<p>Mobile 與 desktop 必須分開。本 fixture 明確只覆蓋 <code>mobile</code>；沒有 desktop row 不代表
+desktop 是零、通過或可由 mobile 推定。Production evidence 缺該 form factor 時使用
+<code>NO_DATA</code>／<code>NOT_AVAILABLE</code>，release decision 維持 <code>HOLD</code>。</p>
+<h2 id="3-p75-threshold">3. p75 與 threshold</h2>
+<p>Google 的 current threshold 使用第 <code>75</code> 百分位：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Good</th>
+<th style="text-align: right;">Needs improvement</th>
+<th style="text-align: right;">Poor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LCP</td>
+<td style="text-align: right;"><code>≤ 2500 ms</code></td>
+<td style="text-align: right;"><code>&gt; 2500 ms</code> 且 <code>≤ 4000 ms</code></td>
+<td style="text-align: right;"><code>&gt; 4000 ms</code></td>
+</tr>
+<tr>
+<td>INP</td>
+<td style="text-align: right;"><code>≤ 200 ms</code></td>
+<td style="text-align: right;"><code>&gt; 200 ms</code> 且 <code>≤ 500 ms</code></td>
+<td style="text-align: right;"><code>&gt; 500 ms</code></td>
+</tr>
+<tr>
+<td>CLS</td>
+<td style="text-align: right;"><code>≤ 0.100</code></td>
+<td style="text-align: right;"><code>&gt; 0.100</code> 且 <code>≤ 0.250</code></td>
+<td style="text-align: right;"><code>&gt; 0.250</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Inclusive boundary 很重要：<code>LCP=2500</code>、<code>INP=200</code>、<code>CLS=0.100</code> 都仍是 <code>GOOD</code>；
+<code>LCP=4000</code>、<code>INP=500</code>、<code>CLS=0.250</code> 是 needs improvement，不是 poor。</p>
+<p>官方文件只要求 p75；本 lab 不推測 CrUX 的內部 quantile estimator。為讓 fixture 可以
+exact replay，本站明示 <code>nearest_rank_v1</code>：</p>
+<pre><code class="language-text">N = Σ count
+rank = ceil(0.75 × N)
+p75 = sorted expanded values[rank - 1]
+</code></pre>
+<p>Fixed field 每組 <code>N=8</code>，所以 rank 是 <code>6</code>。例如：</p>
+<pre><code class="language-text">article candidate LCP
+= [2050, 2050, 2200, 2200, 2350, 2350, 2450, 2450]
+rank = ceil(0.75 × 8) = 6
+p75 = 2350 ms
+</code></pre>
+<p><code>count</code> 是同值 visits 的壓縮表示，不是百分比。不能先算每個 URL 的 p75 再平均，
+也不能跨 article／product pooling，否則高流量 template 可能掩蓋另一個 page type 的
+regression。</p>
+<h2 id="4-28-day-window-release-attribution">4. 28-day window 與 release attribution</h2>
+<p>CrUX API／PageSpeed Insights 的 field distribution 是每日更新的 rolling <code>28</code> 天，
+History API 的每個 weekly point 也仍是一個 28-day window；相鄰 points 約重疊 <code>21</code> 天，
+不是獨立樣本。CrUX 自身不帶站方 release version，因此「deploy 後兩天數字變好」不能
+直接證明該 release 造成改善。</p>
+<p>本 synthetic fixture 刻意使用兩個不重疊 window，並在 row 上保存 <code>baseline-v1</code> 與
+<code>candidate-v2</code>，用來教計算及 gate。這是本站教材 policy，不是 Google 要求，也不把
+前後比較升格為 causal estimate。Production 使用 CrUX 時必須附 deployment history、
+collection period、scope、form factor 與 actual coverage；使用 RUM 時應直接保存
+release version，但仍須處理 exposure、sample 與 concurrent changes。</p>
+<p>CrUX 的 collection period 顯示 28 天，不保證某個新 URL 在 28 天內每天都有資料。
+URL／origin 還需符合公開可發現性與未公開的 popularity threshold；無 URL-level data
+不等於效能差，也不等於沒有 origin-level data。缺資料應記為 <code>NO_DATA</code>，不得填零。</p>
+<h2 id="5-artifact-exact-headers">5. 四份 artifact 與 exact headers</h2>
+<pre><code class="language-text">labs/core-web-vitals/fixtures/{broken,fixed,rollback}/
+├── observations.csv
+├── windows.csv
+├── budgets.csv
+└── claims.csv
+</code></pre>
+<p><code>observations.csv</code>：</p>
+<pre><code class="language-text">observation_id,source_class,page_type,metric_name,metric_version,release_version,window_id,value,count,unit,run_id
+</code></pre>
+<p><code>windows.csv</code>：</p>
+<pre><code class="language-text">window_id,source_class,form_factor,release_version,window_start,window_end,window_days,aggregation_method,min_observations,decision_use
+</code></pre>
+<p><code>budgets.csv</code>：</p>
+<pre><code class="language-text">page_type,metric_name,good_threshold,poor_threshold,max_p75_regression,unit,policy_version
+</code></pre>
+<p><code>claims.csv</code>：</p>
+<pre><code class="language-text">page_type,metric_name,expected_baseline_p75,expected_candidate_p75,expected_candidate_status,expected_delta,expected_budget_status,expected_release_eligible
+</code></pre>
+<p><code>claims.csv</code> 是事前 answer key，不是計算輸入。Verifier 必須先從 observations、windows
+與 budgets 重算，再比對 claims；改 claims 來隱藏 broken data 不是修復。</p>
+<p>Report 另以 length-framed <code>fixture_sha256</code> 綁定四個檔名與 exact bytes。即使只改
+不影響 p75 的 tail bucket，semantic rows 看似相同，snapshot identity 仍會與 golden
+不一致而 fail closed。</p>
+<p>Field metric set 只能是 <code>LCP／INP／CLS</code>；lab set 是 <code>LCP／TBT／CLS</code>。同一 window 的
+source、form factor 與 release 必須一致。Field 使用 <code>nearest_rank_v1</code>、至少 <code>8</code> 個
+synthetic observations；lab 使用三次 pinned run 的 <code>median_v1</code>。<code>8</code> 是本 fixture
+最小完整性門檻，不是 production sample-size 建議或 Google threshold。</p>
+<h2 id="6-regression-budget-release-gate">6. Regression budget 與 release gate</h2>
+<p>Good threshold 是 current official fact；regression budget 是站方在看 candidate 結果前
+固定的 policy：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Fixture max p75 regression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LCP</td>
+<td style="text-align: right;"><code>+200 ms</code></td>
+</tr>
+<tr>
+<td>INP</td>
+<td style="text-align: right;"><code>+25 ms</code></td>
+</tr>
+<tr>
+<td>CLS</td>
+<td style="text-align: right;"><code>+0.020</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>每個 mobile page type × metric：</p>
+<pre><code class="language-text">threshold_gate = candidate p75 status == GOOD
+budget_gate = candidate p75 - baseline p75 &lt;= max_p75_regression
+release_eligible = sufficient field N AND threshold_gate AND budget_gate
+</code></pre>
+<p>負 delta 代表改善；正 delta 只要沒有超過 inclusive budget 且 candidate 仍 good，可以通過
+本站 policy。所有六組都合格時，才有 <code>computed_synthetic_release_gate=PASS</code>。Lab median
+不參與這個函式，所以改動 lab 值不應改變 field gate。</p>
+<p>即使 synthetic gate 是 <code>PASS</code>，報告仍固定：</p>
+<pre><code class="language-text">production_field_evidence=NOT_AVAILABLE
+desktop_evidence=NOT_AVAILABLE
+production_decision=HOLD
+</code></pre>
+<p>真實 release 至少還需 production field eligibility／coverage、mobile／desktop scope、
+manual owner、部署紀錄及 live rollback reference。CWV 是 Google ranking systems 使用的
+signals 之一，但 good CWV 不保證頂端排名；relevance 仍可能更重要，且 page experience
+不只有 CWV。</p>
+<h2 id="hands-on-runbook">Hands-on runbook</h2>
+<h3 id="1-field-p75-exact-answer">步驟 1：重播 field p75 與 exact answer</h3>
+<p><code>執行目的：</code>從 visit-level count 重算 article／product 的 mobile baseline、candidate
+<code>p75</code>，驗證 nearest-rank ceiling、threshold inclusive boundary 與 <code>Decimal</code> delta。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">cd /Users/shuk/projects/research/seo
+python3 scripts/verify_core_web_vitals_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果：</code>exit <code>0</code>；六個 <code>field=</code> row 各自顯示 <code>baseline_n=8</code>、
+<code>candidate_n=8</code>、p75、delta、status、budget 與 <code>release_eligible=true</code>。Article LCP
+是 <code>2200 → 2350</code>，product CLS 是 <code>0.080 → 0.070</code>，全程沒有跨 page type pooling。</p>
+<p><code>失敗處理：</code>若 p75 不符，先檢查是否依 <code>count</code> 展開、rank 是否為
+<code>ceil(0.75 × N)</code>、index 是否轉為 zero-based；CLS 必須使用 <code>Decimal</code>，不可用 binary
+float 或 <code>statistics.quantiles()</code> 的另一種 interpolation。</p>
+<p><code>證據產物：</code>fixed exact report、六組 N／p75／delta 與 exit <code>0</code>。</p>
+<h3 id="2-fieldlab-isolation-inp-boundary">步驟 2：檢查 field／lab isolation 與 INP boundary</h3>
+<p><code>執行目的：</code>確認 field 使用 LCP／INP／CLS，lab 使用 LCP／TBT／CLS，且三次 lab median
+只作 diagnostic，不能流入 field denominator 或 release gate。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 - &lt;&lt;'PY'
+import csv
+from collections import defaultdict
+
+path = &quot;labs/core-web-vitals/fixtures/fixed/observations.csv&quot;
+runs = defaultdict(set)
+with open(path, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as handle:
+    for row in csv.DictReader(handle):
+        if row[&quot;source_class&quot;] == &quot;lab&quot;:
+            runs[(row[&quot;page_type&quot;], row[&quot;release_version&quot;])].add(row[&quot;run_id&quot;])
+            assert row[&quot;metric_name&quot;] in {&quot;LCP&quot;, &quot;TBT&quot;, &quot;CLS&quot;}
+        else:
+            assert row[&quot;metric_name&quot;] in {&quot;LCP&quot;, &quot;INP&quot;, &quot;CLS&quot;}
+print(sorted((key, len(value)) for key, value in runs.items()))
+PY
+python3 scripts/verify_core_web_vitals_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果：</code>每個 page type／release 都有 <code>3</code> 個 run IDs；report 的 lab rows 標示
+<code>aggregation=median_v1|decision_use=diagnostic_only</code>，並明示
+<code>lab_inp=NOT_AVAILABLE|tbt_role=diagnostic_proxy_only</code>。Synthetic release gate 仍只讀 field。</p>
+<p><code>失敗處理：</code>若 lab 出現 <code>INP</code>，改為 <code>TBT</code> 並保留 proxy label；若只有一次 run，補相同
+pinned profile 的重複 runs；若 lab 值改變 field decision，修正資料流，讓 field evaluator
+完全不接收 lab rows。</p>
+<p><code>證據產物：</code>run-set inventory、lab median report、TBT／INP boundary 與 field gate。</p>
+<h3 id="3-broken-diagnostics">步驟 3：注入並比對多軸 broken diagnostics</h3>
+<p><code>執行目的：</code>確認 verifier 能同時偵測 28-day window、field sample、metric version、
+official threshold snapshot、lab decision leak、p75 threshold、regression budget 與 claims。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">set +e
+python3 scripts/verify_core_web_vitals_lab.py --fixture broken \
+  &gt; /tmp/core-web-vitals-broken.txt
+status=$?
+set -e
+test &quot;$status&quot; -eq 1
+diff -u labs/core-web-vitals/expected/broken-diagnostics.txt \
+  /tmp/core-web-vitals-broken.txt
+</code></pre>
+<p><code>預期結果：</code>exit <code>1</code> 且 diff 無輸出；diagnostics 是 sorted unique exact set。Broken
+fixture 包含 candidate LCP regression、article INP sample 不足、FID version drift、
+27-day declaration、錯誤 CLS threshold 與 lab gate leak。</p>
+<p><code>失敗處理：</code>若只有 generic error，保留每個 invariant 的穩定 code／subject；若
+diagnostics 不穩定，先排序去重再比 golden。不得刪除 negative row 或只修改 golden
+取得綠燈。</p>
+<p><code>證據產物：</code>broken stdout、golden diff、exit <code>1</code> 與每個 root cause 的 diagnostic。</p>
+<h3 id="4-boundary-case-release-rule">步驟 4：手算 boundary case 並驗證 release rule</h3>
+<p><code>執行目的：</code>直接檢查兩個容易誤算的 inclusive boundary：good threshold 與 regression
+budget。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 - &lt;&lt;'PY'
+from decimal import Decimal
+from math import ceil
+
+values = [Decimal(v) for v in (&quot;0.040&quot;, &quot;0.040&quot;, &quot;0.055&quot;, &quot;0.055&quot;,
+                               &quot;0.070&quot;, &quot;0.070&quot;, &quot;0.085&quot;, &quot;0.085&quot;)]
+rank = ceil(Decimal(&quot;0.75&quot;) * len(values))
+p75 = sorted(values)[rank - 1]
+print(f&quot;N={len(values)} rank={rank} p75={p75:.3f}&quot;)
+print(&quot;good_boundary&quot;, Decimal(&quot;0.100&quot;) &lt;= Decimal(&quot;0.100&quot;))
+print(&quot;budget_boundary&quot;, Decimal(&quot;0.020&quot;) &lt;= Decimal(&quot;0.020&quot;))
+PY
+</code></pre>
+<p><code>預期結果：</code>輸出 <code>N=8 rank=6 p75=0.070</code>，且兩個 boundary 都是 <code>True</code>。這證明
+CLS 必須以 exact decimal、<code>≤</code> 和 nearest rank 計算。</p>
+<p><code>失敗處理：</code>若結果是 interpolation value，移除 quantile interpolation；若 <code>0.100</code>
+boundary 失敗，檢查是否錯用 <code>&lt;</code> 或 binary float。</p>
+<p><code>證據產物：</code>N、rank、p75、threshold equality 與 budget equality。</p>
+<h3 id="5-mutation-verifier-golden-printer">步驟 5：做隔離 mutation，證明 verifier 不是 golden printer</h3>
+<p><code>執行目的：</code>在不修改 canonical fixture 的暫存 snapshot 中，提高 product candidate LCP，
+確認 computed report 會失敗，且原 fixed snapshot 隨後仍通過。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">mutation_root=&quot;$(mktemp -d)&quot;
+cp -R labs/core-web-vitals/fixtures/fixed &quot;$mutation_root/fixed&quot;
+python3 - &quot;$mutation_root/fixed/observations.csv&quot; &lt;&lt;'PY'
+import csv
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+with path.open(newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as handle:
+    rows = list(csv.DictReader(handle))
+    fields = list(rows[0])
+for row in rows:
+    if (
+        row[&quot;observation_id&quot;] == &quot;field-product-lcp-candidate-03&quot;
+        and row[&quot;source_class&quot;] == &quot;field&quot;
+    ):
+        row[&quot;value&quot;] = &quot;3250&quot;
+with path.open(&quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as handle:
+    writer = csv.DictWriter(handle, fieldnames=fields, lineterminator=&quot;\n&quot;)
+    writer.writeheader()
+    writer.writerows(rows)
+PY
+set +e
+SEO_CORE_WEB_VITALS_FIXTURE_ROOT=&quot;$mutation_root&quot; \
+  python3 scripts/verify_core_web_vitals_lab.py --fixture fixed
+status=$?
+set -e
+test &quot;$status&quot; -eq 1
+python3 scripts/verify_core_web_vitals_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果：</code>mutated snapshot exit <code>1</code>，至少指出 product LCP p75／claim 或 report drift；
+canonical fixed 隨後輸出 exact report並 exit <code>0</code>。</p>
+<p><code>失敗處理：</code>若 mutation 仍通過，確認 verifier 從 observations 重算，而非直接打印
+claims 或 golden；若 canonical fixed 也失敗，確認環境變數只套用 mutation command。</p>
+<p><code>證據產物：</code>隔離 mutation path、非零 exit、mutation diagnostics 與 fixed recovery。</p>
+<h3 id="6-rollbackbundle-workspace">步驟 6：驗證 rollback、bundle 與全 workspace</h3>
+<p><code>執行目的：</code>證明 last-known-good rollback 是同一份四檔 snapshot，並把 synthetic、
+field、lab、desktop、production 與 owner boundary 留在可填 evidence bundle。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 scripts/verify_core_web_vitals_lab.py --fixture rollback
+diff -ru labs/core-web-vitals/fixtures/fixed \
+  labs/core-web-vitals/fixtures/rollback
+python3 scripts/verify_core_web_vitals_lab.py
+cp labs/core-web-vitals/templates/evidence-bundle.md \
+  /tmp/core-web-vitals-evidence-bundle.md
+python3 scripts/verify_docs.py
+</code></pre>
+<p><code>預期結果：</code>rollback report 與 fixed 相同；directory diff 無輸出；完整 suite 最後一行
+是 <code>verification: PASS</code>；bundle 保持 <code>Production decision: HOLD</code>，直到 production field
+coverage、desktop、owner 與 rollback reference 都有 provenance。</p>
+<p><code>失敗處理：</code>若 byte parity 失敗，回復完整 last-known-good snapshot，不只改 summary；
+若 bundle 把 <code>NO_DATA</code> 填成零、把 TBT 寫成 INP 或把 synthetic PASS 改成 production
+release，停止決策並補真實 evidence。</p>
+<p><code>證據產物：</code>rollback report、四檔 parity、suite output、docs output 與 evidence bundle。</p>
+<h2 id="_2">章末檢核</h2>
+<ul>
+<li>[ ] 能說明 LCP／INP／CLS 是 visit-level 值後再跨 visits 取 <code>p75</code>。</li>
+<li>[ ] 能說明 Lighthouse 的 TBT 不等於 INP，navigation CLS 不等於完整 lifecycle CLS。</li>
+<li>[ ] 能以 <code>ceil(0.75 × N)</code> 和 <code>Decimal</code> 手算 fixture p75。</li>
+<li>[ ] 能分開 page type、form factor、field／lab 與 release window，不跨群 pooling。</li>
+<li>[ ] 能區分 official good threshold、本站 regression budget 與 fixture minimum N。</li>
+<li>[ ] 能解釋 CrUX 28-day rolling window 為何不能直接證明單一 release 因果。</li>
+<li>[ ] Broken exact fail、fixed／rollback exact pass、mutation fail、四檔 parity 都已留證。</li>
+<li>[ ] Synthetic gate 沒有被升格成 production、Google ranking、traffic 或 revenue claim。</li>
+</ul>
+<h2 id="_3">參考來源</h2>
+<p>來源查核日期：<code>2026-07-24</code>。以下皆為官方或第一方文件：</p>
+<ul>
+<li><a href="https://web.dev/articles/defining-core-web-vitals-thresholds" target="_blank" rel="noopener noreferrer">web.dev — Defining the Core Web Vitals metric thresholds</a></li>
+<li><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">web.dev — Web Vitals</a></li>
+<li><a href="https://web.dev/articles/lcp" target="_blank" rel="noopener noreferrer">web.dev — Largest Contentful Paint</a></li>
+<li><a href="https://web.dev/articles/inp" target="_blank" rel="noopener noreferrer">web.dev — Interaction to Next Paint</a></li>
+<li><a href="https://web.dev/articles/cls" target="_blank" rel="noopener noreferrer">web.dev — Cumulative Layout Shift</a></li>
+<li><a href="https://web.dev/articles/lab-and-field-data-differences" target="_blank" rel="noopener noreferrer">web.dev — How to think about the difference between lab and field data</a></li>
+<li><a href="https://web.dev/articles/vitals-tools" target="_blank" rel="noopener noreferrer">web.dev — Core Web Vitals workflows with Google tools</a></li>
+<li><a href="https://developer.chrome.com/docs/crux/methodology/tools" target="_blank" rel="noopener noreferrer">Chrome for Developers — CrUX tools</a></li>
+<li><a href="https://developer.chrome.com/docs/crux/api" target="_blank" rel="noopener noreferrer">Chrome for Developers — CrUX API</a></li>
+<li><a href="https://developer.chrome.com/docs/crux/history-api/" target="_blank" rel="noopener noreferrer">Chrome for Developers — CrUX History API</a></li>
+<li><a href="https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md" target="_blank" rel="noopener noreferrer">GoogleChrome Lighthouse — Performance variability</a></li>
+<li><a href="https://developers.google.com/search/docs/appearance/page-experience" target="_blank" rel="noopener noreferrer">Google Search Central — Understanding page experience in Google Search results</a></li>
+<li><a href="https://web.dev/blog/inp-cwv-march-12" target="_blank" rel="noopener noreferrer">web.dev — Interaction to Next Paint becomes a Core Web Vital</a></li>
+</ul>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

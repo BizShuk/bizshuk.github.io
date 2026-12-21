@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.4.0 — 稅務居民、CRS 與 CARF" />
+  <title>1.4.0 — 稅務居民、CRS 與 CARF | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/1.4.0-tax-residency-crs-and-carf.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.4.0 — 稅務居民、CRS 與 CARF</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#1401">1.4.0.1 本章成果</a></li><li><a href="#1402">1.4.0.2 適用情境與不適用情境</a></li><li><a href="#1403">1.4.0.3 分析框架</a><ul><li><a href="#14031">1.4.0.3.1 國際標準與國內法律</a></li><li><a href="#14032">1.4.0.3.2 居留身分不等於稅務居民</a></li><li><a href="#14033-aeoi">1.4.0.3.3 AEOI 資料流</a></li><li><a href="#14034">1.4.0.3.4 個人自我證明</a></li><li><a href="#14035">1.4.0.3.5 實體分類與控制人</a></li><li><a href="#14036">1.4.0.3.6 可交換資料</a></li><li><a href="#14037">1.4.0.3.7 情況變更</a></li><li><a href="#14038">1.4.0.3.8 投資入籍與居留方案</a></li><li><a href="#14039-crs-carf">1.4.0.3.9 經修訂 CRS 與 CARF</a></li><li><a href="#140310">1.4.0.3.10 紀錄與責任</a></li></ul></li><li><a href="#1404">1.4.0.4 實際操作</a></li><li><a href="#1405">1.4.0.5 風險與失敗模式</a></li><li><a href="#1406">1.4.0.6 成立後檢查</a></li><li><a href="#1407">1.4.0.7 退出或重評</a></li><li><a href="#1408">1.4.0.8 術語解釋</a></li><li><a href="#1409">1.4.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="140-crs-carf">1.4.0 — 稅務居民、CRS 與 CARF</h1>
+<p>版本：<code>1.4.0</code></p>
+<p>層級：客戶與合規基準</p>
+<p>前置章節：<a href="1.3.0-cdd-beneficial-ownership-and-source-evidence.html">1.3.0 客戶盡職調查、實益擁有人與來源證據</a></p>
+<p>適用法域：OECD CRS／AEOI／CARF 全球標準之比較基線；實際生效、申報、交換、罰則及期限依金融機構或服務提供者所在地國內法確認</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：稅務居民及條約結論由各相關法域合資格稅務顧問確認；申報金融機構 (Reporting Financial Institution) 或申報加密資產服務提供者 (RCASP) 自行履行其盡職調查與申報；專案團隊只整理事實、差異及預期申報地圖</p>
+<p>下一步：<a href="1.5.0-sanctions-and-jurisdiction-risk.html">1.5.0 制裁與司法管轄區風險</a></p>
+<h2 id="1401">1.4.0.1 本章成果</h2>
+<p>本章將 <a href="docs/terminology.html">術語表</a> 的<code>居留身分</code>、<code>稅務居民</code>、<code>稅務居民自我證明</code>、<code>共同申報準則</code>與<code>自動資訊交換</code>轉換為開戶、資產移轉與持續申報前的操作閘門。</p>
+<p>完成後應產出：</p>
+<ul>
+<li>個人及實體的全部潛在稅務居民地事實表。</li>
+<li>各法域國內法判定、適用稅務協定及未決問題的專業意見索引。</li>
+<li>CRS 帳戶持有人、實體分類與控制人地圖。</li>
+<li>已合理性驗證的自我證明與 TIN 例外證據。</li>
+<li>金融機構所在地、應申報司法管轄區、已啟動交換關係及資料年度的申報預測。</li>
+<li>直接加密資產與金融帳戶／間接曝險的 CRS／CARF 分流結果。</li>
+<li>情況變更、文件更新、申報、保存及更正日曆。</li>
+</ul>
+<h2 id="1402">1.4.0.2 適用情境與不適用情境</h2>
+<p><code>適用：</code></p>
+<ul>
+<li>個人開立或持有境內外銀行、託管、投資、保險或其他金融帳戶。</li>
+<li>公司、合夥、基金會、信託及其他實體帳戶。</li>
+<li>委託人、受託人、保護人、受益人及其他控制人的 CRS 判定。</li>
+<li>新取得居留、永久居留、國籍、長期簽證、工作地或家庭居住地。</li>
+<li>加密資產服務提供者使用者的 CARF 盡職調查及交易申報預測。</li>
+<li>地址、電話、授權人、匯款指示、實體分類或控制人改變。</li>
+</ul>
+<p><code>不適用：</code></p>
+<ul>
+<li>把護照、簽證、居留卡或投資入籍證明直接當成唯一稅務居民結論。</li>
+<li>只計算停留日數而忽略住所、永久居所、家庭、工作、企業管理及其他國內法因素。</li>
+<li>只填一個居民地，卻不揭露同時符合的其他國內居民規則。</li>
+<li>將 CRS 視為稅務優惠、稅額計算或「向 OECD 繳稅」。</li>
+<li>使用信託、被動實體或未列名控制人妨礙依法辨識自然人。</li>
+<li>以錯誤、自相矛盾或無合理依據的自我證明推動開戶或資產移轉。</li>
+</ul>
+<h2 id="1403">1.4.0.3 分析框架</h2>
+<h3 id="14031">1.4.0.3.1 國際標準與國內法律</h3>
+<p><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">Consolidated Text of the Common Reporting Standard 2025</a> 發布於 <code>2025-06-02</code>，整合 <code>2022-08</code> 修訂內容，但 OECD 明確稱其為 <code>unofficial consolidated text</code>。</p>
+<p>因此每宗案件分成三層：</p>
+<pre><code class="language-text">OECD 標準與評註
+  → 金融機構／服務提供者所在地的國內實施法律
+    → 已生效的主管機關指引、應申報地清單與交換關係
+</code></pre>
+<p>不能只引用 OECD 文件便宣告某法域已生效，也不能把某一國的表格、期限或罰則套用到其他司法管轄區。</p>
+<h3 id="14032">1.4.0.3.2 居留身分不等於稅務居民</h3>
+<p><code>居留身分</code>依移民或國籍法律提供入境、居住或工作權；<code>稅務居民</code>則依各法域國內法及適用稅務協定，根據完整事實判定。兩者可能相關，但不互相取代。</p>
+<p>稅務居民事實表至少涵蓋：</p>
+<ul>
+<li>每一國籍、護照、簽證、居留及永久居留。</li>
+<li>每日實際停留地、跨境通勤及旅行紀錄。</li>
+<li>住所、可供長期使用的住宅及家庭所在地。</li>
+<li>工作、受僱、董事、合夥、企業與主要經濟活動。</li>
+<li>公司或其他實體的決策、董事會、管理及控制實際發生地。</li>
+<li>既有報稅、稅號、稅務居民證明與已主張的條約待遇。</li>
+<li>資產、帳戶、收入來源及匯款指示地。</li>
+</ul>
+<p>個人或實體可能同時符合多個法域的國內居民條件。稅務協定 tie-breaker 是否適用、適用於哪項稅務或申報目的，以及需要何種主管機關程序，必須逐條約取得專業意見；不得以口頭判斷刪除其他潛在居民地。</p>
+<h3 id="14033-aeoi">1.4.0.3.3 AEOI 資料流</h3>
+<p>CRS 的基本資料流是：</p>
+<pre><code class="language-mermaid">flowchart LR
+    H[&quot;帳戶持有人與控制人&quot;] --&gt;|&quot;提供自我證明及更新&quot;| F[&quot;Reporting Financial Institution&quot;]
+    F --&gt;|&quot;依國內法年度申報&quot;| L[&quot;所在地稅務主管機關&quot;]
+    L --&gt;|&quot;依已啟動交換關係傳送&quot;| P[&quot;相關夥伴稅務主管機關&quot;]
+</code></pre>
+<p>資料不是由客戶或金融機構直接傳給 OECD。OECD 維護標準、實施資源及交換關係資訊；實際蒐集、申報、交換、稽核與處罰由相關法域主管機關依有效法律處理。</p>
+<h3 id="14034">1.4.0.3.4 個人自我證明</h3>
+<p>新個人帳戶原則上在開戶時取得有效 self-certification，至少包括：</p>
+<ul>
+<li>姓名。</li>
+<li>住宅地址。</li>
+<li>所有適用稅務居民地。</li>
+<li>各應申報居民地的 TIN。</li>
+<li>出生日期。</li>
+<li>簽署或積極確認及日期。</li>
+</ul>
+<p>稅務居民地不應由金融機構預填。電子自證須能證明由誰、何時、以何種方式確認，並與帳戶持有人建立不可混淆的連結。</p>
+<p>合理性檢查至少比較：</p>
+<ul>
+<li>AML/KYC 身分與地址。</li>
+<li>居留、國籍及既有稅務資料。</li>
+<li>通訊地址、電話與 standing instructions。</li>
+<li>授權人、代理人及關聯帳戶資訊。</li>
+<li>金融機構已知或有理由知道的其他事實。</li>
+</ul>
+<p>金融機構毋須代替客戶進行完整稅法分析，但若知道或有理由知道自證不正確或不可靠，即不得依賴。開戶時未取得自證的例外只適用 OECD 評註所允許的狹窄情形，應儘快且一般不遲於 90 日完成；不得把例外當成常規延期。</p>
+<p>TIN 未提供時須記錄具體法域理由，例如該法域不核發、尚未核發或當地法律不要求蒐集；不能只填「不適用」而無法域證據。</p>
+<h3 id="14035">1.4.0.3.5 實體分類與控制人</h3>
+<p>新實體帳戶至少完成：</p>
+<ol>
+<li>辨識實體稅務居民地與 TIN。</li>
+<li>判定是否為 Financial Institution。</li>
+<li>若不是 FI，判定為 Active NFE 或 Passive NFE。</li>
+<li>Passive NFE 須辨識每位 Controlling Person 及其全部稅務居民地。</li>
+<li>對自證與 AML/KYC、公司、控制及業務事實作合理性檢查。</li>
+</ol>
+<p>CRS 對控制人的概念一般與 FATF 實益擁有人辨識相連，但兩套制度的法律目的、法域實施及所需資料不能假設完全相同。</p>
+<p>對信託，控制人包括：</p>
+<ul>
+<li>委託人。</li>
+<li>受託人。</li>
+<li>保護人。</li>
+<li>受益人或受益人類別。</li>
+<li>任何其他最終有效控制的自然人。</li>
+</ul>
+<p>上述角色由法人擔任時，應向上穿透其控制人。即使某角色沒有日常操作權，仍可能因其信託身分而屬 CRS controlling person。</p>
+<h3 id="14036">1.4.0.3.6 可交換資料</h3>
+<p>依帳戶類型與國內實施規則，CRS 資料可能包括：</p>
+<ul>
+<li>帳戶持有人及應申報控制人的姓名、地址、全部稅務居民地、TIN、出生日期及出生地。</li>
+<li>控制人在實體或法律安排中的角色。</li>
+<li>金融機構及帳戶識別資料。</li>
+<li>年末帳戶餘額或價值，以及帳戶關閉資訊。</li>
+<li>利息、股息及其他帳戶收入。</li>
+<li>託管帳戶出售或贖回金融資產的總價款。</li>
+</ul>
+<p>搬移前的申報預測須列出「誰是申報人、向哪個本國主管機關、涵蓋哪個資料年度、可能交換至哪些居民地」，不得只寫「受 CRS 影響」。</p>
+<h3 id="14037">1.4.0.3.7 情況變更</h3>
+<p>可能使自證不再可靠的事件包括：</p>
+<ul>
+<li>地址、電話、國籍、居留、工作或家庭所在地改變。</li>
+<li>新增或取消稅務居民地、取得新 TIN 或原 TIN 變更。</li>
+<li>新增授權人、代理人、standing instructions 或關聯帳戶。</li>
+<li>實體活動、FI／NFE 分類、所有權或控制人改變。</li>
+<li>信託委託人、受託人、保護人、受益人或受益人類別改變。</li>
+<li>AML/KYC 更新產生與既有自證不一致的新事實。</li>
+</ul>
+<p>原自證失效後，金融機構應取得新的有效自證，或取得合理解釋及支持文件。在 OECD 規則容許的處理期內仍未釐清時，通常不能繼續只採原居民地，可能須同時按原狀態及新跡象指向的居民地處理。案件控制將每項變更建立最長 90 日的更新案件；所在地法律更嚴格時採較短期限。</p>
+<h3 id="14038">1.4.0.3.8 投資入籍與居留方案</h3>
+<p>OECD 指出，Residence/Citizenship by Investment (RBI/CBI) 可以合法使用，但其文件可能被誤用來錯報稅務居民。OECD 對低離岸所得稅及缺少實質停留要求的方案提出較高 CRS 風險。</p>
+<p>金融機構或案件團隊應另外確認：</p>
+<ul>
+<li>身分是否由 RBI/CBI 取得。</li>
+<li>是否仍有其他國家的居留、永久居留或使用住宅權利。</li>
+<li>過去一年在其他法域是否有長期或超過 90 日停留。</li>
+<li>過去一年向哪些法域提交個人所得稅申報。</li>
+</ul>
+<p>這些問題是風險辨識，不會單獨決定稅務居民；最終仍回到各法域國內法、適用協定與完整事實。</p>
+<h3 id="14039-crs-carf">1.4.0.3.9 經修訂 CRS 與 CARF</h3>
+<p><code>加密資產申報框架 (Crypto-Asset Reporting Framework, CARF)</code>適用於符合國內實施定義的 Reporting Crypto-Asset Service Providers (RCASP) 及 Relevant Crypto-Assets。直接加密資產交換與移轉主要進入 CARF；CBDC、特定電子貨幣，以及透過衍生品或投資工具取得的間接加密資產曝險主要由經修訂 CRS 涵蓋。</p>
+<p>案件至少記錄：</p>
+<ul>
+<li>使用者及控制人的全部稅務居民地與 TIN。</li>
+<li>服務提供者所在法域、是否屬 RCASP 及國內法生效年度。</li>
+<li>涉及的資產、交易類型、交易對手／錢包資料及可申報資料。</li>
+<li>該法域承諾的首次交換年度與已啟動的交換安排。</li>
+<li>CRS 與 CARF 是否可能處理同一安排，以及所在地消除重複申報的規則。</li>
+</ul>
+<p>首批承諾法域預計於 <code>2027</code> 進行經修訂 CRS／CARF 交換，但不是全球統一生效日。部分法域承諾較晚年度；必須逐地核對國內法及 OECD 最新承諾表，不能以「2027」概括所有帳戶與服務提供者。</p>
+<h3 id="140310">1.4.0.3.10 紀錄與責任</h3>
+<ul>
+<li>Reporting Financial Institution 即使使用外部服務提供者，仍保留其 CRS 責任。</li>
+<li>自證、合理性檢查、分類、控制人、情況變更、通知、版本與申報結果須可稽核。</li>
+<li>OECD CRS 基線要求相關步驟與證據保存至申報期間結束後至少五年。</li>
+<li>當地稅務、AML、制裁、專業、資料保護或訴訟規則要求更長時，採較長期限。</li>
+</ul>
+<h2 id="1404">1.4.0.4 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>確認適用制度</td>
+<td>稅務顧問、金融機構／RCASP 合規</td>
+<td>記錄提供者法域、國內法生效日、帳戶／服務類型、資料年度及應申報地清單</td>
+<td>法規 memo、主管機關指引、有效日期</td>
+<td>知道使用哪一版本 CRS/CARF</td>
+<td>只引用 OECD 年份，未確認國內實施</td>
+</tr>
+<tr>
+<td>建立居民事實表</td>
+<td>客戶、事實盤點負責人</td>
+<td>蒐集國籍、居留、日數、住宅、家庭、工作、管理、申報及稅號事實</td>
+<td>Residence timeline、旅行與居住證據、既有申報</td>
+<td>所有潛在居民地可見</td>
+<td>只提供新護照／居留卡或隱瞞其他連結</td>
+</tr>
+<tr>
+<td>取得專業居民判定</td>
+<td>各法域稅務顧問</td>
+<td>依國內法逐地判斷，再分析適用協定、程序及有效期間</td>
+<td>具事實版本與日期的稅務居民 memo</td>
+<td>法律結論與未決問題分開</td>
+<td>事實不全、法域遺漏或只用日數口訣</td>
+</tr>
+<tr>
+<td>完成個人自證</td>
+<td>帳戶持有人、金融機構</td>
+<td>填列姓名、地址、全部居民地、TIN、出生日期並簽署／積極確認</td>
+<td>有效 self-cert、電子 audit trail</td>
+<td>自證完整且可歸屬帳戶持有人</td>
+<td>欄位缺漏、居民地預填、TIN 例外無證據</td>
+</tr>
+<tr>
+<td>完成實體與控制人分類</td>
+<td>實體授權人、金融機構、稅務顧問</td>
+<td>判定 FI／Active NFE／Passive NFE，辨識控制人及其居民資料</td>
+<td>Entity self-cert、classification memo、control graph</td>
+<td>帳戶與每位應申報控制人相連</td>
+<td>分類理由不明、信託角色或巢狀法人未穿透</td>
+</tr>
+<tr>
+<td>執行合理性檢查</td>
+<td>金融機構合規</td>
+<td>將自證與 AML/KYC、地址、電話、授權、匯款指示、活動及已知事實比對</td>
+<td>Reasonableness checklist、矛盾與解決紀錄</td>
+<td>可合理依賴自證</td>
+<td>知道或有理由知道資料不正確／不可靠</td>
+</tr>
+<tr>
+<td>建立申報預測</td>
+<td>稅務顧問、金融機構／RCASP</td>
+<td>核對應申報地、已啟動交換關係、資料年度、欄位、責任人及期限</td>
+<td>Reporting map、exchange-relation snapshot、calendar</td>
+<td>客戶在移轉前理解透明結果</td>
+<td>未確認交換關係、責任人或申報年度</td>
+</tr>
+<tr>
+<td>分流 CRS 與 CARF</td>
+<td>RCASP、金融機構、稅務顧問</td>
+<td>分析直接加密資產、電子貨幣、CBDC 及金融工具曝險的制度歸屬</td>
+<td>Product/service classification、交易資料字典</td>
+<td>相關資料由正確制度及提供者處理</td>
+<td>假設加密資產不申報或制度重疊未解</td>
+</tr>
+<tr>
+<td>管理情況變更</td>
+<td>帳戶持有人、提供者合規</td>
+<td>對地址、居民地、實體分類及控制人變更建立案件，取得新自證或合理解釋</td>
+<td>Change notice、更新自證、90 日追蹤及判定</td>
+<td>資料維持正確、適當及最新</td>
+<td>期限屆滿仍矛盾，卻繼續沿用原自證</td>
+</tr>
+<tr>
+<td>保存與提交</td>
+<td>Reporting FI／RCASP、申報負責人</td>
+<td>依國內法提交，保存底稿、版本、回執、更正及交換依據</td>
+<td>Filing receipt、submission file、retention log</td>
+<td>申報可重建並能處理更正</td>
+<td>只有「已準備」無正式提交證據</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1405">1.4.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>風險</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把居留卡當成唯一稅務居民證明</td>
+<td>原居民地或雙重居民義務被漏掉</td>
+<td>逐地分析國內法及完整事實</td>
+</tr>
+<tr>
+<td>把條約 tie-breaker 當成 CRS 通用答案</td>
+<td>不同稅務與申報目的被混用</td>
+<td>書面確認條約、目的、程序及國內實施版本</td>
+</tr>
+<tr>
+<td>自證與 KYC 分開保存但不比較</td>
+<td>金融機構忽略已知矛盾</td>
+<td>強制 reasonableness check 及 conflict ticket</td>
+</tr>
+<tr>
+<td>公司或信託被視為自然人遮罩</td>
+<td>Passive NFE 控制人漏報</td>
+<td>連結 FATF BO graph 與 CRS controlling persons</td>
+</tr>
+<tr>
+<td>認為資料直接送交 OECD</td>
+<td>客戶無法理解實際申報與交換路徑</td>
+<td>記錄本國主管機關、夥伴地及已啟動交換關係</td>
+</tr>
+<tr>
+<td>只寫「受 CRS 影響」</td>
+<td>無法預測申報人、年度及欄位</td>
+<td>建立逐帳戶 reporting map</td>
+</tr>
+<tr>
+<td>以全球 2027 當成統一生效日</td>
+<td>錯用未生效或已生效規則</td>
+<td>逐地核對國內法、承諾年度及交換關係</td>
+</tr>
+<tr>
+<td>認為加密資產沒有透明申報</td>
+<td>CARF 或經修訂 CRS 義務漏掉</td>
+<td>分析服務提供者、資產及交易制度歸屬</td>
+</tr>
+<tr>
+<td>情況變更未同步關聯帳戶</td>
+<td>同一客戶出現互相矛盾的居民資料</td>
+<td>對所有關聯帳戶與控制角色重新檢查</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1406">1.4.0.6 成立後檢查</h2>
+<ul>
+<li>每一帳戶及控制人的自證仍有效，且與最新 AML/KYC 事實一致。</li>
+<li>所有潛在稅務居民地、TIN 及法域意見仍在有效事實範圍。</li>
+<li>FI／Active NFE／Passive NFE、信託角色及控制人沒有未處理變更。</li>
+<li>應申報地清單、交換關係、國內法、XML schema 及申報期限已更新。</li>
+<li>CRS 與 CARF 分流仍符合產品、資產與服務提供者的實際運作。</li>
+<li>每一申報有正式回執、例外、錯誤修復及需要時的更正證據。</li>
+<li>客戶已被告知資料可能交換的居民地及主要資料類型。</li>
+<li>盡職調查與申報證據按適用的最長期限保存。</li>
+</ul>
+<h2 id="1407">1.4.0.7 退出或重評</h2>
+<p>以下事件立即觸發重評：</p>
+<ul>
+<li>新增或失去國籍、居留、永久居留、工作地、住宅或家庭連結。</li>
+<li>停留日數、住所、企業管理或控制事實出現重大變化。</li>
+<li>客戶開始或停止向某法域報稅，或取得／更改 TIN。</li>
+<li>帳戶持有人、實體分類、股東、控制人或信託角色改變。</li>
+<li>開立、關閉、移轉金融帳戶，或開始使用新的加密資產服務提供者。</li>
+<li>國內 CRS/CARF 法律、應申報地、交換關係或申報 schema 改變。</li>
+<li>自證、AML/KYC、稅務意見或主管機關資料出現矛盾。</li>
+</ul>
+<p>退出帳戶或服務關係不會自動消除先前資料年度的申報、更正或保存責任。關閉前應確認最終餘額、收入、交易、關閉日期、申報年度、責任人及資料保存安排。</p>
+<h2 id="1408">1.4.0.8 術語解釋</h2>
+<p>以下定義直接引用 <a href="docs/terminology.html">docs/terminology.md</a>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章採用的既有定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>居留身分</code></td>
+<td>依移民或國籍法律取得的入境、居住、工作或永久居留資格；不等於稅務居民</td>
+</tr>
+<tr>
+<td><code>稅務居民</code></td>
+<td>依某法域國內法及適用稅務協定，基於完整事實判定承擔相應稅務義務的人或實體</td>
+</tr>
+<tr>
+<td><code>雙重居民</code></td>
+<td>同一期間同時符合一個以上法域國內稅務居民條件的狀態；協定判定不應在無專業意見下推測</td>
+</tr>
+<tr>
+<td><code>稅務居民自我證明</code></td>
+<td>帳戶持有人或控制人向金融機構提供其稅務居民法域、稅務識別號碼及其他必要資料的聲明</td>
+</tr>
+<tr>
+<td><code>共同申報準則</code></td>
+<td>由參與法域依其實施規則，要求金融機構辨識應申報帳戶並由稅務機關進行金融帳戶資訊自動交換的標準</td>
+</tr>
+<tr>
+<td><code>自動資訊交換</code></td>
+<td>稅務機關依適用國際與國內框架，定期交換特定帳戶或資產資料的機制</td>
+</tr>
+<tr>
+<td><code>稅務識別號碼</code></td>
+<td>由稅務法域用以識別納稅人的號碼；格式、核發與例外依各法域規則</td>
+</tr>
+</tbody>
+</table></div>
+<p>本章另使用 OECD 官方制度名稱 <code>CARF</code>；其範圍以 OECD 文件及各法域國內實施定義為準，不另建立專案自訂含義。</p>
+<h2 id="1409">1.4.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>；文件日期或動態狀態另列於表內。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>機關</th>
+<th>文件／頁面</th>
+<th>文件日期或狀態</th>
+<th>本章支持事項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html" target="_blank" rel="noopener noreferrer">Consolidated Text of the Common Reporting Standard 2025</a>／<a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/04/consolidated-text-of-the-common-reporting-standard-2025_e478bc04/055664b1-en.pdf" target="_blank" rel="noopener noreferrer">PDF</a></td>
+<td><code>2025-06-02</code>；非正式整合文本</td>
+<td>個人與實體自證、合理性檢查、控制人、情況變更、申報資料及保存</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/en/publications/international-standards-for-automatic-exchange-of-information-in-tax-matters_896d79d1-en.html" target="_blank" rel="noopener noreferrer">International Standards for Automatic Exchange of Information in Tax Matters</a></td>
+<td><code>2023-06-08</code></td>
+<td>修訂 CRS 與 CARF 正式標準套件</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/content/dam/oecd/en/topics/policy-issues/tax-transparency-and-international-co-operation/crs-related-faqs.pdf/_jcr_content/renditions/original./crs-related-faqs.pdf" target="_blank" rel="noopener noreferrer">CRS-related FAQs</a></td>
+<td>更新至 <code>2025-12</code></td>
+<td>自證、合理性檢查、實體與控制人常見問題</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/en/topics/sub-issues/international-standards-on-tax-transparency/automatic-exchange-of-information-exchange-relationships.html" target="_blank" rel="noopener noreferrer">AEOI Exchange Relationships</a></td>
+<td>動態資料；查閱 <code>2026-07-23</code></td>
+<td>已啟動交換關係及夥伴地確認</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/en/networks/global-forum-tax-transparency/resources/aeoi-implementation-portal/tax-residency.html" target="_blank" rel="noopener noreferrer">Tax Residency</a></td>
+<td>動態入口；查閱 <code>2026-07-23</code></td>
+<td>各法域稅務居民及 TIN 資訊入口</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/en/topics/sub-issues/international-standards-on-tax-transparency/residence-citizenship-by-investment.html" target="_blank" rel="noopener noreferrer">Residence/Citizenship by Investment Schemes</a></td>
+<td>持續更新；查閱 <code>2026-07-23</code></td>
+<td>RBI/CBI 與 CRS 自證風險問題</td>
+</tr>
+<tr>
+<td>OECD Global Forum</td>
+<td><a href="https://www.oecd.org/en/networks/global-forum-tax-transparency/news-events/2026/global-forum-secretariat-holds-virtual-event-on-implementation-of-the-amended-common-reporting-standard.html" target="_blank" rel="noopener noreferrer">Implementation of the Amended CRS</a></td>
+<td><code>2026-03-06</code></td>
+<td>首批 <code>2027-09</code> 交換及實施準備</td>
+</tr>
+<tr>
+<td>OECD Global Forum</td>
+<td><a href="https://www.oecd.org/content/dam/oecd/en/networks/global-forum-tax-transparency/commitments-carf.pdf" target="_blank" rel="noopener noreferrer">CARF Commitments</a></td>
+<td>更新至 <code>2026-06-23</code></td>
+<td>各法域首次 CARF 交換承諾年度</td>
+</tr>
+<tr>
+<td>OECD Global Forum</td>
+<td><a href="https://www.oecd.org/content/dam/oecd/en/networks/global-forum-tax-transparency/step-by-step-guide-understanding-implementing-crypto-asset-reporting-framework.pdf" target="_blank" rel="noopener noreferrer">Step-by-step Guide to CARF</a></td>
+<td><code>2024-11-09</code></td>
+<td>RCASP、使用者盡職調查、交易與實施步驟</td>
+</tr>
+<tr>
+<td>OECD</td>
+<td><a href="https://www.oecd.org/content/dam/oecd/en/topics/policy-issues/tax-transparency-and-international-co-operation/faqs-crypto-asset-reporting-framework.pdf/_jcr_content/renditions/original./faqs-crypto-asset-reporting-framework.pdf" target="_blank" rel="noopener noreferrer">CARF FAQs</a></td>
+<td>更新至 <code>2025-12</code></td>
+<td>CARF 範圍、盡職調查及與 CRS 的邊界</td>
+</tr>
+</tbody>
+</table></div>
+<p>本章不構成任何法域的稅務居民、條約利益或申報結論。執行前必須以客戶完整事實、相關國內法及合資格專業人士的書面意見確認。</p>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

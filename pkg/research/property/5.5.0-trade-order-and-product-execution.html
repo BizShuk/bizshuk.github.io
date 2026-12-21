@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="5.5.0 — 交易指令與產品執行" />
+  <title>5.5.0 — 交易指令與產品執行 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/5.5.0-trade-order-and-product-execution.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>5.5.0 — 交易指令與產品執行</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#5501">5.5.0.1 本章成果</a></li><li><a href="#5502">5.5.0.2 適用與不適用</a></li><li><a href="#5503">5.5.0.3 分析框架</a><ul><li><a href="#55031">5.5.0.3.1 交易前七道閘門</a></li><li><a href="#55032">5.5.0.3.2 產品最低理解集合</a></li><li><a href="#55033-order-ticket">5.5.0.3.3 Order Ticket 最低欄位</a></li></ul></li><li><a href="#5504">5.5.0.4 逐步操作（實際操作）</a></li><li><a href="#5505">5.5.0.5 風險與失敗模式</a></li><li><a href="#5506">5.5.0.6 成立後檢查</a></li><li><a href="#5507">5.5.0.7 退出或重評</a></li><li><a href="#5508">5.5.0.8 術語解釋</a></li><li><a href="#5509">5.5.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="550">5.5.0 — 交易指令與產品執行</h1>
+<ul>
+<li>版本：<code>5.5.0</code></li>
+<li>層級：產品文件、交易前控制與持牌執行</li>
+<li>前置章節：<a href="5.4.0-funding-and-cross-border-transfer.html">5.4.0 入金與跨境匯款</a></li>
+<li>適用法域：跨法域通用基線；客戶分類、招攬、適合度、產品限制、交易地與衍生品義務以客戶、提供者、產品及交易所在法域的現行規則為準</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：只有客戶、合法授權人及具相應牌照或豁免的提供者可作投資決定、建議或執行；專案團隊只管理文件、依賴、狀態與證據，不定價格、不選產品、不下單、不收轉交易指示或登入憑證</li>
+<li>下一步：<a href="5.6.0-settlement-custody-and-reconciliation.html">5.6.0 結算、保管與對帳</a></li>
+</ul>
+<h2 id="5501">5.5.0.1 本章成果</h2>
+<p>本章建立從產品理解到成交確認的 <code>Trade Evidence Pack</code>：</p>
+<ul>
+<li>客戶分類、產品資格、適合度或適當性及授權已由有責任者確認。</li>
+<li>當期產品文件、條款、風險、費用、流動性、估值與退出條件已交付。</li>
+<li>法律、稅務、外匯、制裁、投資限制及帳戶現金等前置閘門已通過。</li>
+<li>客戶的正式 Order Ticket 具唯一編號、完整欄位及認證證據。</li>
+<li>提供者的接受、拒絕、部分成交、成交與合約通知可反向對應原指示。</li>
+</ul>
+<p>產品可買、帳戶有錢或提供者願意報價，都不等於產品適合客戶或交易已經合法授權。</p>
+<h2 id="5502">5.5.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>證券、基金、債券、外匯、結構性產品或其他由持牌提供者執行的投資。</li>
+<li>收益互換、總回報互換或其他衍生品的個案評估與受監管執行。</li>
+<li>全權委託帳戶中對授權範圍、限制、偏離與提供者交易證據的核對。</li>
+<li>新產品、重大加倉、產品文件更新、客戶分類或適合度事實改變。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>把衍生品、收益互換或「內存外投」用作規避外匯、資本、稅務、申報或實益擁有權規則。</li>
+<li>由未持牌人士推薦、安排或執行受監管產品。</li>
+<li>未讀產品文件、保證收益、隱瞞費用或將歷史表現當成承諾。</li>
+<li>用未認證訊息、轉寄電郵、口頭留言或專案團隊代為下單。</li>
+<li>先成交再補做適合度、投資限制、法律意見或客戶同意。</li>
+</ul>
+<h2 id="5503">5.5.0.3 分析框架</h2>
+<h3 id="55031">5.5.0.3.1 交易前七道閘門</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>閘門</th>
+<th>核對內容</th>
+<th>通過證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Authority</code></td>
+<td>決策人、簽署人、委託範圍及限額</td>
+<td>授權書、決議、委託條款</td>
+</tr>
+<tr>
+<td><code>Eligibility</code></td>
+<td>客戶分類、產品資格、銷售地與帳戶權限</td>
+<td>Provider eligibility confirmation</td>
+</tr>
+<tr>
+<td><code>Suitability</code></td>
+<td>目標、財務狀況、風險承受、知識經驗、期限及流動性需要</td>
+<td>當期 FNA、CAR/CKA 或適用評估</td>
+</tr>
+<tr>
+<td><code>Disclosure</code></td>
+<td>產品條款、風險、費用、情境、估值、流動性及退出</td>
+<td>正式產品文件與客戶收悉</td>
+</tr>
+<tr>
+<td><code>Legal/Tax/FEP</code></td>
+<td>法律能力、稅務、外匯、申報、制裁及監管後果</td>
+<td>專業簽核、銀行或提供者確認</td>
+</tr>
+<tr>
+<td><code>Portfolio</code></td>
+<td>集中度、槓桿、抵押、幣別、交易對手與投資限制</td>
+<td>Pre-trade compliance result</td>
+</tr>
+<tr>
+<td><code>Operational</code></td>
+<td>現金、保證金、保管、結算資料、價格與渠道</td>
+<td>帳戶狀態、settlement readiness</td>
+</tr>
+</tbody>
+</table></div>
+<p>任一閘門為 <code>Fail</code>、<code>Unknown</code> 或 <code>Expired</code>，不得建立可提交的 Order Ticket。</p>
+<h3 id="55032">5.5.0.3.2 產品最低理解集合</h3>
+<p>每項產品至少要能回答：</p>
+<ul>
+<li>發行人、交易對手、管理人、保證人與保管人的角色。</li>
+<li>法律形式、產品識別碼、貨幣、期限、收益或損失公式。</li>
+<li>本金損失、信用、市場、槓桿、流動性、FX、估值與提前終止風險。</li>
+<li>顯性與隱性費用、點差、融資、保管、表現及退出成本。</li>
+<li>正常、壓力、違約、提前退出及發行人行使權利時的結果。</li>
+<li>定價來源、估值頻率、爭議程序及可否轉讓。</li>
+</ul>
+<p>對收益互換或其他衍生品，另需確認主協議、確認書、合資格交易對手、抵押或保證金、估值、重設、終止事件、淨額結算與跨境可執行性。</p>
+<h3 id="55033-order-ticket">5.5.0.3.3 Order Ticket 最低欄位</h3>
+<p><code>Matter-ID</code>、帳戶法律名稱、授權人、產品名稱與識別碼、買賣方向、數量或名義本金、貨幣、order type、限價或觸發價、time in force、交易地或提供者、結算日與帳戶、最大費用或點差條件、指示有效期及特殊限制。</p>
+<p>市場單的成交價格不保證；限價單控制價格但不保證成交。客戶須由持牌提供者解釋並自行選擇。</p>
+<h2 id="5504">5.5.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>確認執行責任</td>
+<td>客戶、提供者合規部門、法律顧問</td>
+<td>輸入：活動、產品、法域、代表人與服務模式；確認提供者實體、代表人、牌照或豁免及是建議、執行或全權委託</td>
+<td>Licence Scope Confirmation、服務協議</td>
+<td>受監管活動有合法執行者</td>
+<td>牌照範圍、代表人或跨境招攬合法性不明</td>
+</tr>
+<tr>
+<td>取得當期產品文件</td>
+<td>持牌提供者、客戶</td>
+<td>從提供者認證渠道取得正式條款、發售文件、風險揭露、費用、情境及任何補充文件，記錄版本與適用客戶</td>
+<td>Product Document Manifest、版本、收悉回執</td>
+<td>客戶審閱的是實際成交版本</td>
+<td>文件為行銷摘要、過期、缺頁或與報價產品不符</td>
+</tr>
+<tr>
+<td>完成資格與適合度</td>
+<td>持牌提供者、客戶、必要獨立顧問</td>
+<td>輸入：客戶目標、財務、損失能力、期限、流動性、知識與經驗；由有責任者完成適用評估並解釋結論</td>
+<td>FNA、CAR/CKA 或當地等效文件、provider result</td>
+<td>產品與客戶分類及能力的關係已正式評估</td>
+<td>評估缺漏、答案被誘導、客戶不理解或結果不允許</td>
+</tr>
+<tr>
+<td>完成法律稅務與限制檢查</td>
+<td>法律及稅務顧問、提供者 pre-trade compliance</td>
+<td>核對產品法律形式、外匯目的、稅務、申報、制裁、授權、投資政策、槓桿、集中度及禁限清單</td>
+<td>Sign-offs、Pre-trade Compliance Report</td>
+<td>所有非價格限制在成交前清除</td>
+<td>以產品包裝規避規則、限制超標或意見未完成</td>
+</tr>
+<tr>
+<td>驗證資金與結算準備</td>
+<td>提供者營運、客戶財務人員</td>
+<td>輸入：帳戶現金、保證金、保管與結算資料；確認可用資金、幣別、價值日及不會重複使用已承諾資產</td>
+<td>Cash/Margin Availability、Settlement Setup</td>
+<td>訂單具備可行的結算資源</td>
+<td>資金未到、被 hold、帳戶名義或 SSI 不符</td>
+</tr>
+<tr>
+<td>取得可比報價</td>
+<td>客戶、持牌提供者</td>
+<td>依適用市場與產品可得性記錄報價時間、價格、收益、點差、費用、估值來源及有效期；非流動產品記錄無法比價的原因</td>
+<td>Quote Sheet、來源與時間戳</td>
+<td>客戶知道價格形成與總成本</td>
+<td>報價無來源、已過期、費用不完整或以保證回報促銷</td>
+</tr>
+<tr>
+<td>客戶建立 Order Ticket</td>
+<td>客戶或合法授權 maker、提供者系統</td>
+<td>客戶在認證渠道依自身決定輸入完整訂單欄位；專案團隊不得定價格、產品、數量或代輸入</td>
+<td>Order Ticket、maker 身分、時間戳</td>
+<td>指示由有權人直接進入執行系統</td>
+<td>經非官方渠道、共享憑證或專案人員代下單</td>
+</tr>
+<tr>
+<td>獨立 pre-trade 覆核</td>
+<td>客戶授權 checker、提供者</td>
+<td>checker 比對 Order Ticket、產品文件、限制、報價、帳戶、金額、費用與有效期；提供者執行自身最終控制</td>
+<td>Checker Approval、provider validation</td>
+<td>訂單在提交前與所有通過證據一致</td>
+<td>欄位不一致、價格失效、超限或任何 gate 改為失敗</td>
+</tr>
+<tr>
+<td>由提供者執行</td>
+<td>持牌提供者</td>
+<td>依正式指示及最佳執行或適用執行義務處理，記錄接受、拒絕、排隊、部分成交、成交或取消</td>
+<td>Provider status、execution report、時間戳</td>
+<td>每個狀態由執行者正式回報</td>
+<td>要求在場外或私人帳戶執行、修改指示無新認證</td>
+</tr>
+<tr>
+<td>完成成交核對</td>
+<td>客戶、獨立營運覆核人</td>
+<td>將成交確認與 Order Ticket 比對產品、方向、數量、價格、幣別、費用、交易日、結算日及帳戶；差異在結算前升級</td>
+<td>Trade Match Report、contract note、例外單</td>
+<td>已成交內容與授權指示一致</td>
+<td>未授權成交、超額成交、錯產品或重大價格與費用差異</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5505">5.5.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>以產品包裝繞過外匯或稅務規則</td>
+<td>法律、監管及申報風險</td>
+<td>依實質與完整資金路徑取法律、稅務及銀行意見</td>
+</tr>
+<tr>
+<td>產品名稱相同但系列、幣別或識別碼不同</td>
+<td>買入錯誤工具</td>
+<td>以正式識別碼、條款版本與幣別比對</td>
+</tr>
+<tr>
+<td>將適合度表格視為形式</td>
+<td>客戶承擔無法理解或承受的風險</td>
+<td>由持牌提供者完整 FNA 並記錄解釋</td>
+</tr>
+<tr>
+<td>市場單被誤認為保證螢幕價格</td>
+<td>滑價或極端成交</td>
+<td>成交前理解 order type；有價格邊界需求時由客戶選擇合適指示</td>
+</tr>
+<tr>
+<td>複雜產品估值只依發行人</td>
+<td>利益衝突與退出困難</td>
+<td>揭露估值方法、獨立價格可得性與爭議程序</td>
+</tr>
+<tr>
+<td>部分成交或重送造成超額部位</td>
+<td>集中度、現金或結算失敗</td>
+<td>使用唯一 Order-ID，重送前確認原狀態</td>
+</tr>
+<tr>
+<td>成交後才補簽文件</td>
+<td>授權與適合度證據失效</td>
+<td>fail closed；禁止倒簽與回溯核准</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5506">5.5.0.6 成立後檢查</h2>
+<ul>
+<li>Order Ticket、執行報告及 contract note 可用同一唯一編號對應。</li>
+<li>產品識別碼、方向、數量、價格、幣別、費用與結算日一致。</li>
+<li>客戶分類、適合度、產品文件及法律稅務簽核仍適用。</li>
+<li>未成交、部分成交、取消、到期及重送訂單均有最終狀態。</li>
+<li>實際部位沒有突破集中度、槓桿、抵押或授權限制。</li>
+<li>所有交易指示由客戶直接提交，專案團隊未碰觸帳密、OTP 或下單。</li>
+</ul>
+<h2 id="5507">5.5.0.7 退出或重評</h2>
+<p>產品條款、發行人或交易對手信用、估值、流動性、槓桿、抵押、法律、稅務、外匯、客戶目標、損失能力、分類或授權改變時，停止新增交易並重新通過相關閘門。</p>
+<p>錯單或未授權成交應立即由客戶使用提供者官方渠道提出取消、更正或爭議，保留原 Order Ticket 及所有狀態；不得以另一筆隱藏性交易沖銷證據，也不得改寫原指示。</p>
+<h2 id="5508">5.5.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Suitability</code></td>
+<td>提供者依客戶目標、財務、風險、知識與需要評估建議是否有合理基礎</td>
+</tr>
+<tr>
+<td><code>Appropriateness</code></td>
+<td>在適用制度下評估客戶是否具理解特定複雜產品的知識與經驗</td>
+</tr>
+<tr>
+<td><code>Market order</code></td>
+<td>優先求成交、但不保證成交價格的指示</td>
+</tr>
+<tr>
+<td><code>Limit order</code></td>
+<td>只在指定價格或更佳價格成交、但不保證能成交的指示</td>
+</tr>
+<tr>
+<td><code>Time in force</code></td>
+<td>訂單在市場中保持有效的時間條件</td>
+</tr>
+<tr>
+<td><code>Order Ticket</code></td>
+<td>記錄客戶完整且可執行交易指示的受控紀錄</td>
+</tr>
+<tr>
+<td><code>Total return swap</code></td>
+<td>交換指定資產總回報與約定融資或其他現金流的衍生合約</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5509">5.5.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.moneysense.gov.sg/financial-advisory-process/" target="_blank" rel="noopener noreferrer">MoneySense — Financial Advisory Process</a></li>
+<li><a href="https://www.moneysense.gov.sg/investments/understanding-specified-investment-products/" target="_blank" rel="noopener noreferrer">MoneySense — Understanding Specified Investment Products</a></li>
+<li><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">MAS Financial Institutions Directory</a></li>
+<li><a href="https://eservices.mas.gov.sg/rr" target="_blank" rel="noopener noreferrer">MAS Representatives Register</a></li>
+<li><a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia — Licensed and Registered Persons</a></li>
+<li><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-14" target="_blank" rel="noopener noreferrer">SEC Investor.gov — Trading Basics</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

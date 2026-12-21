@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="8.4.0 — 架構拆解與移轉" />
+  <title>8.4.0 — 架構拆解與移轉 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/8.4.0-structure-unwind-and-transfer.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>8.4.0 — 架構拆解與移轉</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#8401">8.4.0.1 本章成果</a></li><li><a href="#8402">8.4.0.2 適用情境與不適用情境</a></li><li><a href="#8403">8.4.0.3 分析框架</a><ul><li><a href="#84031">8.4.0.3.1 拆解依賴順序</a></li><li><a href="#84032">8.4.0.3.2 固定事故式控制</a></li></ul></li><li><a href="#8404">8.4.0.4 實際操作</a></li><li><a href="#8405">8.4.0.5 風險與失敗模式</a></li><li><a href="#8406">8.4.0.6 成立後檢查</a></li><li><a href="#8407">8.4.0.7 退出或重評</a></li><li><a href="#8408">8.4.0.8 術語解釋</a></li><li><a href="#8409">8.4.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="840">8.4.0 — 架構拆解與移轉</h1>
+<p>版本：<code>8.4.0</code></p>
+<p>層級：合法退出、資產移轉與義務終止</p>
+<p>前置章節：<a href="8.3.0-provider-bank-and-custodian-failure.html">8.3.0 提供者、銀行與託管人失效</a></p>
+<p>適用法域：客戶、公司、信託／基金會、受益人、債權人、資產、擔保、稅務、申報、銀行／託管、法院與接收安排具實質連結的全部法域</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：專案團隊可建立拆解清單、依賴、時程與證據；解散、終止、變更受託人、分配、清算、移轉、申報及法律權利判定由合法決策人、相應律師、稅務顧問、受託人、清算人及持牌機構執行</p>
+<p>下一步：<a href="8.5.0-market-liquidity-and-counterparty-incident.html">8.5.0 市場、流動性與交易對手事故</a></p>
+<h2 id="8401">8.4.0.1 本章成果</h2>
+<p>本章將退出視為一組相互依賴的法律與作業完成條件，而非一筆資產轉帳。完成後應有：</p>
+<ul>
+<li><code>Unwind-ID</code>、合法退出理由、決策權、專業意見與批准。</li>
+<li>cut-off 人物、角色、實體、信託、資產、負債、合約、擔保、權限、申報與 legal hold 清單。</li>
+<li>逐資產可移轉性、估值、稅務、流動性、登記、受益、債權與接收人分析。</li>
+<li>正確的清償、保留、分配、移轉、實體終止及資料處理順序。</li>
+<li>原／新 provider、官方名冊、銀行／託管、稅務與會計的最終對帳。</li>
+<li><code>Closure Certificate</code> 及仍須延續的申報、爭議、保存與申索 owner。</li>
+</ul>
+<p>拆解不能用來隱匿資產、規避申報、妨礙調查或損害既有／可合理預見債權人。</p>
+<h2 id="8402">8.4.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>客戶合法終止、目的完成、成本過高、治理失效、法規改變或 provider 退出。</li>
+<li>信託變更／終止、受託人替換、公司清算／註銷、基金會解散或直接持有化。</li>
+<li>資產移轉至同名帳戶、新 trustee、新 custodian、受益人或合法繼受人。</li>
+<li>家族企業出售、投資到期、保險／基金贖回與跨境結構簡化。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>在法院命令、制裁、調查、legal hold、權利爭議或債務不明時搶先移產。</li>
+<li>以低價、虛假對價、關係人循環或未揭露第三方帳戶處置資產。</li>
+<li>假定 trust deed、公司決議或單一法域意見能處理所有資產所在地。</li>
+<li>把帳戶關閉或實體註銷當成全部義務自動消失。</li>
+</ul>
+<h2 id="8403">8.4.0.3 分析框架</h2>
+<h3 id="84031">8.4.0.3.1 拆解依賴順序</h3>
+<pre><code class="language-text">合法決策權與退出目的
+  → 法域、權利、債權與限制
+    → Cut-off inventory 與獨立估值
+      → 稅務、申報、費用與流動性
+        → Provider／登記機構正式程序
+          → 清償、保留、分配與移轉
+            → 最終對帳及申報
+              → 撤權、保存、legal hold 與 Closure Certificate
+</code></pre>
+<h3 id="84032">8.4.0.3.2 固定事故式控制</h3>
+<p>即使退出是計畫性事件，仍使用固定路徑：<code>偵測退出觸發 → 凍結非核准變更 → 保存 cut-off 證據 → 合法通報／升級 → 核准替代／接收安排 → 逐項對帳 → 受控關閉 → 復盤</code>。</p>
+<p>任何在執行中發現的新債權、權利、制裁、稅務、估值或指示問題，立即回到凍結與保存階段。</p>
+<h2 id="8404">8.4.0.4 實際操作</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段／目的</th>
+<th>Owner／執行者</th>
+<th>Input／輸入</th>
+<th>Action／操作</th>
+<th>Evidence／證據</th>
+<th>Expected／預期結果</th>
+<th>Stop／停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偵測並授權建案</td>
+<td>客戶合法決策人、trustee／board、專案負責人</td>
+<td>退出原因、治理文件、能力與授權</td>
+<td>配置 Unwind-ID；確認誰有權提出、核准及指示退出</td>
+<td>Signed resolution／instruction、authority memo</td>
+<td>退出有合法目的與決策人</td>
+<td>能力、簽署、受託權力或利益衝突不明</td>
+</tr>
+<tr>
+<td>凍結非核准動作</td>
+<td>Gate owner、providers、資料管理人</td>
+<td>受影響帳戶、資產、權限、分配與文件</td>
+<td>暫停新投資、非必要分配、權限變更、資料刪除及未核准移轉</td>
+<td>Freeze log、provider receipts、允許動作清單</td>
+<td>Cut-off 狀態不再漂移</td>
+<td>無法停止自動交易、margin、付款或 corporate action</td>
+</tr>
+<tr>
+<td>保存並鎖定 cut-off</td>
+<td>資料管理人、independent reconciler</td>
+<td>公司／信託文件、名冊、資產、負債、擔保、帳戶、申報及爭議</td>
+<td>建立唯讀 cut-off inventory、估值日期、未決項目及保管鏈</td>
+<td>Inventory、statements、register extracts、hashes</td>
+<td>所有權利、義務與限制可重建</td>
+<td>存在孤兒資產、未登記擔保、帳外承諾或資料矛盾</td>
+</tr>
+<tr>
+<td>合法通報與專業升級</td>
+<td>各法域律師、稅務顧問、trustee／liquidator、合規</td>
+<td>Nexus map、退出方案、cut-off inventory</td>
+<td>分析有效性、債權／破產、受益、婚姻／繼承、稅、CRS、許可、通知、登記及 legal hold</td>
+<td>Signed unwind memos、notification matrix、clearance／filing receipts</td>
+<td>每一法域有明確順序、條件與 owner</td>
+<td>任何重要法域缺意見、債權人可能受損或命令未解除</td>
+</tr>
+<tr>
+<td>驗證接收／替代安排</td>
+<td>客戶、接收 trustee／entity／provider、合規</td>
+<td>接收人權利、帳戶、CDD、牌照、治理、稅務與資料能力</td>
+<td>重新完成資格、CDD、SoF、帳戶與資產可接收性；取得 provider acceptance</td>
+<td>Onboarding pack、licence check、receiving confirmation</td>
+<td>接收安排合法且能持續治理</td>
+<td>未完成 CDD、第三方帳戶、接收法律效果或資產限制不明</td>
+</tr>
+<tr>
+<td>核准處置順序</td>
+<td>合法決策人、專業人士、independent reviewer</td>
+<td>最終 memo、估值、負債、流動性、費用、稅與通知期</td>
+<td>逐步核准清償、儲備、出售／原物移轉、分配、關閉及申報；每批設 stop</td>
+<td>Approved unwind plan、Decision-ID、four-eyes checklist</td>
+<td>不因先後錯置而留下負債或無主資產</td>
+<td>現金不足、估值爭議、受益／債權未解或接收人不符</td>
+</tr>
+<tr>
+<td>執行並逐批對帳</td>
+<td>客戶直接指示、trustee／liquidator、providers、reconciler</td>
+<td>正式表格、核准批次、來源與目的帳戶</td>
+<td>經認證渠道執行；核對指示、provider 確認、登記／銀行／託管落帳與總帳</td>
+<td>Instruction-ID、settlement、registry filing、Recon-ID</td>
+<td>每批資產、現金、負債、費用與稅一致</td>
+<td>未交收、重複、錯戶、未知扣款或登記未生效</td>
+</tr>
+<tr>
+<td>關閉與復盤</td>
+<td>G7 owner、資料管理人、申報 owner、independent approver</td>
+<td>零餘額／保留額、最終申報、撤權、保存、未結義務</td>
+<td>完成實體／帳戶正式關閉、最終對帳、權限撤銷、archive、post-mortem 與證明</td>
+<td>Closure Certificate、filing receipts、access revocation、action tracker</td>
+<td>無孤兒資產、權限或無主義務</td>
+<td>Legal hold、申索、稅務、申報、資產或差異仍無 owner</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8405">8.4.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先移流動資產再查債務</td>
+<td>損害債權人或留下無資力實體</td>
+<td>先鎖定負債、擔保、儲備與法律意見</td>
+</tr>
+<tr>
+<td>只依帳面價值分配</td>
+<td>公平、稅務與受託責任爭議</td>
+<td>使用適當獨立估值及估值日</td>
+</tr>
+<tr>
+<td>Trust 終止被當成跨國自動有效</td>
+<td>資產地或受益法域不承認</td>
+<td>每一 material jurisdiction 分別確認</td>
+</tr>
+<tr>
+<td>帳戶關閉後仍有 corporate action</td>
+<td>現金或證券成為孤兒資產</td>
+<td>保留接收帳戶、追蹤期間與 residual owner</td>
+</tr>
+<tr>
+<td>實體註銷前未完成申報</td>
+<td>補報、罰款與責任無 owner</td>
+<td>將申報、評稅、付款及回執列為 G7 前置</td>
+</tr>
+<tr>
+<td>因客戶要求刪除退出資料</td>
+<td>無法處理爭議、調查或申報</td>
+<td>Legal hold 與 retention 優先於一般刪除</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8406">8.4.0.6 成立後檢查</h2>
+<ul>
+<li>Unwind plan 在架構成立時即存在，並隨資產、負債、角色與 provider 更新。</li>
+<li>每項資產有法律所有人、接收人、可移轉性、估值、稅務與流動性資料。</li>
+<li>每項負債、擔保、費用、稅、申報及訴訟有清償／保留／移交 owner。</li>
+<li>所有移轉由合法授權人直接使用 provider 正式渠道並完成四眼覆核。</li>
+<li>原／新 provider、登記、銀行／託管、會計與申報已最終對帳。</li>
+<li>Closure Certificate 明確列出未結義務，不以「零餘額」取代完整關閉。</li>
+</ul>
+<h2 id="8407">8.4.0.7 退出或重評</h2>
+<p>拆解期間若出現新事實、債權、家庭／受益爭議、法院命令、制裁、調查、估值重大偏差、provider failure 或資料事故，立即停止受影響批次、保存證據並重新取得專業意見。</p>
+<p>Unwind-ID 只有在所有資產及負債被合法處理、官方與 provider 程序完成、最終對帳通過、申報與保存有 owner、權限撤銷且任何 hold 被有權者處理後才可關閉。專案團隊不得自行解除 hold 或利用拆解流程繞過控制。</p>
+<h2 id="8408">8.4.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unwind-ID</code></td>
+<td>單一架構拆解計畫、決定、操作、對帳與關閉證據的識別</td>
+</tr>
+<tr>
+<td><code>In-specie transfer</code></td>
+<td>以資產原物移轉而非先出售成現金；仍需確認可移轉、估值與稅務</td>
+</tr>
+<tr>
+<td><code>Residual asset</code></td>
+<td>主要退出後仍因未交收、退款、corporate action 或其他原因存在的資產</td>
+</tr>
+<tr>
+<td><code>Creditor reserve</code></td>
+<td>依專業意見為已知或可能負債保留的資產，不代表責任已最終確定</td>
+</tr>
+<tr>
+<td><code>Closure Certificate</code></td>
+<td>證明資產、負債、申報、權限、保存及未結義務均已處理的結案文件</td>
+</tr>
+<tr>
+<td><code>G7 Closure</code></td>
+<td><a href="6.6.0-state-machine-and-gates.html">6.6.0</a> 定義的最終對帳、撤權、封存與移交閘門</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8409">8.4.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://sso.agc.gov.sg/Act/TA1967" target="_blank" rel="noopener noreferrer">Singapore Statutes Online — Trustees Act 1967</a>，新加坡受託權力、責任、替換及信託相關法定入口。</li>
+<li><a href="https://sso.agc.gov.sg/Act/IRDA2018" target="_blank" rel="noopener noreferrer">Singapore Statutes Online — Insolvency, Restructuring and Dissolution Act 2018</a>，新加坡破產、重整、清算與不當交易法定入口。</li>
+<li><a href="https://www.labuanfsa.gov.my/regulations/legislation/act" target="_blank" rel="noopener noreferrer">Labuan FSA — Principal and Amending Acts</a>，Labuan 信託、基金會與金融服務最新主法及修法入口。</li>
+<li><a href="https://www.hcch.net/en/instruments/conventions/full-text/?cid=59" target="_blank" rel="noopener noreferrer">HCCH — Convention on the Law Applicable to Trusts and on their Recognition</a>，跨境信託準據法與承認問題清單；是否適用須查 <a href="https://www.hcch.net/en/instruments/conventions/status-table/?cid=59" target="_blank" rel="noopener noreferrer">官方締約狀態表</a>。</li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF — The FATF Recommendations</a>，CDD、交易透明度、制裁及紀錄保存基準。</li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

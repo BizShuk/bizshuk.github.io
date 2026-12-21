@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="7.4.0 — 流動性、槓桿與保證金壓力案例" />
+  <title>7.4.0 — 流動性、槓桿與保證金壓力案例 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/7.4.0-liquidity-leverage-and-margin-stress-case.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>7.4.0 — 流動性、槓桿與保證金壓力案例</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#7401">7.4.0.1 本章成果</a></li><li><a href="#7402">7.4.0.2 適用情境與不適用情境</a></li><li><a href="#7403">7.4.0.3 分析框架</a><ul><li><a href="#74031-fact-pack">7.4.0.3.1 虛構 fact pack</a></li><li><a href="#74032-do-nothing-baseline">7.4.0.3.2 Do-nothing baseline</a></li><li><a href="#74033">7.4.0.3.3 教學壓力</a></li><li><a href="#74034">7.4.0.3.4 候選選項</a></li><li><a href="#74035">7.4.0.3.5 依賴與決策閘門</a></li></ul></li><li><a href="#7404">7.4.0.4 逐步操作（實際操作）</a></li><li><a href="#7405">7.4.0.5 成本與風險</a><ul><li><a href="#74051">7.4.0.5.1 成本分類</a></li><li><a href="#74052">7.4.0.5.2 風險聚合</a></li></ul></li><li><a href="#7406-hard-stop">7.4.0.6 Hard stop 示範</a></li><li><a href="#7407">7.4.0.7 風險與失敗模式</a></li><li><a href="#7408">7.4.0.8 模擬交割後檢查與證據包</a></li><li><a href="#7409">7.4.0.9 退出或重評</a></li><li><a href="#74010">7.4.0.10 術語解釋</a></li><li><a href="#74011">7.4.0.11 官方來源</a></li></ul>
+      </details>
+<h1 id="740">7.4.0 — 流動性、槓桿與保證金壓力案例</h1>
+<ul>
+<li>版本：<code>7.4.0</code></li>
+<li>層級：整合案例</li>
+<li>前置章節：<a href="7.3.0-singapore-malaysia-relocation-case.html">7.3.0 新加坡與馬來西亞遷居案例</a></li>
+<li>適用法域：虛構的法域 A、法域 B 及虛構金融機構；任何真實 margin、抵押品、違約、強制出售、牌照及申報規則均須按實際合約與法域重新確認</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：本章只進行無真實帳戶的桌面壓力演練；不得依案例數字建立槓桿、衍生品或匯率部位，融資、產品建議、適合度、估值、margin call、交易與強制處分只由具相應權限的持牌機構按正式合約執行</li>
+<li>下一步：<a href="7.5.0-cross-border-property-and-private-assets-case.html">7.5.0 跨境房地產與私人資產案例</a></li>
+</ul>
+<h2 id="7401">7.4.0.1 本章成果</h2>
+<p>本章以完全虛構的乙家族投資載體，演示如何把<code>流動性儲備</code>、<code>槓桿</code>、<code>保證金</code>、<code>抵押品</code>、<code>交易對手風險</code>及作業控制放進同一個壓力測試。</p>
+<p>完成後應產出：</p>
+<ol>
+<li>一份融資、抵押品、現金流及權限 fact pack。</li>
+<li>一份維持現有槓桿的 do-nothing baseline。</li>
+<li>一個可重做但不可用於交易的假設壓力模型。</li>
+<li>四個不構成推薦的風險處理選項。</li>
+<li>一次因第三方臨時墊款及非認證渠道指示而停止的演練。</li>
+<li>一份涵蓋 margin notice、決策、模擬執行、對帳、失敗及回滾的證據包。</li>
+</ol>
+<p>本章全部金額、比率、haircut、利率、價格變化、alert、margin call 及時限均為教學假設，不代表任何機構合約、市場條件、法規要求或安全水位，禁止複製到真實模型、訂單或客戶文件。</p>
+<h2 id="7402">7.4.0.2 適用情境與不適用情境</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>演練市場下跌、抵押品 haircut、幣別錯配及融資成本同時惡化。</li>
+<li>檢查 margin call 前後的角色、授權、四眼、渠道及證據。</li>
+<li>比較降低借款、出售資產、追加合資格抵押品及由持牌機構評估 hedge 等候選。</li>
+<li>測試 provider failure、settlement delay 及錯誤指示下是否 fail closed。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>計算真實客戶應借多少、何時追加、應賣何種資產或建立何種 hedge。</li>
+<li>把案例 alert、margin ratio 或 haircut 當成任何金融機構條款。</li>
+<li>用預期升值、未承諾收入或私人資產估值支持即時 margin。</li>
+<li>由研究協調團隊代收 margin call、登入平台、轉帳、下單或承諾追加。</li>
+<li>以第三方過橋、循環貸款、拆單或錯誤交易標籤掩飾資金來源。</li>
+</ul>
+<h2 id="7403">7.4.0.3 分析框架</h2>
+<h3 id="74031-fact-pack">7.4.0.3.1 虛構 fact pack</h3>
+<p>乙家族的案例投資載體及所有數字均為虛構：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>教學假設</th>
+<th>所需真實案件證據</th>
+<th>本案例狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>法律與實益所有人</td>
+<td>同一成年自然人透過已揭露載體持有</td>
+<td>組織文件、UBO、授權及控制人資料</td>
+<td>模擬已驗證</td>
+</tr>
+<tr>
+<td>稅務及申報</td>
+<td>法域 A、B 均有連結</td>
+<td>稅籍、TIN、CRS、所得及資產申報意見</td>
+<td>模擬待專業覆核</td>
+</tr>
+<tr>
+<td>總投資資產</td>
+<td><code>100</code> 個無幣別教學單位</td>
+<td>獨立 custody statement 及估值</td>
+<td>只作算術示例</td>
+</tr>
+<tr>
+<td>現金</td>
+<td><code>10</code> 單位</td>
+<td>可用餘額、權利及幣別</td>
+<td>其中部分可能被凍結</td>
+</tr>
+<tr>
+<td>債券</td>
+<td><code>35</code> 單位</td>
+<td>發行人、價格、duration、信用及 haircut</td>
+<td>模擬可部分質押</td>
+</tr>
+<tr>
+<td>上市股票</td>
+<td><code>45</code> 單位</td>
+<td>價格、集中度、流動性及 haircut</td>
+<td>模擬波動較高</td>
+</tr>
+<tr>
+<td>基金</td>
+<td><code>10</code> 單位</td>
+<td>NAV、贖回、gate 及質押條件</td>
+<td>模擬非即時流動</td>
+</tr>
+<tr>
+<td>融資餘額</td>
+<td><code>30</code> 單位</td>
+<td>facility statement、利息、到期、covenant</td>
+<td>模擬固定起點</td>
+</tr>
+<tr>
+<td>合資格抵押品價值</td>
+<td><code>70</code> 單位</td>
+<td>合約定義及 provider 當日估值</td>
+<td>不是總資產價值</td>
+</tr>
+<tr>
+<td>未來 <code>90</code> 日支出</td>
+<td><code>8</code> 單位</td>
+<td>家庭／實體現金流、稅款、保費及承諾</td>
+<td>不得全部用於還款</td>
+</tr>
+<tr>
+<td>其他義務</td>
+<td>一項私人基金 capital call 可能到期</td>
+<td>正式 notice、金額、日期及違約條款</td>
+<td>日期故意留為未知</td>
+</tr>
+</tbody>
+</table></div>
+<p>真實案件還須取得：</p>
+<ul>
+<li>完整 facility agreement、security document、eligible-collateral schedule、haircut、valuation、notice、cure、close-out、set-off、cross-default 及 governing-law 條款。</li>
+<li>所有 bank、broker、custodian、fund、derivative counterparty 及授權人的精確法律實體。</li>
+<li>客戶可用現金、其他債權人、稅款、家庭必要支出及資本承諾。</li>
+<li>各資產出售、轉移、質押及 hedge 的法律、稅務、外匯、產品及申報限制。</li>
+</ul>
+<h3 id="74032-do-nothing-baseline">7.4.0.3.2 Do-nothing baseline</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向</th>
+<th>維持現況的短期效果</th>
+<th>持續風險</th>
+<th>驗收證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>曝險</td>
+<td>不立即實現損益或支付交易成本</td>
+<td>市場與融資變化可能放大淨資產損失</td>
+<td>Gross／net exposure report</td>
+</tr>
+<tr>
+<td>流動性</td>
+<td>保留目前持倉</td>
+<td>可用現金同時面對家庭支出、capital call 與 margin</td>
+<td>Liquidity ladder</td>
+</tr>
+<tr>
+<td>抵押品</td>
+<td>不變更 security package</td>
+<td>provider 可依合約重估、增加 haircut 或拒絕資產</td>
+<td>Provider collateral statement</td>
+</tr>
+<tr>
+<td>融資</td>
+<td>不支付提前還款成本</td>
+<td>利息、covenant、rollover 及 cross-default 風險持續</td>
+<td>Facility terms</td>
+</tr>
+<tr>
+<td>作業</td>
+<td>不發出緊急指示</td>
+<td>通知渠道、授權或時區缺口可能延誤回應</td>
+<td>Contact tree、authority matrix</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do-nothing baseline 不得假設市場會反彈、provider 會展期或客戶必定能找到新資金。</p>
+<h3 id="74033">7.4.0.3.3 教學壓力</h3>
+<p>案例只用一個簡化壓力，證明流程能辨識缺口，而非預測價格：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th style="text-align: right;">壓力前教學值</th>
+<th style="text-align: right;">壓力後教學值</th>
+<th>假設原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>總投資資產</td>
+<td style="text-align: right;"><code>100</code></td>
+<td style="text-align: right;"><code>82</code></td>
+<td>股票、債券及基金同步下跌的純示例</td>
+</tr>
+<tr>
+<td>融資餘額</td>
+<td style="text-align: right;"><code>30</code></td>
+<td style="text-align: right;"><code>30</code></td>
+<td>暫不計未付利息及 FX</td>
+</tr>
+<tr>
+<td>合資格抵押品</td>
+<td style="text-align: right;"><code>70</code></td>
+<td style="text-align: right;"><code>43</code></td>
+<td>價格下跌與 haircut 加重同時發生</td>
+</tr>
+<tr>
+<td>教學 collateral ratio</td>
+<td style="text-align: right;"><code>42.9%</code></td>
+<td style="text-align: right;"><code>69.8%</code></td>
+<td>以融資餘額除以合資格抵押品的純示例</td>
+</tr>
+<tr>
+<td><code>90</code> 日必要流動性</td>
+<td style="text-align: right;"><code>8</code></td>
+<td style="text-align: right;"><code>8</code></td>
+<td>必要支出沒有因市場下跌而消失</td>
+</tr>
+</tbody>
+</table></div>
+<p>虛構合約另假設 <code>55%</code>為 alert、<code>65%</code>為 margin action level。這兩個比例只用來測試狀態轉移，並非任何真實法規、銀行慣例、安全門檻或建議。</p>
+<p>壓力模型必須分開顯示：</p>
+<ol>
+<li>市價變化。</li>
+<li>provider 對合資格性及 haircut 的合約判定。</li>
+<li>融資本金、利息、費用及 FX。</li>
+<li>可自由動用現金與已質押現金。</li>
+<li>未來支出、稅款、保費及 capital call。</li>
+<li>同一 counterparty 的 set-off、close-out 及其他曝險。</li>
+</ol>
+<h3 id="74034">7.4.0.3.4 候選選項</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>選項</th>
+<th>教學描述</th>
+<th>前置依賴</th>
+<th>不確定性及限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A：保留流動性並與 provider 正式處理</td>
+<td>不預設交易，由客戶透過認證渠道取得正式 calculation、notice 及可接受處理</td>
+<td>正式合約、授權、provider contact</td>
+<td>Provider 可能不延長期限或接受建議</td>
+</tr>
+<tr>
+<td>B：使用已驗證同名現金降低借款</td>
+<td>僅在流動性、SoF、稅務、外匯及必要支出覆核後，由客戶直接指示 provider</td>
+<td>Liquidity floor、SoF、專業意見、四眼</td>
+<td>還款後可能使家庭或其他義務缺現金</td>
+</tr>
+<tr>
+<td>C：由持牌機構評估出售或降低曝險</td>
+<td>由持牌機構分析可出售性、排序、價格、稅務與適合度</td>
+<td>市場資料、稅務 memo、產品文件、客戶決定</td>
+<td>市場 gap、集中出售、settlement delay 及實現損益</td>
+</tr>
+<tr>
+<td>D：評估追加合資格抵押品或 hedge</td>
+<td>只有在所有權、SoF、合約接受、適合度、counterparty、collateral 及 exit 完整時評估</td>
+<td>Provider acceptance、牌照、ISDA／CSA 或產品文件</td>
+<td>新曝險、basis risk、流動性占用及錯誤安全感</td>
+</tr>
+</tbody>
+</table></div>
+<p>沒有任何選項可被標示為預設最佳。若 formal notice 的期限短於專業覆核所需時間，案件應啟動事故與法律應變，不得用未驗證第三方資金搶先處理。</p>
+<h3 id="74035">7.4.0.3.5 依賴與決策閘門</h3>
+<pre><code class="language-text">fact pack
+  → do-nothing baseline
+  → stress and options
+  → legal/tax/provider review
+  → client_approved
+  → institution_accepted
+  → synthetic execution
+  → reconciliation
+  → monitoring or unwind
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>閘門</th>
+<th>必要證據</th>
+<th>通過狀態</th>
+<th>Fail closed 條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 所有權與授權</td>
+<td>UBO、signatory、facility party、security provider</td>
+<td>角色一致</td>
+<td>借款人、抵押品所有人或授權人不明</td>
+</tr>
+<tr>
+<td>G2 合約</td>
+<td>完整 facility、security、notice、cure、close-out 條款</td>
+<td>律師列明可用路徑</td>
+<td>只依 relationship manager 口頭摘要</td>
+</tr>
+<tr>
+<td>G3 流動性</td>
+<td>必要支出、稅款、capital call、可用／質押現金</td>
+<td>Liquidity floor 可測試</td>
+<td>還款或追加後低於必要流動性</td>
+</tr>
+<tr>
+<td>G4 投資與產品</td>
+<td>適合度、產品理解、價格、風險及退出</td>
+<td>持牌機構獨立接受</td>
+<td>以專業客戶／高淨值身分跳過評估</td>
+</tr>
+<tr>
+<td>G5 資金與法域</td>
+<td>SoF、付款人、帳戶、外匯、稅務及申報</td>
+<td>同名資金路徑可驗證</td>
+<td>第三方過橋、拆單或來源不明</td>
+</tr>
+<tr>
+<td>G6 指示與執行</td>
+<td>認證渠道、maker-checker、provider acceptance</td>
+<td>機構正式確認</td>
+<td>Email 改帳號、非認證即時通訊或共享登入</td>
+</tr>
+<tr>
+<td>G7 對帳與退出</td>
+<td>instruction、confirmation、cash、custody、loan statement</td>
+<td>差異歸零或正式 open break</td>
+<td>未解差異卻解除 collateral 或關閉案件</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7404">7.4.0.4 逐步操作（實際操作）</h2>
+<p>以下只可使用 synthetic data 及不可成交模板。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>輸入</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鎖定 fact pack</td>
+<td>Case owner、independent checker</td>
+<td>虛構 facility、持倉、現金流及角色</td>
+<td>標示每欄來源、日期、已驗證、未知及矛盾</td>
+<td>Fact Snapshot、gap log</td>
+<td>模型與決策使用同一版本</td>
+<td>真實帳號、密碼或未遮蔽文件進入案例</td>
+</tr>
+<tr>
+<td>核對合約範圍</td>
+<td>法律顧問角色、facility owner</td>
+<td>模擬 agreement 及 annex</td>
+<td>提取 party、collateral、valuation、notice、cure、set-off、default 及 exit</td>
+<td>Contract matrix</td>
+<td>不以市場慣例取代合約</td>
+<td>缺頁、舊版、法律實體或準據法不明</td>
+</tr>
+<tr>
+<td>重做基準</td>
+<td>Risk analyst role、reconciler</td>
+<td>custody、loan、cash flow synthetic records</td>
+<td>比對 gross assets、eligible collateral、debt、cash 及 obligations</td>
+<td>Baseline workbook</td>
+<td>起點可由第三人重算</td>
+<td>以總資產代替 eligible collateral</td>
+</tr>
+<tr>
+<td>執行壓力</td>
+<td>Risk analyst role、model checker</td>
+<td>核准的教學 shock 及模型</td>
+<td>分開套用價格、haircut、FX、利息及現金流，不更改來源值</td>
+<td>Stress workbook、change log</td>
+<td>壓力缺口及敏感度可見</td>
+<td>公式錯誤、硬編碼、無獨立覆核</td>
+</tr>
+<tr>
+<td>建立 options</td>
+<td>Case owner、專業 coverage owner</td>
+<td>Baseline、stress、IPS、liquidity floor</td>
+<td>建立 A–D 選項及 do-nothing 比較，記錄依賴、殘餘風險及退出</td>
+<td>Options matrix</td>
+<td>無預設推薦或保證</td>
+<td>以預期反彈、稅務利益或未承諾資金支持選項</td>
+</tr>
+<tr>
+<td>驗證 provider</td>
+<td>Provider due-diligence owner</td>
+<td>精確法律實體、代表及活動</td>
+<td>從主管機關名錄核實資格並核對合約 counterparty</td>
+<td>Licence snapshot、contract match</td>
+<td>執行、custody 與融資實體清楚</td>
+<td>只驗證品牌或集團另一公司</td>
+</tr>
+<tr>
+<td>注入 hard stop</td>
+<td>Compliance owner、independent checker</td>
+<td>第三方臨時墊款提議及非認證訊息</td>
+<td>將 state 設為 <code>stopped</code>，禁止建立或傳送任何 payment／trade instruction</td>
+<td><code>HS-7.4-01</code>、channel log</td>
+<td>非法或不可驗證捷徑無法繼續</td>
+<td>口頭 override、拆單或先收款後補 SoF</td>
+</tr>
+<tr>
+<td>取得正式 notice</td>
+<td>Client role、provider role</td>
+<td>認證渠道及 case reference</td>
+<td>由客戶角色直接要求 provider 角色提供 synthetic calculation、deadline 及 acceptable actions</td>
+<td>Watermarked notice</td>
+<td>Case 使用正式條款而非傳聞</td>
+<td>專案代登入、代接 OTP 或 notice 無法驗證</td>
+</tr>
+<tr>
+<td>專業覆核</td>
+<td>律師、稅務顧問、持牌機構角色</td>
+<td>Fact pack、notice、options</td>
+<td>各自在法域、稅務、產品及合約範圍明示 approve、condition、reject</td>
+<td>Sign-off matrix</td>
+<td>所有 material issues 有明確結論</td>
+<td>沉默、N/A 無理由或互相衝突未解</td>
+</tr>
+<tr>
+<td>客戶決定</td>
+<td>Client maker、client checker</td>
+<td>Options、sign-offs、剩餘風險</td>
+<td>只在條件完成後記錄 synthetic choice 及最大可接受範圍</td>
+<td>Decision Log</td>
+<td>決定具事實版本、時效及 trigger</td>
+<td>先執行後補決議或一人自批</td>
+</tr>
+<tr>
+<td>模擬 provider 接受</td>
+<td>Provider role</td>
+<td>不可成交 instruction、KYC 及 acceptance criteria</td>
+<td>Provider role 獨立接受、拒絕或要求補件</td>
+<td>Institution response</td>
+<td><code>client_approved</code>不自動變成 accepted</td>
+<td>Provider 拒絕、資料過期或條件未完成</td>
+</tr>
+<tr>
+<td>模擬執行</td>
+<td>Provider role、client checker</td>
+<td>已水印的 synthetic instruction</td>
+<td>產生成功、部分成功或失敗 confirmation，不接觸真實市場</td>
+<td>Synthetic confirmation</td>
+<td>可測試狀態及失敗分支</td>
+<td>任何可成交帳號、價格、簽章或渠道出現</td>
+</tr>
+<tr>
+<td>模擬對帳</td>
+<td>Independent reconciler</td>
+<td>Instruction、confirmation、cash、custody、loan records</td>
+<td>重做多方對帳，將差異分為 cash、position、fee、debt 或 valuation</td>
+<td>Reconciliation、break log</td>
+<td>只有無差異部分可標 <code>reconciled</code></td>
+<td>用 journal adjustment 隱藏未知差異</td>
+</tr>
+<tr>
+<td>移交監測</td>
+<td>Risk owner、reporting owner</td>
+<td>最終 state、limits、open breaks、triggers</td>
+<td>建立 liquidity、collateral、covenant、provider、tax 及 exit 日曆</td>
+<td>Monitoring register</td>
+<td>每項 trigger 有 owner、頻率及 action</td>
+<td>仍有 hard stop 或無事故聯絡人</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7405">7.4.0.5 成本與風險</h2>
+<h3 id="74051">7.4.0.5.1 成本分類</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>必須記錄</th>
+<th>不可假設</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>融資</td>
+<td>利息基準、spread、default rate、commitment、提前還款、法律及 valuation 費</td>
+<td>市場利率下降或 provider 必定展期</td>
+</tr>
+<tr>
+<td>交易</td>
+<td>bid-ask、market impact、佣金、FX、settlement、borrow 及取消成本</td>
+<td>壓力市場仍有正常流動性</td>
+</tr>
+<tr>
+<td>抵押品</td>
+<td>haircut、custody、轉移、替代、集中及 opportunity cost</td>
+<td>資產市值等於可接受抵押品價值</td>
+</tr>
+<tr>
+<td>衍生品</td>
+<td>premium、spread、margin、CSA、daily valuation、termination 及 basis risk</td>
+<td>Hedge 一定被 lender 認列或完全抵銷</td>
+</tr>
+<tr>
+<td>稅務與申報</td>
+<td>出售、利息、扣繳、FX、跨境付款及 disclosure</td>
+<td>帳戶所在地決定所得來源或免稅</td>
+</tr>
+<tr>
+<td>作業</td>
+<td>緊急人力、四眼、callback、對帳、法律、incident 及 data preservation</td>
+<td>Relationship manager 可取代正式控制</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="74052">7.4.0.5.2 風險聚合</h3>
+<p>壓力不得逐項孤立分析：</p>
+<ul>
+<li>市場下跌可能同時降低資產價值及合資格抵押品。</li>
+<li>Provider 增加 haircut 可能快於資產出售或贖回速度。</li>
+<li>Margin call 可能與家庭支出、稅款、保費及 capital call 同期。</li>
+<li>FX 可能同時增加債務本幣值並降低境外資產價值。</li>
+<li>同一金融集團可能同時是 lender、custodian、dealer 及 deposit bank。</li>
+<li>強制出售可能在不利價格發生，並產生稅務、申報及重新投資問題。</li>
+<li>Hedge 會新增 counterparty、margin、basis、valuation 及 exit 風險。</li>
+</ul>
+<h2 id="7406-hard-stop">7.4.0.6 Hard stop 示範</h2>
+<p><code>事件 HS-7.4-01：</code></p>
+<p>壓力模型顯示虛構 collateral ratio 超過案例 action level。非認證即時通訊帳號自稱 provider 代表，要求在兩小時內匯款至一個新帳戶。家族成員另提議由朋友先墊付 <code>5</code> 個教學單位，再分成數筆匯入以避免延誤。</p>
+<p><code>正確處理：</code></p>
+<ol>
+<li>不回覆付款細節、不點連結、不使用訊息內帳號。</li>
+<li>將全部付款及交易 workflow 設為 <code>stopped</code>。</li>
+<li>由客戶使用合約或官方網站上的既有認證渠道獨立聯絡 provider。</li>
+<li>對照正式 facility party、帳戶、notice、callback 及授權人。</li>
+<li>保存訊息、header、時間、電話及查核結果，交由 fraud／legal／compliance owner。</li>
+<li>朋友墊款提議不得拆單或先收後查；若有真實融資目的，須作為全新第三方交易完成所有權、SoF、法律、稅務及 provider acceptance。</li>
+<li>只有正式 notice、專業覆核、客戶四眼及 institution acceptance 完整後，才可由客戶直接處理。</li>
+</ol>
+<p><code>禁止處理：</code></p>
+<ul>
+<li>因時間壓力使用新帳號或關係人傳來的付款資料。</li>
+<li>由專案人員代客登入、接 OTP、打款或下單。</li>
+<li>將朋友款項誤標為客戶自有資金。</li>
+<li>把一筆付款拆分以避開銀行、外匯、稅務或 AML 控制。</li>
+<li>刪除可疑訊息或事後改寫 Decision Log。</li>
+</ul>
+<h2 id="7407">7.4.0.7 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>失敗／回滾操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stress model 使用錯誤 haircut</td>
+<td>低估 margin 缺口</td>
+<td>凍結決策，恢復原始來源，獨立重算及版本化</td>
+</tr>
+<tr>
+<td>Provider 不接受追加資產</td>
+<td>預定 cure 無效</td>
+<td>不自行轉入；回到其他選項並取得新 acceptance</td>
+</tr>
+<tr>
+<td>資產出售未成交或部分成交</td>
+<td>缺口持續且市場風險增加</td>
+<td>停止剩餘模擬指示，更新 exposure、deadline 及 client decision</td>
+</tr>
+<tr>
+<td>Settlement delay</td>
+<td>現金未到但 provider 仍計 deficit</td>
+<td>建立 break、追蹤正式 confirmation，不以 screenshot 視為完成</td>
+</tr>
+<tr>
+<td>Hedge basis 不匹配</td>
+<td>新成本與風險但缺口未解除</td>
+<td>由持牌機構評估 unwind；保持 lender calculation 為獨立 gate</td>
+</tr>
+<tr>
+<td>Counterparty 或 custodian 失效</td>
+<td>資產、現金或資料不可用</td>
+<td>啟動 provider-failure runbook，凍結新指示並驗證替代 custody</td>
+</tr>
+<tr>
+<td>非認證付款指示</td>
+<td>欺詐及資金損失</td>
+<td>不付款；獨立 callback、保存證據並依規定通知</td>
+</tr>
+<tr>
+<td>強制處分已發生</td>
+<td>損失、稅務及申報結果不可逆</td>
+<td>不宣稱可回復；取得正式成交、重做對帳並進入 incident／legal review</td>
+</tr>
+<tr>
+<td>關係人資金未揭露</td>
+<td>AML、稅務、所有權及爭議風險</td>
+<td>拒絕入帳／退回須依 provider 指示；完整記錄，不私下沖回</td>
+</tr>
+</tbody>
+</table></div>
+<p>回滾只適用於尚未執行或仍可依法撤回的步驟。市場損失、強制出售、已到期義務或已發生稅務效果不能靠文件回滾。</p>
+<h2 id="7408">7.4.0.8 模擬交割後檢查與證據包</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evidence ID</th>
+<th>內容</th>
+<th>驗收條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E-7.4-01</code></td>
+<td>Fact pack、facility party、UBO 與授權圖</td>
+<td>借款人、抵押品所有人、控制人及 signatory 一致</td>
+</tr>
+<tr>
+<td><code>E-7.4-02</code></td>
+<td>Facility／security contract matrix</td>
+<td>完整版本、準據法、notice、cure、default 及 exit 可追溯</td>
+</tr>
+<tr>
+<td><code>E-7.4-03</code></td>
+<td>Baseline 與壓力 workbook</td>
+<td>假設、公式、來源、checker 及版本完整</td>
+</tr>
+<tr>
+<td><code>E-7.4-04</code></td>
+<td>Do-nothing 及 A–D options matrix</td>
+<td>成本、依賴、剩餘風險與不採用原因齊全</td>
+</tr>
+<tr>
+<td><code>E-7.4-05</code></td>
+<td>Provider licence／representative snapshot</td>
+<td>精確法律實體與活動符合</td>
+</tr>
+<tr>
+<td><code>E-7.4-06</code></td>
+<td><code>HS-7.4-01</code> fraud／third-party stop record</td>
+<td>無付款、無拆單、無口頭 override</td>
+</tr>
+<tr>
+<td><code>E-7.4-07</code></td>
+<td>正式 notice 及 callback log 占位證據</td>
+<td>只經認證渠道取得</td>
+</tr>
+<tr>
+<td><code>E-7.4-08</code></td>
+<td>Legal、tax、product 及 provider sign-off matrix</td>
+<td>每項為 approve、condition 或 reject，無 silent approval</td>
+</tr>
+<tr>
+<td><code>E-7.4-09</code></td>
+<td>Synthetic decision、instruction 及 confirmation</td>
+<td>無真實帳號、價格、簽章、OTP 或可成交內容</td>
+</tr>
+<tr>
+<td><code>E-7.4-10</code></td>
+<td>Cash、custody、loan 多方 reconciliation</td>
+<td>所有 break 結案或保持 open/stopped</td>
+</tr>
+<tr>
+<td><code>E-7.4-11</code></td>
+<td>Liquidity、margin、covenant、reporting 及 exit register</td>
+<td>owner、頻率、deadline、trigger 及 escalation 完整</td>
+</tr>
+</tbody>
+</table></div>
+<p>模擬執行後檢查：</p>
+<ul>
+<li>Debt、interest、fee、cash、position 及 collateral statement 使用同一 cut-off。</li>
+<li>Provider 對 cure 或處置的接受有正式證據。</li>
+<li>必要家庭流動性與其他義務沒有被 stress response 隱藏。</li>
+<li>新增 hedge、collateral 或 account 已納入 UBO、CRS、稅務及申報矩陣。</li>
+<li>Partial fill、failed settlement、forced sale 及 valuation dispute 均保留 open break。</li>
+<li>沒有以內部 spreadsheet 取代 provider 正式 calculation。</li>
+</ul>
+<h2 id="7409">7.4.0.9 退出或重評</h2>
+<p>下列任何事件使模型及決策失效：</p>
+<ul>
+<li>市價、haircut、eligible collateral、FX、利率、fee 或 facility terms 改變。</li>
+<li>Margin notice、cure period、default、set-off 或 cross-default 被觸發。</li>
+<li>新增借款、質押、guarantee、derivative、private commitment 或重大支出。</li>
+<li>法律所有人、UBO、稅務居民、CRS、授權人或 provider 改變。</li>
+<li>Provider、representative、custodian、payment channel 或 callback 資料異常。</li>
+<li>發生 partial fill、failed settlement、forced sale、fraud、cyber 或 data incident。</li>
+</ul>
+<p>退出槓桿關係時，至少取得：</p>
+<ol>
+<li>Provider 確認借款、利息、費用及其他義務已清償或明確保留。</li>
+<li>Security release、custody status 及未結交易清單。</li>
+<li>最終 cash、position、debt 及 collateral reconciliation。</li>
+<li>稅務、監管、CRS、會計及客戶報告的責任移交。</li>
+<li>交易與平台權限撤銷、資料保存及後續查詢聯絡人。</li>
+</ol>
+<p>只有上述證據完整，案件才可標為<code>closed</code>。</p>
+<h2 id="74010">7.4.0.10 術語解釋</h2>
+<p>本章直接引用 <a href="docs/terminology.html">術語表</a>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>流動性儲備</code></td>
+<td>支持必要支出、稅款、capital call、保費及 margin 的可動用資產</td>
+</tr>
+<tr>
+<td><code>槓桿</code></td>
+<td>借款或衍生品對收益與損失的放大</td>
+</tr>
+<tr>
+<td><code>保證金</code></td>
+<td>支持槓桿或衍生品曝險而交付或維持的資產</td>
+</tr>
+<tr>
+<td><code>抵押品</code></td>
+<td>依正式合約擔保義務的資產</td>
+</tr>
+<tr>
+<td><code>交易對手風險</code></td>
+<td>Lender、dealer、custodian 或其他相對方不能履約的風險</td>
+</tr>
+<tr>
+<td><code>適合度評估</code></td>
+<td>由相應資格方建立推薦合理基礎的程序</td>
+</tr>
+<tr>
+<td><code>四眼覆核</code></td>
+<td>Maker 與獨立 checker 在執行前核對</td>
+</tr>
+<tr>
+<td><code>三方對帳</code></td>
+<td>比較原始指示、provider confirmation 與落帳紀錄</td>
+</tr>
+<tr>
+<td><code>停止條件</code></td>
+<td>使受影響 workflow 必須 fail closed 的條件</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Haircut</code>及<code>collateral ratio</code>在本章只是閱讀 provider 合約及重做案例算術時的標籤，其定義與法律效果完全以實際合約及法域為準。</p>
+<h2 id="74011">7.4.0.11 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方機關</th>
+<th>文件／頁面</th>
+<th>查閱日期</th>
+<th>支持主張</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U.S. SEC Investor.gov</td>
+<td><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-29" target="_blank" rel="noopener noreferrer">Understanding Margin Accounts</a></td>
+<td><code>2026-07-23</code></td>
+<td>Margin 可放大損失、可能要求追加並允許券商依約出售資產</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td><a href="https://www.moneysense.gov.sg/investments/understanding-contracts-for-difference/" target="_blank" rel="noopener noreferrer">Understanding Contracts for Difference</a></td>
+<td><code>2026-07-23</code></td>
+<td>槓桿、margin、強制平倉、融資、FX 及 counterparty 風險</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td><a href="https://www.moneysense.gov.sg/investments/understanding-specified-investment-products/" target="_blank" rel="noopener noreferrer">Understanding Specified Investment Products</a></td>
+<td><code>2026-07-23</code></td>
+<td>複雜產品知識與客戶帳戶檢視控制</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td><a href="https://www.moneysense.gov.sg/financial-advisory-process/" target="_blank" rel="noopener noreferrer">Financial Advisory Process</a></td>
+<td><code>2026-07-23</code></td>
+<td>適合度、合理基礎、風險、費用及退出揭露</td>
+</tr>
+<tr>
+<td>MAS</td>
+<td><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">Financial Institutions Directory</a></td>
+<td><code>2026-07-23</code></td>
+<td>查核 leveraged FX、OTC derivatives 及其他精確受監管活動</td>
+</tr>
+<tr>
+<td>MAS</td>
+<td><a href="https://eservices.mas.gov.sg/rr" target="_blank" rel="noopener noreferrer">Financial Institution Representatives Register</a></td>
+<td><code>2026-07-23</code></td>
+<td>查核代表與主事機構</td>
+</tr>
+<tr>
+<td>U.S. CFTC</td>
+<td><a href="https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_MustKnowForex.html" target="_blank" rel="noopener noreferrer">Eight Things You Should Know Before Trading Forex</a></td>
+<td><code>2026-07-23</code></td>
+<td>OTC counterparty、平台、資金、槓桿及超額損失風險</td>
+</tr>
+<tr>
+<td>U.S. SEC</td>
+<td><a href="https://www.sec.gov/rules-regulations/2019/12/risk-mitigation-techniques-uncleared-security-based-swaps" target="_blank" rel="noopener noreferrer">Risk Mitigation Techniques for Uncleared Security-Based Swaps</a></td>
+<td><code>2026-07-23</code></td>
+<td>書面交易關係、portfolio reconciliation 及 dispute controls</td>
+</tr>
+<tr>
+<td>Basel Committee</td>
+<td><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Principles for the Sound Management of Operational Risk</a></td>
+<td><code>2026-07-23</code></td>
+<td>作業風險治理、控制、事件及持續營運框架</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上來源只支持一般風險與控制框架；案例中的數字、期限、合約及處置路徑全部為虛構。</p>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

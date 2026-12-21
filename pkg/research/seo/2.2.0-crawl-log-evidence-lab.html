@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.2.0 — SEO 抓取日誌證據實驗室：crawler identity、URL class 與 anomaly baseline" />
+  <title>2.2.0 — SEO 抓取日誌證據實驗室：crawler identity、URL class 與 anomaly baseline | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/2.2.0-crawl-log-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.2.0 — SEO 抓取日誌證據實驗室：crawler identity、URL class 與 anomaly baseline</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 證據邊界</a></li><li><a href="#2">2. 分類模型</a></li><li><a href="#3-fixture-schema">3. Fixture schema</a></li><li><a href="#4-anomaly">4. 分母與 anomaly</a></li><li><a href="#5-hands-on-identity-baseline">5. Hands-on：重播 identity 與 baseline</a><ul><li><a href="#1-schema">步驟 1：檢查環境與 schema</a></li><li><a href="#2-broken-negative-fixture">步驟 2：先跑 broken negative fixture</a></li><li><a href="#3-fixed-classification">步驟 3：重播 fixed classification</a></li><li><a href="#4-rollback-parity">步驟 4：執行 rollback parity</a></li><li><a href="#5-ua">步驟 5：故意注入未知 UA</a></li><li><a href="#6-production-gate">步驟 6：連接 production 前的人工 gate</a></li></ul></li><li><a href="#6">6. 常見錯誤</a></li><li><a href="#7">7. 章末檢核</a></li><li><a href="#_2">參考來源</a></li></ul>
+      </details>
+<h1 id="220-seo-crawler-identityurl-class-anomaly-baseline">2.2.0 — SEO 抓取日誌證據實驗室：crawler identity、URL class 與 anomaly baseline</h1>
+<p>版本：<code>2.2.0</code></p>
+<p>層級：實作</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.7.0-robots-txt-crawl-control-governance.html">1.7.0 — robots.txt：抓取規則、規範邊界與營運治理</a></li>
+<li><a href="1.8.0-large-site-crawl-budget-url-space.html">1.8.0 — 大型網站抓取預算與 URL 空間治理</a></li>
+</ul>
+<p>下一步：回到 <a href="1.4.0-internal-linking-page-importance.html">1.4.0 — 內部連結與頁面重要性工程</a> 修正來源，或建立 structured data、JavaScript rendering 與 CWV lab。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>把 crawler category、identity status 與 URL class 分成不同欄位，不以 User-Agent 單獨認證。</li>
+<li>依 Google current crawler categories 分開 <code>common_crawler</code>、<code>special_case_crawler</code> 與 <code>user_triggered_fetcher</code>。</li>
+<li>將 verified、spoofed、unknown request 以 fail-closed 規則分類；unknown 不可填成 Googlebot。</li>
+<li>在固定時間窗與 URL class baseline 上計算 verified request、5xx rate、cache-hit rate 與 anomaly。</li>
+<li>重播 broken／fixed／rollback fixture，理解 synthetic contract 與 live DNS、IP、Search Console evidence 的邊界。</li>
+</ol>
+<h2 id="1">1. 證據邊界</h2>
+<p>本 lab 只使用 RFC 5737 文件網段與 <code>.test</code> host 的合成 log。<code>PASS</code> 只能證明：</p>
+<ul>
+<li>CSV schema、enum、時間窗與 URL class invariant 正確。</li>
+<li>crawler registry 的 UA token、reverse DNS suffix、forward DNS IP 與 IP-range observation 能重播分類。</li>
+<li>verified request 才進入 baseline denominator；spoofed／unknown 被排除。</li>
+<li>fixed 與 rollback 產生相同 deterministic report。</li>
+</ul>
+<p><code>PASS</code> 不能證明：真實 DNS 解析、Google IP ranges 當下狀態、Google 是否實際抓取某 URL、
+Search Console 的索引狀態、排名、流量或商業結果。Production 必須保存原始 request、
+reverse DNS、forward DNS、IP-range source、時間、owner 與 retention policy，再由人工／live gate 審核。</p>
+<h2 id="2">2. 分類模型</h2>
+<p>Google current verification 文件把 crawler／fetcher 分成三類：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>category</th>
+<th>語意</th>
+<th>robots boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common_crawler</code></td>
+<td>Googlebot 等 Google common crawler</td>
+<td>自動抓取遵守 robots.txt</td>
+</tr>
+<tr>
+<td><code>special_case_crawler</code></td>
+<td>AdsBot 等特定產品 crawler</td>
+<td>依產品情境，可能遵守或不遵守</td>
+</tr>
+<tr>
+<td><code>user_triggered_fetcher</code></td>
+<td>使用者觸發的 fetcher</td>
+<td>通常不受 robots.txt 控制</td>
+</tr>
+</tbody>
+</table></div>
+<p>本站再加兩個 fail-closed category：</p>
+<ul>
+<li><code>non_google</code>：不宣稱 Google 的 request；<code>identity_status=unknown</code>。</li>
+<li><code>unknown</code>：UA 或證據不足；<code>identity_status=unknown</code>，不得計入 Google denominator。</li>
+</ul>
+<p>Identity 與 category 不可互換：</p>
+<pre><code class="language-mermaid">flowchart LR
+    UA[&quot;User-Agent token&quot;] --&gt;|&quot;候選分類&quot;| CATEGORY[&quot;crawler_category&quot;]
+    IP[&quot;source IP + reverse DNS + forward DNS + IP range&quot;] --&gt;|&quot;驗證身分&quot;| IDENTITY[&quot;identity_status&quot;]
+    CATEGORY --&gt;|&quot;verified only&quot;| BASELINE[&quot;verified baseline&quot;]
+    IDENTITY --&gt;|&quot;spoofed／unknown excluded&quot;| BASELINE
+</code></pre>
+<p>若 UA 宣稱 Google，但 reverse DNS、forward DNS 或 IP range 任一項失敗，identity 必須是
+<code>spoofed</code>；不能因 User-Agent 拼字正確而設為 <code>verified</code>。這是 request classification
+contract，不是 Google ranking signal。</p>
+<h2 id="3-fixture-schema">3. Fixture schema</h2>
+<p>三個 CSV 使用 UTF-8、固定 header 順序；唯一 normative owner 是
+<a href="docs/terminology.html#crawl-log-fixture-schemas">術語表</a>。</p>
+<pre><code class="language-text">crawler_name,ua_token,crawler_category,reverse_dns_suffix,ip_range_id,robots_behavior
+</code></pre>
+<pre><code class="language-text">request_id,timestamp,hostname,method,path,query,status,response_bytes,response_time_ms,ttfb_ms,user_agent,source_ip,reverse_dns,forward_dns_ip,ip_range_match,crawler_category,identity_status,url_class,cache_status,origin_status
+</code></pre>
+<pre><code class="language-text">window_id,window_start,window_end,hostname,url_class,min_verified_requests,max_verified_requests,max_5xx_rate,min_cache_hit_rate
+</code></pre>
+<p><code>requests.csv</code> 必須保留 raw path／query；<code>url_class</code> 是可審閱的站方 normalization，
+不是 Google 的公開分類。<code>baseline.csv</code> 的門檻是站方事前 contract，不得事後看完結果再調整。</p>
+<h2 id="4-anomaly">4. 分母與 anomaly</h2>
+<p>每個 baseline row 只納入同 hostname、同 URL class、同時間窗且 <code>identity_status=verified</code>
+的 request：</p>
+<pre><code class="language-text">verified_requests = count(identity_status == verified)
+5xx_rate = count(verified status &gt;= 500) / verified_requests
+cache_hit_rate = count(verified cache_status == hit) / count(verified cache_status in {hit, miss})
+</code></pre>
+<p><code>spoofed</code> 與 <code>unknown</code> 保留在總 log 與分類報告，但不能分母化。沒有 verified observation
+時，cache rate 使用 <code>0</code> 只代表 baseline 未達成，不代表 production 沒有 cache。</p>
+<h2 id="5-hands-on-identity-baseline">5. Hands-on：重播 identity 與 baseline</h2>
+<h3 id="1-schema">步驟 1：檢查環境與 schema</h3>
+<p>執行目的：確認使用 Python standard library，且 fixture 檔案集合與 exact headers 未漂移。</p>
+<p>操作：</p>
+<pre><code class="language-bash">cd /Users/shuk/projects/research/seo
+python3 --version
+python3 scripts/verify_docs.py
+</code></pre>
+<p>預期結果：<code>verify_docs.py</code> exit <code>0</code>；章節、lab directory、CSV headers 與 local links 完整。</p>
+<p>失敗處理：先修正 <code>DATA_SCHEMA_INVALID</code> 或 docs contract；不要修改 golden diagnostics 來隱藏 schema failure。</p>
+<p>證據產物：<code>python3 scripts/verify_docs.py</code> 的 stdout 與執行時間。</p>
+<h3 id="2-broken-negative-fixture">步驟 2：先跑 broken negative fixture</h3>
+<p>執行目的：證明分類錯誤、URL class 漂移與 baseline 超界會 fail closed。</p>
+<p>操作：</p>
+<pre><code class="language-bash">python3 scripts/verify_crawl_log_lab.py --fixture broken \
+  &gt; /tmp/seo-crawl-log-broken.txt
+diff -u labs/crawl-log/expected/broken-diagnostics.txt \
+  /tmp/seo-crawl-log-broken.txt
+test &quot;$?&quot; -eq 0
+</code></pre>
+<p>預期結果：CLI exit <code>1</code>，stdout 是 sorted unique diagnostics；至少包含 category mismatch、identity mismatch、URL class mismatch 與 baseline high。</p>
+<p>失敗處理：若 exit <code>0</code>，代表 negative test 沒有抓到根因；若 output 多出 <code>DATA_*</code>，先修 fixture schema，再檢查 semantic diagnostics。</p>
+<p>證據產物：<code>/tmp/seo-crawl-log-broken.txt</code> 與 golden diff。</p>
+<h3 id="3-fixed-classification">步驟 3：重播 fixed classification</h3>
+<p>執行目的：確認 verified、spoofed、unknown 的互斥狀態與 category matrix。</p>
+<p>操作：</p>
+<pre><code class="language-bash">python3 scripts/verify_crawl_log_lab.py --fixture fixed
+</code></pre>
+<p>預期結果：exit <code>0</code>，report 包含 <code>verified_requests=5</code>、<code>spoofed_requests=1</code>、
+<code>unknown_requests=2</code>、<code>anomalies=0</code>；<code>Googlebot</code> spoof row 不在 verified denominator。</p>
+<p>失敗處理：若 <code>LOG_IDENTITY_MISMATCH</code>，檢查 source IP、reverse DNS suffix、forward DNS IP 與 IP range observation 四者，不要只改 UA。</p>
+<p>證據產物：<a href="labs/crawl-log/expected/fixed-report.txt"><code>fixed-report.txt</code></a> 對應的 deterministic stdout。</p>
+<h3 id="4-rollback-parity">步驟 4：執行 rollback parity</h3>
+<p>執行目的：證明 last-known-good fixture 可完整回復，而不是只回復 summary。</p>
+<p>操作：</p>
+<pre><code class="language-bash">python3 scripts/verify_crawl_log_lab.py --fixture rollback
+diff -ru labs/crawl-log/fixtures/fixed labs/crawl-log/fixtures/rollback
+</code></pre>
+<p>預期結果：兩個命令都成功；rollback report 與 fixed report byte-for-byte 相同，fixture 三檔也完全相同。</p>
+<p>失敗處理：任何檔案差異都應回到完整 fixture snapshot；不要只替換 report 或 golden。</p>
+<p>證據產物：rollback stdout、<code>diff -ru</code> 結果與 commit／artifact identifier。</p>
+<h3 id="5-ua">步驟 5：故意注入未知 UA</h3>
+<p>執行目的：驗證 unknown fail-closed，防止日後把未知 crawler 轉成 Googlebot。</p>
+<p>操作：複製 <code>labs/crawl-log/fixtures/fixed</code> 到暫存目錄，將一列的 <code>user_agent</code> 改成
+<code>MysteryBot/9.9</code>，但保留 <code>crawler_category=common_crawler</code> 與 <code>identity_status=verified</code>，
+再以 verifier 的 <code>--fixture</code> 入口或等價 fixture copy 執行。</p>
+<p>預期結果：必須出現 <code>LOG_CATEGORY_MISMATCH</code> 與 <code>LOG_IDENTITY_MISMATCH</code>，且不應把該列納入 verified baseline。</p>
+<p>失敗處理：若仍為 <code>verified</code>，停止發布並修正 classifier；不要把 unknown 加入 allowlist。</p>
+<p>證據產物：mutation diff、diagnostic output、classifier 版本。</p>
+<h3 id="6-production-gate">步驟 6：連接 production 前的人工 gate</h3>
+<p>執行目的：保留 synthetic、DNS/IP、Search Console 與產品結果的證據邊界。</p>
+<p>操作：</p>
+<pre><code class="language-bash">cp labs/crawl-log/templates/evidence-bundle.md /tmp/seo-crawl-log-evidence-bundle.md
+</code></pre>
+<p>補上真實 export 的時間窗、原始 log hash、reverse／forward DNS evidence、IP-range source、
+owner、retention、CDN/WAF context 與 Search Console／URL Inspection reference；不要把 synthetic
+<code>PASS</code> 複製成 live <code>PASS</code>。</p>
+<p>預期結果：沒有 production evidence 時，decision 維持 <code>HOLD</code>；<code>NOT_AVAILABLE</code> 只用於來源不存在或無權限。</p>
+<p>失敗處理：若有人以 User-Agent 或單次 log row 宣稱 Googlebot，退回人工 gate，重新取得完整 verification chain。</p>
+<p>證據產物：完成的 evidence bundle、source hash、owner review 與 <code>HOLD</code>／<code>GO</code>／<code>ROLLBACK</code> decision record。</p>
+<h2 id="6">6. 常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯誤</th>
+<th>修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只相信 <code>user_agent</code></td>
+<td>使用 source IP、reverse DNS、forward DNS 與 IP ranges；缺證據就 spoofed／unknown</td>
+</tr>
+<tr>
+<td>把三類 Google fetcher 當同一種 bot</td>
+<td>保存 <code>crawler_category</code>，並保留 robots 行為差異</td>
+</tr>
+<tr>
+<td>unknown request 填成 Googlebot</td>
+<td>classifier fail closed，unknown 不進 verified denominator</td>
+</tr>
+<tr>
+<td>以所有 request 算 5xx／cache baseline</td>
+<td>先固定 verified denominator，再按 URL class 與時間窗計算</td>
+</tr>
+<tr>
+<td>把 log anomaly 當索引或排名結果</td>
+<td>另接 Search Console、rendering、content 與商業 evidence</td>
+</tr>
+<tr>
+<td>修改 fixed fixture 但只更新 golden</td>
+<td>fixed／rollback 必須由同一 verifier 與 byte parity 證明</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7">7. 章末檢核</h2>
+<ul>
+<li>為何 User-Agent 不足以驗證 crawler identity？</li>
+<li><code>common_crawler</code>、<code>special_case_crawler</code> 與 <code>user_triggered_fetcher</code> 的 robots boundary 有何不同？</li>
+<li><code>spoofed</code> 與 <code>unknown</code> 為何必須從 verified denominator 排除？</li>
+<li>URL class 是 Google 官方分類還是站方 normalization？</li>
+<li>為何 baseline 必須預先固定時間窗與門檻？</li>
+<li>5xx rate 與 cache-hit rate 的分母是什麼？</li>
+<li><code>unknown</code> 何時可以轉成 verified？需要哪些 live evidence？</li>
+<li>synthetic lab PASS 為何不能證明 Google 實際抓取、索引或排名？</li>
+</ul>
+<h2 id="_2">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Verify requests from Google crawlers and fetchers</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Google crawler overview</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/googlebot" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Googlebot</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawl-budget" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — Optimize your crawl budget</a></li>
+<li><a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — How Google interprets the robots.txt specification</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9309.html" target="_blank" rel="noopener noreferrer">RFC 9309 — Robots Exclusion Protocol</a></li>
+</ul>
+<p>本章的 category、URL class、baseline threshold、diagnostic code 與 rollback contract 是本站
+evidence lab 設計；一手來源只支持 Google crawler 類別、verification 方法、robots boundary
+與 crawl capacity／demand 的概念，不支持任何排名或商業保證。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

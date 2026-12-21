@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.6.0 — 內容稽核與生命週期治理：更新、合併、重新定位與淘汰" />
+  <title>1.6.0 — 內容稽核與生命週期治理：更新、合併、重新定位與淘汰 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.6.0-content-audit-lifecycle-governance.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.6.0 — 內容稽核與生命週期治理：更新、合併、重新定位與淘汰</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 發布不是內容生命週期的終點</a></li><li><a href="#2">2. 核心術語與決策邊界</a><ul><li><a href="#21">2.1 更新不等於更正</a></li><li><a href="#22-redirect">2.2 合併不等於全部 redirect 到首頁</a></li></ul></li><li><a href="#3">3. 盤點與稽核不同</a><ul><li><a href="#31-content-inventory">3.1 內容盤點 (Content inventory)</a></li><li><a href="#32-content-audit">3.2 內容稽核 (Content audit)</a></li></ul></li><li><a href="#4">4. 五層稽核模型</a></li><li><a href="#5">5. 證據時間與內容衰退</a><ul><li><a href="#51">5.1 流量下降只是症狀</a></li></ul></li><li><a href="#6">6. 更新觸發器</a><ul><li><a href="#61">6.1 外部觸發</a></li><li><a href="#62">6.2 內部觸發</a></li><li><a href="#63">6.3 風險觸發</a></li><li><a href="#64">6.4 概念混合：事件驅動治理 × 內容供應鏈</a></li></ul></li><li><a href="#7">7. 決策矩陣：不以流量單獨決定</a><ul><li><a href="#71">7.1 低流量但高價值</a></li></ul></li><li><a href="#8">8. 保留與監控</a></li><li><a href="#9">9. 實質更新</a><ul><li><a href="#91">9.1 更新層級</a></li><li><a href="#92-sitemap-lastmod">9.2 Sitemap lastmod</a></li></ul></li><li><a href="#10">10. 更正與撤回</a><ul><li><a href="#101">10.1 更正層級</a></li><li><a href="#102">10.2 重大更正流程</a></li><li><a href="#103">10.3 撤回</a></li></ul></li><li><a href="#11">11. 合併：解決契約重疊</a><ul><li><a href="#111">11.1 合併前確認</a></li><li><a href="#112">11.2 合併步驟</a></li><li><a href="#113-redirect">11.3 永久 redirect</a></li></ul></li><li><a href="#12">12. 拆分：處理任務分化</a><ul><li><a href="#121">12.1 拆分風險</a></li></ul></li><li><a href="#13">13. 重新定位</a></li><li><a href="#14-http">14. 淘汰與 HTTP 狀態</a><ul><li><a href="#141">14.1 有合適替代頁</a></li><li><a href="#142">14.2 暫時移動</a></li><li><a href="#143">14.3 沒有替代頁</a></li><li><a href="#144-soft-404">14.4 Soft 404</a></li></ul></li><li><a href="#15-noindexcanonical">15. noindex、canonical 與刪除不可混用</a><ul><li><a href="#151">15.1 常見錯誤組合</a></li></ul></li><li><a href="#16-sitemap">16. Sitemap 與內部連結同步</a></li><li><a href="#17">17. 全球內容生命週期</a><ul><li><a href="#171">17.1 來源版本更新不等於全球完成</a></li><li><a href="#172">17.2 市場級狀態</a></li></ul></li><li><a href="#18-ai">18. AI 與大規模內容稽核</a><ul><li><a href="#181">18.1 安全工作流</a></li></ul></li><li><a href="#19">19. 遷移前基線與回滾</a><ul><li><a href="#191">19.1 可回滾設計</a></li><li><a href="#192">19.2 停止門檻</a></li></ul></li><li><a href="#20">20. 驗證順序</a><ul><li><a href="#201">20.1 即時技術驗證</a></li><li><a href="#202">20.2 搜尋處理驗證</a></li><li><a href="#203">20.3 使用者與業務驗證</a></li><li><a href="#204">20.4 治理驗證</a></li></ul></li><li><a href="#21-saas">21. 混合案例：全球 SaaS 知識庫重整</a><ul><li><a href="#211">21.1 現況</a></li><li><a href="#212">21.2 稽核分類</a></li><li><a href="#213-url">21.3 URL 策略</a></li><li><a href="#214">21.4 概念混合</a></li><li><a href="#215">21.5 成功門檻</a></li></ul></li><li><a href="#22">22. 常見錯誤與修正</a><ul><li><a href="#_2">錯誤一：低流量內容全部刪除</a></li><li><a href="#_3">錯誤二：批量刪除可提高整站品質</a></li><li><a href="#_4">錯誤三：改日期就是內容更新</a></li><li><a href="#redirect">錯誤四：所有淘汰頁 redirect 首頁</a></li><li><a href="#200">錯誤五：自訂錯誤頁回 200</a></li><li><a href="#canonical">錯誤六：合併只做 canonical</a></li><li><a href="#_5">錯誤七：拆分就是複製內容</a></li><li><a href="#_6">錯誤八：搜尋流量恢復證明內容正確</a></li><li><a href="#ai">錯誤九：AI 分數直接決定刪除</a></li><li><a href="#_7">錯誤十：來源語言更新等於全球完成</a></li><li><a href="#noindex">錯誤十一：noindex 等於內容淘汰</a></li><li><a href="#rollout">錯誤十二：所有網站都用相同 rollout</a></li></ul></li><li><a href="#23">23. 本章概念總圖</a></li><li><a href="#24">24. 章末檢核</a></li><li><a href="#_8">參考來源</a></li></ul>
+      </details>
+<h1 id="160">1.6.0 — 內容稽核與生命週期治理：更新、合併、重新定位與淘汰</h1>
+<p>版本：<code>1.6.0</code></p>
+<p>層級：中階進階</p>
+<p>前置章節：<a href="1.5.0-content-quality-evidence-trust.html">1.5.0 — 內容品質、證據與信任系統</a></p>
+<p>延伸概念：前章「可追溯更新、更正、合併與淘汰」</p>
+<p>下一步：深入「SEO 衡量、實驗與因果判讀」，或延伸「大型網站內容營運與全球治理」</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>區分內容盤點 (inventory)、稽核 (audit)、更新 (refresh)、更正 (correction)、合併 (consolidation)、重新定位 (repositioning) 與淘汰 (retirement)。</li>
+<li>以頁面契約、主張證據、搜尋生命週期、使用者成果及維護風險共同判斷內容狀態。</li>
+<li>選擇保留、更新、合併、拆分、重新定位、暫停、移除或重新導向，而不是依流量單點決策。</li>
+<li>正確搭配 <code>301/308</code>、<code>302/307</code>、<code>404/410</code>、canonical、<code>noindex</code>、sitemap 與內部連結。</li>
+<li>設計可回滾的內容遷移，保存使用者路徑、URL 身分、證據來源及衡量基線。</li>
+<li>將全球市場、YMYL、AI 內容及產品資料納入更新責任。</li>
+<li>驗證內容治理結果，而不把批量刪除、改日期或短期排名變化當成品質證明。</li>
+</ol>
+<h2 id="1">1. 發布不是內容生命週期的終點</h2>
+<p>內容發布後，外部事實、產品、使用者任務及搜尋系統都會改變：</p>
+<ul>
+<li>法規、價格與產品功能更新。</li>
+<li>來源失效或新證據推翻舊結論。</li>
+<li>查詢語言及搜尋結果形態改變。</li>
+<li>多個團隊建立重疊頁面。</li>
+<li>全球版本與來源版本失去同步。</li>
+<li>工具仍可被搜尋，功能卻已停止。</li>
+<li>頁面有流量，但不再完成原本任務。</li>
+</ul>
+<p>因此內容治理 (content governance) 不是定期重寫，而是持續管理內容的責任、狀態、依賴與結果。</p>
+<pre><code class="language-mermaid">flowchart LR
+    H[&quot;需求假設&quot;] --&gt;|&quot;形成頁面契約&quot;| D[&quot;設計&quot;]
+    D --&gt;|&quot;證據與驗收通過&quot;| P[&quot;發布&quot;]
+    P --&gt;|&quot;搜尋、使用者、產品與風險資料&quot;| M[&quot;監控&quot;]
+    M --&gt;|&quot;契約仍成立&quot;| K[&quot;保留&quot;]
+    M --&gt;|&quot;事實或方法改變&quot;| U[&quot;更新／更正&quot;]
+    M --&gt;|&quot;多頁職責重疊&quot;| C[&quot;合併&quot;]
+    M --&gt;|&quot;任務分化&quot;| S[&quot;拆分&quot;]
+    M --&gt;|&quot;受眾或目的改變&quot;| R[&quot;重新定位&quot;]
+    M --&gt;|&quot;價值或能力消失&quot;| X[&quot;淘汰&quot;]
+    U --&gt;|&quot;重新驗證&quot;| M
+    C --&gt;|&quot;重新驗證&quot;| M
+    S --&gt;|&quot;重新驗證&quot;| M
+    R --&gt;|&quot;重新驗證&quot;| M
+</code></pre>
+<p>概念混合：<code>內容品質 × 搜尋生命週期 × 產品生命週期</code></p>
+<p>頁面仍回傳 <code>200</code> 不代表內容仍有效；內容正確也不代表其產品功能仍可用；功能可用也不代表目標市場仍允許或需要它。</p>
+<h2 id="2">2. 核心術語與決策邊界</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>動作</th>
+<th>定義</th>
+<th>典型觸發</th>
+<th>URL 是否通常保留</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保留 (keep)</td>
+<td>契約與證據仍有效</td>
+<td>定期檢查通過</td>
+<td>是</td>
+</tr>
+<tr>
+<td>更新 (refresh)</td>
+<td>事實、方法、範例或體驗需實質更新</td>
+<td>產品、法規、資料變化</td>
+<td>通常是</td>
+</tr>
+<tr>
+<td>更正 (correct)</td>
+<td>修復已確認錯誤</td>
+<td>回報或驗證失敗</td>
+<td>通常是</td>
+</tr>
+<tr>
+<td>合併 (consolidate)</td>
+<td>將重疊頁面整合到代表頁</td>
+<td>契約重疊、訊號分散</td>
+<td>代表頁保留</td>
+</tr>
+<tr>
+<td>拆分 (split)</td>
+<td>將互不相容任務分配到不同頁</td>
+<td>受眾、形態、更新節奏分化</td>
+<td>視遷移設計</td>
+</tr>
+<tr>
+<td>重新定位 (reposition)</td>
+<td>改變主要受眾、任務或用途</td>
+<td>產品策略或需求改變</td>
+<td>需重新評估</td>
+</tr>
+<tr>
+<td>暫停 (sunset pending)</td>
+<td>暫停推薦或發布，等待證據／替代</td>
+<td>高風險資料過期</td>
+<td>視風險處理</td>
+</tr>
+<tr>
+<td>淘汰 (retire)</td>
+<td>終止頁面或功能責任</td>
+<td>任務、能力或價值消失</td>
+<td>否或 redirect</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="21">2.1 更新不等於更正</h3>
+<ul>
+<li>更新：原內容在當時可能正確，後來情境改變。</li>
+<li>更正：內容本來就錯誤或證據不足。</li>
+</ul>
+<p>重大更正應保留透明紀錄；只覆蓋舊文可能讓已依賴它的使用者不知道風險。</p>
+<h3 id="22-redirect">2.2 合併不等於全部 redirect 到首頁</h3>
+<p>合併需要等價或合理替代頁。若沒有相應目的地，回傳正確 <code>404/410</code> 通常比把所有 URL 導向首頁更誠實，也可避免 soft 404。</p>
+<h2 id="3">3. 盤點與稽核不同</h2>
+<h3 id="31-content-inventory">3.1 內容盤點 (Content inventory)</h3>
+<p>盤點回答：<code>有哪些資產？</code></p>
+<p>基本欄位：</p>
+<pre><code class="language-text">URL
+頁面標題
+類型與頁面契約
+語言／市場
+HTTP status
+canonical
+indexability
+owner
+發布與實質更新日期
+來源與產品依賴
+搜尋資料
+任務與業務成果
+</code></pre>
+<h3 id="32-content-audit">3.2 內容稽核 (Content audit)</h3>
+<p>稽核回答：<code>每項資產是否仍應以目前形式存在？</code></p>
+<p>它需要判斷：</p>
+<ul>
+<li>契約是否清楚且仍符合需求。</li>
+<li>關鍵主張及證據是否有效。</li>
+<li>頁面在搜尋生命週期是否正常。</li>
+<li>是否和其他頁面重疊或矛盾。</li>
+<li>使用者是否能完成任務。</li>
+<li>是否有人能持續負責。</li>
+</ul>
+<p>盤點可以自動化；稽核包含領域與產品判斷，不能只靠爬蟲或模型分數完成。</p>
+<h2 id="4">4. 五層稽核模型</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>核心問題</th>
+<th>主要證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存取層</td>
+<td>頁面是否能被正確取得及處理？</td>
+<td>HTTP、渲染、canonical、索引</td>
+</tr>
+<tr>
+<td>契約層</td>
+<td>受眾、任務、範圍及結果是否清楚？</td>
+<td>頁面內容、研究、SERP</td>
+</tr>
+<tr>
+<td>證據層</td>
+<td>主張是否正確、可追溯、仍適用？</td>
+<td>來源、測試、專業審查</td>
+</tr>
+<tr>
+<td>成果層</td>
+<td>使用者及業務是否得到合理成果？</td>
+<td>搜尋、產品、轉換、支援資料</td>
+</tr>
+<tr>
+<td>治理層</td>
+<td>是否有 owner、依賴、更新與淘汰規則？</td>
+<td>責任資料、SLA、變更紀錄</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">技術正常
+≠ 契約仍有價值
+
+有搜尋流量
+≠ 主張正確
+
+內容正確
+≠ 有人持續維護
+</code></pre>
+<p>概念混合：<code>技術 SEO × 內容策略 × 風險治理</code></p>
+<h2 id="5">5. 證據時間與內容衰退</h2>
+<p>內容衰退 (content decay) 常被簡化為流量下降，但真正衰退可能發生在不同層：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>衰退類型</th>
+<th>表現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事實衰退</td>
+<td>價格、法規、版本、功能過時</td>
+</tr>
+<tr>
+<td>任務衰退</td>
+<td>使用者流程已改變</td>
+</tr>
+<tr>
+<td>證據衰退</td>
+<td>來源撤回、方法失效、樣本不再代表</td>
+</tr>
+<tr>
+<td>產品衰退</td>
+<td>CTA、工具或服務不可用</td>
+</tr>
+<tr>
+<td>架構衰退</td>
+<td>新頁出現後契約重疊、連結斷裂</td>
+</tr>
+<tr>
+<td>搜尋衰退</td>
+<td>查詢需求或結果形態改變</td>
+</tr>
+<tr>
+<td>信任衰退</td>
+<td>作者、利益、限制或更新責任不透明</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="51">5.1 流量下降只是症狀</h3>
+<pre><code class="language-mermaid">flowchart TD
+    D[&quot;搜尋流量下降&quot;] --&gt;|&quot;可能是需求變化&quot;| S[&quot;季節性或查詢量&quot;]
+    D --&gt;|&quot;可能是搜尋變化&quot;| R[&quot;排名、競爭或 SERP 形態&quot;]
+    D --&gt;|&quot;可能是供給問題&quot;| T[&quot;索引、技術或內容過時&quot;]
+    D --&gt;|&quot;可能是量測問題&quot;| A[&quot;分析設定或資料延遲&quot;]
+    S --&gt;|&quot;分頁面與查詢驗證&quot;| E[&quot;證據化診斷&quot;]
+    R --&gt;|&quot;分市場與裝置驗證&quot;| E
+    T --&gt;|&quot;檢查生命週期與契約&quot;| E
+    A --&gt;|&quot;核對資料來源&quot;| E
+</code></pre>
+<p>流量下降可能來自：</p>
+<ul>
+<li>季節性。</li>
+<li>查詢需求下降。</li>
+<li>排名或 SERP 形態改變。</li>
+<li>索引與技術問題。</li>
+<li>競爭者改善。</li>
+<li>頁面內容或產品過時。</li>
+<li>分析設定改變。</li>
+</ul>
+<p>Google 建議診斷搜尋流量下降時比較頁面與查詢類型，再對受影響內容進行品質評估，而不是直接批量刪除或重寫。</p>
+<h2 id="6">6. 更新觸發器</h2>
+<p>固定「每六個月更新一次」容易造成無意義改日期。更可靠的是事件觸發。</p>
+<h3 id="61">6.1 外部觸發</h3>
+<ul>
+<li>法律、標準或官方規範更新。</li>
+<li>研究撤回或新證據出現。</li>
+<li>市場價格、供應與競爭改變。</li>
+<li>搜尋結果出現新的任務形態。</li>
+</ul>
+<h3 id="62">6.2 內部觸發</h3>
+<ul>
+<li>產品版本、定價或流程改變。</li>
+<li>資料 schema、API 或計算公式更新。</li>
+<li>客服反覆收到同一誤解。</li>
+<li>內容 owner 或專家角色變更。</li>
+<li>另一頁建立後造成契約重疊。</li>
+</ul>
+<h3 id="63">6.3 風險觸發</h3>
+<ul>
+<li>高風險主張超過審查期限。</li>
+<li>更正或投訴達到門檻。</li>
+<li>全球市場法規與來源版本不一致。</li>
+<li>工具輸出與文件範例不同。</li>
+</ul>
+<h3 id="64">6.4 概念混合：事件驅動治理 × 內容供應鏈</h3>
+<p>內容依賴產品、資料與來源。應把依賴變更轉成更新事件，而非期待編輯人工記得所有頁面。</p>
+<h2 id="7">7. 決策矩陣：不以流量單獨決定</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>契約價值</th>
+<th>證據狀態</th>
+<th>成果</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高</td>
+<td>有效</td>
+<td>良好</td>
+<td>保留並監控</td>
+</tr>
+<tr>
+<td>高</td>
+<td>過期</td>
+<td>尚有需求</td>
+<td>更新／專業重審</td>
+</tr>
+<tr>
+<td>高</td>
+<td>有效</td>
+<td>不佳</td>
+<td>檢查發現、呈現、UX 或產品</td>
+</tr>
+<tr>
+<td>高</td>
+<td>錯誤</td>
+<td>有流量</td>
+<td>優先更正，不因流量保留錯誤</td>
+</tr>
+<tr>
+<td>重疊</td>
+<td>各自部分有效</td>
+<td>分散</td>
+<td>合併或明確分工</td>
+</tr>
+<tr>
+<td>分化</td>
+<td>各有獨立任務</td>
+<td>混亂</td>
+<td>拆分</td>
+</tr>
+<tr>
+<td>低</td>
+<td>無獨特證據</td>
+<td>無成果</td>
+<td>淘汰或合併</td>
+</tr>
+<tr>
+<td>合規必要</td>
+<td>低搜尋量</td>
+<td>必須存在</td>
+<td>保留，不以 SEO 流量判斷</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="71">7.1 低流量但高價值</h3>
+<ul>
+<li>安全操作文件。</li>
+<li>低頻高價值 B2B 規格。</li>
+<li>法務或無障礙說明。</li>
+<li>罕見但嚴重故障排除。</li>
+<li>既有客戶必要文件。</li>
+</ul>
+<p>SEO 只是價值證據之一。</p>
+<h2 id="8">8. 保留與監控</h2>
+<p>「保留」不是 no-op。通過稽核的頁面仍需：</p>
+<ul>
+<li>記錄稽核日期與證據版本。</li>
+<li>設定下一觸發事件。</li>
+<li>驗證來源、CTA 及工具。</li>
+<li>檢查全球版本同步。</li>
+<li>保留基線，避免未來無法判斷衰退。</li>
+</ul>
+<p>不要為了顯示更新而重寫已清楚、正確且穩定的內容。</p>
+<h2 id="9">9. 實質更新</h2>
+<h3 id="91">9.1 更新層級</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>範例</th>
+<th>是否改日期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>微小修正</td>
+<td>拼字、格式、失效連結</td>
+<td>通常不必宣稱大更新</td>
+</tr>
+<tr>
+<td>事實更新</td>
+<td>價格、版本、法規</td>
+<td>應記錄實質變更</td>
+</tr>
+<tr>
+<td>方法更新</td>
+<td>新樣本、測試、公式</td>
+<td>應說明方法差異</td>
+</tr>
+<tr>
+<td>契約更新</td>
+<td>受眾、任務、範圍改變</td>
+<td>需重新驗收整頁</td>
+</tr>
+<tr>
+<td>重大重建</td>
+<td>資料、產品與結論重做</td>
+<td>新日期及變更摘要合理</td>
+</tr>
+</tbody>
+</table></div>
+<p>Google 建議日期反映實質更新，不要只為看起來新鮮而修改。</p>
+<h3 id="92-sitemap-lastmod">9.2 Sitemap <code>lastmod</code></h3>
+<p><code>lastmod</code> 應反映主要內容、結構化資料或重要連結等顯著變更，不應因 copyright 或每次產生 sitemap 就設為今天。Google 只有在該值持續準確且可驗證時才可能使用它。</p>
+<p>概念混合：<code>編輯更新 × sitemap lastmod × 抓取提示</code></p>
+<h2 id="10">10. 更正與撤回</h2>
+<h3 id="101">10.1 更正層級</h3>
+<ul>
+<li>輕微：不影響結論的小錯字或數值格式。</li>
+<li>實質：影響部分步驟、比較或建議。</li>
+<li>重大：可能造成健康、財務、安全或產品傷害。</li>
+</ul>
+<h3 id="102">10.2 重大更正流程</h3>
+<pre><code class="language-mermaid">flowchart TD
+    E[&quot;確認錯誤&quot;] --&gt;|&quot;評估影響範圍&quot;| I[&quot;頁面、版本、引用與使用者&quot;]
+    I --&gt;|&quot;立即降低風險&quot;| H[&quot;暫停推薦／加警示／停用功能&quot;]
+    H --&gt;|&quot;修復主張與產品&quot;| F[&quot;更正&quot;]
+    F --&gt;|&quot;獨立重驗&quot;| V[&quot;驗證&quot;]
+    V --&gt;|&quot;通過&quot;| N[&quot;發布更正紀錄&quot;]
+    V --&gt;|&quot;失敗&quot;| H
+    N --&gt;|&quot;通知受影響 owner／市場&quot;| M[&quot;傳播&quot;]
+</code></pre>
+<h3 id="103">10.3 撤回</h3>
+<p>若核心資料或方法已失效且短期無法修復，可撤回內容，而不是保留誤導結論。撤回頁可說明原因及替代資源，但 HTTP 與索引策略需依是否仍有公共價值判斷。</p>
+<h2 id="11">11. 合併：解決契約重疊</h2>
+<h3 id="111">11.1 合併前確認</h3>
+<ul>
+<li>兩頁是否服務相同受眾與任務？</li>
+<li>是否需要相同內容形態與更新節奏？</li>
+<li>哪頁具有較完整證據、穩定 URL 及合理連結？</li>
+<li>是否有特定市場、版本或功能差異不能合併？</li>
+</ul>
+<h3 id="112">11.2 合併步驟</h3>
+<ol>
+<li>選擇代表頁及清楚頁面契約。</li>
+<li>保存各頁獨特且仍正確的內容。</li>
+<li>移除矛盾、過期與重複部分。</li>
+<li>舊 URL 以永久 redirect 指向適當代表頁。</li>
+<li>更新內部連結、canonical、sitemap、breadcrumb 與語言版本。</li>
+<li>驗證 redirect、渲染、索引及使用者路徑。</li>
+<li>對照基線觀察查詢與成果。</li>
+</ol>
+<h3 id="113-redirect">11.3 永久 redirect</h3>
+<p>Google 建議永久移動使用 <code>301</code> 或 <code>308</code>。這類 redirect 是 canonicalization 訊號，且應把使用者送到合適替代頁。</p>
+<p>概念混合：<code>內容合併 × URL 身分 × 訊號整合</code></p>
+<h2 id="12">12. 拆分：處理任務分化</h2>
+<p>拆分適用於：</p>
+<ul>
+<li>一頁同時服務初學者與專業實作者，兩者路徑互相阻礙。</li>
+<li>穩定概念與即時資料具有不同更新節奏。</li>
+<li>全球法規或產品答案真正不同。</li>
+<li>文章內容與互動工具各需獨立責任。</li>
+</ul>
+<h3 id="121">12.1 拆分風險</h3>
+<ul>
+<li>新舊頁契約仍重疊。</li>
+<li>內部連結不知道指向哪頁。</li>
+<li>canonical 誤指回原頁。</li>
+<li>查詢與外部連結訊號分散。</li>
+</ul>
+<p>拆分後應重寫每頁邊界及交叉路徑，而非複製內容後各自加標題。</p>
+<h2 id="13">13. 重新定位</h2>
+<p>重新定位是改變頁面主要用途，例如：</p>
+<pre><code class="language-text">舊：一般 CRM 定義
+新：小型非營利組織選擇 CRM 的決策工具
+</code></pre>
+<p>若任務和受眾大幅改變，需重新評估：</p>
+<ul>
+<li>原 URL 的歷史承諾是否仍相容。</li>
+<li>既有查詢與外部連結是否會被誤導。</li>
+<li>應在原 URL 重建，還是建立新頁並妥善處理舊頁。</li>
+<li>全球版本是否共享相同改變。</li>
+</ul>
+<p>URL 有歷史不代表必須承載任何新用途。</p>
+<h2 id="14-http">14. 淘汰與 HTTP 狀態</h2>
+<h3 id="141">14.1 有合適替代頁</h3>
+<p>使用永久 <code>301/308</code> 指向真正等價或能延續任務的頁面。</p>
+<h3 id="142">14.2 暫時移動</h3>
+<p>使用 <code>302/303/307</code> 表達短期改變。Google 通常會繼續把來源視為偏好的索引 URL，但其他訊號仍可能影響選擇。</p>
+<h3 id="143">14.3 沒有替代頁</h3>
+<p>使用正確 <code>404</code> 或 <code>410</code>。Google 對兩者皆按 <code>4xx</code> 處理：新 URL 不處理、已索引 URL 隨時間移除、抓取逐漸降低。</p>
+<h3 id="144-soft-404">14.4 Soft 404</h3>
+<p>頁面顯示「不存在」卻回傳 <code>200</code>，或大量淘汰 URL redirect 到無關首頁，可能被判為 soft 404。自訂錯誤頁仍應回傳正確 <code>4xx</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商品有新版等價替代</td>
+<td><code>301/308</code> 到新版</td>
+</tr>
+<tr>
+<td>商品永久消失且無替代</td>
+<td><code>404/410</code></td>
+</tr>
+<tr>
+<td>暫時缺貨但會恢復</td>
+<td>保留頁面與真實狀態，非直接刪除</td>
+</tr>
+<tr>
+<td>活動結束但有歷史價值</td>
+<td>保留摘要／結果，更新契約</td>
+</tr>
+<tr>
+<td>錯誤 URL</td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>整站維護</td>
+<td>合適暫時錯誤策略，不永久 redirect</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="15-noindexcanonical">15. <code>noindex</code>、canonical 與刪除不可混用</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>機制</th>
+<th>主要目的</th>
+<th>不適合取代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noindex</code></td>
+<td>可抓取頁面不進索引</td>
+<td>刪除內容、保密</td>
+</tr>
+<tr>
+<td>canonical</td>
+<td>在相似 URL 中提示代表版本</td>
+<td>淘汰無關內容、阻止抓取</td>
+</tr>
+<tr>
+<td><code>301/308</code></td>
+<td>永久移動到替代位置</td>
+<td>沒有等價目的地的刪除</td>
+</tr>
+<tr>
+<td><code>404/410</code></td>
+<td>資源不存在</td>
+<td>有效頁的暫時下架</td>
+</tr>
+<tr>
+<td>robots.txt</td>
+<td>管理抓取</td>
+<td>可靠移除索引與存取控制</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="151">15.1 常見錯誤組合</h3>
+<pre><code class="language-text">已刪頁 → 200 自訂錯誤頁
+所有舊頁 → 301 首頁
+重疊頁 → robots.txt 阻擋但保留索引
+淘汰頁 → canonical 到不相關分類
+noindex 頁 → robots.txt 阻擋，指令無法讀取
+</code></pre>
+<p>決策應從使用者與資源真實狀態出發，再選機制。</p>
+<h2 id="16-sitemap">16. Sitemap 與內部連結同步</h2>
+<p>Sitemap 應包含站方希望作為搜尋候選的完整 canonical URL，不應保留：</p>
+<ul>
+<li>redirect URL。</li>
+<li><code>404/410</code> URL。</li>
+<li><code>noindex</code> URL。</li>
+<li>非 canonical 重複版本。</li>
+<li>已淘汰市場或語言頁。</li>
+</ul>
+<p>Sitemap 是提示，不保證抓取或索引。內容變更還要同步：</p>
+<pre><code class="language-text">導航
+內部連結
+breadcrumb
+canonical
+hreflang
+structured data
+產品 feed
+分析與監控
+</code></pre>
+<h2 id="17">17. 全球內容生命週期</h2>
+<p>全球架構常有三種更新速度：</p>
+<pre><code class="language-text">全球核心：品牌、方法與共用產品事實
+市場層：法規、價格、供應與競爭
+語言層：術語、文化、搜尋需求與表達
+</code></pre>
+<h3 id="171">17.1 來源版本更新不等於全球完成</h3>
+<p>中央內容更新後，每個市場需判斷：</p>
+<ul>
+<li>此主張是否共享？</li>
+<li>當地來源或法規是否改變？</li>
+<li>翻譯是否仍符合產品介面？</li>
+<li>當地專家是否需重審？</li>
+<li>URL、hreflang 及替代關係是否受影響？</li>
+</ul>
+<h3 id="172">17.2 市場級狀態</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>current</td>
+<td>市場內容已驗證</td>
+</tr>
+<tr>
+<td>pending-local-review</td>
+<td>核心已更新，等待當地審查</td>
+</tr>
+<tr>
+<td>restricted</td>
+<td>當地不可提供相同答案或產品</td>
+</tr>
+<tr>
+<td>withdrawn</td>
+<td>因風險撤回</td>
+</tr>
+<tr>
+<td>retired</td>
+<td>市場版本永久淘汰</td>
+</tr>
+</tbody>
+</table></div>
+<p>概念混合：<code>全球內容 × 版本管理 × 在地責任</code></p>
+<h2 id="18-ai">18. AI 與大規模內容稽核</h2>
+<p>AI 可協助：</p>
+<ul>
+<li>抽取頁面契約與主張。</li>
+<li>找出疑似重疊與矛盾。</li>
+<li>標記失效來源及過期版本。</li>
+<li>建議需人工確認的風險群組。</li>
+</ul>
+<p>但不能獨立決定：</p>
+<ul>
+<li>高風險主張是否正確。</li>
+<li>全球法規是否適用。</li>
+<li>頁面是否具有業務或支援價值。</li>
+<li>redirect 目的是否真正等價。</li>
+<li>使用者是否因內容受到傷害。</li>
+</ul>
+<h3 id="181">18.1 安全工作流</h3>
+<pre><code class="language-mermaid">flowchart LR
+    I[&quot;內容盤點&quot;] --&gt;|&quot;自動抽取&quot;| A[&quot;契約、主張、來源與依賴&quot;]
+    A --&gt;|&quot;規則與模型標記&quot;| R[&quot;風險候選&quot;]
+    R --&gt;|&quot;領域／產品 owner 判斷&quot;| D[&quot;治理決策&quot;]
+    D --&gt;|&quot;小批次實作&quot;| C[&quot;內容與 URL 變更&quot;]
+    C --&gt;|&quot;技術及使用者驗證&quot;| V[&quot;結果&quot;]
+    V --&gt;|&quot;更新 canonical 紀錄&quot;| I
+</code></pre>
+<p>模型分類是候選，不是驗證結果。</p>
+<h2 id="19">19. 遷移前基線與回滾</h2>
+<p>批次變更前記錄：</p>
+<ul>
+<li>URL、status、canonical、indexability。</li>
+<li>主要查詢、曝光、點擊與市場。</li>
+<li>內部與重要外部連結。</li>
+<li>頁面契約及成果。</li>
+<li>redirect map。</li>
+<li>sitemap 與 hreflang 狀態。</li>
+<li>來源、結構化資料及產品依賴。</li>
+</ul>
+<h3 id="191">19.1 可回滾設計</h3>
+<ul>
+<li>大型網站可先遷移一個低風險、較穩定的 section；該測試不保證能代表整站。
+  小型及中型網站通常一次完成已核准 URL move，避免遷移狀態長期分裂。</li>
+<li>redirect map 版本化。</li>
+<li>保存舊內容與決策理由，但不公開製造重複頁。</li>
+<li>設定監控與停止門檻。</li>
+<li>分段遷移時先固定 cohort，再於低風險群組驗證；不得依結果重選 canary。</li>
+</ul>
+<h3 id="192">19.2 停止門檻</h3>
+<p>例如：</p>
+<ul>
+<li>redirect 錯誤或循環增加。</li>
+<li>重要任務完成率大幅下降。</li>
+<li>預期頁面未被發現或索引。</li>
+<li>全球版本送錯市場。</li>
+<li>高風險更正未同步。</li>
+</ul>
+<h2 id="20">20. 驗證順序</h2>
+<h3 id="201">20.1 即時技術驗證</h3>
+<ul>
+<li>status code 與 redirect destination。</li>
+<li>canonical、robots、<code>noindex</code>。</li>
+<li>內部連結及 breadcrumb。</li>
+<li>sitemap、hreflang、structured data。</li>
+<li>行動與渲染結果。</li>
+</ul>
+<h3 id="202">20.2 搜尋處理驗證</h3>
+<ul>
+<li>URL Inspection。</li>
+<li>Page indexing 報告。</li>
+<li>伺服器日誌重新抓取。</li>
+<li>Search Console 頁面及查詢變化。</li>
+</ul>
+<h3 id="203">20.3 使用者與業務驗證</h3>
+<ul>
+<li>任務完成。</li>
+<li>導航與 CTA。</li>
+<li>錯誤、支援、退款或投訴。</li>
+<li>市場與裝置差異。</li>
+</ul>
+<h3 id="204">20.4 治理驗證</h3>
+<ul>
+<li>owner 與下一觸發。</li>
+<li>更正及遷移紀錄。</li>
+<li>全球版本狀態。</li>
+<li>依賴是否可追溯。</li>
+</ul>
+<h2 id="21-saas">21. 混合案例：全球 SaaS 知識庫重整</h2>
+<h3 id="211">21.1 現況</h3>
+<ul>
+<li>三種語言共有 8,000 頁。</li>
+<li>舊版本文件仍取得大量流量。</li>
+<li>多頁使用相同標題但適用不同產品版本。</li>
+<li>所有停用功能頁 redirect 到首頁。</li>
+<li>Sitemap 每日把所有 <code>lastmod</code> 設為今天。</li>
+<li>AI 摘要頁與人工文件重疊。</li>
+</ul>
+<h3 id="212">21.2 稽核分類</h3>
+<pre><code class="language-text">保留：穩定核心概念
+更新：新版本仍延續相同任務
+更正：操作步驟已造成錯誤
+合併：AI 摘要與 canonical 文件重疊
+拆分：同頁混合 cloud 與 self-hosted 流程
+重新定位：舊版本頁轉為遷移指南
+淘汰：功能完全移除且無替代
+</code></pre>
+<h3 id="213-url">21.3 URL 策略</h3>
+<ul>
+<li>等價新版本：永久 redirect。</li>
+<li>有遷移價值：保留舊 URL，改成版本清楚的遷移契約。</li>
+<li>無替代：<code>404/410</code>，不導首頁。</li>
+<li>重疊摘要：合併到 canonical 文件並更新內部連結。</li>
+<li>暫時無當地審查：標記市場狀態，不假裝已更新。</li>
+</ul>
+<h3 id="214">21.4 概念混合</h3>
+<p><code>內容稽核 × 產品版本 × 全球在地化 × URL 遷移 × AI 去重</code></p>
+<h3 id="215">21.5 成功門檻</h3>
+<ul>
+<li>錯誤步驟與支援案件下降。</li>
+<li>redirect soft 404 下降。</li>
+<li>Sitemap <code>lastmod</code> 反映實質更新。</li>
+<li>預期版本頁承接相關查詢。</li>
+<li>全球版本具有市場 owner 與審查狀態。</li>
+<li>既有使用者可從舊文件找到正確遷移路徑。</li>
+</ul>
+<h2 id="22">22. 常見錯誤與修正</h2>
+<h3 id="_2">錯誤一：低流量內容全部刪除</h3>
+<p>修正：同時評估任務、風險、支援、合規、產品與架構價值。</p>
+<h3 id="_3">錯誤二：批量刪除可提高整站品質</h3>
+<p>修正：Google 不建議為看似新鮮或排名而大量增刪；每頁需有證據決策。</p>
+<h3 id="_4">錯誤三：改日期就是內容更新</h3>
+<p>修正：日期及 <code>lastmod</code> 只反映實質變更。</p>
+<h3 id="redirect">錯誤四：所有淘汰頁 redirect 首頁</h3>
+<p>修正：有等價替代才 redirect；否則正確 <code>404/410</code>。</p>
+<h3 id="200">錯誤五：自訂錯誤頁回 <code>200</code></h3>
+<p>修正：保留友善設計，但回傳正確 <code>4xx</code>。</p>
+<h3 id="canonical">錯誤六：合併只做 canonical</h3>
+<p>修正：同步內容、redirect、內部連結、sitemap 與版本關係。</p>
+<h3 id="_5">錯誤七：拆分就是複製內容</h3>
+<p>修正：先定義各自頁面契約、證據與任務路徑。</p>
+<h3 id="_6">錯誤八：搜尋流量恢復證明內容正確</h3>
+<p>修正：仍需事實、任務、產品及風險驗證。</p>
+<h3 id="ai">錯誤九：AI 分數直接決定刪除</h3>
+<p>修正：模型只協助分群；owner 依證據決策。</p>
+<h3 id="_7">錯誤十：來源語言更新等於全球完成</h3>
+<p>修正：市場事實、資格、產品與語言需各自驗證。</p>
+<h3 id="noindex">錯誤十一：<code>noindex</code> 等於內容淘汰</h3>
+<p>修正：它只控制索引，不處理使用者、URL、資料及治理責任。</p>
+<h3 id="rollout">錯誤十二：所有網站都用相同 rollout</h3>
+<p>修正：先依規模與依賴決定策略。大型網站可先移動穩定 section；小型及中型網站通常
+一次完成已核准 URL move。兩者都需 frozen map、基線、監控、停止門檻與回滾準備，
+並且一次只改一個主要維度。可執行 gate 見
+<a href="2.7.0-site-migration-evidence-lab.html">2.7.0 網站遷移證據實驗室</a>。</p>
+<h2 id="23">23. 本章概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    INV[&quot;內容盤點&quot;] --&gt;|&quot;提供資產清單&quot;| AUD[&quot;五層稽核&quot;]
+    AUD --&gt;|&quot;存取證據&quot;| TECH[&quot;搜尋生命週期&quot;]
+    AUD --&gt;|&quot;任務與成果&quot;| USER[&quot;使用者價值&quot;]
+    AUD --&gt;|&quot;主張與來源&quot;| EVID[&quot;證據狀態&quot;]
+    AUD --&gt;|&quot;owner 與依賴&quot;| GOV[&quot;治理狀態&quot;]
+    TECH --&gt;|&quot;共同決策&quot;| DEC[&quot;生命週期動作&quot;]
+    USER --&gt;|&quot;共同決策&quot;| DEC
+    EVID --&gt;|&quot;共同決策&quot;| DEC
+    GOV --&gt;|&quot;共同決策&quot;| DEC
+    DEC --&gt;|&quot;契約有效&quot;| KEEP[&quot;保留／更新&quot;]
+    DEC --&gt;|&quot;重疊或分化&quot;| STRUCT[&quot;合併／拆分&quot;]
+    DEC --&gt;|&quot;目的改變&quot;| REP[&quot;重新定位&quot;]
+    DEC --&gt;|&quot;價值消失&quot;| RET[&quot;淘汰&quot;]
+    STRUCT --&gt;|&quot;URL 身分處理&quot;| HTTP[&quot;Redirect／Canonical／4xx&quot;]
+    REP --&gt;|&quot;URL 身分處理&quot;| HTTP
+    RET --&gt;|&quot;URL 身分處理&quot;| HTTP
+    KEEP --&gt;|&quot;實質變更&quot;| SYNC[&quot;連結、Sitemap、版本同步&quot;]
+    HTTP --&gt;|&quot;同步&quot;| SYNC
+    SYNC --&gt;|&quot;技術、搜尋、任務及風險驗證&quot;| VAL[&quot;結果&quot;]
+    VAL --&gt;|&quot;更新盤點與觸發&quot;| INV
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">可靠內容生命週期
+= 完整資產盤點
+× 清楚頁面契約
+× 可追溯主張與證據
+× 搜尋及使用者成果
+× 正確 URL 與 HTTP 語意
+× 產品及全球版本同步
+× 小批次驗證與回滾
+× 明確 owner 與更新觸發
+</code></pre>
+<h2 id="24">24. 章末檢核</h2>
+<ul>
+<li>內容盤點與內容稽核有何不同？</li>
+<li>流量下降為何不是內容衰退的唯一證據？</li>
+<li>事件驅動更新如何優於固定改日期？</li>
+<li>何時保留、更新、更正、合併、拆分或重新定位？</li>
+<li>永久與暫時 redirect 的語意有何不同？</li>
+<li>何時應使用 <code>404/410</code> 而不是 redirect？</li>
+<li>Soft 404 如何形成？</li>
+<li><code>noindex</code>、canonical、redirect 與刪除為何不可互換？</li>
+<li>Sitemap <code>lastmod</code> 應反映哪些變更？</li>
+<li>全球版本更新需有哪些市場級狀態？</li>
+<li>AI 可協助哪些稽核工作，又不能替代哪些判斷？</li>
+<li>內容遷移前要保存哪些基線及回滾能力？</li>
+<li>如何分層驗證技術、搜尋、使用者及治理結果？</li>
+</ul>
+<h2 id="_8">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">Google Search Central — Creating helpful, reliable, people-first content</a></li>
+<li><a href="https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops" target="_blank" rel="noopener noreferrer">Google Search Central — Debugging drops in Search traffic</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects" target="_blank" rel="noopener noreferrer">Google Search Central — Redirects and Google Search</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" target="_blank" rel="noopener noreferrer">Google Search Central — Site moves with URL changes</a></li>
+<li><a href="https://developers.google.com/crawling/docs/troubleshooting/http-status-codes" target="_blank" rel="noopener noreferrer">Google Crawling Infrastructure — HTTP status codes</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" target="_blank" rel="noopener noreferrer">Google Search Central — Build and submit a sitemap</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Consolidate duplicate URLs</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/remove-information" target="_blank" rel="noopener noreferrer">Google Search Central — Remove information from Google</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9012289" target="_blank" rel="noopener noreferrer">Google Search Console Help — URL Inspection Tool</a></li>
+</ul>
+<p>本章的五層稽核、決策矩陣、市場狀態與停止門檻是站方治理模型，不是 Google 公開的
+排名公式。官方來源支持實質更新日期、準確 <code>lastmod</code>、適當 redirect、<code>4xx</code>、
+canonical、scale-aware site move 與搜尋流量診斷等具體行為；批量刪除、改日期或把
+所有舊頁導向首頁，不能自動提升內容品質。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

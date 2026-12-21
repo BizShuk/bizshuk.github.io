@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.0.0 — 國際 SEO 證據實驗室：從故障 fixture 到發布與回滾 gate" />
+  <title>2.0.0 — 國際 SEO 證據實驗室：從故障 fixture 到發布與回滾 gate | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/2.0.0-international-seo-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.0.0 — 國際 SEO 證據實驗室：從故障 fixture 到發布與回滾 gate</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1-lab">1. Lab 的問題邊界</a></li><li><a href="#2">2. 合成資料能證明什麼</a><ul><li><a href="#21">2.1 可以直接證明</a></li><li><a href="#22">2.2 不可以直接證明</a></li></ul></li><li><a href="#3-canonical-artifact">3. Canonical artifact</a></li><li><a href="#4-reciprocal-relation-strict-clique">4. Reciprocal relation 與 strict clique</a></li><li><a href="#5-canonical-verifier">5. Canonical 例外不能被 verifier 抹平</a></li><li><a href="#6-lab">6. Lab 結構</a></li><li><a href="#7-hands-on">7. Hands-on 操作</a><ul><li><a href="#1-step-1">步驟 1 (Step 1)：確認環境與資料邊界</a></li><li><a href="#2-step-2-broken-fixture">步驟 2 (Step 2)：證明 broken fixture 真的會失敗</a></li><li><a href="#3-step-3-diagnostic">步驟 3 (Step 3)：將 diagnostic 映射回根因</a></li><li><a href="#4-step-4-diff">步驟 4 (Step 4)：檢查最小修復 diff</a></li><li><a href="#5-step-5-fixed-fixture">步驟 5 (Step 5)：驗證 fixed fixture</a></li><li><a href="#6-step-6-rollback-drill">步驟 6 (Step 6)：執行 rollback drill</a></li><li><a href="#7-step-7-suite">步驟 7 (Step 7)：執行完整 suite</a></li><li><a href="#8-step-8-evidence-bundle">步驟 8 (Step 8)：完成 evidence bundle 與教材驗證</a></li></ul></li><li><a href="#8-diagnostic-code">8. Diagnostic code 不是排名因素</a></li><li><a href="#9-production">9. Production 轉換</a></li><li><a href="#10">10. 常見錯誤與修正</a><ul><li><a href="#broken-fixture-exit-1-lab">錯誤一：Broken fixture exit 1，所以 lab 壞了</a></li><li><a href="#golden-file">錯誤二：修改 golden file 讓新輸出通過</a></li><li><a href="#locale-page-alternate-clique">錯誤三：要求每個 locale page 都列完整 alternate clique</a></li><li><a href="#hreflang-target-self-canonical">錯誤四：所有 hreflang target 都必須 self-canonical</a></li><li><a href="#locale-hreflang-code">錯誤五：把產品 locale 直接當 hreflang code</a></li><li><a href="#head">錯誤六：用 HEAD 代替完整內容驗證</a></li><li><a href="#fixture-pass-seo">錯誤七：Fixture PASS 就宣稱國際 SEO 修復成功</a></li><li><a href="#search-console">錯誤八：缺 Search Console 權限就填零</a></li></ul></li><li><a href="#11">11. 退出條件</a></li><li><a href="#12">12. 章末檢核</a></li><li><a href="#_2">參考來源</a></li></ul>
+      </details>
+<h1 id="200-seo-fixture-gate">2.0.0 — 國際 SEO 證據實驗室：從故障 fixture 到發布與回滾 gate</h1>
+<p>版本：<code>2.0.0</code></p>
+<p>層級：實作整合</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.0.1-international-seo-scope.html">1.0.1 — 國際 SEO 範圍</a></li>
+<li><a href="1.0.2-url-hreflang-architecture.html">1.0.2 — URL 與 hreflang 架構</a></li>
+<li><a href="1.0.3-international-seo-market-investment.html">1.0.3 — 國際 SEO 市場投資</a></li>
+<li><a href="1.0.4-wrong-locale-page-debugging.html">1.0.4 — 錯誤地區頁面診斷</a></li>
+</ul>
+<p>進入條件：</p>
+<ul>
+<li>能區分 <code>product_locale</code>、<code>hreflang_code</code>、canonical、redirect 與 <code>x-default</code>。</li>
+<li>能在終端機從 <code>seo/</code> 根目錄執行 Python 3.9+。</li>
+<li>接受本 lab 使用合成 <code>.test</code> 資料，不能冒充 live Google、Search Console 或使用者證據。</li>
+</ul>
+<p>下一步：<a href="1.1.0-search-lifecycle.html">1.1.0 — 搜尋系統生命週期</a>，或依
+<a href="README.todo">README.todo</a>進入下一個實作深化週期。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>以同一份 canonical registry 解讀產品 locale、hreflang annotation 與 URL 身分。</li>
+<li>將 HTTP、indexability、canonical、hreflang、sitemap、redirect、content locale
+   與 cache 證據分層。</li>
+<li>執行有意失敗的 fixture，讀取穩定 diagnostic code，而不是只看檢查清單。</li>
+<li>區分 Google 的最低 reciprocal relation 與站方選擇的完整 clique policy。</li>
+<li>辨識哪些 invariant 可自動驗證，哪些仍需內容、在地、Search Console 或跨地區人工證據。</li>
+<li>驗證修正版、執行 rollback drill，並保存可審閱的 evidence bundle。</li>
+<li>以 exit code、golden diagnostics 與完成產物證明能力，不以「讀完」代替驗收。</li>
+</ol>
+<h2 id="1-lab">1. Lab 的問題邊界</h2>
+<p>既有國際 SEO 章節已說明大量規則，但文字測試案例無法回答：</p>
+<pre><code class="language-text">同一份輸入今天與下週是否得到相同判斷？
+故障資料真的會讓 gate 關閉嗎？
+修復是否只處理了症狀，卻留下另一個不一致訊號？
+回滾後是否回到已知良好狀態？
+</code></pre>
+<p>本 lab 將這些問題轉成固定資料與明確 assertion：</p>
+<pre><code class="language-mermaid">flowchart LR
+    R[&quot;Locale registry&quot;] --&gt;|&quot;定義預期狀態&quot;| E[&quot;Expected graph 與 URL contract&quot;]
+    O[&quot;Response、annotation、sitemap、request fixture&quot;] --&gt;|&quot;提供實際觀測&quot;| A[&quot;自動驗證&quot;]
+    E --&gt;|&quot;集合與欄位比較&quot;| A
+    A --&gt;|&quot;穩定 diagnostic code&quot;| D[&quot;根因與修復&quot;]
+    D --&gt;|&quot;固定修正版&quot;| F[&quot;Fixed gate&quot;]
+    F --&gt;|&quot;還原 last-known-good&quot;| B[&quot;Rollback gate&quot;]
+    M[&quot;人工與 live 證據&quot;] --&gt;|&quot;補足不可自動判斷項目&quot;| P[&quot;Publish decision&quot;]
+    B --&gt;|&quot;技術 gate 通過&quot;| P
+</code></pre>
+<h2 id="2">2. 合成資料能證明什麼</h2>
+<h3 id="21">2.1 可以直接證明</h3>
+<ul>
+<li>Fixture 是否符合宣告的 CSV schema。</li>
+<li>URL、variant 與 registry key 是否唯一。</li>
+<li>實際 status、indexability、canonical、content locale 與預期是否一致。</li>
+<li>已宣告 hreflang edge 是否 self-reference 及 reciprocal。</li>
+<li>Hreflang target 是否存在、可取得、可索引並符合 registry。</li>
+<li>Sitemap 是否只列站方規定的 canonical indexable URL。</li>
+<li>明確 locale URL 是否因 IP、header 或 cookie 被強制導走。</li>
+<li>Cache key 是否把不同 locale response 錯誤混在一起。</li>
+<li>Broken、fixed 與 rollback fixture 是否符合 golden contract。</li>
+</ul>
+<h3 id="22">2.2 不可以直接證明</h3>
+<ul>
+<li>Google 是否已抓取、處理或採用 annotations。</li>
+<li>Google-selected canonical 或實際 SERP locale。</li>
+<li>翻譯、法律、價格、供應、CTA 或支援是否適合目標市場。</li>
+<li>搜尋需求、排名、點擊或商業效果。</li>
+<li>真實 CDN、WAF、DNS、cookie、IP 或瀏覽器行為。</li>
+</ul>
+<p>因此：</p>
+<pre><code class="language-text">Lab PASS
+= fixture 的自動技術 invariant 通過
+≠ production 已正確
+≠ Google 已採用
+≠ SEO 效果已成立
+</code></pre>
+<h2 id="3-canonical-artifact">3. Canonical artifact</h2>
+<p>本專案只保留一份 locale registry schema；欄位定義以
+<a href="docs/terminology.html">中央術語表</a>為準：</p>
+<pre><code class="language-text">page_group_id
+variant_id
+product_locale
+hreflang_code
+hreflang_eligible
+url
+canonical_url
+indexable
+expected_status
+is_x_default
+annotation_method
+deployment_host
+content_owner
+technical_owner
+registry_version
+</code></pre>
+<p>幾個不可混用的關係：</p>
+<pre><code class="language-text">product_locale
+= 產品、內容與營運使用的完整 locale
+
+hreflang_code
+= 發布給支援該 annotation 的搜尋系統之代碼
+
+canonical_url
+= 站方對重複或近重複 URL 的代表版本提示
+
+x-default
+= 沒有其他語言／地區匹配時的 fallback relation
+</code></pre>
+<p><code>product_locale</code> 可以比 <code>hreflang_code</code> 更細，也可能因搜尋引擎不支援而使
+<code>hreflang_eligible=false</code>。不能把產品 locale 原封不動輸出為 annotation。</p>
+<h2 id="4-reciprocal-relation-strict-clique">4. Reciprocal relation 與 strict clique</h2>
+<p>Google 要求已宣告的 alternate relation 具有 return link，但允許只維護網站可穩定支援的
+部分關係。這表示：</p>
+<pre><code class="language-text">A → B
+必須有 B → A
+
+A、B、C、D
+不代表每一頁一定要宣告所有其他節點，才符合 Google 最低規則
+</code></pre>
+<p>大型站可把完整 clique 設為較嚴格的站方 policy，以降低不同頁面輸出集合漂移；此時必須
+在 registry、validator 與發布 gate 明確標記它是 site policy，不可誤寫成 Google
+永遠要求完整 clique。</p>
+<p>本 lab 自動驗證：</p>
+<ul>
+<li>每個 eligible source 具有 self-reference。</li>
+<li>每條已宣告 edge 都有 reciprocal return。</li>
+<li>Target 符合 registry、HTTP 與 indexability contract。</li>
+</ul>
+<p>它不把所有可能但未宣告的 edge 自動判為錯誤。</p>
+<h2 id="5-canonical-verifier">5. Canonical 例外不能被 verifier 抹平</h2>
+<p>預期獨立索引且實質翻譯的 locale variant 通常使用 self-canonical。另一方面，同語言、
+內容近乎重複的地區頁可能：</p>
+<ol>
+<li>選一個 preferred canonical。</li>
+<li>讓 locale variants 仍參加 hreflang relation。</li>
+<li>優先 canonical 到相同語言版本；沒有相同語言版本時才評估最佳替代。</li>
+</ol>
+<p>因此 lab 不內建「所有 hreflang target 必須 self-canonical」作為普遍定律。它只檢查：</p>
+<ul>
+<li>實際 canonical 是否等於 registry 事前宣告。</li>
+<li>Canonical target 是否存在且具備適合的 HTTP／indexability 狀態。</li>
+<li>人工 evidence bundle 是否說明非 self-canonical 的等價性及風險。</li>
+</ul>
+<h2 id="6-lab">6. Lab 結構</h2>
+<pre><code class="language-tree">labs/international-seo/
+├── README.md
+├── fixtures/
+│   ├── broken/
+│   ├── fixed/
+│   └── rollback/
+├── expected/
+│   └── broken-diagnostics.txt
+└── templates/
+    └── evidence-bundle.md
+</code></pre>
+<p>每個 fixture 由相同檔案組成：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>registry.csv</code></td>
+<td>預期 locale、URL、canonical、indexability 及 owner contract</td>
+</tr>
+<tr>
+<td><code>responses.csv</code></td>
+<td>實際 HTTP、canonical、語言、robots 與內容觀測</td>
+</tr>
+<tr>
+<td><code>hreflang.csv</code></td>
+<td>實際 source、code、target relation</td>
+</tr>
+<tr>
+<td><code>sitemap.txt</code></td>
+<td>發布給搜尋系統的 URL inventory</td>
+</tr>
+<tr>
+<td><code>requests.csv</code></td>
+<td>不同 IP、Accept-Language、cookie 與 cache 情境的實際結果</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>broken/</code> 是有意失敗的教學輸入；<code>fixed/</code> 是 last-known-good；<code>rollback/</code> 必須與
+<code>fixed/</code> 相同，才能證明 rollback drill 真正回復同一狀態。</p>
+<h2 id="7-hands-on">7. Hands-on 操作</h2>
+<p>以下命令都從 <code>seo/</code> 根目錄執行。</p>
+<h3 id="1-step-1">步驟 1 (Step 1)：確認環境與資料邊界</h3>
+<p><code>執行目的</code></p>
+<p>確認 Python 版本、工作目錄及 fixture 類型，避免把合成結果當成 production 證據。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">python3 --version
+python3 scripts/verify_international_seo_lab.py --help
+find labs/international-seo -maxdepth 3 -type f | sort
+</code></pre>
+<p><code>預期結果</code></p>
+<ul>
+<li>Python 為 <code>3.x</code>。</li>
+<li>Help 列出 <code>broken</code>、<code>fixed</code>、<code>rollback</code> 及完整 suite 的用途。</li>
+<li>Fixture、golden diagnostics 及 evidence template 都存在。</li>
+</ul>
+<p><code>失敗處理</code></p>
+<ul>
+<li>找不到 Python：安裝 Python 3.9+ 後再進行，不改寫腳本以依賴非標準套件。</li>
+<li>找不到檔案：停止；先執行 <code>python3 scripts/verify_docs.py</code> 找出缺件。</li>
+<li>若準備改用真站：另建 production runbook；不可覆蓋本 lab fixture。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>在 evidence bundle 記錄 Python 版本、commit 或 workspace snapshot 及
+<code>evidence_mode=synthetic_fixture</code>。</p>
+<h3 id="2-step-2-broken-fixture">步驟 2 (Step 2)：證明 broken fixture 真的會失敗</h3>
+<p><code>執行目的</code></p>
+<p>驗證 gate 能偵測預先植入的故障，而不是對任何輸入都回報成功。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture broken
+</code></pre>
+<p><code>預期結果</code></p>
+<ul>
+<li>每個 diagnostic 使用穩定的 <code>CODE|subject</code> 格式。</li>
+<li>Stdout 僅包含排序且不重複的 diagnostics，並與 golden file byte-for-byte 相同。</li>
+<li>Stderr 為空。</li>
+<li>Process exit code 為 <code>1</code>。</li>
+</ul>
+<p>此失敗是預期行為。若要同時顯示 exit code：</p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture broken; test &quot;$?&quot; -eq 1
+</code></pre>
+<p><code>失敗處理</code></p>
+<ul>
+<li>Exit <code>0</code>：fail closed；validator 沒有保護 broken contract，不得進入修復步驟。</li>
+<li>Exit 非 <code>1</code>：先處理 schema、I/O 或程式錯誤；它不是預期 domain failure。</li>
+<li>Diagnostic 與 golden set 不同：執行完整 suite，由 exact-set comparison 列出
+  missing／unexpected codes。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>保存 stdout、exit code 及
+<code>labs/international-seo/expected/broken-diagnostics.txt</code> 的版本。</p>
+<h3 id="3-step-3-diagnostic">步驟 3 (Step 3)：將 diagnostic 映射回根因</h3>
+<p><code>執行目的</code></p>
+<p>避免看到一組紅燈就同時改動所有 annotation；先建立 observation → violated
+contract → root cause → minimum fix 關係。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture broken \
+  &gt; /tmp/seo-international-broken.txt 2&gt;&amp;1
+diff -u labs/international-seo/expected/broken-diagnostics.txt \
+  /tmp/seo-international-broken.txt
+</code></pre>
+<p><code>預期結果</code></p>
+<p><code>diff</code> 沒有輸出且 exit code 為 <code>0</code>。接著每個 case 至少能回答：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>哪個 URL／edge／request 失敗？</td>
+<td>Diagnostic subject</td>
+</tr>
+<tr>
+<td>違反哪個 invariant？</td>
+<td>Diagnostic code</td>
+</tr>
+<tr>
+<td>是 expected 還是 actual 錯？</td>
+<td>Registry 與 observation diff</td>
+</tr>
+<tr>
+<td>最小修復在哪一層？</td>
+<td>Generator、routing、cache、sitemap 或 registry</td>
+</tr>
+<tr>
+<td>哪個人工證據仍未取得？</td>
+<td>Evidence bundle manual gate</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>失敗處理</code></p>
+<ul>
+<li>同一 subject 出現多個 code：保留全部；它可能是共同根因造成的多層症狀。</li>
+<li>無法由 fixture 判定內容等價性：標記 <code>manual_required</code>，不可猜測。</li>
+<li>為消除紅燈而改 expected registry：必須提供需求、owner 及 version change；
+  否則視為竄改測試。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>完成 evidence bundle 的 <code>Diagnostic ledger</code>。</p>
+<h3 id="4-step-4-diff">步驟 4 (Step 4)：檢查最小修復 diff</h3>
+<p><code>執行目的</code></p>
+<p>確認修正版只改變故障所需的 registry、response、annotation、sitemap 或 request
+欄位，沒有偷偷放寬 verifier。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">diff -ru labs/international-seo/fixtures/broken \
+  labs/international-seo/fixtures/fixed
+</code></pre>
+<p><code>預期結果</code></p>
+<p>Diff 應能逐項映射到 golden diagnostics；腳本本身與 expected contract 不應為了讓
+fixed 通過而降低條件。</p>
+<p><code>失敗處理</code></p>
+<ul>
+<li>出現與 case 無關的內容變更：縮小修復。</li>
+<li>只改 golden file、未改根因：拒絕。</li>
+<li>需要改 registry contract：提高 <code>registry_version</code> 並重新完成人工簽核。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>在 evidence bundle 記錄變更檔、case ID、owner、理由與 rollback source。</p>
+<h3 id="5-step-5-fixed-fixture">步驟 5 (Step 5)：驗證 fixed fixture</h3>
+<p><code>執行目的</code></p>
+<p>證明最小修復使所有自動 invariant 通過。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果</code></p>
+<p>Stdout 與 stderr 都為空，process exit code 為 <code>0</code>。成功 fixture 採安靜成功
+(silent success)，完整摘要留給步驟 7 的 suite。</p>
+<p><code>失敗處理</code></p>
+<ul>
+<li>有任何 diagnostic：不發布；回到步驟 3，以 subject 定位未修復或新引入問題。</li>
+<li>Schema 失敗：不要把空欄位補成任意值；回到 canonical field definition。</li>
+<li>只有外部／人工 gate 未完成：自動 gate 可標 <code>PASS</code>，publish decision 必須保持
+  <code>HOLD</code>。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>保存 fixed stdout、exit code 與 registry version。</p>
+<h3 id="6-step-6-rollback-drill">步驟 6 (Step 6)：執行 rollback drill</h3>
+<p><code>執行目的</code></p>
+<p>證明「可以回滾」不是文件承諾，而是能回到 byte-equivalent last-known-good 並重跑
+同一 verifier。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture rollback
+diff -ru labs/international-seo/fixtures/fixed \
+  labs/international-seo/fixtures/rollback
+</code></pre>
+<p><code>預期結果</code></p>
+<ul>
+<li>Rollback verifier 的 stdout 與 stderr 都為空，exit code 為 <code>0</code>。</li>
+<li><code>diff</code> 沒有輸出且 exit code 為 <code>0</code>。</li>
+</ul>
+<p><code>失敗處理</code></p>
+<ul>
+<li>檔案不相同但 verifier 通過：rollback evidence 仍失敗；查明未被 invariant
+  覆蓋的 drift。</li>
+<li>檔案相同但 verifier 失敗：validator 或環境不具決定性，停止發布。</li>
+<li>真站無法即時撤回搜尋系統已處理結果：記錄它是 recovery latency，不把部署回復
+  與搜尋回復混為一談。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>完成 evidence bundle 的 <code>Rollback drill</code>。</p>
+<h3 id="7-step-7-suite">步驟 7 (Step 7)：執行完整 suite</h3>
+<p><code>執行目的</code></p>
+<p>一次驗證 negative test、fixed gate、rollback gate 與 golden set，避免只挑成功命令。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py
+</code></pre>
+<p><code>預期結果</code></p>
+<pre><code class="language-text">broken diagnostics: PASS
+fixed diagnostics: PASS
+rollback diagnostics: PASS
+rollback byte equivalence: PASS
+verification: PASS
+</code></pre>
+<p>Process exit code 為 <code>0</code>。</p>
+<p><code>失敗處理</code></p>
+<ul>
+<li>Missing diagnostics：negative test 失去覆蓋。</li>
+<li>Unexpected diagnostics：fixture、validator 或 contract 發生未審查漂移。</li>
+<li>Fixed／rollback 非零：停止，不能用 suite summary 掩蓋個別失敗。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>保存完整 suite stdout；它是 lab 技術驗收的主要機器證據。</p>
+<h3 id="8-step-8-evidence-bundle">步驟 8 (Step 8)：完成 evidence bundle 與教材驗證</h3>
+<p><code>執行目的</code></p>
+<p>將機器 gate、人工判斷、外部 observation、決策及限制組成單一可審閱成果。</p>
+<p><code>操作</code></p>
+<pre><code class="language-bash">cp labs/international-seo/templates/evidence-bundle.md \
+  /tmp/international-seo-evidence-bundle.md
+python3 scripts/verify_docs.py
+</code></pre>
+<p>填寫 bundle 後，不將包含私有 URL、cookie、IP、使用者資料或 Search Console export
+的 production evidence 提交到本公開教材。</p>
+<p><code>預期結果</code></p>
+<ul>
+<li><code>verify_docs.py</code> exit <code>0</code>。</li>
+<li>Bundle 不留未解釋 placeholder。</li>
+<li>每個自動 code 都有 root cause、minimum fix、owner 及 rollback reference。</li>
+<li>每個 manual／live gate 都是 <code>PASS</code>、<code>FAIL</code>、<code>HOLD</code> 或 <code>NOT_AVAILABLE</code>，
+  不把缺資料填為零。</li>
+</ul>
+<p><code>失敗處理</code></p>
+<ul>
+<li>教材驗證失敗：依列出的檔案與規則修復後重跑。</li>
+<li>人工 gate 缺失：決策保持 <code>HOLD</code>；技術 PASS 不能覆蓋它。</li>
+<li>Production evidence 含敏感資料：停止提交，改存授權資料室並只保留去識別摘要。</li>
+</ul>
+<p><code>證據產物</code></p>
+<p>一份完成的 evidence bundle，以及兩個成功驗證命令的輸出。</p>
+<h2 id="8-diagnostic-code">8. Diagnostic code 不是排名因素</h2>
+<p>本 lab 的 code 是站方工程與教學 contract，例如：</p>
+<pre><code class="language-text">HTTP_*
+CANONICAL_*
+HREFLANG_*
+SITEMAP_*
+LOCALE_*
+CACHE_*
+DATA_*
+</code></pre>
+<p>它們的目的，是讓同一故障在 CI、review 與 incident 中可穩定溝通。它們不是 Google
+公開的 ranking signal，也不代表每一種 Google processing outcome。</p>
+<p>新增 code 時必須：</p>
+<ol>
+<li>指向單一可檢查 invariant。</li>
+<li>提供 broken fixture。</li>
+<li>提供最小 fixed fixture。</li>
+<li>加入 golden set。</li>
+<li>說明 automated／manual boundary。</li>
+<li>不以 diagnostic 數量直接計算 SEO 分數。</li>
+</ol>
+<h2 id="9-production">9. Production 轉換</h2>
+<p>Lab artifact 轉成 production evidence 時，資料來源應替換為：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lab fixture</th>
+<th>Production evidence</th>
+<th>不能推論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>registry.csv</code></td>
+<td>CMS／localization registry snapshot</td>
+<td>實際 response 已部署</td>
+</tr>
+<tr>
+<td><code>responses.csv</code></td>
+<td>GET headers/body、rendered evidence</td>
+<td>Google 已採用</td>
+</tr>
+<tr>
+<td><code>hreflang.csv</code></td>
+<td>HTML／HTTP header／sitemap parser output</td>
+<td>完整 clique 必然必要</td>
+</tr>
+<tr>
+<td><code>sitemap.txt</code></td>
+<td>實際 sitemap snapshot</td>
+<td>URL 已索引</td>
+</tr>
+<tr>
+<td><code>requests.csv</code></td>
+<td>跨情境 request matrix、CDN/WAF evidence</td>
+<td>模擬 UA 是 Googlebot</td>
+</tr>
+<tr>
+<td>Fixed PASS</td>
+<td>Canary／production technical gate</td>
+<td>排名或營收改善</td>
+</tr>
+</tbody>
+</table></div>
+<p>Production 至少再補：</p>
+<ul>
+<li>Verified Google crawler／fetcher request 分類。</li>
+<li>URL Inspection indexed evidence；live test 不用來預測 Google-selected canonical。</li>
+<li>目標市場的真實 IP、header、cookie 及無狀態 request。</li>
+<li>在地內容、產品、法規、價格、CTA 與 owner 簽核。</li>
+<li>預定觀察窗口內的 Search Console、server log、任務與商業 outcome。</li>
+</ul>
+<h2 id="10">10. 常見錯誤與修正</h2>
+<h3 id="broken-fixture-exit-1-lab">錯誤一：Broken fixture exit <code>1</code>，所以 lab 壞了</h3>
+<p>修正：Negative fixture 必須失敗；完整 suite 會驗證它是否以正確 code 失敗。</p>
+<h3 id="golden-file">錯誤二：修改 golden file 讓新輸出通過</h3>
+<p>修正：先判斷 contract 是否真的改變；沒有 version、owner 與理由時，不得改 expected。</p>
+<h3 id="locale-page-alternate-clique">錯誤三：要求每個 locale page 都列完整 alternate clique</h3>
+<p>修正：Google 最低要求是已宣告 relation 的 reciprocal return；完整 clique 是可選的站方
+一致性政策。</p>
+<h3 id="hreflang-target-self-canonical">錯誤四：所有 hreflang target 都必須 self-canonical</h3>
+<p>修正：獨立翻譯版本通常如此；同語言近重複地區頁需保留 preferred canonical 例外，
+並以 registry 及人工等價性證據管理。</p>
+<h3 id="locale-hreflang-code">錯誤五：把產品 locale 直接當 hreflang code</h3>
+<p>修正：分開保存 <code>product_locale</code>、<code>hreflang_code</code> 與 <code>hreflang_eligible</code>。</p>
+<h3 id="head">錯誤六：用 HEAD 代替完整內容驗證</h3>
+<p>修正：HTML canonical／hreflang 與內容語言需要 GET body；HTTP <code>Link</code> 或 canonical
+header 則檢查 GET response headers。HEAD 沒有 body，不能取代兩者的完整 GET 證據；
+rendered evidence 還需真實 renderer 或 URL Inspection。</p>
+<h3 id="fixture-pass-seo">錯誤七：Fixture PASS 就宣稱國際 SEO 修復成功</h3>
+<p>修正：它只完成自動技術 gate；live、人工、搜尋處理及 outcome 仍需各自證據。</p>
+<h3 id="search-console">錯誤八：缺 Search Console 權限就填零</h3>
+<p>修正：使用 <code>NOT_AVAILABLE</code> 或 <code>HOLD</code>；零是觀測值，不是缺資料代碼。</p>
+<h2 id="11">11. 退出條件</h2>
+<p>只有全部符合才算完成：</p>
+<ul>
+<li>[ ] 能說明 canonical registry 每個欄位的責任與 owner。</li>
+<li>[ ] Broken fixture 以預期 diagnostic set 及 exit <code>1</code> 失敗。</li>
+<li>[ ] 能把每個 diagnostic 映射到 root cause 與 minimum fix。</li>
+<li>[ ] Fixed fixture 零 diagnostic 且 exit <code>0</code>。</li>
+<li>[ ] Rollback fixture 與 fixed byte-equivalent，並通過同一 verifier。</li>
+<li>[ ] 完整 suite 最後輸出 <code>verification: PASS</code>。</li>
+<li>[ ] <code>python3 scripts/verify_docs.py</code> 通過。</li>
+<li>[ ] Evidence bundle 已填寫 automated、manual、live、rollback 及 decision 狀態。</li>
+<li>[ ] 沒有把 fixture 結果宣稱為 Google-selected canonical、索引、排名或商業成果。</li>
+<li>[ ] 沒有把敏感 production evidence 提交至教材。</li>
+</ul>
+<h2 id="12">12. 章末檢核</h2>
+<ul>
+<li>為何 <code>product_locale</code> 與 <code>hreflang_code</code> 必須分開？</li>
+<li><code>x-default</code> 與通用語言頁有何不同？</li>
+<li>Reciprocal subset 與 strict clique 分別是什麼？</li>
+<li>何時 non-self canonical locale variant 不應被自動判為錯誤？</li>
+<li>Broken fixture 的非零 exit code 為何是成功的 negative-test 證據？</li>
+<li>Golden diagnostic set 可以在什麼條件下改動？</li>
+<li>為何 GET、rendered evidence 與 URL Inspection 不能互相取代？</li>
+<li>Lab PASS 能證明什麼，又不能證明什麼？</li>
+<li>Production rollback 為何同時有部署回復與搜尋處理回復兩種時間？</li>
+<li>缺少 Search Console 或跨地區證據時，決策狀態應如何表示？</li>
+</ul>
+<h2 id="_2">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/specialty/international/localized-versions" target="_blank" rel="noopener noreferrer">Google Search Central — Tell Google about localized versions of your page</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites" target="_blank" rel="noopener noreferrer">Google Search Central — Managing multi-regional and multilingual sites</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/international/locale-adaptive-pages" target="_blank" rel="noopener noreferrer">Google Search Central — How Google crawls locale-adaptive pages</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Canonicalization</a></li>
+<li><a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests" target="_blank" rel="noopener noreferrer">Google for Developers — Verify requests from Google crawlers and fetchers</a></li>
+<li><a href="https://support.google.com/webmasters/answer/9012289" target="_blank" rel="noopener noreferrer">Google Search Console Help — URL Inspection Tool</a></li>
+<li><a href="https://support.google.com/webmasters/answer/12474899" target="_blank" rel="noopener noreferrer">Google Search Console Help — International Targeting report deprecated</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2606.html" target="_blank" rel="noopener noreferrer">RFC 2606 — Reserved Top Level DNS Names</a></li>
+</ul>
+<p>本 lab 的 schema、diagnostic code、golden set 與 strict policy 是站方教學及工程
+contract，不是 Google ranking formula。Google 官方來源支持 localized relation、
+canonical、locale-adaptive crawling 與工具邊界；真實網站仍須取得當下 production、
+搜尋處理、在地品質與使用者成果證據。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

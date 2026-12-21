@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.0.2 — URL 與 hreflang 架構：實作規格與測試案例" />
+  <title>1.0.2 — URL 與 hreflang 架構：實作規格與測試案例 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/1.0.2-url-hreflang-architecture.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.0.2 — URL 與 hreflang 架構：實作規格與測試案例</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#1">1. 先區分官方事實與站方模型</a></li><li><a href="#2-locale-url">2. 先定義 locale，再選 URL</a><ul><li><a href="#21">2.1 四個維度</a></li><li><a href="#22">2.2 何時只用語言</a></li><li><a href="#23-region">2.3 何時加入 region</a></li></ul></li><li><a href="#3-bcp-47-google">3. BCP 47 與 Google 支援範圍</a></li><li><a href="#4-url">4. URL 架構比較</a><ul><li><a href="#41-cctld">4.1 ccTLD</a></li><li><a href="#42-subdomain">4.2 Subdomain</a></li><li><a href="#43-subdirectory">4.3 Subdirectory</a></li><li><a href="#44-parameters">4.4 Parameters</a></li></ul></li><li><a href="#5-url">5. URL 決策模型</a></li><li><a href="#6-hreflang">6. Hreflang 關係模型</a><ul><li><a href="#61-return-links">6.1 Return links</a></li><li><a href="#62-self-reference">6.2 Self-reference</a></li><li><a href="#63">6.3 子集合</a></li></ul></li><li><a href="#7-x-default">7. x-default</a></li><li><a href="#8-canonical-hreflang">8. Canonical 與 hreflang 分工</a><ul><li><a href="#81-locale-duplicate">8.1 Locale 內 duplicate</a></li><li><a href="#82">8.2 同語言近重複地區頁例外</a></li><li><a href="#83">8.3 正確順序</a></li></ul></li><li><a href="#9-html">9. HTML 實作</a></li><li><a href="#10-http-link-header">10. HTTP Link header</a></li><li><a href="#11-xml-sitemap">11. XML sitemap</a></li><li><a href="#12">12. 多來源一致性</a></li><li><a href="#13-locale-registry">13. Locale registry</a></li><li><a href="#14-html-lang-hreflang">14. HTML lang 與 hreflang</a></li><li><a href="#15-redirect-locale-adaptation">15. Redirect 與 locale adaptation</a><ul><li><a href="#151-geo-distributed-crawl">15.1 Geo-distributed crawl 邊界</a></li></ul></li><li><a href="#16-global-hosts">16. Global hosts</a></li><li><a href="#17-deployment-matrix">17. Deployment matrix</a></li><li><a href="#18">18. 發布順序</a><ul><li><a href="#181">18.1 發布狀態流程</a></li></ul></li><li><a href="#19-ci">19. CI 靜態驗證</a></li><li><a href="#20-graph">20. Graph 驗證</a></li><li><a href="#21-tag-url">21. 測試案例：Tag 與 URL</a></li><li><a href="#22-graph">22. 測試案例：Graph</a></li><li><a href="#23-canonical">23. 測試案例：Canonical</a></li><li><a href="#24-redirect-http">24. 測試案例：Redirect 與 HTTP</a></li><li><a href="#25">25. 測試案例：標記來源與多主機</a></li><li><a href="#26">26. 上線驗證</a></li><li><a href="#27">27. 監控</a><ul><li><a href="#271-gate-live-observation">27.1 自動 gate 與 live observation</a></li></ul></li><li><a href="#28-hands-on-seo">28. Hands-on：執行國際 SEO 證據實驗室</a><ul><li><a href="#281">28.1 前置條件</a></li><li><a href="#282">28.2 命令與預期輸出</a></li><li><a href="#283">28.3 自動與人工邊界</a></li><li><a href="#284">28.4 失敗、回滾與退出</a></li></ul></li><li><a href="#29">29. 常見錯誤</a></li><li><a href="#30">30. 概念總圖</a></li><li><a href="#31">31. 章末檢核</a></li><li><a href="#_2">參考來源</a></li></ul>
+      </details>
+<h1 id="102-url-hreflang">1.0.2 — URL 與 hreflang 架構：實作規格與測試案例</h1>
+<p>版本：<code>1.0.2</code></p>
+<p>層級：初階實務</p>
+<p>前置章節：</p>
+<ul>
+<li><a href="1.0.1-international-seo-scope.html">1.0.1 — 國際 SEO 入門</a></li>
+<li><a href="1.0.3-international-seo-market-investment.html">1.0.3 — 國際 SEO 市場優先順序與投資決策</a></li>
+</ul>
+<p>進入條件：目標市場已通過市場資格 gate；產品、法規、供應、客服及 owner
+可以支持即將建立的版本。</p>
+<p>學習情境：技術團隊導入</p>
+<p>真實任務：選擇 URL 與 <code>hreflang</code> 架構</p>
+<p>合適內容：實作規格與測試案例</p>
+<p>下一步：<a href="1.0.4-wrong-locale-page-debugging.html">1.0.4 — 錯誤地區頁面診斷</a>，
+再進入 <a href="2.0.0-international-seo-evidence-lab.html">2.0.0 — 國際 SEO 證據實驗室</a>。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>依市場、產品、法規與部署需求選擇 ccTLD、subdomain、subdirectory 或 parameters。</li>
+<li>區分 language、script、region 與 user location。</li>
+<li>建立受 Google 支援的 <code>hreflang</code> 值。</li>
+<li>正確設計 self-reference、return links、<code>x-default</code> 與 canonical。</li>
+<li>在 HTML、HTTP header 或 XML sitemap 中選擇可維護的標記方式。</li>
+<li>確保多種標記來源的 alternate graph 一致。</li>
+<li>避免 Geo-IP、<code>Accept-Language</code> 或 cookie redirect 阻礙存取。</li>
+<li>建立 deployment matrix、CI 測試、發布驗證及監控。</li>
+<li>區分 Google 最低規則、站方較嚴格政策與本機 fixture 能證明的範圍。</li>
+</ol>
+<h2 id="1">1. 先區分官方事實與站方模型</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>定義</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>官方事實</td>
+<td>Google、RFC、W3C、IANA 或 Sitemap protocol 記載的行為</td>
+<td>Return links、absolute URL、BCP 47</td>
+</tr>
+<tr>
+<td>站方模型</td>
+<td>團隊為降低錯誤建立的治理制度</td>
+<td>Locale registry、graph parity、deployment matrix</td>
+</tr>
+</tbody>
+</table></div>
+<p>以下不是 Google 公開排名公式：</p>
+<ul>
+<li>ccTLD 一定比 subdirectory 排名高。</li>
+<li>hreflang 數量越多，排名越高。</li>
+<li>HTML、HTTP header 與 sitemap 同時使用可累加效果。</li>
+<li>IP redirect 可取代獨立 locale URL。</li>
+<li>hreflang 正確就保證指定國家顯示指定頁面。</li>
+<li>CDN 位於目標國家可取代內容與 URL 訊號。</li>
+</ul>
+<pre><code class="language-text">hreflang
+= 語言／地區替代版本關係
+≠ 翻譯品質
+≠ canonical
+≠ 存取控制
+≠ 排名保證
+</code></pre>
+<h2 id="2-locale-url">2. 先定義 locale，再選 URL</h2>
+<p>本章只為已通過市場資格 gate 的版本設計技術架構。若需求、交付能力、法規或
+owner 仍未確定，先回到 <code>1.0.3</code> 的 <code>Prepare</code>、<code>Observe</code> 或 <code>Exclude</code> 決策，
+不要用 URL 或 hreflang 先創造尚未成立的市場承諾。</p>
+<h3 id="21">2.1 四個維度</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>維度</th>
+<th>定義</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>使用者閱讀的語言</td>
+<td><code>en</code>、<code>fr</code>、<code>zh</code></td>
+</tr>
+<tr>
+<td>Script</td>
+<td>同一語言的書寫系統</td>
+<td><code>Hant</code>、<code>Hans</code>、<code>Latn</code></td>
+</tr>
+<tr>
+<td>Region</td>
+<td>語言在特定地區的版本</td>
+<td><code>en-US</code>、<code>fr-CA</code></td>
+</tr>
+<tr>
+<td>Location</td>
+<td>使用者當下所在地</td>
+<td>IP、帳戶、配送位置</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">en-GB = 英語的英國區域版本
+≠ 只有人在英國才能閱讀
+
+zh-Hant = 使用繁體書寫系統的中文
+≠ 台灣市場的完整產品契約
+</code></pre>
+<h3 id="22">2.2 何時只用語言</h3>
+<p>適用：</p>
+<ul>
+<li>各國產品、價格、法規、供應與 CTA 相同。</li>
+<li>單一語言頁可合理服務多地區。</li>
+<li>團隊無法長期維護地區差異。</li>
+</ul>
+<pre><code class="language-text">/en/ → hreflang=&quot;en&quot;
+/fr/ → hreflang=&quot;fr&quot;
+</code></pre>
+<h3 id="23-region">2.3 何時加入 region</h3>
+<p>適用：</p>
+<ul>
+<li>產品、貨幣、稅務、配送或法規不同。</li>
+<li>拼字、術語、客服或流程有實質差異。</li>
+<li>每個版本有獨立契約與 owner。</li>
+</ul>
+<pre><code class="language-text">/en-us/ → en-US
+/en-gb/ → en-GB
+/fr-ca/ → fr-CA
+</code></pre>
+<p>不要因組織有多個國家團隊，就複製幾乎相同且無法維護的頁面。</p>
+<h2 id="3-bcp-47-google">3. BCP 47 與 Google 支援範圍</h2>
+<p>RFC 5646 的一般結構：</p>
+<pre><code class="language-text">language[-script][-region][-variant...][-extension...][-private-use]
+</code></pre>
+<p>例子：</p>
+<pre><code class="language-text">en
+en-GB
+sr-Latn
+zh-Hant-TW
+</code></pre>
+<p>建議 casing：</p>
+<pre><code class="language-text">language：小寫 en
+script：首字大寫 Hant
+region：大寫 TW
+</code></pre>
+<p>Google hreflang 主要接受：</p>
+<ul>
+<li>ISO 639-1 language。</li>
+<li>可選 ISO 3166-1 Alpha-2 region。</li>
+<li>可選 ISO 15924 script。</li>
+<li>Google 保留值 <code>x-default</code>。</li>
+</ul>
+<p>產品 locale 與 Google annotation code 必須分開保存：</p>
+<pre><code class="language-text">product_locale
+→ 產品、內容、格式與營運使用的完整 locale 身分
+
+hreflang_code
+→ 實際輸出到 Google hreflang 的支援值
+
+hreflang_eligible
+→ 此 variant 是否可輸出 hreflang edge
+</code></pre>
+<p>例如產品可以使用 <code>es-419</code> 或內部私用 locale，但 Google 不支援的值不能原樣輸出。
+這類 variant 保留 <code>product_locale</code>，不填可發布的 <code>hreflang_code</code>，並設
+<code>hreflang_eligible=false</code>。<code>hreflang_eligible=true</code> 也不代表 target 已具備
+HTTP、indexability 或 canonical 資格；那些是另一層發布 gate。</p>
+<p>有效例：</p>
+<pre><code class="language-text">en
+en-US
+de-CH
+zh-Hans
+zh-Hant-TW
+x-default
+</code></pre>
+<p>錯誤例：</p>
+<pre><code class="language-text">US             # 只有 region
+en-UK          # 應為 en-GB
+en_US          # 應用連字號
+en-x-internal  # 不作公開 Google hreflang
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;BCP 47 well-formed&quot;] --&gt;|&quot;檢查 subtag&quot;| B[&quot;IANA valid&quot;]
+    B --&gt;|&quot;限制公開搜尋用途&quot;| C[&quot;Google supported subset&quot;]
+    C --&gt;|&quot;通過&quot;| D[&quot;可部署 hreflang&quot;]
+</code></pre>
+<h2 id="4-url">4. URL 架構比較</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>架構</th>
+<th>例子</th>
+<th>官方特性</th>
+<th>主要取捨</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ccTLD</td>
+<td><code>example.de</code></td>
+<td>多數是強國家訊號；部分被 Google 視為 generic</td>
+<td>Domain、DNS、TLS、Search Console 與發布分散</td>
+</tr>
+<tr>
+<td>Subdomain</td>
+<td><code>de.example.com</code></td>
+<td>可分開設定及部署</td>
+<td>Robots、sitemap、監控需逐 host 管理</td>
+</tr>
+<tr>
+<td>Subdirectory</td>
+<td><code>example.com/de/</code></td>
+<td>共用 host、成本較低</td>
+<td>部署耦合，path 語意需定義</td>
+</tr>
+<tr>
+<td>Parameters</td>
+<td><code>?lang=de</code></td>
+<td>Google 不建議作主要區隔</td>
+<td>易和 tracking、sort、session 混淆</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="41-cctld">4.1 ccTLD</h3>
+<p>適合國家是法人、品牌、產品及法規邊界，且團隊能維運多 domain。</p>
+<pre><code class="language-text">example.fr 表達法國
+≠ 所有法語使用者
+</code></pre>
+<p>不能只看 IANA 類型就假設 Google 一定將 ccTLD 當成國家訊號。Google 將 <code>.ai</code>、
+<code>.io</code>、<code>.me</code>、<code>.tv</code> 等部分 ccTLD，以及 <code>.eu</code>、<code>.asia</code> 等區域 TLD 視為
+generic；官方清單可能變動。每次選域名或重新審核架構時，應以本章參考來源中的
+Google <code>Generic top-level domains</code> 最新清單作 gate，不把文件內範例當永久 allowlist。</p>
+<h3 id="42-subdomain">4.2 Subdomain</h3>
+<p>適合市場有獨立應用、CMS、CDN、權限或發布週期。</p>
+<p>風險：<code>fr.example.com</code> 究竟代表法語還是法國，必須由 locale registry 明確定義。</p>
+<h3 id="43-subdirectory">4.3 Subdirectory</h3>
+<p>適合共享 platform、CMS、CDN、身份及分析。</p>
+<pre><code class="language-text">example.com/fr-ca/
+</code></pre>
+<p>不可只改 path，實際內容仍全部相同；middleware 也不應依 IP 把 crawler 導離指定 path。</p>
+<h3 id="44-parameters">4.4 Parameters</h3>
+<p>若既有系統暫時只能使用：</p>
+<ul>
+<li>固定參數名稱與順序。</li>
+<li>禁止 session ID。</li>
+<li>Locale URL 可直接存取。</li>
+<li>預期獨立索引的 locale 通常 self-canonical；同語言近重複例外依 <code>8.2</code>。</li>
+<li>Internal links 使用同一形式。</li>
+<li>CDN cache key 包含必要 locale 參數。</li>
+<li>建立遷移計畫。</li>
+</ul>
+<h2 id="5-url">5. URL 決策模型</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;市場是否為獨立品牌、法人或產品邊界？&quot;] --&gt;|&quot;是，且能維運多 domain&quot;| C[&quot;評估 ccTLD&quot;]
+    A --&gt;|&quot;否&quot;| B{&quot;需要獨立應用、CMS 或基礎設施？&quot;}
+    B --&gt;|&quot;是&quot;| S[&quot;評估 Subdomain&quot;]
+    B --&gt;|&quot;否&quot;| D[&quot;優先評估 Subdirectory&quot;]
+    D --&gt;|&quot;既有系統只能使用參數&quot;| P[&quot;Parameters 作過渡方案&quot;]
+</code></pre>
+<p>不要為推測的 SEO 優勢遷移穩定 URL。Migration 本身引入 redirect、canonical、links、analytics 與重新處理風險。</p>
+<h2 id="6-hreflang">6. Hreflang 關係模型</h2>
+<p>假設四個 URL：</p>
+<pre><code class="language-text">https://example.com/en/product/
+https://example.com/en-us/product/
+https://example.com/fr-ca/product/
+https://example.com/product-selector/
+</code></pre>
+<p>完整 mapping 示例：</p>
+<pre><code class="language-text">en        → /en/product/
+en-US     → /en-us/product/
+fr-CA     → /fr-ca/product/
+x-default → /product-selector/
+</code></pre>
+<p>必要關係：</p>
+<pre><code class="language-text">Self-reference
++ 已宣告 alternates 的 reciprocal return links
+= 可驗證 cluster
+</code></pre>
+<h3 id="61-return-links">6.1 Return links</h3>
+<p>如果 A 宣告 B，B 應回鏈 A。缺 return link 時，Google 可能忽略關係。</p>
+<h3 id="62-self-reference">6.2 Self-reference</h3>
+<p>每個版本包含自己：</p>
+<pre><code class="language-html">&lt;link rel=&quot;alternate&quot; hreflang=&quot;fr-CA&quot;
+      href=&quot;https://example.com/fr-ca/product/&quot;&gt;
+</code></pre>
+<h3 id="63">6.3 子集合</h3>
+<p>Google 一般建議每個版本列出完整 set，但也明示在難以維護時可省略部分語言，
+並處理仍互相指向的 reciprocal subset。至少：</p>
+<ul>
+<li>新市場與主要／來源版本互相連結。</li>
+<li>Cluster 可由資料源重建。</li>
+<li>不因 CMS 差異產生單向關係。</li>
+</ul>
+<pre><code class="language-text">Google 最低規則
+→ 每個 eligible source 有 self-reference
+→ 每條已宣告 A → B 都有 B → A
+
+站方 strict-clique policy
+→ 同一 page group 的所有 eligible variants 互相宣告
+→ 每頁輸出相同完整 alternate set
+</code></pre>
+<p>完整 clique 可降低大型站的輸出漂移，但它是較嚴格的站方治理政策，不是 Google
+對所有 page group 的普遍最低要求。CI 必須把 <code>缺 reciprocal edge</code> 與
+<code>未符合 strict clique</code> 分成不同 diagnostic。</p>
+<h2 id="7-x-default">7. x-default</h2>
+<p><code>x-default</code> 是沒有其他語言／地區符合時的 fallback。</p>
+<p>適合：</p>
+<ul>
+<li>語言／國家選擇器。</li>
+<li>全球首頁。</li>
+<li>中立通用版本。</li>
+</ul>
+<pre><code class="language-html">&lt;link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot;
+      href=&quot;https://example.com/choose-location/&quot;&gt;
+</code></pre>
+<p>它不是：</p>
+<ul>
+<li>英文別名。</li>
+<li>Canonical default。</li>
+<li>最高優先版本。</li>
+<li>自動 redirect 規則。</li>
+</ul>
+<p>同一英文頁若也是 fallback，可同時標記：</p>
+<pre><code class="language-html">&lt;link rel=&quot;alternate&quot; hreflang=&quot;en&quot; href=&quot;https://example.com/en/&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot; href=&quot;https://example.com/en/&quot;&gt;
+</code></pre>
+<h2 id="8-canonical-hreflang">8. Canonical 與 hreflang 分工</h2>
+<pre><code class="language-text">Canonical
+→ 重複或近似 URL 的代表版本
+
+Hreflang
+→ 可索引語言／地區版本的替代關係
+</code></pre>
+<p>每個獨立 locale 通常 self-canonical：</p>
+<pre><code class="language-html">&lt;link rel=&quot;canonical&quot; href=&quot;https://example.com/en-us/product/&quot;&gt;
+</code></pre>
+<p>不要把所有 locale canonical 到英文頁；這和「每個 locale 都是可索引替代版本」的意圖衝突。</p>
+<h3 id="81-locale-duplicate">8.1 Locale 內 duplicate</h3>
+<pre><code class="language-text">/en-us/product/?campaign=x
+canonical → /en-us/product/
+</code></pre>
+<h3 id="82">8.2 同語言近重複地區頁例外</h3>
+<p>若多地區頁使用相同語言且主要內容相似或重複，Google 的官方指引允許：</p>
+<pre><code class="language-text">en-US、en-GB 等同語言近重複頁
+→ 選一個 preferred canonical
+→ 同時保留 hreflang 關係
+→ 讓搜尋系統依語言／地區情境選擇適合的 URL
+</code></pre>
+<p>因此「所有 hreflang target 必須 self-canonical」不能作成普遍硬規則。站方 registry
+必須事前宣告每個 variant 的 <code>canonical_url</code>，人工確認內容確實屬同語言近重複，
+並優先選擇相同語言 canonical。實質翻譯、預期獨立索引的版本仍通常
+self-canonical；cross-language canonical 需要額外審核。</p>
+<h3 id="83">8.3 正確順序</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;每個 locale URL space&quot;] --&gt;|&quot;先整合 duplicates&quot;| C[&quot;Locale canonical URL&quot;]
+    C --&gt;|&quot;依 declared policy 選 eligible variants&quot;| H[&quot;Hreflang cluster&quot;]
+    H --&gt;|&quot;同步&quot;| S[&quot;Sitemap、links、selector&quot;]
+</code></pre>
+<p>Redirect、<code>404</code> 或 <code>noindex</code> URL 不應進入 cluster。一般站方政策只讓 canonical URL
+參加；同語言近重複地區頁若依 <code>8.2</code> 明確登記 preferred canonical 與 hreflang，
+則不能只因它不是 self-canonical 就自動判錯。</p>
+<h2 id="9-html">9. HTML 實作</h2>
+<pre><code class="language-html">&lt;head&gt;
+  &lt;link rel=&quot;canonical&quot;
+        href=&quot;https://example.com/en-us/product/&quot;&gt;
+  &lt;link rel=&quot;alternate&quot; hreflang=&quot;en&quot;
+        href=&quot;https://example.com/en/product/&quot;&gt;
+  &lt;link rel=&quot;alternate&quot; hreflang=&quot;en-US&quot;
+        href=&quot;https://example.com/en-us/product/&quot;&gt;
+  &lt;link rel=&quot;alternate&quot; hreflang=&quot;fr-CA&quot;
+        href=&quot;https://example.com/fr-ca/product/&quot;&gt;
+  &lt;link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot;
+        href=&quot;https://example.com/product-selector/&quot;&gt;
+&lt;/head&gt;
+</code></pre>
+<p>要求：</p>
+<ul>
+<li>放在有效 <code>&lt;head&gt;</code>。</li>
+<li>Google 語法要求 fully-qualified <code>http</code>／<code>https</code> URL；本站 production policy
+  進一步只接受 absolute HTTPS URL。</li>
+<li>每條已宣告 edge 都具 reciprocal return；只有啟用 strict-clique site policy
+  時，才要求 page group 每頁輸出相同完整 alternate set。</li>
+<li>Target 可直接存取。</li>
+<li>優先 server/build-time 產生，避免只靠 client JS。</li>
+</ul>
+<h2 id="10-http-link-header">10. HTTP Link header</h2>
+<p>適合 PDF 或非 HTML 資源，並由資源的 GET response 回傳：</p>
+<pre><code class="language-http">Link: &lt;https://example.com/en/manual.pdf&gt;; rel=&quot;alternate&quot;; hreflang=&quot;en&quot;,
+      &lt;https://example.com/de/handbuch.pdf&gt;; rel=&quot;alternate&quot;; hreflang=&quot;de&quot;,
+      &lt;https://example.com/manuals/&gt;; rel=&quot;alternate&quot;; hreflang=&quot;x-default&quot;
+</code></pre>
+<p>風險：</p>
+<ul>
+<li>CDN／proxy 移除或截斷 header。</li>
+<li>Header 過大。</li>
+<li>Origin 有、edge 無。</li>
+<li>HTML 同時輸出不同 set。</li>
+</ul>
+<h2 id="11-xml-sitemap">11. XML sitemap</h2>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;urlset xmlns=&quot;http://www.sitemaps.org/schemas/sitemap/0.9&quot;
+        xmlns:xhtml=&quot;http://www.w3.org/1999/xhtml&quot;&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://example.com/en/product/&lt;/loc&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;en&quot;
+                href=&quot;https://example.com/en/product/&quot;/&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;fr&quot;
+                href=&quot;https://example.com/fr/produit/&quot;/&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot;
+                href=&quot;https://example.com/choose-location/&quot;/&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://example.com/fr/produit/&lt;/loc&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;en&quot;
+                href=&quot;https://example.com/en/product/&quot;/&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;fr&quot;
+                href=&quot;https://example.com/fr/produit/&quot;/&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot;
+                href=&quot;https://example.com/choose-location/&quot;/&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://example.com/choose-location/&lt;/loc&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;en&quot;
+                href=&quot;https://example.com/en/product/&quot;/&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;fr&quot;
+                href=&quot;https://example.com/fr/produit/&quot;/&gt;
+    &lt;xhtml:link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot;
+                href=&quot;https://example.com/choose-location/&quot;/&gt;
+  &lt;/url&gt;
+&lt;/urlset&gt;
+</code></pre>
+<p>要求：</p>
+<ul>
+<li>Sitemap 與 <code>xhtml</code> namespace。</li>
+<li>使用 sitemap method 的每個 URL variant 有自己的 <code>&lt;url&gt;</code> entry。</li>
+<li>每個 entry 列出 registry 宣告且包含 self 的 alternate set；只有 strict-clique
+  site policy 才要求 page group 的每個 entry 重複相同完整 set。</li>
+<li>UTF-8、正確 escaping。</li>
+<li>每檔最多 50,000 個 <code>&lt;loc&gt;</code> URLs、未壓縮 50 MB；<code>xhtml:link</code> child
+  不計入 URL 數量。</li>
+<li>Sitemap 只能列入其 host 與所在目錄 scope 可涵蓋的 URL；跨 host 時各 host
+  需有自己的 sitemap 或符合官方 scope 規則的 sitemap index 配置。</li>
+<li><code>&lt;loc&gt;</code> 只列 canonical URLs。</li>
+</ul>
+<h2 id="12">12. 多來源一致性</h2>
+<p>Google 不要求三種方法同時使用。每個 source 先依 registry 的
+<code>annotation_method</code> 產生 expected edges；若同一 source URL 實際並存多種方法，
+其重疊輸出必須和 expected edges 一致：</p>
+<pre><code class="language-text">該 source 的 actual edges
+= registry 對該 source 與 method 的 expected edges
+</code></pre>
+<p>這是多來源 parity，不代表 Google 要求 page group 的每個 source 都形成完整 clique。
+Reciprocal subset 與 strict-clique site policy 仍依 <code>6.3</code> 分開判斷。同語言近重複
+variant 若不是 sitemap <code>&lt;loc&gt;</code> 可接受的 canonical URL，可只用 registry 指定的
+合適 annotation method；不能為追求表面 parity 把 noncanonical URL 塞進 sitemap。</p>
+<p>衝突例：</p>
+<pre><code class="language-text">HTML：en-US → /us/
+Sitemap：en-US → /en-us/
+
+HTML：x-default → /selector/
+Header：x-default → /en/
+</code></pre>
+<p>概念混合：<code>Hreflang graph × distributed systems consistency</code></p>
+<h2 id="13-locale-registry">13. Locale registry</h2>
+<p>本專案只保留一份 canonical locale registry schema；定義與欄位順序以
+<a href="docs/terminology.html">中央術語表</a>為準：</p>
+<pre><code class="language-text">page_group_id
+variant_id
+product_locale
+hreflang_code
+hreflang_eligible
+url
+canonical_url
+indexable
+expected_status
+is_x_default
+annotation_method
+deployment_host
+content_owner
+technical_owner
+registry_version
+</code></pre>
+<p>關鍵邊界：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位／gate</th>
+<th>回答的問題</th>
+<th>不代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_locale</code></td>
+<td>產品、內容與營運把此 variant 當成哪個 locale？</td>
+<td>Google 一定支援同值 hreflang</td>
+</tr>
+<tr>
+<td><code>hreflang_code</code></td>
+<td>若輸出 annotation，使用哪個 Google 支援值？</td>
+<td>產品 locale 的完整身分</td>
+</tr>
+<tr>
+<td><code>hreflang_eligible</code></td>
+<td>此 variant 是否可進入 expected hreflang graph？</td>
+<td>URL 已通過 HTTP／indexability gate</td>
+</tr>
+<tr>
+<td>Target eligibility</td>
+<td><code>expected_status</code>、<code>indexable</code>、<code>canonical_url</code> 與直接 GET 是否符合發布契約？</td>
+<td>Google 已抓取、索引或採用</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>hreflang_eligible=false</code> 的 variant 不輸出 hreflang annotation；不可為了填欄位而把
+不支援的 <code>product_locale</code> 複製到 <code>hreflang_code</code>。<code>is_x_default=true</code> 的 row
+使用 <code>hreflang_code=x-default</code>，但 <code>x-default</code> 仍不是產品語言。</p>
+<p>由單一 registry 及其已宣告 expected graph 產生：</p>
+<ul>
+<li>HTML tags。</li>
+<li>HTTP headers。</li>
+<li>Sitemap extensions。</li>
+<li>Canonical。</li>
+<li>Language selector 的 URL 資料。</li>
+<li>CI expected graph。</li>
+</ul>
+<p>不要讓 CMS、CDN 和 sitemap job 各維護一份 mapping。</p>
+<h2 id="14-html-lang-hreflang">14. HTML lang 與 hreflang</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>機制</th>
+<th>描述對象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML <code>lang</code></td>
+<td>本頁或元素文字語言</td>
+</tr>
+<tr>
+<td><code>hreflang</code></td>
+<td>另一 URL 的語言／地區版本</td>
+</tr>
+<tr>
+<td><code>Content-Language</code></td>
+<td>Resource metadata</td>
+</tr>
+<tr>
+<td>URL</td>
+<td>站方設計的 locale 身分線索</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-html">&lt;html lang=&quot;fr-CA&quot;&gt;
+</code></pre>
+<p>Google 主要依可見內容判斷語言，不依賴 hreflang 或 <code>lang</code> 偵測。<code>lang</code> 仍對可存取性與瀏覽器處理重要。</p>
+<h2 id="15-redirect-locale-adaptation">15. Redirect 與 locale adaptation</h2>
+<p>不要依推測語言或位置強制導向：</p>
+<pre><code class="language-text">GET /fr-ca/product/
+IP 判定美國
+302 → /en-us/product/
+</code></pre>
+<p>Googlebot 通常看似從美國來源，且一般不帶 <code>Accept-Language</code>，可能無法取得其他版本。</p>
+<p>較佳互動：</p>
+<pre><code class="language-text">直接開啟指定 URL
+→ 偵測可能更適合版本
+→ 顯示非阻斷式建議
+→ 使用者選擇
+→ 保存偏好，但明確 URL 仍可存取
+</code></pre>
+<p>Language selector 使用正常 link：</p>
+<pre><code class="language-html">&lt;a href=&quot;https://example.com/fr-ca/product/&quot;
+   hreflang=&quot;fr-CA&quot; lang=&quot;fr-CA&quot;&gt;
+  Français — Canada
+&lt;/a&gt;
+</code></pre>
+<p>這個 <code>&lt;a href&gt;</code> 是使用者可操作的正常版本切換連結；加上 <code>hreflang</code> attribute
+不會使它成為 Google hreflang annotation。Google 所列的三種方法是 HTML
+<code>&lt;head&gt;&lt;link&gt;</code>、HTTP <code>Link</code> header 或 XML sitemap。不要把 selector anchor
+計入 hreflang graph 驗收；但應另驗證它的 <code>href</code> 與 registry URL 一致且可直接 GET。</p>
+<h3 id="151-geo-distributed-crawl">15.1 Geo-distributed crawl 邊界</h3>
+<p>Googlebot 的預設 IP 看似多來自美國，請求通常不帶 <code>Accept-Language</code>；現行官方
+文件也說 Googlebot 會使用美國以外的 IP 抓取，且所有地理配置使用相同 user agent。
+因此：</p>
+<ul>
+<li>不得只用 user agent 模擬宣稱已驗證真實 Googlebot；真實 crawl log 應以 reverse
+  DNS 等官方方法驗證 crawler。</li>
+<li>從某地區來的 Googlebot 應取得該地區一般使用者可取得的相同行為，不作 crawler
+  特例或 cloaking。</li>
+<li>自動 probe 應覆蓋 US／non-US、無 <code>Accept-Language</code>、明確 locale URL 與
+  robots parity；單一地區 probe 不能證明全球一致。</li>
+<li>Geo-distributed crawl 不代表 Google 會為同一網站遍歷所有位置以尋找隱藏版本；
+  仍須使用獨立 URL、hreflang 與正常 links 明確揭露版本。</li>
+</ul>
+<h2 id="16-global-hosts">16. Global hosts</h2>
+<p>Alternates 可以跨 domain／host：</p>
+<pre><code class="language-text">https://example.com/en/
+https://fr.example.com/
+https://example.de/
+</code></pre>
+<p>每個 host 獨立驗證：</p>
+<ul>
+<li>DNS、TLS。</li>
+<li>robots.txt。</li>
+<li>HTTP status。</li>
+<li>Canonical、hreflang。</li>
+<li>Sitemap。</li>
+<li>CDN／WAF。</li>
+<li>CSS、JS、圖片及 API。</li>
+<li>Redirect policy。</li>
+<li>來自一個以上地區的 GET probe，以及經驗證的真實 crawler logs。</li>
+</ul>
+<p>Server location 不是決定性地區訊號，不應為 SEO 推測犧牲效能或可靠性。</p>
+<h2 id="17-deployment-matrix">17. Deployment matrix</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Env</th>
+<th>Host</th>
+<th>Pattern</th>
+<th>Locale</th>
+<th>Canonical</th>
+<th>Hreflang source</th>
+<th>Sitemap</th>
+<th>Redirect</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prod</td>
+<td><code>example.com</code></td>
+<td><code>/en/</code></td>
+<td><code>en</code></td>
+<td>self</td>
+<td>HTML</td>
+<td>global</td>
+<td>suggestion</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Prod</td>
+<td><code>example.com</code></td>
+<td><code>/en-us/</code></td>
+<td><code>en-US</code></td>
+<td>self</td>
+<td>HTML</td>
+<td>global</td>
+<td>suggestion</td>
+<td>US</td>
+</tr>
+<tr>
+<td>Prod</td>
+<td><code>fr-ca.example.com</code></td>
+<td><code>/</code></td>
+<td><code>fr-CA</code></td>
+<td>self</td>
+<td>Header</td>
+<td>CA</td>
+<td>suggestion</td>
+<td>Canada</td>
+</tr>
+<tr>
+<td>Prod</td>
+<td><code>example.de</code></td>
+<td><code>/</code></td>
+<td><code>de-DE</code></td>
+<td>self</td>
+<td>Sitemap</td>
+<td>DE</td>
+<td>suggestion</td>
+<td>Germany</td>
+</tr>
+<tr>
+<td>Prod</td>
+<td><code>example.com</code></td>
+<td><code>/choose/</code></td>
+<td><code>x-default</code></td>
+<td>self</td>
+<td>cluster method</td>
+<td>global</td>
+<td>none</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Staging</td>
+<td><code>staging.example.com</code></td>
+<td>all</td>
+<td>all</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+<td>Platform</td>
+</tr>
+</tbody>
+</table></div>
+<p>另記錄 DNS、TLS、app version、CDN、WAF、robots hash、registry version、rollback version。</p>
+<p>Staging 不可靠 hreflang、canonical 或 robots 隔離；使用 authentication、VPN 或 private network。</p>
+<h2 id="18">18. 發布順序</h2>
+<pre><code class="language-text">1. 建立 registry 與該 `registry_version` 的 expected reciprocal graph
+2. 部署新 URL，暫不由舊頁引用
+3. 驗證 200、內容、canonical、robots、rendering
+4. 部署新 URL 的 self 與 alternates
+5. 部署其他成員的 return links
+6. 更新 sitemap
+7. 開放 selector 與 internal links
+8. 外部抓取比較 expected reciprocal graph
+9. 監控 Search Console、logs 與錯誤
+</code></pre>
+<p>若無交易式部署，確保所有 return links 在同一 release window 完成，並可回滾上一個
+已驗證的 registry version。</p>
+<h3 id="181">18.1 發布狀態流程</h3>
+<pre><code class="language-mermaid">flowchart LR
+    R[&quot;Registry ready&quot;] --&gt;|&quot;部署新 URL&quot;| U[&quot;URL 可直接存取&quot;]
+    U --&gt;|&quot;驗證 200、canonical、robots、rendering&quot;| Q[&quot;技術資格通過&quot;]
+    Q --&gt;|&quot;發布 self 與 alternates&quot;| A[&quot;新頁 annotations&quot;]
+    A --&gt;|&quot;補齊其他成員 return links&quot;| G[&quot;Expected reciprocal graph&quot;]
+    G --&gt;|&quot;更新 sitemap 與 selector&quot;| S[&quot;可發現發布&quot;]
+    S --&gt;|&quot;外部抓取和監控&quot;| V[&quot;Production verified&quot;]
+    V --&gt;|&quot;失敗&quot;| B[&quot;回滾上一 registry version&quot;]
+</code></pre>
+<h2 id="19-ci">19. CI 靜態驗證</h2>
+<ol>
+<li><code>product_locale</code> 與 <code>hreflang_code</code> 未混用。</li>
+<li><code>hreflang_eligible=true</code> 時 code 為 Google 支援值。</li>
+<li>不輸出 region-only、保留 region 或私用格式。</li>
+<li>Google annotation URL 是 fully-qualified <code>http</code>／<code>https</code>；本站 production
+   policy 另要求 absolute HTTPS。</li>
+<li>每 page group 的已宣告 hreflang 值唯一。</li>
+<li>每個 eligible source 有 self-reference。</li>
+<li>每個已宣告 A → B 都有 B → A。</li>
+<li>啟用 strict-clique site policy 時，才檢查完整 edge set；未啟用時允許
+   reciprocal subset。</li>
+<li>每 page group 最多一個 <code>x-default</code> target。</li>
+<li>Actual canonical 符合 registry 的 <code>canonical_url</code>。</li>
+<li>一般 variant 預設 self-canonical；同語言近重複例外依 <code>8.2</code> 與人工證據判斷。</li>
+<li>Target 非 redirect、404、5xx、noindex，且直接 GET 可取得。</li>
+<li>同一 source 的多 annotation method 集合一致。</li>
+<li>Sitemap namespace、encoding、escaping、limits 與 scope 合法。</li>
+<li>Selector URL 與 registry 一致，但 <code>&lt;a hreflang&gt;</code> 不冒充 Google annotation。</li>
+<li>Production graph 無 staging URL。</li>
+</ol>
+<h2 id="20-graph">20. Graph 驗證</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Locale registry&quot;] --&gt;|&quot;產生 expected edges&quot;| E[&quot;Expected graph&quot;]
+    H[&quot;HTML／Header／Sitemap&quot;] --&gt;|&quot;抽取 actual edges&quot;| G[&quot;Actual graph&quot;]
+    E --&gt;|&quot;集合比較&quot;| V[&quot;Parity validation&quot;]
+    G --&gt;|&quot;集合比較&quot;| V
+    V --&gt;|&quot;Self、reciprocal、canonical、HTTP&quot;| P[&quot;Publish gate&quot;]
+</code></pre>
+<p>不變量：</p>
+<pre><code class="language-text">每 eligible node 有 self edge
+每個已宣告 A → B 有 B → A
+Actual edges 等於 registry expected edges
+只有 strict-clique site policy 要求同 page group 的 normalized edge set 相同
+每 hreflang_code 在同 page group 只有一個 target
+Target 存在且可直接抓取
+</code></pre>
+<h2 id="21-tag-url">21. 測試案例：Tag 與 URL</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>輸入</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01</td>
+<td><code>en</code></td>
+<td>通過</td>
+</tr>
+<tr>
+<td>T02</td>
+<td><code>en-US</code></td>
+<td>通過</td>
+</tr>
+<tr>
+<td>T03</td>
+<td><code>zh-Hant-TW</code></td>
+<td>通過，內容需支持差異</td>
+</tr>
+<tr>
+<td>T04</td>
+<td><code>US</code></td>
+<td>失敗：只有 region</td>
+</tr>
+<tr>
+<td>T05</td>
+<td><code>en-UK</code></td>
+<td>失敗：應 <code>en-GB</code></td>
+</tr>
+<tr>
+<td>T06</td>
+<td><code>en_US</code></td>
+<td>失敗：應 <code>-</code></td>
+</tr>
+<tr>
+<td>T07</td>
+<td><code>x-default</code></td>
+<td>通過，只作 fallback</td>
+</tr>
+<tr>
+<td>T08</td>
+<td><code>product_locale=en-x-internal</code>、eligible false、code 空白</td>
+<td>通過 registry，不輸出 hreflang</td>
+</tr>
+<tr>
+<td>T09</td>
+<td>Absolute HTTPS URL</td>
+<td>通過 Google 語法與本站 policy</td>
+</tr>
+<tr>
+<td>T10</td>
+<td><code>/fr/</code></td>
+<td>失敗：非 absolute</td>
+</tr>
+<tr>
+<td>T11</td>
+<td><code>//example.com/fr/</code></td>
+<td>失敗：protocol-relative</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>Fully-qualified HTTP URL</td>
+<td>Google 語法可接受；本站 HTTPS policy 失敗</td>
+</tr>
+<tr>
+<td>T13</td>
+<td><code>product_locale=es-419</code>、eligible false、code 空白</td>
+<td>通過 registry，不輸出 hreflang</td>
+</tr>
+<tr>
+<td>T14</td>
+<td><code>hreflang_code=es-419</code>、eligible true</td>
+<td>失敗：Google 不支援該 region</td>
+</tr>
+<tr>
+<td>T15</td>
+<td><code>hreflang_code=en-EU</code>／<code>en-UN</code>／<code>en-UK</code></td>
+<td>失敗：Google 忽略保留或錯誤 region</td>
+</tr>
+<tr>
+<td>T16</td>
+<td>Eligible true 但 code 空白</td>
+<td>Schema／mapping 失敗</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="22-graph">22. 測試案例：Graph</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>條件</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G01</td>
+<td>A 宣告 A、B；B 宣告 A、B</td>
+<td>通過</td>
+</tr>
+<tr>
+<td>G02</td>
+<td>A 宣告 B；B 未宣告 A</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>G03</td>
+<td>B 缺 self-reference</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>G04</td>
+<td>C 只有自己，registry 也未宣告其他 edge</td>
+<td>Google 最低規則不報 missing return；沒有 alternate 關係效益</td>
+</tr>
+<tr>
+<td>G05</td>
+<td>同 source、同 enabled methods 預期 A/B/C；sitemap 只有 A/B</td>
+<td>Parity 失敗</td>
+</tr>
+<tr>
+<td>G06</td>
+<td>不同頁的 <code>fr</code> 指不同 URL</td>
+<td>Mapping 失敗</td>
+</tr>
+<tr>
+<td>G07</td>
+<td>兩個 x-default target</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>G08</td>
+<td>A ↔ B、A ↔ C，但 B／C 不互指</td>
+<td>Reciprocal subset 通過；strict clique policy 失敗</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="23-canonical">23. 測試案例：Canonical</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>設定</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C01</td>
+<td>en-US 與 en-GB 各 self-canonical</td>
+<td>通過</td>
+</tr>
+<tr>
+<td>C02</td>
+<td>fr-CA 有同語言候選、預期獨立索引卻 canonical 到英文</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>C03</td>
+<td>Tracking URL canonical 到同 locale clean URL</td>
+<td>通過，tracking 不參加 cluster</td>
+</tr>
+<tr>
+<td>C04</td>
+<td>Hreflang target 回 301</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>C05</td>
+<td>Target noindex</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>C06</td>
+<td>Sitemap 列 noncanonical locale URL</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>C07</td>
+<td>HTML 與 HTTP canonical 不同</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>C08</td>
+<td>en-US／en-GB 同語言近重複、registry 宣告 preferred canonical 並保留 hreflang</td>
+<td>通過自動 gate；內容等價性需人工證據</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="24-redirect-http">24. 測試案例：Redirect 與 HTTP</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Request</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H01</td>
+<td>美國 IP 要 <code>/fr-ca/</code></td>
+<td><code>200</code> 法文加拿大頁</td>
+</tr>
+<tr>
+<td>H02</td>
+<td>無 Accept-Language 要 <code>/de/</code></td>
+<td><code>200</code> 德文頁</td>
+</tr>
+<tr>
+<td>H03</td>
+<td>Accept-Language en 要 <code>/fr/</code></td>
+<td>可建議，不強制 redirect</td>
+</tr>
+<tr>
+<td>H04</td>
+<td>無 cookie 要 locale URL</td>
+<td>可直接取得</td>
+</tr>
+<tr>
+<td>H05</td>
+<td>Googlebot-like request</td>
+<td>不得特殊 cloaking</td>
+</tr>
+<tr>
+<td>H06</td>
+<td>Target 經兩次 redirect</td>
+<td>失敗，標最終 URL</td>
+</tr>
+<tr>
+<td>H07</td>
+<td>Locale URL 因 Geo 回 302</td>
+<td>發布失敗</td>
+</tr>
+<tr>
+<td>H08</td>
+<td>不存在 locale 回 200 空模板</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>H09</td>
+<td>只改 user agent 模擬 Googlebot</td>
+<td>不能證明真 crawler；不作 live gate</td>
+</tr>
+<tr>
+<td>H10</td>
+<td>經 reverse DNS 驗證的 US／non-US Googlebot logs</td>
+<td>比較 status、locale 與 robots parity</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="25">25. 測試案例：標記來源與多主機</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>驗證</th>
+<th>預期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M01</td>
+<td><code>&lt;link&gt;</code> 在有效 <code>&lt;head&gt;</code></td>
+<td>通過</td>
+</tr>
+<tr>
+<td>M02</td>
+<td>只由失敗 JS 插入</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>M03</td>
+<td>PDF Link header 完整</td>
+<td>通過</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>CDN 遺失 header</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>M05</td>
+<td>XML 缺 <code>xmlns:xhtml</code></td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>M06</td>
+<td>XML 未 escape</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>M07</td>
+<td>超過 50,000 URLs</td>
+<td>拆分</td>
+</tr>
+<tr>
+<td>X01</td>
+<td>Locale host robots 允許且 200</td>
+<td>通過</td>
+</tr>
+<tr>
+<td>X02</td>
+<td>Subdomain <code>Disallow: /</code></td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>X03</td>
+<td>ccTLD TLS error</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>X04</td>
+<td>WAF 依 region 回 403/429</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>X05</td>
+<td>Canonical 指 staging</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>X06</td>
+<td>Sitemap 含 preview URL</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>X07</td>
+<td>Cross-domain return links 完整</td>
+<td>通過</td>
+</tr>
+<tr>
+<td>X08</td>
+<td>Hosts 使用不同 registry version</td>
+<td>失敗／回滾</td>
+</tr>
+<tr>
+<td>X09</td>
+<td>各 locale host 的 robots 規則不一致</td>
+<td>失敗</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="26">26. 上線驗證</h2>
+<pre><code class="language-bash">curl -sS --fail-with-body \
+  -D /tmp/en-us.headers -o /tmp/en-us.body \
+  https://example.com/en-us/product/
+curl -sS --fail-with-body \
+  -D /tmp/fr-ca.headers -o /tmp/fr-ca.body \
+  https://example.com/fr-ca/product/
+curl -sS --fail-with-body -H 'Accept-Language: fr-CA' \
+  -D /tmp/en-us-fr.headers -o /tmp/en-us-fr.body \
+  https://example.com/en-us/product/
+rg -n 'rel=&quot;canonical&quot;|hreflang=' /tmp/*.body
+rg -ni '^link:' /tmp/*.headers
+</code></pre>
+<p>使用 GET 同時保存 headers 與 body，才能檢查 HTTP <code>Link</code>、HTML canonical、
+hreflang 與實際內容。<code>curl -I</code> 發出 HEAD 且不回傳 body，只能作補充觀測，
+不能作 HTML annotation 或內容語言的發布 gate。</p>
+<p>比較：</p>
+<pre><code class="language-text">Raw HTML
+Rendered DOM
+HTTP headers
+XML sitemap
+Locale registry
+Language selector
+</code></pre>
+<p>輸出 normalized tuples：</p>
+<pre><code class="language-text">(source_url, hreflang, target_url)
+</code></pre>
+<p>再執行集合及 reciprocal graph 檢查。</p>
+<h2 id="27">27. 監控</h2>
+<pre><code class="language-text">hreflang_invalid_tag_count
+hreflang_missing_self_count
+hreflang_missing_return_link_count
+hreflang_inconsistent_cluster_count
+hreflang_target_non_200_count
+hreflang_target_redirect_count
+hreflang_target_noindex_count
+hreflang_registry_canonical_mismatch_count
+hreflang_unreviewed_nonself_canonical_count
+hreflang_source_parity_error_count
+hreflang_staging_url_count
+locale_forced_redirect_count
+locale_graph_version_mismatch
+locale_host_tls_error
+locale_host_robots_blocked
+</code></pre>
+<p>立即告警：staging URL、return links 大量消失、cross-language canonical、Geo redirect、來源不一致、host 5xx/TLS/robots block。</p>
+<h3 id="271-gate-live-observation">27.1 自動 gate 與 live observation</h3>
+<p>內部 graph validator 是 hreflang 關係的主要可重現驗證器。Search Console 的
+International Targeting report 已退役；URL Inspection 可協助觀察 indexed URL、
+live fetch、indexability 與 canonical 資訊，但 live test 不能預測 Google-selected
+canonical，也不會替站方證明完整 hreflang graph。</p>
+<p>因此 automated PASS 只表示當下 registry、fixture 或可取得的 production evidence
+符合技術 contract。實際抓取、索引、canonical 選擇、SERP locale 與成果需在搜尋
+系統處理後另行觀察，不得把「尚未看到錯誤」寫成 Google 已採用。</p>
+<h2 id="28-hands-on-seo">28. Hands-on：執行國際 SEO 證據實驗室</h2>
+<p>完整步驟與 evidence template 見
+<a href="2.0.0-international-seo-evidence-lab.html">2.0.0 — 國際 SEO 證據實驗室</a>。</p>
+<h3 id="281">28.1 前置條件</h3>
+<ul>
+<li>已依 <code>1.0.1 → 1.0.3 → 1.0.2 → 1.0.4</code> 完成概念、market gate、架構與除錯路徑。</li>
+<li>Python 3.9+；不需第三方套件或 production credentials。</li>
+<li>從 <code>/Users/shuk/projects/research/seo</code> 執行。</li>
+<li>接受 fixtures 使用 <code>.test</code> 合成資料；結果不能冒充 live Google 或 Search Console
+  證據。</li>
+</ul>
+<h3 id="282">28.2 命令與預期輸出</h3>
+<p>先驗證文件與 negative test：</p>
+<pre><code class="language-bash">cd /Users/shuk/projects/research/seo
+python3 scripts/verify_docs.py
+python3 scripts/verify_international_seo_lab.py --fixture broken
+</code></pre>
+<p>預期：</p>
+<pre><code class="language-text">verify_docs.py
+→ exit 0
+
+broken
+→ stdout 只含排序且唯一的 CODE|subject diagnostics
+→ 與 labs/international-seo/expected/broken-diagnostics.txt byte-identical
+→ stderr 空白
+→ exit 1，這是預期的 negative-test 結果
+</code></pre>
+<p>再驗證 last-known-good 與 rollback：</p>
+<pre><code class="language-bash">python3 scripts/verify_international_seo_lab.py --fixture fixed
+python3 scripts/verify_international_seo_lab.py --fixture rollback
+diff -ru labs/international-seo/fixtures/fixed \
+  labs/international-seo/fixtures/rollback
+python3 scripts/verify_international_seo_lab.py
+</code></pre>
+<p>預期：</p>
+<pre><code class="language-text">fixed、rollback
+→ stdout 與 stderr 空白
+→ exit 0
+
+diff
+→ 無輸出
+→ exit 0
+
+完整 suite
+→ broken diagnostics: PASS
+→ fixed diagnostics: PASS
+→ rollback diagnostics: PASS
+→ rollback byte equivalence: PASS
+→ verification: PASS
+→ exit 0
+</code></pre>
+<h3 id="283">28.3 自動與人工邊界</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>可證明</th>
+<th>不可證明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automated fixture</td>
+<td>Schema、HTTP observation、registry canonical、已宣告 self／reciprocal edges、sitemap、redirect、cache、golden diagnostics</td>
+<td>Google 已抓取、索引、採用或呈現</td>
+</tr>
+<tr>
+<td>Manual／live</td>
+<td>內容等價性、翻譯、法律、價格、供應、CTA、真實 CDN／WAF、Search Console 與跨地區請求</td>
+<td>不能由單次觀察保證未來排名或呈現</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="284">28.4 失敗、回滾與退出</h3>
+<ul>
+<li>Broken 回 <code>0</code>：validator 未能 fail closed，停止並修復 verifier。</li>
+<li>Broken 回非 <code>1</code>：先處理 schema、I/O 或程式錯誤；不可當成預期 domain failure。</li>
+<li>Diagnostic set 漂移：列出 missing／unexpected codes，先審核 fixture、contract
+  與 golden set，不以刪除 assertion 讓測試變綠。</li>
+<li>Fixed 或 rollback 非零：停止發布；依 diagnostic subject 修復後重跑。</li>
+<li>Rollback 與 fixed diff 非空：即使 verifier 為 <code>0</code>，rollback evidence 仍不合格。</li>
+<li>自動 gate 全綠但 manual／live evidence 缺失：publish decision 保持 <code>HOLD</code>。</li>
+<li>只有上述命令、exit code、golden set、rollback parity 與完成的 evidence bundle
+  全部符合，才算完成 lab；這仍不是 live Google outcome 的保證。</li>
+</ul>
+<h2 id="29">29. 常見錯誤</h2>
+<ul>
+<li>把國家當語言：<code>US</code>。</li>
+<li>使用 <code>en-UK</code>。</li>
+<li>每國複製近似頁。</li>
+<li>所有 locale canonical 到英文。</li>
+<li>缺 return links 或 self-reference。</li>
+<li>Hreflang 指向 redirect、noindex 或 404。</li>
+<li>人工維護三套標記。</li>
+<li>依 IP 或語言強制 redirect。</li>
+<li>只翻譯 navigation 和 footer。</li>
+<li>把 <code>x-default</code> 當英文。</li>
+<li>把 ccTLD 當語言架構。</li>
+<li>只測主要 host。</li>
+<li>Parameters 同時承載 locale、tracking、session。</li>
+<li>把 hreflang 當排名保證。</li>
+</ul>
+<h2 id="30">30. 概念總圖</h2>
+<pre><code class="language-mermaid">flowchart TD
+    M[&quot;市場與頁面契約&quot;] --&gt;|&quot;決定&quot;| L[&quot;Language／Script／Region&quot;]
+    L --&gt;|&quot;映射&quot;| R[&quot;Locale registry&quot;]
+    R --&gt;|&quot;選擇部署邊界&quot;| U[&quot;ccTLD／Subdomain／Subdirectory&quot;]
+    U --&gt;|&quot;套用 declared canonical policy&quot;| C[&quot;Canonical locale URLs&quot;]
+    C --&gt;|&quot;建立替代關係&quot;| H[&quot;Hreflang graph&quot;]
+    H --&gt;|&quot;HTML／Header／Sitemap&quot;| O[&quot;Annotations&quot;]
+    R --&gt;|&quot;同源產生&quot;| O
+    O --&gt;|&quot;CI parity 與 reciprocal tests&quot;| V[&quot;發布驗證&quot;]
+    V --&gt;|&quot;HTTP、robots、TLS、WAF&quot;| G[&quot;Global hosts&quot;]
+    G --&gt;|&quot;搜尋與使用者成果&quot;| D[&quot;監控&quot;]
+    D --&gt;|&quot;修正 registry 與契約&quot;| M
+</code></pre>
+<p>核心關係：</p>
+<pre><code class="language-text">可靠國際 URL 與 hreflang
+= 真實市場差異
+× 穩定可直接存取 URL
+× 合法 hreflang code
+× Self-reference 與 return links
+× 各 locale 正確 canonical
+× Target 200 且可索引
+× 標記來源一致
+× 無強制 Geo redirect
+× 多 host 營運治理
+× CI、監控與回滾
+</code></pre>
+<h2 id="31">31. 章末檢核</h2>
+<ul>
+<li>Language、script、region、location 如何區分？</li>
+<li>ccTLD、subdomain、subdirectory、parameters 的取捨？</li>
+<li>BCP 47 合法是否等於 Google 一定支援？</li>
+<li>Self-reference 和 return links 如何形成 cluster？</li>
+<li><code>x-default</code> 的正確用途？</li>
+<li>Canonical 與 hreflang 如何分工？</li>
+<li>HTML、header、sitemap 何時使用？</li>
+<li>多來源如何做 parity test？</li>
+<li>為何明確 locale URL 不應被 Geo redirect？</li>
+<li>Global hosts 需驗證哪些依賴？</li>
+<li>Deployment matrix 及 registry 如何降低風險？</li>
+</ul>
+<h2 id="_2">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/specialty/international/localized-versions" target="_blank" rel="noopener noreferrer">Google Search Central — Localized versions</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites" target="_blank" rel="noopener noreferrer">Google Search Central — Multi-regional and multilingual sites</a></li>
+<li><a href="https://developers.google.com/search/docs/specialty/international/locale-adaptive-pages" target="_blank" rel="noopener noreferrer">Google Search Central — Locale-adaptive pages</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls" target="_blank" rel="noopener noreferrer">Google Search Central — Canonicalization</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" target="_blank" rel="noopener noreferrer">Google Search Central — Build a sitemap</a></li>
+<li><a href="https://support.google.com/webmasters/answer/12474899" target="_blank" rel="noopener noreferrer">Google Search Console Help — International Targeting report retired</a></li>
+<li><a href="https://support.google.com/webmasters/answer/12482179" target="_blank" rel="noopener noreferrer">Google Search Console Help — URL Inspection</a></li>
+<li><a href="https://curl.se/docs/httpscripting.html" target="_blank" rel="noopener noreferrer">curl — HTTP scripting</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5646.html" target="_blank" rel="noopener noreferrer">RFC 5646 — Tags for Identifying Languages</a></li>
+<li><a href="https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry" target="_blank" rel="noopener noreferrer">IANA — Language Subtag Registry</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8288.html" target="_blank" rel="noopener noreferrer">RFC 8288 — Web Linking</a></li>
+<li><a href="https://www.w3.org/International/questions/qa-html-language-declarations" target="_blank" rel="noopener noreferrer">W3C Internationalization — Declaring language in HTML</a></li>
+<li><a href="https://www.sitemaps.org/protocol.html" target="_blank" rel="noopener noreferrer">Sitemaps.org — Protocol</a></li>
+</ul>
+<p>本章的 locale registry、graph parity、deployment matrix、CI cases、監控及發布順序是站方工程治理模型，不是 Google 排名機制。Hreflang 只表達替代版本關係；內容品質、可索引性、產品可用性及查詢相關性仍需各自驗證。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

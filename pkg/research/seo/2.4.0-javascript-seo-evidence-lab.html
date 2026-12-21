@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.4.0 — JavaScript SEO 渲染證據實驗室：從 SPA route 到 renderer boundary" />
+  <title>2.4.0 — JavaScript SEO 渲染證據實驗室：從 SPA route 到 renderer boundary | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/2.4.0-javascript-seo-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.4.0 — JavaScript SEO 渲染證據實驗室：從 SPA route 到 renderer boundary</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#rendering-boundary">官方 rendering boundary</a></li><li><a href="#gate-matrix">三層資料與 gate matrix</a></li><li><a href="#hands-on-runbook">Hands-on runbook</a><ul><li><a href="#1-direct-load-spa">步驟 1：重播 direct-load SPA 與固定答案</a></li><li><a href="#2-rendering-failure">步驟 2：注入並重播多重 rendering failure</a></li><li><a href="#3-rawrendered-head-parity-hydration-identity">步驟 3：檢查 raw／rendered head parity 與 hydration identity</a></li><li><a href="#4-lazy-loading-404">步驟 4：驗證 lazy loading 與真正 404</a></li><li><a href="#5-mutation-asset-fingerprint-rollback">步驟 5：做 mutation、修復並驗證 asset fingerprint rollback</a></li><li><a href="#6-renderer-automation-manuallive-evidence">步驟 6：把 renderer automation 與 manual／live evidence 分界</a></li></ul></li><li><a href="#_2">常見故障與診斷</a></li><li><a href="#_3">章末檢核</a></li><li><a href="#_4">參考來源</a></li></ul>
+      </details>
+<h1 id="240-javascript-seo-spa-route-renderer-boundary">2.4.0 — JavaScript SEO 渲染證據實驗室：從 SPA route 到 renderer boundary</h1>
+<p>版本：<code>2.4.0</code>
+層級：實作
+前置章節：<a href="1.1.0-search-lifecycle.html">1.1.0 — 搜尋系統生命週期</a>、<a href="2.3.0-structured-data-evidence-lab.html">2.3.0 — SEO 結構化資料證據實驗室</a>
+下一步：<a href="2.5.0-core-web-vitals-evidence-lab.html">2.5.0 — Core Web Vitals 證據實驗室</a></p>
+<h2 id="_1">本章成果</h2>
+<p>本章把 JavaScript SEO 概念變成可以注入故障、重算、修復與回滾的 synthetic rendering
+lab。完成後，讀者能逐條驗證：</p>
+<ol>
+<li>direct-load SPA route 是否能以公開 path 載入，不依賴先點擊首頁或既有 client state。</li>
+<li>不存在頁面是否由 server 回傳真正的 <code>404</code>，而不是 200 app shell 加上「找不到」文字。</li>
+<li>raw HTML 與 rendered head 的 title、canonical、description、robots 是否一致。</li>
+<li>lazy-loaded content 是否在 rendered HTML 中有可抓取 resource URL。</li>
+<li>hydration 後的 route state 是否仍與 direct path 一致，沒有 hydration drift。</li>
+<li>JavaScript／CSS filename fingerprint 是否與 content SHA-256 prefix 一致，避免 stale asset。</li>
+</ol>
+<p>自動證據不等於 Google renderer 的實際觀察。<code>boundary.csv</code> 明確保留 Search renderer、
+owner review 與 live observation 的 manual boundary；缺少這些證據時 production decision
+維持 <code>HOLD</code>。</p>
+<h2 id="rendering-boundary">官方 rendering boundary</h2>
+<p>Google 的 <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics" target="_blank" rel="noopener noreferrer">JavaScript SEO basics</a>
+將流程分為 crawling、rendering、indexing；Googlebot 會對 <code>200</code> 頁面排入 rendering，但非
+<code>200</code> 頁面（例如 <code>404</code>）可能跳過 rendering。因此 direct response status 與 rendered DOM
+不能合併成一個欄位。</p>
+<p>同一份文件也要求 SPA 使用有 <code>href</code> 的 crawlable links、避免 fragment routing，並建議
+server-side／static rendering 或 hydration 作為可靠交付；<a href="https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript" target="_blank" rel="noopener noreferrer">fix search-related JavaScript
+problems</a>
+則建議用 Rich Results Test 或 Search Console URL Inspection 查看 loaded resources、console
+errors 與 rendered DOM。</p>
+<p><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading" target="_blank" rel="noopener noreferrer">Lazy-loading guidance</a>
+要求 lazy image／video 的 URL 在 rendered HTML 的 <code>src</code> 可見；<a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" target="_blank" rel="noopener noreferrer">noindex guidance</a>
+提醒 <code>noindex</code> 只有在 crawler 能取得頁面時才可被讀到。因此本 lab 將 true <code>404</code> 與 lazy
+rendered URL 做成獨立 gate，而不以 JavaScript console 成功代替 HTTP 證據。</p>
+<p>Google 的 <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering" target="_blank" rel="noopener noreferrer">dynamic rendering guidance</a>
+把 dynamic rendering 定位為 workaround，而非長期方案；本章不建立 user／crawler 兩套
+不同內容，只有一個 synthetic raw／rendered contract，避免把 renderer boundary 混成 cloaking
+policy。</p>
+<h2 id="gate-matrix">三層資料與 gate matrix</h2>
+<pre><code class="language-text">routes.json
+├── raw document：HTTP status、head、body shell
+├── rendered document：HTTP status、head、hydrated body
+├── lazy：raw placeholder 與 rendered resource URL
+├── hydration：raw route、rendered route、state version
+└── asset_urls：fingerprinted JS／CSS references
+
+claims.csv       → 每條 route 的事前答案
+assets.csv       → URL fingerprint、content hash、cache policy
+boundary.csv     → automation 與 manual／live evidence 分界
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>自動證據</th>
+<th>失敗診斷</th>
+<th>production 仍需</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct load</td>
+<td>path、公開 request、初始 document</td>
+<td><code>DIRECT_LOAD_*</code></td>
+<td>真實 HTTP／cache／auth matrix</td>
+</tr>
+<tr>
+<td>True <code>404</code></td>
+<td>not-found route 的 status 與 skipped render</td>
+<td><code>TRUE_404_*</code></td>
+<td>production route inventory、Search Console</td>
+</tr>
+<tr>
+<td>Head parity</td>
+<td>raw／rendered title、canonical、description、robots</td>
+<td><code>HEAD_*</code></td>
+<td>URL Inspection rendered DOM</td>
+</tr>
+<tr>
+<td>Lazy loading</td>
+<td>rendered resource URL</td>
+<td><code>LAZY_*</code></td>
+<td>真實 viewport、network、media response</td>
+</tr>
+<tr>
+<td>Hydration</td>
+<td>route state 與 state version</td>
+<td><code>HYDRATION_*</code></td>
+<td>browser／bot renderer console 與 timing</td>
+</tr>
+<tr>
+<td>Asset fingerprint</td>
+<td>URL fingerprint = SHA-256 prefix</td>
+<td><code>ASSET_*</code></td>
+<td>CDN cache、deploy manifest、immutable headers</td>
+</tr>
+</tbody>
+</table></div>
+<p>四個 snapshot artifacts 的 exact file set：</p>
+<pre><code class="language-text">labs/javascript-seo/fixtures/{broken,fixed,rollback}/
+├── routes.json
+├── claims.csv
+├── assets.csv
+└── boundary.csv
+</code></pre>
+<p><code>fixed</code> 和 <code>rollback</code> 是同一個 last-known-good snapshot；<code>broken</code> 同時注入 direct-load、
+head、lazy、hydration、asset 與 true <code>404</code> 故障，讓報表能指出每一個根因。Production
+decision 永遠由 <code>boundary.csv</code> 的 manual／live evidence gate 限制為 <code>HOLD</code>。</p>
+<h2 id="hands-on-runbook">Hands-on runbook</h2>
+<h3 id="1-direct-load-spa">步驟 1：重播 direct-load SPA 與固定答案</h3>
+<p><code>執行目的：</code>確認不先造訪首頁、不依賴 client-side history，直接請求
+<code>/products/trail-lamp</code> 仍能產生 raw document、rendered document 與 deterministic report。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">cd /Users/shuk/projects/research/seo
+python3 scripts/verify_javascript_seo_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果：</code>exit <code>0</code>；<code>product-route</code> 為 <code>direct=PASS|http=200|rendered=RENDERED</code>，且
+<code>head=PASS|lazy=PASS|hydration=PASS|asset=PASS</code>。<code>missing-route</code> 的 direct load 仍是
+<code>PASS</code>，但 HTTP 是 <code>404</code>、rendered 是 <code>SKIPPED</code>。</p>
+<p><code>失敗處理：</code>若 direct gate 失敗，檢查 route path、<code>direct_load</code> 與 raw document route
+identity；不要用先導向首頁的測試替代 direct request，也不要把 200 shell 當成存在頁。</p>
+<p><code>證據產物：</code>fixed exact report、route path、raw／rendered status 與 exit <code>0</code>。</p>
+<h3 id="2-rendering-failure">步驟 2：注入並重播多重 rendering failure</h3>
+<p><code>執行目的：</code>確認 verifier 能同時指出 direct-load、head parity、lazy、hydration、asset
+fingerprint 與 true <code>404</code>，而不是只驗證 golden report 的文字。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">set +e
+python3 scripts/verify_javascript_seo_lab.py --fixture broken &gt; /tmp/javascript-seo-broken.txt
+status=$?
+set -e
+test &quot;$status&quot; -eq 1
+diff -u labs/javascript-seo/expected/broken-diagnostics.txt /tmp/javascript-seo-broken.txt
+</code></pre>
+<p><code>預期結果：</code>exit <code>1</code>，diagnostics 是 sorted unique golden set，包含
+<code>DIRECT_LOAD_MISMATCH|product-route</code>、<code>HEAD_PARITY_MISMATCH|product-route</code>、
+<code>LAZY_LOAD_MISMATCH|product-route</code>、<code>HYDRATION_DRIFT|product-route</code>、
+<code>ASSET_FINGERPRINT_MISMATCH|product-route/assets/styles.b092e410.css</code> 與
+<code>TRUE_404_MISMATCH|missing-route</code>。</p>
+<p><code>失敗處理：</code>若只有 generic error，檢查 verifier 是否保留每個 axis 的 diagnostic；若
+diagnostics 不穩定，先排序、去重並固定 subject，再修改 golden。</p>
+<p><code>證據產物：</code>broken stdout、golden diff、exit <code>1</code> 與每一個 axis 的 diagnostic。</p>
+<h3 id="3-rawrendered-head-parity-hydration-identity">步驟 3：檢查 raw／rendered head parity 與 hydration identity</h3>
+<p><code>執行目的：</code>分辨「瀏覽器畫面有內容」與「raw head、rendered head、route state 一致」，
+避免 hydration 將同一個 shell 改成另一個 URL 的內容。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 -c 'import json; p=json.load(open(&quot;labs/javascript-seo/fixtures/fixed/routes.json&quot;)); [print(r[&quot;route_id&quot;], r[&quot;raw&quot;][&quot;head&quot;] == r[&quot;rendered&quot;][&quot;head&quot;], r[&quot;hydration&quot;][&quot;raw_route&quot;] == r[&quot;hydration&quot;][&quot;rendered_route&quot;]) for r in p[&quot;routes&quot;]]'
+python3 scripts/verify_javascript_seo_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果：</code> <code>product-route</code> 的 head equality 與 hydration route equality 都是 <code>True</code>；
+<code>missing-route</code> 的 rendered head parity 是 <code>NOT_APPLICABLE</code>，因為真實非 <code>200</code> response
+可能跳過 rendering。</p>
+<p><code>失敗處理：</code>若 raw／rendered title、canonical、description 或 robots 不同，修正共同的
+metadata source；若 route state 不同，修正 routing／hydration data source，不要只改瀏覽器
+顯示文字。</p>
+<p><code>證據產物：</code>raw／rendered head 對照、hydration route 對照與 fixed report。</p>
+<h3 id="4-lazy-loading-404">步驟 4：驗證 lazy loading 與真正 404</h3>
+<p><code>執行目的：</code>確認 lazy content 的 resource URL 在 rendered observation 中可見，且不存在
+頁面不會以 200 app shell 充當成功頁。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">python3 -c 'import json; rs=json.load(open(&quot;labs/javascript-seo/fixtures/fixed/routes.json&quot;))[&quot;routes&quot;]; [print(r[&quot;route_id&quot;], r[&quot;raw&quot;][&quot;status&quot;], r[&quot;rendered&quot;][&quot;status&quot;], r[&quot;lazy&quot;][&quot;rendered_src&quot;]) for r in rs]'
+python3 scripts/verify_javascript_seo_lab.py --fixture fixed
+</code></pre>
+<p><code>預期結果：</code> <code>product-route</code> 有 <code>/images/trail-lamp.webp</code> rendered URL；<code>missing-route</code>
+是 <code>404</code>／<code>SKIPPED</code>，不是 <code>200</code>／<code>RENDERED</code>。這符合 Google 對 lazy resource 與 non-200
+rendering 的 boundary，但仍只是 synthetic evidence。</p>
+<p><code>失敗處理：</code>若 lazy URL 只留在 <code>data-src</code> 或 placeholder，將實際資源 URL 放入 rendered
+<code>src</code>；若 missing route 回 200，修 server／edge routing 的 status，不以 client-side
+<code>Not found</code> 文案補救。</p>
+<p><code>證據產物：</code>lazy raw／rendered source、missing route status、render status 與 fixed report。</p>
+<h3 id="5-mutation-asset-fingerprint-rollback">步驟 5：做 mutation、修復並驗證 asset fingerprint rollback</h3>
+<p><code>執行目的：</code>證明 verifier 真正讀取 mutated snapshot，能偵測 stale asset／head drift，
+且修復後可完整回滾，不修改 canonical fixture。</p>
+<p><code>操作：</code></p>
+<pre><code class="language-bash">mutation_dir=$(mktemp -d /tmp/javascript-seo-mutation.XXXXXX)
+cp -R labs/javascript-seo/fixtures/fixed &quot;$mutation_dir/fixed&quot;
+python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()); d[&quot;routes&quot;][0][&quot;rendered&quot;][&quot;head&quot;][&quot;title&quot;]=&quot;Wrong title | Shop&quot;; p.write_text(json.dumps(d, indent=2)+&quot;\n&quot;)' &quot;$mutation_dir/fixed/routes.json&quot;
+set +e
+SEO_JAVASCRIPT_SEO_FIXTURE_ROOT=&quot;$mutation_dir&quot; python3 scripts/verify_javascript_seo_lab.py --fixture fixed
+status=$?
+set -e
+test &quot;$status&quot; -eq 1
+</code></pre>
+<p><code>預期結果：</code>mutation exit <code>1</code>，包含 <code>HEAD_PARITY_MISMATCH|product-route</code>；canonical
+<code>seo/labs/javascript-seo/</code> 不得被寫入。接著執行：</p>
+<pre><code class="language-bash">python3 scripts/verify_javascript_seo_lab.py --fixture fixed
+python3 scripts/verify_javascript_seo_lab.py --fixture rollback
+diff -ru labs/javascript-seo/fixtures/fixed labs/javascript-seo/fixtures/rollback
+</code></pre>
+<p>結果必須回到 <code>verification: PASS</code>、兩份 report 相同，且 <code>diff -ru</code> 無輸出。</p>
+<p><code>失敗處理：</code>若 mutation 被忽略，確認 <code>SEO_JAVASCRIPT_SEO_FIXTURE_ROOT</code> 只指向暫存
+fixture root；若 rollback 只恢復 <code>routes.json</code>，改成完整恢復四檔 snapshot。</p>
+<p><code>證據產物：</code>mutation diagnostic、canonical clean diff、fixed／rollback report 與 byte parity。</p>
+<h3 id="6-renderer-automation-manuallive-evidence">步驟 6：把 renderer automation 與 manual／live evidence 分界</h3>
+<p><code>執行目的：</code>將 synthetic renderer 的可證明範圍交給 production owner，不把 lab PASS 當成
+Googlebot 已渲染或頁面已索引。</p>
+<p><code>操作：</code></p>
+<ol>
+<li>保存 production direct HTTP response、raw HTML、rendered DOM、network asset status、console errors、route path 與 observation timestamp。</li>
+<li>用 URL Inspection 或 Rich Results Test 查看 Google renderer 實際 loaded resources、rendered DOM 與例外；保留原始 reference，不只抄結果摘要。</li>
+<li>由 owner 檢查 raw／rendered head、canonical、robots、真正 <code>404</code>、lazy media、hydration route 與部署 manifest；同一批次需要 rollback reference。</li>
+<li>將資料填入 production evidence bundle；<code>boundary.csv</code> 的 manual rows 未完成前，decision 固定為 <code>HOLD</code>。</li>
+</ol>
+<p><code>預期結果：</code>synthetic suite 可 <code>PASS</code>，但缺少 Search renderer observation、人工 review 或真實 network evidence 時 production decision 仍是 <code>HOLD</code>。不同 renderer 取得不同內容時，先保存差異並進入 owner review，不自動宣稱 cloaking 或 ranking 影響。</p>
+<p><code>失敗處理：</code>若只有瀏覽器 screenshot 沒有 raw HTML／status／network evidence，標記 <code>NOT_AVAILABLE</code>；若 Google renderer 與一般瀏覽器不同，保留兩個 observation 的時間、UA、資源與 console context，再決定修復或 rollback。</p>
+<p><code>證據產物：</code>raw／rendered capture、HTTP／network／console record、URL Inspection reference、owner review、decision 與 rollback reference。</p>
+<h2 id="_2">常見故障與診斷</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>症狀</th>
+<th>先看哪個 gate</th>
+<th>根因假設</th>
+<th>正確處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首頁可點進，直接 URL 失敗</td>
+<td><code>DIRECT_LOAD_*</code></td>
+<td>route 只在 client history 或登入 state 存在</td>
+<td>讓公開 path 可直接回應並重播</td>
+</tr>
+<tr>
+<td>不存在頁面顯示 Not found 但 status <code>200</code></td>
+<td><code>TRUE_404_*</code></td>
+<td>SPA app shell 吞掉 HTTP status</td>
+<td>server 回 <code>404/410</code>，不要把文案當 status</td>
+</tr>
+<tr>
+<td>raw title 與 rendered title 不同</td>
+<td><code>HEAD_*</code></td>
+<td>hydration／metadata source 漂移</td>
+<td>固定單一 metadata source，檢查 rendered DOM</td>
+</tr>
+<tr>
+<td>lazy image 只有 <code>data-src</code></td>
+<td><code>LAZY_*</code></td>
+<td>rendered HTML 沒有實際 resource URL</td>
+<td>在 rendered DOM 輸出可抓取 <code>src</code></td>
+</tr>
+<tr>
+<td>route A 的 shell hydrated 成 route B</td>
+<td><code>HYDRATION_*</code></td>
+<td>stale state、race 或 client router mismatch</td>
+<td>以 direct path 驗證 state identity</td>
+</tr>
+<tr>
+<td>deploy 後 crawler 拿到舊 JS</td>
+<td><code>ASSET_*</code></td>
+<td>filename 未 fingerprint 或 manifest drift</td>
+<td>content hash 與 immutable filename 綁定</td>
+</tr>
+<tr>
+<td>synthetic PASS 但 URL Inspection 不同</td>
+<td>manual boundary</td>
+<td>local fixture 不能代表 Google renderer</td>
+<td>保留 live evidence，決策 <code>HOLD</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">章末檢核</h2>
+<ul>
+<li>[ ] Fixed、rollback report 相同；四檔 fixture byte-equivalent。</li>
+<li>[ ] Broken diagnostics 與 golden set 完全相同且 exit <code>1</code>。</li>
+<li>[ ] 已重播 direct-load、true <code>404</code>、head parity、lazy、hydration、asset fingerprint。</li>
+<li>[ ] Mutation 在暫存 fixture fail closed，canonical fixture 未被修改。</li>
+<li>[ ] <code>boundary.csv</code> 的 renderer／manual／live 邊界未被 synthetic PASS 取代。</li>
+<li>[ ] 缺 production renderer、owner review 或 live evidence 時 decision 是 <code>HOLD</code>。</li>
+</ul>
+<h2 id="_4">參考來源</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics" target="_blank" rel="noopener noreferrer">Google Search Central — Understand JavaScript SEO basics</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript" target="_blank" rel="noopener noreferrer">Google Search Central — Fix search-related JavaScript problems</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading" target="_blank" rel="noopener noreferrer">Google Search Central — Fix lazy-loaded website content</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing" target="_blank" rel="noopener noreferrer">Google Search Central — Block Search indexing with noindex</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering" target="_blank" rel="noopener noreferrer">Google Search Central — Dynamic rendering as a workaround</a></li>
+<li><a href="https://developers.google.com/search/docs/crawling-indexing/valid-page-metadata" target="_blank" rel="noopener noreferrer">Google Search Central — Valid page metadata</a></li>
+</ul>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

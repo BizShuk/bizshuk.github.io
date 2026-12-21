@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.5.0 — 實驗執行與品質控制 (Experiment Operations and Quality Control)" />
+  <title>1.5.0 — 實驗執行與品質控制 (Experiment Operations and Quality Control) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ab/1.5.0-experiment-operation-and-quality.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.5.0 — 實驗執行與品質控制 (Experiment Operations and Quality Control)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#orbitnote-starter-map">貫穿案例：OrbitNote Starter Map</a></li><li><a href="#_2">操作總圖</a></li><li><a href="#1-step-1">步驟 1 (Step 1)：建立實驗操作契約</a><ul><li><a href="#_3">執行目的</a></li><li><a href="#_4">操作或例子</a></li><li><a href="#_5">預期結果</a></li></ul></li><li><a href="#2-step-2-eligibilityassignmentdeliveryexposure-outcome">步驟 2 (Step 2)：分清 eligibility、assignment、delivery、exposure 與 outcome</a><ul><li><a href="#_6">執行目的</a></li><li><a href="#_7">操作或例子</a></li><li><a href="#_8">預期結果</a></li></ul></li><li><a href="#3-step-3-unit-sticky-bucketing">步驟 3 (Step 3)：選擇 unit 並維持 sticky bucketing</a><ul><li><a href="#_9">執行目的</a></li><li><a href="#_10">操作或例子</a></li><li><a href="#_11">預期結果</a></li></ul></li><li><a href="#4-step-4-feature-flag">步驟 4 (Step 4)：以 feature flag 實作安全交付</a><ul><li><a href="#_12">執行目的</a></li><li><a href="#_13">操作或例子</a></li><li><a href="#_14">預期結果</a></li></ul></li><li><a href="#5-step-5">步驟 5 (Step 5)：管理互斥層與污染</a><ul><li><a href="#_15">執行目的</a></li><li><a href="#_16">操作或例子</a></li><li><a href="#_17">預期結果</a></li></ul></li><li><a href="#6-step-6-qa-aa">步驟 6 (Step 6)：執行 QA 與 A/A</a><ul><li><a href="#_18">執行目的</a></li><li><a href="#_19">操作或例子</a></li><li><a href="#_20">預期結果</a></li></ul></li><li><a href="#7-step-7launch-ramp">步驟 7 (Step 7)：Launch 與逐級 ramp</a><ul><li><a href="#_21">執行目的</a></li><li><a href="#_22">操作或例子</a></li><li><a href="#_23">預期結果</a></li></ul></li><li><a href="#8-step-8-guardrails-srm">步驟 8 (Step 8)：監控 guardrails 與 SRM 診斷漏斗</a><ul><li><a href="#_24">執行目的</a></li><li><a href="#_25">操作或例子</a></li><li><a href="#_26">預期結果</a></li></ul></li><li><a href="#9-step-9stoprollback">步驟 9 (Step 9)：Stop、rollback 與修復後重啟</a><ul><li><a href="#_27">執行目的</a></li><li><a href="#_28">操作或例子</a></li><li><a href="#_29">預期結果</a></li></ul></li><li><a href="#10-step-10rollout-cleanup">步驟 10 (Step 10)：決策、rollout 與 cleanup</a><ul><li><a href="#_30">執行目的</a></li><li><a href="#_31">操作或例子</a></li><li><a href="#_32">預期結果</a></li></ul></li><li><a href="#_33">常見錯誤</a></li><li><a href="#_34">自我檢核</a><ul><li><a href="#_35">參考答案</a></li></ul></li><li><a href="#_36">退出條件</a></li><li><a href="#terminology">術語解釋 (Terminology)</a></li><li><a href="#_37">參考來源</a></li></ul>
+      </details>
+<h1 id="150-experiment-operations-and-quality-control">1.5.0 — 實驗執行與品質控制 (Experiment Operations and Quality Control)</h1>
+<p>版本：<code>1.5.0</code></p>
+<p>層級：<code>1.x 廣度基礎</code></p>
+<p>前置章節：<code>1.4.0</code> 效果、不確定性與統計功效</p>
+<p>進入條件：能定義 estimand、primary、guardrails、MDE、樣本目標與固定分析規則</p>
+<p>下一步：<code>1.6.0</code> 分析、實驗報告與決策</p>
+<p>本章建立從「可上線的 treatment」到「安全結束實驗並清理」的完整操作地圖。重點是建立判斷力：知道每一道 gate 在防什麼錯、看到異常時往哪一層診斷，以及何時不能再解讀效果。</p>
+<p>本章屬於 <code>1.x breadth</code>。統計檢定、檢定力、序列分析、cluster variance、CUPED 與多重比較的推導留到 <code>2.x depth</code>。</p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，你應能：</p>
+<ul>
+<li>區分 <code>eligibility</code>、<code>assignment</code>、<code>delivery</code>、<code>exposure</code> 與 <code>outcome</code>。</li>
+<li>選擇與產品體驗一致的隨機單位，並維持 <code>sticky bucketing</code>。</li>
+<li>使用 <code>feature flag</code> 實作 control、treatment、kill switch 與漸進發布。</li>
+<li>以 QA 與 A/A 驗證分流、曝露、遙測與分析管線。</li>
+<li>規劃 launch、ramp、guardrail alert、stop 與 rollback。</li>
+<li>用診斷漏斗定位一般 <code>SRM</code>、曝露不平衡與 <code>metric SRM</code>。</li>
+<li>判斷何時需要互斥層，以及何時應改用 cluster 或其他設計處理污染。</li>
+<li>在 rollout 後清除 flag、舊路徑、流量槽位與實驗債。</li>
+</ul>
+<h2 id="orbitnote-starter-map">貫穿案例：OrbitNote Starter Map</h2>
+<p><code>OrbitNote</code> 是個人 Web 筆記產品。新使用者首次開始寫作時，目前會取得一篇空白筆記；團隊想測試 <code>Starter Map</code>：在筆記中加入三個寫作提示，幫助使用者跨過空白頁阻力。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>案例定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>產品問題</td>
+<td>Starter Map 能否降低空白筆記造成的起步阻力？</td>
+</tr>
+<tr>
+<td>Control A</td>
+<td>空白筆記</td>
+</tr>
+<tr>
+<td>Treatment B</td>
+<td>含三個寫作提示的 Starter Map</td>
+</tr>
+<tr>
+<td>Eligibility</td>
+<td>新個人 Web user</td>
+</tr>
+<tr>
+<td>隨機單位</td>
+<td><code>user_id</code>，固定 50/50</td>
+</tr>
+<tr>
+<td>Primary</td>
+<td><code>D7 activation</code></td>
+</tr>
+<tr>
+<td>Primary 定義</td>
+<td>Assignment 後 168 小時內建立至少 3 篇非範本筆記，且寫作跨至少 2 個不同日</td>
+</tr>
+<tr>
+<td>Primary 決策門檻</td>
+<td>雙側 (p&lt;0.05)，且點估計 <code>≥ +1.00pp</code></td>
+</tr>
+<tr>
+<td>Primary baseline / MDE</td>
+<td>20%；絕對改善 <code>+2pp</code></td>
+</tr>
+<tr>
+<td>設計參數</td>
+<td>Two-sided <code>alpha=.05</code>、power <code>80%</code>、目標 <code>6,510 user/arm</code></td>
+</tr>
+<tr>
+<td>Guardrail 1</td>
+<td>D7 帳號刪除；non-inferiority margin <code>+0.50pp</code></td>
+</tr>
+<tr>
+<td>Guardrail 2</td>
+<td>首次工作階段 editor error user rate；margin <code>+0.40pp</code></td>
+</tr>
+<tr>
+<td>Guardrail 3</td>
+<td>D7 客服聯絡；margin <code>+0.60pp</code></td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td>首次 session 產出、<code>D14 retained author</code></td>
+</tr>
+<tr>
+<td>Feature flag</td>
+<td><code>onboarding_starter_map_v1</code></td>
+</tr>
+<tr>
+<td>互斥層</td>
+<td><code>onboarding-entry</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>本案例以 <code>user_id</code> 為 eligibility、隨機與主要分析單位。曝露資料只用來診斷 delivery 與 render 問題；主要分析採 <code>ITT</code>，分母包含所有已指派 users，不能只保留真正看到或使用 Starter Map 的 users。</p>
+<h2 id="_2">操作總圖</h2>
+<pre><code class="language-mermaid">flowchart LR
+    E[&quot;Eligibility 合資格&quot;] --&gt;|&quot;進入實驗流量空間&quot;| A[&quot;Assignment 分組&quot;]
+    A --&gt;|&quot;固定 variant&quot;| D[&quot;Delivery 交付&quot;]
+    D --&gt;|&quot;真正遇到改動&quot;| X[&quot;Exposure 曝露&quot;]
+    X --&gt;|&quot;同一身份鍵連接&quot;| O[&quot;Outcome 結果&quot;]
+    O --&gt;|&quot;品質 gate 通過後&quot;| C[&quot;Decision 決策&quot;]
+    C --&gt;|&quot;Ship&quot;| R[&quot;Rollout 漸進發布&quot;]
+    C --&gt;|&quot;No ship&quot;| S[&quot;Stop 停止&quot;]
+    R --&gt;|&quot;穩定後&quot;| K[&quot;Cleanup 清理&quot;]
+    S --&gt;|&quot;回到安全版本&quot;| K
+</code></pre>
+<p>每一段都要留下可稽核證據。看到 outcome 並不代表可以直接比較；前面的 eligibility、assignment、delivery 與 exposure 任一段失真，結果都可能不可信。</p>
+<h2 id="1-step-1">步驟 1 (Step 1)：建立實驗操作契約</h2>
+<h3 id="_3">執行目的</h3>
+<p>在寫程式前凍結最小可操作規格，避免工程、資料與產品各自理解不同的實驗。此版本化紀錄就是本章所稱的 <code>預註冊 (pre-registration)</code>；launch 後不能無痕改寫。<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft 的 pre-experiment 指南</a>要求在執行前形成可反駁假設、success metrics、適當隨機單位與檢定力規劃；本章再把這些設計承諾連同 flag、layer、QA、ramp、stop 與 cleanup 固定為可操作契約。</p>
+<h3 id="_4">操作或例子</h3>
+<p>為 Starter Map 建立以下八項操作產物：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>產物</th>
+<th>必須回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Experiment Spec</code></td>
+<td>誰、何時、看到什麼；主要結果與 guardrail 是什麼？</td>
+</tr>
+<tr>
+<td><code>Unit Contract</code></td>
+<td>eligibility、隨機、曝露、分析各使用哪個單位？</td>
+</tr>
+<tr>
+<td><code>Flag Config</code></td>
+<td>safe default、variants、owner、到期日是什麼？</td>
+</tr>
+<tr>
+<td><code>Exposure Contract</code></td>
+<td>什麼事件才代表真正遇到 treatment？</td>
+</tr>
+<tr>
+<td><code>Layer Plan</code></td>
+<td>與哪些實驗互斥，哪些可以重疊？</td>
+</tr>
+<tr>
+<td><code>QA Plan</code></td>
+<td>哪些路徑、事件、不變量與失敗模式要驗證？</td>
+</tr>
+<tr>
+<td><code>Ramp Runbook</code></td>
+<td>每級流量、觀察窗、通過條件與誰能操作？</td>
+</tr>
+<tr>
+<td><code>Stop/Cleanup Plan</code></td>
+<td>何時關閉、如何回復、何時刪除 flag 與舊路徑？</td>
+</tr>
+</tbody>
+</table></div>
+<p>Starter Map 的最小操作契約可以寫成：</p>
+<pre><code class="language-yaml">experiment: orbitnote-starter-map-v1
+owner: onboarding-team
+eligibility: new_personal_web_user
+randomization_unit: user_id
+analysis_unit: user_id
+layer: onboarding-entry
+flag: onboarding_starter_map_v1
+safe_default: control_blank_note
+variants:
+  - control_blank_note
+  - treatment_starter_map
+allocation: 50/50
+primary_outcome: d7_activation
+primary_window: 168h_from_assignment
+primary_rule: at_least_3_non_template_notes_across_2_days
+primary_baseline: 20%
+mde_absolute: +2pp
+alpha: .05_two_sided
+power: 80%
+target_sample: 6510_per_arm
+</code></pre>
+<p>這是概念設定，不代表特定實驗平台的實際 schema。</p>
+<h3 id="_5">預期結果</h3>
+<ul>
+<li>每個角色都能指出同一個 control、treatment、單位、曝露時點與停止方式。</li>
+<li>任何設定改動都能判定是原 iteration 的安全操作，還是必須建立新 iteration。</li>
+<li>在 launch 前已知道 no-ship 時如何收尾，不會只規劃成功路徑。</li>
+</ul>
+<h2 id="2-step-2-eligibilityassignmentdeliveryexposure-outcome">步驟 2 (Step 2)：分清 eligibility、assignment、delivery、exposure 與 outcome</h2>
+<h3 id="_6">執行目的</h3>
+<p>把「被選中」、「被分組」、「取得版本」、「真的看到」與「產生結果」拆開，避免假曝露、選擇偏誤與錯誤歸因。</p>
+<h3 id="_7">操作或例子</h3>
+<p>以 Starter Map 建立資料流：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>問題</th>
+<th>Starter Map 例子</th>
+<th>建議紀錄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Eligibility</code></td>
+<td>誰能進入實驗？</td>
+<td>新個人 Web user；排除員工、測試與 bot</td>
+<td>eligibility version、原因</td>
+</tr>
+<tr>
+<td><code>Assignment</code></td>
+<td>哪個穩定實體被分到哪組？</td>
+<td>以 <code>user_id</code> 固定 50/50 分配 A 或 B</td>
+<td>experiment、iteration、variant</td>
+</tr>
+<tr>
+<td><code>Delivery</code></td>
+<td>服務實際回傳哪個版本？</td>
+<td>API 回傳空白筆記或含三個提示的 Starter Map</td>
+<td>flag/config version、delivery status</td>
+</tr>
+<tr>
+<td><code>Exposure</code></td>
+<td>何時真的遇到改動？</td>
+<td>Editor 成功渲染所分配筆記</td>
+<td>first exposure time、surface</td>
+</tr>
+<tr>
+<td><code>Outcome</code></td>
+<td>後續發生什麼？</td>
+<td>Assignment 後 168 小時內的非範本筆記、寫作日、帳號刪除、editor error 與客服事件</td>
+<td>event time、user key</td>
+</tr>
+</tbody>
+</table></div>
+<p>「Editor 成功 render 才算 exposure」是 OrbitNote 為這個 surface 自訂的契約，不是所有實驗平台的通則。例如 <a href="https://launchdarkly.com/docs/home/experimentation/events" target="_blank" rel="noopener noreferrer">LaunchDarkly 的平台文件</a>說明其運行中實驗會在 SDK 評估 flag 並送出 feature event 時記錄 exposure。正因平台語義可能停在 evaluation、parameter access 或實際呈現等不同時點，團隊必須在 <code>Exposure Contract</code> 鎖定本實驗採用的事件、時點與失敗行為。</p>
+<p>實作概念流程：</p>
+<pre><code class="language-text">if user 不符合 eligibility:
+    回傳正常 production 體驗，不記實驗 exposure
+
+variant = layer.assign(experiment, user_id)
+result = render_editor_note(variant)
+
+if result 成功且受實驗控制的內容已呈現:
+    log_exposure(user_id, experiment, iteration, variant)
+
+log_outcomes_with_same_user_key()
+</code></pre>
+<p><code>Assignment</code> 不等於 <code>Exposure</code>。已分到 B 但 editor 未成功呈現 Starter Map 的 user，仍屬於 B。此案例的主要 <code>ITT</code> 分析以全部已指派 users 為分母；曝露資料只用於診斷 delivery、render 與 logging。不能只挑 treatment 中真正看見、點擊或使用 Starter Map 的 users，否則會破壞隨機比較。</p>
+<h3 id="_8">預期結果</h3>
+<ul>
+<li>可以從任一 outcome 回查其 eligibility、assignment、delivery 與 first exposure。</li>
+<li>App 初始化、預抓全部 flags 或後台設定同步不會被誤記為曝露。</li>
+<li>A 與 B 使用同一 <code>user_id</code> 與相同事件定義。</li>
+</ul>
+<h2 id="3-step-3-unit-sticky-bucketing">步驟 3 (Step 3)：選擇 unit 並維持 sticky bucketing</h2>
+<h3 id="_9">執行目的</h3>
+<p>讓產品體驗邊界、隨機化獨立性與分析方式一致，避免同一實體跨組或把相關事件當成獨立樣本。</p>
+<h3 id="_10">操作或例子</h3>
+<p>先回答四個 unit：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Starter Map 選擇</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eligibility unit</td>
+<td>user</td>
+<td>資格屬於新個人 Web user</td>
+</tr>
+<tr>
+<td>Randomization unit</td>
+<td>user</td>
+<td>體驗與 outcome 都屬於個人作者</td>
+</tr>
+<tr>
+<td>Exposure entity</td>
+<td>user</td>
+<td>Editor 是否成功呈現分配的筆記</td>
+</tr>
+<tr>
+<td>Analysis unit</td>
+<td>user</td>
+<td>Primary 是 user-level D7 activation</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用穩定雜湊維持 sticky bucketing：</p>
+<pre><code class="language-text">bucket = hash(layer_id, user_id, stable_seed)
+experiment_slot = layer_lookup(bucket)
+variant = experiment_lookup(bucket)
+</code></pre>
+<p>操作原則：</p>
+<ul>
+<li><code>user_id</code> 不可因重新登入、跨裝置、browser refresh 或 session 更新而改變。</li>
+<li>seed、bucket range 與 layer membership 在 iteration 內保持不變。</li>
+<li>client 與 server 不應各自使用不同 bucketing 實作。</li>
+<li>若調整流量會令既有 user 換組，必須改用能保留既有 bucket 的擴張方式，或建立新 iteration。</li>
+<li>Primary 直接以 user 分析；session、note 或 event 指標都要先回聚至 <code>user_id</code>，避免把同一 user 的多筆事件當成獨立樣本。</li>
+</ul>
+<p><a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft 的隨機單位指南</a>明示 cookie ID 可能不穩定並造成換組；<a href="https://launchdarkly.com/docs/home/experimentation/allocation" target="_blank" rel="noopener noreferrer">LaunchDarkly 的 audience allocation 文件</a>也把 experiment audience、randomization unit／context key 與 variation allocation 分開設定。這些來源支持穩定單位與固定配置的原則，但不保證任一平台預設 hash 能跨裝置識別同一自然人；OrbitNote 仍必須以自己的 server-side <code>user_id</code>契約與 collision QA 證明 stickiness。</p>
+<p>對比案例：</p>
+<ul>
+<li>Starter Map、個人字型大小等個人體驗可使用穩定 <code>user_id</code>。</li>
+<li>協作權限、共享首頁或 tenant policy 應考慮 workspace／tenant，而不是沿用本案例的 user unit。</li>
+<li>Marketplace、社交網路或共享資源可能需要 geo、時間區塊或 cluster；不能只因 user 流量大就選 user。</li>
+</ul>
+<h3 id="_11">預期結果</h3>
+<ul>
+<li>同一 user 在 iteration 內始終取得同一 variant。</li>
+<li>同一 user 的 browser refresh、不同 session、裝置與服務端路徑不會互相矛盾。</li>
+<li>團隊能說明 unit 不一致會造成哪一種污染或不確定性。</li>
+</ul>
+<h2 id="4-step-4-feature-flag">步驟 4 (Step 4)：以 feature flag 實作安全交付</h2>
+<h3 id="_12">執行目的</h3>
+<p>讓 feature delivery、實驗分組、緊急停止與最終 rollout 共用一套可控介面，同時避免把 feature flag 本身誤當成實驗。</p>
+<h3 id="_13">操作或例子</h3>
+<p>Starter Map flag 應具備：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key</td>
+<td><code>onboarding_starter_map_v1</code></td>
+</tr>
+<tr>
+<td>Safe default</td>
+<td><code>control_blank_note</code></td>
+</tr>
+<tr>
+<td>Variants</td>
+<td><code>control_blank_note</code>、<code>treatment_starter_map</code></td>
+</tr>
+<tr>
+<td>Context key</td>
+<td><code>user_id</code></td>
+</tr>
+<tr>
+<td>Layer</td>
+<td><code>onboarding-entry</code></td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>onboarding team 與 on-call</td>
+</tr>
+<tr>
+<td>Expiry</td>
+<td>預定決策後的 cleanup 日期</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>可立即令所有 delivery 回到 control</td>
+</tr>
+</tbody>
+</table></div>
+<p>Feature flag 的角色是控制交付；可信實驗還需要固定 control、隨機化、exposure contract、metric contract、分析與決策規則。<a href="https://launchdarkly.com/docs/home/experimentation/events" target="_blank" rel="noopener noreferrer">LaunchDarkly 的 experimentation events 文件</a>示範 flag evaluation／feature event 與 metric event 的平台分工；這是平台實作例，不把「有 flag event」提升為所有產品都已完成真實 UI 曝露或因果識別的證明。</p>
+<p>實作時檢查：</p>
+<ul>
+<li>設定服務逾時或 SDK 未初始化時回傳 safe default。</li>
+<li>Flag evaluation 發生在需要 Starter Map 的程式路徑，而非 App 啟動時掃描全部 flags。</li>
+<li>在 OrbitNote 契約中，flag evaluation 成功不等於 exposure；內容成功呈現後才記 exposure。</li>
+<li>Eligibility 集中在版本化設定，不在 treatment 程式內偷偷多加條件。</li>
+<li>Cache key 含足以區分 variant 的資訊，不能把 treatment HTML 回給 control。</li>
+<li>Exposure 不含直接個資；使用受治理的 pseudonymous key。</li>
+</ul>
+<h3 id="_14">預期結果</h3>
+<ul>
+<li>關閉 flag 即可停止新的 treatment delivery，不需緊急部署。</li>
+<li>Control 是真實 production 基準，不會因共同新程式碼而一起破壞。</li>
+<li>Flag、layer、assignment、delivery 與 exposure 可由同一 iteration 追蹤。</li>
+</ul>
+<h2 id="5-step-5">步驟 5 (Step 5)：管理互斥層與污染</h2>
+<h3 id="_15">執行目的</h3>
+<p>在維持實驗並行能力的同時，隔離可能互相改變效果或共同污染同一體驗的實驗。</p>
+<h3 id="_16">操作或例子</h3>
+<p>建立 <code>onboarding-entry</code> layer：</p>
+<pre><code class="language-text">onboarding-entry layer
+├── 0%–40%   Starter Map experiment
+├── 40%–70%  Template Picker experiment
+└── 70%–100% 保留流量
+</code></pre>
+<p>同一 user 在此 layer 只能進入一個實驗。獨立的 <code>editor-reliability</code> layer 可以與它重疊，因為編輯器 autosave 的可靠性測試不必然改變首次寫作提示的 treatment。</p>
+<p>上圖的 0%–40% 是 Starter Map 在 layer 中占用的 audience slot；進入該 slot 的 users 仍依本案例固定 A/B <code>50/50</code>，不能把 layer slot 大小誤當 variant allocation。</p>
+<pre><code class="language-mermaid">flowchart TD
+    W[&quot;user_id&quot;] --&gt;|&quot;固定 hash&quot;| O[&quot;onboarding-entry layer&quot;]
+    W --&gt;|&quot;另一組固定 hash&quot;| E[&quot;editor-reliability layer&quot;]
+    O --&gt;|&quot;互斥 slot A&quot;| S[&quot;Starter Map&quot;]
+    O --&gt;|&quot;互斥 slot B&quot;| T[&quot;Template Picker&quot;]
+    E --&gt;|&quot;可重疊&quot;| U[&quot;Autosave V2&quot;]
+</code></pre>
+<p><a href="https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/" target="_blank" rel="noopener noreferrer">Tang 等人的 overlapping-experiment infrastructure</a>以 namespace／layer 管理可控重疊；<a href="https://docs.statsig.com/experiments/layers-overview" target="_blank" rel="noopener noreferrer">Statsig 的 layer 文件</a>提供同層參數互斥的產品化例子。兩者支持「只隔離會交互作用的流量空間」，不代表 layer 能消除跨使用者網路 spillover、共享 cache 或 carryover；這些污染仍要依下表另行診斷。</p>
+<p>污染診斷表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>污染類型</th>
+<th>Starter Map 風險</th>
+<th>處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity crossover</td>
+<td>同一 user 因 anonymous/login 或不同裝置使用不同 ID</td>
+<td>在 assignment 前確立穩定 <code>user_id</code></td>
+</tr>
+<tr>
+<td>Network spillover</td>
+<td>使用者把 Starter Map 分享給其他人</td>
+<td>評估影響範圍；高風險功能改用 cluster</td>
+</tr>
+<tr>
+<td>Concurrent interaction</td>
+<td>Starter Map 與另一首次寫作提示同時出現</td>
+<td>同一 layer 互斥</td>
+</tr>
+<tr>
+<td>Shared-state leakage</td>
+<td>Treatment 的 Starter Map 狀態被 control 路徑讀到</td>
+<td>Variant-aware state 與權限測試</td>
+</tr>
+<tr>
+<td>Cache leakage</td>
+<td>A 命中 B 的 editor cache</td>
+<td>Variant-aware cache</td>
+</tr>
+<tr>
+<td>Carryover</td>
+<td>換組後三個提示仍留在既有筆記</td>
+<td>Sticky assignment；必要時新 user cohort 或 washout</td>
+</tr>
+</tbody>
+</table></div>
+<p>判斷原則：</p>
+<ul>
+<li>同 surface、同參數、同使用者任務或無法分開 ship 的 treatment，優先放同一 layer。</li>
+<li>獨立產品區域不要為了「保險」全部互斥，否則會耗盡流量。</li>
+<li>若兩個 treatment 未來必定共同發布，且交互作用本身是問題，互斥只會得到孤立效果；應在 2.x 規劃 factorial 或專門的 joint experiment。</li>
+<li>實驗運行後不要任意新增、移除或重排同 layer 的 bucket，避免 rebucketing。</li>
+</ul>
+<h3 id="_17">預期結果</h3>
+<ul>
+<li>團隊能列出所有同 surface 與共享狀態的 active experiments。</li>
+<li>每個 layer 都有清楚的互斥理由，而不是全域預設互斥。</li>
+<li>能辨認 unit 污染、共享資源 leakage、並行 interaction 與 carryover 的差異。</li>
+</ul>
+<h2 id="6-step-6-qa-aa">步驟 6 (Step 6)：執行 QA 與 A/A</h2>
+<h3 id="_18">執行目的</h3>
+<p>在真實 A/B 結論前，證明 variant 行為、分組、事件、資料連接與安全機制都能按契約運作。</p>
+<h3 id="_19">操作或例子</h3>
+<p>QA 分四層：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>Starter Map 測試</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Experience QA</td>
+<td>強制 A/B，驗證空白筆記、三個寫作提示、accessibility 與主要 Web browsers</td>
+</tr>
+<tr>
+<td>Assignment QA</td>
+<td>同 user 重複、refresh、跨 session 與跨裝置均保持同 variant</td>
+</tr>
+<tr>
+<td>Telemetry QA</td>
+<td>eligibility、assignment、delivery、exposure、非範本筆記、寫作日、刪除帳號、editor error、客服事件能完整連接</td>
+</tr>
+<tr>
+<td>Failure QA</td>
+<td>flag off、設定逾時、cache、事件重送、kill switch、舊 Web bundle</td>
+</tr>
+</tbody>
+</table></div>
+<p>強制 variant 只證明畫面與程式路徑；它繞過正式 bucketing，不能單獨證明 assignment 正確。</p>
+<p>正式 A/B 前可執行獨立 A/A iteration。<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft pre-experiment 指南</a>的 retrospective A/A 用實驗前資料檢查既有偏差；本章的 live A/A 則讓兩組實際走完整平台管線。兩者目的相關但不是同一程序，任何一種通過都不能單獨證明未來 A/B 必然有效：</p>
+<ul>
+<li>兩組都交付相同的空白筆記。</li>
+<li>仍走正式 eligibility、layer、assignment、delivery、exposure 與 metric pipeline。</li>
+<li>檢查兩組數量是否符合預期比例。</li>
+<li>檢查不受 treatment 影響的 invariant，例如註冊時間、browser、方案與地區分布。</li>
+<li>檢查 exposure join、事件延遲、重複率、遺失率與 dashboard 更新。</li>
+<li>若 A/A 出現 SRM 或持續的大量不合理差異，不進入 A/B。</li>
+</ul>
+<p>Launch 前 checklist：</p>
+<pre><code class="language-text">[ ] Control、treatment、flag off 皆驗證
+[ ] 正常 bucketing 與強制 variant 皆驗證
+[ ] 同 user 無 cross-over
+[ ] Exposure 僅在成功呈現後記錄
+[ ] Outcome 使用同一 user_id
+[ ] A/A 無未解 SRM
+[ ] Guardrail dashboard 與 alert 已演練
+[ ] Kill switch 與 rollback 權限已演練
+</code></pre>
+<h3 id="_20">預期結果</h3>
+<ul>
+<li>QA 報告包含可重現步驟與實際事件證據，不只是「畫面看起來正常」。</li>
+<li>A/A 證明端到端管線能維持預期分流與可解釋基準。</li>
+<li>未解的資料問題會阻止 launch，而不會留到結果解讀時再猜。</li>
+</ul>
+<h2 id="7-step-7launch-ramp">步驟 7 (Step 7)：Launch 與逐級 ramp</h2>
+<h3 id="_21">執行目的</h3>
+<p>以最小風險把凍結的 iteration 帶入真實流量，先發現重大傷害，再取得足夠的有效樣本。</p>
+<h3 id="_22">操作或例子</h3>
+<p>先區分兩個百分比：</p>
+<ul>
+<li><code>Experiment audience</code>：符合 eligibility 的 users 中，有多少進入本實驗。</li>
+<li><code>Variant allocation</code>：進入實驗後，control 與 treatment 如何分配。</li>
+</ul>
+<p>Starter Map 可採用。<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft 的 safe-rollout 指南</a>建議先跨 dogfood／beta 等族群，再在一般族群內逐級增加比例，以平衡傷害風險與檢出能力；它也明示 dogfood 結果不可直接外推到一般族群：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th style="text-align: right;">Experiment audience</th>
+<th style="text-align: right;">Variant allocation</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dogfood</td>
+<td style="text-align: right;">內部 users</td>
+<td style="text-align: right;">強制或小型正式分流</td>
+<td>找功能性重大錯誤</td>
+</tr>
+<tr>
+<td>Ramp 1</td>
+<td style="text-align: right;">2%</td>
+<td style="text-align: right;">50/50</td>
+<td>驗證真實 delivery、exposure、error</td>
+</tr>
+<tr>
+<td>Ramp 2</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">50/50</td>
+<td>驗證 guardrail 與 SRM</td>
+</tr>
+<tr>
+<td>Ramp 3</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">50/50</td>
+<td>增加有效樣本</td>
+</tr>
+<tr>
+<td>Final</td>
+<td style="text-align: right;">預定 audience</td>
+<td style="text-align: right;">50/50</td>
+<td>在固定設定下達到每組至少 6,510 assigned users，然後關閉 intake</td>
+</tr>
+</tbody>
+</table></div>
+<p>每級 ramp 記錄：</p>
+<ul>
+<li>操作者、時間、iteration 與 config checksum。</li>
+<li>新舊 audience、allocation 與 bucket range。</li>
+<li>觀察窗與通過條件。</li>
+<li>SRM、delivery、exposure、error、latency 及重大 guardrail。</li>
+<li>Continue、hold、stop 的決定與理由。</li>
+</ul>
+<p>不可因 primary outcome 暫時正向就提早 ramp。Ramp gate 服務安全與資料品質；正式效果決策遵守預先指定的分析終點。若平台改變 audience 會重新分配既有 user，應保留固定 bucket 擴張或建立新 iteration，不能把換組前後資料直接混在一起。Starter Map 的最終 allocation 在所有正式分析期間維持 A/B <code>50/50</code>。</p>
+<p>達到樣本目標不等於 primary 已成熟。關閉 assignment intake 後，最後一名納入 user 仍要取得完整 168 小時 outcome window，再等待預先指定的 late-event watermark，之後才能 data lock。未成熟 user 不可被當作 activation=0。</p>
+<h3 id="_23">預期結果</h3>
+<ul>
+<li>每次流量擴張都有明確證據與責任人。</li>
+<li>Final analysis 使用固定且可重現的 iteration 設定。</li>
+<li>Dogfood 與小流量只作安全 gate，不被誤當成可外推的一般族群結論。</li>
+</ul>
+<h2 id="8-step-8-guardrails-srm">步驟 8 (Step 8)：監控 guardrails 與 SRM 診斷漏斗</h2>
+<h3 id="_24">執行目的</h3>
+<p>同時保護使用者、驗證實驗資料仍可信，並快速定位不平衡發生在哪一段。</p>
+<h3 id="_25">操作或例子</h3>
+<p>監控分三個面板：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面板</th>
+<th>Starter Map 指標</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系統安全</td>
+<td>Editor 無法載入、資料寫入失敗、安全或資料遺失事件</td>
+<td>Stop/rollback</td>
+</tr>
+<tr>
+<td>實驗健康</td>
+<td>eligible、assigned、delivered、exposed、outcome-observed 數量</td>
+<td>SRM 與資料管線診斷</td>
+</tr>
+<tr>
+<td>產品結果</td>
+<td>Primary D7 activation；三項 guardrails；首次 session 產出與 D14 retained author</td>
+<td>最終決策；不取代品質 gate</td>
+</tr>
+</tbody>
+</table></div>
+<p>建立診斷漏斗：</p>
+<pre><code class="language-mermaid">flowchart TD
+    E[&quot;Eligible user&quot;] --&gt;|&quot;資格版本一致&quot;| A[&quot;Assigned user&quot;]
+    A --&gt;|&quot;預期 50/50&quot;| D[&quot;Delivered user&quot;]
+    D --&gt;|&quot;Editor 成功呈現&quot;| X[&quot;Exposed user&quot;]
+    X --&gt;|&quot;事件可連接&quot;| M[&quot;Metric-observed user&quot;]
+    M --&gt;|&quot;固定分析規則&quot;| O[&quot;Outcome scorecard&quot;]
+</code></pre>
+<p>依第一個失衡位置診斷：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失衡位置</th>
+<th>可能問題</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eligible → Assigned</td>
+<td>eligibility 只在某 variant 路徑執行、hash 或 layer 設定錯</td>
+<td>稽核資格與 bucketing</td>
+</tr>
+<tr>
+<td>Assigned → Delivered</td>
+<td>設定逾時、舊 client、targeting 規則、cache</td>
+<td>比對 flag evaluation reason</td>
+</tr>
+<tr>
+<td>Delivered → Exposed</td>
+<td>treatment render error、曝露太早或只在一組記錄</td>
+<td>查渲染與 exposure contract</td>
+</tr>
+<tr>
+<td>Exposed → Metric-observed</td>
+<td>event loss、身份 join、延遲、treatment 破壞 logging</td>
+<td>查事件完整性與 join</td>
+</tr>
+<tr>
+<td>Metric denominator</td>
+<td>treatment 改變事件／頁面出現次數</td>
+<td>檢查 <code>metric SRM</code> 與 denominator</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>SRM (Sample Ratio Mismatch)</code> 是觀察到的樣本比例與預期分流比例不一致。它是症狀，不是根因；在原因未解前，不應解讀 treatment effect。<a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/" target="_blank" rel="noopener noreferrer">Fabijan 等人的 SRM taxonomy</a>提供根因分類與診斷規則；<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft during-experiment 指南</a>要求及早測試、告警並在不可挽救時停止。兩者支持「先找最早失衡層」，不是把單一 SRM p-value 當成所有 telemetry 的完整證書。</p>
+<p>本案例 assignment 為 A=<code>6,635</code>、B=<code>6,565</code>，對 50/50 設定的 <code>SRM p=.5423</code>，沒有 SRM 警訊。這只證明 assignment count 沒有可見比例失衡；仍要檢查 delivery、exposure 與 metric pipeline。即使 B 的 exposure 較少，主要 ITT 分母仍是所有 <code>6,565</code> 名 B users，不能為了讓 exposure 比例好看而刪除未曝露者。</p>
+<p><code>Metric SRM</code> 是某個 metric 的觀察單位或 denominator 在兩組不平衡。例如 Starter Map 令 B users 產生更多 editor events；若某個效能 metric 以每次 editor event 為觀察列，兩組貢獻的事件結構便不同。這不一定是 logging bug，也可能是 treatment 真正改變 denominator，因此要：</p>
+<ol>
+<li>另列 denominator metric。</li>
+<li>比對 user-level 與 event-level 結果。</li>
+<li>判斷不平衡是產品機制、遙測破壞或 join 遺失。</li>
+<li>在原因清楚前，不把該 metric 當成單純同質平均值。</li>
+</ol>
+<p>Starter Map 的預定 guardrail gate：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th style="text-align: right;">Non-inferiority margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D7 帳號刪除</td>
+<td style="text-align: right;"><code>+0.50pp</code></td>
+</tr>
+<tr>
+<td>首次工作階段 editor error user rate</td>
+<td style="text-align: right;"><code>+0.40pp</code></td>
+</tr>
+<tr>
+<td>D7 客服聯絡</td>
+<td style="text-align: right;"><code>+0.60pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>這些 margin 是最終決策界線，不等同於 production P0/P1 alert threshold。使用者無法編輯、資料遺失或安全事件仍應立即 stop/rollback，不必等待 7 日 guardrail 完整成熟。</p>
+<p>Guardrail alert 分級：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>級別</th>
+<th>例子</th>
+<th>自動反應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>資料遺失、Editor 無法使用、安全事件</td>
+<td>自動關閉 treatment，立即 rollback</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Error/latency 大幅越界、未解 SRM</td>
+<td>暫停 ramp，通知 owner 與資料責任人</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>小幅異常、單一 segment 波動、dashboard delay</td>
+<td>建立調查，不自行改實驗設定</td>
+</tr>
+</tbody>
+</table></div>
+<p>數值門檻應依 baseline、風險與偵測延遲在 launch 前指定。若要因 outcome 提早停止，須在 <code>2.x</code> 使用預先規劃的 sequential 方法；反覆查看普通 fixed-horizon p-value 不是安全監控。</p>
+<h3 id="_26">預期結果</h3>
+<ul>
+<li>Alert 能對應明確的 owner、處理時限與自動動作。</li>
+<li>團隊先判斷資料是否可信，再解讀效果。</li>
+<li>看到 SRM 時能沿漏斗找到最早的失衡層，而不是只重跑統計檢定。</li>
+</ul>
+<h2 id="9-step-9stoprollback">步驟 9 (Step 9)：Stop、rollback 與修復後重啟</h2>
+<h3 id="_27">執行目的</h3>
+<p>在使用者傷害或資料失真時快速停止 treatment，同時保存足以診斷與稽核的證據。</p>
+<h3 id="_28">操作或例子</h3>
+<p>區分：</p>
+<ul>
+<li><code>Stop</code>：結束或暫停實驗決策流程，不再擴張或收集同一 iteration 的可推論資料。</li>
+<li><code>Rollback</code>：把新的 treatment delivery 回復到安全 control。</li>
+<li><code>Pause ramp</code>：維持目前安全流量，不再增加；仍需決定資料是否可保留。</li>
+</ul>
+<p>Starter Map P0 runbook：</p>
+<ol>
+<li>值班人員關閉 <code>onboarding_starter_map_v1</code> treatment delivery。</li>
+<li>確認新請求回到 <code>control_blank_note</code>。</li>
+<li>保留 assignment、delivery、exposure、metric 與 config logs。</li>
+<li>記錄發現時間、影響範圍、最後正常版本與操作者。</li>
+<li>區分功能事故與資料事故：
+   - 功能事故：使用者受傷害，先 rollback。
+   - 資料事故：結果不可解讀，先停止分析與 ramp。</li>
+<li>修復後重新跑 QA 與必要的 A/A。</li>
+<li>任何會改 treatment 行為、eligibility、bucketing 或 exposure 的修復，都建立新 iteration；不把前後資料無條件合併。</li>
+</ol>
+<p>不要在 rollback 時刪除 flag、bucket 或歷史記錄。緊急恢復與最終 cleanup 是不同動作。<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft during-experiment 指南</a>支持對嚴重退化設定 alert 與 auto-shutdown；本 runbook 進一步要求保留 iteration 設定與事件證據，因為「快速回到 safe default」不能取代事故診斷、資料有效性判定與稽核。</p>
+<h3 id="_29">預期結果</h3>
+<ul>
+<li>從 alert 到 safe default 的操作可在預定時間內完成。</li>
+<li>事故後仍能重建誰被分組、誰被交付、誰真正曝露。</li>
+<li>修復後不會把不同 treatment 或不同資料契約包裝成同一 iteration。</li>
+</ul>
+<h2 id="10-step-10rollout-cleanup">步驟 10 (Step 10)：決策、rollout 與 cleanup</h2>
+<h3 id="_30">執行目的</h3>
+<p>只在資料可信後把結果轉為產品動作，並把臨時實驗資產完整退出 production。</p>
+<h3 id="_31">操作或例子</h3>
+<p>決策 gate 順序依「可信度先於效果」排列。<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft post-experiment 指南</a>要求先核對母體、allocation、coverage 與 metric trustworthiness，再權衡 OEC 與 guardrail 作 ship decision；因此任何資料品質失敗都不能被漂亮 primary 補救：</p>
+<pre><code class="language-text">1. 資料品質：SRM、metric SRM、cross-over、event loss 是否已解？
+2. 安全：guardrail 是否在預定界線內？
+3. 設計：期間、樣本、iteration、unit、污染是否符合契約？
+4. 產品：主要效果與不確定性是否達實用門檻？
+5. 機制：診斷指標是否支持原先的 Starter Map 假設？
+</code></pre>
+<p>Starter Map 的 primary 結果：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Arm</th>
+<th style="text-align: right;">Assigned users</th>
+<th style="text-align: right;">D7 activated users</th>
+<th style="text-align: right;">ITT rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A：空白筆記</td>
+<td style="text-align: right;">6,635</td>
+<td style="text-align: right;">1,327</td>
+<td style="text-align: right;">20.00%</td>
+</tr>
+<tr>
+<td>B：Starter Map</td>
+<td style="text-align: right;">6,565</td>
+<td style="text-align: right;">1,477</td>
+<td style="text-align: right;">22.50%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>兩組都超過目標 <code>6,510 user/arm</code>。</li>
+<li>B − A=<code>+2.50pp</code>，95% CI=<code>[+1.10pp, +3.89pp]</code>，two-sided <code>p=.00045</code>。</li>
+<li>Assignment SRM <code>p=.5423</code>，沒有比例失衡警訊。</li>
+<li>主要 ITT 分母是所有 assigned users：A=<code>6,635</code>、B=<code>6,565</code>；不依 exposure 刪除 users。</li>
+<li>Primary 雙側 <code>p=.00045</code>，且點估計 <code>+2.50pp</code>高於預定 <code>+1.00pp</code>決策門檻；<code>MDE=+2pp</code>仍只是樣本規劃的偵測尺度。</li>
+<li>三項 guardrail 的 90% Newcombe CI 上界為 <code>+0.362pp</code>、<code>+0.245pp</code>、<code>+0.417pp</code>，均低於各自 <code>+0.50pp</code>、<code>+0.40pp</code>、<code>+0.60pp</code> margin；score-based interval 的方法來源是 <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Newcombe 對兩獨立比例差之 11 種區間的比較</a>，本結論只適用於固定聚合數與預定 margin。</li>
+<li>簡化 capstone 的 <code>sample_size</code>、<code>srm</code>、<code>primary</code> 與 <code>guardrails</code> 四個 statistical gates 全部 pass，只產生 <code>statistical_recommendation=SHIP_B</code>；只有 <a href="data/capstone-evidence-manifest.json">Capstone evidence manifest</a> 的十項 <code>CASE_ASSERTION</code> <code>data_quality_premises</code> 與 <code>governance_gate</code> 也全部 pass、所有 veto 為 <code>NONE</code>，worked-case 最終 <code>decision</code> 才是 <code>SHIP_B</code>。Secondary 只作機制與長期風險解釋。</li>
+</ul>
+<p>固定數字可由 <a href="data/capstone-experiment.csv">capstone 聚合資料</a> 與 <a href="scripts/reproduce_capstone.py">復現腳本</a> 重算；aggregate reproduction 不能證明 production assignment、unit-level event、source truth 或 completeness。</p>
+<p>可能動作：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資料不可信</td>
+<td>不作因果決策；修復後重跑</td>
+</tr>
+<tr>
+<td>明確傷害</td>
+<td>Rollback、no ship</td>
+</tr>
+<tr>
+<td>可信且主要結果達門檻，guardrail 安全</td>
+<td>漸進 rollout</td>
+</tr>
+<tr>
+<td>可信但效果不值得</td>
+<td>No ship、記錄學習</td>
+</tr>
+<tr>
+<td>結果不精準且原設計不足</td>
+<td>新設計、新 iteration</td>
+</tr>
+<tr>
+<td>只有 post-hoc segment 正向</td>
+<td>當新假設，另做確認實驗</td>
+</tr>
+</tbody>
+</table></div>
+<p>Starter Map 在 explicit case premises 成立時的 statistical recommendation 與 governance gate 都已通過，其條件式 <code>SHIP_B</code> rollout 為：</p>
+<ol>
+<li>結束 50/50 實驗 iteration，保存決策資料集。</li>
+<li>以 feature delivery 方式將 treatment 逐步調為 50%、75%、100%。</li>
+<li>每級持續看 editor error、帳號刪除、客服聯絡、首次 session 產出、D14 retained author 與整體啟用趨勢。</li>
+<li>若需要長期 holdout，事前定義比例、目的、期限與倫理；否則不要無限保留 control。</li>
+<li>穩定期後執行 cleanup：</li>
+</ol>
+<pre><code class="language-text">[ ] 歸檔 hypothesis、spec、config、QA、ramp、結果與決策
+[ ] 釋放 onboarding-entry layer bucket
+[ ] 刪除 control_blank_note 空白筆記分支或 treatment 分支
+[ ] 刪除 onboarding_starter_map_v1 flag
+[ ] 移除只服務實驗的臨時事件與 dashboard
+[ ] 保留正式產品 health 與 outcome metrics
+[ ] 關閉 on-call、cleanup issue 與到期提醒
+[ ] 將污染、事故與反直覺結果回饋到下一個實驗
+</code></pre>
+<p>No-ship 也要 cleanup：flag 回到 control、刪除未採用程式、釋放 layer 流量並保存失敗機制。只清理 winner、把 loser 永久留在 codebase，同樣會形成實驗債。<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">Microsoft post-experiment 指南</a>直接支持歸檔 hypothesis、test metadata、metric movements 與 decision 以形成組織學習；刪除 stale flag、舊路徑與臨時遙測則是本教材加上的 production hygiene，不能把「已歸檔」誤當成「已清除運行債」。</p>
+<h3 id="_32">預期結果</h3>
+<ul>
+<li>Ship、no-ship、iterate 與 rerun 都有清楚且可追溯的操作終點。</li>
+<li>Rollout 不會覆蓋原實驗資料，也不會把 100% treatment 的時間序列誤稱為新因果證據。</li>
+<li>完成不只代表「flag 已設為 100%」，還包含 flag、舊路徑、layer slot 與臨時遙測已清除。</li>
+</ul>
+<h2 id="_33">常見錯誤</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>錯誤</th>
+<th>為何危險</th>
+<th>修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App 啟動即記所有 flag exposure</td>
+<td>大量未真正看見功能的假曝露，稀釋效果</td>
+<td>在受控內容實際呈現時記錄</td>
+</tr>
+<tr>
+<td>使用 session/cookie 分組 Starter Map</td>
+<td>同一 user 可能跨 session 或裝置換組</td>
+<td>使用穩定 <code>user_id</code></td>
+</tr>
+<tr>
+<td>只分析看見或點擊 Starter Map 的 B users</td>
+<td>Exposure／點擊是 assignment 後狀態，造成選擇偏誤</td>
+<td>Main ITT 分母保留所有 assigned users</td>
+</tr>
+<tr>
+<td>Feature flag 開 10% 就稱為 A/B</td>
+<td>不一定有 control、穩定分流或 exposure</td>
+<td>加上完整 experiment contract</td>
+</tr>
+<tr>
+<td>Ramp 時修改 allocation 令單位換組</td>
+<td>產生 cross-over 與 carryover</td>
+<td>固定 bucket 擴張或新 iteration</td>
+</tr>
+<tr>
+<td>強制 variant QA 後省略正常 bucketing 測試</td>
+<td>未驗證真正 assignment 與 layer</td>
+<td>同時測 forced 與 production path</td>
+</tr>
+<tr>
+<td>A/A 有 SRM 仍開始 A/B</td>
+<td>問題會污染 treatment effect</td>
+<td>先定位漏斗並修復</td>
+</tr>
+<tr>
+<td>只監控 primary outcome</td>
+<td>可能漏掉 error、latency 與資料破壞</td>
+<td>系統、實驗健康、產品結果三面板</td>
+</tr>
+<tr>
+<td>SRM 出現後只重新計算 p-value</td>
+<td>SRM 是管線症狀，不是統計顯示問題</td>
+<td>找到最早失衡層與根因</td>
+</tr>
+<tr>
+<td>所有實驗都放一個全域互斥層</td>
+<td>流量利用率低，也測不到實際組合</td>
+<td>只隔離合理交互作用</td>
+</tr>
+<tr>
+<td>Rollback 時刪除歷史設定與 logs</td>
+<td>無法診斷或重建曝露</td>
+<td>先恢復安全，之後另做 cleanup</td>
+</tr>
+<tr>
+<td>Flag 永久維持 100% treatment</td>
+<td>累積雙路徑、測試與所有權債</td>
+<td>設 owner、expiry 與刪除 gate</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_34">自我檢核</h2>
+<ol>
+<li><code>Assignment</code> 與 <code>Exposure</code> 有何不同？</li>
+<li>Starter Map 為何使用 <code>user_id</code>，而不是 session 或 note？</li>
+<li>Feature flag 已按 50/50 配流量，為何仍不代表實驗可信？</li>
+<li>強制 treatment 測試帳號能否取代正常 bucketing QA？</li>
+<li>A/A 的主要用途是什麼？</li>
+<li>Assigned 比例正常，但 exposed treatment 明顯較少，應先查哪一段？</li>
+<li><code>Metric SRM</code> 為何不一定代表隨機化壞掉？</li>
+<li>哪些實驗適合和 Starter Map 放在同一互斥層？</li>
+<li>發生 P0 時，為何不應立刻刪除 flag 與 logs？</li>
+<li>Rollout 到 100% treatment 後，什麼條件才算完成？</li>
+</ol>
+<h3 id="_35">參考答案</h3>
+<ol>
+<li>Assignment 是穩定分組；Exposure 是分組後真正遇到受控體驗的事件。</li>
+<li>Starter Map 是新個人 Web user 的持續 onboarding 體驗；session 或 note 分組可能讓同一 user 在不同時間看到 A/B。</li>
+<li>仍需 eligibility、穩定身份、exposure、metric、guardrail、資料品質與決策規則。</li>
+<li>不能。強制 variant 通常繞過正式 layer 與 assignment，只能證明特定程式路徑。</li>
+<li>驗證沒有真 treatment 時，分流、曝露、事件、join 與 scorecard 是否仍維持可信基準。</li>
+<li>查 <code>Delivered → Exposed</code>：render error、曝露時點、單邊 logging、舊 client 或 delivery 差異。</li>
+<li>Treatment 可能真的改變某事件或 denominator 的出現次數；也可能是 logging 或 join 問題，需先拆 denominator。</li>
+<li>改同一 onboarding 首頁、同一共享參數或可能互相改變效果的實驗。</li>
+<li>Rollback 是恢復安全；logs 與歷史設定是事故診斷、資料判定及稽核證據。</li>
+<li>Production 穩定、決策歸檔、layer slot 釋放、舊路徑與 experiment flag 刪除、臨時事件及 dashboard 清理。</li>
+</ol>
+<h2 id="_36">退出條件</h2>
+<p>讀者能在不深入統計推導的前提下完成以下任務，才算通過本章：</p>
+<ul>
+<li>為一個產品 treatment 畫出 eligibility → assignment → delivery → exposure → outcome。</li>
+<li>說明隨機單位、曝露實體與分析單位是否一致；不一致時指出風險。</li>
+<li>寫出 feature flag 的 safe default、owner、kill switch 與 expiry。</li>
+<li>產出 QA、A/A、ramp、monitor、stop、rollback 與 cleanup checklist。</li>
+<li>看到比例異常時，沿診斷漏斗定位是 assignment SRM、exposure 問題或 metric SRM。</li>
+<li>判斷一對實驗應互斥、可重疊，或需要進入 2.x 設計 joint/factorial experiment。</li>
+<li>清楚說出「資料品質 gate 未通過時，不得作 treatment effect 決策」。</li>
+</ul>
+<p>以下問題需要進入 <code>2.x depth</code>：</p>
+<ul>
+<li>如何計算樣本量、MDE、power 與實驗期間？</li>
+<li>如何正式檢定 SRM 與處理多次監控？</li>
+<li>Randomization unit 與 analysis unit 不同時如何估計 variance？</li>
+<li>Cluster、switchback、factorial 與 network experiment 如何設計？</li>
+<li>CUPED、多重比較、序列檢定與異質效果如何實作？</li>
+</ul>
+<h2 id="terminology">術語解釋 (Terminology)</h2>
+<p>本節不另立正式定義；各術語的唯一正式定義以<a href="docs/terminology.html">中央術語表</a>為準。下表只說明本章使用情境。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>本章使用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A/B 實驗 (A/B experiment)</code></td>
+<td>以隨機 control 與 treatment 估計改動因果效果的受控實驗。</td>
+</tr>
+<tr>
+<td><code>預先註冊 (preregistration)</code></td>
+<td>在 launch 前版本化凍結的假設、設計、指標、品質 gate、停止與決策規則。</td>
+</tr>
+<tr>
+<td><code>資格條件 (eligibility)</code></td>
+<td>單位進入實驗流量空間前必須滿足的、版本化的資格條件。</td>
+</tr>
+<tr>
+<td><code>指派 (assignment)</code></td>
+<td>使用隨機機制或穩定雜湊，把隨機單位分配至實驗與 variant。</td>
+</tr>
+<tr>
+<td><code>交付 (delivery)</code></td>
+<td>系統依 assignment 與 feature flag 實際回傳的程式、設定或體驗。</td>
+</tr>
+<tr>
+<td><code>曝露 (exposure)</code></td>
+<td>單位真正遇到受實驗控制內容的可稽核事件。</td>
+</tr>
+<tr>
+<td><code>結果 (outcome)</code></td>
+<td>指派後可能受 treatment 影響的使用者或系統變數與事件；聚合成 metric 的規則另由指標契約固定。</td>
+</tr>
+<tr>
+<td><code>隨機化單位 (randomization unit)</code></td>
+<td>被獨立分配 treatment/control 的實體，例如 user、workspace、tenant、geo 或 time block。</td>
+</tr>
+<tr>
+<td><code>分析單位 (analysis unit)</code></td>
+<td>產生分析值的聚合單位；其推論必須尊重隨機化層級。</td>
+</tr>
+<tr>
+<td><code>意向處置效果 (intention-to-treat effect, ITT)</code></td>
+<td><code>Intention-to-Treat</code>；依原 assignment 比較所有被分組單位，不因是否實際使用 treatment 而任意移除。</td>
+</tr>
+<tr>
+<td><code>穩定分桶 (sticky bucketing)</code></td>
+<td>同一穩定單位在 iteration 內持續取得同一 experiment/variant 的分桶特性。</td>
+</tr>
+<tr>
+<td><code>功能旗標 (feature flag)</code></td>
+<td>控制功能交付、targeting、safe default 與 rollback 的介面；本身不等於完整實驗。</td>
+</tr>
+<tr>
+<td><code>實驗迭代 (iteration)</code></td>
+<td>在固定 treatment、eligibility、allocation、unit 與資料契約下的一次可分析運行。</td>
+</tr>
+<tr>
+<td><code>實驗層 (layer)</code></td>
+<td>將同一流量空間分成互斥 slot 的 namespace；同單位在同 layer 最多進入一個實驗。</td>
+</tr>
+<tr>
+<td><code>污染 (contamination)</code></td>
+<td>Control/treatment 或不同實驗因身份、網路、共享狀態、資源或 carryover 而互相影響。</td>
+</tr>
+<tr>
+<td><code>A/A 實驗 (A/A test)</code></td>
+<td>兩組交付相同體驗，用來驗證分流、資料、分析與平台基準的實驗。</td>
+</tr>
+<tr>
+<td><code>樣本比例不符 (sample ratio mismatch, SRM)</code></td>
+<td><code>Sample Ratio Mismatch</code>；觀察樣本比例偏離預期分流比例的異常症狀。</td>
+</tr>
+<tr>
+<td><code>指標 SRM (metric SRM)</code></td>
+<td>某 metric 的觀察單位或 denominator 在 variants 間出現不平衡。</td>
+</tr>
+<tr>
+<td><code>護欄指標 (guardrail metric)</code></td>
+<td>任何 treatment 不應越過的安全、品質、可靠性或業務保護指標。</td>
+</tr>
+<tr>
+<td><code>漸進放量 (ramp)</code></td>
+<td>在每級安全與資料品質 gate 通過後，逐步擴大 experiment audience 或 treatment delivery。</td>
+</tr>
+<tr>
+<td><code>停止 (stop)</code></td>
+<td>停止同一實驗 iteration 繼續運作或形成新推論資料。</td>
+</tr>
+<tr>
+<td><code>回滾 (rollback)</code></td>
+<td>將 treatment delivery 回復為已知安全 control 的操作。</td>
+</tr>
+<tr>
+<td><code>全面發布 (rollout)</code></td>
+<td>Ship 決策後，將 treatment 漸進交付到目標族群的發布過程。</td>
+</tr>
+<tr>
+<td><code>資料鎖定 (data lock)</code></td>
+<td>Assignment intake 結束、所有納入單位的 outcome window 與 late-event watermark 成熟後，凍結正式分析資料的狀態。</td>
+</tr>
+<tr>
+<td><code>清理 (cleanup)</code></td>
+<td>刪除 stale flag、舊程式路徑、layer slot、臨時遙測與操作債，並保存決策知識。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_37">參考來源</h2>
+<ul>
+<li>Microsoft Experimentation Platform，<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: Pre-Experiment Stage</a>：假設、指標、隨機單位、bias、safe ramp。</li>
+<li>Microsoft Experimentation Platform，<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: During-Experiment Stage</a>：完整 metric set、頻繁監控、guardrail、SRM alert 與 auto-shutdown。</li>
+<li>Microsoft Experimentation Platform，<a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/" target="_blank" rel="noopener noreferrer">Patterns of Trustworthy Experimentation: Post-Experiment Stage</a>：結果可信度檢查、metric SRM、ship decision、重現與知識閉環。</li>
+<li>Fabijan et al.，<a href="https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/" target="_blank" rel="noopener noreferrer">Diagnosing Sample Ratio Mismatch in Online Controlled Experiments</a>：SRM 定義、根因 taxonomy 與診斷原則。</li>
+<li>Tang et al.，Google Research，<a href="https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/" target="_blank" rel="noopener noreferrer">Overlapping Experiment Infrastructure: More, Better, Faster Experimentation</a>：namespace、layer 與可控重疊實驗基礎。</li>
+<li>Google Research，<a href="https://research.google/pubs/designing-ab-tests-in-a-collaboration-network/" target="_blank" rel="noopener noreferrer">Designing A/B tests in a collaboration network</a>：網路干擾、污染與選擇適當隨機單位。</li>
+<li>LaunchDarkly，<a href="https://launchdarkly.com/docs/home/experimentation/events" target="_blank" rel="noopener noreferrer">Experimentation and metric events</a>：flag evaluation、exposure 與 metric events 的分工。</li>
+<li>LaunchDarkly，<a href="https://launchdarkly.com/docs/home/experimentation/allocation" target="_blank" rel="noopener noreferrer">Allocating experiment audiences</a>：experiment audience、context key、allocation 與 SRM 風險。</li>
+<li>Statsig，<a href="https://docs.statsig.com/experiments/layers-overview" target="_blank" rel="noopener noreferrer">Layers</a>：同層互斥、layer API 與參數讀取時的 exposure。</li>
+<li>Newcombe，<a href="https://doi.org/10.1002/%28SICI%291097-0258%2819980430%2917%3A8%3C873%3A%3AAID-SIM779%3E3.0.CO%3B2-I" target="_blank" rel="noopener noreferrer">Interval estimation for the difference between independent proportions: comparison of eleven methods</a>：兩獨立比例差的 score-based interval 與 coverage 比較。</li>
+</ul>
+    </article>
+    <footer>Research / ab</footer>
+  </main>
+</body>
+</html>

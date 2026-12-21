@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2026-07-24 — Core Web Vitals Evidence Lab Retrospective" />
+  <title>2026-07-24 — Core Web Vitals Evidence Lab Retrospective | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/seo/docs/memory/2026-07-24-core-web-vitals-evidence-lab.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">seo</a>
+      <span class="sep">/</span>
+      <strong>2026-07-24 — Core Web Vitals Evidence Lab Retrospective</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">問題</a></li><li><a href="#_2">本輪演化</a></li><li><a href="#_3">深挖後的重要邊界</a></li><li><a href="#_4">驗證與故障注入</a></li><li><a href="#_5">後續</a></li></ul>
+      </details>
+<h1 id="2026-07-24-core-web-vitals-evidence-lab-retrospective">2026-07-24 — Core Web Vitals Evidence Lab Retrospective</h1>
+<h2 id="_1">問題</h2>
+<p>既有教材只在 <code>1.9.0</code> 把 Core Web Vitals 列為 UX guardrail，沒有 LCP／INP／CLS 的
+visit-level 定義、field／lab boundary、mobile／desktop、p75 estimator、release window、
+regression budget 或可重播 gate。<code>README.todo</code> 明確要求不得以單次 Lighthouse 取代
+真實使用者證據。</p>
+<h2 id="_2">本輪演化</h2>
+<p>新增 <code>2.5.0</code>、<code>labs/core-web-vitals/</code> 與
+<code>scripts/verify_core_web_vitals_lab.py</code>，並同步 README、CLAUDE、terminology、catalog、
+docs verifier、spec、memory 與 TODO。</p>
+<p>實作重點：</p>
+<ul>
+<li>Unified observations 仍以 <code>source_class</code> 和 window contract 強制 field／lab isolation。</li>
+<li>Field 只接受 LCP／INP／CLS；lab 只接受 LCP／TBT／CLS。</li>
+<li>Mobile article／product 各有 baseline／candidate 28-day window。</li>
+<li>Field 使用 weighted nearest-rank p75 與 <code>Decimal</code>；lab 使用三次 run median。</li>
+<li>Official threshold、site regression budget、minimum sample 與 claims 分開。</li>
+<li>Fixed report 綁 length-framed four-file SHA-256；rollback 必須 byte-equivalent。</li>
+<li>Synthetic gate 與 production field／desktop／owner evidence 分開，production 固定 <code>HOLD</code>。</li>
+</ul>
+<h2 id="_3">深挖後的重要邊界</h2>
+<ol>
+<li>INP 先在每次 visit 內形成代表 interaction latency，再跨 visits 取 p75；不能把所有
+   interactions 攤平。</li>
+<li>Lighthouse navigation 不量 INP；TBT 只能是 diagnostic proxy。</li>
+<li>Navigation CLS 可能漏 post-load shifts；不能宣稱完整 lifecycle field CLS。</li>
+<li>Mobile／desktop 分開；本 fixture 只覆蓋 mobile。</li>
+<li>CrUX 是每日更新的 28-day rolling distribution；相鄰 weekly points 高度重疊，也
+   不帶站方 release version，不能直接作單一 release 因果證據。</li>
+<li>CrUX <code>NO_DATA</code> 可能是 eligibility、popularity、scope 或 interaction evidence 不足，
+   不是零或效能差。</li>
+<li>Google 只固定 p75 decision principle；fixture 的 nearest-rank estimator 是本站
+   deterministic convention，不冒充 CrUX 內部算法。</li>
+<li>Good threshold 與站方 regression budget 是兩個 gate；candidate 即使仍 good，也可能
+   因超過 budget 而 fail。</li>
+</ol>
+<h2 id="_4">驗證與故障注入</h2>
+<p>Canonical CWV suite 通過 broken golden、fixed report、rollback report、four-file parity、
+nearest-rank／median／inclusive boundary self-test。</p>
+<p>另外在隔離 tmp snapshots 驗證：</p>
+<ul>
+<li>改變 p75 會產生 claim／gate failure。</li>
+<li>只改不影響 p75 的 tail value 仍因 fixture hash 失敗。</li>
+<li>將所有 candidate lab values 放大十倍，不改 field rows 或 synthetic gate。</li>
+<li>將 lab TBT 改成 INP 會被拒絕。</li>
+<li>讓兩個 field windows overlap 會產生 <code>WINDOW_OVERLAP</code>。</li>
+</ul>
+<p>六個 lab suites、measurement completed bundle、docs verifier 與 diff check 全通過；
+docs verifier 結果是 <code>20</code> 篇根章節、<code>51</code> 份 Markdown、<code>6</code> 個 evidence labs。</p>
+<h2 id="_5">後續</h2>
+<p>本 stage 已完整收斂並移入 TODO Archive。下一輪只處理一個仍在 active TODO 的 gap：
+AI search observation contract、site migration evidence lab 或單一 vertical SEO module。</p>
+    </article>
+    <footer>Research / seo</footer>
+  </main>
+</body>
+</html>

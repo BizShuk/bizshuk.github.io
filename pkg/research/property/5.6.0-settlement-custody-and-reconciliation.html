@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="5.6.0 — 結算、保管與對帳" />
+  <title>5.6.0 — 結算、保管與對帳 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/5.6.0-settlement-custody-and-reconciliation.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>5.6.0 — 結算、保管與對帳</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#5601">5.6.0.1 本章成果</a></li><li><a href="#5602">5.6.0.2 適用與不適用</a></li><li><a href="#5603">5.6.0.3 分析框架</a><ul><li><a href="#56031">5.6.0.3.1 成交至最終性的狀態</a></li><li><a href="#56032">5.6.0.3.2 三方對帳</a></li><li><a href="#56033">5.6.0.3.3 保管鏈</a></li></ul></li><li><a href="#5604">5.6.0.4 逐步操作（實際操作）</a></li><li><a href="#5605">5.6.0.5 風險與失敗模式</a></li><li><a href="#5606">5.6.0.6 成立後檢查</a></li><li><a href="#5607">5.6.0.7 退出或重評</a></li><li><a href="#5608">5.6.0.8 術語解釋</a></li><li><a href="#5609">5.6.0.9 官方來源</a></li></ul>
+      </details>
+<h1 id="560">5.6.0 — 結算、保管與對帳</h1>
+<ul>
+<li>版本：<code>5.6.0</code></li>
+<li>層級：成交後匹配、資產保管與獨立對帳控制</li>
+<li>前置章節：<a href="5.5.0-trade-order-and-product-execution.html">5.5.0 交易指令與產品執行</a></li>
+<li>適用法域：跨法域通用基線；結算週期、中央結算、資產登記、客戶資產隔離及失敗處置以產品、市場、保管鏈與提供者的現行規則為準</li>
+<li>資料日期：<code>2026-07-23</code></li>
+<li>執行者邊界：券商、交易對手、結算系統及保管人負責實際結算與保管；客戶授權人負責決定與正式指示；專案團隊只追蹤證據及例外，不持有資產、現金、結算憑證或可執行指示</li>
+<li>下一步：<a href="5.7.0-tax-regulatory-and-ownership-filings.html">5.7.0 稅務、監管與實益擁有權申報</a></li>
+</ul>
+<h2 id="5601">5.6.0.1 本章成果</h2>
+<p>本章把「已成交」推進為「已匹配、已結算、已保管及已對帳」，產出：</p>
+<ul>
+<li>成交與結算欄位的正式 match 紀錄。</li>
+<li>保管帳戶、次保管、資產登記與現金路徑圖。</li>
+<li>DvP、PvP 或適用替代結算機制及其剩餘本金風險說明。</li>
+<li>每筆交易的三方對帳與差異處置。</li>
+<li>未結、部分結算、失敗、退回、公司行動與資產移出的持續台帳。</li>
+</ul>
+<p>提供者顯示 <code>executed</code> 不等於資產已進入正確保管帳戶；現金扣除也不等於對手資產已最終交付。</p>
+<h2 id="5602">5.6.0.2 適用與不適用</h2>
+<p><code>適用情境：</code></p>
+<ul>
+<li>證券、基金、債券、衍生品、外匯或其他需成交後結算的產品。</li>
+<li>資產由券商轉至保管人、由一個保管人移到另一個保管人。</li>
+<li>現金、資產、費用、應計、抵押品或公司行動需要多來源核對。</li>
+<li>交易部分成交、部分結算、失敗、被 buy-in、退回或取消。</li>
+</ul>
+<p><code>不適用情境：</code></p>
+<ul>
+<li>以截圖、試算表或單一提供者報表取代正式保管與銀行紀錄。</li>
+<li>把暫時性 pending、預記帳或合約通知當成最終交付。</li>
+<li>使用錯誤名義、第三方過橋帳戶或未核實結算指示。</li>
+<li>以手工 journal、刪除差異或補作日期掩蓋錯單、短款或失敗。</li>
+<li>由專案團隊登入帳戶、移動資產、提交 SSI 或接收認證憑證。</li>
+</ul>
+<h2 id="5603">5.6.0.3 分析框架</h2>
+<h3 id="56031">5.6.0.3.1 成交至最終性的狀態</h3>
+<pre><code class="language-text">Executed
+  → Confirmed
+    → Matched
+      → Instructed
+        → Pending settlement
+          → Settled / Part-settled / Failed / Cancelled
+            → Reconciled
+</code></pre>
+<p>每個狀態必須由有權系統或機構證據支持，不得由專案人員手動把狀態改成 <code>Settled</code>。</p>
+<h3 id="56032">5.6.0.3.2 三方對帳</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>對帳來源</th>
+<th>證明什麼</th>
+<th>核心欄位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>授權 Order Ticket</td>
+<td>客戶獲准做什麼</td>
+<td>Order-ID、帳戶、產品、方向、數量、限制</td>
+</tr>
+<tr>
+<td>執行者確認</td>
+<td>實際成交什麼</td>
+<td>Trade-ID、價格、數量、費用、交易與結算日</td>
+</tr>
+<tr>
+<td>保管與現金紀錄</td>
+<td>最終收到或支付什麼</td>
+<td>position、cash、currency、value date、custody account</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>零容忍欄位</code>：法律帳戶、產品識別碼、買賣方向、數量、幣別、保管帳戶及唯一交易識別。費用、FX、應計或市場慣例差異只有在預先定義容忍值、來源及 reviewer 時才可接受。</p>
+<h3 id="56033">5.6.0.3.3 保管鏈</h3>
+<p>需識別客戶、簽約保管人、次保管人、中央證券存管或其他市場基礎設施、法律登記方式、客戶資產隔離、現金銀行、抵銷或留置、資產重用、破產處理及轉出方式。</p>
+<h2 id="5604">5.6.0.4 逐步操作（實際操作）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建立 settlement inventory</td>
+<td>獨立營運人員、提供者</td>
+<td>輸入：所有成交確認；逐筆記錄 Order-ID、Trade-ID、產品、方向、數量、價格、幣別、交易日、結算日、對手與帳戶</td>
+<td>Settlement Ledger</td>
+<td>沒有成交遺漏或重複</td>
+<td>找不到原授權、唯一 ID 或正式成交確認</td>
+</tr>
+<tr>
+<td>驗證結算指示</td>
+<td>客戶授權人、券商、保管人</td>
+<td>從已核實提供者渠道比對帳戶法律名稱、保管帳號、代理、BIC、市場代碼及其他 SSI；變更須官方回撥與雙人核准</td>
+<td>SSI Master、核驗與變更紀錄</td>
+<td>指示指向正確且有權的保管鏈</td>
+<td>SSI 由電郵臨時更改、名稱不符或要求過橋</td>
+</tr>
+<tr>
+<td>完成 pre-match</td>
+<td>券商、交易對手、保管人</td>
+<td>在市場截止前比對產品、方向、數量、價格、貨幣、交易與結算日、對手、帳戶及結算方式</td>
+<td>Match status、break report</td>
+<td>雙方結算資料一致</td>
+<td>unmatched、資料衝突或截止時間將逾期</td>
+</tr>
+<tr>
+<td>確認資產與現金準備</td>
+<td>客戶財務人員、保管人、提供者</td>
+<td>對賣方確認可交付且未受限資產；對買方確認已結算現金、幣別、費用與保證金，不重複承諾同一資源</td>
+<td>Position/Cash Availability、hold status</td>
+<td>結算資源真實可用</td>
+<td>資產被質押、現金未到、被 hold 或出現 short position</td>
+</tr>
+<tr>
+<td>監測結算過程</td>
+<td>保管人、提供者營運、獨立監測人</td>
+<td>依產品與市場正式狀態追蹤 instructed、matched、pending、partial、settled、failed 或 cancelled；記錄 cutoff 與查詢</td>
+<td>Provider/Custodian status、時間戳</td>
+<td>每筆交易在到期前有明確狀態</td>
+<td>長期不明、只靠口頭更新或一方稱完成但另一方未收到</td>
+</tr>
+<tr>
+<td>執行三方對帳</td>
+<td>未參與下單的對帳人</td>
+<td>比對 Order Ticket、執行者確認與保管/現金紀錄；對零容忍欄位逐項相等，對容忍差異記錄計算與來源</td>
+<td>Three-way Reconciliation、break log</td>
+<td>授權、成交與最終持有閉合</td>
+<td>錯資產、錯帳戶、錯方向、錯數量或未授權成交</td>
+</tr>
+<tr>
+<td>處理結算失敗</td>
+<td>提供者、保管人、客戶、法律或合規顧問</td>
+<td>為每個 fail 記錄原因、責任方、曝險、費用、買入補足或市場程序、補救、deadline 及升級；不得刪除原 fail</td>
+<td>Fail Case、官方狀態、處置核准</td>
+<td>風險受控且原始證據保留</td>
+<td>要求假記已結算、手工掩蓋或再用未核實帳戶</td>
+</tr>
+<tr>
+<td>核對保管登記</td>
+<td>客戶、保管人、獨立對帳人</td>
+<td>輸入：最終結算狀態；核對資產名稱、數量、法律登記、客戶資產分類、次保管與現金餘額</td>
+<td>Custody Statement、position proof</td>
+<td>資產出現在正確法律與保管位置</td>
+<td>資產記在錯誤名義、omnibus 性質未披露或查不到次保管</td>
+</tr>
+<tr>
+<td>處理公司行動與現金流</td>
+<td>保管人、客戶授權人、稅務顧問</td>
+<td>記錄股息、利息、贖回、到期、選擇權、預扣稅、費用與選舉期限；任何選舉由客戶直接認證</td>
+<td>Corporate Action Log、通知、選擇與入帳</td>
+<td>持有後權利與現金流完整入帳</td>
+<td>客戶未獲通知、期限不明或專案被要求代作選擇</td>
+</tr>
+<tr>
+<td>完成結算關閉</td>
+<td>對帳人、客戶、提供者</td>
+<td>所有 breaks 關閉或正式接受剩餘風險，保留最終 statement、費用、稅務資料與申報輸入</td>
+<td>Settlement Closure Certificate</td>
+<td>交易可進入申報及營運交接</td>
+<td>重大差異未解、帳戶或資產所有權仍不明</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5605">5.6.0.5 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錯誤或被劫持的 SSI</td>
+<td>資產或現金交付錯誤</td>
+<td>維護受控 SSI master，所有變更官方回撥及雙人覆核</td>
+</tr>
+<tr>
+<td>只依券商成交確認結案</td>
+<td>未發現保管人未收資產</td>
+<td>強制三方對帳至 custody position 與 cash</td>
+</tr>
+<tr>
+<td>同一資產重複承諾</td>
+<td>結算失敗、違約或融資缺口</td>
+<td>交易前與結算前分別檢查可用部位</td>
+</tr>
+<tr>
+<td>部分結算被當成全數完成</td>
+<td>現金或資產差額被遺漏</td>
+<td>狀態與數量分開記錄，對 remaining balance 持續追蹤</td>
+</tr>
+<tr>
+<td>手工 journal 無第二人核准</td>
+<td>欺詐或錯誤掩蓋</td>
+<td>原差異不可刪除；調整需原因、附件及獨立核准</td>
+</tr>
+<tr>
+<td>次保管鏈不透明</td>
+<td>所有權、司法或破產風險不明</td>
+<td>建立 custody map 並監測變更</td>
+</tr>
+<tr>
+<td>公司行動未被捕捉</td>
+<td>錯過選擇、收入或稅務義務</td>
+<td>由保管通知、日曆與現金對帳三重控制</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5606">5.6.0.6 成立後檢查</h2>
+<ul>
+<li>每筆成交都有最終 settlement status 及三方對帳。</li>
+<li>所有零容忍欄位完全一致，容忍差異有政策、計算與核准。</li>
+<li>客戶資產出現在正確保管帳戶，次保管與現金銀行可識別。</li>
+<li>未結、失敗、短缺、費用與調整均有 owner、期限及處置。</li>
+<li>抵押、留置、資產重用、凍結或轉讓限制已反映在可用部位。</li>
+<li>專案團隊不持有資產、現金、帳密、OTP 或結算指示。</li>
+</ul>
+<h2 id="5607">5.6.0.7 退出或重評</h2>
+<p>保管人、次保管人、結算週期、SSI、資產登記、客戶資產隔離、抵銷權、資產重用、信用狀況或市場基礎設施改變時，停止新交付並重新核驗。</p>
+<p>退出或轉倉前須清除未結交易、公司行動、質押、留置、費用與稅務事項，由新舊保管人以正式渠道匹配指示，完成最終三方對帳後才關閉舊帳戶。不得把資產先移至介紹人、員工或其他第三方過橋帳戶。</p>
+<h2 id="5608">5.6.0.8 術語解釋</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>術語</th>
+<th>解釋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Settlement</code></td>
+<td>依成交條款最終交付資產與支付現金的過程</td>
+</tr>
+<tr>
+<td><code>DvP</code></td>
+<td>Delivery versus Payment，資產交付與付款相互連動的結算</td>
+</tr>
+<tr>
+<td><code>PvP</code></td>
+<td>Payment versus Payment，兩種貨幣付款相互連動的結算</td>
+</tr>
+<tr>
+<td><code>SSI</code></td>
+<td>Standing Settlement Instructions，預先核實的標準結算資料</td>
+</tr>
+<tr>
+<td><code>Settlement finality</code></td>
+<td>依適用系統規則，結算不可撤銷且無條件完成的狀態</td>
+</tr>
+<tr>
+<td><code>Break</code></td>
+<td>不同系統或證據來源之間的差異</td>
+</tr>
+<tr>
+<td><code>Omnibus account</code></td>
+<td>多名客戶資產在保管層合併登記、由提供者子帳記錄權益的安排</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5609">5.6.0.9 官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。來源資料日期或狀態：法規與動態頁面以查閱日顯示的現行狀態為準；具有文件日期、版本或案件編號者以該標示為準。</p>
+<ul>
+<li><a href="https://www.bis.org/cpmi/publ/d101.htm" target="_blank" rel="noopener noreferrer">CPMI-IOSCO — Principles for Financial Market Infrastructures</a></li>
+<li><a href="https://www.bis.org/bcbs/publ/d515.htm" target="_blank" rel="noopener noreferrer">Basel Committee — Principles for the Sound Management of Operational Risk</a></li>
+<li><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></li>
+<li><a href="https://www.swift.com/payments/universal-confirmations" target="_blank" rel="noopener noreferrer">SWIFT — Universal Confirmations</a></li>
+</ul>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

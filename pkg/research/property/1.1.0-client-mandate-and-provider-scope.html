@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.1.0 — 客戶委託與服務提供者範圍" />
+  <title>1.1.0 — 客戶委託與服務提供者範圍 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/1.1.0-client-mandate-and-provider-scope.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.1.0 — 客戶委託與服務提供者範圍</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#_1">本章成果</a></li><li><a href="#_2">適用情境</a></li><li><a href="#_3">不適用情境</a></li><li><a href="#_4">分析框架</a><ul><li><a href="#1">1. 五層服務範圍</a></li><li><a href="#2">2. 服務分類矩陣</a></li><li><a href="#3">3. 委託書最低內容</a></li></ul></li><li><a href="#_5">實際操作流程</a><ul><li><a href="#1-step-1">步驟 1 (Step 1) — 確認客戶與授權</a></li><li><a href="#2-step-2">步驟 2 (Step 2) — 將需求拆成活動</a></li><li><a href="#3-step-3">步驟 3 (Step 3) — 驗證服務提供者</a></li><li><a href="#4-step-4">步驟 4 (Step 4) — 揭露費用與利益衝突</a></li><li><a href="#5-step-5">步驟 5 (Step 5) — 建立通訊與資金禁區</a></li><li><a href="#6-step-6">步驟 6 (Step 6) — 簽署、設版本與失效條件</a></li></ul></li><li><a href="#_6">風險與失敗模式</a></li><li><a href="#_7">成立後檢查</a></li><li><a href="#_8">退出或重評</a></li><li><a href="#_9">術語解釋</a></li><li><a href="#_10">官方來源</a></li></ul>
+      </details>
+<h1 id="110">1.1.0 — 客戶委託與服務提供者範圍</h1>
+<p>版本：<code>1.1.0</code></p>
+<p>層級：基礎</p>
+<p>前置章節：<a href="1.0.0-cross-border-wealth-foundations.html">1.0.0 — 跨境財富操作基礎</a></p>
+<p>適用法域：全球共通框架；牌照、合約與專業資格須逐法域確認</p>
+<p>資料日期：<code>2026-07-23</code></p>
+<p>執行者邊界：本專案只界定需求、責任、依賴、文件與證據；法律、稅務、信託、移民、產品建議、交易、保管及申報由客戶另行委任的合資格人士或持牌機構執行</p>
+<p>下一步：<a href="1.2.0-fact-find-and-ownership-map.html">1.2.0 — 事實盤點與所有權地圖</a></p>
+<h2 id="_1">本章成果</h2>
+<p>完成本章後，讀者應能：</p>
+<ol>
+<li>建立可驗證的<code>客戶委託 (Client Mandate)</code>，明確區分研究協調與受監管服務。</li>
+<li>判定每項活動由哪個法律實體、哪一法域、哪一資格範圍的服務提供者負責。</li>
+<li>記錄客戶授權、費用、轉介報酬、利益衝突、通訊渠道與終止權。</li>
+<li>在任何服務提供者、授權人或活動範圍不清時停止工作流。</li>
+<li>防止顧問協調團隊成為客戶資金、帳密或可成交指示的傳遞通道。</li>
+</ol>
+<h2 id="_2">適用情境</h2>
+<ul>
+<li>首次承接跨境資產配置、信託、家族治理、遷居或稅務協調案件。</li>
+<li>既有案件新增法域、資產、受益人、金融機構或服務類型。</li>
+<li>客戶要求開戶、資產移轉、申報、交易或產品比較。</li>
+<li>服務提供者更換法律實體、牌照、代表人、收費或轉介安排。</li>
+<li>原委託書只寫「全權處理」等概括授權，無法辨識責任與限制。</li>
+</ul>
+<h2 id="_3">不適用情境</h2>
+<ul>
+<li>不用來授權本專案代客登入銀行、提交交易、簽署專業意見或保管資金。</li>
+<li>不用來取代金融機構自身 KYC、適合度、產品揭露、制裁或交易監控責任。</li>
+<li>不用來讓客戶豁免法律、稅務、信託或申報義務。</li>
+<li>不用來以責任限制或 indemnity 覆蓋明知違法、欺騙或規避監管的要求。</li>
+</ul>
+<h2 id="_4">分析框架</h2>
+<h3 id="1">1. 五層服務範圍</h3>
+<pre><code class="language-text">客戶目的
+  → 需要完成的活動
+    → 活動涉及的法域
+      → 執行活動所需資格
+        → 承擔責任的法律實體與自然人
+</code></pre>
+<p>不得從品牌、集團名稱或介紹人身分推定資格。每項活動都要落到<code>法律實體 × 法域 × 受監管活動 × 客戶類型 × 有效日期</code>。</p>
+<h3 id="2">2. 服務分類矩陣</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>活動</th>
+<th>本專案可做</th>
+<th>必須由外部責任人執行</th>
+<th>最低資格證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需求分析與專案協調</td>
+<td>界定問題、收集已授權資料、追蹤依賴與證據</td>
+<td>不適用</td>
+<td>已簽署委託、責任矩陣</td>
+</tr>
+<tr>
+<td>法律架構與文件</td>
+<td>整理待問問題與版本</td>
+<td>當地合資格律師或依法可提供者</td>
+<td>正式名錄、委託書、簽署意見</td>
+</tr>
+<tr>
+<td>稅務居民與申報</td>
+<td>建立事實與義務清單</td>
+<td>當地合資格稅務顧問、會計師或依法負責者</td>
+<td>資格、委託範圍、提交回執</td>
+</tr>
+<tr>
+<td>信託或基金會</td>
+<td>比較治理需求、追蹤成立條件</td>
+<td>持牌／合法受託人、公司服務提供者及律師</td>
+<td>牌照／登記、契約、接受任命</td>
+</tr>
+<tr>
+<td>投資建議</td>
+<td>整理目標、限制與客戶問題</td>
+<td>具相應資格的財務顧問或投資管理人</td>
+<td>牌照活動、代表人登記、適合度文件</td>
+</tr>
+<tr>
+<td>金融商品分銷</td>
+<td>不銷售、不招攬、不推薦</td>
+<td>具產品及客戶類型資格的分銷機構</td>
+<td>牌照、披露文件、機構接受證據</td>
+</tr>
+<tr>
+<td>開戶與保管</td>
+<td>整理文件清單、追蹤缺件</td>
+<td>銀行、券商、託管人或受託人</td>
+<td>正式申請、機構 KYC、帳戶確認</td>
+</tr>
+<tr>
+<td>交易與移轉</td>
+<td>不接受可成交指示、不接觸資金</td>
+<td>客戶合法授權人直接指示持牌機構</td>
+<td>認證指示、maker-checker、提供者確認</td>
+</tr>
+<tr>
+<td>移民身分</td>
+<td>整理需求、時程與依賴</td>
+<td>依法可提供移民服務的人及主管機關</td>
+<td>資格、申請回執、主管機關決定</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3">3. 委託書最低內容</h3>
+<p><code>客戶委託</code>至少要回答：</p>
+<ul>
+<li>誰是客戶、實益擁有人、授權簽署人及資訊接收人。</li>
+<li>委託由哪個法律實體承接，所在法域及監管／牌照狀態為何。</li>
+<li>服務包含及排除哪些活動、法域、資產與期間。</li>
+<li>每個受監管或專業活動由誰另行承擔。</li>
+<li>客戶透過哪些認證渠道作出決定及向機構提交指示。</li>
+<li>固定費、時薪、資產基礎費、成功費、轉介報酬或其他經濟利益。</li>
+<li>利益衝突如何辨識、揭露、管理、拒絕或重新委任。</li>
+<li>哪些事實改變會使委託或既有建議失效。</li>
+<li>投訴、資料存取、保存、返還、終止及持續義務如何處理。</li>
+</ul>
+<h2 id="_5">實際操作流程</h2>
+<h3 id="1-step-1">步驟 1 (Step 1) — 確認客戶與授權</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>確認誰能合法委任、提供資料、作決定及簽署</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>專案負責人準備；客戶授權人確認；合規負責人獨立覆核</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>取得自然人身分、實體成立與存續、董事／受託人決議、授權書及簽署規則；把法律所有人、實益擁有人、資產受益人與指示人分開記錄</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>身分與實體文件、董事／受託人決議、授權書、簽名樣本、官方登記查核</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>每個客戶、授權人及資訊接收人都有明確法律身分、權限及有效期</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>身分、實益擁有人、簽署權、行為能力或自由意志存在未解疑問</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-step-2">步驟 2 (Step 2) — 將需求拆成活動</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>防止用「資產搬移」或「全權處理」掩蓋不同受監管活動</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>專案負責人；合規與相關法域律師覆核</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>將需求拆成研究、法律、稅務、信託、投資建議、產品分銷、開戶、保管、交易、申報及移民；為每項活動標示法域、客戶類型與結果</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>服務活動清單、法域連結圖、範圍包含／排除矩陣</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>每項活動可對應一名責任人、一套資格及一項驗收證據</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>無法判定活動是否受監管，或客戶要求以不同名稱包裝受監管活動</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3-step-3">步驟 3 (Step 3) — 驗證服務提供者</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>確認實際承接者能在指定法域及活動範圍內執業</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>合規負責人；客戶獨立選任並簽約</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>使用主管機關或專業團體官方名錄查核法律實體、牌照／資格類型、狀態、代表人、活動與限制；以官方聯絡渠道向機構確認；保存查核日期</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>官方名錄截圖或下載、牌照／資格號碼、機構回覆、個別委託書</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>每項外部活動都由可驗證的合資格責任人承擔</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>只提供品牌或名片、名錄無紀錄、狀態不明、活動範圍不符或要求使用非正式帳戶</td>
+</tr>
+</tbody>
+</table></div>
+<p>新加坡金融機構以 <a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">MAS Financial Institutions Directory</a> 查核法律實體及活動，以 <a href="https://eservices.mas.gov.sg/rr" target="_blank" rel="noopener noreferrer">MAS Representatives Register</a> 查核代表人。馬來西亞資本市場提供者以 <a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia licensed and registered persons</a> 查核。</p>
+<h3 id="4-step-4">步驟 4 (Step 4) — 揭露費用與利益衝突</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>讓客戶知道誰因推薦、轉介、保管、融資、產品或交易獲利</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>每一服務提供者揭露；專案負責人彙整；客戶書面確認</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>列出直接與間接費用、第三方佣金、轉介報酬、集團關係、產品或託管回扣、績效費、融資利差及退出費；記錄管理方式與替代方案</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>費用表、轉介協議摘要、利益衝突登錄、客戶確認、拒絕或重新委任紀錄</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>客戶能區分獨立意見、分銷關係及各方經濟利益</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>報酬不願揭露、衝突無法管理、同一方同時自我推薦及自我覆核</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="5-step-5">步驟 5 (Step 5) — 建立通訊與資金禁區</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>防止社交工程、越權操作及專案團隊成為交易中介</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>客戶、專案負責人及各執行機構共同設定</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>指定核准電郵、電話回撥、官方 portal 及實體地址；明定專案團隊不接收密碼、OTP、私鑰、空白簽署表格、現金、支票或可成交指示；客戶直接向執行機構提交</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>通訊渠道登錄、機構收件程序、資安確認、異常變更回撥紀錄</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>所有可執行指示及資金只在客戶與合資格機構間流動</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>臨時更換帳戶或聯絡人、要求共用登入、要求代填簽署或將資金匯至顧問／介紹人</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="6-step-6">步驟 6 (Step 6) — 簽署、設版本與失效條件</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>讓委託範圍可追溯且能在事實改變後停止</td>
+</tr>
+<tr>
+<td>執行者</td>
+<td>客戶合法授權人與實際服務提供者簽署；獨立 reviewer 查缺口</td>
+</tr>
+<tr>
+<td>詳細操作</td>
+<td>配置 <code>Mandate-ID</code>、版本、生效日、到期日；連結服務矩陣、費用與衝突；設定法域、所有權、稅務居民、家庭、資產、訴訟、制裁、牌照或人員變更的重評條件</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>雙方簽署委託、版本歷史、附件清單、獨立覆核、客戶收到完整副本的證明</td>
+</tr>
+<tr>
+<td>預期結果</td>
+<td>只有當期、完整、可驗證的委託可支持後續工作</td>
+</tr>
+<tr>
+<td>停止條件</td>
+<td>只有口頭同意、附件缺失、倒簽、簽署後靜默修改或重大事實已變更</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>失敗模式</th>
+<th>後果</th>
+<th>控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>品牌名稱取代法律實體</td>
+<td>無法確認責任、牌照及追索對象</td>
+<td>逐法律實體查官方名錄及簽約</td>
+</tr>
+<tr>
+<td>「全權委託」無活動邊界</td>
+<td>顧問可能越權提供受監管服務</td>
+<td>活動分類與 operator boundary</td>
+</tr>
+<tr>
+<td>介紹人代收款或傳交易指示</td>
+<td>詐騙、未授權交易及客戶資產風險</td>
+<td>資金與指示直接進入機構認證渠道</td>
+</tr>
+<tr>
+<td>轉介報酬未揭露</td>
+<td>建議偏誤、客戶無法知情決定</td>
+<td>全部直接與間接利益書面揭露</td>
+</tr>
+<tr>
+<td>客戶 indemnity 覆蓋違法要求</td>
+<td>不能免除法定義務或刑民事責任</td>
+<td>hard stop，不承接或終止</td>
+</tr>
+<tr>
+<td>同一人準備、核准及對帳</td>
+<td>錯誤或舞弊不易被發現</td>
+<td>角色分離與四眼覆核</td>
+</tr>
+<tr>
+<td>委託無失效條件</td>
+<td>使用過期事實及意見</td>
+<td>版本、到期日與觸發事件</td>
+</tr>
+<tr>
+<td>境外提供者宣稱不受本地規則</td>
+<td>可能仍涉及目標市場招攬或跨境服務規則</td>
+<td>每一服務地與客戶地取得當地意見</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">成立後檢查</h2>
+<p>委託生效後立即核對：</p>
+<ul>
+<li>客戶與所有授權人取得完整簽署副本。</li>
+<li>服務矩陣中的每項活動都有唯一責任人。</li>
+<li>官方資格查核仍在有效期內。</li>
+<li>費用、轉介及衝突揭露與實際合約一致。</li>
+<li>通訊渠道已由可信方式驗證。</li>
+<li>資料室只授予最低必要權限。</li>
+<li>專案團隊未收到資金、帳密或可成交指示。</li>
+<li>任何未決活動被標為 <code>stopped</code>，沒有以「文件處理中」視為放行。</li>
+</ul>
+<h2 id="_8">退出或重評</h2>
+<p>以下事件使委託自動進入重評：</p>
+<ul>
+<li>客戶、實益擁有人、董事、受託人、保護人或簽署人變更。</li>
+<li>新增法域、資產類別、信託、公司、銀行或產品。</li>
+<li>服務提供者牌照、代表人、法律實體、費用或控制權變更。</li>
+<li>客戶居住或稅務居民、家庭、訴訟、債務或制裁風險變更。</li>
+<li>客戶要求超出原範圍的開戶、交易、申報或資金移轉。</li>
+</ul>
+<p>終止時應停止新工作、確認未決期限、撤銷資料與系統權限、返還或依法保存資料、交接持續義務並提供最終費用及衝突紀錄。終止委託不等於既有申報、保管、信託或稅務責任一併終止。</p>
+<h2 id="_9">術語解釋</h2>
+<ul>
+<li><code>客戶委託</code>、<code>操作方邊界</code>、<code>持牌機構</code>、<code>實益擁有人</code>、<code>專業簽證</code>及<code>停止條件</code>均依 <a href="docs/terminology.html">術語表</a>。</li>
+<li>本章的<code>服務提供者</code>是實際承擔合約或法定責任的法律實體或自然人，不是品牌、介紹人或軟體平台。</li>
+<li>本章的<code>資格查核</code>只證明查核當日官方名錄狀態，不代表主管機關批准個別方案。</li>
+</ul>
+<h2 id="_10">官方來源</h2>
+<p>以下來源的查閱日期均為 <code>2026-07-23</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方來源</th>
+<th>來源資料日期或狀態</th>
+<th>本章支持事項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html" target="_blank" rel="noopener noreferrer">FATF Recommendations</a></td>
+<td>現行整合文本修訂至 <code>2026-06</code></td>
+<td>第三方依賴不轉移最終 CDD 責任</td>
+</tr>
+<tr>
+<td><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">MAS Financial Institutions Directory</a></td>
+<td>動態登錄</td>
+<td>新加坡金融機構法律實體、牌照與活動查核</td>
+</tr>
+<tr>
+<td><a href="https://eservices.mas.gov.sg/rr" target="_blank" rel="noopener noreferrer">MAS Representatives Register</a></td>
+<td>動態登錄</td>
+<td>新加坡受監管活動與財務顧問代表人查核</td>
+</tr>
+<tr>
+<td><a href="https://www.sc.com.my/regulation/licensing/licensed-and-registered-persons" target="_blank" rel="noopener noreferrer">Securities Commission Malaysia licensed and registered persons</a></td>
+<td>動態登錄</td>
+<td>馬來西亞資本市場提供者查核</td>
+</tr>
+<tr>
+<td><a href="https://www.moneysense.gov.sg/financial-advisory-process/" target="_blank" rel="noopener noreferrer">MoneySense financial advisory process</a></td>
+<td>動態指引頁</td>
+<td>需求分析、建議、費用、文件及適合性流程</td>
+</tr>
+</tbody>
+</table></div>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

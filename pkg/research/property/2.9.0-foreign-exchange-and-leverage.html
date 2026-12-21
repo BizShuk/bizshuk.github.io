@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.9.0 外匯、貨幣曝險與槓桿" />
+  <title>2.9.0 外匯、貨幣曝險與槓桿 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/2.9.0-foreign-exchange-and-leverage.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.9.0 外匯、貨幣曝險與槓桿</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#2901">2.9.0.1 本章成果</a></li><li><a href="#2902">2.9.0.2 適用情境</a></li><li><a href="#2903">2.9.0.3 不適用情境</a></li><li><a href="#2904">2.9.0.4 分析框架</a><ul><li><a href="#29041">2.9.0.4.1 三條操作路徑</a></li><li><a href="#29042">2.9.0.4.2 貨幣曝險登錄</a></li><li><a href="#29043">2.9.0.4.3 全包成本與結算</a></li><li><a href="#29044-margin">2.9.0.4.4 槓桿與 margin 壓力</a></li><li><a href="#29045">2.9.0.4.5 持牌與准入閘門</a></li></ul></li><li><a href="#2905">2.9.0.5 實際操作：逐步操作流程</a></li><li><a href="#2906">2.9.0.6 風險與失敗模式</a></li><li><a href="#2907">2.9.0.7 交割後檢查</a></li><li><a href="#2908">2.9.0.8 退出或重評</a></li><li><a href="#2909">2.9.0.9 術語解釋</a></li><li><a href="#29010">2.9.0.10 官方來源</a></li></ul>
+      </details>
+<h1 id="290">2.9.0 外匯、<code>貨幣曝險</code>與<code>槓桿</code></h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本</td>
+<td><code>2.9.0</code></td>
+</tr>
+<tr>
+<td>層級</td>
+<td>財務運用／貨幣轉換、風險管理與槓桿交易</td>
+</tr>
+<tr>
+<td>前置章節</td>
+<td><a href="2.0.0-asset-allocation-and-product-gates.html">2.0.0 資產配置與產品閘門</a>；forward、option、swap 或其他衍生品另依<a href="2.8.0-derivatives-and-total-return-swaps.html">2.8.0 衍生性金融工具與收益互換</a></td>
+</tr>
+<tr>
+<td>適用法域</td>
+<td>跨法域通用方法；新加坡 leveraged FX／CFD 與美國 OTC retail forex 風險作為監管示例</td>
+</tr>
+<tr>
+<td>資料日期</td>
+<td><code>2026-07-23</code></td>
+</tr>
+<tr>
+<td>執行者邊界</td>
+<td>本專案可建立貨幣曝險、用途、成本、流動性與證據工作紙；不兌換、不匯款、不下單、不管理保證金、不保管帳戶或代客操作</td>
+</tr>
+<tr>
+<td>下一步</td>
+<td><a href="2.9.1-securities-backed-lending-and-lombard-loans.html">2.9.1 證券擔保融資與倫巴第貸款</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>本章沿用<a href="docs/terminology.html">術語表</a>中的<code>貨幣曝險</code>、<code>基準貨幣</code>、<code>槓桿</code>、<code>保證金</code>、<code>抵押品</code>、<code>交易對手風險</code>、<code>資金來源</code>、<code>四眼覆核</code>及<code>三方對帳</code>，不在本章重複定義。</p>
+<p>本章不是貨幣、匯率方向、避險工具、槓桿倍數、CFD、進出場或交易時點推薦。槓桿外匯及 CFD 可在極短時間損失全部保證金，並可能損失超過初始投入。</p>
+<h2 id="2901">2.9.0.1 本章成果</h2>
+<ul>
+<li>按法律持有人、幣別、金額、日期、用途與確定程度建立的貨幣曝險登錄。</li>
+<li>實需現貨換匯／匯款、風險管理衍生品與槓桿 FX／CFD 三條路徑分類。</li>
+<li>匯出地、收款地、付款目的、資金來源、稅務、外匯、制裁與帳戶同名關係證據。</li>
+<li>提供者法律實體、精確牌照活動、代表、資產保管、dealer counterparty 與提款條款查核。</li>
+<li>Quote、spread、commission、financing、rollover、slippage、margin、liquidation、value date 與 SSI 工作紙。</li>
+<li>執行、到款、持倉、margin、損益、提款、平倉及結案的對帳證據。</li>
+</ul>
+<h2 id="2902">2.9.0.2 適用情境</h2>
+<ul>
+<li>已確認的外幣收入、支出、稅款、資產、負債、投資交割或生活需要。</li>
+<li>具有合法來源、真實用途、完整申報及可驗證收付款人的跨境換匯。</li>
+<li>對已存在或高度確定的貨幣錯配進行產品中立的風險分析。</li>
+<li>僅在持牌機構確認准入、知識、適合度與損失能力後，研究槓桿 FX／CFD 的機制與控制。</li>
+</ul>
+<h2 id="2903">2.9.0.3 不適用情境</h2>
+<ul>
+<li>規避外匯、資本、制裁、AML、CRS、稅務、外資或付款申報。</li>
+<li>使用第三方過橋帳戶、拆單、虛假發票、現金來源或不一致的付款目的。</li>
+<li>依賴社群媒體、未註冊離岸 dealer、個人收款帳戶或遠端控制軟體。</li>
+<li>無法即時監控 margin、不能承受超過保證金損失或需借款補繳。</li>
+<li>把 stop-loss、negative balance protection、平台報價或提款畫面視為無條件保證。</li>
+<li>將沒有基礎曝險的槓桿交易錯標為避險。</li>
+</ul>
+<h2 id="2904">2.9.0.4 分析框架</h2>
+<h3 id="29041">2.9.0.4.1 三條操作路徑</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>路徑</th>
+<th>目的</th>
+<th>核心控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>實需現貨換匯／匯款</td>
+<td>生活、投資交割、購產、稅、債務或商業付款</td>
+<td>真實用途、資金來源、同名帳戶、匯出／匯入規則、quote 與 value date</td>
+</tr>
+<tr>
+<td>貨幣風險管理</td>
+<td>管理資產、負債或現金流錯配</td>
+<td>先有 exposure register；forward、NDF、swap、option 轉入 2.8.0 控制</td>
+</tr>
+<tr>
+<td>槓桿 FX／CFD</td>
+<td>以保證金取得高於現金的名目曝險</td>
+<td>精確牌照、SIP／CKA、dealer、margin、financing、強制平倉與超額損失</td>
+</tr>
+</tbody>
+</table></div>
+<p>銀行、支付機構、money changer、一般財務顧問與 leveraged FX／OTC derivative dealer 的資格不能互相替代。</p>
+<h3 id="29042">2.9.0.4.2 貨幣曝險登錄</h3>
+<p>逐筆記錄：</p>
+<ul>
+<li>法律所有人、實益擁有人、帳戶、資產／負債或現金流來源。</li>
+<li>Currency pair、方向、金額、開始日、最遲完成日與確定／預期／條件狀態。</li>
+<li>自然抵銷、現有 hedge、重複 hedge、over-hedge 與基準貨幣結果。</li>
+<li>匯出、匯入、收款人、付款目的、稅務、外匯、制裁與申報法域。</li>
+<li>未執行、部分執行、settled、expired、rolled 或 closed 狀態。</li>
+</ul>
+<h3 id="29043">2.9.0.4.3 全包成本與結算</h3>
+<ul>
+<li>Spot／forward points、bid-ask spread、commission、platform 與 intermediary fee。</li>
+<li>Daily financing、overnight rollover、weekend／holiday adjustment、borrow cost 與 FX conversion。</li>
+<li>Quote time、validity、value date、cut-off、cancellation、partial fill 與 slippage。</li>
+<li>Payer／beneficiary、account name、bank／broker、correspondent、SSI 與到款證明。</li>
+<li>Withdrawal、account closure、collateral return、tax／reporting 及爭議費用。</li>
+</ul>
+<h3 id="29044-margin">2.9.0.4.4 槓桿與 margin 壓力</h3>
+<p>至少測試：</p>
+<ul>
+<li>Notional 相對 equity、initial／maintenance margin 與 liquidation level。</li>
+<li>市場跳空、週末／假日、流動性中斷、short position 反向變動與 stop slippage。</li>
+<li>Margin call 通知渠道、期限、dealer 強制平倉權、negative balance 與 deficit liability。</li>
+<li>Financing／rollover 長期累積、dealer spread 擴大、平台中斷與提款延遲。</li>
+<li>同一市場衝擊使 hedge、collateral 與用來補 margin 的資產同時受損。</li>
+</ul>
+<h3 id="29045">2.9.0.4.5 持牌與准入閘門</h3>
+<ul>
+<li>在 MAS FID 逐法律實體查精確活動；新加坡 leveraged FX 應核對 <code>Spot Foreign Exchange Contracts for the Purposes of Leveraged Foreign Exchange Trading</code>，CFD 另核對 <code>Over-The-Counter Derivatives Contracts</code>等實際活動。</li>
+<li>CFD 是非上市 SIP 的常見例子，由持牌機構完成 CKA；CKA 不取代個別適合度、風險揭露或機構准入。</li>
+<li>OTC dealer 通常是客戶交易相對方，並可能控制平台、報價、margin 與退出；須核對客戶資金處理、法律實體及爭議條款。</li>
+<li>本專案不得代填 CKA、建議槓桿倍數、接受訂單、轉傳指示、登入平台或接收款項。</li>
+</ul>
+<h2 id="2905">2.9.0.5 實際操作：逐步操作流程</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>目的</th>
+<th>輸入</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 建立貨幣曝險登錄</td>
+<td>找出真實幣別錯配而非先選產品</td>
+<td>基準貨幣、資產負債、收入支出、金額、日期與帳戶</td>
+<td>客戶財務、持牌顧問；專案團隊整理</td>
+<td>逐項記錄所有人、幣別、金額、日期、確定程度、託管與自然抵銷；辨識 over-hedge</td>
+<td>Currency exposure register、來源工作紙</td>
+<td>已確定、預期、條件與純投機曝險分開</td>
+<td>所有權、金額、日期、用途或資料來源不能確認</td>
+</tr>
+<tr>
+<td>2. 分類操作路徑與法域</td>
+<td>避免把匯款、避險與槓桿混用</td>
+<td>Exposure register、用途、交割與相關法域</td>
+<td>法律／稅務顧問、持牌機構、客戶</td>
+<td>分類為實需 spot／remittance、衍生品風險管理或 leveraged FX／CFD；確認來源地、目的地、外匯、稅務、制裁與申報</td>
+<td>Path classification、法域 memo、付款文件清單</td>
+<td>產品形式、合法用途與法域責任一致</td>
+<td>把投機偽裝為匯款／避險；來源或目的規則未確認</td>
+</tr>
+<tr>
+<td>3. 驗證提供者、帳戶與資金保護</td>
+<td>防止錯用牌照或詐騙平台</td>
+<td>Provider 法人、牌照、代表、帳戶、agreement 與 custody</td>
+<td>客戶／合規人員查官方名錄；機構自行 onboarding</td>
+<td>依服務核對 MAS FID 精確活動；確認 dealer 是否相對方、資金帳戶、segregation／protection、提款與申訴</td>
+<td>Licence snapshot、代表、帳戶合約、官方聯絡及 bank verification</td>
+<td>法人、活動、資金流與責任一致</td>
+<td>只查品牌、資金匯往私人／第三方帳戶、牌照不符或拒絕提供合約</td>
+</tr>
+<tr>
+<td>4. 完成 KYC、CKA 與適合度</td>
+<td>讓持牌機構獨立承擔准入責任</td>
+<td>身分、UBO、SoW／SoF、授權、FNA、知識與經驗</td>
+<td>客戶、機構 onboarding、持牌顧問</td>
+<td>完成機構 CDD；適用時完成 CKA；另行評估目標、財務、經驗、槓桿、損失及 margin 能力</td>
+<td>KYC acceptance、CKA、適合度、風險揭露</td>
+<td>帳戶、服務及限額正式被機構接受</td>
+<td>CKA 被代填／過期、適合度未做、資金來源不明或客戶不能承受超額損失</td>
+</tr>
+<tr>
+<td>5. 固定 quote、成本與交割條件</td>
+<td>使換匯與持有成本可重建</td>
+<td>Currency pair、方向、金額、value date、quote、fee、SSI</td>
+<td>銀行／持牌 dealer 提供；客戶財務比較</td>
+<td>記錄報價時間、spread、commission、financing／rollover、slippage、cut-off、取消與 beneficiary；獨立驗證 SSI</td>
+<td>Formal quote、fee schedule、SSI verification、cost worksheet</td>
+<td>全包成本、到款與持倉義務清楚</td>
+<td>只有截圖／口頭保證、quote 過期、SSI 臨時變更未回撥</td>
+</tr>
+<tr>
+<td>6. 完成槓桿專屬壓力與限額</td>
+<td>確認最壞現金與損失責任</td>
+<td>Notional、margin、liquidation、financing、market／gap scenario</td>
+<td>獨立風控、Treasury、持牌 dealer／顧問</td>
+<td>測試跳空、短倉、假日、流動性、margin call、強平、deficit、platform outage；確認 stop 是否保證及資金來源</td>
+<td>Stress table、margin policy、account terms、limit approval</td>
+<td>最大現金需求、損失及監控責任可說明</td>
+<td>需新增借款補繳、最大責任不明、無即時監控或 dealer 可任意改條款未揭露</td>
+</tr>
+<tr>
+<td>7. 四眼核准與正式執行</td>
+<td>防止錯方向、錯額、錯戶與角色越界</td>
+<td>Final quote、用途、授權、payer／beneficiary、限額</td>
+<td>客戶 maker／checker、銀行或持牌機構</td>
+<td>核對 pair、方向、金額、日期、帳戶與用途；客戶只透過機構認證渠道直接提交，機構決定是否接受</td>
+<td>Approval、timestamp、trade／payment confirmation</td>
+<td><code>client_approved → institution_accepted → executed</code></td>
+<td>本專案被要求代傳、beneficiary／account 改變、報價過期或金額超限</td>
+</tr>
+<tr>
+<td>8. 交割與三方對帳</td>
+<td>確認成交、到款、持倉與費用一致</td>
+<td>客戶指示、機構確認、銀行／託管／平台帳</td>
+<td>機構營運、客戶財務、獨立對帳人</td>
+<td>Spot 核對扣款、到款、rate、fee、value date；槓桿部位核對 notional、open price、margin、P&amp;L 與 financing</td>
+<td>Bank statement、contract note、platform／custody statement、reconciliation</td>
+<td>無未解差異並進入 <code>reconciled</code></td>
+<td>未到款、金額／幣別不符、重複付款、未授權部位或 margin 計算差異</td>
+</tr>
+<tr>
+<td>9. 監控、提款與結案</td>
+<td>管理曝險、margin、費用、平台及退出</td>
+<td>Exposure、dealer mark、margin、financing、提款與申報</td>
+<td>客戶、風控、持牌機構、法律／稅務顧問</td>
+<td>更新曝險與損益；處理 call；到期、平倉或匯款完成後停止費用、釋放抵押、提款並對帳零餘額</td>
+<td>Daily mark、margin receipt、close confirmation、withdrawal、申報／零餘額</td>
+<td><code>monitored／closed</code></td>
+<td>報價爭議、平台中斷、無法提款、要求支付「解鎖費／稅」或 margin 不足</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2906">2.9.0.6 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>風險／失敗模式</th>
+<th>可能影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>匯率</td>
+<td>資產、負債、收入與支出的基準貨幣價值改變</td>
+<td>以 exposure register 量化，不用單筆交易猜測</td>
+</tr>
+<tr>
+<td>槓桿與短倉</td>
+<td>損失高於初始保證金；短倉理論損失可持續擴大</td>
+<td>嚴格 notional／loss limit、壓力與未抵押現金</td>
+</tr>
+<tr>
+<td>Margin／強平</td>
+<td>極短時間補款，否則 dealer 可按合約出售</td>
+<td>預先確認 call、liquidation、deficit 與通知</td>
+</tr>
+<tr>
+<td>Stop slippage</td>
+<td>跳空或缺乏流動性使成交偏離 stop</td>
+<td>不把 stop-loss 當保證；以 gap 情境測試</td>
+</tr>
+<tr>
+<td>OTC dealer</td>
+<td>Dealer 是相對方且控制平台／quote／exit</td>
+<td>官方牌照、獨立價格、資金處理與爭議控制</td>
+</tr>
+<tr>
+<td>費用累積</td>
+<td>Spread、financing、rollover、FX 及提款侵蝕結果</td>
+<td>以 all-in cost 及持有日數計算</td>
+</tr>
+<tr>
+<td>Settlement／time zone</td>
+<td>Cut-off、假日、correspondent 造成 fail 或延遲</td>
+<td>明確 value date、SSI、buffer 與到款對帳</td>
+</tr>
+<tr>
+<td>Over-hedge／basis</td>
+<td>Hedge 超過基礎曝險而成反向投機</td>
+<td>逐筆連結 underlying，事件變動即調整或重批</td>
+</tr>
+<tr>
+<td>平台與提款詐騙</td>
+<td>無法取回資金或被要求追加虛構費用</td>
+<td>停止入金、保存證據、聯絡銀行／監管／執法，不再付款</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2907">2.9.0.7 交割後檢查</h2>
+<ul>
+<li>Currency pair、方向、金額、rate、fee、value date、payer 與 beneficiary 正確。</li>
+<li>原始指示、confirmation、銀行到款與平台／custody 紀錄一致。</li>
+<li>Leveraged position 的 notional、open price、margin、financing、P&amp;L 與 liquidation level 可重建。</li>
+<li>Exposure register 已扣除實際結算或新增部位，沒有重複 hedge。</li>
+<li>Dealer 法律實體、牌照、資金處理、SSI、提款及申訴渠道仍有效。</li>
+<li>稅務、外匯、制裁、付款與申報證據已歸檔。</li>
+</ul>
+<h2 id="2908">2.9.0.8 退出或重評</h2>
+<p>基礎曝險取消或改期、匯率／波動、margin、dealer credit、牌照、平台、外匯規則、制裁、稅務、收款人或客戶流動性改變時觸發重評。</p>
+<p>Spot 匯款以收款人實際到款及費用對帳結案；槓桿部位以持牌機構的正式 close confirmation、現金、margin／collateral 返還、停止 financing、提款及零餘額結案。平台顯示「closed」不等於現金已可提取。若平台失聯、拒絕提款或要求另付虛構稅款／解鎖費，立即停止入金並由銀行、監管、執法與法律責任人處理。</p>
+<h2 id="2909">2.9.0.9 術語解釋</h2>
+<p>專案術語的唯一操作性定義見<a href="docs/terminology.html">docs/terminology.md</a>。本章的<code>現貨 (Spot)</code>、<code>價值日 (Value Date)</code>、<code>差價合約 (Contract for Difference, CFD)</code>、<code>維持保證金 (Maintenance Margin)</code>、<code>強制平倉 (Forced Liquidation)</code>與<code>靜態交割指示 (Standing Settlement Instruction, SSI)</code>之具體效果以帳戶及交易文件為準。</p>
+<h2 id="29010">2.9.0.10 官方來源</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方機關</th>
+<th>文件／頁面</th>
+<th>URL</th>
+<th>來源資料日期</th>
+<th>查閱日期</th>
+<th>支持主張</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MoneySense／MAS</td>
+<td>Understanding Contracts for Difference</td>
+<td><a href="https://www.moneysense.gov.sg/investments/understanding-contracts-for-difference/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>CFD、非上市 SIP、CKA、margin、槓桿、強平、超額損失、financing／FX／counterparty</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td>Understanding Specified Investment Products</td>
+<td><a href="https://www.moneysense.gov.sg/investments/understanding-specified-investment-products/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>非上市 SIP 與 CKA 控制</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td>Financial Advisory Process</td>
+<td><a href="https://www.moneysense.gov.sg/financial-advisory-process/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>適合度、合理基礎、風險、費用與退出揭露</td>
+</tr>
+<tr>
+<td>MAS</td>
+<td>Financial Institutions Directory</td>
+<td><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">官方名錄</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>Leveraged FX、OTC derivative 與其他精確持牌活動查核</td>
+</tr>
+<tr>
+<td>MAS</td>
+<td>Financial Institution Representatives Register</td>
+<td><a href="https://eservices.mas.gov.sg/rr" target="_blank" rel="noopener noreferrer">官方名錄</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>代表與主事機構查核</td>
+</tr>
+<tr>
+<td>CFTC</td>
+<td>Eight Things You Should Know Before Trading Forex</td>
+<td><a href="https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_MustKnowForex.html" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>OTC dealer 相對方／平台、客戶損失、資金保護、槓桿及超額損失</td>
+</tr>
+<tr>
+<td>CFTC</td>
+<td>Foreign Currency Trading Frauds</td>
+<td><a href="https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/fraudadv_forex.html" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>Forex 詐騙、未註冊 dealer、提款與社群招攬警訊</td>
+</tr>
+<tr>
+<td>FINRA</td>
+<td>Brokerage Accounts</td>
+<td><a href="https://www.finra.org/investors/investing/investment-accounts/brokerage-accounts" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>Cash／margin account、借款、利息與強制出售風險</td>
+</tr>
+<tr>
+<td>U.S. SEC Investor.gov</td>
+<td>Understanding Margin Accounts</td>
+<td><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-29" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>Margin loss、追加、券商出售權及超過投入的損失</td>
+</tr>
+</tbody>
+</table></div>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>

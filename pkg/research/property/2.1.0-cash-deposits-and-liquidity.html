@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.1.0 現金、存款與流動性儲備" />
+  <title>2.1.0 現金、存款與流動性儲備 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/property/2.1.0-cash-deposits-and-liquidity.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.1.0 現金、存款與流動性儲備</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#2101">2.1.0.1 本章成果</a></li><li><a href="#2102">2.1.0.2 適用情境</a></li><li><a href="#2103">2.1.0.3 不適用情境</a></li><li><a href="#2104">2.1.0.4 分析框架</a><ul><li><a href="#21041">2.1.0.4.1 現金分層</a></li><li><a href="#21042">2.1.0.4.2 存款保障與法律實體</a></li><li><a href="#21043">2.1.0.4.3 定存條款</a></li><li><a href="#21044">2.1.0.4.4 持牌與合規閘門</a></li></ul></li><li><a href="#2105">2.1.0.5 實際操作：逐步操作流程</a></li><li><a href="#2106">2.1.0.6 風險與失敗模式</a></li><li><a href="#2107">2.1.0.7 交割後檢查</a></li><li><a href="#2108">2.1.0.8 退出或重評</a></li><li><a href="#2109">2.1.0.9 術語解釋</a></li><li><a href="#21010">2.1.0.10 官方來源</a></li></ul>
+      </details>
+<h1 id="210">2.1.0 現金、存款與<code>流動性儲備</code></h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本</td>
+<td><code>2.1.0</code></td>
+</tr>
+<tr>
+<td>層級</td>
+<td>財務運用／現金與存款</td>
+</tr>
+<tr>
+<td>前置章節</td>
+<td><a href="2.0.0-asset-allocation-and-product-gates.html">2.0.0 資產配置與產品閘門</a></td>
+</tr>
+<tr>
+<td>適用法域</td>
+<td>跨法域通用方法；新加坡銀行存款與存款保險作為操作示例</td>
+</tr>
+<tr>
+<td>資料日期</td>
+<td><code>2026-07-23</code></td>
+</tr>
+<tr>
+<td>執行者邊界</td>
+<td>本專案可建立現金梯、比較條款及記錄證據；開戶、客戶審查、收款、換匯、存款、解約與付款只由客戶及獲准銀行或金融機構直接完成</td>
+</tr>
+<tr>
+<td>下一步</td>
+<td><a href="2.1.1-payments-treasury-and-cash-management.html">2.1.1 支付、資金調度與現金管理</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>本章沿用<a href="docs/terminology.html">術語表</a>中的<code>流動性儲備</code>、<code>基準貨幣</code>、<code>貨幣曝險</code>、<code>交易對手風險</code>、<code>利率風險</code>、<code>持牌機構</code>與<code>三方對帳</code>，不在本章重複定義。</p>
+<p>本章不是銀行、存款或貨幣產品推薦，也不保證利率、購買力、銀行償付或提前解約結果。</p>
+<h2 id="2101">2.1.0.1 本章成果</h2>
+<ul>
+<li>一份按法律持有人、幣別、用途、可動用日及保障制度拆分的現金台帳。</li>
+<li>一份日常、緊急、稅務、保費、債務、資本承諾及交割現金梯。</li>
+<li>每家銀行法律實體、存款資格、保障聚合、期限、利率、費用與到期指示的查核紀錄。</li>
+<li>開戶、入金、定存確認、到期、解約及對帳的證據包。</li>
+<li>銀行信用、外幣、通膨、再投資、詐騙、凍結與集中風險的停止及退出規則。</li>
+</ul>
+<h2 id="2102">2.1.0.2 適用情境</h2>
+<ul>
+<li>日常支付、緊急需要、短期已知支出、稅款、保費、資本催繳或交易交割。</li>
+<li>在明確期限內不需使用、願意接受提前解約限制的定期存款資金。</li>
+<li>為跨境生活或負債保留對應幣別現金。</li>
+<li>分散單一存款機構、法律實體及營運中斷風險。</li>
+</ul>
+<h2 id="2103">2.1.0.3 不適用情境</h2>
+<ul>
+<li>把結構性存款、貨幣市場基金、債券、票據或保險產品當作受保銀行存款。</li>
+<li>把短期必要款項放入不可提前取回或解約損失不明的產品。</li>
+<li>以高存款利率抵銷無法說明的銀行信用、幣別、條件或資金路徑風險。</li>
+<li>使用第三方帳戶、拆單、虛假付款目的或錯誤稅務居民資料進行跨境入金。</li>
+<li>將新加坡存款保險額度套用至境外分行、非制度成員、外幣或不合資格產品。</li>
+</ul>
+<h2 id="2104">2.1.0.4 分析框架</h2>
+<h3 id="21041">2.1.0.4.1 現金分層</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>現金桶</th>
+<th>目的</th>
+<th>最低控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>營運現金</td>
+<td>經常生活與家庭營運</td>
+<td>隨時可用、支付權限及詐騙控制</td>
+</tr>
+<tr>
+<td>緊急現金</td>
+<td>醫療、失業、事故及服務中斷</td>
+<td>不依賴單一銀行或市場出售</td>
+</tr>
+<tr>
+<td>義務現金</td>
+<td>稅、保費、債務、學費、交割與催繳</td>
+<td>金額、幣別與到期日逐項匹配</td>
+</tr>
+<tr>
+<td>期限現金</td>
+<td>一段明確期間不使用的餘額</td>
+<td>提前解約公式、到期指示與再投資控制</td>
+</tr>
+</tbody>
+</table></div>
+<p>MoneySense 的一般教育資料以約 <code>3 至 6 個月支出</code>作為應急金參考；個案所需金額仍取決於收入穩定度、保險、負債、家庭責任與跨境可用性，不是固定配置建議。</p>
+<h3 id="21042">2.1.0.4.2 存款保障與法律實體</h3>
+<p>截至資料日，新加坡存款保險制度一般按<code>每名存款人 × 每家制度成員</code>聚合合資格新元存款，最高保障 <code>S$100,000</code>。合資格項目可包括新元儲蓄、往來及定期存款；外幣存款、結構性存款、結構性票據、股票與單位信託不在該存款保障內。</p>
+<p>控制上必須：</p>
+<ul>
+<li>以收款法律實體而非品牌、App、分行或產品系列聚合。</li>
+<li>在 SDIC 制度成員名單及該機構 insured products register 查核。</li>
+<li>區分新加坡註冊銀行、外國銀行分行、批發銀行、商業銀行或其他機構的實際身分及制度適用性。</li>
+<li>把超過保障額的餘額視為對銀行的信用曝險，而不是「同樣受保」。</li>
+</ul>
+<h3 id="21043">2.1.0.4.3 定存條款</h3>
+<p>下單前至少取得：</p>
+<ul>
+<li>幣別、本金、期限、起息日、到期日、名目利率及計息基礎。</li>
+<li>利息支付方式、到期本金／本息指示及自動續存條件。</li>
+<li>提前解約是否可行、通知期、費用、利息扣回及可能低於原存入額的情況。</li>
+<li>最低存款、部分解約、質押、抵銷權、休眠及帳戶關閉條款。</li>
+<li>優惠利率條件、續存時適用利率及保障資格。</li>
+</ul>
+<h3 id="21044">2.1.0.4.4 持牌與合規閘門</h3>
+<ul>
+<li>在 MAS Financial Institutions Directory 核對接受存款的法律實體與牌照類別。</li>
+<li>開戶機構自行執行身分、實益擁有人、資金與財富來源、稅務居民、制裁及預期活動審查；本專案文件不能取代其審查。</li>
+<li>公司、信託或其他實體帳戶須提供成立、控制、授權與稅務分類文件。</li>
+<li>跨境匯款另須滿足匯出地與收款地的外匯、稅務、支付、制裁與申報要求。</li>
+<li>任何聲稱「存款」但回報與股票、指數、商品、貨幣或其他標的掛鉤者，須先依 <a href="2.7.0-structured-products.html">2.7.0 結構性產品</a>重新分類。</li>
+</ul>
+<h2 id="2105">2.1.0.5 實際操作：逐步操作流程</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>目的</th>
+<th>輸入</th>
+<th>執行者</th>
+<th>操作</th>
+<th>證據</th>
+<th>預期結果</th>
+<th>停止條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 建立現金需求梯</td>
+<td>確保必要款項按時可用</td>
+<td>13 週與 24 個月支出、稅款、保費、債務、承諾及幣別</td>
+<td>客戶確認；專案團隊編製；稅務／財務專業人士覆核其範圍</td>
+<td>逐筆記錄金額、最晚可用日、付款幣別、最低流動性及不可挪用標記</td>
+<td>現金需求表、付款日曆、客戶確認</td>
+<td>可區分隨時可用與可鎖定資金</td>
+<td>支出或義務仍未知；需靠提前解約或市場出售才能支付</td>
+</tr>
+<tr>
+<td>2. 建立銀行與保障地圖</td>
+<td>辨識集中及未受保存款</td>
+<td>帳戶、銀行法律實體、幣別、餘額、產品名稱與帳戶所有人</td>
+<td>專案團隊整理；客戶或合規人員查官方名錄</td>
+<td>按制度成員聚合合資格新元存款，分列外幣、不合資格與超額餘額</td>
+<td>MAS／SDIC 查核快照、保障聚合表、銀行對帳單</td>
+<td>每筆現金的法律債務人與保障狀態可辨識</td>
+<td>只知道品牌、不知道法律實體；產品是否存款或受保無法確認</td>
+</tr>
+<tr>
+<td>3. 完成開戶與稅務資料</td>
+<td>讓機構可合法評估客戶及款項</td>
+<td>身分、地址、稅籍、實益擁有人、授權、資金與財富來源</td>
+<td>客戶直接提交；銀行自行審查；專業人士處理個案法律／稅務問題</td>
+<td>使用銀行認證渠道提交有效文件，確認預期交易、資金路徑與帳戶目的；不得由本專案持有登入憑證</td>
+<td>銀行資料要求、提交回執、帳戶接受通知、稅務自我證明</td>
+<td>帳戶由銀行正式接受，活動描述與實際用途一致</td>
+<td>文件矛盾、第三方代持、虛假稅籍、制裁疑慮或銀行尚未接受</td>
+</tr>
+<tr>
+<td>4. 比較並核對定存條款</td>
+<td>確認收益來源、鎖定期與退出代價</td>
+<td>銀行正式條款、利率、到期日、提前解約及保障資料</td>
+<td>客戶決定；銀行提供條款；專案團隊只做非推薦式比較</td>
+<td>以相同幣別、期限與本金比較名目利息、全包條件、解約公式、到期指示、保障與銀行集中</td>
+<td>條款比較表、產品條款、客戶決策紀錄</td>
+<td>客戶知道在正常、提前解約與自動續存情境的結果</td>
+<td>只有口頭報價；解約公式、法律實體、受保狀態或續存利率不明</td>
+</tr>
+<tr>
+<td>5. 客戶直接存入</td>
+<td>避免錯戶、未授權與資金路徑斷裂</td>
+<td>已接受帳戶、同名來源帳戶、最終條款與有效客戶授權</td>
+<td>客戶透過銀行認證渠道操作；銀行扣款及設立存款</td>
+<td>核對戶名、幣別、本金、期限、價值日與到期指示；原則上從已驗證同名帳戶入金</td>
+<td>客戶原始指示、扣款紀錄、定存確認書</td>
+<td>存款條款與客戶決定一致並可追溯</td>
+<td>臨時更換收款戶、要求第三方付款、條款在確認前改變或資金不足</td>
+</tr>
+<tr>
+<td>6. 對帳與到期管理</td>
+<td>防止漏息、錯誤續存或流動性缺口</td>
+<td>確認書、銀行帳單、計息與到期日曆</td>
+<td>客戶財務／獨立作業人員；銀行處理付款</td>
+<td>核對本金、利息、日期、費用與到期指示；在到期前重新檢查現金需求、保障聚合與當時條款</td>
+<td>月度對帳、到期提醒、利息與本金入帳證明</td>
+<td>存款進入受監控狀態，續存不是默認決策</td>
+<td>對帳差異未解、必要現金增加、銀行或保障狀態改變、續存條款未確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2106">2.1.0.6 風險與失敗模式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>風險／失敗模式</th>
+<th>可能影響</th>
+<th>控制回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>銀行倒閉或限制付款</td>
+<td>超過保障額或不合資格款項可能損失或延遲</td>
+<td>分散法律實體、監測信用及維持替代支付渠道</td>
+</tr>
+<tr>
+<td>提前解約</td>
+<td>損失全部或部分利息、產生費用，個別條款下可低於原存入額</td>
+<td>下單前取得書面公式並把必要現金排除</td>
+</tr>
+<tr>
+<td>通膨與再投資</td>
+<td>名目本金不變但購買力下降；到期續存利率不確定</td>
+<td>把現金定位為流動性工具並設到期重評</td>
+</tr>
+<tr>
+<td>外幣存款</td>
+<td>匯率變動可能抵銷利息或造成負債錯配</td>
+<td>以實際負債幣別及總體貨幣曝險評估</td>
+</tr>
+<tr>
+<td>品牌聚合錯誤</td>
+<td>誤以為不同品牌或帳戶各自受保</td>
+<td>按制度成員法律實體及存款人聚合</td>
+</tr>
+<tr>
+<td>自動續存</td>
+<td>進入不適合的期限或較低利率</td>
+<td>到期前提醒；預設重新核准而非沉默續存</td>
+</tr>
+<tr>
+<td>帳戶詐騙或凍結</td>
+<td>現金不可用、款項匯錯或調查延遲</td>
+<td>白名單、獨立回撥、雙人核對及替代流動性</td>
+</tr>
+<tr>
+<td>留置、抵銷或質押</td>
+<td>銀行可能依合約以存款抵銷債務</td>
+<td>讀取帳戶與融資條款，分列已受限制現金</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2107">2.1.0.7 交割後檢查</h2>
+<ul>
+<li>定存確認書的法律實體、戶名、幣別、本金、利率、期限、價值日與到期指示正確。</li>
+<li>現金帳與銀行帳單一致，利息依約入帳，未出現未知費用。</li>
+<li>受保與未受保餘額按制度成員重新聚合。</li>
+<li>必要流動性不依賴提前解約；任何質押、留置或限制均已標示。</li>
+<li>帳戶簽署人、聯絡方式、稅務自我證明與預期活動仍有效。</li>
+<li>到期、稅款、保費、債務與資本催繳日曆已連結。</li>
+</ul>
+<h2 id="2108">2.1.0.8 退出或重評</h2>
+<p>出現銀行信用惡化、保障資格改變、幣別需求改變、現金義務提前、帳戶凍結、授權變更或稅務居民改變時，立即重評。</p>
+<p>提前解約前，客戶應直接向銀行取得具日期的書面解約報價，確認本金、利息扣回、費用與入帳日，再由客戶使用認證渠道指示。完成後核對解約確認與實際入帳；不得把試算或關係經理口頭說明當成成交結果。</p>
+<h2 id="2109">2.1.0.9 術語解釋</h2>
+<p>專案術語的唯一來源為<a href="docs/terminology.html">docs/terminology.md</a>。本章使用的<code>制度成員 (Scheme Member)</code>、<code>合資格存款 (Insured Deposit)</code>及保障上限是新加坡存款保險制度的法域特定概念，不應移植至其他法域。</p>
+<h2 id="21010">2.1.0.10 官方來源</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方機關</th>
+<th>文件／頁面</th>
+<th>URL</th>
+<th>來源資料日期</th>
+<th>查閱日期</th>
+<th>支持主張</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MoneySense／MAS</td>
+<td>Understanding Bank Accounts</td>
+<td><a href="https://www.moneysense.gov.sg/understanding-bank-accounts/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>活期、儲蓄、定存用途；提前解約及自動續存風險</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td>Understanding Deposit Insurance</td>
+<td><a href="https://www.moneysense.gov.sg/understanding-deposit-insurance/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>新加坡合資格存款範圍、聚合方式、<code>S$100,000</code> 上限及排除項目</td>
+</tr>
+<tr>
+<td>Singapore Deposit Insurance Corporation</td>
+<td>Deposit Insurance FAQ</td>
+<td><a href="https://www.sdic.org.sg/di_faq/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>保障制度、存款人與制度成員層級</td>
+</tr>
+<tr>
+<td>Singapore Deposit Insurance Corporation</td>
+<td>DI Scheme Members</td>
+<td><a href="https://www.sdic.org.sg/di_scheme_members/" target="_blank" rel="noopener noreferrer">官方名單</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>制度成員法律實體查核</td>
+</tr>
+<tr>
+<td>MAS</td>
+<td>Financial Institutions Directory</td>
+<td><a href="https://eservices.mas.gov.sg/fid/institution" target="_blank" rel="noopener noreferrer">官方名錄</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>銀行與金融機構法律實體及牌照查核</td>
+</tr>
+<tr>
+<td>MoneySense／MAS</td>
+<td>Managing Your Money</td>
+<td><a href="https://www.moneysense.gov.sg/managing-your-money/" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>預算與一般應急金教育基準</td>
+</tr>
+<tr>
+<td>IRAS</td>
+<td>Basic Information for Account Holders of Financial Institutions</td>
+<td><a href="https://www.iras.gov.sg/taxes/international-tax/common-reporting-standard-%28crs%29/basic-information-for-account-holders-of-financial-institutions" target="_blank" rel="noopener noreferrer">官方頁面</a></td>
+<td>截至 <code>2026-07-23</code></td>
+<td><code>2026-07-23</code></td>
+<td>稅務居民自我證明、帳戶持有人資料與 CRS 變更責任</td>
+</tr>
+</tbody>
+</table></div>
+    </article>
+    <footer>Research / property</footer>
+  </main>
+</body>
+</html>
