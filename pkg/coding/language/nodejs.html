@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Node.js Cheatsheet &amp; Practice — Coding</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/coding/language/nodejs.html - Node.js cheatsheet and interactive practice */
+    :root { color-scheme: light; --bg: #f7f6f2; --card: #ffffff; --ink: #1f2933; --muted: #5c6b76; --line: #e6e2d8; --header: #f3f1eb; --code-bg: #f3f1eb; --link: #1a5f8a; --link-hover: #0f3f5c; --accent: #c45c26; --accent-bg: #fdf1eb; --ok: #256d4f; --ok-bg: #eaf4ec; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.5rem 1.25rem 3.5rem; font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.8; }
+    h1, h2, h3, h4 { font-family: "Noto Serif TC", "Noto Sans TC", serif; color: var(--ink); margin: 0; }
+    code, pre, textarea.code-editor { font-family: "JetBrains Mono", monospace; }
+    code { font-size: 0.88em; font-weight: 500; color: var(--ink); background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    main { max-width: 1280px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.75rem 2rem; box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.25rem; color: var(--muted); }
+    .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+    .breadcrumb .sep { color: #b0b8c0; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .pill-link { padding: 0.25rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; background: #faf8f3; font-size: 0.8rem; font-weight: 500; color: var(--link); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.18rem 0.6rem; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+    .title-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1.1rem; }
+    .page-title { font-size: 1.85rem; line-height: 1.3; margin: 0; }
+    .float-nav { position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 40; display: flex; align-items: center; }
+    .float-nav-toggle { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; font-weight: 600; padding: 0.55rem 0.42rem; border: 1px solid var(--line); border-right: none; border-radius: 8px 0 0 8px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: -2px 4px 14px rgba(31, 41, 51, 0.08); writing-mode: vertical-rl; letter-spacing: 0.08em; }
+    .float-nav-panel { width: 204px; padding: 0.85rem; background: var(--card); border: 1px solid var(--line); border-right: none; border-radius: 10px 0 0 10px; box-shadow: -4px 8px 24px rgba(31, 41, 51, 0.1); display: flex; flex-direction: column; gap: 0.45rem; }
+    .float-nav.is-open .float-nav-toggle { display: none; }
+    .float-nav:not(.is-open) .float-nav-panel { display: none; }
+    .float-nav-title { font-family: "JetBrains Mono", monospace; font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+    .float-nav .jump-link { display: block; font-size: 0.82rem; font-weight: 500; padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid var(--line); background: #faf8f3; color: var(--ink); }
+    .btn { font-family: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.34rem 0.72rem; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+    .btn-primary { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .btn-accent { background: var(--accent-bg); color: var(--accent); border-color: #ebd0c1; }
+    .btn-ok { background: var(--ok-bg); color: var(--ok); border-color: #c3dfcc; }
+    details.cat-card { border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 1.15rem; overflow: hidden; }
+    summary.cat-summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.92rem 1.2rem; background: var(--header); border-bottom: 1px solid transparent; user-select: none; }
+    details.cat-card[open] > summary.cat-summary { border-bottom-color: var(--line); }
+    summary.cat-summary::-webkit-details-marker { display: none; }
+    .cat-summary-left { display: flex; align-items: center; gap: 0.7rem; }
+    .cat-chevron { display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; transition: transform 0.18s ease; }
+    details.cat-card[open] > summary.cat-summary .cat-chevron { transform: rotate(90deg); color: var(--accent); border-color: #ebd0c1; }
+    .sub-group { padding: 1rem 1rem 0.25rem; }
+    details.sub-card { margin-bottom: 1rem; }
+    details.sub-card > summary.cat-summary { padding: 0.72rem 1rem; background: #faf8f3; }
+    details.sub-card .cat-title { font-size: 1.05rem; }
+    .cat-num { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; padding: 0.14rem 0.48rem; border-radius: 6px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+    .cat-title { font-family: "Noto Serif TC", "Noto Sans TC", serif; font-size: 1.18rem; font-weight: 700; }
+    .cat-summary-right { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .cat-pill { font-family: "JetBrains Mono", monospace; font-size: 0.74rem; padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+    .cat-pill.done { background: var(--ok-bg); color: var(--ok); border-color: #c3dfcc; }
+    .concept-pane { padding: 1.2rem 1.35rem 1.25rem; }
+    .summary-box { background: #faf8f3; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 0.75rem 0.95rem; margin: 0.65rem 0 0.95rem; font-size: 0.92rem; }
+    blockquote, .callout { margin: 0.85rem 0; padding: 0.7rem 0.95rem; background: #faf8f3; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.91rem; }
+    blockquote strong, .callout strong { color: var(--accent); }
+    .action-box { background: var(--ok-bg); border-left: 3px solid var(--ok); border-radius: 0 8px 8px 0; padding: 0.65rem 0.85rem; margin-bottom: 0.7rem; font-size: 0.87rem; }
+    .action-box strong { color: var(--ok); display: block; margin-bottom: 0.15rem; }
+    .code-wrap { margin: 0.55rem 0 0.95rem; }
+    .code-label { display: flex; justify-content: space-between; align-items: center; background: #e9e5dc; border: 1px solid var(--line); border-bottom: none; border-radius: 8px 8px 0 0; padding: 0.28rem 0.65rem; font-size: 0.76rem; font-family: "JetBrains Mono", monospace; color: var(--muted); }
+    .code-wrap pre { margin: 0; padding: 0.85rem 0.95rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 0 0 8px 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; }
+    .copy-btn { font-size: 0.72rem; font-weight: 600; padding: 0.14rem 0.5rem; border-radius: 6px; border: 1px solid #d5cfc3; background: var(--card); cursor: pointer; }
+    details.practice-fold { border-top: 1px solid var(--line); background: #faf8f3; }
+    summary.practice-summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 0.72rem 1.35rem; font-size: 0.9rem; font-weight: 600; color: var(--link); }
+    summary.practice-summary::-webkit-details-marker { display: none; }
+    .practice-summary-left { display: flex; align-items: center; gap: 0.5rem; }
+    details.practice-fold[open] > summary.practice-summary { border-bottom: 1px solid var(--line); color: var(--ink); }
+    details.practice-fold[open] > summary.practice-summary .cat-chevron { transform: rotate(90deg); color: var(--ok); }
+    .practice-pane { padding: 1.1rem 1.35rem 1.35rem; }
+    .practice-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+    .save-state { font-size: 0.74rem; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+    .drill-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.7rem; }
+    .drill-tab { font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+    .drill-tab.is-active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    textarea.code-editor { width: 100%; min-height: 220px; resize: vertical; padding: 0.8rem 0.9rem; font-size: 0.82rem; line-height: 1.55; color: var(--ink); background: var(--card); border: 1px solid #d5cfc3; border-radius: 8px; tab-size: 2; }
+    .practice-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+    .feedback-box { margin-top: 0.7rem; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 0.82rem; display: none; }
+    .feedback-box.is-open { display: block; }
+    .feedback-box.is-pass { background: var(--ok-bg); border-color: #c3dfcc; color: var(--ok); }
+    .feedback-box.is-warn { background: var(--accent-bg); border-color: #ebd0c1; color: var(--ink); }
+    .check-list { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+    .check-list li { font-family: "JetBrains Mono", monospace; font-size: 0.77rem; }
+    .check-pass { color: var(--ok); }
+    .check-miss { color: var(--accent); }
+    .solution-drawer { margin-top: 0.7rem; display: none; }
+    .solution-drawer.is-open { display: block; }
+    .practice-note { margin-top: 0.55rem; font-size: 0.76rem; color: var(--muted); }
+    footer.page-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Portfolio</a><span class="sep">/</span><a href="../index.html">coding</a><span class="sep">/</span><strong>nodejs</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="golang.html">Go</a><a class="pill-link" href="python.html">Python</a><a class="pill-link" href="java.html">Java</a><a class="pill-link" href="cpp.html">C++</a>
+      </div>
+    </header>
+
+    <div class="title-row">
+      <h1 class="page-title">Node.js Cheatsheet &amp; Practice</h1>
+      <span class="tag type-tag">Node.js 20+ / JS</span>
+    </div>
+
+    <aside class="float-nav" id="float-nav" aria-label="Section navigation">
+      <button type="button" class="float-nav-toggle" id="float-nav-toggle" aria-expanded="false" aria-controls="float-nav-panel">NAV</button>
+      <nav class="float-nav-panel" id="float-nav-panel">
+        <div class="float-nav-title">Topics</div>
+        <a class="jump-link" href="#cat-arr">1. Array &amp; Sorting</a>
+        <a class="jump-link" href="#cat-map">2. Map, Set &amp; Clone</a>
+        <a class="jump-link" href="#cat-async">3. Async &amp; Event Loop</a>
+        <a class="jump-link" href="#cat-adv">4. Pitfalls &amp; Essentials</a>
+      </nav>
+    </aside>
+
+    <details class="cat-card" id="cat-arr" open>
+      <summary class="cat-summary">
+        <div class="cat-summary-left"><span class="cat-chevron" aria-hidden="true">&#9654;</span><span class="cat-num">01</span><span class="cat-title">Array Operations &amp; Sorting</span></div>
+        <div class="cat-summary-right"><span class="cat-pill">slice vs splice</span><span class="cat-pill">sort</span></div>
+      </summary>
+      <div class="sub-group">
+        <details class="cat-card sub-card" id="cat-arr-ops">
+          <summary class="cat-summary">
+            <div class="cat-summary-left"><span class="cat-chevron" aria-hidden="true">&#9654;</span><span class="cat-num">1.1</span><span class="cat-title"><code>slice</code> vs <code>splice</code> &amp; <code>toSorted</code></span></div>
+            <div class="cat-summary-right"><span class="cat-pill" id="badge-cat-arr-ops">0 / 2 saved</span></div>
+          </summary>
+          <div class="concept-pane">
+            <div class="summary-box">
+              <code>slice(start, end)</code> 不修改原陣列; <code>splice(start, deleteCount)</code> 會<strong>原地修改</strong>. Node 20+ 提供不改原陣列的 <code>toSorted()</code> / <code>toSpliced()</code> / <code>toReversed()</code>.
+            </div>
+            <div class="code-wrap">
+              <div class="code-label"><span>array_sort.js</span><button type="button" class="copy-btn" data-copy-target="js-arr-1">Copy</button></div>
+              <pre id="js-arr-1"><code>// 預設 sort() 是照字串 UTF-16 排序: [10, 2].sort() =&gt; [10, 2] !!
+const sorted = nums.toSorted((a, b) =&gt; a - b); // Node 20+ immutable
+nums.sort((a, b) =&gt; a - b);                    // in-place 數字升序
+
+// 移除 index i (in-place)
+nums.splice(i, 1);
+
+// 複製子陣列 (不影響原陣列)
+const sub = nums.slice(1, 3);</code></pre>
+            </div>
+          </div>
+          <aside class="practice-pane" data-category="cat-arr-ops"></aside>
+        </details>
+      </div>
+    </details>
+
+    <details class="cat-card" id="cat-map">
+      <summary class="cat-summary">
+        <div class="cat-summary-left"><span class="cat-chevron" aria-hidden="true">&#9654;</span><span class="cat-num">02</span><span class="cat-title"><code>Map</code>, <code>Set</code> &amp; Cloning</span></div>
+        <div class="cat-summary-right"><span class="cat-pill">structuredClone</span><span class="cat-pill" id="badge-cat-map">0 / 2 saved</span></div>
+      </summary>
+      <div class="concept-pane">
+        <div class="code-wrap">
+          <div class="code-label"><span>map_set.js</span><button type="button" class="copy-btn" data-copy-target="js-map-1">Copy</button></div>
+          <pre id="js-map-1"><code>// Map 保留插入順序且支援任意型別 key (Object key 會被轉字串)
+const freq = new Map();
+freq.set(k, (freq.get(k) ?? 0) + 1);
+
+// Set 去重
+const unique = [...new Set(arr)];
+
+// Deep clone (Node 17+, 避免 {...obj} shallow copy 陷阱)
+const deep = structuredClone(obj);</code></pre>
+        </div>
+      </div>
+      <aside class="practice-pane" data-category="cat-map"></aside>
+    </details>
+
+    <details class="cat-card" id="cat-async">
+      <summary class="cat-summary">
+        <div class="cat-summary-left"><span class="cat-chevron" aria-hidden="true">&#9654;</span><span class="cat-num">03</span><span class="cat-title">Async, Promises &amp; Event Loop</span></div>
+        <div class="cat-summary-right"><span class="cat-pill">microtask</span><span class="cat-pill" id="badge-cat-async">0 / 2 saved</span></div>
+      </summary>
+      <div class="concept-pane">
+        <div class="summary-box">
+          執行順序: <strong>同步程式碼</strong> &rarr; <strong>Microtask</strong> (<code>Promise.then</code>, <code>queueMicrotask</code>, <code>await</code> 後續) &rarr; <strong>Macrotask</strong> (<code>setTimeout</code>, I/O).
+        </div>
+        <div class="code-wrap">
+          <div class="code-label"><span>async_patterns.js</span><button type="button" class="copy-btn" data-copy-target="js-async-1">Copy</button></div>
+          <pre id="js-async-1"><code>// 平行執行且全部成功才通過
+const results = await Promise.all(tasks.map(fn =&gt; fn()));
+
+// 即使部分失敗也要拿到全部結果
+const settled = await Promise.allSettled(tasks.map(fn =&gt; fn()));</code></pre>
+        </div>
+      </div>
+      <aside class="practice-pane" data-category="cat-async"></aside>
+    </details>
+
+    <details class="cat-card" id="cat-adv">
+      <summary class="cat-summary">
+        <div class="cat-summary-left"><span class="cat-chevron" aria-hidden="true">&#9654;</span><span class="cat-num">04</span><span class="cat-title">JS / Node Pitfalls</span></div>
+        <div class="cat-summary-right"><span class="cat-pill">=== / ??</span><span class="cat-pill" id="badge-cat-adv">0 / 2 saved</span></div>
+      </summary>
+      <div class="concept-pane">
+        <blockquote class="callout">
+          <strong>3 個高頻坑:</strong>
+          <br />1. 一律用 <code>===</code> 避免型別隱式轉型.
+          <br />2. 預設值用 <code>??</code> (nullish coalescing), 不要用 <code>||</code> (否則 <code>0</code> 與 <code>""</code> 會被蓋掉).
+          <br />3. <code>this</code> 在 arrow function 中繼承外層 lexical scope, 在一般 function 中取決於呼叫方式.
+        </blockquote>
+      </div>
+      <aside class="practice-pane" data-category="cat-adv"></aside>
+    </details>
+
+    <footer class="page-footer">
+      <span>Progress and drafts are stored locally in <code>localStorage</code> under <code>coding-lang-nodejs-practice</code>.</span>
+      <span><a href="../index.html">&larr; Back to Coding Questions</a></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "coding-lang-nodejs-practice";
+      const DRILLS = {
+        "cat-arr-ops": [
+          { id: "js-num-sort", tab: "Numeric Sort", title: "Sort numbers ascending safely", prompt: "回傳由小到大排序的新陣列 (不改原 nums).", starter: "function sortNums(nums) {\n  \n}", hint: "return nums.toSorted((a, b) => a - b);", solution: "function sortNums(nums) {\n  return nums.toSorted((a, b) => a - b);\n}", checks: [{ label: "Uses numeric comparator (a - b)", test: (c) => /a\s*-\s*b/.test(c) }] },
+          { id: "js-splice", tab: "Splice", title: "Delete item at index i in-place", prompt: "用 splice 原地移除 index i 的元素.", starter: "function removeAt(arr, i) {\n  \n}", hint: "arr.splice(i, 1);", solution: "function removeAt(arr, i) {\n  arr.splice(i, 1);\n  return arr;\n}", checks: [{ label: "Uses splice(i, 1)", test: (c) => /\.splice\s*\(\s*i\s*,\s*1\s*\)/.test(c) }] }
+        ],
+        "cat-map": [
+          { id: "js-dedup", tab: "Unique Set", title: "Deduplicate array", prompt: "用 Set 移除重複元素並回傳新陣列.", starter: "function unique(arr) {\n  \n}", hint: "return [...new Set(arr)];", solution: "function unique(arr) {\n  return [...new Set(arr)];\n}", checks: [{ label: "Uses new Set", test: (c) => /new\s+Set/.test(c) }] },
+          { id: "js-clone", tab: "Deep Clone", title: "Deep clone nested object", prompt: "用內建 API 深拷貝 nested object.", starter: "function clone(obj) {\n  \n}", hint: "return structuredClone(obj);", solution: "function clone(obj) {\n  return structuredClone(obj);\n}", checks: [{ label: "Uses structuredClone", test: (c) => /structuredClone/.test(c) }] }
+        ],
+        "cat-async": [
+          { id: "js-allsettled", tab: "allSettled", title: "Collect all results even if some fail", prompt: "平行執行 promises 並取得每個成功/失敗狀態.", starter: "async function runAll(promises) {\n  \n}", hint: "return await Promise.allSettled(promises);", solution: "async function runAll(promises) {\n  return Promise.allSettled(promises);\n}", checks: [{ label: "Uses Promise.allSettled", test: (c) => /Promise\.allSettled/.test(c) }] },
+          { id: "js-all", tab: "Promise.all", title: "Run promises concurrently", prompt: "用 Promise.all 平行執行陣列中的 tasks.", starter: "async function fetchAll(tasks) {\n  \n}", hint: "return Promise.all(tasks.map((fn) => fn()));", solution: "async function fetchAll(tasks) {\n  return Promise.all(tasks.map((fn) => fn()));\n}", checks: [{ label: "Uses Promise.all", test: (c) => /Promise\.all\s*\(/.test(c) }] }
+        ],
+        "cat-adv": [
+          { id: "js-nullish", tab: "Nullish ??", title: "Keep 0 as valid value", prompt: "只有 count 為 null/undefined 時才回傳預設值 10.", starter: "function withDefault(count) {\n  \n}", hint: "return count ?? 10;", solution: "function withDefault(count) {\n  return count ?? 10;\n}", checks: [{ label: "Uses ?? operator", test: (c) => /\?\?/.test(c) }] },
+          { id: "js-strict", tab: "Strict Eq", title: "Use strict equality", prompt: "嚴格比較 a 與 b 的型別與值.", starter: "function eq(a, b) {\n  \n}", hint: "return a === b;", solution: "function eq(a, b) {\n  return a === b;\n}", checks: [{ label: "Uses ===", test: (c) => /===/.test(c) }] }
+        ]
+      };
+      function loadStore() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { return {}; } }
+      function saveStore(d) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {} }
+      const store = loadStore();
+      function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function updateBadge(catId) {
+        const badge = document.getElementById("badge-" + catId); if (!badge) return;
+        const drills = DRILLS[catId] || [];
+        const saved = drills.filter((d) => typeof store[d.id] === "string" && store[d.id].trim() !== "" && store[d.id].trim() !== d.starter.trim()).length;
+        badge.textContent = saved + " / " + drills.length + " saved";
+        badge.classList.toggle("done", saved === drills.length && drills.length > 0);
+      }
+      function renderPracticePane(pane) {
+        const catId = pane.getAttribute("data-category"), drills = DRILLS[catId] || [];
+        let activeIdx = 0;
+        pane.innerHTML = '<div class="practice-header"><h3>Practice Pad</h3><span class="save-state" data-role="save-state">local draft</span></div><div class="drill-tabs" data-role="tabs"></div><div class="action-box" data-role="prompt"></div><textarea class="code-editor" data-role="editor" spellcheck="false" aria-label="Practice editor"></textarea><div class="practice-actions"><button type="button" class="btn btn-primary" data-action="check">Check Idioms</button><button type="button" class="btn btn-accent" data-action="hint">Hint</button><button type="button" class="btn btn-ok" data-action="solution">Solution</button><button type="button" class="btn" data-action="reset">Reset</button></div><div class="feedback-box" data-role="feedback"></div><div class="solution-drawer" data-role="solution-drawer"><div class="code-wrap"><div class="code-label"><span>reference.js</span><button type="button" class="copy-btn" data-action="copy-sol">Copy</button></div><pre><code data-role="solution-code"></code></pre></div></div><p class="practice-note">靜態網頁不會執行 compiler; <code>Check Idioms</code> 會檢查關鍵寫法是否存在.</p>';
+        const tabsEl = pane.querySelector('[data-role="tabs"]'), promptEl = pane.querySelector('[data-role="prompt"]'), editorEl = pane.querySelector('[data-role="editor"]'), saveEl = pane.querySelector('[data-role="save-state"]'), feedbackEl = pane.querySelector('[data-role="feedback"]'), solDrawer = pane.querySelector('[data-role="solution-drawer"]'), solCode = pane.querySelector('[data-role="solution-code"]');
+        function loadDrill(idx) { activeIdx = idx; const d = drills[idx]; tabsEl.innerHTML = drills.map((x, i) => '<button type="button" class="' + (i === idx ? 'drill-tab is-active' : 'drill-tab') + '" data-idx="' + i + '">' + escapeHtml(x.tab) + '</button>').join(""); promptEl.innerHTML = "<strong>" + escapeHtml(d.title) + "</strong>" + escapeHtml(d.prompt); editorEl.value = typeof store[d.id] === "string" ? store[d.id] : d.starter; solCode.textContent = d.solution; feedbackEl.className = "feedback-box"; solDrawer.classList.remove("is-open"); saveEl.textContent = typeof store[d.id] === "string" ? "loaded draft" : "ready"; }
+        tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-idx]"); if (b) loadDrill(Number(b.getAttribute("data-idx"))); });
+        editorEl.addEventListener("input", () => { store[drills[activeIdx].id] = editorEl.value; saveStore(store); saveEl.textContent = "saved"; updateBadge(catId); });
+        editorEl.addEventListener("keydown", (e) => { if (e.key !== "Tab") return; e.preventDefault(); const s = editorEl.selectionStart, end = editorEl.selectionEnd; editorEl.value = editorEl.value.slice(0, s) + "  " + editorEl.value.slice(end); editorEl.selectionStart = editorEl.selectionEnd = s + 2; editorEl.dispatchEvent(new Event("input")); });
+        pane.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-action]"); if (!btn) return;
+          const act = btn.getAttribute("data-action"), d = drills[activeIdx];
+          if (act === "check") {
+            const res = d.checks.map((chk) => ({ label: chk.label, ok: chk.test(editorEl.value) }));
+            feedbackEl.className = "feedback-box is-open " + (res.every((r) => r.ok) ? "is-pass" : "is-warn");
+            feedbackEl.innerHTML = "<strong>" + (res.every((r) => r.ok) ? "All key idioms matched!" : "Missing some key idioms:") + '</strong><ul class="check-list">' + res.map((r) => '<li class="' + (r.ok ? 'check-pass' : 'check-miss') + '">' + (r.ok ? '[OK] ' : '[  ] ') + escapeHtml(r.label) + '</li>').join("") + "</ul>";
+          } else if (act === "hint") { feedbackEl.className = "feedback-box is-open is-warn"; feedbackEl.innerHTML = "<strong>Hint:</strong> " + escapeHtml(d.hint); }
+          else if (act === "solution") { solDrawer.classList.toggle("is-open"); }
+          else if (act === "reset") { delete store[d.id]; saveStore(store); editorEl.value = d.starter; feedbackEl.className = "feedback-box"; solDrawer.classList.remove("is-open"); saveEl.textContent = "reset"; updateBadge(catId); }
+          else if (act === "copy-sol" && navigator.clipboard) { navigator.clipboard.writeText(d.solution).then(() => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1200); }); }
+        });
+        loadDrill(0); updateBadge(catId);
+      }
+      document.querySelectorAll(".practice-pane").forEach((pane) => {
+        const fold = document.createElement("details"); fold.className = "practice-fold";
+        const sum = document.createElement("summary"); sum.className = "practice-summary";
+        sum.innerHTML = '<span class="practice-summary-left"><span class="cat-chevron" aria-hidden="true">&#9654;</span><span>Practice Pad (看完介紹後點開練習)</span></span><span class="cat-pill">Click to open</span>';
+        pane.parentNode.insertBefore(fold, pane); fold.appendChild(sum); fold.appendChild(pane);
+        renderPracticePane(pane);
+      });
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-copy-target]"); if (!btn) return;
+        const t = document.getElementById(btn.getAttribute("data-copy-target"));
+        if (t && navigator.clipboard) navigator.clipboard.writeText(t.textContent).then(() => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1200); });
+      });
+      const floatNav = document.getElementById("float-nav"), floatNavToggle = document.getElementById("float-nav-toggle");
+      if (floatNav && floatNavToggle) {
+        floatNavToggle.addEventListener("click", (e) => { e.stopPropagation(); floatNav.classList.add("is-open"); floatNavToggle.setAttribute("aria-expanded", "true"); });
+        document.addEventListener("click", (e) => { if (!floatNav.classList.contains("is-open") || e.target.closest("#float-nav-panel a.jump-link")) return; floatNav.classList.remove("is-open"); floatNavToggle.setAttribute("aria-expanded", "false"); });
+      }
+      document.querySelectorAll(".jump-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          let node = document.getElementById(link.getAttribute("href").slice(1));
+          while (node) { if (node.tagName === "DETAILS") node.open = true; node = node.parentElement ? node.parentElement.closest("details") : null; }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

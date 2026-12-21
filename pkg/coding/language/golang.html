@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Go Cheatsheet &amp; Practice — Coding</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* pkg/coding/language/golang.html - Go cheatsheet and interactive practice */
+    :root {
+      color-scheme: light;
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6b76;
+      --line: #e6e2d8;
+      --header: #f3f1eb;
+      --code-bg: #f3f1eb;
+      --link: #1a5f8a;
+      --link-hover: #0f3f5c;
+      --accent: #c45c26;
+      --accent-bg: #fdf1eb;
+      --ok: #256d4f;
+      --ok-bg: #eaf4ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1.25rem 3.5rem;
+      font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    code, pre, textarea.code-editor {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    code {
+      font-size: 0.88em;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem 2rem;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+    }
+
+    /* Top bar & breadcrumb */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.25rem;
+      color: var(--muted);
+    }
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .breadcrumb .sep { color: #b0b8c0; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .pill-link {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #faf8f3;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--link);
+    }
+    .pill-link:hover {
+      background: var(--header);
+      text-decoration: none;
+    }
+
+    /* Hero header */
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .tag.type-tag { background: var(--ink); color: #ffffff; }
+    .tag.accent { background: var(--accent-bg); color: var(--accent); }
+
+    /* Hero header */
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .page-title {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      margin: 0;
+    }
+    .page-lead {
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+      font-size: 0.96rem;
+      max-width: 72ch;
+    }
+
+    /* Floating right-side nav drawer */
+    .float-nav {
+      position: fixed;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+    }
+    .float-nav-toggle {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.55rem 0.42rem;
+      border: 1px solid var(--line);
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: -2px 4px 14px rgba(31, 41, 51, 0.08);
+      writing-mode: vertical-rl;
+      letter-spacing: 0.08em;
+    }
+    .float-nav-toggle:hover {
+      background: var(--header);
+      color: var(--link);
+    }
+    .float-nav-panel {
+      width: 196px;
+      padding: 0.85rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      box-shadow: -4px 8px 24px rgba(31, 41, 51, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .float-nav.is-open .float-nav-toggle {
+      display: none;
+    }
+    .float-nav:not(.is-open) .float-nav-panel {
+      display: none;
+    }
+    .float-nav-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 0.1rem;
+    }
+    .float-nav .jump-link {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      color: var(--ink);
+    }
+    .float-nav .jump-link:hover {
+      border-color: var(--link);
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.34rem 0.72rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--header);
+      border-color: #cfc9bc;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover {
+      background: var(--link-hover);
+      border-color: var(--link-hover);
+    }
+    .btn-accent {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: #ebd0c1;
+    }
+    .btn-accent:hover {
+      background: #fae4d8;
+    }
+    .btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #c3dfcc;
+    }
+    .btn-ok:hover {
+      background: #daeee0;
+    }
+    .btn.is-active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* Collapsible category card */
+    details.cat-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+    details.cat-card[open] {
+      box-shadow: 0 4px 16px rgba(31, 41, 51, 0.04);
+    }
+    summary.cat-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0.95rem 1.2rem;
+      background: var(--header);
+      border-bottom: 1px solid transparent;
+      user-select: none;
+    }
+    details.cat-card[open] > summary.cat-summary {
+      border-bottom-color: var(--line);
+    }
+    summary.cat-summary::-webkit-details-marker { display: none; }
+
+    .cat-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .cat-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    details.cat-card[open] > summary.cat-summary .cat-chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+      border-color: #ebd0c1;
+    }
+    .sub-group {
+      padding: 1rem 1rem 0.25rem;
+      background: var(--card);
+    }
+    details.sub-card {
+      margin-bottom: 1rem;
+    }
+    details.sub-card > summary.cat-summary {
+      padding: 0.72rem 1rem;
+      background: #faf8f3;
+    }
+    details.sub-card .cat-title {
+      font-size: 1.05rem;
+    }
+    .cat-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.14rem 0.48rem;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .cat-title {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cat-summary-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .cat-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .cat-pill.done {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #c3dfcc;
+    }
+
+    /* Single-column flow: Concept first, collapsible Practice Pad below */
+    .cat-body {
+      display: block;
+    }
+    .concept-pane {
+      padding: 1.2rem 1.35rem 1.25rem;
+      min-width: 0;
+    }
+    details.practice-fold {
+      border-top: 1px solid var(--line);
+      background: #faf8f3;
+    }
+    summary.practice-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      padding: 0.72rem 1.35rem;
+      font-family: "Montserrat", "Noto Sans TC", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--link);
+      user-select: none;
+    }
+    summary.practice-summary::-webkit-details-marker { display: none; }
+    summary.practice-summary:hover { background: var(--header); }
+    .practice-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    details.practice-fold[open] > summary.practice-summary {
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+    details.practice-fold[open] > summary.practice-summary .cat-chevron {
+      transform: rotate(90deg);
+      color: var(--ok);
+      border-color: #c3dfcc;
+    }
+    .practice-pane {
+      padding: 1.1rem 1.35rem 1.35rem;
+      background: #faf8f3;
+      min-width: 0;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      line-height: 1.4;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.3rem;
+    }
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .concept-pane h3 {
+      margin: 1.25rem 0 0.45rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .concept-pane h3:first-child { margin-top: 0; }
+    .concept-pane p {
+      margin: 0.4rem 0 0.75rem;
+      font-size: 0.94rem;
+    }
+    .concept-pane ul, .concept-pane ol {
+      margin: 0.35rem 0 0.85rem;
+      padding-left: 1.3rem;
+      font-size: 0.93rem;
+    }
+    .concept-pane li { margin-bottom: 0.32rem; }
+
+    /* Callouts (pkg standard classes) */
+    blockquote,
+    .callout {
+      margin: 0.85rem 0;
+      padding: 0.7rem 0.95rem;
+      background: #faf8f3;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      color: var(--ink);
+      font-size: 0.91rem;
+    }
+    blockquote strong,
+    .callout strong { color: var(--accent); }
+
+    .summary-box {
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      margin: 0.65rem 0 0.95rem;
+      font-size: 0.92rem;
+    }
+    .summary-box h2 { border: 0; }
+
+    .action-box {
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok);
+      border-radius: 0 8px 8px 0;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.87rem;
+      line-height: 1.6;
+    }
+    .action-box strong {
+      color: var(--ok);
+      display: block;
+      margin-bottom: 0.15rem;
+      font-size: 0.88rem;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      margin: 0.55rem 0 0.95rem;
+    }
+    .code-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e9e5dc;
+      border: 1px solid var(--line);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.76rem;
+      font-family: "JetBrains Mono", monospace;
+      color: var(--muted);
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 0.85rem 0.95rem;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 0 0 8px 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .code-wrap pre.no-label {
+      border-radius: 8px;
+    }
+    .copy-btn {
+      font-family: "Montserrat", "Noto Sans TC", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.14rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #d5cfc3;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--link); border-color: var(--link); }
+
+    /* Compact comparison table */
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.65rem 0 1rem;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table.ref-table th, table.ref-table td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    table.ref-table th {
+      background: var(--header);
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    table.ref-table tr:last-child td { border-bottom: none; }
+
+    /* Inline SVG figure */
+    .diagram-box {
+      margin: 0.75rem 0 1rem;
+      padding: 0.75rem;
+      background: #faf8f3;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .diagram-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .diagram-caption {
+      font-size: 0.79rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 0.45rem;
+    }
+
+    /* Practice Panel (Right Column) */
+    .practice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .practice-header h3 {
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .save-state {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+    }
+    .save-state.saved { color: var(--ok); }
+
+    .drill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.7rem;
+    }
+    .drill-tab {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .drill-tab:hover { color: var(--ink); border-color: #cfc9bc; }
+    .drill-tab.is-active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .drill-prompt {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.87rem;
+      line-height: 1.6;
+    }
+    .drill-prompt strong { display: block; margin-bottom: 0.15rem; font-size: 0.88rem; }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 250px;
+      resize: vertical;
+      padding: 0.8rem 0.9rem;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid #d5cfc3;
+      border-radius: 8px;
+      tab-size: 4;
+      outline: none;
+    }
+    textarea.code-editor:focus {
+      border-color: var(--link);
+      box-shadow: 0 0 0 2px rgba(26, 95, 138, 0.14);
+    }
+
+    .practice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+    }
+
+    .feedback-box {
+      margin-top: 0.7rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .feedback-box.is-open { display: block; }
+    .feedback-box.is-pass {
+      background: var(--ok-bg);
+      border-color: #c3dfcc;
+      color: var(--ok);
+    }
+    .feedback-box.is-warn {
+      background: var(--accent-bg);
+      border-color: #ebd0c1;
+      color: var(--ink);
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0.35rem 0 0;
+      padding: 0;
+    }
+    .check-list li {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.77rem;
+      padding: 0.12rem 0;
+    }
+    .check-pass { color: var(--ok); }
+    .check-miss { color: var(--accent); }
+
+    .solution-drawer {
+      margin-top: 0.7rem;
+      display: none;
+    }
+    .solution-drawer.is-open { display: block; }
+
+    .practice-note {
+      margin-top: 0.55rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    footer.page-footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 980px) {
+      .cat-body {
+        grid-template-columns: 1fr;
+      }
+      .concept-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2rem; }
+      .page-title { font-size: 1.45rem; }
+      .concept-pane, .practice-pane { padding: 1rem; }
+      textarea.code-editor { min-height: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../index.html">coding</a>
+        <span class="sep">/</span>
+        <strong>golang</strong>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="python.html">Python</a>
+        <a class="pill-link" href="java.html">Java</a>
+        <a class="pill-link" href="nodejs.html">Node.js</a>
+        <a class="pill-link" href="cpp.html">C++</a>
+      </div>
+    </header>
+
+    <div class="title-row">
+      <h1 class="page-title">Go Cheatsheet &amp; Practice</h1>
+      <span class="tag type-tag">Go 1.22+</span>
+    </div>
+
+    <aside class="float-nav" id="float-nav" aria-label="Section navigation">
+      <button type="button" class="float-nav-toggle" id="float-nav-toggle" aria-expanded="false" aria-controls="float-nav-panel">NAV</button>
+      <nav class="float-nav-panel" id="float-nav-panel">
+        <div class="float-nav-title">Topics</div>
+        <a class="jump-link" href="#cat-slice">1. Slice</a>
+        <a class="jump-link" href="#cat-heap">2. Min / Max Heap</a>
+        <a class="jump-link" href="#cat-concurrency">3. Channel &amp; Sync</a>
+        <a class="jump-link" href="#cat-error">4. Error Handling</a>
+        <a class="jump-link" href="#cat-struct-range">5. Struct &amp; Range</a>
+        <a class="jump-link" href="#cat-advanced">6. Advanced Go</a>
+      </nav>
+    </aside>
+
+    <!-- Category 1: Slice (with collapsible sub-items) -->
+    <details class="cat-card" id="cat-slice" open>
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">01</span>
+          <span class="cat-title">Slice</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">Delete</span>
+          <span class="cat-pill">Sorting</span>
+          <span class="cat-pill">Basics</span>
+        </div>
+      </summary>
+      <div class="sub-group">
+
+    <!-- Sub-item 1.1: Slice Delete & Ghost Value -->
+    <details class="cat-card sub-card" id="cat-delete">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">1.1</span>
+          <span class="cat-title">Slice Delete &amp; Ghost Values (Backing Array)</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">slices.Delete</span>
+          <span class="cat-pill">clear</span>
+          <span class="cat-pill" id="badge-cat-delete">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <h3>核心觀念: 為什麼「index 不在了, 但 value 還在」?</h3>
+          <div class="summary-box">
+            Go 的 slice 只是一個 3 欄位的 header: <code>ptr</code> (指向 backing array), <code>len</code> (可見長度), <code>cap</code> (總容量). 刪除元素時通常只是<strong>往前搬移元素並把 <code>len</code> 減 1</strong>, 原本尾巴那個 slot 在 <code>backing array</code> 上並沒有被清掉.
+          </div>
+          <p>
+            當你用 <code>s = append(s[:i], s[i+1:]...)</code> 刪除 index <code>i</code> 後, 存取 <code>s[len(s)]</code> 會 panic (index out of range), 但原本的底層陣列在 <code>[len : cap]</code> 區間裡仍然保留舊值.
+          </p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Backing array retaining ghost value after slice delete">
+              <defs>
+                <style>
+                  .lbl { font-family: "JetBrains Mono", monospace; font-size: 11px; fill: #5c6b76; }
+                  .val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; fill: #1f2933; }
+                  .ghost { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; fill: #c45c26; }
+                  .title { font-family: "Montserrat", "Noto Sans TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2933; }
+                </style>
+              </defs>
+              <text x="16" y="24" class="title">Before: s := []string{"A", "B", "C", "D"}   (len=4, cap=4)</text>
+              <g transform="translate(16,34)">
+                <rect x="0" y="0" width="90" height="36" rx="6" fill="#eaf4ec" stroke="#256d4f" />
+                <rect x="98" y="0" width="90" height="36" rx="6" fill="#fdf1eb" stroke="#c45c26" stroke-dasharray="4 3" />
+                <rect x="196" y="0" width="90" height="36" rx="6" fill="#eaf4ec" stroke="#256d4f" />
+                <rect x="294" y="0" width="90" height="36" rx="6" fill="#eaf4ec" stroke="#256d4f" />
+                <text x="40" y="23" class="val">"A"</text>
+                <text x="132" y="23" class="ghost">"B"</text>
+                <text x="235" y="23" class="val">"C"</text>
+                <text x="333" y="23" class="val">"D"</text>
+                <text x="400" y="23" class="lbl">&larr; delete i=1</text>
+              </g>
+
+              <text x="16" y="102" class="title">After append(s[:1], s[2:]...): len=3, cap=4 (tail slot still holds "D"!)</text>
+              <g transform="translate(16,112)">
+                <rect x="0" y="0" width="90" height="36" rx="6" fill="#eaf4ec" stroke="#256d4f" />
+                <rect x="98" y="0" width="90" height="36" rx="6" fill="#eaf4ec" stroke="#256d4f" />
+                <rect x="196" y="0" width="90" height="36" rx="6" fill="#eaf4ec" stroke="#256d4f" />
+                <rect x="294" y="0" width="90" height="36" rx="6" fill="#fdf1eb" stroke="#c45c26" stroke-dasharray="4 3" />
+                <text x="40" y="23" class="val">"A"</text>
+                <text x="137" y="23" class="val">"C"</text>
+                <text x="235" y="23" class="val">"D"</text>
+                <text x="333" y="23" class="ghost">"D"</text>
+                <text x="18" y="52" class="lbl">visible slice s[0:3]</text>
+                <text x="290" y="52" class="lbl" style="fill:#c45c26;">ghost slot (GC pinned!)</text>
+              </g>
+            </svg>
+            <div class="diagram-caption">原本的 <code>"D"</code> 被複製到 index 2, 但 index 3 仍留在 backing array 上直到被覆寫或 zero out.</div>
+          </div>
+
+          <blockquote class="callout">
+            <strong>3 種會踩到的後果:</strong>
+            <br />1. <strong>Memory Leak (GC 無法回收)</strong>: 若 slice 存的是 pointer / struct / string / map, 尾巴留著舊參考會讓該物件一直被活著的 backing array 釘住.
+            <br />2. <strong>Re-slice 讀到舊值</strong>: <code>s[:cap(s)]</code> 或原本別名 <code>orig</code> 仍看得到 index 3 的舊資料.
+            <br />3. <strong>共用的 backing array 被覆寫</strong>: <code>sub := append(s[:1], s[2:]...)</code> 會直接原地改寫原本 <code>s</code> 的底層陣列.
+          </blockquote>
+
+          <h3>常見刪除寫法對照</h3>
+          <table class="ref-table">
+            <thead>
+              <tr><th>情境</th><th>寫法</th><th>時間</th><th>會清掉尾巴嗎?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>保順序 (Go 1.21+ 推薦)</td>
+                <td><code>slices.Delete(s, i, i+1)</code></td>
+                <td><code>O(n)</code></td>
+                <td>會 (1.22+ 自動 <code>clear</code> 尾巴)</td>
+              </tr>
+              <tr>
+                <td>保順序 (手動)</td>
+                <td><code>copy(s[i:], s[i+1:])</code> + <code>clear(s[len(s)-1:])</code></td>
+                <td><code>O(n)</code></td>
+                <td>會</td>
+              </tr>
+              <tr>
+                <td>不保順序 (最快)</td>
+                <td>swap 最後一個到 <code>i</code> + zero out + 縮短</td>
+                <td><code>O(1)</code></td>
+                <td>手動 zero 才會</td>
+              </tr>
+              <tr>
+                <td>依條件過濾 (in-place)</td>
+                <td><code>slices.DeleteFunc(s, pred)</code></td>
+                <td><code>O(n)</code></td>
+                <td>會 (自動 zero 尾巴)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>delete_patterns.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-del-1">Copy</button>
+            </div>
+            <pre id="code-del-1"><code>// 1. 保留順序 (Go 1.22+ slices.Delete 會自動 clear 尾巴)
+s = slices.Delete(s, i, i+1)
+
+// 2. 保留順序 (手動零值化, 避免 GC leak)
+copy(s[i:], s[i+1:])
+var zero T
+s[len(s)-1] = zero // 或 clear(s[len(s)-1:])
+s = s[:len(s)-1]
+
+// 3. 不保留順序 O(1) swap-delete (務必 zero 最後一格)
+last := len(s) - 1
+s[i] = s[last]
+clear(s[last:]) // 若為 []*Node, 沒清會漏記憶體
+s = s[:last]
+
+// 4. 依條件刪除 (in-place filter, 保留偶數)
+s = slices.DeleteFunc(s, func(v int) bool {
+    return v%2 != 0
+})</code></pre>
+          </div>
+        </section>
+
+        <aside class="practice-pane" data-category="cat-delete"></aside>
+      </div>
+    </details>
+
+    <!-- Sub-item 1.2: Slice Sorting & Function Sort -->
+    <details class="cat-card sub-card" id="cat-sort">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">1.2</span>
+          <span class="cat-title">Slice Sorting &amp; Function Sort</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">slices.SortFunc</span>
+          <span class="cat-pill">cmp.Compare</span>
+          <span class="cat-pill" id="badge-cat-sort">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <h3>核心觀念: 優先用 <code>slices</code> + <code>cmp</code> (Go 1.21+)</h3>
+          <div class="summary-box">
+            新寫的 Go 程式碼優先用 <code>slices.Sort</code> / <code>slices.SortFunc</code> (泛型, 更快, 不走反射), 搭配 <code>cmp.Compare</code> 與 <code>cmp.Or</code> 寫多欄位比較, 完全不用擔心 <code>a - b</code> 整數溢位.
+          </div>
+
+          <table class="ref-table">
+            <thead>
+              <tr><th>目的</th><th>Go 1.21+ <code>slices</code></th><th>舊版 <code>sort</code></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>基本型別遞增</td>
+                <td><code>slices.Sort(nums)</code></td>
+                <td><code>sort.Ints(nums)</code> / <code>sort.Strings</code></td>
+              </tr>
+              <tr>
+                <td>自訂比較器</td>
+                <td><code>slices.SortFunc(xs, cmpFn)</code></td>
+                <td><code>sort.Slice(xs, lessFn)</code></td>
+              </tr>
+              <tr>
+                <td>穩定排序 (保留相等順序)</td>
+                <td><code>slices.SortStableFunc(xs, cmpFn)</code></td>
+                <td><code>sort.SliceStable(xs, lessFn)</code></td>
+              </tr>
+              <tr>
+                <td>二分搜尋</td>
+                <td><code>slices.BinarySearch(nums, target)</code></td>
+                <td><code>sort.Search(n, pred)</code></td>
+              </tr>
+              <tr>
+                <td>檢查是否已排序</td>
+                <td><code>slices.IsSorted(nums)</code></td>
+                <td><code>sort.IntsAreSorted(nums)</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>sort_patterns.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-sort-1">Copy</button>
+            </div>
+            <pre id="code-sort-1"><code>import (
+    "cmp"
+    "slices"
+)
+
+// 1. 基本遞增
+slices.Sort(nums)
+
+// 2. 遞減排序 (交換 b, a)
+slices.SortFunc(nums, func(a, b int) int {
+    return cmp.Compare(b, a)
+})
+
+// 3. Struct 多欄位: score 降序, 同分則 name 升序 (Go 1.22+ cmp.Or)
+slices.SortFunc(users, func(a, b User) int {
+    return cmp.Or(
+        cmp.Compare(b.Score, a.Score),
+        cmp.Compare(a.Name, b.Name),
+    )
+})
+
+// 4. 傳統 sort.Slice (面試環境若為 Go 1.20 以前)
+sort.Slice(intervals, func(i, j int) bool {
+    if intervals[i][0] != intervals[j][0] {
+        return intervals[i][0] &lt; intervals[j][0]
+    }
+    return intervals[i][1] &lt; intervals[j][1]
+})
+
+// 5. Binary Search on sorted slice
+idx, found := slices.BinarySearch(nums, target)
+// 若 found == false, idx 就是應該插入的位置</code></pre>
+          </div>
+
+          <blockquote class="callout">
+            <strong>寫 Comparator 的 2 個陷阱:</strong>
+            <br />1. <strong>禁止寫 <code>return a - b</code></strong>: 當 <code>a = math.MinInt, b = 1</code> 時會 integer overflow 反轉排序結果, 一律用 <code>cmp.Compare(a, b)</code>.
+            <br />2. <strong><code>SortFunc</code> 回傳 <code>int</code> (-1/0/1), <code>sort.Slice</code> 回傳 <code>bool</code> (strict weak ordering)</strong>: 兩者簽名不同, <code>sort.Slice</code> 的相等情況必須回傳 <code>false</code>, 不能用 <code>&lt;=</code>.
+          </blockquote>
+        </section>
+
+        <aside class="practice-pane" data-category="cat-sort"></aside>
+      </div>
+    </details>
+
+    <!-- Sub-item 1.3: Slice Basic Operations -->
+    <details class="cat-card sub-card" id="cat-basic">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">1.3</span>
+          <span class="cat-title">Slice Basic Operations</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">make / append / copy</span>
+          <span class="cat-pill">3-index slice</span>
+          <span class="cat-pill" id="badge-cat-basic">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <h3>宣告, 初始化與 <code>nil</code> vs Empty</h3>
+          <div class="summary-box">
+            <code>var s []int</code> 是 <code>nil</code> slice (JSON 序列化為 <code>null</code>); <code>s := []int{}</code> 或 <code>make([]int, 0)</code> 是 non-nil empty slice (JSON 為 <code>[]</code>). 兩者 <code>len(s) == 0</code> 且都能直接 <code>append</code>.
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>slice_basics.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-basic-1">Copy</button>
+            </div>
+            <pre id="code-basic-1"><code>// 1. 宣告與預先配置 capacity (減少 reallocation)
+var nilSlice []int           // len=0, cap=0, nilSlice == nil
+empty := []int{}             // len=0, cap=0, empty != nil
+buf := make([]int, 0, 100)   // len=0, cap=100 (常用於收集結果)
+grid := make([][]int, rows)  // 2D slice 需逐列 make
+for r := range grid {
+    grid[r] = make([]int, cols)
+}
+
+// 2. Append 與合併
+buf = append(buf, 1, 2, 3)
+buf = append(buf, other...)  // 展開另一個 slice
+
+// 3. 安全複製 (避免共用 backing array)
+dst := make([]int, len(src))
+copy(dst, src)               // 回傳實際複製數量 min(len(dst), len(src))
+// Go 1.21+:
+cloned := slices.Clone(src)  // 等價於複製一份新 slice
+
+// 4. 3-index slicing: s[low:high:max]
+// 限制 cap = max - low, append 時強制配置新陣列, 不污染原 slice
+sub := src[1:3:3]
+sub = append(sub, 99) // src 不會被改到!
+
+// 5. Go 1.21+ / 1.22+ 常用工具
+slices.Contains(nums, 42)    // bool
+idx := slices.Index(nums, 42)// 找不到回 -1
+slices.Equal(a, b)           // bool
+slices.Reverse(nums)         // in-place 反轉
+hi := slices.Max(nums)       // slice 空會 panic
+merged := slices.Concat(a, b)// Go 1.22+ 合併成新 slice
+clear(buf)                   // Go 1.21+ 將 [0:len] 全設為零值</code></pre>
+          </div>
+
+          <h3>快速記憶: Slice 傳進函式後會發生什麼?</h3>
+          <ul>
+            <li>修改既有元素 <code>s[0] = 99</code>: <strong>呼叫端看得到</strong> (共用 backing array).</li>
+            <li>呼叫 <code>s = append(s, v)</code>: <strong>呼叫端看不到新的 <code>len</code></strong> (header 是 pass-by-value), 除非回傳新 slice.</li>
+            <li>若原本 <code>cap &gt; len</code>, 函式內的 <code>append</code> 雖不改呼叫端的 <code>len</code>, 但會<strong>寫進同一個 backing array</strong> 的後面格子.</li>
+          </ul>
+
+          <blockquote class="callout">
+            <strong><code>copy(dst, src)</code> 常見烏龍:</strong>
+            若 <code>dst</code> 是 <code>var dst []int</code> (len=0), <code>copy(dst, src)</code> 只會複製 <code>min(0, len(src)) = 0</code> 個元素且不會報錯. 一定要先 <code>dst := make([]int, len(src))</code>, 或直接用 <code>slices.Clone(src)</code>.
+          </blockquote>
+        </section>
+
+        <aside class="practice-pane" data-category="cat-basic"></aside>
+      </div>
+    </details>
+      </div>
+    </details>
+
+    <!-- Category 2: Max Heap / Min Heap -->
+    <details class="cat-card" id="cat-heap" open>
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">02</span>
+          <span class="cat-title">Max Heap &amp; Min Heap (container/heap)</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">heap.Interface</span>
+          <span class="cat-pill">O(log n)</span>
+          <span class="cat-pill" id="badge-cat-heap">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <h3>核心觀念: 5 個方法組成 <code>heap.Interface</code></h3>
+          <div class="summary-box">
+            Go 標準庫 <code>container/heap</code> 沒有內建泛型 heap, 要自己用 slice 實作 <code>sort.Interface</code> (<code>Len</code>, <code>Less</code>, <code>Swap</code>) 加上 <code>Push(any)</code> 與 <code>Pop() any</code>. <strong>唯一決定 Min / Max 的地方是 <code>Less(i, j)</code></strong>.
+          </div>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 580 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Binary heap array index mapping">
+              <defs>
+                <style>
+                  .nd { fill: #ffffff; stroke: #1a5f8a; stroke-width: 1.5; }
+                  .nd-root { fill: #fdf1eb; stroke: #c45c26; stroke-width: 1.5; }
+                  .nt { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; fill: #1f2933; text-anchor: middle; }
+                  .meta { font-family: "JetBrains Mono", monospace; font-size: 10.5px; fill: #5c6b76; }
+                </style>
+              </defs>
+              <line x1="115" y1="30" x2="65" y2="75" stroke="#5c6b76" stroke-width="1.2" />
+              <line x1="115" y1="30" x2="165" y2="75" stroke="#5c6b76" stroke-width="1.2" />
+              <line x1="65" y1="75" x2="35" y2="112" stroke="#5c6b76" stroke-width="1.2" />
+              <line x1="65" y1="75" x2="95" y2="112" stroke="#5c6b76" stroke-width="1.2" />
+              <circle cx="115" cy="30" r="16" class="nd-root" /><text x="115" y="34" class="nt">0</text>
+              <circle cx="65" cy="75" r="16" class="nd" /><text x="65" y="79" class="nt">1</text>
+              <circle cx="165" cy="75" r="16" class="nd" /><text x="165" y="79" class="nt">2</text>
+              <circle cx="35" cy="112" r="14" class="nd" /><text x="35" y="116" class="nt">3</text>
+              <circle cx="95" cy="112" r="14" class="nd" /><text x="95" y="116" class="nt">4</text>
+
+              <g transform="translate(240, 26)">
+                <text x="0" y="0" class="meta" style="font-weight:700; fill:#1f2933;">Array Index Formulas (0-based):</text>
+                <text x="0" y="24" class="meta">parent(i) = (i - 1) / 2</text>
+                <text x="0" y="44" class="meta">left(i)   = 2*i + 1</text>
+                <text x="0" y="64" class="meta">right(i)  = 2*i + 2</text>
+                <text x="0" y="90" class="meta" style="fill:#c45c26;">Min Heap: h[i] &lt; h[j]  |  Max Heap: h[i] &gt; h[j]</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>int_heap.go (Min Heap; flip &lt; to &gt; for Max Heap)</span>
+              <button type="button" class="copy-btn" data-copy-target="code-heap-1">Copy</button>
+            </div>
+            <pre id="code-heap-1"><code>import "container/heap"
+
+type MinHeap []int
+
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i] &lt; h[j] } // MaxHeap: h[i] &gt; h[j]
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+
+func (h *MinHeap) Push(x any) { *h = append(*h, x.(int)) }
+func (h *MinHeap) Pop() any {
+    old := *h
+    last := len(old) - 1
+    item := old[last]
+    *h = old[:last]
+    return item
+}
+
+// Usage
+h := &amp;MinHeap{5, 1, 8}
+heap.Init(h)           // O(n) 建堆
+heap.Push(h, 3)        // O(log n)
+top := (*h)[0]         // O(1) peek, 不移除
+minVal := heap.Pop(h).(int) // O(log n)</code></pre>
+          </div>
+
+          <h3><code>container/heap</code> 函式庫怎麼用 (API Cheatsheet)</h3>
+          <table class="ref-table">
+            <thead>
+              <tr><th>操作</th><th>寫法</th><th>時間</th><th>說明</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>建堆 (Init)</td>
+                <td><code>heap.Init(h)</code></td>
+                <td><code>O(n)</code></td>
+                <td>把已有元素的 slice 整理成 heap (只需呼叫一次)</td>
+              </tr>
+              <tr>
+                <td>推入 (Push)</td>
+                <td><code>heap.Push(h, val)</code></td>
+                <td><code>O(log n)</code></td>
+                <td>會先呼叫你的 <code>Push</code>, 再自動 sift up</td>
+              </tr>
+              <tr>
+                <td>取出頂端 (Pop)</td>
+                <td><code>x := heap.Pop(h).(int)</code></td>
+                <td><code>O(log n)</code></td>
+                <td>先把 <code>[0]</code> 換到尾巴並 sift down, 再呼叫你的 <code>Pop</code></td>
+              </tr>
+              <tr>
+                <td>偷看頂端 (Peek)</td>
+                <td><code>top := (*h)[0]</code></td>
+                <td><code>O(1)</code></td>
+                <td>lib 沒有提供 <code>Peek</code>, 直接讀 index 0 (空 heap 會 panic)</td>
+              </tr>
+              <tr>
+                <td>更新優先序 (Fix)</td>
+                <td><code>heap.Fix(h, i)</code></td>
+                <td><code>O(log n)</code></td>
+                <td>改完 <code>(*h)[i]</code> 的值後呼叫, 重新維持 heap 性質</td>
+              </tr>
+              <tr>
+                <td>刪除指定索引 (Remove)</td>
+                <td><code>x := heap.Remove(h, i)</code></td>
+                <td><code>O(log n)</code></td>
+                <td>移除並回傳 index <code>i</code> 的元素</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>heap_lib_usage.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-heap-lib">Copy</button>
+            </div>
+            <pre id="code-heap-lib"><code>// 1. 從已有元素的 slice 建堆
+h := &amp;MinHeap{5, 1, 8}
+heap.Init(h) // 必須先 Init, 否則順序不保證
+
+// 2. Push / Pop / Peek (永遠透過 heap.* 呼叫!)
+heap.Push(h, 3)
+if h.Len() &gt; 0 {
+    top := (*h)[0] // 1 (MinHeap 最小值)
+    _ = top
+}
+minVal := heap.Pop(h).(int) // 回傳 1, 型別是 any 需要 type assertion
+
+// 3. 修改 index i 後重排 (比 Remove + Push 更快)
+(*h)[0] = 99
+heap.Fix(h, 0)
+
+// 4. 移除任意 index i
+removed := heap.Remove(h, 1).(int)
+_ = removed</code></pre>
+          </div>
+
+          <h3>Struct Priority Queue (含 Fix / Remove)</h3>
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>task_pq.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-heap-2">Copy</button>
+            </div>
+            <pre id="code-heap-2"><code>type Task struct {
+    id       int
+    priority int
+}
+type TaskPQ []Task
+
+func (p TaskPQ) Len() int { return len(p) }
+func (p TaskPQ) Less(i, j int) bool {
+    if p[i].priority != p[j].priority {
+        return p[i].priority &lt; p[j].priority // min priority first
+    }
+    return p[i].id &lt; p[j].id // tie-breaker
+}
+func (p TaskPQ) Swap(i, j int) { p[i], p[j] = p[j], p[i] }
+func (p *TaskPQ) Push(x any)   { *p = append(*p, x.(Task)) }
+func (p *TaskPQ) Pop() any {
+    old := *p
+    n := len(old)
+    item := old[n-1]
+    old[n-1] = Task{} // avoid pointer leak if Task has refs
+    *p = old[:n-1]
+    return item
+}</code></pre>
+          </div>
+
+          <blockquote class="callout">
+            <strong>最常犯的 4 個錯誤:</strong>
+            <br />1. 直接呼叫 <code>h.Push(x)</code> 或 <code>h.Pop()</code> — 必須呼叫套件函式 <code>heap.Push(h, x)</code> 與 <code>heap.Pop(h)</code> 才會 sift up/down.
+            <br />2. <code>Push</code> / <code>Pop</code> 忘記用 pointer receiver <code>*MinHeap</code>.
+            <br />3. 初始已有元素的 slice 忘記先 <code>heap.Init(h)</code>.
+            <br />4. Max Heap 偷懶用負數技巧時忘記 <code>math.MinInt</code> 會 overflow — 直接改寫 <code>Less</code> 為 <code>&gt;</code> 最安全.
+          </blockquote>
+        </section>
+
+        <aside class="practice-pane" data-category="cat-heap"></aside>
+      </div>
+    </details>
+
+    <!-- Category 3: Channel & Concurrency -->
+    <details class="cat-card" id="cat-concurrency">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">03</span>
+          <span class="cat-title">Channel &amp; Concurrency</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">select</span>
+          <span class="cat-pill">sync.Mutex</span>
+          <span class="cat-pill">WaitGroup</span>
+        </div>
+      </summary>
+      <div class="sub-group">
+
+        <!-- Sub-item 3.1: Channel & Select -->
+        <details class="cat-card sub-card" id="cat-channel">
+          <summary class="cat-summary">
+            <div class="cat-summary-left">
+              <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+              <span class="cat-num">3.1</span>
+              <span class="cat-title">Channel &amp; Select Semantics</span>
+            </div>
+            <div class="cat-summary-right">
+              <span class="cat-pill">nil / closed</span>
+              <span class="cat-pill">non-blocking</span>
+              <span class="cat-pill" id="badge-cat-channel">0 / 2 saved</span>
+            </div>
+          </summary>
+          <div class="cat-body">
+            <section class="concept-pane">
+              <h3>核心狀態表: <code>nil</code> / Open / Closed</h3>
+              <table class="ref-table">
+                <thead>
+                  <tr><th>操作</th><th><code>nil</code> channel</th><th>Open channel</th><th>Closed channel</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Receive <code>&lt;-ch</code></td>
+                    <td>永久阻塞</td>
+                    <td>阻塞直到有值</td>
+                    <td>立刻回傳零值 (<code>ok == false</code>)</td>
+                  </tr>
+                  <tr>
+                    <td>Send <code>ch &lt;- v</code></td>
+                    <td>永久阻塞</td>
+                    <td>阻塞直到有人收 (buffer 滿時)</td>
+                    <td><strong>panic</strong></td>
+                  </tr>
+                  <tr>
+                    <td><code>close(ch)</code></td>
+                    <td><strong>panic</strong></td>
+                    <td>成功關閉</td>
+                    <td><strong>panic</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="code-wrap">
+                <div class="code-label">
+                  <span>channel_select.go</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-ch-1">Copy</button>
+                </div>
+                <pre id="code-ch-1"><code>// 1. 判斷 channel 是否已關閉
+v, ok := &lt;-ch
+if !ok {
+    // channel 已關閉且 buffer 已空
+}
+
+// 2. Non-blocking send / receive (select + default)
+select {
+case ch &lt;- item:
+    // sent
+default:
+    // buffer 滿了, 不阻塞直接走這裡
+}
+
+// 3. 搭配 context.Done() 避免 goroutine leak
+select {
+case out &lt;- result:
+case &lt;-ctx.Done():
+    return ctx.Err()
+}</code></pre>
+              </div>
+
+              <blockquote class="callout">
+                <strong>常見陷阱:</strong>
+                只有<strong>發送端 (sender)</strong> 應該負責 <code>close(ch)</code>; 若多個 sender 共用同一個 channel, 用 <code>sync.WaitGroup</code> 等全部完成後再由協調者 close 一次.
+              </blockquote>
+            </section>
+            <aside class="practice-pane" data-category="cat-channel"></aside>
+          </div>
+        </details>
+
+        <!-- Sub-item 3.2: Sync & Concurrency -->
+        <details class="cat-card sub-card" id="cat-sync">
+          <summary class="cat-summary">
+            <div class="cat-summary-left">
+              <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+              <span class="cat-num">3.2</span>
+              <span class="cat-title">Sync Primitives &amp; Goroutine Safety</span>
+            </div>
+            <div class="cat-summary-right">
+              <span class="cat-pill">sync.Mutex</span>
+              <span class="cat-pill">WaitGroup</span>
+              <span class="cat-pill" id="badge-cat-sync">0 / 2 saved</span>
+            </div>
+          </summary>
+          <div class="cat-body">
+            <section class="concept-pane">
+              <div class="summary-box">
+                <code>sync.Mutex</code> / <code>sync.RWMutex</code> / <code>sync.WaitGroup</code> 在<strong>首次使用後禁止複製</strong> (含 value receiver 與傳值進函式). 永遠用指標傳遞, 並在建立後以 <code>defer mu.Unlock()</code> 確保提早 return 或 panic 時會解鎖.
+              </div>
+
+              <div class="code-wrap">
+                <div class="code-label">
+                  <span>sync_patterns.go</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-sync-1">Copy</button>
+                </div>
+                <pre id="code-sync-1"><code>// 1. WaitGroup: Add() 必須在 go func() 之前呼叫
+var wg sync.WaitGroup
+for _, job := range jobs {
+    wg.Add(1)
+    go func(j Job) {
+        defer wg.Done()
+        process(j)
+    }(job)
+}
+wg.Wait()
+
+// 2. Mutex 保護 shared map (避免 concurrent map read/write panic)
+type SafeCounter struct {
+    mu sync.RWMutex
+    m  map[string]int
+}
+func (c *SafeCounter) Inc(k string) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.m[k]++
+}
+func (c *SafeCounter) Get(k string) int {
+    c.mu.RLock()
+    defer c.mu.RUnlock()
+    return c.m[k]
+}</code></pre>
+              </div>
+
+              <blockquote class="callout">
+                <strong>面試常問:</strong>
+                <code>sync.Once</code> 即使第一次執行的函式 panic, 之後也不會再重跑. 若要可重試初始化, 需自己用 <code>Mutex</code> + <code>done bool</code>.
+              </blockquote>
+            </section>
+            <aside class="practice-pane" data-category="cat-sync"></aside>
+          </div>
+        </details>
+
+      </div>
+    </details>
+
+    <!-- Category 4: Error Handling -->
+    <details class="cat-card" id="cat-error">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">04</span>
+          <span class="cat-title">Error Handling &amp; Nil Interface Pitfall</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">errors.Is</span>
+          <span class="cat-pill">errors.As</span>
+          <span class="cat-pill" id="badge-cat-error">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <div class="summary-box">
+            經過 <code>fmt.Errorf("...: %w", err)</code> 包裝後的錯誤, 一律用 <code>errors.Is</code> (比對 sentinel error) 與 <code>errors.As</code> (抽取特定錯誤型別), 不要直接用 <code>==</code> 或 type assertion.
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>error_patterns.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-err-1">Copy</button>
+            </div>
+            <pre id="code-err-1"><code>// 1. 包裝並保留原始錯誤鏈
+if err := readFile(); err != nil {
+    return fmt.Errorf("load config: %w", err)
+}
+
+// 2. errors.Is vs errors.As
+if errors.Is(err, os.ErrNotExist) {
+    // 即使包了好幾層 %w 仍可比對到
+}
+var pathErr *os.PathError
+if errors.As(err, &amp;pathErr) {
+    fmt.Println(pathErr.Path)
+}
+
+// 3. 合併多個錯誤 (Go 1.20+)
+combined := errors.Join(err1, err2) // 若全為 nil 則回傳 nil
+
+// 4. Nil Interface 陷阱 (反例)
+func bad() error {
+    var p *MyErr = nil
+    return p // type=*MyErr, value=nil =&gt; err != nil !!
+}
+func good() error {
+    return nil // type=nil, value=nil =&gt; err == nil
+}</code></pre>
+          </div>
+
+          <blockquote class="callout">
+            <strong>記憶口訣:</strong>
+            Interface 是一個 <code>(type, value)</code> pair. 只有兩者都是 <code>nil</code> 時 <code>err == nil</code> 才為 <code>true</code>.
+          </blockquote>
+        </section>
+        <aside class="practice-pane" data-category="cat-error"></aside>
+      </div>
+    </details>
+
+    <!-- Category 5: Struct Comparability & Range -->
+    <details class="cat-card" id="cat-struct-range">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">05</span>
+          <span class="cat-title">Struct Comparability &amp; Range Pitfalls</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">== / map key</span>
+          <span class="cat-pill">struct{}</span>
+          <span class="cat-pill" id="badge-cat-struct-range">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <h3>Struct 可比較性規則</h3>
+          <div class="summary-box">
+            只有當 struct 的<strong>所有欄位都 comparable</strong> 時, 才能使用 <code>==</code> 或當作 <code>map</code> 的 key. 只要包含 <code>slice</code>, <code>map</code> 或 <code>func</code> 其中任一種欄位, 就<strong>不可比較</strong> (編譯錯誤).
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>struct_and_range.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-sr-1">Copy</button>
+            </div>
+            <pre id="code-sr-1"><code>// 1. 可當 map key 的 struct (常用於 2D 座標或 Set)
+type Point struct{ X, Y int }
+visited := make(map[Point]struct{}) // struct{} 佔 0 byte
+visited[Point{1, 2}] = struct{}{}
+
+// 2. 不可比較的 struct (含 slice / map / func)
+type BadKey struct {
+    ID   int
+    Tags []string // 編譯錯誤: invalid map key type BadKey
+}
+
+// 3. range 會複製元素 value
+users := []User{{Score: 10}, {Score: 20}}
+for _, u := range users {
+    u.Score = 99 // 無效! 只改到副本 u
+}
+for i := range users {
+    users[i].Score = 99 // 正確: 透過 index 原地修改
+}
+
+// 4. 在 range 迴圈中刪除 map key 是安全的 (Go 保證)
+for k, v := range counts {
+    if v == 0 {
+        delete(counts, k)
+    }
+}</code></pre>
+          </div>
+
+          <blockquote class="callout">
+            <strong>Bonus 細節:</strong>
+            在 <code>range</code> 裡對 <strong>map 新增 key</strong> 是否會在本次迴圈被走訪到是未定義行為; 需要穩定結果時先收集 keys 到 slice 再處理. 另外, 若 struct 有 <code>int</code> / <code>string</code> 等欄位且同時有指標欄位, 比較兩個 struct 比較的是<strong>指標位址</strong>而非內容.
+          </blockquote>
+        </section>
+        <aside class="practice-pane" data-category="cat-struct-range"></aside>
+      </div>
+    </details>
+
+    <!-- Category 6: Advanced Go -->
+    <details class="cat-card" id="cat-advanced">
+      <summary class="cat-summary">
+        <div class="cat-summary-left">
+          <span class="cat-chevron" aria-hidden="true">&#9654;</span>
+          <span class="cat-num">06</span>
+          <span class="cat-title">Advanced Go (Defer, Context, Escape Analysis)</span>
+        </div>
+        <div class="cat-summary-right">
+          <span class="cat-pill">defer</span>
+          <span class="cat-pill">context</span>
+          <span class="cat-pill" id="badge-cat-advanced">0 / 2 saved</span>
+        </div>
+      </summary>
+      <div class="cat-body">
+        <section class="concept-pane">
+          <h3>高頻進階考點</h3>
+          <div class="code-wrap">
+            <div class="code-label">
+              <span>advanced_go.go</span>
+              <button type="button" class="copy-btn" data-copy-target="code-adv-1">Copy</button>
+            </div>
+            <pre id="code-adv-1"><code>// 1. defer 修改 named return value (LIFO 執行順序)
+func double(x int) (res int) {
+    defer func() { res *= 2 }()
+    return x + 1 // 先賦值 res = x+1, 再執行 defer, 最後回傳 (x+1)*2
+}
+
+// 2. defer 參數在「註冊當下」求值
+x := 1
+defer fmt.Println(x) // 會印 1, 不是 2
+x = 2
+// 若要讀最新值, 必須包成 closure: defer func() { fmt.Println(x) }()
+
+// 3. context.WithTimeout 一定要 defer cancel() 防止 timer/context leak
+ctx, cancel := context.WithTimeout(parentCtx, 2*time.Second)
+defer cancel()
+
+// 4. Value vs Pointer receiver 滿足 interface 的差異
+// - Value receiver (func (u User) String()) =&gt; User 與 *User 都滿足
+// - Pointer receiver (func (u *User) Save()) =&gt; 只有 *User 滿足</code></pre>
+          </div>
+
+          <blockquote class="callout">
+            <strong>Escape Analysis 重點:</strong>
+            Go 編譯器決定變數放在 stack 或 heap (可用 <code>go build -gcflags="-m"</code> 檢查). 常見觸發 escape 到 heap 的情況: <strong>回傳區域變數指標</strong>, <strong>裝進 <code>any</code> / interface</strong> (例如 <code>fmt.Println</code>), <strong>被 goroutine closure 捕獲</strong>, 以及<strong>大小在編譯期未知的 slice</strong>.
+          </blockquote>
+        </section>
+        <aside class="practice-pane" data-category="cat-advanced"></aside>
+      </div>
+    </details>
+
+    <footer class="page-footer">
+      <span>Progress and drafts are stored locally in <code>localStorage</code> under <code>coding-lang-golang-practice</code>.</span>
+      <span><a href="../index.html">&larr; Back to Coding Questions</a></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "coding-lang-golang-practice";
+
+      const DRILLS = {
+        "cat-delete": [
+          {
+            id: "del-order",
+            tab: "Order-Preserving",
+            title: "Delete index i safely (no ghost value)",
+            prompt: "實作 deleteAt(s []*Node, i int) []*Node, 保留元素順序並清掉尾巴 slot 避免 GC leak (可用 slices.Delete 或 copy + clear).",
+            starter: "func deleteAt(s []*Node, i int) []*Node {\n\t// 保留順序刪除 index i, 並確保尾巴被 zero out\n\t\n}",
+            hint: "Go 1.22+ 可以直接 return slices.Delete(s, i, i+1). 若手動寫: copy(s[i:], s[i+1:]), 接著 clear(s[len(s)-1:]) 或 s[len(s)-1] = nil, 最後 return s[:len(s)-1].",
+            solution: "func deleteAt(s []*Node, i int) []*Node {\n\tif i < 0 || i >= len(s) {\n\t\treturn s\n\t}\n\tcopy(s[i:], s[i+1:])\n\ts[len(s)-1] = nil // 避免 backing array 保留舊 pointer\n\treturn s[:len(s)-1]\n}\n\n// Go 1.22+ 最簡寫法:\n// return slices.Delete(s, i, i+1)",
+            checks: [
+              { label: "Handles delete (slices.Delete or copy)", test: (c) => /slices\.Delete\s*\(|copy\s*\(/.test(c) },
+              { label: "Clears ghost tail slot or uses slices.Delete", test: (c) => /slices\.Delete\s*\(|clear\s*\(|=\s*nil/.test(c) },
+              { label: "Returns updated slice", test: (c) => /return\s+/.test(c) }
+            ]
+          },
+          {
+            id: "del-swap",
+            tab: "O(1) Swap Delete",
+            title: "Unordered O(1) swap-delete",
+            prompt: "不保留順序, 用 O(1) 把最後一個元素搬到 index i, 並把原本最後一格設為零值.",
+            starter: "func swapDelete(s []*Node, i int) []*Node {\n\t// 1. 取得 last := len(s) - 1\n\t// 2. 將最後一格覆蓋到 i\n\t// 3. zero out 原本最後一格並縮短 slice\n\t\n}",
+            hint: "last := len(s) - 1; s[i] = s[last]; s[last] = nil (或 clear(s[last:])); return s[:last].",
+            solution: "func swapDelete(s []*Node, i int) []*Node {\n\tlast := len(s) - 1\n\tif i < 0 || i > last {\n\t\treturn s\n\t}\n\ts[i] = s[last]\n\ts[last] = nil // prevent ghost reference / GC leak\n\treturn s[:last]\n}",
+            checks: [
+              { label: "Computes last index (len - 1)", test: (c) => /len\s*\(\s*\w+\s*\)\s*-\s*1/.test(c) },
+              { label: "Moves last element into index i", test: (c) => /\[\s*i\s*\]\s*=/.test(c) },
+              { label: "Clears tail slot (nil or clear)", test: (c) => /=\s*nil|clear\s*\(/.test(c) }
+            ]
+          }
+        ],
+        "cat-heap": [
+          {
+            id: "heap-max",
+            tab: "MaxHeap",
+            title: "Implement MaxHeap with container/heap",
+            prompt: "寫出完整的 MaxHeap ([]int), 實作 Len, Less, Swap, Push, Pop 五個方法, 讓 heap.Pop 每次取出最大值.",
+            starter: "type MaxHeap []int\n\nfunc (h MaxHeap) Len() int           { }\nfunc (h MaxHeap) Less(i, j int) bool { }\nfunc (h MaxHeap) Swap(i, j int)      { }\nfunc (h *MaxHeap) Push(x any)        { }\nfunc (h *MaxHeap) Pop() any          { }",
+            hint: "MaxHeap 的 Less 要寫 return h[i] > h[j]. Push 與 Pop 必須用 pointer receiver (*MaxHeap), Push 用 append(*h, x.(int)), Pop 移除並回傳 old[len(old)-1].",
+            solution: "type MaxHeap []int\n\nfunc (h MaxHeap) Len() int           { return len(h) }\nfunc (h MaxHeap) Less(i, j int) bool { return h[i] > h[j] }\nfunc (h MaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }\n\nfunc (h *MaxHeap) Push(x any) {\n\t*h = append(*h, x.(int))\n}\n\nfunc (h *MaxHeap) Pop() any {\n\told := *h\n\tlast := len(old) - 1\n\titem := old[last]\n\t*h = old[:last]\n\treturn item\n}",
+            checks: [
+              { label: "Descending comparator (h[i] > h[j])", test: (c) => /h\[i\]\s*>\s*h\[j\]/.test(c) },
+              { label: "Pointer receiver on Push & Pop", test: (c) => /\*\s*MaxHeap\s*\)\s*Push/.test(c) && /\*\s*MaxHeap\s*\)\s*Pop/.test(c) },
+              { label: "Pop shrinks slice (*h = old[:...])", test: (c) => /\*h\s*=\s*\w+\[:/.test(c) }
+            ]
+          },
+          {
+            id: "heap-topk",
+            tab: "Top-K Pattern",
+            title: "Use MinHeap to keep K largest items",
+            prompt: "假設已有 MinHeap, 寫出 kLargest(nums []int, k int) []int, 透過 heap.Push / heap.Pop 維護大小不超過 k 的 min heap.",
+            starter: "func kLargest(nums []int, k int) []int {\n\th := &MinHeap{}\n\theap.Init(h)\n\t// 遍歷 nums, 超過 k 就 pop 掉最小值\n\t\n}",
+            hint: "對每個 num 呼叫 heap.Push(h, num); 如果 h.Len() > k 就呼叫 heap.Pop(h). 記住一定要呼叫 heap.Push / heap.Pop, 不是 h.Push / h.Pop.",
+            solution: "func kLargest(nums []int, k int) []int {\n\th := &MinHeap{}\n\theap.Init(h)\n\tfor _, num := range nums {\n\t\theap.Push(h, num)\n\t\tif h.Len() > k {\n\t\t\theap.Pop(h)\n\t\t}\n\t}\n\treturn *h\n}",
+            checks: [
+              { label: "Uses heap.Push(h, ...)", test: (c) => /heap\.Push\s*\(/.test(c) },
+              { label: "Uses heap.Pop(h)", test: (c) => /heap\.Pop\s*\(/.test(c) },
+              { label: "Bounds heap size with k", test: (c) => /\.Len\(\)\s*>\s*k|len\(\*h\)\s*>\s*k/.test(c) }
+            ]
+          }
+        ],
+        "cat-sort": [
+          {
+            id: "sort-multi",
+            tab: "Multi-field Sort",
+            title: "Sort users by Score desc, Name asc",
+            prompt: "使用 slices.SortFunc 與 cmp.Compare 對 users ([]User) 排序: 先依 Score 降序, 同分再依 Name 升序.",
+            starter: "type User struct {\n\tName  string\n\tScore int\n}\n\nfunc sortUsers(users []User) {\n\t\n}",
+            hint: "用 cmp.Or(cmp.Compare(b.Score, a.Score), cmp.Compare(a.Name, b.Name)). 注意降序是 b 在前, a 在後, 避免寫 b.Score - a.Score.",
+            solution: "func sortUsers(users []User) {\n\tslices.SortFunc(users, func(a, b User) int {\n\t\treturn cmp.Or(\n\t\t\tcmp.Compare(b.Score, a.Score),\n\t\t\tcmp.Compare(a.Name, b.Name),\n\t\t)\n\t})\n}",
+            checks: [
+              { label: "Uses slices.SortFunc", test: (c) => /slices\.SortFunc\s*\(/.test(c) },
+              { label: "Uses cmp.Compare (no overflow)", test: (c) => /cmp\.Compare\s*\(/.test(c) },
+              { label: "Score desc (b.Score before a.Score)", test: (c) => /b\.Score\s*,\s*a\.Score/.test(c) }
+            ]
+          },
+          {
+            id: "sort-intervals",
+            tab: "sort.Slice",
+            title: "Sort intervals with sort.Slice",
+            prompt: "使用 sort.Slice 將 intervals ([][2]int) 依起點升序排序, 起點相同則依終點升序.",
+            starter: "func sortIntervals(intervals [][2]int) {\n\t\n}",
+            hint: "sort.Slice 的 comparator 簽名是 func(i, j int) bool. 如果 intervals[i][0] != intervals[j][0], 回傳 intervals[i][0] < intervals[j][0].",
+            solution: "func sortIntervals(intervals [][2]int) {\n\tsort.Slice(intervals, func(i, j int) bool {\n\t\tif intervals[i][0] != intervals[j][0] {\n\t\t\treturn intervals[i][0] < intervals[j][0]\n\t\t}\n\t\treturn intervals[i][1] < intervals[j][1]\n\t})\n}",
+            checks: [
+              { label: "Uses sort.Slice", test: (c) => /sort\.Slice\s*\(/.test(c) },
+              { label: "Compares start [0] and end [1]", test: (c) => /\[0\]/.test(c) && /\[1\]/.test(c) },
+              { label: "Strict weak ordering (< not <=)", test: (c) => !/<=\s*/.test(c) && /</.test(c) }
+            ]
+          }
+        ],
+        "cat-basic": [
+          {
+            id: "basic-clone",
+            tab: "Safe Sub-slice",
+            title: "Isolate a sub-slice without mutating src",
+            prompt: "寫出 isolateWindow(src []int, start, end int) []int, 透過 3-index slicing 或 copy / slices.Clone 確保後續 append 不會修改到 src.",
+            starter: "func isolateWindow(src []int, start, end int) []int {\n\t// 寫法 A: 3-index slicing\n\t// 寫法 B: make + copy 或 slices.Clone\n\t\n}",
+            hint: "3-index slice 寫法是 return src[start:end:end]. 如果要完全獨立的 backing array, 用 out := make([]int, end-start); copy(out, src[start:end]) 或 return slices.Clone(src[start:end]).",
+            solution: "func isolateWindow(src []int, start, end int) []int {\n\t// Method A: cap locked, next append reallocates\n\t// return src[start:end:end]\n\n\t// Method B: completely independent backing array\n\treturn slices.Clone(src[start:end])\n}",
+            checks: [
+              { label: "Uses 3-index slice, copy, or slices.Clone", test: (c) => /\[[^\]]+:[^\]]+:[^\]]+\]|slices\.Clone\s*\(|copy\s*\(/.test(c) },
+              { label: "Uses start and end bounds", test: (c) => /start/.test(c) && /end/.test(c) },
+              { label: "Returns slice", test: (c) => /return\s+/.test(c) }
+            ]
+          },
+          {
+            id: "basic-2d",
+            tab: "2D Grid & Prealloc",
+            title: "Allocate a 2D int grid safely",
+            prompt: "實作 newGrid(rows, cols int) [][]int, 正確配置每一列的 backing slice (避免共用同一列或 panic).",
+            starter: "func newGrid(rows, cols int) [][]int {\n\t\n}",
+            hint: "先 grid := make([][]int, rows), 再用 for r := range grid { grid[r] = make([]int, cols) }.",
+            solution: "func newGrid(rows, cols int) [][]int {\n\tgrid := make([][]int, rows)\n\tfor r := range grid {\n\t\tgrid[r] = make([]int, cols)\n\t}\n\treturn grid\n}",
+            checks: [
+              { label: "Allocates outer slice with rows", test: (c) => /make\s*\(\s*\[\]\[\]int\s*,\s*rows/.test(c) },
+              { label: "Allocates each row with cols", test: (c) => /make\s*\(\s*\[\]int\s*,\s*cols/.test(c) },
+              { label: "Loops over rows", test: (c) => /for\s+/.test(c) }
+            ]
+          }
+        ],
+        "cat-channel": [
+          {
+            id: "ch-nonblock",
+            tab: "Non-blocking Send",
+            title: "Try-send without blocking",
+            prompt: "實作 trySend(ch chan int, val int) bool, 若 buffer 已滿立刻回傳 false 而不阻塞.",
+            starter: "func trySend(ch chan int, val int) bool {\n\t\n}",
+            hint: "用 select { case ch <- val: return true; default: return false }.",
+            solution: "func trySend(ch chan int, val int) bool {\n\tselect {\n\tcase ch <- val:\n\t\treturn true\n\tdefault:\n\t\treturn false\n\t}\n}",
+            checks: [
+              { label: "Uses select statement", test: (c) => /select\s*\{/.test(c) },
+              { label: "Uses non-blocking default branch", test: (c) => /default\s*:/.test(c) },
+              { label: "Sends val to ch", test: (c) => /ch\s*<-\s*val/.test(c) }
+            ]
+          },
+          {
+            id: "ch-ctx",
+            tab: "Context Cancel",
+            title: "Receive with context cancellation",
+            prompt: "實作 recvWithCtx(ctx context.Context, ch <-chan int) (int, error), 處理 channel 關閉與 ctx 取消.",
+            starter: "func recvWithCtx(ctx context.Context, ch <-chan int) (int, error) {\n\t\n}",
+            hint: "在 select 內處理 case v, ok := <-ch (若 !ok 回傳 0, io.EOF 或 errors.New) 以及 case <-ctx.Done(): return 0, ctx.Err().",
+            solution: "func recvWithCtx(ctx context.Context, ch <-chan int) (int, error) {\n\tselect {\n\tcase v, ok := <-ch:\n\t\tif !ok {\n\t\t\treturn 0, io.EOF\n\t\t}\n\t\treturn v, nil\n\tcase <-ctx.Done():\n\t\treturn 0, ctx.Err()\n\t}\n}",
+            checks: [
+              { label: "Checks ok on receive (v, ok := <-ch)", test: (c) => /,\s*\w+\s*:=\s*<-\s*ch/.test(c) },
+              { label: "Listens on ctx.Done()", test: (c) => /<-\s*ctx\.Done\(\)/.test(c) },
+              { label: "Returns ctx.Err()", test: (c) => /ctx\.Err\(\)/.test(c) }
+            ]
+          }
+        ],
+        "cat-sync": [
+          {
+            id: "sync-wg",
+            tab: "WaitGroup",
+            title: "Run jobs concurrently with WaitGroup",
+            prompt: "用 sync.WaitGroup 並行執行所有 jobs, 確保 Add 在啟動 goroutine 前呼叫且 Done 使用 defer.",
+            starter: "func runAll(jobs []func()) {\n\t\n}",
+            hint: "var wg sync.WaitGroup; 迴圈內 wg.Add(1) 後啟動 go func(fn func()) { defer wg.Done(); fn() }(job); 最後 wg.Wait().",
+            solution: "func runAll(jobs []func()) {\n\tvar wg sync.WaitGroup\n\tfor _, job := range jobs {\n\t\twg.Add(1)\n\t\tgo func(fn func()) {\n\t\t\tdefer wg.Done()\n\t\t\tfn()\n\t\t}(job)\n\t}\n\twg.Wait()\n}",
+            checks: [
+              { label: "Calls wg.Add(1)", test: (c) => /\.Add\s*\(\s*1\s*\)/.test(c) },
+              { label: "Calls defer wg.Done()", test: (c) => /defer\s+\w+\.Done\(\)/.test(c) },
+              { label: "Calls wg.Wait()", test: (c) => /\.Wait\(\)/.test(c) }
+            ]
+          },
+          {
+            id: "sync-mutex",
+            tab: "RWMutex Counter",
+            title: "Thread-safe Get with RWMutex",
+            prompt: "完成 SafeCounter 的 Get 方法, 使用 RLock 與 defer RUnlock 讀取 map.",
+            starter: "type SafeCounter struct {\n\tmu sync.RWMutex\n\tm  map[string]int\n}\n\nfunc (c *SafeCounter) Get(k string) int {\n\t\n}",
+            hint: "讀取使用 c.mu.RLock(); defer c.mu.RUnlock(); return c.m[k]. 注意 receiver 必須是 *SafeCounter.",
+            solution: "func (c *SafeCounter) Get(k string) int {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\treturn c.m[k]\n}",
+            checks: [
+              { label: "Uses RLock()", test: (c) => /\.RLock\(\)/.test(c) },
+              { label: "Uses defer RUnlock()", test: (c) => /defer\s+.*\.RUnlock\(\)/.test(c) },
+              { label: "Pointer receiver (*SafeCounter)", test: (c) => /\*\s*SafeCounter/.test(c) }
+            ]
+          }
+        ],
+        "cat-error": [
+          {
+            id: "err-wrap",
+            tab: "Wrap & errors.Is",
+            title: "Check wrapped sentinel error",
+            prompt: "寫出 isNotFound(err error) bool, 即使 err 經過多層 %w 包裝也能正確判斷是否為 ErrNotFound.",
+            starter: "var ErrNotFound = errors.New(\"not found\")\n\nfunc isNotFound(err error) bool {\n\t\n}",
+            hint: "直接 return errors.Is(err, ErrNotFound). 不要寫 err == ErrNotFound.",
+            solution: "func isNotFound(err error) bool {\n\treturn errors.Is(err, ErrNotFound)\n}",
+            checks: [
+              { label: "Uses errors.Is", test: (c) => /errors\.Is\s*\(/.test(c) },
+              { label: "Checks ErrNotFound", test: (c) => /ErrNotFound/.test(c) }
+            ]
+          },
+          {
+            id: "err-as",
+            tab: "errors.As",
+            title: "Extract typed error from chain",
+            prompt: "使用 errors.As 從 error chain 中取出 *MyErr 並回傳其 Code.",
+            starter: "type MyErr struct{ Code int }\nfunc (e *MyErr) Error() string { return \"my err\" }\n\nfunc getCode(err error) (int, bool) {\n\t\n}",
+            hint: "var target *MyErr; if errors.As(err, &target) { return target.Code, true }; return 0, false.",
+            solution: "func getCode(err error) (int, bool) {\n\tvar target *MyErr\n\tif errors.As(err, &target) {\n\t\treturn target.Code, true\n\t}\n\treturn 0, false\n}",
+            checks: [
+              { label: "Declares target pointer variable", test: (c) => /var\s+\w+\s+\*MyErr/.test(c) },
+              { label: "Passes &target to errors.As", test: (c) => /errors\.As\s*\(\s*\w+\s*,\s*&\w+\s*\)/.test(c) }
+            ]
+          }
+        ],
+        "cat-struct-range": [
+          {
+            id: "sr-set",
+            tab: "Point Set",
+            title: "Deduplicate 2D points using struct{} map",
+            prompt: "使用 comparable Point struct 與 map[Point]struct{} 判斷 slice 內是否有重複座標.",
+            starter: "type Point struct{ X, Y int }\n\nfunc hasDuplicate(pts []Point) bool {\n\t\n}",
+            hint: "seen := make(map[Point]struct{}, len(pts)), 若 _, ok := seen[p]; ok 則回傳 true.",
+            solution: "func hasDuplicate(pts []Point) bool {\n\tseen := make(map[Point]struct{}, len(pts))\n\tfor _, p := range pts {\n\t\tif _, ok := seen[p]; ok {\n\t\t\treturn true\n\t\t}\n\t\tseen[p] = struct{}{}\n\t}\n\treturn false\n}",
+            checks: [
+              { label: "Uses map[Point]struct{}", test: (c) => /map\[Point\]struct\{\}/.test(c) },
+              { label: "Checks existence with ok idiom", test: (c) => /,\s*ok\s*:=\s*\w+\[/.test(c) }
+            ]
+          },
+          {
+            id: "sr-mutate",
+            tab: "In-place Range",
+            title: "Mutate slice elements safely",
+            prompt: "將所有 users 的 Score 歸零, 確保真正改到原 slice 而不是 range 副本.",
+            starter: "type User struct{ Score int }\n\nfunc resetScores(users []User) {\n\t\n}",
+            hint: "用 for i := range users { users[i].Score = 0 }, 不要用 for _, u := range users { u.Score = 0 }.",
+            solution: "func resetScores(users []User) {\n\tfor i := range users {\n\t\tusers[i].Score = 0\n\t}\n}",
+            checks: [
+              { label: "Indexes slice directly (users[i])", test: (c) => /users\[\w+\]\.Score\s*=\s*0/.test(c) }
+            ]
+          }
+        ],
+        "cat-advanced": [
+          {
+            id: "adv-defer",
+            tab: "Defer Named Return",
+            title: "Wrap error in defer with named return",
+            prompt: "實作 run(op func() error) (err error), 若 op 回傳非 nil error, 在 defer 內加上 prefix.",
+            starter: "func run(op func() error) (err error) {\n\t\n}",
+            hint: "defer func() { if err != nil { err = fmt.Errorf(\"run failed: %w\", err) } }(); return op().",
+            solution: "func run(op func() error) (err error) {\n\tdefer func() {\n\t\tif err != nil {\n\t\t\terr = fmt.Errorf(\"run failed: %w\", err)\n\t\t}\n\t}()\n\treturn op()\n}",
+            checks: [
+              { label: "Uses defer closure", test: (c) => /defer\s+func\s*\(\)/.test(c) },
+              { label: "Wraps err with %w", test: (c) => /%w/.test(c) }
+            ]
+          },
+          {
+            id: "adv-ctx",
+            tab: "Context Timeout",
+            title: "Create timeout context safely",
+            prompt: "用 context.WithTimeout 建立 2 秒逾時的 ctx 並確保不會 leak timer.",
+            starter: "func withTwoSec(parent context.Context) (context.Context, context.CancelFunc) {\n\t// 示範呼叫端應如何呼叫並 defer cancel()\n\t\n}",
+            hint: "ctx, cancel := context.WithTimeout(parent, 2*time.Second), 若在內部就執行工作務必 defer cancel().",
+            solution: "func withTwoSec(parent context.Context) error {\n\tctx, cancel := context.WithTimeout(parent, 2*time.Second)\n\tdefer cancel() // always release timer resources\n\t<-ctx.Done()\n\treturn ctx.Err()\n}",
+            checks: [
+              { label: "Uses context.WithTimeout", test: (c) => /context\.WithTimeout\s*\(/.test(c) },
+              { label: "Calls defer cancel()", test: (c) => /defer\s+cancel\(\)/.test(c) }
+            ]
+          }
+        ]
+      };
+
+      function loadStore() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveStore(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          // Ignore quota or storage errors in restricted environments
+        }
+      }
+
+      const store = loadStore();
+
+      function updateBadge(catId) {
+        const badge = document.getElementById("badge-" + catId);
+        if (!badge) return;
+        const drills = DRILLS[catId] || [];
+        const savedCount = drills.filter((d) => {
+          const v = store[d.id];
+          return typeof v === "string" && v.trim() !== "" && v.trim() !== d.starter.trim();
+        }).length;
+        badge.textContent = savedCount + " / " + drills.length + " saved";
+        badge.classList.toggle("done", savedCount === drills.length && drills.length > 0);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderPracticePane(pane) {
+        const catId = pane.getAttribute("data-category");
+        const drills = DRILLS[catId] || [];
+        let activeIdx = 0;
+
+        pane.innerHTML =
+          '<div class="practice-header">' +
+            '<h3>Practice Pad</h3>' +
+            '<span class="save-state" data-role="save-state">local draft</span>' +
+          '</div>' +
+          '<div class="drill-tabs" data-role="tabs"></div>' +
+          '<div class="action-box" data-role="prompt"></div>' +
+          '<textarea class="code-editor" data-role="editor" spellcheck="false" aria-label="Go practice editor"></textarea>' +
+          '<div class="practice-actions">' +
+            '<button type="button" class="btn btn-primary" data-action="check">Check Idioms</button>' +
+            '<button type="button" class="btn btn-accent" data-action="hint">Hint</button>' +
+            '<button type="button" class="btn btn-ok" data-action="solution">Solution</button>' +
+            '<button type="button" class="btn" data-action="reset">Reset</button>' +
+          '</div>' +
+          '<div class="feedback-box" data-role="feedback"></div>' +
+          '<div class="solution-drawer" data-role="solution-drawer">' +
+            '<div class="code-wrap">' +
+              '<div class="code-label">' +
+                '<span>reference.go</span>' +
+                '<button type="button" class="copy-btn" data-action="copy-sol">Copy</button>' +
+              '</div>' +
+              '<pre><code data-role="solution-code"></code></pre>' +
+            '</div>' +
+          '</div>' +
+          '<p class="practice-note">靜態網頁不會執行 Go compiler; <code>Check Idioms</code> 會檢查關鍵寫法是否存在, 並支援 <code>Tab</code> 縮排與自動暫存.</p>';
+
+        const tabsEl = pane.querySelector('[data-role="tabs"]');
+        const promptEl = pane.querySelector('[data-role="prompt"]');
+        const editorEl = pane.querySelector('[data-role="editor"]');
+        const saveEl = pane.querySelector('[data-role="save-state"]');
+        const feedbackEl = pane.querySelector('[data-role="feedback"]');
+        const solDrawer = pane.querySelector('[data-role="solution-drawer"]');
+        const solCode = pane.querySelector('[data-role="solution-code"]');
+
+        function loadDrill(idx) {
+          activeIdx = idx;
+          const drill = drills[idx];
+          tabsEl.innerHTML = drills.map(function (d, i) {
+            const cls = i === idx ? "drill-tab is-active" : "drill-tab";
+            return '<button type="button" class="' + cls + '" data-idx="' + i + '">' + escapeHtml(d.tab) + '</button>';
+          }).join("");
+          promptEl.innerHTML = "<strong>" + escapeHtml(drill.title) + "</strong>" + escapeHtml(drill.prompt);
+          editorEl.value = typeof store[drill.id] === "string" ? store[drill.id] : drill.starter;
+          solCode.textContent = drill.solution;
+          feedbackEl.className = "feedback-box";
+          feedbackEl.innerHTML = "";
+          solDrawer.classList.remove("is-open");
+          saveEl.textContent = typeof store[drill.id] === "string" ? "loaded draft" : "ready";
+          saveEl.classList.toggle("saved", typeof store[drill.id] === "string");
+        }
+
+        tabsEl.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-idx]");
+          if (!btn) return;
+          loadDrill(Number(btn.getAttribute("data-idx")));
+        });
+
+        editorEl.addEventListener("input", function () {
+          const drill = drills[activeIdx];
+          store[drill.id] = editorEl.value;
+          saveStore(store);
+          saveEl.textContent = "saved";
+          saveEl.classList.add("saved");
+          updateBadge(catId);
+        });
+
+        editorEl.addEventListener("keydown", function (e) {
+          if (e.key !== "Tab") return;
+          e.preventDefault();
+          const start = editorEl.selectionStart;
+          const end = editorEl.selectionEnd;
+          editorEl.value = editorEl.value.slice(0, start) + "\t" + editorEl.value.slice(end);
+          editorEl.selectionStart = editorEl.selectionEnd = start + 1;
+          editorEl.dispatchEvent(new Event("input"));
+        });
+
+        pane.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+          const action = btn.getAttribute("data-action");
+          const drill = drills[activeIdx];
+
+          if (action === "check") {
+            const code = editorEl.value;
+            const results = drill.checks.map(function (chk) {
+              return { label: chk.label, ok: chk.test(code) };
+            });
+            const allOk = results.every(function (r) { return r.ok; });
+            feedbackEl.className = "feedback-box is-open " + (allOk ? "is-pass" : "is-warn");
+            feedbackEl.innerHTML =
+              "<strong>" + (allOk ? "All key idioms matched!" : "Missing some key idioms:") + "</strong>" +
+              '<ul class="check-list">' +
+                results.map(function (r) {
+                  const cls = r.ok ? "check-pass" : "check-miss";
+                  const mark = r.ok ? "[OK] " : "[  ] ";
+                  return '<li class="' + cls + '">' + mark + escapeHtml(r.label) + "</li>";
+                }).join("") +
+              "</ul>";
+          } else if (action === "hint") {
+            feedbackEl.className = "feedback-box is-open is-warn";
+            feedbackEl.innerHTML = "<strong>Hint:</strong> " + escapeHtml(drill.hint);
+          } else if (action === "solution") {
+            solDrawer.classList.toggle("is-open");
+          } else if (action === "reset") {
+            delete store[drill.id];
+            saveStore(store);
+            editorEl.value = drill.starter;
+            feedbackEl.className = "feedback-box";
+            solDrawer.classList.remove("is-open");
+            saveEl.textContent = "reset";
+            saveEl.classList.remove("saved");
+            updateBadge(catId);
+          } else if (action === "copy-sol") {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(drill.solution).then(function () {
+                btn.textContent = "Copied";
+                setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+              });
+            }
+          }
+        });
+
+        loadDrill(0);
+        updateBadge(catId);
+      }
+
+      function wrapPracticeFold(pane) {
+        const fold = document.createElement("details");
+        fold.className = "practice-fold";
+        const summary = document.createElement("summary");
+        summary.className = "practice-summary";
+        summary.innerHTML =
+          '<span class="practice-summary-left">' +
+            '<span class="cat-chevron" aria-hidden="true">&#9654;</span>' +
+            '<span>Practice Pad (看完介紹後點開練習)</span>' +
+          '</span>' +
+          '<span class="cat-pill">Click to open</span>';
+        pane.parentNode.insertBefore(fold, pane);
+        fold.appendChild(summary);
+        fold.appendChild(pane);
+        renderPracticePane(pane);
+      }
+
+      document.querySelectorAll(".practice-pane").forEach(wrapPracticeFold);
+
+      // Concept copy buttons
+      document.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-copy-target]");
+        if (!btn) return;
+        const target = document.getElementById(btn.getAttribute("data-copy-target"));
+        if (!target) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(target.textContent).then(function () {
+            btn.textContent = "Copied";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+          });
+        }
+      });
+
+      // Floating right-side nav: open via NAV tab, hide when clicking non-link area
+      const floatNav = document.getElementById("float-nav");
+      const floatNavToggle = document.getElementById("float-nav-toggle");
+      if (floatNav && floatNavToggle) {
+        floatNavToggle.addEventListener("click", function (e) {
+          e.stopPropagation();
+          floatNav.classList.add("is-open");
+          floatNavToggle.setAttribute("aria-expanded", "true");
+        });
+        document.addEventListener("click", function (e) {
+          if (!floatNav.classList.contains("is-open")) return;
+          if (e.target.closest("#float-nav-panel a.jump-link")) return;
+          floatNav.classList.remove("is-open");
+          floatNavToggle.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      // Jump links automatically open the target section (and any parent category)
+      document.querySelectorAll(".jump-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+          const id = link.getAttribute("href").slice(1);
+          let node = document.getElementById(id);
+          while (node) {
+            if (node.tagName === "DETAILS") node.open = true;
+            node = node.parentElement ? node.parentElement.closest("details") : null;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

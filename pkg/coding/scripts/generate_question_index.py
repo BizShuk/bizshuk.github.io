@@ -1205,6 +1205,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
         f'<div class="nav-links">'
         f'<a class="pill-link" href="{base_prefix}data_structure/index.html">Data Structures</a>'
         f'<a class="pill-link" href="{base_prefix}algo/index.html">Algorithms</a>'
+        f'<a class="pill-link" href="{base_prefix}language/golang.html">Go Cheatsheet</a>'
         f"</div>"
     )
     ds_hrefs_json = json.dumps({k: get_ds_href(k, base_prefix) for k in DS_CATALOG}, ensure_ascii=False)
