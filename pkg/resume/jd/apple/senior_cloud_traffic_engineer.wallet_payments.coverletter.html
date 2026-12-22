@@ -73,6 +73,9 @@
   strong {
     color: #111;
   }
+  table.map { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.4; margin: 0 0 8px 0; }
+  table.map th, table.map td { border: 1px solid #d2d2d7; padding: 2px 6px; text-align: left; vertical-align: top; }
+  table.map th { background: #f5f5f7; }
   .signoff {
     margin-top: 10px;
   }
@@ -97,9 +100,7 @@
 <div class="date-recipient">
   <div class="date">December 22, 2026</div>
   <div class="recipient-block">
-    Hiring Team<br>
-    Wallet &amp; Payments Engineering<br>
-    Apple, Singapore
+    Hiring Team, Wallet &amp; Payments Engineering, Apple, Singapore
   </div>
 </div>
 
@@ -110,7 +111,7 @@
 <p>Dear Hiring Team,</p>
 
 <p>
-I am applying for the Senior Cloud Traffic Engineer role in Apple's Wallet &amp; Payments Engineering team in Singapore. The description says you want people who have <strong>developed</strong> traffic-management functionality, not only configured or operated it. On ByteDance's wallet data layer, my job was deciding where payment traffic goes and how to move it safely when something fails.
+I am applying for the Senior Cloud Traffic Engineer role in Apple's Wallet &amp; Payments Engineering team in Singapore. The description says you want people who have <strong>developed</strong> traffic-management functionality, not only configured or operated it.
 </p>
 
 <p>
@@ -120,15 +121,15 @@ From 2023 to 2026 I built the wallet data layer at ByteDance in Go (Kitex / gRPC
 <ul>
   <li>
     <strong>Dynamic configuration and progressive rollout:</strong>
-    I designed a config-driven feature toggle SDK. One config entry controls a feature's switch, effective time window, allow / block lists, release ratio and deterministic hash bucketing. Feature groups add a dimension such as country or DC, so the same payment route can roll out separately per country or per data centre. A single config source pushes to many SDK instances with hot reload and no redeploy, the same model as a control plane pushing config to many proxies.
+    I designed a config-driven feature toggle SDK. One config entry controls a feature's switch, effective time window, allow / block lists, release ratio and deterministic hash bucketing. Feature groups add a country or DC dimension, so one payment route can roll out separately per country or data centre. A single config source pushes to many SDK instances with hot reload and no redeploy.
   </li>
   <li>
     <strong>Per-user routing and traffic shifting:</strong>
-    For the EU data migration, a state machine rewrote each user's routing tag so their requests moved to the target data centre. Unlike the toggle, which rolls out by config, the tag routes by each user's state. Users shifted one by one over ~25 days, zero downtime. When a whole data centre fails, the system applies forced routing on three levels: country, data centre and region. Control decides, the data path executes, as with VirtualService match rules.
+    For the EU data migration, a state machine rewrote each user's routing tag so their requests moved to the target data centre. Unlike the toggle, which rolls out by config, the tag routes by each user's state. Users shifted one by one over ~25 days, zero downtime. When a whole data centre fails, the system applies forced routing on three levels: country, data centre and region.
   </li>
   <li>
     <strong>Reconcile-style design:</strong>
-    In the Global Process Engine I designed, a trigger carries only a process ID; a worker reads state from the database to decide where to resume, with one active process per entity. This is the same level-triggered reconcile model as a Kubernetes controller.
+    In my Global Process Engine, a trigger carries only a process ID and a worker reads state from the database to resume, one active process per entity: the level-triggered reconcile model of a Kubernetes controller.
   </li>
   <li>
     <strong>Production troubleshooting:</strong>
@@ -137,11 +138,23 @@ From 2023 to 2026 I built the wallet data layer at ByteDance in Go (Kitex / gRPC
 </ul>
 
 <p>
-To be clear about the gaps: I have not written an xDS server, an Envoy filter or a Kubernetes operator in production. My Istio experience, at TSMC, is at the deployment and usage level; the toggle SDK decides traffic in the application, not at the proxy.
+The toggle SDK follows the same control plane model as Istio; the difference is where the decision runs:
+</p>
+
+<table class="map">
+  <tr><th></th><th>Toggle SDK</th><th>Istio</th></tr>
+  <tr><td>Config source</td><td>Config centre</td><td>Kubernetes CRDs + istiod</td></tr>
+  <tr><td>Delivery</td><td>SDK watches config, hot reload</td><td>xDS push, Envoy hot reload</td></tr>
+  <tr><td>Decision point</td><td>In the application; code asks the SDK</td><td>Sidecar proxy; application unaware</td></tr>
+  <tr><td>Decides on</td><td>Switch, ratio, hash, country / DC</td><td>Weighted routes, header match, retry, circuit breaking</td></tr>
+</table>
+
+<p>
+To be clear about the gaps: I have not written an xDS server, an Envoy filter or a Kubernetes operator in production. My Istio experience, at TSMC, is at the deployment and usage level.
 </p>
 
 <p>
-Other skills: Go is my primary language and Java (Spring Boot) my second. On AWS I have used EC2, S3, RDS, SQS and SNS, and I hold the AWS Solutions Architect – Associate certification. Earlier in my career I worked with Nginx and Lua.
+Also: Java (Spring Boot), AWS (Solutions Architect – Associate), Nginx and Lua.
 </p>
 
 <div class="signoff">
