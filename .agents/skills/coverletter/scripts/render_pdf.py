@@ -1,14 +1,17 @@
 """render_pdf.py - render a cover letter source (.md) into a one-page A4 PDF.
 
 Usage:
-    uv run --with reportlab --with pypdf python render_pdf.py <jd_stem>.coverletter.md [--resume <Resume.md>]
+    uv run --with reportlab --with pypdf python render_pdf.py \
+        pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md [--resume <Resume-<date>.md>]
 
-The letter header (name, email, phone, LinkedIn) is read from Resume.md so contact details keep a
+The letter header (name, email, phone, LinkedIn) is read from the newest
+pkg/resume/assets/resume/Resume-<date>.md (written by build-pdf.sh) so contact details keep a
 single source of truth. The letter body comes from <letter.md>: a front matter block followed by
 plain-text paragraphs separated by blank lines.
 
-The letter is a companion of its JD file: it must sit beside the JD named in front matter `jd`, as
-<jd_stem>.coverletter.md, and the PDF is written next to it as <jd_stem>.coverletter.pdf.
+The letter lives in pkg/resume/assets/coverletter/ as Coverletter-<company>-<date>.md, where
+<company> is the kebab-case front matter `company` and <date> is front matter `date`; the PDF is
+written next to it with the same stem. Front matter `jd` must name an existing JD file.
 
 Exit codes: 0 ok, 1 bad input, 2 letter does not fit on one page even at the smallest font size.
 """
@@ -27,9 +30,9 @@ from reportlab.lib.units import mm
 from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer
 
 REPO = Path(__file__).resolve().parents[4]
-DEFAULT_RESUME = REPO / "pkg" / "resume" / "Resume.md"
+RESUME_OUT = REPO / "pkg" / "resume" / "assets" / "resume"
+LETTER_DIR = REPO / "pkg" / "resume" / "assets" / "coverletter"
 REQUIRED_FIELDS = ("company", "role", "date", "jd")
-LETTER_SUFFIX = ".coverletter.md"
 # Body font sizes tried in order; the first one that fits on a single page wins.
 FONT_SIZES = (10.5, 10.0, 9.5)
 ACCENT = HexColor("#1f3a5f")
@@ -64,16 +67,17 @@ def check_alignment(letter, meta):
     jd = REPO / meta["jd"]
     if not jd.is_file():
         fail(1, f"{letter}: jd not found: {meta['jd']}")
-    expected = jd.with_name(jd.stem + LETTER_SUFFIX)
+    slug = re.sub(r"[^a-z0-9]+", "-", meta["company"].lower()).strip("-")
+    expected = LETTER_DIR / f"Coverletter-{slug}-{meta['date']}.md"
     if letter.resolve() != expected.resolve():
-        fail(1, f"{letter}: letter must sit beside its JD as {expected.relative_to(REPO)}")
+        fail(1, f"{letter}: letter must be {expected.relative_to(REPO)}")
 
 
 def parse_contact(resume_path):
     lines = resume_path.read_text(encoding="utf-8").splitlines()
     name = lines[0].lstrip("# ").strip()
     head = "\n".join(lines[:6])
-    email = re.search(r"<([^>@\s]+@[^>\s]+)>", head)
+    email = re.search(r"([\w.+-]+@[\w-]+\.[\w.]+)", head)
     linkedin = re.search(r"\((https://www\.linkedin\.com/[^)]+)\)", head)
     phone = re.search(r"phone=(\d+)", head)
     parts = []
@@ -125,7 +129,7 @@ def build(meta, blocks, name, contact, out, size):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("letter", type=Path)
-    ap.add_argument("--resume", type=Path, default=DEFAULT_RESUME)
+    ap.add_argument("--resume", type=Path, default=max(RESUME_OUT.glob("Resume-*.md"), default=RESUME_OUT / "Resume-<date>.md"))
     args = ap.parse_args()
     if not args.letter.is_file():
         fail(1, f"letter not found: {args.letter}")

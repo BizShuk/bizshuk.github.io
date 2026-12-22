@@ -1,6 +1,6 @@
 ---
 name: coverletter
-description: Use when a cover letter / motivation letter PDF is needed for a specific job, written from pkg/resume/Resume.html and tailored to a job description - triggers on "cover letter", "coverletter", "write a cover letter for this job", "motivation letter", "求職信", "自薦信", "幫我寫 cover letter", and on any write of cover letters in pkg/resume/jd/. Requires a JD (pasted text, URL, or a pkg/resume/jd/ file); stops when none is given.
+description: Use when a cover letter / motivation letter PDF is needed for a specific job, written from pkg/resume/Resume.html and tailored to a job description - triggers on "cover letter", "coverletter", "write a cover letter for this job", "motivation letter", "求職信", "自薦信", "幫我寫 cover letter", and on any write of cover letters in pkg/resume/assets/coverletter/. Requires a JD (pasted text, URL, or a pkg/resume/jd/ file); stops when none is given.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -16,20 +16,18 @@ PDF 產製遵循 `pdf` skill (`/pdf`) 的 `reportlab` 建檔與 `pypdf` 驗證�
 
 `不適用`: JD 建檔與匹配度評分 (屬 `job-analyze`), 履歷改寫本身 (屬 `Resume.html`).
 
-## Output Location (與 JD 路徑對齊)
+## Output Location
 
-求職信是 JD 檔的`伴隨檔 (companion)`, 與 JD `同目錄, 同檔名主幹 (stem)`, 只換副檔名:
+求職信統一放在 `pkg/resume/assets/coverletter/`, 每個版本同時保留 `.md` 原稿與 `.pdf` 成品:
 
 | 檔案 | 路徑 |
 | --- | --- |
-| JD | `pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.html` |
-| 原稿 | `pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.coverletter.html` |
-| PDF | `pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.coverletter.pdf` |
+| 原稿 | `pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md` |
+| PDF | `pkg/resume/assets/coverletter/Coverletter-<company>-<date>.pdf` |
 
-- `先有 JD 檔才有路徑`: JD 以全文或 URL 提供且尚未入庫時, 先以 `job-analyze` 的 `只建檔評分` 模式建檔, 再以該檔路徑推導輸出路徑. `不得`自行編造 `<company>/<stem>`, 也`不得`寫到 `pkg/resume/coverletter/` 等其他目錄.
-- `已封存的 JD`: JD 位於 `jd/archive/<company>/` 時, 求職信也寫在同一個 archive 目錄.
-- `前置檢查`: 原稿的 front matter `jd:` 必須等於 JD 檔的 repo 相對路徑, 且 `test -f <jd>` 成立.
-- `封存連動`: `job-analyze` 的封存腳本會把 `.coverletter.html` / `.coverletter.pdf` 隨 JD 一起移到 `archive/`, 不需另外處理.
+- `<company>`: front matter `company` 轉 kebab-case (例 `Stripe` -> `stripe`); `<date>`: front matter `date` (`YYYY-MM-DD`). 渲染腳本會比對檔名與 front matter, 不一致即拒絕.
+- `先有 JD 檔`: front matter `jd:` 必須指向已入庫的 JD 檔. JD 尚未入庫時, 先以 `job-analyze` 的 `只建檔評分` 模式建檔.
+- `聯絡資訊來源`: 腳本讀 `pkg/resume/assets/resume/` 中最新的 `Resume-<date>.md` (由 `pnpm build:pdf` 產出); 沒有時先跑一次 build.
 
 ## JD Gate (先做, 不可跳過)
 
@@ -75,7 +73,7 @@ JD 未提供, 已停止產出 cover letter.
 2. `定位 JD 檔`: 取得 JD 檔的 repo 相對路徑 `<jd>`; 尚未入庫則先跑 `job-analyze` 的 `只建檔評分`. 輸出路徑一律由 `<jd>` 推導, 見 `Output Location`.
 3. `讀 JD`: 萃取 3-5 條硬性要求與團隊使命, 一併讀 JD 檔的 `缺口分析` 與 `對位敘事`, 避免寫到缺口上.
 4. `讀 Resume.html`: 為每條要求找對應原句, 找不到的標為缺口.
-5. `寫原稿`: 寫到 `<jd 去掉 .html>.coverletter.html`, 已存在則就地覆蓋. 格式:
+5. `寫原稿`: 寫到 `pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md`, 已存在則就地覆蓋. 格式:
 
    ```markdown
    ---
@@ -101,10 +99,10 @@ JD 未提供, 已停止產出 cover letter.
 
    ```bash
    uv run --with reportlab --with pypdf python .agents/skills/coverletter/scripts/render_pdf.py \
-     pkg/resume/jd/<company>/<title_slug>.<team_or_domain>.coverletter.html
+     pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md
    ```
 
-   輸出同目錄的 `.coverletter.pdf`, 不要用 `--out` 改到別處. 退出碼 `2` 表示超過一頁, 回步驟 5 刪減. 這台機器的 `python3` 沒有 `reportlab`, 一律經 `uv run --with` 帶入.
+   輸出同目錄同名的 `.pdf`. 退出碼 `2` 表示超過一頁, 回步驟 5 刪減. 這台機器的 `python3` 沒有 `reportlab`, 一律經 `uv run --with` 帶入.
 7. `驗證`: 以 `pypdf` 抽出 PDF 文字, 逐句確認沒有 Resume.html 以外的事實, 公司名與職稱與 JD 一致.
 8. `回覆使用者`: 一行對位摘要 (哪兩條 JD 要求對到哪兩段經歷), 未覆蓋的 JD 硬性要求, 以及原稿與 PDF 的`絕對路徑`.
 
@@ -116,5 +114,5 @@ JD 未提供, 已停止產出 cover letter.
 | 把 JD 的技術關鍵字塞進自己的經歷 | 只用 Resume.html 原句, 缺口不提 |
 | 重述整份履歷時間線 | 只挑兩段最對位的經歷 |
 | 超過一頁就縮邊界 | 刪減內容, 邊界與字級下限固定 |
-| 寫到 `pkg/resume/coverletter/` 或自訂檔名 (`.cover.md`) | 一律 `<jd stem>.coverletter.html`, 與 JD 同目錄 |
-| JD 未入庫就自行編造 `<company>/<stem>` | 先以 `job-analyze` 建檔, 再由 JD 檔路徑推導 |
+| 寫到 `pkg/resume/jd/` 或自訂檔名 | 一律 `assets/coverletter/Coverletter-<company>-<date>.md` |
+| JD 未入庫就寫信 | 先以 `job-analyze` 建檔, front matter `jd` 指向該檔 |

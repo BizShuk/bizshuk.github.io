@@ -21,6 +21,9 @@ render_pdf() {
 }
 
 render_pdf "$RESUME_DIR/templates/resume-tech.html" "$RESUME_DIR/assets/Resume-ShukLiu.pdf"
+DATED="$RESUME_DIR/assets/resume/Resume-$(date +%F)"
+cp "$RESUME_DIR/assets/Resume-ShukLiu.pdf" "$DATED.pdf"
+markitdown "$RESUME_DIR/templates/resume-tech.html" > "$DATED.md"
 render_pdf "$RESUME_DIR/templates/resume-full.html" "$RESUME_DIR/assets/Resume-ShukLiu-full.pdf"
 render_pdf "$RESUME_DIR/templates/resume-squarepoint.html" "$RESUME_DIR/jd/squarepoint_capital/Resume-ShukLiu-Squarepoint.pdf"
 render_pdf "$RESUME_DIR/templates/resume-airwallex.html" "$RESUME_DIR/jd/airwallex/Resume-ShukLiu-Airwallex.pdf"

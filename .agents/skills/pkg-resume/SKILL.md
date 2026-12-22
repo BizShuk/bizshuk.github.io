@@ -32,6 +32,9 @@ pkg/resume/
 ├── Resume.general.html # 由 AI 依 Resume.html 自動精簡產出的通用 1 頁版 HTML
 ├── schedule.json       # 就業資料集更新排程
 ├── assets/             # Resume-ShukLiu.pdf (1頁版), Resume-ShukLiu-full.pdf (完整版), 截圖
+│   ├── resume/         # 特定版本履歷: Resume[-<company>]-<date>.{md,pdf}
+│   ├── coverletter/    # 特定版本求職信: Coverletter[-<company>]-<date>.{md,pdf}
+│   └── reference/      # 特定版本推薦人清單: Reference[-<company>]-<date>.{md,pdf}
 ├── templates/          # PDF 版型 HTML 模板
 ├── scripts/            # build-pdf.sh 等產出腳本
 ├── jd/                 # 職缺庫 (<company>/) 與 index.html 總表
