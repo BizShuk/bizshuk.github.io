@@ -25,6 +25,7 @@ bizshuk.github.io/
 ├── docs/
 │   ├── memory/             # 歷史決策紀錄
 │   └── terminology.md      # 術語單一定義來源
+├── skills/                 # 自建 skill symlink (-> .agents/skills/<name>)
 ├── sample/                 # 靜態視覺實驗與參考頁面
 ├── scripts/
 │   ├── release-store.sh    # 同步上游 appstore/ 至 pkg/copyright/

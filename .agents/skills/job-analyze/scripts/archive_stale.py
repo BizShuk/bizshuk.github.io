@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """archive_stale.py - move JD files to jd/archived/<company>/ when in a non-successful final state or older than N months.
 
-Companion files that share the JD stem (<stem>.coverletter.md / .pdf, owned by the coverletter skill)
+Companion files that share the JD stem (<stem>.coverletter-<date>.md / .pdf symlinks, owned by the coverletter skill)
 are not JDs themselves; they move together with their JD so the pair stays aligned.
 """
 import argparse
@@ -17,7 +17,7 @@ JD_DIR = os.path.join(REPO, "pkg", "resume", "jd")
 DATE_KEYS = ("created", "fetched")
 ACTIVE_STATUSES = {"applied", "screening", "interviewing", "offer"}
 FINAL_NON_SUCCESS_STATUSES = {"rejected", "withdrawn", "closed"}
-COMPANION_SUFFIXES = (".coverletter.md", ".coverletter.pdf")
+COMPANION_MARK = ".coverletter-"
 
 
 def months_ago(today, months):
@@ -61,6 +61,16 @@ def move(src, dst):
         os.rename(src, dst)
 
 
+def relink(src, dst):
+    """Recreate a companion symlink at dst so its relative target still resolves."""
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    target = os.path.realpath(src)
+    if is_tracked(src):
+        subprocess.run(["git", "-C", REPO, "rm", "-q", "--cached", src], check=True)
+    os.remove(src)
+    os.symlink(os.path.relpath(target, os.path.dirname(dst)), dst)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--months", type=int, default=3)
@@ -79,7 +89,7 @@ def main():
         if company in ("archive", "archived", "xingyun") or not os.path.isdir(company_dir):
             continue
         for name in sorted(os.listdir(company_dir)):
-            if not name.endswith(".md") or name.endswith(COMPANION_SUFFIXES):
+            if not name.endswith(".md") or COMPANION_MARK in name:
                 continue
             src = os.path.join(company_dir, name)
             key, date, status = front_matter_date(src)
@@ -103,14 +113,17 @@ def main():
             if not args.dry_run:
                 move(src, dst)
             stem = name[: -len(".md")]
-            for suffix in COMPANION_SUFFIXES:
-                companion = os.path.join(company_dir, stem + suffix)
-                if not os.path.exists(companion):
+            for companion_name in sorted(os.listdir(company_dir)):
+                if not companion_name.startswith(stem + COMPANION_MARK):
                     continue
-                companion_dst = os.path.join(JD_DIR, "archive", company, stem + suffix)
+                companion = os.path.join(company_dir, companion_name)
+                companion_dst = os.path.join(JD_DIR, "archived", company, companion_name)
                 print(f"ARCHIVE companion: {companion} -> {companion_dst}")
                 if not args.dry_run:
-                    move(companion, companion_dst)
+                    if os.path.islink(companion):
+                        relink(companion, companion_dst)
+                    else:
+                        move(companion, companion_dst)
         if not args.dry_run and os.path.isdir(company_dir) and not os.listdir(company_dir):
             os.rmdir(company_dir)
     return 0

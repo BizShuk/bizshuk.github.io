@@ -33,7 +33,7 @@ pkg/resume/
 ├── schedule.json       # 就業資料集更新排程
 ├── assets/             # Resume-ShukLiu.pdf (1頁版), Resume-ShukLiu-full.pdf (完整版), 截圖
 │   ├── resume/         # 特定版本履歷: Resume[-<company>]-<date>.{md,pdf}
-│   ├── coverletter/    # 特定版本求職信: Coverletter[-<company>]-<date>.{md,pdf}
+│   ├── coverletter/    # 特定版本求職信: <jd_stem>.coverletter-<date>.{md,pdf}
 │   └── reference/      # 特定版本推薦人清單: Reference[-<company>]-<date>.{md,pdf}
 ├── templates/          # PDF 版型 HTML 模板
 ├── scripts/            # build-pdf.sh 等產出腳本
@@ -59,3 +59,13 @@ pkg/resume/
 2. 每次更新 `Resume.html` 後，AI 必須重新生成精簡排版、嚴格單頁規模的 [pkg/resume/Resume.general.html](../../../pkg/resume/Resume.general.html)（省略高中學歷與 `Other Experience`，只保留事實與核心數據）。
 3. 同步更新 [pkg/resume/index.html](../../../pkg/resume/index.html)（對齊 `Resume.html`）與 `pkg/resume/templates/` 內的 HTML 模板（`resume-tech.html` 對齊 `Resume.general.html`、`resume-full.html` 對齊 `Resume.html`）。
 4. 在 repo 根目錄執行 `pnpm build:pdf`（`./pkg/resume/scripts/build-pdf.sh`）重新產出並驗證雙版本 PDF（`assets/Resume-ShukLiu.pdf` 與 `assets/Resume-ShukLiu-full.pdf`）。
+
+## JD 對位敘事 (Positioning Angle)
+
+寫入或更新 `jd/<company>/` 的 JD 檔時, `我的對位敘事` 區塊必須逐條對照 JD 的硬性與加分要求, 以現有經驗 ([Resume.html](../../../pkg/resume/Resume.html) 與 [pkg/projects/](../../../pkg/projects/) 細節頁) 回答`我拿什麼對應這條`.
+
+1. `直接經驗`: 履歷有相同工具或職責 -> 寫出公司, 專案與數據.
+2. `概念經驗`: 沒有相同工具時, 找背後同一個概念的實作 (例: Kubernetes controller 的 reconcile loop <-> 以 DB 為單一事實來源, 依狀態續跑的流程引擎) -> 寫成 `JD 概念 -> 我的實作 -> 換成 JD 工具會怎麼做`.
+3. `無對應`: 連概念都對不上 -> 明寫缺口與補法, 不得硬湊.
+
+格式為一張表 `JD 要求 | 對應類型 (直接 / 概念 / 無) | 我的經驗 | 講法重點`, 表後接敘事順序與必須主動處理的弱點. 概念對應一律標 `概念`, 不得寫成用過該工具.

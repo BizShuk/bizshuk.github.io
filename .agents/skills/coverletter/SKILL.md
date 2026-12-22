@@ -22,10 +22,11 @@ PDF 產製遵循 `pdf` skill (`/pdf`) 的 `reportlab` 建檔與 `pypdf` 驗證�
 
 | 檔案 | 路徑 |
 | --- | --- |
-| 原稿 | `pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md` |
-| PDF | `pkg/resume/assets/coverletter/Coverletter-<company>-<date>.pdf` |
+| 原稿 | `pkg/resume/assets/coverletter/<jd_stem>.coverletter-<date>.md` |
+| PDF | `pkg/resume/assets/coverletter/<jd_stem>.coverletter-<date>.pdf` |
 
-- `<company>`: front matter `company` 轉 kebab-case (例 `Stripe` -> `stripe`); `<date>`: front matter `date` (`YYYY-MM-DD`). 渲染腳本會比對檔名與 front matter, 不一致即拒絕.
+- `<jd_stem>`: front matter `jd` 的檔名去掉副檔名; `<date>`: front matter `date` (`YYYY-MM-DD`). 渲染腳本會比對檔名與 front matter, 不一致即拒絕.
+- `JD 旁的 symlink`: 渲染成功後, 腳本在 JD 同目錄建立`同名`的 `.md` 與 `.pdf` 相對路徑 symlink, 指向上表兩個檔案. 實體檔只存在 `assets/coverletter/`, 不要在 JD 目錄直接寫檔.
 - `先有 JD 檔`: front matter `jd:` 必須指向已入庫的 JD 檔. JD 尚未入庫時, 先以 `job-analyze` 的 `只建檔評分` 模式建檔.
 - `聯絡資訊來源`: 腳本讀 `pkg/resume/assets/resume/` 中最新的 `Resume-<date>.md` (由 `pnpm build:pdf` 產出); 沒有時先跑一次 build.
 
@@ -73,7 +74,7 @@ JD 未提供, 已停止產出 cover letter.
 2. `定位 JD 檔`: 取得 JD 檔的 repo 相對路徑 `<jd>`; 尚未入庫則先跑 `job-analyze` 的 `只建檔評分`. 輸出路徑一律由 `<jd>` 推導, 見 `Output Location`.
 3. `讀 JD`: 萃取 3-5 條硬性要求與團隊使命, 一併讀 JD 檔的 `缺口分析` 與 `對位敘事`, 避免寫到缺口上.
 4. `讀 Resume.html`: 為每條要求找對應原句, 找不到的標為缺口.
-5. `寫原稿`: 寫到 `pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md`, 已存在則就地覆蓋. 格式:
+5. `寫原稿`: 寫到 `pkg/resume/assets/coverletter/<jd_stem>.coverletter-<date>.md`, 已存在則就地覆蓋. 格式:
 
    ```markdown
    ---
@@ -99,10 +100,10 @@ JD 未提供, 已停止產出 cover letter.
 
    ```bash
    uv run --with reportlab --with pypdf python .agents/skills/coverletter/scripts/render_pdf.py \
-     pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md
+     pkg/resume/assets/coverletter/<jd_stem>.coverletter-<date>.md
    ```
 
-   輸出同目錄同名的 `.pdf`. 退出碼 `2` 表示超過一頁, 回步驟 5 刪減. 這台機器的 `python3` 沒有 `reportlab`, 一律經 `uv run --with` 帶入.
+   輸出同目錄同名的 `.pdf`, 並在 JD 旁建立同名 symlink. 退出碼 `2` 表示超過一頁, 回步驟 5 刪減. 這台機器的 `python3` 沒有 `reportlab`, 一律經 `uv run --with` 帶入.
 7. `驗證`: 以 `pypdf` 抽出 PDF 文字, 逐句確認沒有 Resume.html 以外的事實, 公司名與職稱與 JD 一致.
 8. `回覆使用者`: 一行對位摘要 (哪兩條 JD 要求對到哪兩段經歷), 未覆蓋的 JD 硬性要求, 以及原稿與 PDF 的`絕對路徑`.
 
@@ -114,5 +115,5 @@ JD 未提供, 已停止產出 cover letter.
 | 把 JD 的技術關鍵字塞進自己的經歷 | 只用 Resume.html 原句, 缺口不提 |
 | 重述整份履歷時間線 | 只挑兩段最對位的經歷 |
 | 超過一頁就縮邊界 | 刪減內容, 邊界與字級下限固定 |
-| 寫到 `pkg/resume/jd/` 或自訂檔名 | 一律 `assets/coverletter/Coverletter-<company>-<date>.md` |
+| 寫到 `pkg/resume/jd/` 或自訂檔名 | 一律 `assets/coverletter/<jd_stem>.coverletter-<date>.md`, JD 旁只放 symlink |
 | JD 未入庫就寫信 | 先以 `job-analyze` 建檔, front matter `jd` 指向該檔 |

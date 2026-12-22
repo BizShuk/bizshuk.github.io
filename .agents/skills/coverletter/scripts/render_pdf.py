@@ -2,21 +2,23 @@
 
 Usage:
     uv run --with reportlab --with pypdf python render_pdf.py \
-        pkg/resume/assets/coverletter/Coverletter-<company>-<date>.md [--resume <Resume-<date>.md>]
+        pkg/resume/assets/coverletter/<jd_stem>.coverletter-<date>.md [--resume <Resume-<date>.md>]
 
 The letter header (name, email, phone, LinkedIn) is read from the newest
 pkg/resume/assets/resume/Resume-<date>.md (written by build-pdf.sh) so contact details keep a
 single source of truth. The letter body comes from <letter.md>: a front matter block followed by
 plain-text paragraphs separated by blank lines.
 
-The letter lives in pkg/resume/assets/coverletter/ as Coverletter-<company>-<date>.md, where
-<company> is the kebab-case front matter `company` and <date> is front matter `date`; the PDF is
-written next to it with the same stem. Front matter `jd` must name an existing JD file.
+The letter lives in pkg/resume/assets/coverletter/ as <jd_stem>.coverletter-<date>.md, where
+<jd_stem> is the file name of front matter `jd` without extension and <date> is front matter `date`;
+the PDF is written next to it with the same stem. Beside the JD, relative symlinks with the very same
+file names point to the two files in assets/coverletter/.
 
 Exit codes: 0 ok, 1 bad input, 2 letter does not fit on one page even at the smallest font size.
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -67,10 +69,19 @@ def check_alignment(letter, meta):
     jd = REPO / meta["jd"]
     if not jd.is_file():
         fail(1, f"{letter}: jd not found: {meta['jd']}")
-    slug = re.sub(r"[^a-z0-9]+", "-", meta["company"].lower()).strip("-")
-    expected = LETTER_DIR / f"Coverletter-{slug}-{meta['date']}.md"
+    expected = LETTER_DIR / f"{jd.stem}.coverletter-{meta['date']}.md"
     if letter.resolve() != expected.resolve():
         fail(1, f"{letter}: letter must be {expected.relative_to(REPO)}")
+
+
+def link_beside_jd(letter, out, meta):
+    jd = REPO / meta["jd"]
+    for target in (letter, out):
+        link = jd.with_name(target.name)
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.symlink_to(os.path.relpath(target.resolve(), link.parent))
+        print(f"LINK: {link.relative_to(REPO)} -> {target.relative_to(REPO)}")
 
 
 def parse_contact(resume_path):
@@ -145,6 +156,7 @@ def main():
         if pages == 1:
             words = len(" ".join(blocks).split())
             print(f"OK: {out} · pages=1 · font={size}pt · words={words}")
+            link_beside_jd(args.letter.resolve(), out.resolve(), meta)
             return
     fail(2, f"{out}: still {pages} pages at {FONT_SIZES[-1]}pt, shorten the letter body")
 
