@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2026-07-25 — microsoft/node-pty 概念 (Concepts)" />
+  <title>2026-07-25 — microsoft/node-pty 概念 (Concepts) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/specs/2026-07-25-microsoft-node-pty-concepts.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>2026-07-25 — microsoft/node-pty 概念 (Concepts)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</a><ul><li><a href="#步驟-1-step-1-找到公開契約">步驟 1 (Step 1) — 找到公開契約</a></li><li><a href="#步驟-2-step-2-追-unix-與-windows-hot-path">步驟 2 (Step 2) — 追 Unix 與 Windows hot path</a></li><li><a href="#步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</a></li></ul></li><li><a href="#公開抽象-public-abstraction">公開抽象 (Public abstraction)</a></li><li><a href="#效能策略-performance-strategies">效能策略 (Performance strategies)</a></li><li><a href="#高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="2026-07-25-microsoftnode-pty-概念-concepts">2026-07-25 — microsoft/node-pty 概念 (Concepts)</h1>
+<p>本檔抽出 <a href="../microsoft-node-pty/README.html"><code>microsoft-node-pty</code> source analysis</a>
+中的高階概念，不含逐檔原始碼分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：<code>HEAD = 10155669a0df</code>。本檔分析本地 snapshot，不代表 upstream 最新狀態。</p>
+<h2 id="閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</h2>
+<h3 id="步驟-1-step-1-找到公開契約">步驟 1 (Step 1) — 找到公開契約</h3>
+<ul>
+<li>目的：確認應用程式可以控制哪些 PTY 行為。</li>
+<li>操作：從 <a href="../../tmp/external/microsoft-node-pty/src/interfaces.ts#L10"><code>ITerminal</code></a>
+  與 <a href="../../tmp/external/microsoft-node-pty/src/index.ts"><code>spawn</code></a> 開始。</li>
+<li>預期結果：知道 <code>node-pty</code> 提供 process、I/O、resize 與 lifecycle，不是
+  <code>終端模擬器 (terminal emulator)</code>。</li>
+</ul>
+<h3 id="步驟-2-step-2-追-unix-與-windows-hot-path">步驟 2 (Step 2) — 追 Unix 與 Windows hot path</h3>
+<ul>
+<li>目的：找出每個 output chunk 與每個 PTY 都會付出的成本。</li>
+<li>操作：Unix 追
+  <a href="../../tmp/external/microsoft-node-pty/src/unixTerminal.ts#L105"><code>tty.ReadStream</code> 與 <code>CustomWriteStream</code></a>；
+  Windows 追
+  <a href="../../tmp/external/microsoft-node-pty/src/windowsConoutConnection.ts#L31"><code>ConoutConnection</code></a>；
+  lifecycle 追
+  <a href="../../tmp/external/microsoft-node-pty/src/unix/pty.cc#L149"><code>SetupExitCallback</code></a>。</li>
+<li>預期結果：分開 <code>bytes path</code> 的 libuv I/O 與 <code>lifecycle path</code> 的 per-child waiter。</li>
+</ul>
+<h3 id="步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</h3>
+<ul>
+<li>目的：避免把成熟 API 誤認為完整 high-connection server。</li>
+<li>操作：把 O(N) waiter／Windows Worker、unbounded write queue 與應用層 fan-out 放入
+  <a href="2026-07-26-high-load-high-connections.html">共同容量模型</a>。</li>
+<li>預期結果：Node.js 可以把它當 PTY driver；admission、bounded fan-out、sharding 與
+  capacity benchmark 仍由應用層提供。</li>
+</ul>
+<h2 id="公開抽象-public-abstraction">公開抽象 (Public abstraction)</h2>
+<p><code>ITerminal</code> (<code>src/interfaces.ts:1-30</code>) 是對外唯一契約;<code>spawn</code> 為進入點,內部依 <code>process.platform</code> 動態載入對應 OS 實作。</p>
+<pre><code class="language-ts">interface ITerminal {
+  pid: number;
+  write(data: string): void;
+  resize(cols: number, rows: number): void;
+  clear(): void;
+  destroy(): void;
+  kill(signal?: string): void;
+  onData: IEvent&lt;string&gt;;                    // 每次 chunk 一個事件
+  onExit: IEvent&lt;{exitCode, signal}&gt;;
+}
+</code></pre>
+<p>底層 Unix 用 <code>forkpty(3)</code> 或 macOS <code>posix_spawn</code> helper，Windows 用 ConPTY
+(<code>CreatePseudoConsole</code>)。預設 encoding 是 UTF-8；公開 typings 允許
+<a href="../../tmp/external/microsoft-node-pty/typings/node-pty.d.ts#L47"><code>encoding: null</code></a>
+把 incoming data 保留為 <code>Buffer</code>，但 <code>IPty.onData</code> 仍宣告為 <code>IEvent&lt;string&gt;</code>，使用 raw
+bytes 時要留意型別表面與 runtime 行為的落差。</p>
+<h2 id="效能策略-performance-strategies">效能策略 (Performance strategies)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>機制</th>
+<th>出處</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unix 讀路徑走 libuv</td>
+<td><code>tty.ReadStream</code> 用 <code>epoll/kqueue</code>,非阻塞</td>
+<td><code>unixTerminal.ts:1-100</code></td>
+</tr>
+<tr>
+<td>Unix 寫路徑手動佇列</td>
+<td><code>CustomWriteStream._processWriteQueue</code> 在 EAGAIN 時 <code>setImmediate</code></td>
+<td><code>unixTerminal.ts:316-360</code></td>
+</tr>
+<tr>
+<td>Windows ConPTY 用 worker thread 隔離 read</td>
+<td>必須有 thread 持續消耗 conout pipe,否則 <code>ClosePseudoConsole</code> 會 deadlock</td>
+<td><code>windowsConoutConnection.ts:1-50</code></td>
+</tr>
+<tr>
+<td><code>FLUSH_DATA_INTERVAL = 1000ms</code></td>
+<td>exit 偵測後保留 1s 排空,避免尾端資料被切</td>
+<td><code>windowsConoutConnection.ts</code></td>
+</tr>
+<tr>
+<td><code>ThreadSafeFunction</code> 推 exit</td>
+<td>native 等待 thread → JS main thread</td>
+<td><code>pty.cc:150</code> / <code>conpty.cc:74</code></td>
+</tr>
+<tr>
+<td><code>close_range(CLOSE_RANGE_CLOEXEC)</code></td>
+<td>Linux 5.9+ 一次關閉所有繼承 fd</td>
+<td><code>pty.cc</code> fork 後</td>
+</tr>
+<tr>
+<td>預編譯平台套件 (<code>prebuilds/</code>)</td>
+<td>免 build 直接 install,降低部署摩擦</td>
+<td><code>binding.gyp</code> + <code>scripts/post-install.js</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</h2>
+<p>依序到達天花板:</p>
+<ol>
+<li><code>Windows per-PTY worker thread</code> — 每個 PTY 一個完整 V8 Worker isolate，
+   memory 與 scheduling 成本隨 N 線性增加；未做本地 benchmark，不給固定容量數字。</li>
+<li><code>Per-PTY std::thread exit watcher</code> — Windows 與 Unix 都有，每個 PTY 一個 OS thread 阻塞在
+   <code>waitpid</code> / <code>WaitForSingleObject(INFINITE)</code>。N PTY → N thread。</li>
+<li><code>Per-kill forked Node child</code> — Windows 的 <code>conpty_console_list_agent</code> 每次 <code>kill()</code> 都要
+   fork Node child、使用 IPC，並有 5 秒 timeout fallback；churn workload 必須量測。</li>
+<li><code>No per-client throttle</code> — 讀路徑 kernel → libuv → JS，應用層可
+   <code>pause()/resume()</code>，但沒有 multi-client credit protocol 或 bounded fan-out。</li>
+<li><code>Unix CustomWriteStream</code> — 遞迴 drain 到 EAGAIN；JS 短時間大量 write 時，
+   <code>_writeQueue</code> 沒有 byte 上限。</li>
+<li><code>Unix pty_getproc</code> — 每次呼叫都做 fopen + char-by-char realloc，JS-side 熱路徑會卡。</li>
+</ol>
+<blockquote>
+<p>瓶頸結論：Windows 端是 <code>O(N)</code> 的 V8 Worker、native waiter 與 named-pipe resources；
+Unix 端的 bytes path 共用 libuv reactor，但 exit waiter 與 PTY FD 仍為 <code>O(N)</code>。
+實際 N 上限必須用相同 workload benchmark。</p>
+</blockquote>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li><code>pty/tmp/external/microsoft-node-pty/src/{index,interfaces,unixTerminal,windowsTerminal,
+  windowsConoutConnection,windowsPtyAgent}.ts</code></li>
+<li><code>pty/tmp/external/microsoft-node-pty/src/{unix/pty.cc, unix/spawn-helper.cc, win/conpty.cc,
+  win/conpty.h, win/conpty_console_list.cc}</code></li>
+<li><code>pty/tmp/external/microsoft-node-pty/src/worker/conoutSocketWorker.ts</code></li>
+<li><code>pty/tmp/external/microsoft-node-pty/src/{eventEmitter2.ts, terminal.ts, shared/conout.ts}</code></li>
+<li>詳細逐檔分析見 <code>pty/docs/microsoft-node-pty/README.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

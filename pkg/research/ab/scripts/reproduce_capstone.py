@@ -14,14 +14,8 @@ from typing import Any, Dict, List, Mapping, Tuple
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "docs" / "tutorials" / "data" / "capstone-experiment.csv"
-MANIFEST_PATH = (
-    ROOT
-    / "docs"
-    / "tutorials"
-    / "data"
-    / "capstone-evidence-manifest.json"
-)
+DATA_PATH = ROOT / "data" / "capstone-experiment.csv"
+MANIFEST_PATH = ROOT / "data" / "capstone-evidence-manifest.json"
 
 AGGREGATE_REPRODUCTION = "AGGREGATE_REPRODUCTION"
 CASE_ASSERTION = "CASE_ASSERTION"
@@ -154,7 +148,7 @@ EXPECTED_AGGREGATE_SHA256 = (
     "d626e654d3176e5602d5872682d90f1183b1a237bb308679c4bfadbfdef80c50"
 )
 EXPECTED_AGGREGATE_SOURCE_SHA256 = (
-    "27cc8ac165df2425fea3bcf43d42dd37e1a0075397726b929c5e3ccddec6300d"
+    "37ff218c80ffd8a7b3faf9cc3da317600be624c96931b52f984f0814a5bb2d27"
 )
 EXPECTED_EVIDENCE_BOUNDARY = {
     "aggregate_reproduction": (

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="高負載與大量連線的 PTY 架構 (High Load and High Connection Architecture)" />
+  <title>高負載與大量連線的 PTY 架構 (High Load and High Connection Architecture) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/specs/2026-07-26-high-load-high-connections.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>高負載與大量連線的 PTY 架構 (High Load and High Connection Architecture)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#結論-conclusion">結論 (Conclusion)</a></li><li><a href="#證據等級-evidence-levels">證據等級 (Evidence Levels)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#容量模型-capacity-model">容量模型 (Capacity Model)</a></li><li><a href="#步驟-1-step-1-先分開四個責任層">步驟 1 (Step 1) — 先分開四個責任層</a><ul><li><a href="#目的">目的</a></li><li><a href="#操作">操作</a></li><li><a href="#預期結果">預期結果</a></li></ul></li><li><a href="#步驟-2-step-2-依-source-hot-path-選-pty-driver">步驟 2 (Step 2) — 依 source hot path 選 PTY driver</a><ul><li><a href="#目的_1">目的</a></li><li><a href="#操作_1">操作</a></li><li><a href="#預期結果_1">預期結果</a></li></ul></li><li><a href="#步驟-3-step-3-讓輸出只讀一次只解析一次">步驟 3 (Step 3) — 讓輸出只讀一次、只解析一次</a><ul><li><a href="#目的_2">目的</a></li><li><a href="#操作_2">操作</a></li><li><a href="#預期結果_2">預期結果</a></li></ul></li><li><a href="#步驟-4-step-4-讓慢用戶端只影響自己">步驟 4 (Step 4) — 讓慢用戶端只影響自己</a><ul><li><a href="#目的_3">目的</a></li><li><a href="#操作_3">操作</a></li><li><a href="#預期結果_3">預期結果</a></li></ul></li><li><a href="#步驟-5-step-5-控制-spawnexitresize-storm">步驟 5 (Step 5) — 控制 spawn、exit、resize storm</a><ul><li><a href="#目的_4">目的</a></li><li><a href="#操作_4">操作</a></li><li><a href="#預期結果_4">預期結果</a></li></ul></li><li><a href="#步驟-6-step-6-把-child-process-當成隔離邊界">步驟 6 (Step 6) — 把 child process 當成隔離邊界</a><ul><li><a href="#目的_5">目的</a></li><li><a href="#操作_5">操作</a></li><li><a href="#預期結果_5">預期結果</a></li></ul></li><li><a href="#步驟-7-step-7-用相同-workload-驗證而不是猜容量">步驟 7 (Step 7) — 用相同 workload 驗證，而不是猜容量</a><ul><li><a href="#目的_6">目的</a></li><li><a href="#操作_6">操作</a></li><li><a href="#預期結果_6">預期結果</a></li></ul></li><li><a href="#五個函式庫的-scale-verdict">五個函式庫的 scale verdict</a></li><li><a href="#不變量-invariants">不變量 (Invariants)</a></li><li><a href="#驗收清單-acceptance-checklist">驗收清單 (Acceptance Checklist)</a></li></ul>
+      </details>
+<h1 id="高負載與大量連線的-pty-架構-high-load-and-high-connection-architecture">高負載與大量連線的 PTY 架構 (High Load and High Connection Architecture)</h1>
+<h2 id="結論-conclusion">結論 (Conclusion)</h2>
+<p>高效能 PTY 服務不是「挑一個 async library」就完成。五個本地來源主要解決
+<code>PTY 建立、I/O、resize 與 child lifecycle</code>；大量網路連線還需要 library 外層的
+gateway、session registry、bounded buffering、fan-out、isolation 與 admission control。</p>
+<p>可擴展的核心原則是：</p>
+<pre><code class="language-text">PTY output 只讀一次
+└── bytes 只解析一次
+    └── 進入有界的共享 output log
+        ├── 快 client 以 reference 消費
+        └── 慢 client 被個別限流、重同步或斷線
+</code></pre>
+<p>不要把 <code>1 個慢 client</code> 轉化成 <code>整個 PTY 無界累積</code>，也不要把 <code>1 份 output</code>
+複製成 <code>F 份長期 buffer</code>。</p>
+<h2 id="證據等級-evidence-levels">證據等級 (Evidence Levels)</h2>
+<p>本規格刻意分開三種陳述：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>等級</th>
+<th>意義</th>
+<th>本檔用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Source fact</code></td>
+<td>可直接指回 <code>tmp/external/*</code> 的程式碼</td>
+<td>library 的 thread、queue、clone、I/O 與 API 行為</td>
+</tr>
+<tr>
+<td><code>Design inference</code></td>
+<td>由 source cost 推導的系統設計</td>
+<td>reactor、bounded fan-out、central reaper、sharding</td>
+</tr>
+<tr>
+<td><code>Benchmark required</code></td>
+<td>取決於 OS、硬體、shell、workload 與 buffer policy</td>
+<td>可承受的 PTY 數、連線數、bytes/s、p99 latency</td>
+</tr>
+</tbody>
+</table></div>
+<p>本 workspace 沒有跨 library 的相同 workload benchmark，因此不提供「100 PTY 需要多少
+GB」或「單機可承受幾萬連線」這類容量保證。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<p>以下術語以 <a href="../terminology.html"><code>docs/terminology.md</code></a> 為單一定義來源：</p>
+<ul>
+<li><code>偽終端 (PTY)</code>：transport 與 child terminal semantics。</li>
+<li><code>PTY 工作階段 (PTY session)</code>：PTY、child 與 lifecycle 的組合。</li>
+<li><code>終端模擬器 (terminal emulator)</code>：ANSI parser、screen grid 與 scrollback。</li>
+<li><code>事件反應器 (event reactor)</code>：以少量 threads 等待大量 ready handles。</li>
+<li><code>反壓 (backpressure)</code>：下游慢時限制資料累積。</li>
+<li><code>輸出扇出 (output fan-out)</code>：一份 PTY output 交付給多個 clients。</li>
+<li><code>有界佇列 (bounded queue)</code>：容量到頂時有明確降載政策的 queue。</li>
+<li><code>准入控制 (admission control)</code>：建立資源前先核對 quota 與 capacity。</li>
+</ul>
+<h2 id="容量模型-capacity-model">容量模型 (Capacity Model)</h2>
+<p>先分開三個數量，才能討論 high load：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>變數</th>
+<th>定義</th>
+<th>主要成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>N</code></td>
+<td>同時存在的 PTY sessions</td>
+<td>child processes、PTY handles／FD、exit watchers、session state</td>
+</tr>
+<tr>
+<td><code>M</code></td>
+<td>同時存在的 client connections</td>
+<td>socket handles、TLS/WebSocket state、per-client queue、heartbeat</td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td>每個 PTY 的平均 attached clients，約為 <code>M / N</code></td>
+<td>fan-out scheduling、per-client queue references、重同步</td>
+</tr>
+</tbody>
+</table></div>
+<p>輸出吞吐再用：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>變數</th>
+<th>定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B</code></td>
+<td>所有 PTY 每秒產生的原始 bytes</td>
+</tr>
+<tr>
+<td><code>P</code></td>
+<td>需要 server-side terminal emulation 的 bytes</td>
+</tr>
+<tr>
+<td><code>Q</code></td>
+<td>每個 client queue 的明確 byte 上限</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>每個 session 保留的 replay／scrollback byte 上限</td>
+</tr>
+</tbody>
+</table></div>
+<p>健康的目標成本是：</p>
+<pre><code class="language-text">讀取成本          O(B)
+可選解析成本      O(P)，每份 PTY output 只解析一次
+fan-out 排程       O(event references × F)
+buffer memory      O(N × R + M × Q)
+</code></pre>
+<p>危險的成本形狀是：</p>
+<pre><code class="language-text">每 client 重複解析         O(P × F)
+每 client 無界保存 output  O(B × F × duration)
+每 PTY 建大量 runtime      O(N × threads/runtime state)
+</code></pre>
+<h2 id="步驟-1-step-1-先分開四個責任層">步驟 1 (Step 1) — 先分開四個責任層</h2>
+<h3 id="目的">目的</h3>
+<p>避免把 PTY driver、terminal emulator、session manager 與 connection gateway 誤認為同一套
+library 的責任。</p>
+<h3 id="操作">操作</h3>
+<pre><code class="language-mermaid">flowchart LR
+    C[&quot;M 個 client connections&quot;] --&gt;|&quot;驗證、限流、heartbeat&quot;| G[&quot;Connection gateway&quot;]
+    G --&gt;|&quot;attach / detach&quot;| R[&quot;Session registry&quot;]
+    R --&gt;|&quot;路由到 owner shard&quot;| W[&quot;PTY worker shard&quot;]
+    W --&gt;|&quot;管理 N 個 sessions&quot;| D[&quot;PTY driver / reactor&quot;]
+    D --&gt;|&quot;每份 bytes 讀一次&quot;| L[&quot;Bounded shared output log&quot;]
+    L --&gt;|&quot;reference fan-out&quot;| Q[&quot;Per-client bounded queues&quot;]
+    Q --&gt;|&quot;WebSocket / stream&quot;| C
+    L --&gt;|&quot;需要 snapshot 時解析一次&quot;| E[&quot;Terminal emulator state&quot;]
+</code></pre>
+<p>四層責任：</p>
+<ol>
+<li><code>Connection gateway</code>
+   - 管 TLS、HTTP/WebSocket、auth、heartbeat、connection rate limit。
+   - 不直接擁有 child process。</li>
+<li><code>Session registry</code>
+   - 維護 <code>connection_id → session_id → worker_shard</code>。
+   - 決定一個 client 是 observer 還是 active input owner。</li>
+<li><code>PTY worker</code>
+   - 擁有 PTY handles、child lifecycle、read/write、resize 與 output ordering。
+   - worker crash 的 blast radius 由 sharding 控制。</li>
+<li><code>Terminal state / fan-out</code>
+   - raw relay 只保存 bounded replay bytes。
+   - 需要 late join、snapshot 或多 client resync 時，才維護 server-side emulator state。</li>
+</ol>
+<h3 id="預期結果">預期結果</h3>
+<p>系統容量可以分別回答：</p>
+<ul>
+<li>gateway 可以承受多少 <code>M</code>？</li>
+<li>worker 可以承受多少 <code>N</code>？</li>
+<li>fan-out policy 可以承受多少 <code>F</code>？</li>
+<li>哪一層需要 terminal emulation？</li>
+</ul>
+<p>任何一個答案都不再被 library 名稱代替。</p>
+<h2 id="步驟-2-step-2-依-source-hot-path-選-pty-driver">步驟 2 (Step 2) — 依 source hot path 選 PTY driver</h2>
+<h3 id="目的_1">目的</h3>
+<p>從實際 I/O 與 lifecycle 成本選 driver，不以「Rust」、「Tokio」或「Microsoft」名稱推斷效能。</p>
+<h3 id="操作_1">操作</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Source fact</th>
+<th>對高負載的含義</th>
+<th>適用判斷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>microsoft/node-pty</code></td>
+<td>Unix 把 nonblocking FD 交給 Node <code>tty.ReadStream</code>；每個 child 另開 native exit-wait thread。Windows 每個 PTY 建 <code>Worker</code> 排空 ConPTY output。</td>
+<td>Unix bytes path 可共用 libuv reactor；lifecycle 仍有 O(N) threads。Windows 多一個 O(N) V8 worker 成本。</td>
+<td>Node.js 應用的成熟起點；Windows 大量 sessions 必須實測 thread、RSS 與 close storm。</td>
+</tr>
+<tr>
+<td><code>replit/ruspty</code></td>
+<td>master FD 直接交給 Node stream；每個 child 有 waiter thread；每個 chunk 經 synthetic EOF detector。</td>
+<td>bytes path 不逐 chunk 跨 N-API；exit thread 與 <code>Buffer.concat/indexOf</code> 仍會隨 N、B 增長。</td>
+<td>想保留 Node stream 形狀並採 Rust native core；不等於無 thread 的 mux。</td>
+</tr>
+<tr>
+<td><code>portable-pty</code></td>
+<td>API 是 blocking <code>Read/Write</code>；Unix 暴露 <code>as_raw_fd()</code>；examples 使用 reader thread。</td>
+<td>library 不強迫特定 runtime。簡單用法會 O(N) reader threads；高 N Unix 可以由 caller 自行接 reactor。</td>
+<td>Rust control plane 的薄 driver；高連線能力由 caller 的 reactor、reaper 與 fan-out 決定。</td>
+</tr>
+<tr>
+<td><code>node-rust-pty</code></td>
+<td>每個 <code>PtyHandle</code> 建 bounded command channel、dedicated command thread 與 4-worker Tokio runtime；<code>dispatch_output</code> 對每 session clone bytes；建構時有兩個 read loops。</td>
+<td>runtime state 與 clone amplification 都在 hot path；「用了 Tokio」沒有消除 blocking I/O 與 O(F) copies。</td>
+<td>研究 source smell 與 experimental multiplexer；不作 production scale baseline。</td>
+</tr>
+<tr>
+<td><code>get-pty-output</code></td>
+<td>一次 <code>exec</code> 建 PTY、child、outer worker thread 與 reader thread；以 <code>BufReader::lines()</code> 收集一次性 output。</td>
+<td>成本按 command invocations 放大，且不是 interactive session API。</td>
+<td>CI／命令彩色輸出 helper；排除 server-side interactive PTY。</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source evidence：</p>
+<ul>
+<li><a href="../../tmp/external/microsoft-node-pty/src/unixTerminal.ts#L105"><code>node-pty</code> Unix stream 與 write queue</a></li>
+<li><a href="../../tmp/external/microsoft-node-pty/src/unix/pty.cc#L149"><code>node-pty</code> per-child exit waiter</a></li>
+<li><a href="../../tmp/external/microsoft-node-pty/src/windowsConoutConnection.ts#L31"><code>node-pty</code> Windows per-PTY Worker</a></li>
+<li><a href="../../tmp/external/replit-ruspty/src/lib.rs#L305"><code>ruspty</code> FD handoff 與 waiter</a></li>
+<li><a href="../../tmp/external/replit-ruspty/syntheticEof.ts#L28"><code>ruspty</code> synthetic EOF per-chunk scan</a></li>
+<li><code>portable-pty::MasterPty</code></li>
+<li><a href="../../tmp/external/node-rust-pty/src/pty/handle.rs#L97"><code>node-rust-pty::PtyHandle::new</code></a></li>
+<li><a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs#L450"><code>node-rust-pty::dispatch_output</code></a></li>
+<li><a href="../../tmp/external/get-pty-output/src/exec.rs#L11"><code>get-pty-output</code> async outer thread</a></li>
+<li><a href="../../tmp/external/get-pty-output/src/unix.rs#L70"><code>get-pty-output</code> line reader</a></li>
+</ul>
+<h3 id="預期結果_1">預期結果</h3>
+<p>選型輸出包含明確限制，例如：</p>
+<pre><code class="language-text">Node + Unix + 中等 N
+└── microsoft/node-pty
+    ├── libuv 處理 bytes readiness
+    ├── 應用層補 bounded fan-out
+    └── benchmark O(N) exit threads
+
+Rust + Unix + 高 N 研究
+└── portable-pty
+    ├── 用 library 建立與控制 PTY
+    ├── caller 將 raw FD 接入 nonblocking reactor
+    └── caller 自行實作 reaper、queue 與 session registry
+</code></pre>
+<h2 id="步驟-3-step-3-讓輸出只讀一次只解析一次">步驟 3 (Step 3) — 讓輸出只讀一次、只解析一次</h2>
+<h3 id="目的_2">目的</h3>
+<p>避免 <code>B × F</code> 的 byte copy、decode 與 ANSI parse 放大，也避免未附著 client 時仍無限累積。</p>
+<h3 id="操作_2">操作</h3>
+<p>採用 single-owner output pipeline：</p>
+<pre><code class="language-text">PTY master FD ready
+└── owner worker 讀一個 chunk
+    ├── append 到 session bounded replay log
+    ├── optional: emulator.apply(chunk) 一次
+    └── 發佈 immutable chunk reference + sequence number
+        ├── client A queue
+        ├── client B queue
+        └── recorder queue
+</code></pre>
+<p>語言無關的 pseudo code：</p>
+<pre><code class="language-text">on_pty_readable(session):
+    chunk = read(session.master)
+    if chunk.is_empty:
+        close_session_after_drain()
+        return
+
+    item = session.output_log.append_bounded(chunk)
+    if session.needs_snapshot:
+        session.emulator.apply(item.bytes)
+
+    for client in session.attachments:
+        if not client.queue.try_push(item.reference):
+            client.require_resync(item.sequence)
+</code></pre>
+<p>必要規則：</p>
+<ol>
+<li><code>output_log</code> 必須有 byte 或 time 上限，淘汰最舊資料時更新 earliest sequence。</li>
+<li>client queue 保存 immutable chunk reference，不為每個 client 建完整 output clone。</li>
+<li>terminal emulator 只在 server 需要 snapshot、late join 或協作 cursor state 時啟用。</li>
+<li>不可任意丟掉 chunk 中段；它可能切在 UTF-8 code point 或 ANSI sequence 中間。</li>
+<li>input path 保持 ordered single writer；多人協作時明確定義 active writer 或序列化政策。</li>
+</ol>
+<p><code>node-rust-pty</code> 的反例是
+<a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs#L450"><code>dispatch_output</code></a>：
+它先 <code>to_vec()</code>，再對每個 session <code>clone()</code> 並 extend 到各自的 <code>Vec&lt;u8&gt;</code>，而
+<a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs#L201"><code>read_from_session</code></a>
+又 clone 整個 buffer 後 clear。這是 O(B × F) allocation 的具體來源。</p>
+<h3 id="預期結果_2">預期結果</h3>
+<ul>
+<li>raw PTY bytes 的讀取與可選 ANSI parsing 都跟 <code>B</code> 成正比，而不是跟 <code>B × F</code> 成正比。</li>
+<li>記憶體上限可由 <code>N × R + M × Q</code> 明確推導。</li>
+<li>client attach/detach 不會改變 PTY owner，也不會建立第二個 reader race 同一 FD。</li>
+</ul>
+<h2 id="步驟-4-step-4-讓慢用戶端只影響自己">步驟 4 (Step 4) — 讓慢用戶端只影響自己</h2>
+<h3 id="目的_3">目的</h3>
+<p>建立真正的 <code>反壓 (backpressure)</code>，避免一個 slow consumer 拖垮同 session、同 worker 或整個 process。</p>
+<h3 id="操作_3">操作</h3>
+<p>每個 client 設一個 <code>Q</code> byte 上限與 high/low watermark，queue 滿時只允許三種顯式政策：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>適用情境</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Disconnect</code></td>
+<td>raw relay、不能可靠重建畫面</td>
+<td>關閉 slow client；PTY 與其他 clients 繼續。</td>
+</tr>
+<tr>
+<td><code>Replay then resync</code></td>
+<td>有 bounded output log</td>
+<td>丟棄 client queue reference，從仍保留的 sequence 重新 replay；超出 replay window 就 disconnect。</td>
+</tr>
+<tr>
+<td><code>Snapshot resync</code></td>
+<td>server 維護 terminal emulator state</td>
+<td>丟棄增量 queue，送一份 screen snapshot 與新的 sequence，再繼續增量。</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要因單一 slow client 直接 <code>pause()</code> 整個 PTY。只有下列條件成立時才暫停 owner read：</p>
+<ul>
+<li>所有有價值的 consumers 都已達 high watermark；或</li>
+<li>系統政策明確要求 child output 必須無損，且願意讓 kernel PTY buffer 對 child 施加阻塞。</li>
+</ul>
+<p><code>microsoft/node-pty</code> 有
+<a href="../../tmp/external/microsoft-node-pty/src/terminal.ts#L79"><code>pause()/resume()</code> 與 experimental flow-control messages</a>，
+但這只控制整個 socket，不是 per-client credit protocol。它是可用 primitive，不是完整的
+multi-client backpressure policy。</p>
+<p>input 也要有界：</p>
+<ul>
+<li>限制單次 paste size。</li>
+<li>限制每 connection 的 input rate。</li>
+<li>對同 session 的多 writers 明確選 owner，或在 session owner 內序列化。</li>
+<li><code>node-pty</code> 的 <a href="../../tmp/external/microsoft-node-pty/src/unixTerminal.ts#L316"><code>CustomWriteStream</code></a>
+會把 write 加入 <code>_writeQueue</code>，來源中沒有 queue byte 上限；外層仍需 admission 與 rate limit。</li>
+</ul>
+<h3 id="預期結果_3">預期結果</h3>
+<ul>
+<li>每個 client 的最壞記憶體成本不超過 <code>Q</code> 加協定 overhead。</li>
+<li>slow client 事件會增加 <code>resync_total</code> 或 <code>disconnect_slow_consumer_total</code>，不會只表現成 RSS 上升。</li>
+<li>child 被 backpressure 阻塞時，有 session-level metric 與 timeout 可觀察。</li>
+</ul>
+<h2 id="步驟-5-step-5-控制-spawnexitresize-storm">步驟 5 (Step 5) — 控制 spawn、exit、resize storm</h2>
+<h3 id="目的_4">目的</h3>
+<p>bytes path 很快仍可能被 lifecycle churn 擊穿；建立 PTY 與 child、等待退出、清理 handles 都不是免費。</p>
+<h3 id="操作_4">操作</h3>
+<ol>
+<li><code>Spawn admission</code>
+   - 分別限制全域、tenant 與 worker shard 的 active sessions。
+   - 限制 concurrent spawn，而非只限制最終 N。
+   - burst 超限時排入 bounded admission queue 或立即拒絕。</li>
+<li><code>Process reaping</code>
+   - <code>node-pty</code> 與 <code>ruspty</code> 的 source 都是 per-child waiter thread；先把它列入 N 成本。
+   - 自家高 N Unix driver 可評估 central <code>SIGCHLD</code>／pidfd／kqueue process watcher，但這是 caller design，
+     不是五個 libraries 已提供的共同功能。
+   - Windows 需要評估 registered waits 或集中管理 process handles；不要反覆 poll 每個 child。</li>
+<li><code>Resize coalescing</code>
+   - resize 是 last-write-wins state；只需套用目前最新 rows/cols。
+   - 在 benchmark 前不固定 debounce 毫秒數，由 UI event rate 與 latency SLO 決定。</li>
+<li><code>Exit drain</code>
+   - 分開 <code>process exited</code>、<code>PTY output drained</code> 與 <code>session closed</code> 三個狀態。
+   - <code>ruspty</code> 的 synthetic EOF 與 <code>node-pty</code> Windows 1-second drain 都證明 exit event 不等於 output 已完整。</li>
+<li><code>Sharding</code>
+   - 一個 worker process 擁有一組 sessions；到達 resource budget 後停止接新 sessions。
+   - worker crash 只影響該 shard；registry 可標記 sessions terminated，不假裝無縫恢復 child。</li>
+</ol>
+<p>Source evidence：</p>
+<ul>
+<li><a href="../../tmp/external/microsoft-node-pty/src/unix/pty.cc#L149"><code>node-pty::SetupExitCallback</code></a></li>
+<li><a href="../../tmp/external/replit-ruspty/src/lib.rs#L321"><code>ruspty</code> child waiter 與 synthetic EOF</a></li>
+<li><code>portable-pty</code> blocking <code>Child::wait</code></li>
+<li><code>portable-pty</code> Windows <code>Future::poll</code> 會 spawn waiter thread</li>
+<li><a href="../../tmp/external/microsoft-node-pty/src/windowsConoutConnection.ts#L12"><code>node-pty</code> Windows output drain interval</a></li>
+</ul>
+<h3 id="預期結果_4">預期結果</h3>
+<ul>
+<li>spawn/exit storm 不會把 main event loop 或單一 global queue 卡死。</li>
+<li>active、spawning、draining、closed session 各有明確狀態與數量。</li>
+<li>resize storm 不會為已過期尺寸執行同等數量的 syscalls。</li>
+</ul>
+<h2 id="步驟-6-step-6-把-child-process-當成隔離邊界">步驟 6 (Step 6) — 把 child process 當成隔離邊界</h2>
+<h3 id="目的_5">目的</h3>
+<p>PTY 會執行真實程式；高連線只放大未隔離 child 對 CPU、memory、process count、filesystem 與 network 的風險。</p>
+<h3 id="操作_5">操作</h3>
+<ul>
+<li>每個 tenant／session 設 CPU、memory、process count、open files 與 wall-time quota。</li>
+<li>child environment 使用 allowlist；cwd 與 executable path 在 admission 時驗證。</li>
+<li>不讓 PTY worker 持有不必要的高權限 FD 或 secrets。</li>
+<li>將 command execution 與 gateway 分 process；gateway 不直接 fork untrusted shell。</li>
+<li>shutdown 時對整個 process group／job object 操作，避免只殺 outer shell 留下 descendants。</li>
+<li>sandbox failure 必須 fail closed；不要把 warning 當成隔離成功。</li>
+</ul>
+<p><code>replit/ruspty</code> 的本地來源明確說明其
+<a href="../../tmp/external/replit-ruspty/src/sandbox.rs#L1"><code>ptrace sandbox</code></a>
+「不是為 security 而設，只是防止 accident」。因此不能把 <code>sandbox: true</code> 當成 production
+security boundary。</p>
+<h3 id="預期結果_5">預期結果</h3>
+<ul>
+<li>單一 session 的 runaway process 受 quota 限制。</li>
+<li>gateway compromise 與 child compromise 不會自然成為同一個 blast radius。</li>
+<li>security posture 來自 OS isolation 與 policy，不來自 library 名稱。</li>
+</ul>
+<h2 id="步驟-7-step-7-用相同-workload-驗證而不是猜容量">步驟 7 (Step 7) — 用相同 workload 驗證，而不是猜容量</h2>
+<h3 id="目的_6">目的</h3>
+<p>把「可能高效能」轉成可重現的 evidence，並分辨 idle concurrency、throughput、fan-out 與 churn。</p>
+<h3 id="操作_6">操作</h3>
+<h4 id="71-必要指標">7.1 必要指標</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capacity</td>
+<td><code>pty_sessions_active</code>、<code>client_connections_active</code>、<code>attachments_active</code></td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>RSS、CPU、thread count、FD／handle count、child count</td>
+</tr>
+<tr>
+<td>I/O</td>
+<td>PTY input/output bytes、read/write syscalls、bytes per chunk</td>
+</tr>
+<tr>
+<td>Queues</td>
+<td>replay-log bytes、per-client queue bytes、admission queue depth</td>
+</tr>
+<tr>
+<td>Backpressure</td>
+<td>PTY paused duration、slow-client disconnects、resyncs、dropped attachments</td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td>spawn p50/p95/p99、exit-to-drain latency、close failures、orphan processes</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Node event-loop lag 或 reactor loop latency、worker queue wait</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="72-壓測矩陣">7.2 壓測矩陣</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>固定條件</th>
+<th>改變變數</th>
+<th>要找的瓶頸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idle concurrency</td>
+<td>無 output 的相同 shell</td>
+<td><code>N</code></td>
+<td>每 session RSS、threads、FD、spawn latency</td>
+</tr>
+<tr>
+<td>Output throughput</td>
+<td>固定 chunk pattern</td>
+<td><code>N</code>、每 session bytes/s</td>
+<td>CPU、B、queue growth、child blocked time</td>
+</tr>
+<tr>
+<td>Fan-out</td>
+<td>1 個相同 PTY output</td>
+<td><code>F</code></td>
+<td>clone／parse amplification、M queues</td>
+</tr>
+<tr>
+<td>Slow consumer</td>
+<td>其他 clients 正常</td>
+<td>1 個 client drain rate</td>
+<td>Q 上限、resync／disconnect 是否生效</td>
+</tr>
+<tr>
+<td>Spawn/exit storm</td>
+<td>短命令</td>
+<td>concurrent spawn rate</td>
+<td>event-loop lag、waiter threads、cleanup</td>
+</tr>
+<tr>
+<td>Resize storm</td>
+<td>相同 session</td>
+<td>resize events/s</td>
+<td>coalescing、syscall rate、output artifacts</td>
+</tr>
+<tr>
+<td>Mixed workload</td>
+<td>idle + noisy + slow clients</td>
+<td>N、M、F</td>
+<td>shard fairness 與 noisy-neighbor 隔離</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="73-比較規則">7.3 比較規則</h4>
+<ul>
+<li>同一 OS、硬體、shell、command、terminal size、output pattern、duration 與 connection protocol。</li>
+<li>warm-up、sample count 與 failure policy 相同。</li>
+<li>報告完整 latency distribution，不只 average。</li>
+<li>分開 cold spawn 與 steady-state I/O。</li>
+<li>紀錄 source snapshot identity；<code>portable-pty</code> 本地 copy 沒有 upstream commit metadata，
+  只能記 <code>Cargo.toml</code> version 與本地 content state。</li>
+</ul>
+<h3 id="預期結果_6">預期結果</h3>
+<p>每個 capacity statement 都能寫成：</p>
+<pre><code class="language-text">在 &lt;OS / hardware / snapshot / workload / queue policy&gt; 下，
+當 N=&lt;...&gt;、M=&lt;...&gt;、F=&lt;...&gt; 時，
+觀察到 &lt;throughput / p99 / RSS / thread / drop policy result&gt;。
+</code></pre>
+<p>在這個句型填不完整前，只能保留為 design hypothesis。</p>
+<h2 id="五個函式庫的-scale-verdict">五個函式庫的 scale verdict</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>能直接提供</th>
+<th>系統仍要補</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>microsoft/node-pty</code></td>
+<td>成熟 Node PTY API、Unix libuv I/O、Windows ConPTY bridge</td>
+<td>bounded fan-out、admission、sharding、session registry、capacity benchmark</td>
+<td>Node 應用預設起點；Windows N 成本需單獨量。</td>
+</tr>
+<tr>
+<td><code>replit/ruspty</code></td>
+<td>Rust native spawn + Node stream FD handoff、drain-aware exit</td>
+<td>waiter scaling、bounded fan-out、security isolation、platform coverage</td>
+<td>Node/Rust bridge 候選；不是 turnkey high-connection server。</td>
+</tr>
+<tr>
+<td><code>portable-pty</code></td>
+<td>跨平台同步 PTY traits、Unix raw FD access</td>
+<td>reactor、reaper、network gateway、buffers、fan-out、metrics</td>
+<td>自家 Rust architecture 最可塑的 driver。</td>
+</tr>
+<tr>
+<td><code>node-rust-pty</code></td>
+<td>大量實驗 API、session／VDOM／worker prototype</td>
+<td>hot-path 整合、移除 duplicate readers、bounded buffers、Windows dependency、benchmark</td>
+<td>學習反例與 prototype；不作 production baseline。</td>
+</tr>
+<tr>
+<td><code>get-pty-output</code></td>
+<td>一次性命令 + PTY-colored output</td>
+<td>所有 interactive session 與 connection lifecycle</td>
+<td>只用於 command capture，不用於大量互動連線。</td>
+</tr>
+</tbody>
+</table></div>
+<p>單一函式庫深入來源：</p>
+<ul>
+<li><a href="2026-07-25-microsoft-node-pty-concepts.html"><code>microsoft/node-pty</code> concepts</a> /
+  <a href="../microsoft-node-pty/README.html">source analysis</a></li>
+<li><a href="2026-07-25-replit-ruspty-concepts.html"><code>replit/ruspty</code> concepts</a> /
+  <a href="../replit-ruspty/README.html">source analysis</a></li>
+<li><a href="2026-07-25-portable-pty-concepts.html"><code>portable-pty</code> concepts</a> /
+  <a href="../portable-pty/README.html">source analysis</a></li>
+<li><a href="2026-07-25-node-rust-pty-concepts.html"><code>node-rust-pty</code> concepts</a> /
+  <a href="../node-rust-pty/README.html">source analysis</a></li>
+<li><a href="2026-07-25-get-pty-output-concepts.html"><code>get-pty-output</code> concepts</a> /
+  <a href="../get-pty-output/README.html">source analysis</a></li>
+</ul>
+<h2 id="不變量-invariants">不變量 (Invariants)</h2>
+<ol>
+<li><code>PTY session != client connection</code>。</li>
+<li>一個 PTY master 只有一個 ordered reader owner。</li>
+<li>每個長期 queue 都有 byte 上限與 overflow policy。</li>
+<li>一份 output 最多做一次 server-side terminal parse。</li>
+<li>一個 slow client 不得造成其他 clients 的 queue 無界成長。</li>
+<li>exit event、output drained 與 resources released 是三個不同狀態。</li>
+<li>capacity 必須來自相同 workload benchmark，不從語言或 async runtime 推定。</li>
+<li>security boundary 必須由 OS isolation 與 quota 定義。</li>
+</ol>
+<h2 id="驗收清單-acceptance-checklist">驗收清單 (Acceptance Checklist)</h2>
+<ul>
+<li>[ ] 已記錄 <code>N</code>、<code>M</code>、<code>F</code> 與 B/Q/R buffer budget。</li>
+<li>[ ] PTY driver 的 per-session thread／task／handle 成本已由 source 或 measurement 確認。</li>
+<li>[ ] output pipeline 是 read-once、optional parse-once、reference fan-out。</li>
+<li>[ ] slow client 有 disconnect、replay 或 snapshot resync policy。</li>
+<li>[ ] spawn、exit、resize storm 有 bounded admission 與 coalescing。</li>
+<li>[ ] child 有 CPU、memory、process、FD、time quota。</li>
+<li>[ ] metrics 能看見 queue、backpressure、drain 與 orphan。</li>
+<li>[ ] benchmark 使用相同 workload，沒有以未量測固定數字當 capacity fact。</li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

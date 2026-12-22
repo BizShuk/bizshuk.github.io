@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="portable-pty 源碼分析 (Source Analysis)" />
+  <title>portable-pty 源碼分析 (Source Analysis) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/portable-pty/README.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>portable-pty 源碼分析 (Source Analysis)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-reading-steps">閱讀步驟 (Reading Steps)</a><ul><li><a href="#步驟-1-從-traits-進入">步驟 1 — 從 traits 進入</a></li><li><a href="#步驟-2-追-platform-backend">步驟 2 — 追 platform backend</a></li><li><a href="#步驟-3-選-caller-integration">步驟 3 — 選 caller integration</a></li></ul></li><li><a href="#核心資料流-data-flow">核心資料流 (Data flow)</a></li><li><a href="#原始碼覆蓋-source-coverage">原始碼覆蓋 (Source Coverage)</a></li><li><a href="#逐檔導覽-file-by-file">逐檔導覽 (File-by-file)</a><ul><li><a href="#srclibrs1-200-公開-api-與-trait">src/lib.rs:1-200 — 公開 API 與 trait</a></li><li><a href="#srcunixrs-unix-backend">src/unix.rs — Unix backend</a></li><li><a href="#srcwinconptyrs-srcwinpsuedoconrs-windows-conpty">src/win/conpty.rs + src/win/psuedocon.rs — Windows ConPTY</a></li><li><a href="#srcwinpsuedoconrs117-122-invalid_handle_value-防呆">src/win/psuedocon.rs:117-122 — INVALID_HANDLE_VALUE 防呆</a></li><li><a href="#srcwinmodrs-winchildpoll-警告">src/win/mod.rs — WinChild::poll 警告</a></li><li><a href="#srccmdbuilderrs-command-builder">src/cmdbuilder.rs — Command builder</a></li><li><a href="#srcserialrs-serial-port-邊角">src/serial.rs — Serial port (邊角)</a></li><li><a href="#examplesbashrs-interactive-shell-pattern">examples/bash.rs — interactive shell pattern</a></li><li><a href="#exampleswhoamirs-short-lived-警語">examples/whoami.rs — short-lived 警語</a></li><li><a href="#exampleswhoami_asyncrs-async-唯一示範">examples/whoami_async.rs — async 唯一示範</a></li><li><a href="#examplesnarrowrs-ci-工具">examples/narrow.rs — CI 工具</a></li></ul></li><li><a href="#高負載判讀-scale-interpretation">高負載判讀 (Scale Interpretation)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="portable-pty-源碼分析-source-analysis">portable-pty 源碼分析 (Source Analysis)</h1>
+<blockquote>
+<p>對應概念: <a href="../specs/2026-07-25-portable-pty-concepts.html"><code>../specs/2026-07-25-portable-pty-concepts.md</code></a></p>
+</blockquote>
+<p>本檔是 <code>pty/tmp/external/portable-pty/</code>
+內 source files 的逐檔分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：本地 <code>Cargo.toml</code> 是 <code>version = 0.9.0</code>；目錄沒有巢狀 <code>.git</code>，upstream commit
+無法由此 snapshot 確認。</p>
+<h2 id="閱讀步驟-reading-steps">閱讀步驟 (Reading Steps)</h2>
+<h3 id="步驟-1-從-traits-進入">步驟 1 — 從 traits 進入</h3>
+<ul>
+<li>目的：先掌握 platform-independent contract。</li>
+<li>操作：讀 <code>src/lib.rs</code> 的 <code>PtySystem</code>、<code>MasterPty</code>、<code>SlavePty</code> 與 <code>Child</code>。</li>
+<li>預期結果：知道 sync driver 的 ownership、EOF 與 lifecycle。</li>
+</ul>
+<h3 id="步驟-2-追-platform-backend">步驟 2 — 追 platform backend</h3>
+<ul>
+<li>目的：比較 Unix FD 與 Windows ConPTY handle model。</li>
+<li>操作：依目標平台讀 <code>src/unix.rs</code> 或 <code>src/win/*</code>，再用 examples 確認 call order。</li>
+<li>預期結果：看見 blocking I/O、raw-FD extension 與 Windows wait 行為。</li>
+</ul>
+<h3 id="步驟-3-選-caller-integration">步驟 3 — 選 caller integration</h3>
+<ul>
+<li>目的：決定低 N threading 或高 N reactor 研究路徑。</li>
+<li>操作：把 reader、writer、child wait、replay 與 connection fan-out 放回 caller architecture。</li>
+<li>預期結果：把 library 當 PTY driver，不把 examples 當唯一 scale strategy。</li>
+</ul>
+<h2 id="核心資料流-data-flow">核心資料流 (Data flow)</h2>
+<pre><code class="language-text">openpty(size)
+  ├── Unix (src/unix.rs):
+  │     libc::openpty -&gt; (master_fd, slave_fd)
+  │     兩者 fcntl(FD_CLOEXEC)
+  ├── Windows (src/win/conpty.rs + psuedocon.rs):
+  │     Pipe::new()  // stdin (parent write)
+  │     Pipe::new()  // stdout (parent read)
+  │     PsuedoCon::new(COORD, stdin.read, stdout.write)
+  │       → CreatePseudoConsole(size, hInput, hOutput, flags, &amp;hpc)
+  ↓
+spawn_command(cmd)
+  ├── Unix:
+  │     cmd.stdin(slave).stdout(slave).stderr(slave)
+  │     unsafe pre_exec:
+  │       ├── reset signal handlers
+  │       ├── sigprocmask(SIG_SETMASK, empty)
+  │       ├── setsid() + ioctl(TIOCSCTTY, 0)
+  │       ├── close_random_fds()  // 走 /dev/fd 關掉所有 ≥3 fd
+  │       └── umask() (optional)
+  │     Command::spawn
+  ├── Windows:
+  │     STARTUPINFOEXW + ProcThreadAttributeList(1)
+  │       UpdateProcThreadAttribute(PSEUDOCONSOLE, hpc)
+  │     CreateProcessW(EXTENDED_STARTUPINFO_PRESENT,
+  │                    hStdInput = INVALID_HANDLE_VALUE, ...)
+  ↓
+讀: try_clone_reader()  // dup(2) master fd,Box&lt;dyn Read + Send&gt;
+寫: take_writer()       // 唯一一次,Drop 時寫 \n + VEOF
+</code></pre>
+<h2 id="原始碼覆蓋-source-coverage">原始碼覆蓋 (Source Coverage)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source group</th>
+<th>檔案</th>
+<th>在資料流中的角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公開 abstraction</td>
+<td><code>src/lib.rs</code></td>
+<td><code>PtySystem</code>、<code>PtyPair</code>、master/slave、child、size 與 exit status</td>
+</tr>
+<tr>
+<td>Command construction</td>
+<td><code>src/cmdbuilder.rs</code></td>
+<td>argv、environment、cwd、login shell、Unix search path、Windows quoting</td>
+</tr>
+<tr>
+<td>Unix backend</td>
+<td><code>src/unix.rs</code></td>
+<td><code>openpty</code>、pre-exec、blocking Read/Write、resize、FD cleanup</td>
+</tr>
+<tr>
+<td>Serial backend</td>
+<td><code>src/serial.rs</code></td>
+<td>serial port 版 <code>MasterPty</code>、read timeout 與 unplug lifecycle</td>
+</tr>
+<tr>
+<td>Windows backend</td>
+<td><code>src/win/conpty.rs</code>、<code>mod.rs</code>、<code>psuedocon.rs</code>、<code>procthreadattr.rs</code></td>
+<td>ConPTY pipes、process attributes、child wait／kill、dynamic API loading</td>
+</tr>
+<tr>
+<td>Interactive example</td>
+<td><code>examples/bash.rs</code></td>
+<td>blocking reader 與 writer threads 的簡單 integration</td>
+</tr>
+<tr>
+<td>Short-command examples</td>
+<td><code>examples/whoami.rs</code>、<code>whoami_async.rs</code>、<code>narrow.rs</code></td>
+<td>drain ordering、EOF、<code>smol::unblock</code> 與固定寬度 command capture</td>
+</tr>
+<tr>
+<td>Build metadata</td>
+<td><code>Cargo.toml</code></td>
+<td>crate version、workspace dependencies、platform gates</td>
+</tr>
+<tr>
+<td>License</td>
+<td><code>LICENSE.md</code></td>
+<td>MIT redistribution terms</td>
+</tr>
+</tbody>
+</table></div>
+<p>這個 snapshot 共 14 個非 <code>.git</code> source／metadata files；上表逐一涵蓋。</p>
+<h2 id="逐檔導覽-file-by-file">逐檔導覽 (File-by-file)</h2>
+<h3 id="srclibrs1-200-公開-api-與-trait"><code>src/lib.rs:1-200</code> — 公開 API 與 trait</h3>
+<ul>
+<li>5 個 public traits：<code>MasterPty</code> / <code>SlavePty</code> / <code>Child</code> / <code>ChildKiller</code> / <code>PtySystem</code></li>
+<li>1 個 struct：<code>PtyPair { pub slave, pub master }</code> — <code>slave 在前才能先 drop</code></li>
+<li>1 個 type alias:<code>NativePtySystem</code> (Unix → <code>UnixPtySystem</code>,Windows → <code>ConPtySystem</code>)</li>
+<li>1 個 factory:<code>native_pty_system() -&gt; Box&lt;dyn PtySystem + Send&gt;</code></li>
+<li><code>MasterPty::take_writer</code> 單次 — Unix 用 <code>RefCell&lt;bool&gt;</code>,Windows 用 <code>Option::take()</code></li>
+<li><code>Child</code> trait 本身要求 <code>Send</code>；<code>spawn_command</code> 回傳的 trait object 額外要求
+  <code>Send + Sync</code>。<code>MasterPty</code> trait object 只要求 <code>Send</code>。</li>
+<li><code>WinChild</code> 額外實作 <code>std::future::Future</code> (但 poll 每次 spawn thread — <code>src/win/mod.rs</code>)</li>
+<li>公開 export:<code>cmdbuilder</code> / <code>unix</code> / <code>win</code>(gated) / <code>serial</code></li>
+<li>Unix <code>ChildKiller</code> 預設:SIGHUP → 5 段 50ms grace → SIGKILL</li>
+</ul>
+<h3 id="srcunixrs-unix-backend"><code>src/unix.rs</code> — Unix backend</h3>
+<ul>
+<li><code>openpty(size)</code> 走 <code>libc::openpty</code>,拿到 (master_fd, slave_fd),兩者 <code>FD_CLOEXEC</code></li>
+<li><code>UnixSlavePty::spawn_command</code> 用 <code>cmd.pre_exec(...)</code> 設定:</li>
+<li>reset SIGCHLD/SIGHUP/SIGINT/SIGQUIT/SIGTERM/SIGALRM</li>
+<li><code>sigprocmask(SIG_SETMASK, empty)</code></li>
+<li><code>setsid()</code> + <code>ioctl(TIOCSCTTY, 0)</code> (若 <code>controlling_tty</code> flag)</li>
+<li><code>close_random_fds()</code> — 走 <code>/dev/fd</code> 關掉所有 ≥3 fd<ul>
+<li>註解:模仿 macOS <code>POSIX_SPAWN_CLOEXEC_DEFAULT</code></li>
+<li>解決 Big Sur Cocoa fd 漏給子行程、Linux GNOME 殼擴充 fd 漏</li>
+</ul>
+</li>
+<li><code>umask()</code>(若 cmd 有設)</li>
+<li><code>PtyFd</code> impl <code>Read</code>:<code>EIO</code> 翻譯成 <code>Ok(0)</code> (EOF)</li>
+<li><code>resize</code>: 1 個 <code>ioctl(TIOCSWINSZ)</code> syscall, kernel 對 foreground process group 送 <code>SIGWINCH</code></li>
+<li><code>try_clone_reader</code>:<code>self.fd.try_clone()</code> = <code>dup(2)</code>,回 <code>Box&lt;dyn Read + Send&gt;</code> (Send but not Sync)</li>
+<li><code>take_writer</code>:Clone fd + 包 <code>UnixMasterWriter</code>,drop 時 <code>tcgetattr</code> + <code>\n</code> + VEOF</li>
+<li><code>process_group_leader</code>:<code>tcgetpgrp(fd)</code></li>
+<li><code>get_termios</code>:<code>nix::sys::termios::tcgetattr</code></li>
+<li><code>tty_name</code>:<code>ttyname_r</code> + 64 KiB exponential buffer + macOS <code>ERANGE</code> workaround</li>
+<li>全部 read 都是<code>阻塞</code> — 沒有 O_NONBLOCK</li>
+<li>無 <code>poll</code>/<code>select</code>/<code>epoll</code> 整合</li>
+</ul>
+<h3 id="srcwinconptyrs-srcwinpsuedoconrs-windows-conpty"><code>src/win/conpty.rs</code> + <code>src/win/psuedocon.rs</code> — Windows ConPTY</h3>
+<ul>
+<li><code>ConPtySystem::openpty</code> 建兩個匿名 pipe + <code>PsuedoCon::new</code></li>
+<li>Flags:<code>PSUEDOCONSOLE_INHERIT_CURSOR | PSEUDOCONSOLE_RESIZE_QUIRK | PSEUDOCONSOLE_WIN32_INPUT_MODE</code></li>
+<li><code>RESIZE_QUIRK</code> 是 Windows 1903 workaround</li>
+<li><code>WIN32_INPUT_MODE</code> 切換 VT-input → Windows console input records</li>
+<li><code>master</code> 與 <code>slave</code> 共用 <code>Arc&lt;Mutex&lt;Inner&gt;&gt;</code> (Windows 不同於 Unix 的 distinct fds)</li>
+<li><code>Inner</code> 含 <code>PsuedoCon</code>, <code>readable</code>, <code>writable: Option&lt;FileDescriptor&gt;</code>, <code>size</code></li>
+<li><code>take_writer</code> 用 <code>Option::take()</code></li>
+<li><code>load_conpty()</code> 先試 <code>kernel32.dll</code>,再試 sideloaded <code>conpty.dll</code></li>
+<li>評論:「We prefer sideloaded ... so that we don't try to proceed and do something crazy」</li>
+<li>用於 Windows &lt; 1809 fallback</li>
+<li>若 kernel32 缺 export 直接 panic("Windows 10 October 2018 or newer is required")</li>
+</ul>
+<h3 id="srcwinpsuedoconrs117-122-invalid_handle_value-防呆"><code>src/win/psuedocon.rs:117-122</code> — INVALID_HANDLE_VALUE 防呆</h3>
+<ul>
+<li><code>hStdInput = hStdOutput = hStdError = INVALID_HANDLE_VALUE</code></li>
+<li>註解:防止 daemon 化時,子行程把輸出寫到繼承的 log file 而不是新開的 PTY</li>
+<li>這是 wezterm-mux-server 真實撞過的 bug</li>
+</ul>
+<h3 id="srcwinmodrs-winchildpoll-警告"><code>src/win/mod.rs</code> — <code>WinChild::poll</code> 警告</h3>
+<ul>
+<li><code>poll()</code> 若 child 還在 active，<code>每次都 spawn 一個 thread</code> 跑 <code>WaitForSingleObject</code></li>
+<li>評論建議：server 級應用<code>不要</code>直接用 <code>Future</code> impl，改用 dedicated thread <code>child.wait()</code></li>
+<li>範例 <code>whoami_async.rs</code> 示範 <code>smol::unblock(move || child.wait())</code> 模式</li>
+</ul>
+<h3 id="srccmdbuilderrs-command-builder"><code>src/cmdbuilder.rs</code> — Command builder</h3>
+<ul>
+<li><code>CommandBuilder { args, envs, cwd, [umask], controlling_tty }</code></li>
+<li><code>EnvEntry { is_from_base_env, preferred_key, value }</code> — 區分 caller-set vs inherited</li>
+<li><code>new_default_prog()</code> 建空 args(用於 serial port)</li>
+<li><code>env_remove</code> / <code>env_clear</code> / <code>get_env</code> 透過 BTreeMap</li>
+<li>Windows key 小寫化(<code>map_key</code>)</li>
+<li><code>as_command</code> (Unix):<code>search_path</code> (X_OK checks vs cwd + PATH) 找執行檔</li>
+<li><code>is_default_prog()</code> 走 <code>login shell</code> with <code>argv[0] = -basename</code></li>
+<li><code>cmd.env_clear()</code> 再 add <code>SHELL</code> + 所有 EnvEntry</li>
+<li><code>cmdline</code> (Windows):<code>Vec&lt;u16&gt;</code> UTF-16,自寫 <code>append_quoted</code> 從 rust-subprocess 借來</li>
+<li><code>environment_block</code>:Windows <code>LPWSTR</code> env block</li>
+<li><code>set_controlling_tty(false)</code> 唯一公開 knob 跳過 <code>TIOCSCTTY</code></li>
+<li>註解連結 Flatpak #3697 / #3285 — portal 跨容器干擾</li>
+</ul>
+<h3 id="srcserialrs-serial-port-邊角"><code>src/serial.rs</code> — Serial port (邊角)</h3>
+<ul>
+<li><code>SerialTty</code> 走 <code>serial2::SerialPort::open</code> 開真實 serial port</li>
+<li>預設 9600 baud / 8/N/1 / XonXoff</li>
+<li><code>50ms read timeout</code> 是 the only documented concurrency hazard:<blockquote>
+<p>"The timeout needs to be rather short because, at least on Windows, a read with a long
+timeout will block a concurrent write from happening. In wezterm we tend to have a thread
+looping on read while writes happen occasionally from the gui thread."</p>
+</blockquote>
+</li>
+<li><code>SerialChild::wait()</code> loop <code>read_cd()</code> 每 5s,unplug 觸發 return</li>
+<li><code>try_wait()</code> 永遠回 <code>None</code></li>
+<li><code>kill()</code> no-op</li>
+<li>唯讀 serial port:<code>CommandBuilder::new_default_prog()</code> 因為沒 process 要 spawn</li>
+<li><code>Reader</code> 工廠:Unix <code>self-poll</code> 避 busy loop (serial2 設 fd 為 nonblocking),Windows 靠 50ms timeout</li>
+</ul>
+<h3 id="examplesbashrs-interactive-shell-pattern"><code>examples/bash.rs</code> — interactive shell pattern</h3>
+<ul>
+<li>一 thread per PTY 跑 blocking read</li>
+<li>另一 thread 處理 input stream</li>
+<li>main thread:stdin.read_line → tx.send(input)</li>
+<li>canonical 模式</li>
+</ul>
+<h3 id="exampleswhoamirs-short-lived-警語"><code>examples/whoami.rs</code> — short-lived 警語</h3>
+<ul>
+<li>
+<blockquote>
+<p>"Read the output in another thread. This is important because it is easy to encounter a</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>situation where read/write buffers fill and block either your process or the spawned process."</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>"It is important to take the writer even if you don't send anything to its stdin so that EOF</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>can be generated, otherwise you risk deadlocking yourself."</p>
+</blockquote>
+</li>
+<li>macOS quirk:<code>thread::sleep(20ms)</code> before drop writer — WTF 級的 kernel race</li>
+<li>
+<blockquote>
+<p>"Take care to drop the master after our processes are done, as some platforms get unhappy</p>
+</blockquote>
+</li>
+<li>
+<blockquote>
+<p>if it is dropped sooner than that."</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="exampleswhoami_asyncrs-async-唯一示範"><code>examples/whoami_async.rs</code> — async 唯一示範</h3>
+<ul>
+<li><code>smol::unblock</code> 把每個 sync 呼叫包到 blocking thread pool</li>
+<li>同一觀念適用 <code>tokio::task::spawn_blocking</code></li>
+</ul>
+<h3 id="examplesnarrowrs-ci-工具"><code>examples/narrow.rs</code> — CI 工具</h3>
+<ul>
+<li>固定 24x80 跑 <code>--help</code></li>
+<li>用於 wezterm doc build automation 限制寬度</li>
+</ul>
+<h2 id="高負載判讀-scale-interpretation">高負載判讀 (Scale Interpretation)</h2>
+<ul>
+<li><code>Source fact</code>：API 是 blocking <code>Read/Write</code>，library 不內建 async runtime。</li>
+<li><code>Source fact</code>：examples 用 reader thread；Unix <code>MasterPty</code> 另暴露 <code>as_raw_fd()</code>。</li>
+<li><code>Source fact</code>：<code>WinChild::poll</code> 在 pending 時 spawn waiter thread。</li>
+<li><code>Design inference</code>：低 N 可用 blocking threads；高 N Unix 可由 caller 將 nonblocking raw
+  FD 接 central reactor，並另外設計 process reaper。</li>
+<li><code>Benchmark required</code>：thread-per-session 與 reactor 兩種 integration 的 N、B、latency、
+  stack/RSS 與 close behavior。</li>
+</ul>
+<p>完整系統設計見
+<a href="../specs/2026-07-26-high-load-high-connections.html"><code>高負載與大量連線的 PTY 架構</code></a>。</p>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li>全部路徑皆位於 <code>pty/tmp/external/portable-pty/</code></li>
+<li>此 copy 沒有 nested git metadata；行號以本地 <code>version = 0.9.0</code> content 為基準</li>
+<li>概念摘要見 <code>pty/docs/specs/2026-07-25-portable-pty-concepts.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

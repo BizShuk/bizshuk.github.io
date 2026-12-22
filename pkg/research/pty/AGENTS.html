@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="PTY 函式庫研究 — 技術脈絡 (Technical Context)" />
+  <title>PTY 函式庫研究 — 技術脈絡 (Technical Context) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/AGENTS.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>PTY 函式庫研究 — 技術脈絡 (Technical Context)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#專案結構-project-structure">專案結構 (Project Structure)</a></li><li><a href="#技術棧-tech-stack">技術棧 (Tech Stack)</a></li><li><a href="#關鍵決策-key-decisions">關鍵決策 (Key Decisions)</a><ul><li><a href="#決策一-源碼-snapshot-唯讀且凍結-commit">決策一: 源碼 snapshot 唯讀且凍結 commit</a></li><li><a href="#決策二-portable-pty-沒有-upstream-commit-identity">決策二: portable-pty/ 沒有 upstream commit identity</a></li><li><a href="#決策三-文件分四層各層-ownership-不重疊">決策三: 文件分四層，各層 ownership 不重疊</a></li><li><a href="#決策四-區分-pty-driver-與-terminal-emulator">決策四: 區分 PTY driver 與 terminal emulator</a></li><li><a href="#決策五-三種主張分級標示不得互相冒充">決策五: 三種主張分級標示，不得互相冒充</a></li></ul></li><li><a href="#模組對應-module-mapping">模組對應 (Module Mapping)</a></li><li><a href="#開發指南-development-guide">開發指南 (Development Guide)</a><ul><li><a href="#前置需求-prerequisites">前置需求 (Prerequisites)</a></li><li><a href="#建置-build">建置 (Build)</a></li><li><a href="#測試-test">測試 (Test)</a></li><li><a href="#部署-deploy">部署 (Deploy)</a></li></ul></li><li><a href="#慣例-conventions">慣例 (Conventions)</a></li></ul>
+      </details>
+<h1 id="pty-函式庫研究-技術脈絡-technical-context">PTY 函式庫研究 — 技術脈絡 (Technical Context)</h1>
+<p>本檔記錄本研究的結構、分層 ownership 與撰寫規則。五個函式庫的對照表與選型決策樹在
+<a href="index.html">README.md</a>；文件導覽在 <a href="docs/README.html">docs/README.md</a>；術語單一定義來源在
+<a href="docs/terminology.html">docs/terminology.md</a>。</p>
+<h2 id="專案結構-project-structure">專案結構 (Project Structure)</h2>
+<pre><code class="language-tree">pty/
+├── README.md                  # 5 函式庫對照表、選型決策樹、容量摘要
+├── AGENTS.md                  # 本檔
+├── README.todo                # 待辦
+├── docs/
+│   ├── README.md              # 文件導覽與三條閱讀路徑
+│   ├── terminology.md         # 術語單一定義來源
+│   ├── pty-libraries.md       # 橫向對照與選型 (跨 library 差異)
+│   ├── specs/                 # 概念層: 5 份 per-module concepts + 1 份高負載架構
+│   ├── memory/                # 已驗證修正、證據與被否決的假設
+│   └── &lt;pty_module&gt;/          # 分析層: 5 個資料夾, 各 1 份源碼逐檔 walk
+└── tmp/
+    ├── INDEX.md               # snapshot 身分與驗證指令
+    └── external/              # 5 個唯讀源碼 snapshot
+</code></pre>
+<h2 id="技術棧-tech-stack">技術棧 (Tech Stack)</h2>
+<ul>
+<li>Language: Markdown（純研究文件，本 repo 不產出可執行程式碼）</li>
+<li>研究對象: TypeScript + C++ addon（<code>node-pty</code>）、Rust + napi-rs（<code>ruspty</code>、
+  <code>node-rust-pty</code>、<code>get-pty-output</code>）、純 Rust（<code>portable-pty</code>）</li>
+<li>Build tool: 無。<code>tmp/external/</code> 的 snapshot 不在此建置</li>
+<li>圖表: Mermaid 與 fenced <code>text</code> 決策樹</li>
+</ul>
+<h2 id="關鍵決策-key-decisions">關鍵決策 (Key Decisions)</h2>
+<h3 id="決策一-源碼-snapshot-唯讀且凍結-commit">決策一: 源碼 snapshot 唯讀且凍結 commit</h3>
+<p><code>tmp/external/</code> 四個目錄是 depth-1 nested clone，本研究<code>不執行 git pull</code>，理由是文件
+大量引用具體行號，upstream 前進會讓所有 source line reference 漂移。snapshot 身分
+（commit 或版本號）由 tmp/INDEX.md 單一記錄。</p>
+<h3 id="決策二-portable-pty-沒有-upstream-commit-identity">決策二: <code>portable-pty/</code> 沒有 upstream commit identity</h3>
+<p>它只是 <code>wezterm</code> 的 <code>pty/</code> 子 crate 的 source copy，沒有 nested <code>.git</code>。對它執行
+<code>git -C</code> 會<code>向上找到 research repo</code>，取到的是無關的 commit——這是本研究最容易誤判的
+一個陷阱。更新時必須重新匯入並另外保存 upstream commit。</p>
+<h3 id="決策三-文件分四層各層-ownership-不重疊">決策三: 文件分四層，各層 ownership 不重疊</h3>
+<p><code>橫向對照</code>（<code>docs/pty-libraries.md</code>）只放跨 library 差異與選型；<code>概念層</code>
+（<code>docs/specs/*-concepts.md</code>）放 abstraction、資料流與設計意圖，不重複逐檔 walk；
+<code>分析層</code>（<code>docs/&lt;pty_module&gt;/README.md</code>）放 source coverage、hot path 與行號；
+<code>系統設計</code>（<code>docs/specs/2026-07-26-high-load-high-connections.md</code>）放 N/M/F 容量模型。
+同一事實只寫在一層，其餘層以相對連結指過去。</p>
+<h3 id="決策四-區分-pty-driver-與-terminal-emulator">決策四: 區分 PTY driver 與 terminal emulator</h3>
+<p><code>resize</code> 是 PTY driver 能力；ANSI parsing、screen grid 與 scrollback 是 terminal
+emulator 能力。五個函式庫<code>都不是</code>完整 terminal emulator，也不提供 multi-client
+connection gateway。混稱兩者會使選型結論失效。</p>
+<h3 id="決策五-三種主張分級標示不得互相冒充">決策五: 三種主張分級標示，不得互相冒充</h3>
+<p><code>Source fact</code> 必須能以相對連結回到 <code>tmp/external/*</code>；<code>Design inference</code> 是推論；
+<code>Benchmark required</code> 是尚未量測。後兩者<code>不得寫成已量測容量</code>。</p>
+<h2 id="模組對應-module-mapping">模組對應 (Module Mapping)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>研究對象 (Library)</th>
+<th>概念層 (Concepts)</th>
+<th>分析層 (Source Walk)</th>
+<th>Snapshot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>microsoft/node-pty</code></td>
+<td><code>docs/specs/2026-07-25-microsoft-node-pty-concepts.md</code></td>
+<td><code>docs/microsoft-node-pty/README.md</code></td>
+<td><code>tmp/external/microsoft-node-pty/</code></td>
+</tr>
+<tr>
+<td><code>@replit/ruspty</code></td>
+<td><code>docs/specs/2026-07-25-replit-ruspty-concepts.md</code></td>
+<td><code>docs/replit-ruspty/README.md</code></td>
+<td><code>tmp/external/replit-ruspty/</code></td>
+</tr>
+<tr>
+<td><code>portable-pty</code></td>
+<td><code>docs/specs/2026-07-25-portable-pty-concepts.md</code></td>
+<td><code>docs/portable-pty/README.md</code></td>
+<td><code>tmp/external/portable-pty/</code></td>
+</tr>
+<tr>
+<td><code>node-rust-pty</code></td>
+<td><code>docs/specs/2026-07-25-node-rust-pty-concepts.md</code></td>
+<td><code>docs/node-rust-pty/README.md</code></td>
+<td><code>tmp/external/node-rust-pty/</code></td>
+</tr>
+<tr>
+<td><code>get-pty-output</code></td>
+<td><code>docs/specs/2026-07-25-get-pty-output-concepts.md</code></td>
+<td><code>docs/get-pty-output/README.md</code></td>
+<td><code>tmp/external/get-pty-output/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>高負載與大量連線的容量模型跨所有 library，單獨由
+<code>docs/specs/2026-07-26-high-load-high-connections.md</code> 擁有。</p>
+<h2 id="開發指南-development-guide">開發指南 (Development Guide)</h2>
+<h3 id="前置需求-prerequisites">前置需求 (Prerequisites)</h3>
+<ul>
+<li>只讀文件不需任何工具</li>
+<li>要重跑 snapshot 驗證需要 <code>git</code> 與 <code>find</code></li>
+</ul>
+<h3 id="建置-build">建置 (Build)</h3>
+<p>無建置流程 (No build)。</p>
+<h3 id="測試-test">測試 (Test)</h3>
+<p>無自動化測試 (No automated test)。snapshot 完整性以 tmp/INDEX.md
+「驗證 (Verification)」章節的指令人工確認。</p>
+<h3 id="部署-deploy">部署 (Deploy)</h3>
+<p>未偵測到部署設定 (No deployment config detected)。</p>
+<h2 id="慣例-conventions">慣例 (Conventions)</h2>
+<ul>
+<li>語言: 繁體中文 + English terminology；章節標題採「中文 (English)」形式。</li>
+<li>不使用粗體，強調一律用反引號。</li>
+<li><code>specs/</code> 檔名採 <code>YYYY-MM-DD-&lt;topic&gt;.md</code>；per-module concepts 的 topic 為
+  <code>&lt;module&gt;-concepts</code>。</li>
+<li>引用源碼一律用相對連結指向 <code>tmp/external/*</code>，並附行號；不寫絕對路徑。</li>
+<li>新增第六個函式庫時: 建 snapshot → 補 <code>tmp/INDEX.md</code> 一列 → 寫 concepts →
+  寫 source walk → 更新 <code>docs/pty-libraries.md</code> 對照表與 <code>README.md</code> 決策樹。</li>
+<li>數量描述（檔數、MB）由 <code>tmp/INDEX.md</code> 單一擁有，其餘文件不複述。</li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

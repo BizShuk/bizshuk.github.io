@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2026-07-25 — node-rust-pty 概念 (Concepts)" />
+  <title>2026-07-25 — node-rust-pty 概念 (Concepts) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/specs/2026-07-25-node-rust-pty-concepts.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>2026-07-25 — node-rust-pty 概念 (Concepts)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</a><ul><li><a href="#步驟-1-step-1-找出實際-composition-root">步驟 1 (Step 1) — 找出實際 composition root</a></li><li><a href="#步驟-2-step-2-追-session-fan-out">步驟 2 (Step 2) — 追 session fan-out</a></li><li><a href="#步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</a></li></ul></li><li><a href="#公開抽象-public-abstraction">公開抽象 (Public abstraction)</a></li><li><a href="#效能策略-performance-strategies">效能策略 (Performance strategies)</a></li><li><a href="#高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="2026-07-25-node-rust-pty-概念-concepts">2026-07-25 — node-rust-pty 概念 (Concepts)</h1>
+<p>本檔抽出 <a href="../node-rust-pty/README.html"><code>node-rust-pty</code> source analysis</a>
+中的高階概念，不含逐檔原始碼分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：<code>HEAD = a142016fc296</code>。本檔分析本地 snapshot，不代表 upstream 最新狀態。</p>
+<h2 id="閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</h2>
+<h3 id="步驟-1-step-1-找出實際-composition-root">步驟 1 (Step 1) — 找出實際 composition root</h3>
+<ul>
+<li>目的：分辨公開 ambition 與真正串起來的 runtime path。</li>
+<li>操作：從
+  <a href="../../tmp/external/node-rust-pty/src/pty/handle.rs#L97"><code>PtyHandle::new</code></a>
+  追 command channel、<code>PtyMultiplexer::new</code>、command handler thread 與 background reader。</li>
+<li>預期結果：確認一個 handle 同時建立 dedicated thread、4-worker runtime 與兩個 read loops。</li>
+</ul>
+<h3 id="步驟-2-step-2-追-session-fan-out">步驟 2 (Step 2) — 追 session fan-out</h3>
+<ul>
+<li>目的：定位 output bytes 的配置放大。</li>
+<li>操作：追
+  <a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs#L470"><code>read_and_dispatch</code></a>、
+  <a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs#L450"><code>dispatch_output</code></a> 與
+  <a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs#L201"><code>read_from_session</code></a>。</li>
+<li>預期結果：看到 read chunk 先配置，再為每個 session clone，讀出時又 clone whole buffer。</li>
+</ul>
+<h3 id="步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</h3>
+<ul>
+<li>目的：避免把 Tokio、DashMap 或 VDOM 的存在當成 performance evidence。</li>
+<li>操作：將 blocking channel send、duplicate reader、unbounded session buffers、Windows missing
+  dependency 與 unfinished emulator 對照
+  <a href="2026-07-26-high-load-high-connections.html">共同容量模型</a>。</li>
+<li>預期結果：把此 snapshot 視為 prototype 與 source-smell 教材，不作 production capacity baseline。</li>
+</ul>
+<h2 id="公開抽象-public-abstraction">公開抽象 (Public abstraction)</h2>
+<p>最大且最複雜的一個。<code>src/pty/handle.rs:1-50</code> 給出 JS 端主要介面 (<code>PtyHandle</code>):</p>
+<pre><code class="language-rust">struct PtyHandle {
+  multiplexer: Arc&lt;TokioMutex&lt;PtyMultiplexer&gt;&gt;,
+  shutdown_sender: broadcast::Sender&lt;()&gt;,
+  command_sender: crossbeam_channel::Sender&lt;PtyCommand&gt;,  // bounded(100)
+  worker: Arc&lt;PtyWorker&gt;,
+}
+</code></pre>
+<p>JS API 包含 30+ async 方法,每個都是 5s timeout 的 oneshot 往返:</p>
+<pre><code class="language-ts">new PtyHandle(env) -&gt; Promise&lt;PtyHandle&gt;
+pty.read()            // 5s timeout
+pty.write(data)       // 5s timeout
+pty.resize(cols, rows)
+pty.execute(cmd)
+pty.createSession()  / sendToSession(id, data)  / broadcast(data)
+pty.mergeSessions(ids) / splitSession(id)
+pty.startWorker(data, callback)  // 啟用 TCP-forwarder PtyWorker
+</code></pre>
+<p>「Virtual DOM-based rendering」涉及 3 個 VDOM 相關的 napi class:<code>PtyRenderer</code>、<code>Emulator</code>、<code>Renderer</code>,
+但 <code>docs/TerminalEmulationRequiredChanges.md</code> 自承尚未整合。</p>
+<h2 id="效能策略-performance-strategies">效能策略 (Performance strategies)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>機制</th>
+<th>出處</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>雙 read loop 平行</td>
+<td><code>PtyMultiplexer::new</code> + <code>PtyHandle::new</code> 各跑一個,會 race 同 fd</td>
+<td><code>multiplexer.rs</code> 與 <code>handle.rs</code></td>
+</tr>
+<tr>
+<td><code>tokio</code> runtime 嵌入</td>
+<td>napi 提供的 + 自建 4-worker runtime</td>
+<td><code>Cargo.toml</code> <code>napi</code> <code>tokio_rt</code></td>
+</tr>
+<tr>
+<td><code>vte</code> parser</td>
+<td>low-level ANSI parser,但回呼大多 no-op</td>
+<td><code>Cargo.toml</code> + <code>pty/emulator.rs</code></td>
+</tr>
+<tr>
+<td>跨 session 廣播 fan-out</td>
+<td><code>DashMap&lt;u32, PtySession&gt;</code> 複製每個 read 給每個 session (N 倍放大)</td>
+<td><code>multiplexer.rs:dispatch_output</code></td>
+</tr>
+<tr>
+<td><code>crossbeam_channel::bounded(100)</code></td>
+<td>命令容量有上限，但 async method 使用 blocking <code>send()</code>；滿時會阻塞呼叫所在 runtime thread</td>
+<td><code>handle.rs</code></td>
+</tr>
+<tr>
+<td><code>PtyWorker</code> TCP forwarder</td>
+<td>把 PTY 資料透過 TCP push,搭配 ThreadsafeFunction</td>
+<td><code>worker/pty_worker.rs</code></td>
+</tr>
+<tr>
+<td><code>serial_test</code> + <code>criterion</code></td>
+<td>併發 + 基準測試</td>
+<td><code>Cargo.toml</code> dev-deps</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</h2>
+<ol>
+<li><code>單一 command dispatcher</code> — bounded(100) crossbeam channel + dedicated receiver thread；
+   commands 依序接收。async methods 在 <code>.send()</code> queue 滿時先 blocking，5 秒 result timeout
+   並不涵蓋 blocked send 的時間。</li>
+<li><code>每個 PtyHandle 4-worker Tokio runtime + dedicated thread + 2 read tasks</code> — memory 與 scheduling 成本
+   顯著高於其他函式庫。</li>
+<li><code>O(F) session buffer copy</code> — <code>dispatch_output</code> 對每個 session clone 同一 chunk，各 session
+   <code>Vec&lt;u8&gt;</code> 沒有 byte 上限。</li>
+<li><code>VDOM 未形成 terminal state</code> — main emulator callbacks 大多是 no-op，沒有可驗證的 cell grid、
+   scrollback 或 snapshot path。</li>
+<li><code>2 個 read loops</code> — <code>PtyMultiplexer::new</code> 與 <code>PtyHandle::new</code> 都呼叫同一 process 的
+   <code>read_and_dispatch</code>，可能競爭 bytes 與 lock。</li>
+<li><code>Render side effect</code> — renderer 走 stdout <code>print!</code>，不是明確的 JS output contract。</li>
+<li><code>Windows dependency gap</code> — <code>platform/windows.rs</code> 引用 <code>winpty</code>，<code>Cargo.toml</code> 沒有宣告。</li>
+<li><code>重複 abstraction</code> — 多個 output-handler／multiplexer 類型使 actual hot path 難以證明。</li>
+</ol>
+<blockquote>
+<p>瓶頸結論：此 snapshot 的 actual path 同時存在 blocking operations、duplicate readers、
+per-session unbounded buffers 與 O(F) copies。這些 source facts 足以排除它作為本研究的
+production baseline，但不能在沒有相同 benchmark 時宣稱它比所有其他 library 慢多少。
+<code>docs/TerminalEmulationRequiredChanges.md</code> 也把 terminal emulation 列為待完成工作。</p>
+</blockquote>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li><code>pty/tmp/external/node-rust-pty/src/lib.rs</code></li>
+<li><code>pty/tmp/external/node-rust-pty/src/pty/{mod, handle, multiplexer, command_handler, commands,
+  emulator, pty_renderer, output_handler}.rs</code></li>
+<li><code>pty/tmp/external/node-rust-pty/src/platform/{mod, linux, macos, windows, unsupported}.rs</code></li>
+<li><code>pty/tmp/external/node-rust-pty/src/worker/{mod, pty_worker}.rs</code></li>
+<li><code>pty/tmp/external/node-rust-pty/src/virtual_dom/{mod, renderer, state, diff, input_handler,
+  key_state, styles, virtual_dom}.rs</code></li>
+<li><code>pty/tmp/external/node-rust-pty/docs/ArchitectureAndFeatures.md</code> + <code>TerminalEmulationRequiredChanges.md</code></li>
+<li>詳細逐檔分析見 <code>pty/docs/node-rust-pty/README.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

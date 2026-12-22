@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="5.1.0 效能報告, 優化與日誌 (Performance Reporting, Optimization and Logging)" />
+  <title>5.1.0 效能報告, 優化與日誌 (Performance Reporting, Optimization and Logging) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/5.1.0-performance-and-logging.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>5.1.0 效能報告, 優化與日誌 (Performance Reporting, Optimization and Logging)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-160-秒快速檢查">步驟 1 (Step 1)：60 秒快速檢查</a></li><li><a href="#步驟-2-step-2建立歷史報告">步驟 2 (Step 2)：建立歷史報告</a></li><li><a href="#步驟-3-step-3深入剖析">步驟 3 (Step 3)：深入剖析</a></li><li><a href="#步驟-4-step-4優化與-ab-驗證">步驟 4 (Step 4)：優化與 A/B 驗證</a></li><li><a href="#步驟-5-step-5設定-journald">步驟 5 (Step 5)：設定 journald</a></li><li><a href="#步驟-6-step-6logrotate-與轉發">步驟 6 (Step 6)：logrotate 與轉發</a></li><li><a href="#步驟-7-step-7容量與告警">步驟 7 (Step 7)：容量與告警</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="510-效能報告-優化與日誌-performance-reporting-optimization-and-logging">5.1.0 效能報告, 優化與日誌 (Performance Reporting, Optimization and Logging)</h1>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p>效能工作有三個不可跳過的階段：<code>量測 (Measure)</code> → <code>定位 (Localize)</code> →
+<code>驗證 (Verify)</code>。缺少任何一段就會變成「調了一堆參數但說不出改善多少」。</p>
+<p>定位採用 <code>USE 方法</code>：對每一項資源檢查三件事。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>資源 (Resource)</th>
+<th>使用率 (Utilization)</th>
+<th>飽和度 (Saturation)</th>
+<th>錯誤 (Errors)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td><code>%usr</code>、<code>%sys</code></td>
+<td>run queue 長度、PSI cpu</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>used / available</td>
+<td>swap 進出、PSI memory</td>
+<td>OOM kill</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td><code>%util</code></td>
+<td><code>aqu-sz</code>、await、PSI io</td>
+<td>I/O error</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>bps / pps</td>
+<td>drop、backlog</td>
+<td><code>ip -s link</code> errors</td>
+</tr>
+</tbody>
+</table></div>
+<p>日誌是效能與故障診斷的共同基礎設施。現代系統以 <code>journald</code> 為中心，
+<code>rsyslog</code> 負責轉發到集中式平台，<code>logrotate</code> 負責處理仍寫入檔案的傳統程式。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<ul>
+<li><code>load average</code>：過去 1/5/15 分鐘的可執行<code>加上不可中斷</code>的平均程序數；Linux 的
+  load <code>包含 D 狀態</code>，因此高 load 不必然是 CPU 忙碌。</li>
+<li><code>PSI</code>：Pressure Stall Information，<code>/proc/pressure/</code> 提供的資源停滯百分比，
+  比 load average 更能直接指出瓶頸。</li>
+<li><code>USE 方法</code>：Utilization、Saturation、Errors 三件事的系統化檢查法。</li>
+<li><code>sar</code>：<code>sysstat</code> 套件的歷史效能報告工具。</li>
+<li><code>perf</code>：kernel 內建的取樣式剖析器。</li>
+<li><code>flame graph</code>：把取樣堆疊聚合成的視覺化火焰圖，用於找出熱點函式。</li>
+<li><code>journald</code>：<code>systemd</code> 的結構化日誌服務，以二進位檔存放並帶有 metadata 欄位。</li>
+<li><code>logrotate</code>：輪替、壓縮與清除傳統日誌檔的排程工具。</li>
+</ul>
+<h2 id="步驟-1-step-160-秒快速檢查">步驟 1 (Step 1)：60 秒快速檢查</h2>
+<p><code>執行目的：</code> 用一組固定指令在一分鐘內縮小問題範圍。</p>
+<pre><code class="language-bash">uptime                       # load average 趨勢
+dmesg -T | tail -20          # OOM、I/O error、硬體錯誤
+vmstat 1 5                   # r/b 欄位、si/so（swap）、cpu 分佈
+mpstat -P ALL 1 3            # 個別 CPU；單核滿載代表單執行緒瓶頸
+pidstat -u 1 3               # 哪個程序吃 CPU
+iostat -xz 1 3               # 每個裝置的 await、%util、aqu-sz
+free -h                      # available 才是可用量，不是 free
+sar -n DEV 1 3               # 網路吞吐
+top -o %CPU
+cat /proc/pressure/{cpu,memory,io}
+</code></pre>
+<p>判讀要點：<code>vmstat</code> 的 <code>r</code> 持續大於 CPU 核心數代表 CPU 飽和；<code>b</code> 大於 0 代表程序
+卡在 I/O；<code>si/so</code> 非零代表 swap 活動；<code>iostat</code> 的 <code>%util</code> 接近 100 且 <code>await</code> 遠高於
+<code>svctm</code> 代表磁碟飽和。PSI 的 <code>some avg10</code> 超過 10% 就值得追查。</p>
+<p><code>預期結果：</code> 你能指出瓶頸落在 CPU、記憶體、磁碟、網路四者中的哪一個。</p>
+<h2 id="步驟-2-step-2建立歷史報告">步驟 2 (Step 2)：建立歷史報告</h2>
+<p><code>執行目的：</code> 讓「昨天半夜到底發生什麼事」能被回溯，而不是等問題重現。</p>
+<pre><code class="language-bash">sudo apt install sysstat
+sudo sed -i 's/^ENABLED=.*/ENABLED=&quot;true&quot;/' /etc/default/sysstat
+sudo systemctl enable --now sysstat sysstat-collect.timer sysstat-summary.timer
+
+# 提高取樣頻率並延長保存（預設 10 分鐘一次、保存 7 天）
+sudo sed -i 's|^HISTORY=.*|HISTORY=28|' /etc/sysstat/sysstat
+systemctl list-timers | grep sysstat
+</code></pre>
+<p>事後查詢：</p>
+<pre><code class="language-bash">sar -u -f /var/log/sysstat/sa15                 # 15 日的 CPU
+sar -r -s 02:00:00 -e 04:00:00                  # 指定時段的記憶體
+sar -d -p                                       # 磁碟，顯示裝置名稱
+sar -q                                          # run queue 與 load
+sar -n DEV,EDEV,TCP,ETCP                        # 網路吞吐與錯誤
+</code></pre>
+<p>補充工具：<code>atop</code>（可回放整台機器的歷史快照，含已結束的程序）、
+<code>node_exporter</code> + Prometheus + Grafana（跨主機的長期趨勢與告警）。</p>
+<p><code>預期結果：</code> <code>sar -u</code> 能列出過去數週的每 10 分鐘資料；發生事件後不需重現即可分析。</p>
+<h2 id="步驟-3-step-3深入剖析">步驟 3 (Step 3)：深入剖析</h2>
+<p><code>執行目的：</code> 在鎖定資源後，找出到底是哪一段程式碼或哪一個檔案造成的。</p>
+<pre><code class="language-bash"># CPU 熱點
+sudo perf top
+sudo perf record -F 99 -a -g -- sleep 30 &amp;&amp; sudo perf report --stdio
+# 火焰圖：perf script | stackcollapse-perf.pl | flamegraph.pl &gt; cpu.svg
+
+# I/O 來源
+sudo iotop -oPa                 # 依累計量排序，只顯示有 I/O 的程序
+sudo biolatency-bpfcc 10 1      # I/O 延遲分佈（bpfcc-tools）
+sudo biosnoop-bpfcc             # 逐筆 I/O 與其發起程序
+
+# 系統呼叫與延遲
+sudo strace -c -p &lt;PID&gt;         # 統計各 syscall 次數與耗時
+sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }'
+
+# 記憶體
+smem -rs uss -k | head          # USS 才是釋放該程序真正能回收的量
+sudo slabtop -o | head          # kernel slab 用量
+</code></pre>
+<p><code>預期結果：</code> 你能指名一個函式、一個檔案或一個 syscall 作為瓶頸來源，而不是停留在
+「CPU 高」的層級。</p>
+<h2 id="步驟-4-step-4優化與-ab-驗證">步驟 4 (Step 4)：優化與 A/B 驗證</h2>
+<p><code>執行目的：</code> 確認每一項變更確實有效，且只有一個變因。</p>
+<p>流程固定為五步：</p>
+<ol>
+<li>定義指標（p95 latency、throughput、開機時間、build 耗時）與固定 workload。</li>
+<li>量測 before，重複三次取中位數。</li>
+<li><code>只改一項</code>，優先用 runtime 方式（<code>sysctl -w</code>、<code>systemd-run</code>）。</li>
+<li>量測 after，同一 workload 同樣三次。</li>
+<li>有改善才持久化；沒有就還原並記錄「已驗證無效」。</li>
+</ol>
+<pre><code class="language-bash"># 範例：驗證 vm.swappiness 對 build 工作的影響
+sysctl vm.swappiness                                  # 記錄原值
+for i in 1 2 3; do /usr/bin/time -v make -j&quot;$(nproc)&quot; clean all 2&gt;&amp;1 | grep -E 'Elapsed|Maximum resident'; done
+sudo sysctl -w vm.swappiness=10
+for i in 1 2 3; do /usr/bin/time -v make -j&quot;$(nproc)&quot; clean all 2&gt;&amp;1 | grep -E 'Elapsed|Maximum resident'; done
+</code></pre>
+<p>常見有效的優化方向（依效益排序，仍需個案量測）：修正應用層的 N+1 查詢與缺失索引
+→ 調整並行度與連線池 → 換 I/O 排程器或儲存裝置 → 網路參數（見 6.1.0 章）
+→ kernel VM 參數。<code>不要</code>從最後一項開始。</p>
+<p><code>預期結果：</code> 你有一份表格記錄每項變更的 before/after 數字與是否保留。</p>
+<h2 id="步驟-5-step-5設定-journald">步驟 5 (Step 5)：設定 journald</h2>
+<p><code>執行目的：</code> 讓日誌在重開機後仍存在、有上限、不被單一程式灌爆。</p>
+<pre><code class="language-bash">sudo mkdir -p /var/log/journal &amp;&amp; sudo systemd-tmpfiles --create --prefix /var/log/journal
+sudo tee /etc/systemd/journald.conf.d/10-local.conf &lt;&lt;'EOF'
+[Journal]
+Storage=persistent
+Compress=yes
+SystemMaxUse=2G
+SystemMaxFileSize=200M
+MaxRetentionSec=30day
+RateLimitIntervalSec=30s
+RateLimitBurst=10000
+ForwardToSyslog=no
+EOF
+sudo systemctl restart systemd-journald
+journalctl --disk-usage
+</code></pre>
+<p><code>Storage=persistent</code> 是<code>最重要的一項</code>：預設 <code>auto</code> 在 <code>/var/log/journal</code> 不存在時
+只寫記憶體，重開機即失去所有診斷資訊（見 4.2 章）。</p>
+<p>查詢語法：</p>
+<pre><code class="language-bash">journalctl -u nginx -f                       # 追蹤單一 unit
+journalctl -p err -b --no-pager              # 本次開機的 error 以上
+journalctl --since '2026-09-08 03:00' --until '2026-09-08 04:00'
+journalctl -k -b -1                          # 上一次開機的 kernel 訊息
+journalctl _PID=1234 -o json-pretty          # 依結構化欄位過濾
+journalctl -u myapp -o cat | grep -c ERROR
+journalctl --vacuum-size=1G                  # 立即回收空間
+journalctl --verify                          # 檢查日誌完整性
+</code></pre>
+<p><code>預期結果：</code> <code>journalctl --list-boots</code> 列出多筆歷史開機；<code>--disk-usage</code> 不超過
+<code>SystemMaxUse</code>。</p>
+<h2 id="步驟-6-step-6logrotate-與轉發">步驟 6 (Step 6)：logrotate 與轉發</h2>
+<p><code>執行目的：</code> 控制傳統檔案型日誌的成長，並把日誌送到集中平台。</p>
+<pre><code class="language-bash">sudo tee /etc/logrotate.d/myapp &lt;&lt;'EOF'
+/var/log/myapp/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 appsvc adm
+    sharedscripts
+    postrotate
+        systemctl reload myapp &gt;/dev/null 2&gt;&amp;1 || true
+    endscript
+}
+EOF
+sudo logrotate -d /etc/logrotate.d/myapp     # -d 為 dry-run
+sudo logrotate -f /etc/logrotate.d/myapp     # 強制執行一次
+</code></pre>
+<p><code>copytruncate</code> 只在程式不支援重開檔案時使用，它有<code>遺失輪替瞬間寫入</code>的風險；
+能用 <code>postrotate</code> 發 reload 就不要用它。</p>
+<p>轉發到集中式平台：</p>
+<pre><code class="language-bash"># rsyslog 轉發（TCP，含本地佇列避免對端斷線時遺失）
+sudo tee /etc/rsyslog.d/50-forward.conf &lt;&lt;'EOF'
+$ActionQueueType LinkedList
+$ActionQueueFileName fwdq
+$ActionQueueMaxDiskSpace 1g
+$ActionResumeRetryCount -1
+*.* @@logs.example.com:514
+EOF
+sudo systemctl restart rsyslog
+</code></pre>
+<p><code>預期結果：</code> <code>/var/log/myapp/</code> 出現 <code>.1.gz</code> 輪替檔且數量不超過 <code>rotate</code> 設定；
+集中平台能查到本機的訊息。</p>
+<h2 id="步驟-7-step-7容量與告警">步驟 7 (Step 7)：容量與告警</h2>
+<pre><code class="language-bash">df -h &amp;&amp; df -i                       # 空間與 inode 都要看
+du -xh --max-depth=1 /var | sort -h  # 找出成長來源
+sudo ncdu -x /                       # 互動式
+find /var/log -type f -size +100M -exec ls -lh {} +
+</code></pre>
+<p>告警建議至少涵蓋：磁碟使用率 &gt; 85%、inode 使用率 &gt; 85%、
+<code>systemctl --failed</code> 非空、<code>/var/run/reboot-required</code> 存在、PSI <code>some avg60</code> 持續偏高。</p>
+<p><code>預期結果：</code> 磁碟寫滿前有充足反應時間；日誌本身不會成為填滿磁碟的原因。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>以 <code>load average</code> 判斷 CPU 忙碌，忽略 Linux 的 load 包含 <code>D</code> 狀態程序。</li>
+<li>看 <code>free</code> 欄位而非 <code>available</code>，誤以為記憶體不足（page cache 可被回收）。</li>
+<li>一次改多個參數，無法歸因哪一項有效。</li>
+<li>未設 <code>Storage=persistent</code>，故障重開機後失去所有現場證據。</li>
+<li>沒有 <code>logrotate</code> 或未設上限，日誌塞爆 <code>/var</code> 導致服務全面失敗。</li>
+<li>只優化系統參數，忽略應用層的查詢與演算法，收益差一個數量級。</li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

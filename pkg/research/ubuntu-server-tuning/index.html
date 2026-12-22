@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Ubuntu Server Tuning" />
+  <title>Ubuntu Server Tuning | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ubuntu-server-tuning/index.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>Ubuntu Server Tuning</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#業務領域-business-domains">業務領域 (Business Domains)</a><ul><li><a href="#主機盤點-host-audit">主機盤點 (Host Audit)</a></li><li><a href="#調校驗證-tuning-validation">調校驗證 (Tuning Validation)</a></li><li><a href="#維運風險-operations-risk">維運風險 (Operations Risk)</a></li></ul></li><li><a href="#領域關聯-domain-relationships">領域關聯 (Domain Relationships)</a></li><li><a href="#使用方式-usage">使用方式 (Usage)</a></li><li><a href="#改善建議-improvement-suggestions">改善建議 (Improvement Suggestions)</a></li><li><a href="#chapters">章節總覽</a></li></ul>
+      </details>
+<h1 id="ubuntu-server-tuning">Ubuntu Server Tuning</h1>
+<p>這是一份針對單一 Ubuntu 主機的 evidence-based performance tuning 研究，協助使用者在刪除 package、調整 kernel/system parameters 前，先理解功能、影響範圍、效能收益與 rollback risk。</p>
+<p>詳細研究與可執行步驟集中在 <a href="2026-08-03-ubuntu-performance-tuning.html"><code>docs/tutorials/2026-08-03-ubuntu-performance-tuning.md</code></a>；技術邊界與文件 ownership 見 <code>CLAUDE.md</code>。</p>
+<h2 id="業務領域-business-domains">業務領域 (Business Domains)</h2>
+<h3 id="主機盤點-host-audit">主機盤點 (Host Audit)</h3>
+<p>盤點 hardware、storage、boot path、active workload 與 package/service，建立 tuning 的 measurement baseline。</p>
+<p><code>領域流程 (Domain Flow):</code></p>
+<ol>
+<li>讀取本機狀態與既有設定。</li>
+<li>將觀測值對應到 package、system parameter 或 workload。</li>
+<li>產生可驗證的 candidate 與 rollback 方法。</li>
+</ol>
+<p><code>核心實體 (Key Entities):</code> Host Baseline、Package Candidate、Boot Critical Path、Workload Evidence</p>
+<p><code>相關處理器 (Related Handlers):</code> 未偵測到程式 handler；由 <code>docs/tutorials/</code> 研究文件與 shell commands 承載流程。</p>
+<hr />
+<h3 id="調校驗證-tuning-validation">調校驗證 (Tuning Validation)</h3>
+<p>每次只改一個變因，先做 runtime A/B test，再決定是否寫入 persistent configuration。成果以 boot time、RAM、I/O latency、PSI 與 workload p95/p99 判斷。</p>
+<p><code>領域流程 (Domain Flow):</code></p>
+<ol>
+<li>保存 before baseline。</li>
+<li>執行 reversible trial 或 APT simulation。</li>
+<li>進行同一 workload 的 after measurement。</li>
+<li>保留改善，或依 rollback procedure 還原。</li>
+</ol>
+<p><code>核心實體 (Key Entities):</code> Baseline、A/B Trial、Measurement、Rollback</p>
+<p><code>相關處理器 (Related Handlers):</code> <code>systemd-analyze</code>、<code>apt-get -s</code>、<code>vmstat</code>、<code>iostat</code>、PSI counters。</p>
+<hr />
+<h3 id="維運風險-operations-risk">維運風險 (Operations Risk)</h3>
+<p>研究特別區分 performance、capacity、security hardening 與 reliability。移除 <code>kdump</code> 可能增加可用 RAM，但會犧牲 kernel crash forensics；移除 <code>snapd</code> 可能影響 Ubuntu metapackage，而不等同於提升 runtime speed。</p>
+<p><code>領域流程 (Domain Flow):</code></p>
+<ol>
+<li>判斷變更是否影響 boot、network、storage 或故障診斷。</li>
+<li>先保留 configuration/data backup 與 package reinstall path。</li>
+<li>變更後驗證實際服務與 workload。</li>
+</ol>
+<p><code>核心實體 (Key Entities):</code> Impact Scope、Failure Mode、Recovery Path、Service Dependency</p>
+<p><code>相關處理器 (Related Handlers):</code> 未偵測到程式 handler；風險由每一項 tuning 的 rollback 區段定義。</p>
+<h2 id="領域關聯-domain-relationships">領域關聯 (Domain Relationships)</h2>
+<p><code>主機盤點 (Host Audit)</code> 產生 <code>Host Baseline</code>，輸入 <code>調校驗證 (Tuning Validation)</code>；驗證過程再交由 <code>維運風險 (Operations Risk)</code> 判斷是否可持久化。任何未經 measurement 的通用 tweak 都不會直接升級為 production recommendation。</p>
+<h2 id="使用方式-usage">使用方式 (Usage)</h2>
+<ol>
+<li>先閱讀 tutorial 的「本機基線」與「優先順序」。</li>
+<li>先執行 read-only baseline commands。</li>
+<li>對 package 使用 <code>apt-get -s</code>，對 service 使用 reversible stop/disable trial。</li>
+<li>對 kernel parameter 只做 runtime A/B test；確認結果後才寫入 <code>/etc/sysctl.d/</code> 或 boot configuration。</li>
+</ol>
+<h2 id="改善建議-improvement-suggestions">改善建議 (Improvement Suggestions)</h2>
+<ul>
+<li>[ ] 將 unused Ethernet interfaces 設為 Netplan <code>optional: true</code>，並以 reboot measurement 驗證 boot wait 是否消失。</li>
+<li>[ ] 決定 <code>kdump</code> 是否為必要 reliability capability；若不需要，停用後確認 <code>crashkernel</code> reservation 已解除。</li>
+<li>[ ] 以 Docker build 與實際 I/O workload A/B 測試 <code>zswap</code>、dirty writeback threshold 與 USB read-ahead。</li>
+<li>[ ] 優先評估 UAS-capable／SATA SSD 與 Docker high-write data placement。</li>
+</ul>
+<h2 id="chapters">章節總覽</h2>
+<p>共 1 章, 依章節編號排序.</p>
+<ol class="chapter-list">
+      <li><a href="2026-08-03-ubuntu-performance-tuning.html">Ubuntu 主機效能調校 (Ubuntu Performance Tuning)</a></li>
+</ol>
+    </article>
+    <footer>Research / ubuntu-server-tuning</footer>
+  </main>
+</body>
+</html>

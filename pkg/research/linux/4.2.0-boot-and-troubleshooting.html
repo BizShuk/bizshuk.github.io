@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="4.2.0 開機流程與故障排除 (Boot Procedures and Troubleshooting)" />
+  <title>4.2.0 開機流程與故障排除 (Boot Procedures and Troubleshooting) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/4.2.0-boot-and-troubleshooting.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>4.2.0 開機流程與故障排除 (Boot Procedures and Troubleshooting)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-1讀懂正常開機">步驟 1 (Step 1)：讀懂正常開機</a></li><li><a href="#步驟-2-step-2設定-grub">步驟 2 (Step 2)：設定 GRUB</a></li><li><a href="#步驟-3-step-3開機當下的即時介入">步驟 3 (Step 3)：開機當下的即時介入</a></li><li><a href="#步驟-4-step-4故障類型與對策">步驟 4 (Step 4)：故障類型與對策</a></li><li><a href="#步驟-5-step-5縮短開機時間">步驟 5 (Step 5)：縮短開機時間</a></li><li><a href="#步驟-6-step-6事前準備">步驟 6 (Step 6)：事前準備</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="420-開機流程與故障排除-boot-procedures-and-troubleshooting">4.2.0 開機流程與故障排除 (Boot Procedures and Troubleshooting)</h1>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p>開機是一條<code>可被逐段切開</code>的責任鏈。排除開機故障的第一步永遠是判斷「壞在哪一段」，
+因為每一段的工具與救援方式完全不同。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段 (Stage)</th>
+<th>負責者 (Owner)</th>
+<th>徵狀 (Symptom)</th>
+<th>救援手段 (Recovery)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 韌體</td>
+<td>UEFI/BIOS</td>
+<td>沒有畫面、無開機裝置</td>
+<td>韌體設定、開機順序、<code>efibootmgr</code></td>
+</tr>
+<tr>
+<td>2. Bootloader</td>
+<td>GRUB2 / systemd-boot</td>
+<td><code>grub&gt;</code> 提示、無選單</td>
+<td>GRUB rescue、Live USB 重裝</td>
+</tr>
+<tr>
+<td>3. Kernel + initramfs</td>
+<td>Linux kernel</td>
+<td>panic、<code>cannot mount root</code></td>
+<td><code>initramfs</code> shell、重建 initramfs</td>
+</tr>
+<tr>
+<td>4. Init</td>
+<td><code>systemd</code></td>
+<td>卡在某個 unit、emergency mode</td>
+<td><code>systemd.unit=rescue.target</code></td>
+</tr>
+<tr>
+<td>5. 服務就緒</td>
+<td>各 unit</td>
+<td>開機成功但服務缺席</td>
+<td><code>systemctl --failed</code>、journal</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>如何快速定位：</code> 看得到 GRUB 選單 → 第 1、2 段沒問題；看得到 kernel 訊息滾動 →
+第 3 段進行中；出現 <code>Welcome to emergency mode</code> → 已進入第 4 段，多半是
+<code>/etc/fstab</code> 或磁碟問題。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<ul>
+<li><code>UEFI</code>：現代韌體介面，從 <code>ESP</code> (EFI System Partition) 載入 <code>.efi</code> 開機程式。</li>
+<li><code>ESP</code>：FAT32 格式的 EFI 分割區，通常掛在 <code>/boot/efi</code>。</li>
+<li><code>GRUB2</code>：主流 bootloader，設定來源為 <code>/etc/default/grub</code> 與 <code>/etc/grub.d/</code>。</li>
+<li><code>initramfs</code>：暫時根檔案系統，內含掛載真正 root 所需的模組與腳本。</li>
+<li><code>target</code>：<code>systemd</code> 的開機目標，<code>multi-user.target</code> 為文字模式，
+  <code>rescue.target</code> 單使用者，<code>emergency.target</code> 最小環境。</li>
+<li><code>critical-chain</code>：systemd 中實際互相等待的 unit 鏈，決定開機時間。</li>
+<li><code>kernel panic</code>：kernel 無法繼續執行的致命錯誤。</li>
+</ul>
+<h2 id="步驟-1-step-1讀懂正常開機">步驟 1 (Step 1)：讀懂正常開機</h2>
+<p><code>執行目的：</code> 有正常基線，才能辨認異常。</p>
+<pre><code class="language-bash">systemd-analyze                       # firmware / loader / kernel / userspace 各段耗時
+systemd-analyze blame | head -20      # 各 unit 自身耗時（不代表在關鍵路徑上）
+systemd-analyze critical-chain        # 真正互相等待的鏈；優化只看這個
+systemd-analyze plot &gt; boot.svg       # 視覺化時間軸
+journalctl -b -o short-monotonic | head -60   # 本次開機日誌，含相對時間
+systemctl get-default                 # 預設 target
+</code></pre>
+<p><code>blame</code> 與 <code>critical-chain</code> 的差別是最常被誤用的一點：一個 unit 花 30 秒但沒有
+任何 unit 等它，優化它<code>不會縮短開機時間</code>。永遠先看 <code>critical-chain</code>。</p>
+<p><code>預期結果：</code> 你能說出開機各段耗時，並指出關鍵路徑上最慢的 unit。常見的 90–120 秒
+延遲來自 <code>systemd-networkd-wait-online</code> 等待一張未接線的網卡。</p>
+<h2 id="步驟-2-step-2設定-grub">步驟 2 (Step 2)：設定 GRUB</h2>
+<p><code>執行目的：</code> 控制預設開機項目、逾時與可見度，並保留救援入口。</p>
+<pre><code class="language-bash">sudo cp /etc/default/grub /etc/default/grub.bak
+sudoedit /etc/default/grub
+</code></pre>
+<pre><code class="language-ini">GRUB_DEFAULT=0                  # 或 &quot;saved&quot; 搭配 grub-set-default
+GRUB_TIMEOUT=5                  # 伺服器不要設 0，留下人工介入的機會
+GRUB_TIMEOUT_STYLE=menu
+GRUB_CMDLINE_LINUX_DEFAULT=&quot;&quot;   # 移除 quiet splash 可看到完整開機訊息
+GRUB_TERMINAL=&quot;console serial&quot;  # 有序列埠/IPMI 時強烈建議
+GRUB_SERIAL_COMMAND=&quot;serial --speed=115200 --unit=0&quot;
+</code></pre>
+<pre><code class="language-bash">sudo update-grub                # RHEL: grub2-mkconfig -o /boot/grub2/grub.cfg
+</code></pre>
+<p><code>不要直接編輯</code> <code>/boot/grub/grub.cfg</code>，它由 <code>update-grub</code> 從 <code>/etc/default/grub</code>
+與 <code>/etc/grub.d/</code> 重新產生。</p>
+<p><code>預期結果：</code> 重開機後看得到選單，<code>Advanced options</code> 底下列出舊版 kernel 與
+recovery 項目。</p>
+<h2 id="步驟-3-step-3開機當下的即時介入">步驟 3 (Step 3)：開機當下的即時介入</h2>
+<p><code>執行目的：</code> 系統開不起來時，不靠 Live USB 就能救回。</p>
+<p>在 GRUB 選單反白項目上按 <code>e</code>，找到 <code>linux</code> 開頭那行，於行尾追加參數，再按
+<code>Ctrl+X</code> 或 <code>F10</code> 啟動。這些修改<code>只影響本次開機</code>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>參數 (Parameter)</th>
+<th>用途 (Purpose)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>systemd.unit=rescue.target</code></td>
+<td>單使用者模式，只掛 root，需 root 密碼</td>
+</tr>
+<tr>
+<td><code>systemd.unit=emergency.target</code></td>
+<td>最小環境，root 為唯讀，連 fstab 都不掛</td>
+</tr>
+<tr>
+<td><code>init=/bin/bash</code></td>
+<td>完全跳過 systemd，用於忘記 root 密碼</td>
+</tr>
+<tr>
+<td><code>nomodeset</code></td>
+<td>顯示驅動造成黑畫面時</td>
+</tr>
+<tr>
+<td><code>systemd.mask=&lt;unit&gt;</code></td>
+<td>跳過卡住的特定 unit</td>
+</tr>
+<tr>
+<td><code>rd.break</code></td>
+<td>停在 initramfs 階段（RHEL）</td>
+</tr>
+<tr>
+<td><code>single</code></td>
+<td>傳統單使用者</td>
+</tr>
+</tbody>
+</table></div>
+<p>以 <code>init=/bin/bash</code> 重設密碼的完整流程：</p>
+<pre><code class="language-bash">mount -o remount,rw /
+passwd root
+mount -o remount,ro /
+exec /sbin/init          # 或 sync; reboot -f
+</code></pre>
+<p><code>預期結果：</code> 進入 shell 後可讀寫 <code>/</code>，修正設定並重開機恢復正常。</p>
+<h2 id="步驟-4-step-4故障類型與對策">步驟 4 (Step 4)：故障類型與對策</h2>
+<p><code>執行目的：</code> 對照徵狀直接找到處理路徑。</p>
+<p><code>A. 卡在 emergency mode，訊息提到 dependency failed for /srv/data</code></p>
+<p>原因幾乎都是 <code>/etc/fstab</code>。修正方式：</p>
+<pre><code class="language-bash">journalctl -xb | grep -i -A5 'failed to mount'
+sudoedit /etc/fstab             # 加 nofail，或修正錯誤的 UUID
+sudo systemctl daemon-reload &amp;&amp; sudo mount -a
+</code></pre>
+<p><code>所有非關鍵掛載點一律加 nofail</code>，這是最有效的單一預防措施。</p>
+<p><code>B. cannot mount root / initramfs shell</code></p>
+<p>initramfs 缺少必要模組，或 root UUID 改變：</p>
+<pre><code class="language-bash"># 在 initramfs 提示中
+blkid                            # 找出正確的 root UUID
+# 修正後從 Live USB chroot 重建
+sudo mount /dev/sdaX /mnt &amp;&amp; sudo mount /dev/sdaY /mnt/boot
+sudo mount --bind /dev /mnt/dev &amp;&amp; sudo mount --bind /proc /mnt/proc &amp;&amp; sudo mount --bind /sys /mnt/sys
+sudo chroot /mnt
+update-initramfs -u -k all &amp;&amp; update-grub
+</code></pre>
+<p><code>C. 檔案系統毀損</code></p>
+<pre><code class="language-bash">sudo touch /forcefsck             # 下次開機強制檢查（傳統作法）
+# 或從 Live USB 對未掛載的裝置執行
+sudo fsck -y /dev/sdaX
+sudo xfs_repair /dev/sdaX         # XFS 專用，需先卸載
+</code></pre>
+<p><code>D. 開機成功但服務缺席</code></p>
+<pre><code class="language-bash">systemctl --failed
+systemctl status &lt;unit&gt;
+journalctl -u &lt;unit&gt; -b --no-pager
+systemctl list-dependencies &lt;unit&gt;
+</code></pre>
+<p><code>E. GRUB 完全消失（grub rescue&gt;）</code></p>
+<p>從 Live USB chroot 後重裝：</p>
+<pre><code class="language-bash">grub-install /dev/sda            # BIOS
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ubuntu
+update-grub
+efibootmgr -v                    # 檢查 UEFI 開機項目順序
+</code></pre>
+<p><code>預期結果：</code> 每一類故障都能在單次重開機內確認修復，而不是反覆猜測。</p>
+<h2 id="步驟-5-step-5縮短開機時間">步驟 5 (Step 5)：縮短開機時間</h2>
+<p><code>執行目的：</code> 在不犧牲可靠性的前提下降低開機耗時。</p>
+<pre><code class="language-bash">systemd-analyze critical-chain            # 找出關鍵路徑
+systemctl list-unit-files --state=enabled # 檢視啟用的 unit
+
+# 常見且安全的三項
+sudo systemctl disable --now NetworkManager-wait-online.service
+#   或針對 netplan/networkd：在未使用的介面設定中加 optional: true
+sudo systemctl mask plymouth-quit-wait.service    # 無圖形介面的伺服器
+sudo systemctl disable --now snapd.seeded.service # 未使用 snap 時
+</code></pre>
+<p><code>disable</code> 與 <code>mask</code> 的差別：<code>disable</code> 只是不自動啟動，仍可被其他 unit 拉起；
+<code>mask</code> 是強制不可啟動。要真正阻止時用 <code>mask</code>，並記得它會擋住相依者。</p>
+<p><code>預期結果：</code> <code>systemd-analyze</code> 的 userspace 時間下降，且
+<code>systemctl is-system-running</code> 仍為 <code>running</code>。</p>
+<h2 id="步驟-6-step-6事前準備">步驟 6 (Step 6)：事前準備</h2>
+<p><code>執行目的：</code> 讓下一次開機故障能在 10 分鐘內解決。</p>
+<ul>
+<li>保留至少<code>兩個可開機 kernel</code>，<code>GRUB_TIMEOUT</code> 不設 0。</li>
+<li><code>/etc/fstab</code> 全部使用 <code>UUID</code>，非關鍵掛載加 <code>nofail</code>。</li>
+<li>確保有 <code>out-of-band</code> 存取（IPMI、iDRAC、雲端序列主控台）；沒有的話，任何
+  fstab、GRUB、network 變更都不該遠端執行。</li>
+<li>保存 <code>/etc/fstab</code>、<code>/etc/default/grub</code>、<code>/etc/netplan/</code> 的備份。</li>
+<li>變更前執行 <code>journalctl -b &gt; /root/boot-baseline.txt</code> 留存正常基線。</li>
+</ul>
+<pre><code class="language-bash">journalctl --list-boots           # 列出保留的開機紀錄
+journalctl -b -1 -p err           # 檢視上一次開機的錯誤（診斷 panic 必用）
+</code></pre>
+<p><code>預期結果：</code> <code>journalctl --list-boots</code> 顯示多筆歷史（需啟用 persistent journal，
+見 <a href="5.1.0-performance-and-logging.html">5.1.0</a>）。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li><code>/etc/fstab</code> 新增掛載點後沒跑 <code>mount -a</code> 就重開機，直接進 emergency mode。</li>
+<li>直接編輯 <code>/boot/grub/grub.cfg</code>，下次 <code>update-grub</code> 全部消失。</li>
+<li><code>GRUB_TIMEOUT=0</code> 加上無 console，開機故障時完全無法介入。</li>
+<li>用 <code>systemd-analyze blame</code> 的第一名做優化，實際上它不在關鍵路徑。</li>
+<li>未啟用 persistent journal，重開機後上一次的錯誤訊息全部消失。</li>
+<li>遠端 <code>mask</code> 了網路相關 unit，重開機後失去連線。</li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

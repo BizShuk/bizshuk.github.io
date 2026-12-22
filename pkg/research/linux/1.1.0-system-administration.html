@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="1.1.0 系統管理基礎 (Linux System Administration)" />
+  <title>1.1.0 系統管理基礎 (Linux System Administration) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/1.1.0-system-administration.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>1.1.0 系統管理基礎 (Linux System Administration)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-1建立主機基線">步驟 1 (Step 1)：建立主機基線</a></li><li><a href="#步驟-2-step-2身分與權限">步驟 2 (Step 2)：身分與權限</a></li><li><a href="#步驟-3-step-3檔案系統與掛載">步驟 3 (Step 3)：檔案系統與掛載</a></li><li><a href="#步驟-4-step-4服務與-drop-in-設定">步驟 4 (Step 4)：服務與 drop-in 設定</a></li><li><a href="#步驟-5-step-5時間主機名稱與語系">步驟 5 (Step 5)：時間、主機名稱與語系</a></li><li><a href="#步驟-6-step-6驗證與回復">步驟 6 (Step 6)：驗證與回復</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li><li><a href="#延伸章節-next-chapters">延伸章節 (Next Chapters)</a></li></ul>
+      </details>
+<h1 id="110-系統管理基礎-linux-system-administration">1.1.0 系統管理基礎 (Linux System Administration)</h1>
+<p>本章是整套教材的入口。其餘章節（process、package、scheduling、kernel、boot、
+performance、network）都假設你已具備本章的 <code>系統管理介面 (Administration Surface)</code>
+概念：知道設定放在哪裡、誰有權改、改完如何驗證、如何回復。</p>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p>Linux 系統管理是對一台主機的四種資源建立<code>可預期、可回復</code>的控制：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向 (Aspect)</th>
+<th>控制對象 (Object)</th>
+<th>主要介面 (Interface)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身分 (Identity)</td>
+<td>user、group、privilege</td>
+<td><code>/etc/passwd</code>、<code>/etc/group</code>、<code>sudoers</code></td>
+</tr>
+<tr>
+<td>檔案 (Filesystem)</td>
+<td>路徑、權限、掛載</td>
+<td><code>FHS</code>、<code>mount</code>、<code>/etc/fstab</code></td>
+</tr>
+<tr>
+<td>服務 (Service)</td>
+<td>常駐程式、開機順序</td>
+<td><code>systemd</code> unit</td>
+</tr>
+<tr>
+<td>設定 (Configuration)</td>
+<td>套件與系統參數</td>
+<td><code>/etc</code> 與各種 <code>drop-in</code> 目錄</td>
+</tr>
+</tbody>
+</table></div>
+<p>現代發行版（Ubuntu 20.04+、Debian 11+、RHEL 8+）的共同事實是：<code>systemd</code> 是
+service、logging、timer、mount、network 與 boot 的中央介面，而 <code>/etc/&lt;name&gt;.d/</code>
+形式的 <code>drop-in</code> 目錄是<code>覆寫設定的正確位置</code>。直接編輯發行版原始檔會在升級時被覆蓋。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<p>定義以 <a href="docs/terminology.html"><code>docs/terminology.md</code></a> 為單一來源，本節只摘錄本章高頻詞。</p>
+<ul>
+<li><code>FHS</code>：Filesystem Hierarchy Standard，規範 <code>/etc</code>、<code>/var</code>、<code>/usr</code>、<code>/opt</code> 等目錄職責。</li>
+<li><code>drop-in</code>：發行版套件放主設定檔，管理者放 <code>*.d/*.conf</code> 片段覆寫；升級不衝突。</li>
+<li><code>unit</code>：<code>systemd</code> 的管理單元，型別包含 <code>service</code>、<code>timer</code>、<code>socket</code>、<code>mount</code>、<code>target</code>。</li>
+<li><code>target</code>：一組 unit 的匯集點，等同於舊 SysV 的 runlevel。</li>
+<li><code>capability</code>：把 root 權限拆成細粒度能力（如 <code>CAP_NET_BIND_SERVICE</code>）的機制。</li>
+<li><code>idempotent</code>：同一操作重複執行結果相同；所有系統管理腳本都應具備此性質。</li>
+</ul>
+<h2 id="步驟-1-step-1建立主機基線">步驟 1 (Step 1)：建立主機基線</h2>
+<p><code>執行目的：</code> 在做任何變更前，先取得可比對的事實，避免事後無法判斷是誰改壞的。</p>
+<pre><code class="language-bash">hostnamectl                      # 主機名稱、OS、kernel、virtualization
+cat /etc/os-release              # 發行版與版本
+uptime &amp;&amp; nproc &amp;&amp; free -h       # 負載、CPU 數、記憶體
+lsblk -f &amp;&amp; df -hT               # 區塊裝置、檔案系統、使用率
+ip -brief addr &amp;&amp; ip route       # 網路位址與路由
+systemctl list-units --type=service --state=running
+systemd-analyze                  # 開機耗時
+</code></pre>
+<p><code>預期結果：</code> 你能用一段文字描述這台機器：幾核心、多少 RAM、根檔案系統型別、
+對外 IP 與 default route、正在跑哪些服務。把輸出存檔作為 <code>baseline</code>。</p>
+<h2 id="步驟-2-step-2身分與權限">步驟 2 (Step 2)：身分與權限</h2>
+<p><code>執行目的：</code> 確保「誰可以做什麼」是明確且最小化的。</p>
+<pre><code class="language-bash"># 建立一般帳號並加入 sudo 群組（Debian/Ubuntu 為 sudo，RHEL 為 wheel）
+sudo adduser deploy
+sudo usermod -aG sudo deploy
+
+# 建立無登入 shell 的服務帳號
+sudo useradd --system --shell /usr/sbin/nologin --home /nonexistent appsvc
+
+# sudo 規則一律寫成獨立檔案，並用 visudo 檢查語法
+sudo visudo -f /etc/sudoers.d/deploy
+#   deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart myapp
+sudo visudo -c
+</code></pre>
+<p>權限模型由三層組成，複雜度由低到高：</p>
+<ol>
+<li><code>POSIX 權限</code>：<code>rwx</code> 三組加特殊位。<code>chmod 750 dir</code>、<code>chown user:group path</code>。
+   目錄的 <code>x</code> 代表可進入，<code>s</code> (setgid) 讓新檔繼承群組，<code>t</code> (sticky) 讓
+   <code>/tmp</code> 只有擁有者能刪自己的檔。</li>
+<li><code>ACL</code>：需要「再多給某一個人讀取」時使用，避免為此建立新群組。
+   <code>setfacl -m u:alice:rx /srv/app</code>、<code>getfacl /srv/app</code>。</li>
+<li><code>capability</code>：讓非 root 程式取得單一特權。
+   <code>sudo setcap cap_net_bind_service=+ep /usr/local/bin/myapp</code> 可讓它綁 80 port。</li>
+</ol>
+<p><code>umask</code> 決定新檔預設權限；伺服器建議 <code>027</code>（新檔 640、新目錄 750）。</p>
+<p><code>預期結果：</code> <code>sudo -l -U deploy</code> 列出的授權與你的意圖一致；<code>ls -l</code> 與
+<code>getfacl</code> 顯示的權限沒有多餘的 group/other 寫入位。</p>
+<h2 id="步驟-3-step-3檔案系統與掛載">步驟 3 (Step 3)：檔案系統與掛載</h2>
+<p><code>執行目的：</code> 讓資料位置、容量與掛載選項在重開機後仍然正確。</p>
+<pre><code class="language-bash">sudo blkid /dev/sdb1                       # 取得 UUID，fstab 一律用 UUID 而非 /dev 名稱
+sudo mkdir -p /srv/data
+echo 'UUID=xxxx-xxxx /srv/data ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload               # systemd 需重新產生 .mount unit
+sudo mount -a                              # 測試 fstab，沒有輸出即成功
+findmnt /srv/data
+</code></pre>
+<p>三個關鍵掛載選項：<code>noatime</code> 省掉每次讀取的 metadata 寫入；<code>nofail</code> 讓裝置缺席時
+<code>不會</code>卡住開機（見 4.2 章）；<code>nodev,nosuid,noexec</code> 用於 <code>/tmp</code> 或使用者可寫的分割。</p>
+<p><code>預期結果：</code> <code>mount -a</code> 無錯誤，<code>findmnt</code> 顯示預期的 options；重開機後
+<code>systemctl is-system-running</code> 不是 <code>degraded</code>。</p>
+<h2 id="步驟-4-step-4服務與-drop-in-設定">步驟 4 (Step 4)：服務與 drop-in 設定</h2>
+<p><code>執行目的：</code> 用 <code>unit</code> 管理自己的程式，並以 <code>drop-in</code> 覆寫他人的 unit。</p>
+<pre><code class="language-bash">sudo tee /etc/systemd/system/myapp.service &lt;&lt;'EOF'
+[Unit]
+Description=My Application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=appsvc
+ExecStart=/usr/local/bin/myapp --config /etc/myapp/config.yaml
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now myapp
+systemctl status myapp
+</code></pre>
+<p>覆寫既有服務時<code>不要</code>編輯 <code>/lib/systemd/system/*.service</code>：</p>
+<pre><code class="language-bash">sudo systemctl edit nginx        # 產生 /etc/systemd/system/nginx.service.d/override.conf
+systemctl cat nginx              # 檢視合併後的最終設定
+</code></pre>
+<p>同一原則適用於其他子系統：<code>/etc/sysctl.d/</code>（kernel 參數）、
+<code>/etc/systemd/journald.conf.d/</code>（日誌）、<code>/etc/apt/apt.conf.d/</code>（套件）、
+<code>/etc/ssh/sshd_config.d/</code>（SSH）。</p>
+<p><code>預期結果：</code> <code>systemctl cat &lt;unit&gt;</code> 能看到 base unit 加上你的 override 片段；
+套件升級後 override 仍在。</p>
+<h2 id="步驟-5-step-5時間主機名稱與語系">步驟 5 (Step 5)：時間、主機名稱與語系</h2>
+<p><code>執行目的：</code> 時間錯誤會使日誌無法關聯、憑證驗證失敗、排程錯拍。</p>
+<pre><code class="language-bash">sudo hostnamectl set-hostname app-01
+sudo timedatectl set-timezone Asia/Taipei
+timedatectl                      # 確認 System clock synchronized: yes
+sudo systemctl status systemd-timesyncd      # 或 chronyd / ntpd
+localectl set-locale LANG=en_US.UTF-8
+</code></pre>
+<p>伺服器慣例：<code>系統時區設 UTC</code>，只有面向人的介面才轉本地時區；若團隊全在單一時區，
+設本地時區亦可，但必須全機一致並寫入文件。</p>
+<p><code>預期結果：</code> <code>timedatectl</code> 顯示 <code>synchronized: yes</code>，<code>chronyc tracking</code> 的 offset
+在毫秒等級。</p>
+<h2 id="步驟-6-step-6驗證與回復">步驟 6 (Step 6)：驗證與回復</h2>
+<p><code>執行目的：</code> 每一次變更都要有「怎麼確認成功」與「怎麼退回去」。</p>
+<pre><code class="language-bash">systemctl is-system-running          # running 為正常，degraded 表示有 unit 失敗
+systemctl --failed                   # 列出失敗 unit
+journalctl -p err -b --no-pager      # 本次開機的 error 以上訊息
+sudo cp /etc/fstab /etc/fstab.bak    # 變更前備份
+</code></pre>
+<p>回復原則：設定檔變更前 <code>cp</code> 一份帶日期的備份；套件變更用模擬模式先看影響
+（見 3.1 章）；kernel 參數先用 runtime 值試（見 4.1 章）；<code>風險最高的變更</code>
+（fstab、GRUB、network）務必在有 console 或 out-of-band 存取時才做。</p>
+<p><code>預期結果：</code> 你能在不看歷史紀錄的情況下，只憑 <code>/etc</code> 的檔案與備份還原到變更前狀態。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>直接改 <code>/lib/systemd/system/</code> 或發行版原始設定檔，升級後被覆蓋。</li>
+<li><code>/etc/fstab</code> 用 <code>/dev/sdb1</code> 而非 <code>UUID</code>，換插槽後開不了機。</li>
+<li>以 root 直接跑應用程式，而非建立 <code>--system</code> 帳號加 <code>capability</code>。</li>
+<li>用 <code>chmod 777</code> 解決權限問題，掩蓋了真正的 ownership 錯誤。</li>
+<li>變更後只看「指令沒報錯」，沒有 <code>reboot</code> 驗證持久化行為。</li>
+</ul>
+<h2 id="延伸章節-next-chapters">延伸章節 (Next Chapters)</h2>
+<ul>
+<li>程序與資源控制 → <a href="2.1.0-process-management.html">2.1.0</a></li>
+<li>排程 → <a href="2.2.0-task-scheduling.html">2.2.0</a></li>
+<li>套件 → <a href="3.1.0-package-management.html">3.1.0</a></li>
+<li>Kernel 與開機 → <a href="4.1.0-kernel-management.html">4.1.0</a>、<a href="4.2.0-boot-and-troubleshooting.html">4.2.0</a></li>
+<li>效能與日誌 → <a href="5.1.0-performance-and-logging.html">5.1.0</a></li>
+<li>網路 → <a href="6.1.0-network-routing-and-tuning.html">6.1.0</a></li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

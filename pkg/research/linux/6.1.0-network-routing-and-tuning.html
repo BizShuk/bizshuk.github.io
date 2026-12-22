@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="6.1.0 網路路由與進階網路 (Network Routing, Tuning and Monitoring)" />
+  <title>6.1.0 網路路由與進階網路 (Network Routing, Tuning and Monitoring) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/6.1.0-network-routing-and-tuning.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>6.1.0 網路路由與進階網路 (Network Routing, Tuning and Monitoring)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-1盤點目前網路狀態">步驟 1 (Step 1)：盤點目前網路狀態</a></li><li><a href="#步驟-2-step-2位址與基本路由">步驟 2 (Step 2)：位址與基本路由</a></li><li><a href="#步驟-3-step-3policy-routing-與多線路">步驟 3 (Step 3)：Policy routing 與多線路</a></li><li><a href="#步驟-4-step-4介面層調校">步驟 4 (Step 4)：介面層調校</a></li><li><a href="#步驟-5-step-5tcp-與-socket-參數">步驟 5 (Step 5)：TCP 與 socket 參數</a></li><li><a href="#步驟-6-step-6監控與診斷">步驟 6 (Step 6)：監控與診斷</a></li><li><a href="#步驟-7-step-7防火牆與-dns">步驟 7 (Step 7)：防火牆與 DNS</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="610-網路路由與進階網路-network-routing-tuning-and-monitoring">6.1.0 網路路由與進階網路 (Network Routing, Tuning and Monitoring)</h1>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p>Linux 網路可拆成四層責任，排錯與調校都應照這個順序由下往上：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層級 (Layer)</th>
+<th>關注點 (Concern)</th>
+<th>主要工具 (Tools)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 介面 (Link)</td>
+<td>連線、速率、MTU、offload、佇列</td>
+<td><code>ip link</code>、<code>ethtool</code></td>
+</tr>
+<tr>
+<td>2. 位址與路由 (Routing)</td>
+<td>IP、route、policy routing</td>
+<td><code>ip addr</code>、<code>ip route</code>、<code>ip rule</code></td>
+</tr>
+<tr>
+<td>3. 過濾與轉換 (Filtering)</td>
+<td>防火牆、NAT、conntrack</td>
+<td><code>nftables</code>、<code>conntrack</code></td>
+</tr>
+<tr>
+<td>4. 傳輸與應用 (Transport)</td>
+<td>TCP 參數、緩衝、壅塞控制、DNS</td>
+<td><code>sysctl net.*</code>、<code>ss</code>、<code>resolvectl</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>設定的持久化介面依發行版而異：Ubuntu Server 用 <code>netplan</code>（後端為
+<code>systemd-networkd</code>）、Ubuntu Desktop 與 RHEL 用 <code>NetworkManager</code>。
+<code>ip</code> 指令的變更<code>只存在於 runtime</code>，重開機即消失，適合測試。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<ul>
+<li><code>policy routing</code>：依來源位址、標記或介面選擇不同 routing table，而非只看目的地。</li>
+<li><code>routing table</code>：路由表，除 <code>main</code>(254) 外可自訂，名稱定義於 <code>/etc/iproute2/rt_tables</code>。</li>
+<li><code>conntrack</code>：Connection Tracking，kernel 記錄連線狀態以支援 NAT 與 stateful 防火牆。</li>
+<li><code>MTU</code> / <code>PMTU</code>：最大傳輸單元 / 路徑上的最小 MTU；PMTU 探測失敗會造成大封包無聲丟失。</li>
+<li><code>offload</code>：把 checksum、分段等工作交給網卡硬體處理，如 <code>TSO</code>、<code>GRO</code>、<code>GSO</code>、<code>LRO</code>。</li>
+<li><code>qdisc</code>：Queueing Discipline，介面出口的排隊與整形規則，如 <code>fq</code>、<code>fq_codel</code>。</li>
+<li><code>BBR</code>：Google 提出的壅塞控制演算法，以頻寬與 RTT 建模，長肥管線上優於 <code>cubic</code>。</li>
+<li><code>RSS/RPS/RFS</code>：把封包處理分散到多核心的硬體(RSS)與軟體(RPS/RFS)機制。</li>
+<li><code>backlog</code>：尚未被處理的封包或連線佇列；滿了就丟棄。</li>
+</ul>
+<h2 id="步驟-1-step-1盤點目前網路狀態">步驟 1 (Step 1)：盤點目前網路狀態</h2>
+<p><code>執行目的：</code> 建立位址、路由、介面能力與錯誤計數的基線。</p>
+<pre><code class="language-bash">ip -brief link &amp;&amp; ip -brief addr           # 介面與位址速覽
+ip route show table all | head -30         # 所有路由表
+ip rule show                               # policy routing 規則
+ip -s link show dev eth0                   # 收送計數與 errors/dropped
+ethtool eth0                               # 速率、雙工、link 狀態
+ethtool -i eth0                            # 驅動與韌體版本
+ethtool -g eth0                            # ring buffer 目前值與硬體上限
+ethtool -k eth0                            # offload 開關
+ethtool -S eth0 | grep -Ei 'drop|err|miss|discard'   # 網卡層錯誤計數
+ss -s                                      # socket 摘要
+resolvectl status                          # DNS 設定與各介面的 resolver
+</code></pre>
+<p><code>預期結果：</code> 你能列出每張介面的用途、IP、預設路由走哪張卡，以及是否有非零的
+<code>errors</code>、<code>dropped</code>、<code>rx_missed</code>。</p>
+<h2 id="步驟-2-step-2位址與基本路由">步驟 2 (Step 2)：位址與基本路由</h2>
+<p><code>執行目的：</code> 先在 runtime 驗證，再寫入持久化設定。</p>
+<pre><code class="language-bash"># runtime 測試（重開機消失）
+sudo ip addr add 10.0.1.20/24 dev eth1
+sudo ip link set eth1 up
+sudo ip route add 10.0.2.0/24 via 10.0.1.1 dev eth1
+sudo ip route add default via 10.0.0.1 dev eth0 metric 100
+ip route get 8.8.8.8                       # 查詢實際會走的路徑（最有用的一條指令）
+</code></pre>
+<p>持久化（Netplan）：</p>
+<pre><code class="language-yaml"># /etc/netplan/60-static.yaml   權限須為 0600
+network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses: [10.0.0.20/24]
+      routes:
+        - to: default
+          via: 10.0.0.1
+          metric: 100
+      nameservers:
+        addresses: [10.0.0.53, 1.1.1.1]
+    eth1:
+      optional: true          # 未接線時不阻擋開機（見 4.2 章）
+      addresses: [10.0.1.20/24]
+</code></pre>
+<pre><code class="language-bash">sudo netplan generate &amp;&amp; sudo netplan try      # try 會在 120 秒後自動還原，遠端操作必用
+sudo netplan apply
+</code></pre>
+<p><code>預期結果：</code> <code>ip route get &lt;目的地&gt;</code> 顯示預期的介面與 gateway；<code>netplan try</code>
+在你按下確認前不會造成永久失聯。</p>
+<h2 id="步驟-3-step-3policy-routing-與多線路">步驟 3 (Step 3)：Policy routing 與多線路</h2>
+<p><code>執行目的：</code> 讓來自不同介面或來源的流量從對應的線路回去，解決非對稱路由問題。</p>
+<pre><code class="language-bash">echo '100 wan2' | sudo tee -a /etc/iproute2/rt_tables
+
+sudo ip route add default via 203.0.113.1 dev eth1 table wan2
+sudo ip route add 203.0.113.0/24 dev eth1 src 203.0.113.20 table wan2
+sudo ip rule add from 203.0.113.20 lookup wan2 priority 1000
+
+ip rule show
+ip route show table wan2
+ip route get 8.8.8.8 from 203.0.113.20      # 驗證選到 wan2
+</code></pre>
+<p>規則的比對鍵可以是 <code>from</code>、<code>to</code>、<code>iif</code>、<code>oif</code>、<code>fwmark</code>。搭配防火牆標記可做到
+「特定應用走特定線路」：</p>
+<pre><code class="language-bash">sudo nft add rule inet mangle output meta skuid appsvc meta mark set 0x2
+sudo ip rule add fwmark 0x2 lookup wan2 priority 900
+</code></pre>
+<p>多路徑等價負載 (<code>ECMP</code>)：</p>
+<pre><code class="language-bash">sudo ip route replace default \
+  nexthop via 10.0.0.1 dev eth0 weight 1 \
+  nexthop via 10.0.1.1 dev eth1 weight 1
+</code></pre>
+<p><code>預期結果：</code> <code>ip route get ... from &lt;src&gt;</code> 對每個來源都回傳正確的出口；
+從外部對兩個位址皆可連通。</p>
+<h2 id="步驟-4-step-4介面層調校">步驟 4 (Step 4)：介面層調校</h2>
+<p><code>執行目的：</code> 消除封包丟失，讓多核心都能參與封包處理。</p>
+<pre><code class="language-bash"># 1. 加大 ring buffer（rx_missed / rx_no_buffer 非零時）
+ethtool -g eth0
+sudo ethtool -G eth0 rx 4096 tx 4096
+
+# 2. 檢視與調整 offload；一般保持開啟，只有在做封包擷取或除錯時才關
+sudo ethtool -K eth0 gro on gso on tso on lro off
+
+# 3. 多佇列與中斷分散
+ethtool -l eth0 &amp;&amp; sudo ethtool -L eth0 combined 8
+grep eth0 /proc/interrupts                     # 確認中斷是否集中在單一 CPU
+sudo systemctl enable --now irqbalance
+
+# 4. 軟體層分散（單佇列網卡）
+echo ff | sudo tee /sys/class/net/eth0/queues/rx-0/rps_cpus
+echo 32768 | sudo tee /sys/class/net/eth0/queues/rx-0/rps_flow_cnt
+
+# 5. 合併中斷：吞吐優先調高，延遲優先調低或關閉
+ethtool -c eth0
+sudo ethtool -C eth0 adaptive-rx on
+
+# 6. MTU（整條路徑必須一致，包含交換器）
+sudo ip link set dev eth0 mtu 9000
+ping -M do -s 8972 &lt;peer&gt;                      # 驗證 jumbo frame 可通
+</code></pre>
+<p><code>預期結果：</code> <code>ethtool -S</code> 的 <code>rx_missed</code>/<code>rx_dropped</code> 停止成長；
+<code>/proc/interrupts</code> 顯示中斷分散在多顆 CPU。</p>
+<h2 id="步驟-5-step-5tcp-與-socket-參數">步驟 5 (Step 5)：TCP 與 socket 參數</h2>
+<p><code>執行目的：</code> 讓核心緩衝與佇列足以承載目標流量，避免無聲丟包。</p>
+<p>先在 runtime 試，量測後才寫入 <code>/etc/sysctl.d/</code>（原則見 <a href="4.1.0-kernel-management.html">4.1.0</a>）：</p>
+<pre><code class="language-bash">sudo tee /etc/sysctl.d/91-network.conf &lt;&lt;'EOF'
+# --- 佇列與 backlog ---
+net.core.somaxconn = 8192                 # accept queue；應用層 listen() backlog 也要一起調大
+net.ipv4.tcp_max_syn_backlog = 8192       # 半開連線佇列
+net.core.netdev_max_backlog = 16384       # 網卡收到但 kernel 尚未處理的封包佇列
+
+# --- socket 緩衝（高頻寬高延遲路徑才需要放大）---
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.ipv4.tcp_rmem = 4096 131072 16777216  # min default max，中間值影響最大
+net.ipv4.tcp_wmem = 4096 65536 16777216
+net.ipv4.tcp_moderate_rcvbuf = 1
+
+# --- 壅塞控制與排隊 ---
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+
+# --- 連線回收 ---
+net.ipv4.tcp_fin_timeout = 15
+net.ipv4.tcp_tw_reuse = 1                 # 僅對外連 client 有效；絕不啟用已移除的 tcp_tw_recycle
+net.ipv4.ip_local_port_range = 10240 65535
+net.ipv4.tcp_slow_start_after_idle = 0    # 長連線的持續傳輸
+
+# --- 可靠性 ---
+net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_mtu_probing = 1              # PMTU 黑洞時仍能通
+EOF
+
+sudo sysctl --system
+sysctl net.ipv4.tcp_congestion_control
+lsmod | grep -q tcp_bbr || sudo modprobe tcp_bbr
+</code></pre>
+<p><code>頻寬延遲乘積 (BDP)</code> 決定緩衝需求：<code>BDP = 頻寬 × RTT</code>。1 Gbps、RTT 100 ms 的路徑
+BDP 約 12.5 MB，此時預設緩衝確實不足；但在 RTT 1 ms 的同機房，放大緩衝<code>只會增加
+延遲</code>而無吞吐收益。<code>不要無條件放大</code>。</p>
+<p>轉發與 NAT 主機另需：</p>
+<pre><code class="language-bash">net.ipv4.ip_forward = 1
+net.netfilter.nf_conntrack_max = 1048576
+net.netfilter.nf_conntrack_buckets = 262144
+net.netfilter.nf_conntrack_tcp_timeout_established = 3600
+</code></pre>
+<p><code>預期結果：</code> <code>sysctl --system</code> 全數套用；<code>ss -ti</code> 顯示 <code>bbr</code> 與合理的 <code>cwnd</code>；
+<code>nstat</code> 中的 <code>TcpExtListenOverflows</code> 不再增加。</p>
+<h2 id="步驟-6-step-6監控與診斷">步驟 6 (Step 6)：監控與診斷</h2>
+<p><code>執行目的：</code> 分辨丟包發生在網卡、kernel 佇列、防火牆還是對端。</p>
+<pre><code class="language-bash"># 連線與佇列
+ss -tan state listen                       # Recv-Q 是待 accept 數，Send-Q 是 backlog 上限
+ss -ti dst &lt;ip&gt;                            # 每條連線的 rtt、cwnd、retrans、bbr 狀態
+ss -tanp | awk '{print $1}' | sort | uniq -c
+
+# 全域計數（最能定位丟包位置）
+nstat -az | grep -Ei 'drop|overflow|retrans|prune|listen'
+netstat -s | grep -Ei 'listen|overflow|retrans'
+cat /proc/net/softnet_stat                 # 第二欄非零代表 netdev_max_backlog 滿了
+
+# 介面與佇列
+ip -s -s link show eth0
+tc -s qdisc show dev eth0                  # dropped/overlimits
+sudo dropwatch -l kernel                   # 逐一列出丟包位置（需 dropwatch）
+
+# 路徑與延遲
+mtr -rwzbc 100 &lt;host&gt;                      # 每一跳的丟包率，區分中途與終端
+tracepath &lt;host&gt;                           # 附帶 PMTU 探測
+ping -M do -s 1472 &lt;host&gt;                  # 驗證 MTU
+
+# 吞吐實測
+iperf3 -s                                  # 一端
+iperf3 -c &lt;host&gt; -P 4 -t 30                # 另一端；-P 多流可區分單流與總量瓶頸
+
+# 封包擷取
+sudo tcpdump -ni eth0 -c 200 'tcp port 443 and (tcp[tcpflags] &amp; tcp-rst != 0)'
+sudo tcpdump -ni any -s 0 -w /tmp/cap.pcap 'host 10.0.0.5'
+</code></pre>
+<p>判讀對照：<code>ss</code> 的 <code>Recv-Q</code> 在 listen socket 上持續累積 → 應用層 accept 太慢；
+<code>TcpExtListenOverflows</code> 增加 → <code>somaxconn</code> 或應用層 backlog 太小；
+<code>softnet_stat</code> 第二欄增加 → <code>netdev_max_backlog</code> 太小或單核處理不及；
+<code>ethtool -S</code> 的 <code>rx_missed</code> 增加 → ring buffer 太小；
+<code>mtr</code> 顯示中間某跳丟包但終端正常 → 該跳只是 ICMP 限速，不是真的問題。</p>
+<p><code>預期結果：</code> 你能指名丟包發生在哪一層，而不是籠統地說「網路不好」。</p>
+<h2 id="步驟-7-step-7防火牆與-dns">步驟 7 (Step 7)：防火牆與 DNS</h2>
+<pre><code class="language-bash"># nftables（現代預設）
+sudo nft list ruleset
+sudo nft add table inet filter
+sudo nft add chain inet filter input '{ type filter hook input priority 0; policy drop; }'
+sudo nft add rule inet filter input ct state established,related accept
+sudo nft add rule inet filter input iif lo accept
+sudo nft add rule inet filter input tcp dport 22 accept
+sudo nft list ruleset | sudo tee /etc/nftables.conf     # 持久化
+sudo systemctl enable --now nftables
+
+# 連線追蹤觀察
+sudo conntrack -S                          # 各 CPU 的 insert_failed / drop
+sudo conntrack -C                          # 目前連線數，接近 nf_conntrack_max 即需調大
+
+# DNS
+resolvectl status
+resolvectl query example.com
+resolvectl statistics                      # 快取命中率
+sudo resolvectl flush-caches
+</code></pre>
+<p>遠端設定防火牆時，<code>先加允許規則再改 policy</code>，並掛一個 15 分鐘後自動還原的排程
+（<code>echo 'nft flush ruleset' | at now + 15 min</code>）作為保險。</p>
+<p><code>預期結果：</code> <code>nft list ruleset</code> 與意圖一致，且 SSH 連線未中斷；
+<code>conntrack -S</code> 的 <code>insert_failed</code> 為 0。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>只用 <code>ip route add</code> 而未寫入 netplan/NetworkManager，重開機後路由消失。</li>
+<li>遠端直接 <code>netplan apply</code> 而非 <code>netplan try</code>，設定錯誤即失聯。</li>
+<li>無條件套用網路上的「TCP 調校大全」，在低延遲環境反而增加延遲。</li>
+<li>調大 <code>somaxconn</code> 卻沒改應用程式的 <code>listen()</code> backlog，實際上限仍是舊值。</li>
+<li>只改單邊 MTU，路徑上其他裝置不支援，造成大封包無聲丟失。</li>
+<li>啟用已被移除的 <code>tcp_tw_recycle</code>，在 NAT 後方造成連線隨機失敗。</li>
+<li>用 <code>ping</code> 通不通判斷服務可用性，忽略中間裝置對 ICMP 的限速與封鎖。</li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

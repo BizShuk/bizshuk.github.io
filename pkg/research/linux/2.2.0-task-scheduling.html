@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.2.0 排程管理 (Task Scheduling)" />
+  <title>2.2.0 排程管理 (Task Scheduling) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/2.2.0-task-scheduling.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.2.0 排程管理 (Task Scheduling)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-1cron-的正確寫法">步驟 1 (Step 1)：cron 的正確寫法</a></li><li><a href="#步驟-2-step-2改寫為-systemd-timer">步驟 2 (Step 2)：改寫為 systemd timer</a></li><li><a href="#步驟-3-step-3驗證時間運算式">步驟 3 (Step 3)：驗證時間運算式</a></li><li><a href="#步驟-4-step-4一次性與低優先工作">步驟 4 (Step 4)：一次性與低優先工作</a></li><li><a href="#步驟-5-step-5可靠性與監控">步驟 5 (Step 5)：可靠性與監控</a></li><li><a href="#步驟-6-step-6時區與-dst">步驟 6 (Step 6)：時區與 DST</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="220-排程管理-task-scheduling">2.2.0 排程管理 (Task Scheduling)</h1>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p>排程是「在指定時間或條件下自動執行工作」的機制。Linux 上有三套並存的實作，
+選擇取決於<code>是否需要相依性、日誌與失敗處理</code>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>機制 (Mechanism)</th>
+<th>適用場景 (Use Case)</th>
+<th>弱點 (Weakness)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cron</code></td>
+<td>簡單、可攜、每台機器都有</td>
+<td>無相依性、環境極簡、錯誤只靠 mail</td>
+</tr>
+<tr>
+<td><code>systemd timer</code></td>
+<td>需要相依、資源限制、統一日誌、隨機延遲</td>
+<td>語法較長，僅限 systemd 系統</td>
+</tr>
+<tr>
+<td><code>at</code></td>
+<td>一次性延後執行</td>
+<td>無重複、無狀態管理</td>
+</tr>
+<tr>
+<td><code>anacron</code></td>
+<td>筆電/桌機，開機時補跑錯過的每日工作</td>
+<td>精度只到天，不適合伺服器</td>
+</tr>
+</tbody>
+</table></div>
+<p>新專案建議<code>預設用 systemd timer</code>；只有在需要跨系統可攜、或既有大量 crontab 時才用
+<code>cron</code>。兩者最大的差異是：timer 的執行紀錄與程式輸出<code>自動進入 journal</code>，而
+cron 的輸出預設寄給本機 mail，實務上等於消失。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<ul>
+<li><code>crontab</code>：每位使用者的排程表，<code>crontab -e</code> 編輯，格式為五欄時間加命令。</li>
+<li><code>systemd timer</code>：<code>.timer</code> unit，負責觸發同名的 <code>.service</code> unit。</li>
+<li><code>OnCalendar</code>：timer 的日曆式觸發條件，語法為 <code>DayOfWeek Year-Month-Day Hour:Minute:Second</code>。</li>
+<li><code>Persistent</code>：機器關機期間錯過的觸發，開機後補跑一次。</li>
+<li><code>RandomizedDelaySec</code>：在觸發時間上加隨機延遲，避免多台機器同時打同一個後端。</li>
+<li><code>flock</code>：以檔案鎖確保同一工作不會重疊執行。</li>
+<li><code>run-parts</code>：依序執行某目錄下所有可執行檔，<code>/etc/cron.daily</code> 等目錄靠它運作。</li>
+</ul>
+<h2 id="步驟-1-step-1cron-的正確寫法">步驟 1 (Step 1)：cron 的正確寫法</h2>
+<p><code>執行目的：</code> 讓 cron 工作可預期、可除錯。</p>
+<pre><code class="language-bash">crontab -e            # 使用者層級
+sudo crontab -e       # root
+# 系統層級請放獨立檔案（多一欄使用者），檔名不得含點號：
+sudo tee /etc/cron.d/app-backup &lt;&lt;'EOF'
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=ops@example.com
+
+# 分 時 日 月 週  使用者  命令
+15 3 * * *  appsvc  /usr/local/bin/backup.sh &gt;&gt; /var/log/app-backup.log 2&gt;&amp;1
+EOF
+</code></pre>
+<p>時間欄位語法：<code>*</code> 任意、<code>*/5</code> 每 5 單位、<code>1-5</code> 區間、<code>1,15</code> 列舉。
+<code>日</code> 與 <code>週</code> 兩欄同時指定時是 <code>OR</code> 關係，這是最常見的誤解。</p>
+<p>三個必做的防護：</p>
+<pre><code class="language-bash"># 1. 明確指定 PATH：cron 的環境極簡，which 找得到不代表 cron 找得到
+# 2. 導向日誌：&gt;&gt; /var/log/xxx.log 2&gt;&amp;1
+# 3. 加鎖，避免上一輪還沒跑完就再啟動
+*/5 * * * * appsvc /usr/bin/flock -n /run/lock/sync.lock /usr/local/bin/sync.sh
+</code></pre>
+<p><code>預期結果：</code> <code>sudo systemctl status cron</code>（RHEL 為 <code>crond</code>）為 active；
+<code>journalctl -u cron --since today | grep app-backup</code> 可見排程被觸發的紀錄。</p>
+<h2 id="步驟-2-step-2改寫為-systemd-timer">步驟 2 (Step 2)：改寫為 systemd timer</h2>
+<p><code>執行目的：</code> 取得相依管理、資源限制、統一日誌與補跑能力。</p>
+<pre><code class="language-bash">sudo tee /etc/systemd/system/app-backup.service &lt;&lt;'EOF'
+[Unit]
+Description=Application backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=appsvc
+ExecStart=/usr/local/bin/backup.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=1h
+EOF
+
+sudo tee /etc/systemd/system/app-backup.timer &lt;&lt;'EOF'
+[Unit]
+Description=Run application backup daily
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=15m
+Persistent=true
+AccuracySec=1m
+Unit=app-backup.service
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now app-backup.timer
+</code></pre>
+<p><code>oneshot</code> 表示工作跑完就結束，這是排程工作的正確 <code>Type</code>；<code>Persistent=true</code> 讓
+關機期間錯過的排程於開機後補跑；<code>AccuracySec</code> 放寬精度可讓 systemd 合併喚醒，
+在筆電上省電。</p>
+<p>其他常用觸發條件：<code>OnBootSec=5min</code>（開機後）、<code>OnUnitActiveSec=1h</code>（距上次執行）、
+<code>OnCalendar=Mon..Fri 09:00</code>、<code>OnCalendar=hourly|daily|weekly</code>。</p>
+<p><code>預期結果：</code> <code>systemctl list-timers app-backup.timer</code> 顯示 <code>NEXT</code> 與 <code>LEFT</code>。</p>
+<h2 id="步驟-3-step-3驗證時間運算式">步驟 3 (Step 3)：驗證時間運算式</h2>
+<p><code>執行目的：</code> 在等待實際觸發前，先確認語法與下次執行時間正確。</p>
+<pre><code class="language-bash">systemd-analyze calendar '*-*-* 03:15:00' --iterations=3
+systemd-analyze calendar 'Mon *-*-01..07 04:00:00'      # 每月第一個星期一
+systemd-analyze timestamp 'tomorrow'
+sudo systemctl start app-backup.service                  # 立即手動試跑一次
+journalctl -u app-backup.service -n 50 --no-pager
+</code></pre>
+<p><code>預期結果：</code> <code>Next elapse</code> 與 <code>From now</code> 符合預期；手動試跑的 exit code 為 0
+（<code>systemctl show app-backup -p Result</code> 顯示 <code>success</code>）。</p>
+<h2 id="步驟-4-step-4一次性與低優先工作">步驟 4 (Step 4)：一次性與低優先工作</h2>
+<p><code>執行目的：</code> 處理「只跑一次」與「桌機補跑」的情境。</p>
+<pre><code class="language-bash">echo '/usr/local/bin/migrate.sh' | at 02:00 tomorrow
+atq &amp;&amp; at -c &lt;job-id&gt;          # 列出與檢視
+atrm &lt;job-id&gt;
+
+# systemd 等價作法，且輸出進 journal
+sudo systemd-run --on-calendar='2026-09-10 02:00' --unit=one-shot-migrate \
+     /usr/local/bin/migrate.sh
+sudo systemd-run --on-active=30min /usr/local/bin/cleanup.sh
+</code></pre>
+<p><code>預期結果：</code> <code>atq</code> 或 <code>systemctl list-timers</code> 看得到待執行工作；執行後
+<code>journalctl -u one-shot-migrate</code> 有完整輸出。</p>
+<h2 id="步驟-5-step-5可靠性與監控">步驟 5 (Step 5)：可靠性與監控</h2>
+<p><code>執行目的：</code> 讓「排程沒跑」或「排程跑失敗」能被發現。</p>
+<pre><code class="language-bash">systemctl list-timers --all                    # 全部 timer 與上次/下次時間
+systemctl --failed --type=service              # 失敗的 oneshot 會留在這裡
+journalctl -u app-backup.service --since '7 days ago' -p err
+</code></pre>
+<p>失敗通知可用 <code>OnFailure</code> 掛一個通知 unit：</p>
+<pre><code class="language-ini"># app-backup.service
+[Unit]
+OnFailure=notify-failure@%n.service
+</code></pre>
+<p>進階做法是 <code>dead man's switch</code>：工作成功結束時對外部監控系統（如
+Healthchecks、Prometheus Pushgateway）送一次 ping，<code>沒收到就告警</code>。這能同時涵蓋
+「跑失敗」與「根本沒被觸發」兩種故障。</p>
+<p><code>預期結果：</code> 人為讓腳本 <code>exit 1</code> 後，能在 5 分鐘內收到告警；恢復後告警自動解除。</p>
+<h2 id="步驟-6-step-6時區與-dst">步驟 6 (Step 6)：時區與 DST</h2>
+<p><code>執行目的：</code> 避免夏令時間造成工作重複執行或整天不執行。</p>
+<pre><code class="language-bash">timedatectl                       # 確認系統時區
+# timer 可獨立指定時區，不受系統時區影響
+# OnCalendar=*-*-* 03:15:00 Asia/Taipei
+</code></pre>
+<p><code>cron</code> 依系統時區執行。在採用 DST 的時區，落在被跳過小時的工作<code>不會執行</code>，
+落在重複小時的工作<code>可能執行兩次</code>。伺服器排程建議一律使用 <code>UTC</code>，或把工作安排在
+凌晨 1 點以前、4 點以後。</p>
+<p><code>預期結果：</code> DST 切換當週的執行紀錄筆數與平時相同。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>cron 內使用相對路徑或依賴 <code>.bashrc</code> 的環境變數，手動跑得動、排程跑不動。</li>
+<li>沒有加鎖，長工作與下一輪重疊，造成重複寫入或資料庫鎖競爭。</li>
+<li><code>/etc/cron.d/</code> 檔名含 <code>.</code>（如 <code>backup.sh</code>），<code>run-parts</code> 直接忽略。</li>
+<li>timer 的 <code>.service</code> 用了 <code>Type=simple</code>，systemd 立刻視為成功，失敗不被記錄。</li>
+<li>所有機器都排在整點，造成後端每小時一次的尖峰；應加 <code>RandomizedDelaySec</code>。</li>
+<li>只監控「腳本失敗」，沒監控「排程未觸發」。</li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

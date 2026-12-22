@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2026-07-25 — replit/ruspty 概念 (Concepts)" />
+  <title>2026-07-25 — replit/ruspty 概念 (Concepts) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/specs/2026-07-25-replit-ruspty-concepts.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>2026-07-25 — replit/ruspty 概念 (Concepts)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</a><ul><li><a href="#步驟-1-step-1-分開-rust-control-plane-與-node-bytes-path">步驟 1 (Step 1) — 分開 Rust control plane 與 Node bytes path</a></li><li><a href="#步驟-2-step-2-追-synthetic-eof">步驟 2 (Step 2) — 追 synthetic EOF</a></li><li><a href="#步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</a></li></ul></li><li><a href="#公開抽象-public-abstraction">公開抽象 (Public abstraction)</a></li><li><a href="#效能策略-performance-strategies">效能策略 (Performance strategies)</a></li><li><a href="#高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="2026-07-25-replitruspty-概念-concepts">2026-07-25 — replit/ruspty 概念 (Concepts)</h1>
+<p>本檔抽出 <a href="../replit-ruspty/README.html"><code>replit-ruspty</code> source analysis</a>
+中的高階概念，不含逐檔原始碼分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：<code>HEAD = d1c2c8b09538</code>。本檔分析本地 snapshot，不代表 upstream 最新狀態。</p>
+<h2 id="閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</h2>
+<h3 id="步驟-1-step-1-分開-rust-control-plane-與-node-bytes-path">步驟 1 (Step 1) — 分開 Rust control plane 與 Node bytes path</h3>
+<ul>
+<li>目的：理解為何 native core 不必承接每個 I/O chunk。</li>
+<li>操作：對照
+  <a href="../../tmp/external/replit-ruspty/src/lib.rs#L152"><code>Pty::new</code></a> 與
+  <a href="../../tmp/external/replit-ruspty/wrapper.ts#L130"><code>wrapper.ts</code> 的 <code>ReadStream</code></a>。</li>
+<li>預期結果：Rust 建立 PTY、設定 child 與等待退出；master FD 交給 Node/libuv 傳 bytes。</li>
+</ul>
+<h3 id="步驟-2-step-2-追-synthetic-eof">步驟 2 (Step 2) — 追 synthetic EOF</h3>
+<ul>
+<li>目的：分辨 <code>child exited</code> 與 <code>output drained</code>。</li>
+<li>操作：從 native waiter 寫入 marker，再追
+  <a href="../../tmp/external/replit-ruspty/syntheticEof.ts#L28"><code>SyntheticEOFDetector</code></a> 的跨 chunk 搜尋。</li>
+<li>預期結果：onExit 必須等待 native exit 與 stream EOF 對齊，但每個 chunk 也會多一次 concat/search。</li>
+</ul>
+<h3 id="步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</h3>
+<ul>
+<li>目的：知道 direct FD handoff 改善哪裡、沒有改善哪裡。</li>
+<li>操作：把 O(N) waiter threads、同步 constructor、per-chunk allocation 與 ptrace 成本放入
+  <a href="2026-07-26-high-load-high-connections.html">共同容量模型</a>。</li>
+<li>預期結果：它是 Node/Rust PTY bridge，不是自帶 admission、fan-out 與 isolation 的
+  high-connection server。</li>
+</ul>
+<h2 id="公開抽象-public-abstraction">公開抽象 (Public abstraction)</h2>
+<p>TS wrapper (<code>wrapper.ts</code>) 把 Rust 端 Pty 物件 (3 個欄位) 包成熟悉的 Node stream 介面:</p>
+<pre><code class="language-rust">struct Pty {
+  controller_fd: Option&lt;OwnedFd&gt;,   // 移交給 Node 前由 Rust 持有
+  user_fd: Option&lt;OwnedFd&gt;,         // 父端 slave FD,留作合成 EOF
+  pub pid: u32,
+}
+</code></pre>
+<pre><code class="language-ts">new Pty(options) -&gt; {
+  pid, read: Readable, write: Writable, resize({rows, cols}), close()
+}
+</code></pre>
+<p>公開型別 (<code>PtyOptions</code>) 提供 <code>command</code> / <code>args</code> / <code>envs</code> / <code>dir</code> / <code>size</code> / <code>cgroupPath</code> /
+<code>newCgroupNamespace</code> / <code>apparmorProfile</code> / <code>interactive</code> / <code>sandbox</code> / <code>onExit</code>。</p>
+<h2 id="效能策略-performance-strategies">效能策略 (Performance strategies)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>機制</th>
+<th>出處</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hot path 走 Node stream</td>
+<td>master FD 直接移交 Node,byte I/O 不跨 N-API</td>
+<td><code>wrapper.ts</code> <code>new ReadStream(this.#fd)</code></td>
+</tr>
+<tr>
+<td>設定 nonblocking</td>
+<td>libuv 用 epoll/kqueue 處理,不用佔 I/O thread</td>
+<td><code>lib.rs</code> 內 <code>set_nonblocking</code></td>
+</tr>
+<tr>
+<td>合成 EOF 取代 close race</td>
+<td>父端保留 user_fd 寫標記,免去 Node 監聽 EIO 的 timing 問題</td>
+<td><code>lib.rs</code> waiter thread</td>
+</tr>
+<tr>
+<td>輸出排乾才觸發 user onExit</td>
+<td>確保 user 不會把 exit 當成「資料已完整」的訊號</td>
+<td><code>wrapper.ts</code> 雙狀態等待</td>
+</tr>
+<tr>
+<td>Sandbox 用 ptrace</td>
+<td>防呆而非安全邊界；每次 syscall stop 的成本需另外量測</td>
+<td><code>sandbox.rs</code> 註解明寫</td>
+</tr>
+<tr>
+<td>跨 chunk 偵測 EOF</td>
+<td><code>SyntheticEOFDetector</code> 用 <code>indexOf</code> + 暫存 suffix 處理切邊</td>
+<td><code>syntheticEof.ts</code></td>
+</tr>
+<tr>
+<td><code>close_range(CLOEXEC)</code></td>
+<td>Linux 5.9+ 一次關閉 fd 避免繼承</td>
+<td><code>lib.rs</code> pre_exec</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</h2>
+<ol>
+<li><code>每 PTY 1 個 native waiter thread</code> — 雖然 byte I/O 走 libuv,但 N PTY 仍是 N thread。</li>
+<li><code>Synchronous constructor</code> — <code>new Pty(...)</code> 是同步呼叫,大量 burst 會 stall Node event loop。</li>
+<li><code>Per-chunk Buffer.concat</code> — <code>SyntheticEOFDetector</code> 對每個 chunk 做 <code>concat</code> + <code>indexOf</code>,
+   高頻小 chunk 會造成 GC 壓力。</li>
+<li><code>Sandbox ptrace 開銷</code> — 每次 syscall entry/exit 都 stop,大量 fork/clone 程式的 slowdown 嚴重。</li>
+<li><code>Synchronous TSFN</code> — <code>Blocking</code> 模式，exit storm 會讓 waiter thread 排隊等 JS callback。</li>
+<li><code>每個 exit 一個 1s timer</code> — 大量結束時增加 timer 與暫留 FD 數量。</li>
+<li><code>Sandbox 不是 security boundary</code> — source 明確說 ptrace sandbox 只防 accident；啟用後
+   每次 syscall stop 也會改變 performance profile。</li>
+</ol>
+<blockquote>
+<p>瓶頸結論：byte I/O 直接走 Node/libuv，不逐 chunk 經 N-API callback；但 child exit
+仍是 <code>O(N)</code> waiter threads，且 synthetic EOF 會在 <code>O(B)</code> hot path 配置與搜尋。
+實際 N 與 B 上限必須 benchmark。</p>
+</blockquote>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li><code>pty/tmp/external/replit-ruspty/src/lib.rs</code></li>
+<li><code>pty/tmp/external/replit-ruspty/src/sandbox.rs</code></li>
+<li><code>pty/tmp/external/replit-ruspty/wrapper.ts</code></li>
+<li><code>pty/tmp/external/replit-ruspty/syntheticEof.ts</code></li>
+<li><code>pty/tmp/external/replit-ruspty/{index.js, index.d.ts, Cargo.toml, package.json, tests/*.ts}</code></li>
+<li>詳細逐檔分析見 <code>pty/docs/replit-ruspty/README.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

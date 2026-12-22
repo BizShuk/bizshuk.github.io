@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="node-rust-pty 源碼分析 (Source Analysis)" />
+  <title>node-rust-pty 源碼分析 (Source Analysis) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/node-rust-pty/README.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>node-rust-pty 源碼分析 (Source Analysis)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-reading-steps">閱讀步驟 (Reading Steps)</a><ul><li><a href="#步驟-1-找-actual-runtime-root">步驟 1 — 找 actual runtime root</a></li><li><a href="#步驟-2-追-output-ownership">步驟 2 — 追 output ownership</a></li><li><a href="#步驟-3-驗證支線是否真的接通">步驟 3 — 驗證支線是否真的接通</a></li></ul></li><li><a href="#核心資料流-data-flow">核心資料流 (Data flow)</a><ul><li><a href="#session-多工">Session 多工</a></li></ul></li><li><a href="#原始碼覆蓋-source-coverage">原始碼覆蓋 (Source Coverage)</a></li><li><a href="#逐檔導覽-file-by-file">逐檔導覽 (File-by-file)</a><ul><li><a href="#cargotoml-依賴盤點">Cargo.toml — 依賴盤點</a></li><li><a href="#srclibrs-入口">src/lib.rs — 入口</a></li><li><a href="#srcptyhandlers1-50-js-facing-ptyhandle-1400-行最大檔">src/pty/handle.rs:1-50 — JS-facing PtyHandle (1400 行,最大檔)</a></li><li><a href="#srcptymultiplexerrs-sessions-over-one-pty">src/pty/multiplexer.rs — sessions over one PTY</a></li><li><a href="#srcptycommand_handlerrs-gated-worker-thread-1275-行">src/pty/command_handler.rs — gated worker thread (1275 行)</a></li><li><a href="#srcptycommandsrs-command-enum">src/pty/commands.rs — command enum</a></li><li><a href="#srcptyemulatorrs-pty_rendererrs-output_handlerrs-vdom-pipeline">src/pty/emulator.rs + pty_renderer.rs + output_handler.rs — VDOM pipeline</a></li><li><a href="#srcplatformmodlinuxmacoswindowsunsupportedrs">src/platform/{mod,linux,macos,windows,unsupported}.rs</a></li><li><a href="#srcworkerpty_workerrs-平行-tcp-pipeline">src/worker/pty_worker.rs — 平行 TCP pipeline</a></li><li><a href="#srcvirtual_dommodrendererstatediffinput_handlerkey_statestylesvirtual_domrs">src/virtual_dom/{mod,renderer,state,diff,input_handler,key_state,styles,virtual_dom}.rs</a></li><li><a href="#srcutilsansi_parserascii_parserinput_eventsloggingmodrs">src/utils/{ansi_parser,ascii_parser,input_events,logging,mod}.rs</a></li><li><a href="#docsarchitectureandfeaturesmd-docsterminalemulationrequiredchangesmd">docs/ArchitectureAndFeatures.md + docs/TerminalEmulationRequiredChanges.md</a></li></ul></li><li><a href="#高負載判讀-scale-interpretation">高負載判讀 (Scale Interpretation)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="node-rust-pty-源碼分析-source-analysis">node-rust-pty 源碼分析 (Source Analysis)</h1>
+<blockquote>
+<p>對應概念: <a href="../specs/2026-07-25-node-rust-pty-concepts.html"><code>../specs/2026-07-25-node-rust-pty-concepts.md</code></a></p>
+</blockquote>
+<p>本檔是 <a href="../../tmp/external/node-rust-pty/"><code>pty/tmp/external/node-rust-pty/</code></a>
+內 source files 的逐檔分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：<code>HEAD = a142016fc296</code>。</p>
+<h2 id="閱讀步驟-reading-steps">閱讀步驟 (Reading Steps)</h2>
+<h3 id="步驟-1-找-actual-runtime-root">步驟 1 — 找 actual runtime root</h3>
+<ul>
+<li>目的：分辨 README/design notes 與已連接 source。</li>
+<li>操作：先讀 <code>src/pty/handle.rs::PtyHandle::new</code>。</li>
+<li>預期結果：列出 channel、PtyProcess、multiplexer、runtime thread、read tasks 與 worker。</li>
+</ul>
+<h3 id="步驟-2-追-output-ownership">步驟 2 — 追 output ownership</h3>
+<ul>
+<li>目的：找 duplicate read 與 fan-out allocation。</li>
+<li>操作：對照 <code>handle.rs</code> 與 <code>multiplexer.rs::new/read_and_dispatch/dispatch_output</code>。</li>
+<li>預期結果：看見兩個 read loops、per-session clone 與 unbounded output buffers。</li>
+</ul>
+<h3 id="步驟-3-驗證支線是否真的接通">步驟 3 — 驗證支線是否真的接通</h3>
+<ul>
+<li>目的：避免把 VDOM、ANSI parser 或 TCP Worker 的存在當成 integrated feature。</li>
+<li>操作：從 public method 反向追 emulator、renderer、worker 與 Windows dependencies。</li>
+<li>預期結果：將 active path、prototype path 與未完成 roadmap 分開。</li>
+</ul>
+<h2 id="核心資料流-data-flow">核心資料流 (Data flow)</h2>
+<pre><code class="language-text">JS new PtyHandle(env)
+  ├── initialize_logging() (env_logger)
+  ├── crossbeam_channel::bounded&lt;PtyCommand&gt;(100)
+  ├── PtyProcess::new (sync forkpty/posix_openpt + exec)
+  ├── PtyMultiplexer::new(env, pty_js_object)
+  │     └── tokio::spawn 1 個 read-and-dispatch loop on napi runtime
+  ├── std::thread::spawn {
+  │     tokio::runtime::Builder::new_multi_thread()
+  │       .worker_threads(4).build()
+  │       .block_on(handle_commands)  ← 1 dedicated 4-worker runtime
+  │   }
+  └── tokio::spawn 1 個 read-and-dispatch loop on napi runtime
+        (重複 PtyMultiplexer 的 loop,會 race 同 fd)
+
+每個 JS 呼叫 (read/write/resize/...)
+  ├── 組 PtyCommand + oneshot::Sender,送 crossbeam_channel(100)
+  ├── command handler thread 接收，呼叫對應 PtyProcess method
+  │     (sync syscall 直接占住 executor worker，未使用 spawn_blocking)
+  ├── 結果回 oneshot
+  └── 5s timeout wrapper 包住
+</code></pre>
+<h3 id="session-多工">Session 多工</h3>
+<pre><code class="language-text">PtyMultiplexer
+  ├── DashMap&lt;u32, PtySession&gt;
+  ├── PtySession { stream_id, input_buffer: Vec&lt;u8&gt;,
+  │                output_buffer: Arc&lt;TokioMutex&lt;Vec&lt;u8&gt;&gt;&gt; }
+  ├── read_and_dispatch(): read 4096 → dispatch_output
+  │     dispatch_output: clone data → extend_from_slice to 每個 session
+  │     (N session → N 倍 allocation)
+  ├── send_to_session(id, buf): append to input_buffer + write to pty
+  └── read_from_session(id): clone-then-clear output buffer
+</code></pre>
+<h2 id="原始碼覆蓋-source-coverage">原始碼覆蓋 (Source Coverage)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source group</th>
+<th>檔案</th>
+<th>在資料流中的角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native entry</td>
+<td><a href="../../tmp/external/node-rust-pty/src/lib.rs"><code>src/lib.rs</code></a></td>
+<td>napi exports、demo <code>run_terminal</code>、module composition</td>
+</tr>
+<tr>
+<td>PTY orchestration</td>
+<td><a href="../../tmp/external/node-rust-pty/src/pty/handle.rs"><code>src/pty/handle.rs</code></a>、<a href="../../tmp/external/node-rust-pty/src/pty/commands.rs"><code>commands.rs</code></a>、<a href="../../tmp/external/node-rust-pty/src/pty/command_handler.rs"><code>command_handler.rs</code></a>、<a href="../../tmp/external/node-rust-pty/src/pty/multiplexer.rs"><code>multiplexer.rs</code></a></td>
+<td>JS async API、bounded command channel、PTY/session I/O 與 fan-out</td>
+</tr>
+<tr>
+<td>Emulator attempt</td>
+<td><a href="../../tmp/external/node-rust-pty/src/pty/emulator.rs"><code>src/pty/emulator.rs</code></a>、<a href="../../tmp/external/node-rust-pty/src/pty/pty_renderer.rs"><code>pty_renderer.rs</code></a>、<a href="../../tmp/external/node-rust-pty/src/pty/output_handler.rs"><code>output_handler.rs</code></a></td>
+<td>vte callbacks、renderer bridge 與 output-handler traits</td>
+</tr>
+<tr>
+<td>Platform backends</td>
+<td><a href="../../tmp/external/node-rust-pty/src/platform/"><code>src/platform/</code></a></td>
+<td>Linux/macOS/Windows/unsupported PTY process implementations</td>
+</tr>
+<tr>
+<td>TCP Worker</td>
+<td><a href="../../tmp/external/node-rust-pty/src/worker/pty_worker.rs"><code>src/worker/pty_worker.rs</code></a></td>
+<td>以 caller-supplied pipe/socket names 建立獨立 forwarding pipeline</td>
+</tr>
+<tr>
+<td>Virtual DOM</td>
+<td><a href="../../tmp/external/node-rust-pty/src/virtual_dom/"><code>src/virtual_dom/</code></a></td>
+<td>VNode、diff、renderer、state、styles、input 與 tests</td>
+</tr>
+<tr>
+<td>Parsers/utilities</td>
+<td><a href="../../tmp/external/node-rust-pty/src/utils/"><code>src/utils/</code></a></td>
+<td>ANSI/ASCII parser、input events、logging</td>
+</tr>
+<tr>
+<td>Supporting stubs</td>
+<td><a href="../../tmp/external/node-rust-pty/src/path/"><code>src/path/</code></a>、<a href="../../tmp/external/node-rust-pty/src/acceleration/README.md"><code>src/acceleration/README.md</code></a>、<code>serial/ssh/unix/utf-8</code> READMEs</td>
+<td>planned or documentary subsystems，非 active PTY hot path</td>
+</tr>
+<tr>
+<td>行為證據</td>
+<td><a href="../../tmp/external/node-rust-pty/src/test/"><code>src/test/</code></a>、<a href="../../tmp/external/node-rust-pty/src/pty/"><code>src/pty/*_test.rs</code></a>、<a href="../../tmp/external/node-rust-pty/benches/"><code>benches/</code></a></td>
+<td>API tests、platform tests 與 benchmark scaffolding</td>
+</tr>
+<tr>
+<td>Build／distribution</td>
+<td><a href="../../tmp/external/node-rust-pty/Cargo.toml"><code>Cargo.toml</code></a>、<a href="../../tmp/external/node-rust-pty/build.rs"><code>build.rs</code></a>、<a href="../../tmp/external/node-rust-pty/package.json"><code>package.json</code></a>、<a href="../../tmp/external/node-rust-pty/npm/"><code>npm/</code></a></td>
+<td>dependencies、napi build、platform packages</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表覆蓋 runtime Rust source 與 supporting code；generated <code>.node</code> binaries 不作 source analysis。</p>
+<h2 id="逐檔導覽-file-by-file">逐檔導覽 (File-by-file)</h2>
+<h3 id="cargotoml-依賴盤點"><code>Cargo.toml</code> — 依賴盤點</h3>
+<ul>
+<li><code>napi = "2.16.12"</code>,features <code>napi4 + tokio_rt + serde-json + async</code></li>
+<li><code>tokio = "1.4"</code>,features <code>full + test-util</code></li>
+<li><code>serde</code> / <code>serde_json</code> / <code>bincode</code> / <code>serde_bytes</code> / <code>bytes::Bytes</code></li>
+<li><code>parking_lot</code> / <code>crossbeam-channel</code> / <code>dashmap</code> / <code>once_cell</code></li>
+<li><code>vte = "0.13.0"</code> (low-level ANSI parser)</li>
+<li><code>crossterm = "0.28.1"</code> (cross-platform terminal I/O, key events)</li>
+<li><code>libc</code> / <code>nix</code> (poll, fcntl, signal, select — macOS only)</li>
+<li><code>log</code> / <code>env_logger</code> / <code>regex</code> / <code>base64</code> / <code>ctrlc</code> / <code>thiserror</code> / <code>async-trait</code></li>
+<li><code>serial_test</code> / <code>criterion</code></li>
+<li>macOS:<code>objc = "0.2"</code></li>
+<li>Windows：<code>winpty</code> crate <code>被 src/platform/windows.rs 引用但不在 Cargo.toml</code> — 編不過</li>
+<li>Linux musl:<code>target-feature=-crt-static</code></li>
+<li>Release:<code>lto = true</code>, <code>strip = "symbols"</code></li>
+</ul>
+<h3 id="srclibrs-入口"><code>src/lib.rs</code> — 入口</h3>
+<ul>
+<li><code>#[napi] run_terminal()</code> — <code>placeholder demo loop</code>，spawn input thread + PtyRenderer print "Hello"</li>
+<li>真正入口是 <code>PtyHandle::new</code> (factory)</li>
+<li>公開 export <code>PtyHandle</code> (napi) + <code>PtyWorker</code> (napi) + helpers</li>
+<li>「兩條平行 codepath」的徵兆:<code>run_terminal</code> 是手寫 demo,沒接到 <code>PtyHandle</code></li>
+</ul>
+<h3 id="srcptyhandlers1-50-js-facing-ptyhandle-1400-行最大檔"><code>src/pty/handle.rs:1-50</code> — JS-facing PtyHandle (1400 行,最大檔)</h3>
+<ul>
+<li>struct: <code>multiplexer</code> / <code>shutdown_sender</code> / <code>command_sender</code> (bounded 100) / <code>worker</code></li>
+<li>30+ napi async method</li>
+<li>多數 method 的模式是 one-shot 送 command，再以 5 秒 timeout 等 result；個別 method
+  使用 10 秒或 caller-supplied timeout。</li>
+<li>構造時 spawn 1 std::thread + 多個 tokio task — 顯著 thread/task overhead</li>
+</ul>
+<h3 id="srcptymultiplexerrs-sessions-over-one-pty"><code>src/pty/multiplexer.rs</code> — sessions over one PTY</h3>
+<ul>
+<li><code>PtyProcessInterface</code> trait (async_trait, Send + Sync) — 注意 <code>read_data(&amp;mut [u8])</code> 是 mut</li>
+<li><code>PtyProcessInterface</code> 的 <code>async fn</code> 直接包 sync platform read/write；沒有看到
+  <code>spawn_blocking</code>，因此 blocking syscall 會占住正在 poll 它的 executor worker。</li>
+<li><code>PtyMultiplexer</code> 管理 <code>DashMap&lt;u32, PtySession&gt;</code></li>
+<li>重要：<code>所有 session 共用 1 個 PtyProcess</code>，沒有 per-session framing</li>
+<li><code>dispatch_output</code> clone data 給每個 session → <code>N 倍放大</code></li>
+<li>後台 loop:exponential backoff retry,up to 32s</li>
+</ul>
+<h3 id="srcptycommand_handlerrs-gated-worker-thread-1275-行"><code>src/pty/command_handler.rs</code> — gated worker thread (1275 行)</h3>
+<ul>
+<li>純 dispatcher</li>
+<li>1 dedicated std::thread + 自建 4-worker tokio runtime</li>
+<li>每個 PtyCommand 一個 handler function</li>
+</ul>
+<h3 id="srcptycommandsrs-command-enum"><code>src/pty/commands.rs</code> — command enum</h3>
+<ul>
+<li>24 個 PtyCommand 變體,每個帶 <code>oneshot::Sender&lt;PtyResult&gt;</code></li>
+<li>PtyResult:Success(String) | Data(SerializableBytes) | Failure(String)</li>
+</ul>
+<h3 id="srcptyemulatorrs-pty_rendererrs-output_handlerrs-vdom-pipeline"><code>src/pty/emulator.rs</code> + <code>pty_renderer.rs</code> + <code>output_handler.rs</code> — VDOM pipeline</h3>
+<ul>
+<li><code>3 個 PtyOutputHandler trait 定義重複</code> (output_handler.rs, virtual_dom/input_handler.rs,
+  utils/ansi_parser.rs 都有不同版本)</li>
+<li>VTE parser 設好但所有 callback (execute / csi_dispatch / esc_dispatch / osc_dispatch) 都是 no-op</li>
+<li>只剩 <code>print</code> callback 把 byte 餵給 handler</li>
+<li>每個 byte diff 一個 <code>&lt;text content="..."&gt;</code> VNode vs 前一個整個字串</li>
+<li><code>沒有 cell 級 grid、沒有 scrollback、沒有 parsed CSI</code></li>
+<li><code>Renderer::render_text</code> 是 <code>print!</code> to stdout — <code>沒回傳 JS</code></li>
+<li>結論：VDOM 對 terminal output <code>無實質幫助</code></li>
+</ul>
+<h3 id="srcplatformmodlinuxmacoswindowsunsupportedrs"><code>src/platform/{mod,linux,macos,windows,unsupported}.rs</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>維度</th>
+<th>Linux</th>
+<th>macOS</th>
+<th>Windows</th>
+<th>unsupported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PTY open</td>
+<td><code>posix_openpt</code></td>
+<td><code>openpty</code></td>
+<td><code>winpty::Config::open</code></td>
+<td>Err</td>
+</tr>
+<tr>
+<td>IO model</td>
+<td>sync <code>libc::read</code>/<code>write</code></td>
+<td>sync + <code>select</code> non-blocking</td>
+<td><code>conout.read_to_end</code> (one-shot)</td>
+<td>Err</td>
+</tr>
+<tr>
+<td>Resize</td>
+<td><code>ioctl(TIOCSWINSZ)</code></td>
+<td><code>ioctl</code> + <code>SIGWINCH</code> + 200ms verify loop</td>
+<td><code>winpty.set_size</code></td>
+<td>Err</td>
+</tr>
+<tr>
+<td>Shell exec</td>
+<td><code>fork</code> + <code>execle</code></td>
+<td><code>fork</code> + <code>execle</code></td>
+<td><code>cmd.spawn</code></td>
+<td>Err</td>
+</tr>
+<tr>
+<td>env setter</td>
+<td>寫 <code>export K=V\n</code></td>
+<td>寫 <code>export K=V\n</code></td>
+<td>寫 <code>set K=V\r\n</code></td>
+<td>Err</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>Windows 缺少 winpty crate</code> 在 Cargo.toml — 編不過</li>
+<li>macOS <code>Multiplexer</code> 是 placeholder <code>HashMap&lt;u32, i32&gt;</code>,沒實作</li>
+<li>linux.rs 也有自己 <code>Multiplexer</code> struct (名稱碰撞) — 同樣是 placeholder</li>
+</ul>
+<h3 id="srcworkerpty_workerrs-平行-tcp-pipeline"><code>src/worker/pty_worker.rs</code> — 平行 TCP pipeline</h3>
+<ul>
+<li><code>PtyWorker</code> 是<code>獨立 TCP forwarder</code></li>
+<li>連 <code>conout_pipe_name</code> (consumer)、bind <code>worker_pipe_name</code> (producer)</li>
+<li>每個 accept:2 個 thread (read + write)</li>
+<li>用 ThreadsafeFunction 推 WorkerMessage</li>
+<li><code>PtyHandle::start_worker/shutdown_worker</code> 會 delegate 到 <code>PtyWorker</code>，但 worker 接受
+  caller-supplied pipe/socket names，並未自動接到同一 <code>PtyProcess</code> master FD；兩條 pipeline
+  並存，整合責任留給 caller。</li>
+</ul>
+<h3 id="srcvirtual_dommodrendererstatediffinput_handlerkey_statestylesvirtual_domrs"><code>src/virtual_dom/{mod,renderer,state,diff,input_handler,key_state,styles,virtual_dom}.rs</code></h3>
+<ul>
+<li><code>VNode { Text(String) | Element(VElement) }</code></li>
+<li><code>VElement { tag, props: HashMap&lt;String,String&gt;, styles: HashMap&lt;String,String&gt;, children }</code></li>
+<li><code>Patch { Replace | UpdateProps | AppendChild | RemoveChild | UpdateText | None }</code></li>
+<li>diff:無 keying,純位置比對,O(N) per level</li>
+<li><code>Renderer::apply_patches</code>:mutate tree,<code>render_text</code> 是 <code>print!</code> to stdout</li>
+<li><code>State</code>: pub/sub with ThreadsafeFunction listeners</li>
+</ul>
+<h3 id="srcutilsansi_parserascii_parserinput_eventsloggingmodrs"><code>src/utils/{ansi_parser,ascii_parser,input_events,logging,mod}.rs</code></h3>
+<ul>
+<li>3 個 ANSI parser 實作分散在不同檔案</li>
+<li><code>AnsiParser</code> (utils/ansi_parser.rs) 是唯一<code>真的</code> emit CSI/OSC 的</li>
+<li>但沒被 main pipeline 用</li>
+<li><code>logging.rs</code> 用 env_logger,filter 透過 <code>MY_LOG_LEVEL</code> env,default Info</li>
+</ul>
+<h3 id="docsarchitectureandfeaturesmd-docsterminalemulationrequiredchangesmd"><code>docs/ArchitectureAndFeatures.md</code> + <code>docs/TerminalEmulationRequiredChanges.md</code></h3>
+<ul>
+<li>兩份都是 design notes,不是 user docs</li>
+<li><code>TerminalEmulationRequiredChanges.md</code> 是 task list 自承未完成:</li>
+<li>Integrate Terminal Emulation Library</li>
+<li>Implement ANSI Escape Codes Support</li>
+<li>Develop Input Event Handling</li>
+<li>Implement Output Rendering</li>
+<li>Update Existing Modules</li>
+</ul>
+<h2 id="高負載判讀-scale-interpretation">高負載判讀 (Scale Interpretation)</h2>
+<ul>
+<li><code>Source fact</code>：每個 <code>PtyHandle</code> 建 dedicated command thread，該 thread 內再建 4-worker
+  Tokio runtime。</li>
+<li><code>Source fact</code>：constructor 內的 multiplexer 與 handle 各啟動一個 read loop。</li>
+<li><code>Source fact</code>：bounded command channel 使用 blocking <code>send()</code>；滿時會阻塞 executor thread。</li>
+<li><code>Source fact</code>：session output buffers 沒有 byte 上限，fan-out 對每 session clone chunk。</li>
+<li><code>Source fact</code>：Windows source 引用未宣告的 <code>winpty</code> dependency；terminal emulator roadmap
+  尚未完成。</li>
+<li><code>Design inference</code>：在修正 reader ownership、blocking boundary、buffer bounds 與 platform
+  build 前，不適合作為 production scale baseline。</li>
+<li><code>Benchmark required</code>：修正 correctness 之後才有意義；現有 benchmark scaffolding 不能替代
+  N/M/F workload。</li>
+</ul>
+<p>完整系統設計見
+<a href="../specs/2026-07-26-high-load-high-connections.html"><code>高負載與大量連線的 PTY 架構</code></a>。</p>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li>全部路徑皆位於 <code>pty/tmp/external/node-rust-pty/</code></li>
+<li>行號以 <code>HEAD = a142016</code> 為基準</li>
+<li>概念摘要見 <code>pty/docs/specs/2026-07-25-node-rust-pty-concepts.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

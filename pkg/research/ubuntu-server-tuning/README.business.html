@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Ubuntu Server Tuning — 業務分析 (Business Analysis)" />
+  <title>Ubuntu Server Tuning — 業務分析 (Business Analysis) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ubuntu-server-tuning/README.business.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>Ubuntu Server Tuning — 業務分析 (Business Analysis)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#業務目的-purpose">業務目的 (Purpose)</a></li><li><a href="#常見業務操作-common-operations">常見業務操作 (Common Operations)</a></li><li><a href="#上下游服務-upstream-downstream">上下游服務 (Upstream / Downstream)</a></li><li><a href="#狀態與流程-status-flow">狀態與流程 (Status / Flow)</a></li><li><a href="#業務約束-constraints">業務約束 (Constraints)</a></li><li><a href="#風險偵測-risk-detection">風險偵測 (Risk Detection)</a></li><li><a href="#核心業務-core-business">核心業務 (Core Business)</a></li><li><a href="#非核心業務-non-core-business">非核心業務 (Non-core Business)</a></li></ul>
+      </details>
+<h1 id="ubuntu-server-tuning-業務分析-business-analysis">Ubuntu Server Tuning — 業務分析 (Business Analysis)</h1>
+<h2 id="業務目的-purpose">業務目的 (Purpose)</h2>
+<p>協助主機管理者以本機證據調整 Ubuntu，降低 boot latency、memory pressure 與 storage I/O latency，同時避免因盲目刪除 package 或套用 sysctl 清單而破壞服務。</p>
+<h2 id="常見業務操作-common-operations">常見業務操作 (Common Operations)</h2>
+<ul>
+<li>盤點主機硬體、storage、package、service 與 workload。</li>
+<li>針對 candidate 估算效能收益與功能風險。</li>
+<li>先做 reversible A/B test，再決定是否永久套用。</li>
+<li>以 rollback path 恢復功能，並記錄 decision evidence。</li>
+</ul>
+<h2 id="上下游服務-upstream-downstream">上下游服務 (Upstream / Downstream)</h2>
+<p><code>上游 (Upstream):</code> Ubuntu host metrics、APT package metadata、systemd journal、Docker workload。</p>
+<p><code>本體 (Core):</code> 主機調校研究與變更決策。</p>
+<p><code>下游 (Downstream):</code> Ubuntu boot、kernel VM、storage I/O、Docker execution 與維運文件。</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph upstream [上游 Upstream]
+        A[Host metrics]
+        B[APT/systemd evidence]
+        C[Docker workload]
+    end
+    subgraph core [核心業務 Core]
+        D[Evidence-based tuning]
+    end
+    subgraph downstream [下游 Downstream]
+        E[Boot/RAM/I/O outcome]
+        F[Rollback decision]
+    end
+    A --&gt;|&quot;提供 baseline&quot;| D
+    B --&gt;|&quot;提供 dependency 與 service evidence&quot;| D
+    C --&gt;|&quot;提供 workload latency&quot;| D
+    D --&gt;|&quot;產生可驗證變更&quot;| E
+    D --&gt;|&quot;保留 recovery path&quot;| F
+</code></pre>
+<h2 id="狀態與流程-status-flow">狀態與流程 (Status / Flow)</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Baseline] --&gt;|&quot;read-only evidence&quot;| B[Candidate]
+    B --&gt;|&quot;simulation 或 runtime A/B&quot;| C[Measured]
+    C --&gt;|&quot;改善且風險可接受&quot;| D[Persistent]
+    C --&gt;|&quot;無改善或風險過高&quot;| E[Rollback]
+</code></pre>
+<h2 id="業務約束-constraints">業務約束 (Constraints)</h2>
+<ul>
+<li>每次只改一個 parameter 或 package candidate，避免無法歸因。</li>
+<li>任何 APT mutation 之前必須先執行 <code>apt-get -s</code>。</li>
+<li>Boot、network、storage、security 與 crash diagnostics 的變更必須保留 recovery path。</li>
+<li>Performance claim 必須依實際 workload 的 p95/p99、PSI 或 boot critical path 驗證。</li>
+</ul>
+<h2 id="風險偵測-risk-detection">風險偵測 (Risk Detection)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>風險類別</th>
+<th>狀態</th>
+<th>檢查結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身分／合規 (KYC/AML)</td>
+<td>不適用</td>
+<td>未偵測到金流或身分處理</td>
+</tr>
+<tr>
+<td>隱私 (Privacy)</td>
+<td>有限</td>
+<td>audit 可能包含 host topology；文件不應加入 SSID、MAC、IP 或 secret</td>
+</tr>
+<tr>
+<td>資料完整性</td>
+<td>有</td>
+<td><code>purge</code>、sysctl、Netplan、reboot 可能造成服務或 configuration 變更</td>
+</tr>
+<tr>
+<td>依賴風險</td>
+<td>有</td>
+<td><code>ubuntu-*</code> metapackage、Docker、network、EFI boot 與 kdump 有不同 recovery trade-off</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="核心業務-core-business">核心業務 (Core Business)</h2>
+<p>以本機 evidence 找出高 leverage tuning，並在不犧牲必要 reliability 的前提下改善 boot、memory 與 I/O behavior。</p>
+<h2 id="非核心業務-non-core-business">非核心業務 (Non-core Business)</h2>
+<ul>
+<li>Package cleanup：主要改善 disk footprint 與 attack surface，不保證 throughput。</li>
+<li>Documentation：保存 rationale、measurement 與 rollback，降低後續誤操作。</li>
+<li>Hardware direction：提出 UAS/SATA SSD、wired network 等可能比 software tweak 更有效的改善路徑。</li>
+</ul>
+    </article>
+    <footer>Research / ubuntu-server-tuning</footer>
+  </main>
+</body>
+</html>

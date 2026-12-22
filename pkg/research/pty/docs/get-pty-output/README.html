@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="get-pty-output 源碼分析 (Source Analysis)" />
+  <title>get-pty-output 源碼分析 (Source Analysis) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/get-pty-output/README.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>get-pty-output 源碼分析 (Source Analysis)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-reading-steps">閱讀步驟 (Reading Steps)</a><ul><li><a href="#步驟-1-從-public-wrapper-進入">步驟 1 — 從 public wrapper 進入</a></li><li><a href="#步驟-2-追-active-unix-pipeline">步驟 2 — 追 active Unix pipeline</a></li><li><a href="#步驟-3-判斷使用邊界">步驟 3 — 判斷使用邊界</a></li></ul></li><li><a href="#核心資料流-data-flow">核心資料流 (Data flow)</a></li><li><a href="#原始碼覆蓋-source-coverage">原始碼覆蓋 (Source Coverage)</a></li><li><a href="#逐檔導覽-file-by-file">逐檔導覽 (File-by-file)</a><ul><li><a href="#srclibrs-n-api-入口">src/lib.rs — N-API 入口</a></li><li><a href="#srcexecrs-spawn_cmd-與-purify">src/exec.rs — spawn_cmd 與 purify</a></li><li><a href="#srccommonrs-共用">src/common.rs — 共用</a></li><li><a href="#srcunixrs-unix-backend">src/unix.rs — Unix backend</a></li><li><a href="#srcwindowsrs-windows-backend-disabled">src/windows.rs — Windows backend (disabled)</a></li><li><a href="#indexdts-ts-型別">index.d.ts — TS 型別</a></li><li><a href="#indexjs-promise-adapter">index.js — Promise adapter</a></li><li><a href="#libjs-native-loader">lib.js — Native loader</a></li><li><a href="#samplejs-用法範例">sample.js — 用法範例</a></li><li><a href="#__test__indexspects-與其他-test">__test__/index.spec.ts 與其他 test</a></li><li><a href="#cargotoml-依賴">Cargo.toml 依賴</a></li></ul></li><li><a href="#高負載判讀-scale-interpretation">高負載判讀 (Scale Interpretation)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="get-pty-output-源碼分析-source-analysis">get-pty-output 源碼分析 (Source Analysis)</h1>
+<blockquote>
+<p>對應概念: <a href="../specs/2026-07-25-get-pty-output-concepts.html"><code>../specs/2026-07-25-get-pty-output-concepts.md</code></a></p>
+</blockquote>
+<p>本檔是 <a href="../../tmp/external/get-pty-output/"><code>pty/tmp/external/get-pty-output/</code></a>
+內 source files 的逐檔分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：<code>HEAD = b03239e26f21</code>。</p>
+<h2 id="閱讀步驟-reading-steps">閱讀步驟 (Reading Steps)</h2>
+<h3 id="步驟-1-從-public-wrapper-進入">步驟 1 — 從 public wrapper 進入</h3>
+<ul>
+<li>目的：先確認這是 one-shot command helper。</li>
+<li>操作：讀 <code>index.d.ts</code>、<code>index.js</code> 與 <code>src/exec.rs</code>。</li>
+<li>預期結果：知道 async Promise、sync call、options 與 callback boundary。</li>
+</ul>
+<h3 id="步驟-2-追-active-unix-pipeline">步驟 2 — 追 active Unix pipeline</h3>
+<ul>
+<li>目的：找出 output、timeout 與 memory 行為。</li>
+<li>操作：讀 <code>src/unix.rs</code> 的 openpty、reader thread、mpsc loop、join 與 child wait。</li>
+<li>預期結果：看見 line-oriented delivery、unbounded accumulation 與 timeout limitation。</li>
+</ul>
+<h3 id="步驟-3-判斷使用邊界">步驟 3 — 判斷使用邊界</h3>
+<ul>
+<li>目的：避免把 command invocations 當 interactive connections。</li>
+<li>操作：核對沒有 stdin／resize／attach API，再對照 high-load 容量模型。</li>
+<li>預期結果：只在 bounded one-shot output 場景選用。</li>
+</ul>
+<h2 id="核心資料流-data-flow">核心資料流 (Data flow)</h2>
+<pre><code class="language-text">JS exec(cmd, opts, onData_cb?, done_cb)
+  ↓
+N-API exec 進入 (src/lib.rs)
+  ├── std::thread::spawn(spawn_cmd)  // async outer native thread
+  ├── portable_pty::openpty(24, 80)  // 注意:固定 24x80
+  ├── shellwords::split(cmd)         // 不是真的 shell
+  ├── child.spawn
+  ├── reader thread:
+  │     BufReader::lines() -&gt; mpsc::Sender&lt;ReaderStatus::Line&gt;
+  └── main thread (spawn_cmd):
+        loop {
+          line = mpsc::recv_timeout(idle_timeout)
+            每行: TSFN Blocking onData(line)
+          if idle_timeout 觸發: kill child, drop master
+          reader 每完成一行後檢查 total_timeout:
+            到期 → 設 truncated=true (但不殺 child)
+        }
+        on Done: drop master, child.wait()  ← 可能卡住
+        TSFN 推 done(err, {output, truncated})
+</code></pre>
+<h2 id="原始碼覆蓋-source-coverage">原始碼覆蓋 (Source Coverage)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source group</th>
+<th>檔案</th>
+<th>在資料流中的角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native module root</td>
+<td><a href="../../tmp/external/get-pty-output/src/lib.rs"><code>src/lib.rs</code></a></td>
+<td>module wiring；目前只啟用 Unix backend</td>
+</tr>
+<tr>
+<td>N-API entry</td>
+<td><a href="../../tmp/external/get-pty-output/src/exec.rs"><code>src/exec.rs</code></a></td>
+<td><code>exec</code> outer thread、<code>execSync</code>、TSFN construction</td>
+</tr>
+<tr>
+<td>Shared types/transform</td>
+<td><a href="../../tmp/external/get-pty-output/src/common.rs"><code>src/common.rs</code></a></td>
+<td>options、result、callback aliases、ANSI cleanup regex</td>
+</tr>
+<tr>
+<td>Active backend</td>
+<td><a href="../../tmp/external/get-pty-output/src/unix.rs"><code>src/unix.rs</code></a></td>
+<td>portable-pty spawn、line reader、mpsc、timeouts、output accumulation</td>
+</tr>
+<tr>
+<td>Disabled backend</td>
+<td><a href="../../tmp/external/get-pty-output/src/windows.rs"><code>src/windows.rs</code></a></td>
+<td>ConPTY design draft；module wiring 與 Cargo dependency 未啟用</td>
+</tr>
+<tr>
+<td>JS public wrapper</td>
+<td><a href="../../tmp/external/get-pty-output/index.js"><code>index.js</code></a>、<a href="../../tmp/external/get-pty-output/index.d.ts"><code>index.d.ts</code></a>、<a href="../../tmp/external/get-pty-output/sample.js"><code>sample.js</code></a></td>
+<td>Promise adapter、public types、sample</td>
+</tr>
+<tr>
+<td>Generated native loader</td>
+<td><a href="../../tmp/external/get-pty-output/lib.js"><code>lib.js</code></a>、<a href="../../tmp/external/get-pty-output/lib.d.ts"><code>lib.d.ts</code></a>、<a href="../../tmp/external/get-pty-output/build.rs"><code>build.rs</code></a></td>
+<td>platform package resolution、low-level binding types、napi build</td>
+</tr>
+<tr>
+<td>行為證據</td>
+<td><a href="../../tmp/external/get-pty-output/__test__/"><code>__test__/</code></a>、<a href="../../tmp/external/get-pty-output/benchmark/bench.ts"><code>benchmark/bench.ts</code></a></td>
+<td>timeout、cwd、colors、stream callback、spinner transform 與 benchmark scaffold</td>
+</tr>
+<tr>
+<td>Build／distribution</td>
+<td><a href="../../tmp/external/get-pty-output/Cargo.toml"><code>Cargo.toml</code></a>、<a href="../../tmp/external/get-pty-output/package.json"><code>package.json</code></a>、<a href="../../tmp/external/get-pty-output/npm/"><code>npm/</code></a></td>
+<td>Rust deps、scripts、platform manifests</td>
+</tr>
+</tbody>
+</table></div>
+<p>IDE、formatter、Yarn release 與 CI files 不在 runtime hot path。</p>
+<h2 id="逐檔導覽-file-by-file">逐檔導覽 (File-by-file)</h2>
+<h3 id="srclibrs-n-api-入口"><code>src/lib.rs</code> — N-API 入口</h3>
+<ul>
+<li><code>#[napi] pub fn exec(...)</code> 與 <code>#[napi] pub fn exec_sync(...)</code></li>
+<li><code>exec</code> 在 <code>src/exec.rs</code> spawn outer native thread；active Unix backend 再 spawn reader thread。
+  <code>execSync</code> 不建 outer thread，但仍有 reader thread。</li>
+<li><code>Windows 模組引用是註解掉的</code> — 編譯只剩 Unix path</li>
+<li>入口簽名:<code>exec(cmd, opts, stream_callback?, done_callback)</code></li>
+<li>done_callback 收到 <code>(err, {output, truncated})</code></li>
+<li>sync 版本直接呼叫 spawn_cmd 在 JS thread,雖然有 native reader,JS 端仍是 blocking</li>
+</ul>
+<h3 id="srcexecrs-spawn_cmd-與-purify"><code>src/exec.rs</code> — spawn_cmd 與 purify</h3>
+<ul>
+<li><code>Data</code> struct:thread-safe done/onData callbacks</li>
+<li><code>spawn_cmd</code>:</li>
+<li><code>openpty(24, 80)</code> — 固定 terminal size</li>
+<li><code>shellwords::split(cmd)</code> — 不依賴 shell,避免 injection</li>
+<li><code>child.spawn</code> 透過 portable_pty</li>
+<li>reader thread:<code>BufReader::new(master).lines()</code> → mpsc</li>
+<li>main thread:<code>recv_timeout(idle_timeout)</code> 接收 line</li>
+<li><code>transform_output</code>:</li>
+<li>只清兩個 regex 家族:<ul>
+<li>clear-line / screen:<code>ESC[digits*[KJG]</code></li>
+<li>cursor operations:<code>ESC[?25h/l</code>、<code>ESC[nA-G</code>、<code>ESC[n;mH</code></li>
+</ul>
+</li>
+<li>保留 SGR 顏色碼</li>
+<li>cursor purify 用 broad <code>CLEAR_REGEX</code> anchored <code>[...][\s\S]*...</code>,可能清掉前面的輸出</li>
+<li><code>purify: false</code> → 全 raw pass-through</li>
+<li>Timeout 行為:</li>
+<li><code>idle timeout</code>：N 秒沒新行 → 殺 child</li>
+<li><code>total timeout</code>：reader 只在完成一行後檢查 elapsed；到期僅送 <code>Done(true)</code>，不殺 child，
+    main loop 的 <code>child.wait()</code> 可能繼續阻塞</li>
+<li>race:Done(true) 與 Done(false) 可能都送出,但 main loop 接第一個就 break,第二個被 queue 住不影響 result</li>
+</ul>
+<h3 id="srccommonrs-共用"><code>src/common.rs</code> — 共用</h3>
+<ul>
+<li>跨平台 helper(目前 Unix only)</li>
+<li><code>transform_output</code> 在此定義</li>
+<li>Result type 共用</li>
+</ul>
+<h3 id="srcunixrs-unix-backend"><code>src/unix.rs</code> — Unix backend</h3>
+<ul>
+<li><code>#[cfg(unix)] mod unix</code> (在 <code>exec.rs</code> 引用)</li>
+<li>主要用 portable_pty</li>
+<li><code>idle_timeout</code> 邏輯實作</li>
+</ul>
+<h3 id="srcwindowsrs-windows-backend-disabled"><code>src/windows.rs</code> — Windows backend (disabled)</h3>
+<ul>
+<li>定義 <code>#[cfg(windows)] spawn_cmd</code> 用 <code>conpty</code></li>
+<li>包含 nonblocking reader + BufReader::lines</li>
+<li>沒有 idle timeout</li>
+<li><code>但 lib.rs 與 exec.rs 對此模組的引用被註解掉</code>，Cargo.toml 也無 conpty 依賴</li>
+</ul>
+<h3 id="indexdts-ts-型別"><code>index.d.ts</code> — TS 型別</h3>
+<ul>
+<li><code>Options { timeout?: number, idleTimeout?: number, cwd?: string,
+  purify?: boolean, onData?: (line: string) =&gt; void }</code></li>
+<li><code>ReturnType { output: string, truncated: boolean }</code></li>
+<li><code>lib.d.ts</code> 是 generated N-API 低階簽名</li>
+</ul>
+<h3 id="indexjs-promise-adapter"><code>index.js</code> — Promise adapter</h3>
+<ul>
+<li>包 N-API callback API 成 Promise</li>
+<li><code>(err_, line) =&gt; opts.onData?.(line)</code> — 第一個 err arg 被忽略</li>
+<li>resolved value 對應 <code>(err, {output, truncated})</code></li>
+</ul>
+<h3 id="libjs-native-loader"><code>lib.js</code> — Native loader</h3>
+<ul>
+<li>自動生成 (napi-rs build)</li>
+<li>依 platform/arch 選 bundled <code>.node</code> 或 optional arch package</li>
+<li>覆蓋:Android / Win / macOS / Linux / FreeBSD</li>
+<li>不支援 platform/arch 直接 throw</li>
+</ul>
+<h3 id="samplejs-用法範例"><code>sample.js</code> — 用法範例</h3>
+<pre><code class="language-js">import { exec } from 'get-pty-output';
+const { output, truncated } = await exec('node -e &quot;console.log(100)&quot;');
+</code></pre>
+<h3 id="__test__indexspects-與其他-test"><code>__test__/index.spec.ts</code> 與其他 test</h3>
+<ul>
+<li>9 個測試檔:</li>
+<li><code>hanging.js</code> — HTTP server,log 一次然後 alive (test idle timeout)</li>
+<li><code>idle-cmd.js</code> — idle 測試</li>
+<li><code>long-running-cmd.js</code> — 1 sec/行 × 10 行</li>
+<li><code>simple-cmd.js</code> — 10 lines</li>
+<li><code>stream-test.js</code> — 10 lines at 1 sec</li>
+<li><code>stdout-update.js</code> / <code>updating-cmd.js</code> — ora spinner</li>
+<li><code>index.spec.ts</code> — 主要測試</li>
+<li><code>index.spec.mjs</code> — <code>stale</code> (import 找不到的 <code>sum</code> from index.js)</li>
+<li>主要 spec 跳過大多 WINDOWS_CI (因為目前無 TTY)</li>
+<li>async nonblocking、sync waits 2 sec、colors via <code>util.formatWithOptions({colors:true}, 100)</code>、
+  cwd、total timeout、idle timeout、purify spinner (SGR checkmark)、onData 收集 10 lines、
+  errors reject</li>
+<li><code>package.json</code>:<code>"test": "tape"</code>,Node &gt;=10,release LTO</li>
+<li><code>napi.triples</code> = <code>{}</code>(空白)</li>
+</ul>
+<h3 id="cargotoml-依賴"><code>Cargo.toml</code> 依賴</h3>
+<ul>
+<li><code>napi = "napi4"</code> (no default features)</li>
+<li><code>napi-derive = "2.16.12"</code> 或相容</li>
+<li><code>regex</code></li>
+<li><code>lazy_static</code></li>
+<li><code>portable-pty</code> (git)</li>
+<li><code>shellwords</code></li>
+<li><code>mimalloc</code> x86_64 non-musl target</li>
+<li><code>napi-build</code></li>
+<li><code>release.lto = true</code></li>
+</ul>
+<h2 id="高負載判讀-scale-interpretation">高負載判讀 (Scale Interpretation)</h2>
+<ul>
+<li><code>Source fact</code>：每個 async invocation 建 outer thread、reader thread、PTY 與 child。</li>
+<li><code>Source fact</code>：data path 是 <code>BufReader::lines()</code> → unbounded mpsc → optional blocking TSFN。</li>
+<li><code>Source fact</code>：沒有 onData 時，全部 lines 保存在 <code>Vec&lt;String&gt;</code>，結束後 join 與 regex transform。</li>
+<li><code>Source fact</code>：total timeout 不保證 kill child，Windows backend 沒有接入 active build。</li>
+<li><code>Design inference</code>：command concurrency 必須由外層 bounded worker pool 控制；這個 API 不應
+  延伸成 interactive session 或 connection server。</li>
+<li><code>Benchmark required</code>：bounded command output 下的 concurrency、RSS、thread count 與 timeout
+  cleanup；不能用它推論 high-connection capacity。</li>
+</ul>
+<p>完整系統設計見
+<a href="../specs/2026-07-26-high-load-high-connections.html"><code>高負載與大量連線的 PTY 架構</code></a>。</p>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li>全部路徑皆位於 <code>pty/tmp/external/get-pty-output/</code></li>
+<li>行號以 <code>HEAD = b03239e</code> 為基準</li>
+<li>概念摘要見 <code>pty/docs/specs/2026-07-25-get-pty-output-concepts.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

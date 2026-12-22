@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Ubuntu 主機效能調校 (Ubuntu Performance Tuning)" />
+  <title>Ubuntu 主機效能調校 (Ubuntu Performance Tuning) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/ubuntu-server-tuning/2026-08-03-ubuntu-performance-tuning.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>Ubuntu 主機效能調校 (Ubuntu Performance Tuning)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#目標與原則-goals-and-principles">目標與原則 (Goals and Principles)</a></li><li><a href="#本機基線-host-baseline">本機基線 (Host Baseline)</a></li><li><a href="#package-研究-package-review">Package 研究 (Package Review)</a><ul><li><a href="#kdump-tools">kdump-tools</a></li><li><a href="#modemmanager">ModemManager</a></li><li><a href="#grub-pc-bin">grub-pc-bin</a></li><li><a href="#open-vm-tools">open-vm-tools</a></li><li><a href="#snapdcloud-initmultipath-tools">snapd、cloud-init、multipath-tools</a></li><li><a href="#不應刪除的項目">不應刪除的項目</a></li></ul></li><li><a href="#boot-調校-boot-tuning">Boot 調校 (Boot Tuning)</a><ul><li><a href="#觀測結果">觀測結果</a></li><li><a href="#step-1標記-unused-ethernet-為-optional">Step 1：標記 unused Ethernet 為 optional</a></li><li><a href="#step-2reboot-verification">Step 2：reboot verification</a></li></ul></li><li><a href="#kernel-與-memory-參數-kernel-and-memory-parameters">Kernel 與 Memory 參數 (Kernel and Memory Parameters)</a><ul><li><a href="#zswap">zswap</a></li><li><a href="#vmswappiness">vm.swappiness</a></li><li><a href="#dirty-page-thresholds">Dirty page thresholds</a></li><li><a href="#建議保留的-baseline">建議保留的 baseline</a></li></ul></li><li><a href="#block-io-與-filesystem-storage-tuning">Block I/O 與 Filesystem (Storage Tuning)</a><ul><li><a href="#io-scheduler">I/O scheduler</a></li><li><a href="#usb-read-ahead">USB read-ahead</a></li><li><a href="#filesystem-mount">Filesystem mount</a></li></ul></li><li><a href="#network-與-file-descriptor-network-and-limits">Network 與 File Descriptor (Network and Limits)</a></li><li><a href="#高槓桿潛在方向-high-leverage-opportunities">高槓桿潛在方向 (High-leverage Opportunities)</a><ul><li><a href="#1-storage-modernization">1. Storage modernization</a></li><li><a href="#2-docker-resource-audit">2. Docker resource audit</a></li><li><a href="#3-firmwareuefi-boot-path">3. Firmware／UEFI boot path</a></li><li><a href="#4-wired-network">4. Wired network</a></li></ul></li><li><a href="#建議執行順序-recommended-order">建議執行順序 (Recommended Order)</a><ul><li><a href="#step-1baseline">Step 1：Baseline</a></li><li><a href="#step-2low-risk-boot-change">Step 2：Low-risk boot change</a></li><li><a href="#step-3reliability-decision">Step 3：Reliability decision</a></li><li><a href="#step-4package-cleanup">Step 4：Package cleanup</a></li><li><a href="#step-5runtime-ab">Step 5：Runtime A/B</a></li><li><a href="#step-6hardwareworkload">Step 6：Hardware/workload</a></li></ul></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="ubuntu-主機效能調校-ubuntu-performance-tuning">Ubuntu 主機效能調校 (Ubuntu Performance Tuning)</h1>
+<p>本 tutorial 是針對一台 Ubuntu 26.04 LTS host 的 machine-specific research。所有 recommendation 都包含 <code>Function</code>、<code>Impact Scope</code>、<code>Performance Dimension</code>、<code>Risk</code> 與 <code>Rollback</code>；數值不是通用 Ubuntu defaults。</p>
+<h2 id="目標與原則-goals-and-principles">目標與原則 (Goals and Principles)</h2>
+<p>Ubuntu performance tuning 應先回答「哪一種 workload 被哪一個 resource bottleneck 限制」，再調整一個變因。<code>Disk cleanup</code>、<code>Security hardening</code>、<code>Reliability</code> 與 <code>Performance</code> 是不同目標，不應混為同一個加速指標。</p>
+<p>本機 audit 的結論：<code>Boot</code> 有清楚的 network wait blocker；<code>RAM</code> 有 <code>kdump</code> reserved memory；steady-state 的最大潛力在 USB storage／Docker，而不是幾個小型 daemon。</p>
+<h2 id="本機基線-host-baseline">本機基線 (Host Baseline)</h2>
+<ul>
+<li>OS：Ubuntu 26.04 LTS；kernel <code>7.0.0-14-generic</code></li>
+<li>CPU：Intel Pentium N4200，4 cores</li>
+<li>RAM：約 7.1 GiB；swap 4 GiB 位於 eMMC，已使用約 200 MiB</li>
+<li>Storage：root 在 29 GiB eMMC；<code>/home</code>、<code>/var</code> 在 233 GiB USB storage</li>
+<li>USB path：觀測為 legacy <code>usb-storage</code>，不是 UAS；不支援 discard</li>
+<li>Workload：Docker／containerd active，cgroup accounted memory 約 1 GiB</li>
+<li>CPU policy：<code>intel_cpufreq</code>／<code>schedutil</code></li>
+<li>Memory policy：THP <code>madvise</code>、<code>zswap</code> disabled、<code>vm.swappiness=60</code></li>
+<li>Block I/O：<code>mq-deadline</code>；eMMC read-ahead 128 KiB，USB read-ahead 2048 KiB</li>
+<li>Network：TCP CUBIC；default qdisc <code>fq_codel</code></li>
+<li>Thermal：約 66–74°C，但沒有 thermal throttling evidence</li>
+</ul>
+<p>Baseline commands：</p>
+<pre><code class="language-bash">systemd-analyze time
+systemd-analyze critical-chain
+cat /proc/pressure/{cpu,memory,io}
+vmstat 1
+iostat -xz 1
+</code></pre>
+<p>預期結果：確認 boot bottleneck、CPU/memory/I/O stall，以及實際 workload 的 latency，而不是只看平均 CPU usage。<a href="https://ubuntu.com/server/docs/explanation/performance/" target="_blank" rel="noopener noreferrer">Ubuntu Performance</a>、<a href="https://docs.kernel.org/accounting/psi.html" target="_blank" rel="noopener noreferrer">Kernel PSI</a></p>
+<h2 id="package-研究-package-review">Package 研究 (Package Review)</h2>
+<h3 id="kdump-tools"><code>kdump-tools</code></h3>
+<p><code>kdump-tools</code> 在 kernel panic 後啟動 crash kernel，將診斷資料寫入 dump target。它的影響是 host-wide <code>RAM</code> 與 <code>Boot</code>，不是普通 unused library。</p>
+<p>本機目前 ready，<code>crashkernel</code> 預留約 <code>512 MiB</code>，因此停用可增加 available RAM；代價是失去 kernel post-mortem diagnostics。服務初始化曾出現約 22 秒，但因 systemd parallelism，不能直接承諾 boot 一定縮短 22 秒。</p>
+<p>建議：</p>
+<ol>
+<li>先確認是否需要 kernel crash forensics。</li>
+<li>不要直接 <code>apt purge</code>；先以 <code>dpkg-reconfigure kdump-tools</code> 或 Ubuntu 官方方式停用。</li>
+<li>reboot 後驗證 <code>crashkernel</code> 與 <code>/sys/kernel/kexec_crash_size</code>。</li>
+</ol>
+<p>官方說明：<a href="https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/" target="_blank" rel="noopener noreferrer">Ubuntu Kernel Crash Dump</a></p>
+<h3 id="modemmanager"><code>ModemManager</code></h3>
+<p><code>ModemManager</code> 管理 WWAN modem，並透過 D-Bus 對 modem 做 probing。這台主機沒有可用 WWAN hardware；service 約使用 7 MiB memory，累積 CPU activity 很低。</p>
+<p>影響範圍是 cellular networking，不影響 Ethernet、Wi-Fi 或 Docker network。若確定不需要 4G/5G modem，可先做 service trial，再執行：</p>
+<pre><code class="language-bash">sudo apt-get -s remove modemmanager
+</code></pre>
+<p>預期收益：少量 RAM、background probing 與 disk。Rollback：<code>sudo apt install modemmanager</code>，再依原本 service state 啟動。</p>
+<h3 id="grub-pc-bin"><code>grub-pc-bin</code></h3>
+<p><code>grub-pc-bin</code> 提供 Legacy BIOS GRUB modules。本機使用 UEFI／signed EFI GRUB，APT autoremove simulation 唯一候選就是它。</p>
+<p>影響範圍是 BIOS boot tooling；收益約 3.7 MiB Disk，沒有 runtime speed gain。若要移除，先確認 rescue media 與 EFI boot path：</p>
+<pre><code class="language-bash">sudo apt-get -s remove grub-pc-bin
+</code></pre>
+<p>Rollback：<code>sudo apt install grub-pc-bin</code>。移除後會失去 Legacy BIOS boot/recovery modules。</p>
+<h3 id="open-vm-tools"><code>open-vm-tools</code></h3>
+<p><code>open-vm-tools</code> 是 VMware guest integration。主機為 bare metal，service inactive；移除最多節省少量 Disk，沒有可測的 runtime benefit。</p>
+<pre><code class="language-bash">sudo apt-get -s remove open-vm-tools
+</code></pre>
+<p>只有在確定不會成為 VMware guest 時才列入 cleanup。</p>
+<h3 id="snapdcloud-initmultipath-tools"><code>snapd</code>、<code>cloud-init</code>、<code>multipath-tools</code></h3>
+<ul>
+<li><code>snapd</code>：目前沒有 snaps 或 snap services，但 package 約 140 MiB，且與 <code>ubuntu-server-minimal</code> 有 dependency 關係。移除主要是 Disk／refresh wakeup benefit，風險是失去 Snap ecosystem；暫不移除。</li>
+<li><code>cloud-init</code>：目前有 disabled marker、DataSourceNone，下一次 boot 預期不再執行。保留 package，先 reboot 驗證；刪除可能影響 Ubuntu metapackage。</li>
+<li><code>multipath-tools</code>：服務資源使用很小，且移除會牽涉 Ubuntu server metapackage；沒有 SAN／iSCSI 證據也不代表可以無條件刪除。</li>
+</ul>
+<h3 id="不應刪除的項目">不應刪除的項目</h3>
+<p>保留 running kernel、EFI GRUB/shim、LVM、<code>ubuntu-minimal</code>、<code>ubuntu-standard</code>、<code>ubuntu-server</code>、Docker/containerd、OpenSSH、Wi-Fi/network stack、<code>thermald</code>、microcode、AppArmor、UFW 與 unattended security updates。</p>
+<p>APT cleanup 的原則是先 simulation，逐項 review removal set；<code>apt clean</code>、清 residual config 或移除 metapackage 本身通常只有 Disk benefit，沒有 throughput gain。<a href="https://manpages.ubuntu.com/manpages/resolute/man8/apt-get.8.html" target="_blank" rel="noopener noreferrer">APT <code>apt-get</code> manual</a></p>
+<h2 id="boot-調校-boot-tuning">Boot 調校 (Boot Tuning)</h2>
+<h3 id="觀測結果">觀測結果</h3>
+<p>完整 boot 約 4 分 10 秒，其中 firmware 約 70.7 秒、loader 約 30.5 秒、userspace 約 142.6 秒。真正的 userspace blocker 是兩張沒有 carrier 的 Ethernet interface 停在 <code>configuring</code>，而 <code>systemd-networkd-wait-online</code> 預設等待 managed interfaces，直到 120 秒 timeout。</p>
+<h3 id="step-1標記-unused-ethernet-為-optional">Step 1：標記 unused Ethernet 為 optional</h3>
+<p>目的：讓 Wi-Fi online 時，未接線 Ethernet 不阻塞 boot ordering。</p>
+<p>操作：在擁有該兩張 interface 的既有 Netplan YAML stanza 加上：</p>
+<pre><code class="language-yaml">optional: true
+</code></pre>
+<p>先生成與試用：</p>
+<pre><code class="language-bash">sudo netplan generate
+sudo netplan try
+</code></pre>
+<p>預期結果：<code>networkd-wait-online</code> 不再因 unused interface 等待 120 秒；Wi-Fi 與實際使用的 interface 維持 online。Rollback：移除 <code>optional: true</code>，再重新 generate/apply。遠端主機需先確認 console 或可恢復連線。</p>
+<p>官方背景：<a href="https://manpages.ubuntu.com/manpages/noble/man8/systemd-networkd-wait-online%40.service.8.html" target="_blank" rel="noopener noreferrer">systemd-networkd-wait-online</a>、<a href="https://documentation.ubuntu.com/release-notes/25.10/" target="_blank" rel="noopener noreferrer">Ubuntu release notes：unconfigured interfaces blocking boot</a></p>
+<h3 id="step-2reboot-verification">Step 2：reboot verification</h3>
+<pre><code class="language-bash">systemd-analyze time
+systemd-analyze critical-chain
+systemctl status systemd-networkd-wait-online.service
+</code></pre>
+<p>驗收條件：boot critical path 不再包含 120 秒 interface wait，且 default route、DNS、Docker network 均正常。</p>
+<p>Firmware／loader 約 101 秒位於 Linux userspace 之前，應另查 UEFI boot order、stale boot device 與 firmware enumeration；不要用停用 userspace service 處理這段時間。</p>
+<h2 id="kernel-與-memory-參數-kernel-and-memory-parameters">Kernel 與 Memory 參數 (Kernel and Memory Parameters)</h2>
+<h3 id="zswap"><code>zswap</code></h3>
+<p><code>zswap</code> 是 backing swap 前方的 compressed RAM cache。它以 CPU 與部分 RAM 換取較少的 eMMC swap I/O，適合有限 RAM 加慢速 swap 的主機。</p>
+<p>本機 <code>zswap</code> disabled，但已有 eMMC swap，因此可先做 runtime A/B test，不要同時導入 zram：</p>
+<pre><code class="language-bash">cat /sys/module/zswap/parameters/enabled
+echo 1 | sudo tee /sys/module/zswap/parameters/enabled
+</code></pre>
+<p>使用相同 Docker build 或 memory-pressure workload，觀察：</p>
+<pre><code class="language-bash">cat /proc/pressure/memory
+grep -E 'pswpin|pswpout' /proc/vmstat
+</code></pre>
+<p>Rollback：<code>echo 0 | sudo tee /sys/module/zswap/parameters/enabled</code>。若 CPU overhead 增加、p95 變差或 compression 不理想，保留 disabled。<a href="https://docs.kernel.org/admin-guide/mm/zswap.html" target="_blank" rel="noopener noreferrer">Kernel zswap</a></p>
+<h3 id="vmswappiness"><code>vm.swappiness</code></h3>
+<p><code>vm.swappiness</code> 是 anonymous swap I/O 與 filesystem paging I/O 的相對 cost weight，不是「swap 使用百分比」。目前 <code>60</code> 是合理 baseline。</p>
+<p>建議先不改。若 zswap A/B 顯示 compression 效果良好，再測 <code>80</code> 或 <code>100</code>；過高可能增加 CPU compression 與 page churn，過低可能過早排擠 file cache。<a href="https://docs.kernel.org/admin-guide/sysctl/vm.html" target="_blank" rel="noopener noreferrer">Kernel VM sysctl</a></p>
+<h3 id="dirty-page-thresholds">Dirty page thresholds</h3>
+<p><code>vm.dirty_background_*</code> 控制 background flusher 啟動點；<code>vm.dirty_*</code> 控制 writer process 開始自行 writeback 的門檻。Ratio 與 bytes 設定互斥。</p>
+<p>對慢速 eMMC／USB，可先測 fixed bytes：</p>
+<pre><code class="language-bash">sudo sysctl -w vm.dirty_background_bytes=67108864
+sudo sysctl -w vm.dirty_bytes=268435456
+</code></pre>
+<p>這是本機 hypothesis：<code>64 MiB</code> background、<code>256 MiB</code> foreground。可能降低 write burst 與 I/O freeze，但也可能降低大型 sequential write throughput。</p>
+<p>Rollback：</p>
+<pre><code class="language-bash">sudo sysctl -w vm.dirty_background_ratio=10
+sudo sysctl -w vm.dirty_ratio=20
+</code></pre>
+<p>量測 <code>/proc/vmstat</code> 的 <code>nr_dirty</code>／<code>nr_writeback</code>、I/O PSI、<code>iostat -xz 1</code> 與實際 workload p95/p99。</p>
+<h3 id="建議保留的-baseline">建議保留的 baseline</h3>
+<ul>
+<li><code>vm.vfs_cache_pressure=100</code>：balanced dentry/inode reclaim；只有 metadata-heavy workload 證明後才測 <code>75</code>。</li>
+<li>THP <code>madvise</code>：保留 application opt-in，避免全域 <code>always</code> 的 memory waste／compaction stall。</li>
+<li><code>watermark_scale_factor=10</code>：沒有 allocstall/direct reclaim evidence 時不調高。</li>
+<li><code>schedutil</code>：日常保留；<code>performance</code> 只做短期 CPU-bound benchmark。</li>
+<li><code>fs.file-max</code> 與 process <code>nofile</code>：目前已很高，沒有 <code>ENFILE</code>／<code>EMFILE</code> evidence，不需增加。</li>
+</ul>
+<h2 id="block-io-與-filesystem-storage-tuning">Block I/O 與 Filesystem (Storage Tuning)</h2>
+<h3 id="io-scheduler">I/O scheduler</h3>
+<p>目前 eMMC／USB 使用 <code>mq-deadline</code>，先保留。BFQ 只有在 bulk I/O 同時造成 interactive latency 時才值得 A/B，因為它可能降低 peak throughput。</p>
+<h3 id="usb-read-ahead">USB read-ahead</h3>
+<p>USB device 目前 read-ahead 約 2048 KiB：</p>
+<ul>
+<li>random source tree、package metadata、database workload：可測 256／512 KiB。</li>
+<li>archive、media、large sequential scan：2048 KiB 可能更快。</li>
+</ul>
+<p>這是 device-specific 參數；LVM／device-mapper 可能有多層 queue，測試時需確認真正承載 mount 的 block path。</p>
+<h3 id="filesystem-mount">Filesystem mount</h3>
+<p>目前 <code>relatime</code> 是安全 baseline。<code>noatime</code> 可能破壞依賴 access time 的工具；<code>lazytime</code> 只有在 timestamp-heavy workload 被量測出來時才對特定 mount 測試。</p>
+<h2 id="network-與-file-descriptor-network-and-limits">Network 與 File Descriptor (Network and Limits)</h2>
+<p>目前 TCP CUBIC 與 <code>fq_codel</code> 是合理 baseline。BBR 主要適合 high-BDP／long-distance transfer，不是 LAN/Wi-Fi universal speed switch；而本機 Wi-Fi queue 實際為 <code>noqueue</code>，調整 default qdisc 未必作用於它。</p>
+<p><code>somaxconn</code> 只有在 application listen queue overflow 時才有意義；<code>nofile</code> 只有出現 <code>EMFILE</code>／<code>ENFILE</code> 時才調整。任何 global increase 都不會在目前 workload 自動增加效能。</p>
+<h2 id="高槓桿潛在方向-high-leverage-opportunities">高槓桿潛在方向 (High-leverage Opportunities)</h2>
+<h3 id="1-storage-modernization">1. Storage modernization</h3>
+<p>本機 <code>/home</code>、<code>/var</code> 與 Docker high-write data 走 USB legacy <code>usb-storage</code>，而 swap／root 位於 eMMC。改用 UAS-capable enclosure 或 SATA SSD，並將 Docker data／BuildKit cache／swap 移到較低 latency storage，預期比刪除 3–7 MiB daemon 更能改善 build、container startup 與 I/O tail latency。</p>
+<h3 id="2-docker-resource-audit">2. Docker resource audit</h3>
+<p>Docker socket permission 目前不足以安全列舉 container。取得適當權限後，先檢查：</p>
+<pre><code class="language-bash">docker system df
+docker stats --no-stream
+docker info
+</code></pre>
+<p>再依 evidence 調整 BuildKit cache GC、container memory limit、log rotation 與 data placement；不要直接執行 destructive prune。</p>
+<h3 id="3-firmwareuefi-boot-path">3. Firmware／UEFI boot path</h3>
+<p>Firmware／loader 約 101 秒是 boot 的另一個大項，但不屬於 Ubuntu userspace tuning。應檢查 UEFI boot order、失效磁碟、USB boot enumeration 與 firmware update。</p>
+<h3 id="4-wired-network">4. Wired network</h3>
+<p>若 Docker image、artifact 或 backup 傳輸量大，使用 wired Ethernet 通常比 Wi-Fi 提供更低 latency 與更穩定 throughput；這是 network path improvement，不是 kernel sysctl tweak。</p>
+<h2 id="建議執行順序-recommended-order">建議執行順序 (Recommended Order)</h2>
+<h3 id="step-1baseline">Step 1：Baseline</h3>
+<p>保存 <code>systemd-analyze</code>、PSI、<code>vmstat</code>、<code>iostat</code> 與 Docker workload 的 before measurement。</p>
+<h3 id="step-2low-risk-boot-change">Step 2：Low-risk boot change</h3>
+<p>只修改 unused Ethernet 的 Netplan <code>optional: true</code>，執行 <code>netplan try</code>，reboot 後驗證 boot critical chain。</p>
+<h3 id="step-3reliability-decision">Step 3：Reliability decision</h3>
+<p>確認 <code>kdump</code> 是否為必要 capability；若停用，reboot 後確認 <code>crashkernel</code> reservation，不要只看 package status。</p>
+<h3 id="step-4package-cleanup">Step 4：Package cleanup</h3>
+<p>逐一執行 <code>apt-get -s</code>，先處理 <code>ModemManager</code>、<code>grub-pc-bin</code>、<code>open-vm-tools</code>；通過 reboot 與 workload smoke test 後才考慮 purge residual config。</p>
+<h3 id="step-5runtime-ab">Step 5：Runtime A/B</h3>
+<p>依序測試 zswap、dirty bytes、USB read-ahead。每次只改一組 knob，至少重複數次，採 p50/p95/p99，而非單次平均值。</p>
+<h3 id="step-6hardwareworkload">Step 6：Hardware/workload</h3>
+<p>最後處理 Docker data placement、UAS/SATA SSD、wired network 與 firmware boot path；這些是最可能帶來可感知改善的方向。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>直接套用網路上的 <code>somaxconn=65536</code>、<code>tcp_max_tw_buckets=1440000</code> 或 <code>tcp_fin_timeout=10</code>。</li>
+<li>將 <code>apt autoremove</code>、<code>apt clean</code> 或刪除 metapackage 誤認為 runtime performance tuning。</li>
+<li>同時導入 zswap、zram、low swappiness 與多個 dirty settings，導致無法歸因。</li>
+<li>以 <code>systemd-analyze blame</code> 單獨判定 bottleneck，忽略 <code>critical-chain</code> 與 parallel startup。</li>
+<li>在沒有 Docker socket permission 時執行 prune 或猜測 container 可刪除。</li>
+<li>把 <code>drop_caches</code> 排程化；kernel 文件明確指出它可能造成 performance degradation。</li>
+</ul>
+    </article>
+    <footer>Research / ubuntu-server-tuning</footer>
+  </main>
+</body>
+</html>

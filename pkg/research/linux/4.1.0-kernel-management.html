@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="4.1.0 Kernel 管理 (Kernel Management)" />
+  <title>4.1.0 Kernel 管理 (Kernel Management) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/4.1.0-kernel-management.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>4.1.0 Kernel 管理 (Kernel Management)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-1確認目前-kernel-狀態">步驟 1 (Step 1)：確認目前 kernel 狀態</a></li><li><a href="#步驟-2-step-2模組管理">步驟 2 (Step 2)：模組管理</a></li><li><a href="#步驟-3-step-3sysctl-執行期調校">步驟 3 (Step 3)：sysctl 執行期調校</a></li><li><a href="#步驟-4-step-4開機參數-cmdline">步驟 4 (Step 4)：開機參數 (cmdline)</a></li><li><a href="#步驟-5-step-5升級與回退-kernel">步驟 5 (Step 5)：升級與回退 kernel</a></li><li><a href="#步驟-6-step-6診斷與驗證">步驟 6 (Step 6)：診斷與驗證</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="410-kernel-管理-kernel-management">4.1.0 Kernel 管理 (Kernel Management)</h1>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p>Kernel 是硬體與使用者空間之間的唯一仲介。Kernel 管理包含四個可獨立操作的面向：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面向 (Aspect)</th>
+<th>控制介面 (Interface)</th>
+<th>生效時機 (When)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本 (Version)</td>
+<td>套件管理、<code>/boot</code></td>
+<td>重開機</td>
+</tr>
+<tr>
+<td>模組 (Module)</td>
+<td><code>modprobe</code>、<code>/etc/modprobe.d/</code></td>
+<td>載入時</td>
+</tr>
+<tr>
+<td>執行期參數 (Runtime Parameter)</td>
+<td><code>sysctl</code>、<code>/proc/sys/</code></td>
+<td>立即</td>
+</tr>
+<tr>
+<td>開機參數 (Boot Parameter)</td>
+<td>GRUB <code>cmdline</code></td>
+<td>重開機</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>調校順序</code>永遠是：先用 <code>sysctl -w</code> 在 runtime 試 → 量測 → 確認有效後才寫入
+<code>/etc/sysctl.d/</code>。開機參數與 kernel 版本因為要重開機，屬於高風險變更，需在有
+console 或救援手段時執行。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<ul>
+<li><code>kernel module</code>：可動態載入的 kernel 程式碼（驅動、檔案系統、網路協定）。</li>
+<li><code>sysctl</code>：讀寫 <code>/proc/sys/</code> 下 kernel 可調參數的介面。</li>
+<li><code>initramfs</code>：開機初期載入的暫時根檔案系統，內含掛載真正 root 所需的模組。</li>
+<li><code>cmdline</code>：傳給 kernel 的開機參數字串，見 <code>/proc/cmdline</code>。</li>
+<li><code>HWE</code>：Hardware Enablement，Ubuntu LTS 上較新的 kernel 系列，支援新硬體。</li>
+<li><code>DKMS</code>：Dynamic Kernel Module Support，kernel 升級時自動重編第三方模組。</li>
+<li><code>taint</code>：kernel 被非開源或有問題的模組污染的標記，見 <code>/proc/sys/kernel/tainted</code>。</li>
+<li><code>livepatch</code>：不重開機套用 kernel 安全修補的機制。</li>
+</ul>
+<h2 id="步驟-1-step-1確認目前-kernel-狀態">步驟 1 (Step 1)：確認目前 kernel 狀態</h2>
+<p><code>執行目的：</code> 建立版本、開機參數與模組的基線。</p>
+<pre><code class="language-bash">uname -r                                # 執行中版本
+cat /proc/cmdline                       # 目前開機參數
+cat /proc/version
+dpkg -l 'linux-image-*' | awk '/^ii/'   # 已安裝的 kernel（RHEL: rpm -q kernel）
+ls -l /boot/vmlinuz* /boot/initrd*
+lsmod | head -20                        # 已載入模組
+cat /proc/sys/kernel/tainted            # 0 表示未被污染
+</code></pre>
+<p><code>預期結果：</code> 你知道目前跑哪個版本、還保留幾個舊版本、開機參數有沒有被人加過料
+（例如 <code>mitigations=off</code>、<code>nomodeset</code>）。</p>
+<h2 id="步驟-2-step-2模組管理">步驟 2 (Step 2)：模組管理</h2>
+<p><code>執行目的：</code> 載入需要的驅動、停用不需要或會造成問題的模組。</p>
+<pre><code class="language-bash">modinfo i40e                            # 模組資訊與可用參數
+sudo modprobe overlay                   # 載入
+sudo modprobe -r pcspkr                 # 卸載（模組未被使用時）
+lsmod | grep -c .                       # 目前載入數量
+</code></pre>
+<p>持久化設定：</p>
+<pre><code class="language-bash"># 開機時載入
+echo -e 'br_netfilter\noverlay' | sudo tee /etc/modules-load.d/container.conf
+
+# 傳遞模組參數
+echo 'options i40e LLDP=0' | sudo tee /etc/modprobe.d/i40e.conf
+
+# 停用模組（兩行都要，blacklist 只擋自動載入，install 擋顯式載入）
+sudo tee /etc/modprobe.d/blacklist-nouveau.conf &lt;&lt;'EOF'
+blacklist nouveau
+install nouveau /bin/false
+EOF
+
+sudo update-initramfs -u                # Debian/Ubuntu；RHEL 用 dracut -f
+</code></pre>
+<p>修改 <code>modprobe.d</code> 中<code>與開機載入相關</code>的設定後，必須重建 <code>initramfs</code>，否則開機初期
+仍會載入舊行為。</p>
+<p><code>預期結果：</code> 重開機後 <code>lsmod | grep nouveau</code> 無輸出；<code>dmesg | grep -i i40e</code> 顯示
+新參數生效。</p>
+<h2 id="步驟-3-step-3sysctl-執行期調校">步驟 3 (Step 3)：sysctl 執行期調校</h2>
+<p><code>執行目的：</code> 在不重開機的前提下改變 kernel 行為，並在驗證後持久化。</p>
+<pre><code class="language-bash">sysctl -a | grep -c .                        # 全部可調參數
+sysctl vm.swappiness                         # 讀取單一值
+sudo sysctl -w vm.swappiness=10              # 暫時變更，重開機失效
+</code></pre>
+<p>常用參數與適用情境（<code>務必先量測再套用</code>，不要照抄）：</p>
+<pre><code class="language-bash"># 記憶體
+vm.swappiness = 10                # 降低 swap 傾向；有充足 RAM 的伺服器
+vm.dirty_background_bytes = 268435456   # 開始背景 writeback 的量
+vm.dirty_bytes = 1073741824             # 觸發同步 writeback 的量（避免長暫停）
+vm.min_free_kbytes                      # 保留給緊急分配的記憶體
+vm.overcommit_memory = 0                # 資料庫類負載常改為 2 並設 overcommit_ratio
+
+# 檔案與程序
+fs.file-max                             # 全系統檔案描述子上限
+fs.inotify.max_user_watches = 524288    # 大量檔案監看（IDE、容器）
+kernel.pid_max = 4194304                # 高密度容器主機
+
+# 核心行為
+kernel.panic = 10                       # panic 後 10 秒自動重開
+kernel.sysrq = 1                        # 保留緊急救援按鍵
+kernel.dmesg_restrict = 1               # 非 root 不可讀 dmesg
+</code></pre>
+<p>網路相關的 <code>net.*</code> 參數集中在 <a href="6.1.0-network-routing-and-tuning.html">6.1.0</a> 說明。</p>
+<p>持久化：</p>
+<pre><code class="language-bash">sudo tee /etc/sysctl.d/90-tuning.conf &lt;&lt;'EOF'
+vm.swappiness = 10
+fs.inotify.max_user_watches = 524288
+EOF
+sudo sysctl --system            # 依序套用所有 sysctl.d 檔案並顯示來源
+sysctl vm.swappiness            # 確認值
+</code></pre>
+<p>檔名數字決定套用順序，<code>後者覆蓋前者</code>；使用 <code>90-</code> 前綴可確保覆蓋發行版預設。</p>
+<p><code>預期結果：</code> <code>sysctl --system</code> 輸出中看得到你的檔案；重開機後 <code>sysctl &lt;key&gt;</code>
+仍為新值。</p>
+<h2 id="步驟-4-step-4開機參數-cmdline">步驟 4 (Step 4)：開機參數 (cmdline)</h2>
+<p><code>執行目的：</code> 設定只能在 kernel 啟動時生效的行為。</p>
+<pre><code class="language-bash">sudo cp /etc/default/grub /etc/default/grub.bak
+sudoedit /etc/default/grub
+#   GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet splash&quot;
+#   常見追加：
+#     transparent_hugepage=madvise   # 資料庫負載通常需要
+#     elevator=none                  # NVMe 不需要 I/O 排程器
+#     intel_iommu=on                 # 裝置直通
+#     crashkernel=auto               # 保留 crash dump 記憶體
+#     nomodeset                      # 顯示驅動問題時的救援選項
+sudo update-grub                     # RHEL: grub2-mkconfig -o /boot/grub2/grub.cfg
+</code></pre>
+<p><code>預期結果：</code> 重開機後 <code>cat /proc/cmdline</code> 含新參數；若機器開不起來，在 GRUB 選單按
+<code>e</code> 臨時移除該參數即可救回（見 4.2 章）。</p>
+<h2 id="步驟-5-step-5升級與回退-kernel">步驟 5 (Step 5)：升級與回退 kernel</h2>
+<p><code>執行目的：</code> 取得安全修補與新硬體支援，同時保有退路。</p>
+<pre><code class="language-bash"># Ubuntu：安裝 HWE kernel 系列
+sudo apt install linux-generic-hwe-24.04
+
+# 一般升級
+sudo apt update &amp;&amp; sudo apt install linux-image-generic linux-headers-generic
+sudo reboot
+
+# 確認第三方模組會被重編
+dkms status
+</code></pre>
+<p>回退步驟：重開機時在 GRUB 選 <code>Advanced options</code> → 舊版 kernel 開機；確認可用後，
+再把舊版設為預設或移除故障版本：</p>
+<pre><code class="language-bash">grep -E '^menuentry|^submenu' /boot/grub/grub.cfg | head
+sudo grub-set-default 'gnulinux-advanced-&lt;uuid&gt;&gt;gnulinux-&lt;old-version&gt;...'
+sudo apt-mark hold linux-image-generic       # 暫時凍結，待問題釐清
+</code></pre>
+<p><code>保留策略：</code> 至少保留<code>目前版本與前一個可開機版本</code>，且 <code>/boot</code> 需有足夠空間
+（獨立 <code>/boot</code> 分割常見 512MB 不足，是 kernel 升級失敗的常見主因）。</p>
+<p><code>預期結果：</code> <code>uname -r</code> 為新版本，<code>dkms status</code> 全部 <code>installed</code>，
+<code>systemctl --failed</code> 為空，關鍵服務正常。</p>
+<h2 id="步驟-6-step-6診斷與驗證">步驟 6 (Step 6)：診斷與驗證</h2>
+<pre><code class="language-bash">dmesg -T --level=err,warn | tail -40         # kernel 訊息（-T 顯示時間）
+journalctl -k -b -p warning --no-pager       # 本次開機的 kernel 日誌
+journalctl -k -b -1                          # 上一次開機（排查 panic 前的訊息）
+cat /proc/pressure/{cpu,memory,io}           # PSI 壓力指標
+sudo sysctl -a --pattern 'vm\.(swappiness|dirty)'
+</code></pre>
+<p>若懷疑 kernel bug 或硬體問題：<code>/var/crash/</code> 是否有 dump、<code>mcelog</code> 或
+<code>ras-mc-ctl --summary</code> 是否有記憶體 ECC 錯誤、<code>smartctl -a /dev/sda</code> 是否有磁碟錯誤。</p>
+<p><code>預期結果：</code> 沒有重複出現的 <code>Hardware Error</code>、<code>I/O error</code>、<code>soft lockup</code> 或
+<code>Out of memory</code> 訊息。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>從網路文章照抄整包 <code>sysctl</code> 設定，未逐項量測，反而降低效能。</li>
+<li>只用 <code>sysctl -w</code> 不寫入 <code>/etc/sysctl.d/</code>，重開機後所有調校消失。</li>
+<li>只寫 <code>blacklist</code> 而未加 <code>install ... /bin/false</code>，模組仍被相依載入。</li>
+<li>改 <code>modprobe.d</code> 後忘記 <code>update-initramfs -u</code>。</li>
+<li><code>/boot</code> 空間不足導致 <code>initramfs</code> 產生失敗，重開機後無法啟動。</li>
+<li>移除舊 kernel 後才發現新 kernel 有問題，已無回退版本。</li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

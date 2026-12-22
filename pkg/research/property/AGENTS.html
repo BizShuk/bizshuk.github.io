@@ -117,7 +117,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
     <article class="doc">
       <details class="toc">
         <summary>目錄</summary>
-        <ul><li><a href="#project-structure">專案結構 (Project Structure)</a></li><li><a href="#tech-stack">技術棧 (Tech Stack)</a></li><li><a href="#key-decisions">關鍵決策 (Key Decisions)</a><ul><li><a href="#_1">決策一: 章節編號用語意版本表達依賴，不表達版本</a></li><li><a href="#_2">決策二: 章節契約由驗證器強制，不靠人工約定</a></li><li><a href="#_3">決策三: 章節以 下一步 串成單一鏈</a></li><li><a href="#_4">決策四: 所有具日期的門檻一律凍結在同一資料日期</a></li><li><a href="#_5">決策五: 不使用粗體</a></li><li><a href="#_6">決策六: 每章必須有官方來源，且來源要記日期</a></li></ul></li><li><a href="#module-mapping">模組對應 (Module Mapping)</a></li><li><a href="#development-guide">開發指南 (Development Guide)</a><ul><li><a href="#prerequisites">前置需求 (Prerequisites)</a></li><li><a href="#installation">安裝 (Installation)</a></li><li><a href="#test">測試 (Test)</a></li><li><a href="#deploy">部署 (Deploy)</a></li></ul></li><li><a href="#conventions">慣例 (Conventions)</a></li></ul>
+        <ul><li><a href="#project-structure">專案結構 (Project Structure)</a></li><li><a href="#tech-stack">技術棧 (Tech Stack)</a></li><li><a href="#key-decisions">關鍵決策 (Key Decisions)</a><ul><li><a href="#_1">決策一: 章節編號用語意版本表達依賴，不表達版本</a></li><li><a href="#_2">決策二: 章節契約由驗證器強制，不靠人工約定</a></li><li><a href="#_3">決策三: 章節以 下一步 串成單一鏈</a></li><li><a href="#_4">決策四: 所有具日期的門檻一律凍結在同一資料日期</a></li><li><a href="#_5">決策五: 不使用粗體</a></li><li><a href="#_6">決策六: 每章必須有官方來源，且來源要記日期</a></li></ul></li><li><a href="#module-mapping">模組對應 (Module Mapping)</a></li><li><a href="#development-guide">開發指南 (Development Guide)</a><ul><li><a href="#prerequisites">前置需求 (Prerequisites)</a></li><li><a href="#installation">安裝 (Installation)</a></li><li><a href="#deploy">部署 (Deploy)</a></li></ul></li><li><a href="#conventions">慣例 (Conventions)</a></li></ul>
       </details>
 <h1 id="technical-context">跨境私人財富規劃 — 技術脈絡 (Technical Context)</h1>
 <p>本檔記錄本教材的結構、章節契約與驗證機制。業務定義、章節目錄與合規邊界在
@@ -133,15 +133,12 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
 │   └── memory/                   # 演化與決策紀錄
 ├── plans/
 │   └── YYYY-MM-DD-&lt;topic&gt;.md     # 體系演化計畫
-├── scripts/
-│   └── verify.sh                 # 章節契約驗證器
 └── &lt;major&gt;.&lt;minor&gt;.&lt;patch&gt;-&lt;kebab-topic&gt;.md   # 版本化章節, 全部位於 repo 根層
 </code></pre>
 <p>章節檔<code>一律平放在根目錄</code>，不建子資料夾。分層資訊由檔名的語意版本承載，不由路徑承載。</p>
 <h2 id="tech-stack">技術棧 (Tech Stack)</h2>
 <ul>
 <li>Language: Markdown（純文件教材，無應用程式碼）</li>
-<li>驗證: Bash (<code>scripts/verify.sh</code>)，<code>set -euo pipefail</code>，只依賴 <code>find</code> / <code>grep</code> / <code>awk</code> / <code>sed</code></li>
 <li>任務入口: npm scripts（<code>package.json</code>）</li>
 <li>圖表: Mermaid（<code>flowchart</code>），edge label 必須以雙引號包覆</li>
 </ul>
@@ -154,7 +151,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
 <p>每章必須具備六個 metadata 欄位（<code>層級</code>、<code>前置章節</code>、<code>適用法域</code>、<code>資料日期</code>、
 <code>執行者邊界</code>、<code>下一步</code>）與十三個內容區塊（<code>本章成果</code>、<code>適用情境</code>、<code>不適用情境</code>、
 <code>分析框架</code>、<code>實際操作</code>、<code>執行者</code>、<code>證據</code>、<code>預期結果</code>、<code>停止條件</code>、<code>風險與失敗模式</code>、
-<code>退出或重評</code>、<code>術語解釋</code>、<code>官方來源</code>）。缺任何一項 <code>verify.sh</code> 直接失敗。</p>
+<code>退出或重評</code>、<code>術語解釋</code>、<code>官方來源</code>）。</p>
 <h3 id="_3">決策三: 章節以 <code>下一步</code> 串成單一鏈</h3>
 <p>每章的 <code>下一步</code> 必須連到 <code>sort -V</code> 排序下的次一章，最後一章連回 <code>README.md</code>。
 驗證器逐章比對，因此<code>插入新章必須同時修正前後兩章的連結</code>，否則整條鏈斷裂。</p>
@@ -222,24 +219,11 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
 <h2 id="development-guide">開發指南 (Development Guide)</h2>
 <h3 id="prerequisites">前置需求 (Prerequisites)</h3>
 <ul>
-<li>Bash 4 以上（<code>verify.sh</code> 使用 associative-array 風格語法與 <code>set -euo pipefail</code>）</li>
 <li>Node.js（僅為執行 npm scripts；驗證本身不依賴 Node）</li>
 <li>Python 3（<code>lint:json</code> 用 <code>python3 -m json.tool</code> 檢查 <code>package.json</code>）</li>
 </ul>
 <h3 id="installation">安裝 (Installation)</h3>
 <p>無需安裝依賴，本專案沒有 <code>node_modules</code>。</p>
-<h3 id="test">測試 (Test)</h3>
-<pre><code class="language-bash">npm test          # 等同 ./scripts/verify.sh
-npm run ci        # lint + test
-</code></pre>
-<p>驗證器涵蓋：必備檔案存在、章節版本不重複、必備章節齊全、README 目錄與實際檔案雙向
-一致、<code>下一步</code> 鏈完整、檔名與 H1／metadata 版本一致、子標題以完整章節版本開頭、
-metadata 與內容區塊齊全、資料日期正確、官方來源與日期、<code>2.x</code> 的金流生命週期標記、
-禁用粗體與行尾空白、Mermaid edge label 引號、所有相對連結可解析、術語表無重複正名。</p>
-<p><code>已知現況 (Known caveat):</code> 術語表重複正名檢查的 <code>sort | uniq -d</code> 未固定 locale。在
-<code>LANG=en_US.UTF-8</code> 下，macOS 的 <code>sort</code>／<code>uniq</code> 會把部分 CJK 名詞 collate 成相等，
-產生假陽性（目前會誤報 <code>槓桿</code> 重複，但該詞在表中只出現一次）。以
-<code>LC_ALL=C npm test</code> 執行即通過。其餘 92 章的檢查不受影響。</p>
 <h3 id="deploy">部署 (Deploy)</h3>
 <p>未偵測到部署設定 (No deployment config detected)。本專案是離線教材。</p>
 <h2 id="conventions">慣例 (Conventions)</h2>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2.1.0 程序管理 (Process Management)" />
+  <title>2.1.0 程序管理 (Process Management) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/linux/2.1.0-process-management.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../index.html">research</a>
+      <span class="sep">/</span>
+      <strong>2.1.0 程序管理 (Process Management)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#這是什麼-what-it-is">這是什麼 (What It Is)</a></li><li><a href="#術語解釋-terminology">術語解釋 (Terminology)</a></li><li><a href="#步驟-1-step-1識別與觀察">步驟 1 (Step 1)：識別與觀察</a></li><li><a href="#步驟-2-step-2用-signal-控制生命週期">步驟 2 (Step 2)：用 signal 控制生命週期</a></li><li><a href="#步驟-3-step-3優先權與-io-排程">步驟 3 (Step 3)：優先權與 I/O 排程</a></li><li><a href="#步驟-4-step-4以-cgroup-設定資源上限">步驟 4 (Step 4)：以 cgroup 設定資源上限</a></li><li><a href="#步驟-5-step-5oom-與失敗重啟策略">步驟 5 (Step 5)：OOM 與失敗重啟策略</a></li><li><a href="#步驟-6-step-6驗證">步驟 6 (Step 6)：驗證</a></li><li><a href="#常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</a></li></ul>
+      </details>
+<h1 id="210-程序管理-process-management">2.1.0 程序管理 (Process Management)</h1>
+<h2 id="這是什麼-what-it-is">這是什麼 (What It Is)</h2>
+<p><code>程序 (Process)</code> 是 kernel 對「正在執行的程式」的記帳單位，擁有 <code>PID</code>、位址空間、
+開啟的檔案描述子、排程優先權與所屬 <code>cgroup</code>。程序管理要回答四個問題：</p>
+<ol>
+<li><code>誰在跑</code>：識別 process 與其父子關係、狀態、資源用量。</li>
+<li><code>怎麼控制</code>：signal、優先權、資源上限。</li>
+<li><code>誰負責重啟</code>：<code>systemd</code> service 的生命週期策略。</li>
+<li><code>資源不足時誰先死</code>：OOM 與 cgroup 限制。</li>
+</ol>
+<p>在 <code>systemd</code> + <code>cgroup v2</code> 的系統上，<code>常駐程序不該用 nohup 手動放背景</code>，而應該是
+一個 unit；資源限制也不該只靠 <code>ulimit</code>，而應寫在 unit 的 cgroup 屬性上。</p>
+<h2 id="術語解釋-terminology">術語解釋 (Terminology)</h2>
+<ul>
+<li><code>PID</code>：Process ID。<code>PID 1</code> 是 <code>systemd</code>，所有孤兒程序都會被它收養。</li>
+<li><code>process state</code>：<code>R</code> 執行中、<code>S</code> 可中斷睡眠、<code>D</code> 不可中斷睡眠（通常等 I/O）、
+  <code>Z</code> 殭屍（已結束但父程序未回收）、<code>T</code> 已停止。</li>
+<li><code>signal</code>：對程序的非同步通知，如 <code>SIGTERM</code>(15) 請求結束、<code>SIGKILL</code>(9) 強制終止、
+  <code>SIGHUP</code>(1) 常被 daemon 用來重讀設定。</li>
+<li><code>cgroup</code>：Control Group，kernel 對一組程序統一計量與限制 CPU、記憶體、I/O、PID 數。</li>
+<li><code>nice value</code>：CPU 排程權重，範圍 <code>-20</code>（最高優先）到 <code>19</code>（最低），預設 <code>0</code>。</li>
+<li><code>OOM killer</code>：記憶體耗盡時 kernel 挑選並終止程序的機制。</li>
+<li><code>RSS</code>：Resident Set Size，程序實際佔用的實體記憶體。</li>
+</ul>
+<h2 id="步驟-1-step-1識別與觀察">步驟 1 (Step 1)：識別與觀察</h2>
+<p><code>執行目的：</code> 找出目標程序、它的狀態與資源用量，作為後續動作的依據。</p>
+<pre><code class="language-bash">ps -eo pid,ppid,user,stat,pcpu,pmem,rss,etime,cmd --sort=-pcpu | head -20
+pstree -ap 1 | head -40            # 父子關係
+top -o %MEM                        # 互動式；htop 更易讀
+pidof nginx &amp;&amp; systemctl status nginx
+</code></pre>
+<p>深入單一程序：</p>
+<pre><code class="language-bash">PID=$(pidof -s nginx)
+ls -l /proc/$PID/exe /proc/$PID/cwd        # 執行檔與工作目錄
+cat /proc/$PID/status | grep -E 'State|Threads|VmRSS'
+cat /proc/$PID/limits                      # 生效中的 rlimit
+sudo lsof -p $PID | head                   # 開啟的檔案與 socket
+sudo strace -f -p $PID -e trace=network    # 系統呼叫層級追蹤（有效能成本）
+</code></pre>
+<p><code>預期結果：</code> 你能說出目標程序的 PID、父程序、狀態、RSS 與它卡在哪一類系統呼叫。
+若狀態長期為 <code>D</code>，問題在 I/O 或 NFS，不是 CPU。</p>
+<h2 id="步驟-2-step-2用-signal-控制生命週期">步驟 2 (Step 2)：用 signal 控制生命週期</h2>
+<p><code>執行目的：</code> 以正確順序結束或重載程序，避免資料遺失。</p>
+<pre><code class="language-bash">kill -TERM $PID          # 預設；請求優雅結束
+kill -HUP  $PID          # 多數 daemon 重讀設定而不斷線
+kill -QUIT $PID          # nginx 為優雅退出；部分程式會產生 core dump
+kill -KILL $PID          # 最後手段，程序無法清理資源
+pkill -u appsvc -f 'python worker'         # 依使用者與命令列比對
+</code></pre>
+<p>正確順序是 <code>TERM</code> → 等待 → 必要時 <code>KILL</code>。<code>SIGKILL</code> 無法被攔截，會留下未 flush
+的緩衝與未釋放的鎖。殭屍程序 (<code>Z</code>) <code>殺不死</code>，要處理的是它的父程序。</p>
+<p>在 systemd 管理下，優先用 unit 介面，它會處理整個 cgroup 內的所有子程序：</p>
+<pre><code class="language-bash">sudo systemctl reload nginx        # 對應 ExecReload
+sudo systemctl restart myapp
+sudo systemctl kill -s SIGQUIT myapp
+</code></pre>
+<p><code>預期結果：</code> <code>systemctl status</code> 顯示新的 <code>Main PID</code> 與 <code>active (running)</code>；
+<code>journalctl -u myapp -n 50</code> 沒有 <code>Failed with result 'timeout'</code>。</p>
+<h2 id="步驟-3-step-3優先權與-io-排程">步驟 3 (Step 3)：優先權與 I/O 排程</h2>
+<p><code>執行目的：</code> 讓背景批次工作不干擾線上服務。</p>
+<pre><code class="language-bash">nice -n 10 tar -czf /backup/data.tgz /srv/data     # 啟動時降低 CPU 優先權
+renice -n 5 -p $PID                                # 對執行中的程序調整
+ionice -c 3 -p $PID                                # idle class，只在磁碟空閒時做 I/O
+chrt -f 10 ./latency_critical                      # 即時排程，僅在確有需求時使用
+</code></pre>
+<p>寫進 unit 才是持久做法：</p>
+<pre><code class="language-ini">[Service]
+Nice=10
+IOSchedulingClass=idle
+CPUSchedulingPolicy=other
+</code></pre>
+<p><code>預期結果：</code> <code>ps -eo pid,ni,cls,cmd | grep &lt;name&gt;</code> 顯示預期的 <code>NI</code> 值；批次工作執行
+期間，線上服務的 p99 latency 沒有明顯上升。</p>
+<h2 id="步驟-4-step-4以-cgroup-設定資源上限">步驟 4 (Step 4)：以 cgroup 設定資源上限</h2>
+<p><code>執行目的：</code> 讓單一服務無法拖垮整台機器，並讓故障可被歸因。</p>
+<p>先做一次性實驗，確認限制值合理：</p>
+<pre><code class="language-bash">sudo systemd-run --unit=trial --property=MemoryMax=512M \
+     --property=CPUQuota=50% /usr/local/bin/myapp
+systemd-cgtop                       # 依 cgroup 觀察即時用量
+systemctl status trial
+sudo systemctl stop trial
+</code></pre>
+<p>確認後寫入 unit：</p>
+<pre><code class="language-ini">[Service]
+MemoryMax=2G            # 硬上限，超過即觸發該 cgroup 的 OOM
+MemoryHigh=1500M        # 軟上限，超過開始節流回收
+CPUQuota=200%           # 等同 2 顆核心
+CPUWeight=100           # 競爭時的相對權重
+TasksMax=512            # 防 fork bomb
+IOWeight=50
+LimitNOFILE=65535       # rlimit：可開啟的檔案描述子
+</code></pre>
+<p><code>ulimit</code> 與 cgroup 的分工：<code>ulimit</code>(rlimit) 是<code>單一程序</code>的上限，適合 <code>nofile</code>、
+<code>nproc</code>、<code>core</code>；cgroup 是<code>一組程序</code>的總量上限，適合記憶體與 CPU。互動登入的
+rlimit 寫在 <code>/etc/security/limits.d/*.conf</code>，<code>但對 systemd 服務無效</code>，服務要用
+unit 的 <code>Limit*=</code>。</p>
+<p><code>預期結果：</code> <code>systemctl show myapp -p MemoryMax,CPUQuota,TasksMax</code> 回報你設定的值；
+<code>cat /sys/fs/cgroup/system.slice/myapp.service/memory.max</code> 一致。</p>
+<h2 id="步驟-5-step-5oom-與失敗重啟策略">步驟 5 (Step 5)：OOM 與失敗重啟策略</h2>
+<p><code>執行目的：</code> 決定記憶體不足時誰被犧牲，以及服務掛掉後如何自動恢復。</p>
+<pre><code class="language-bash">grep -i 'killed process' /var/log/syslog          # 或 journalctl -k | grep -i oom
+cat /proc/$PID/oom_score /proc/$PID/oom_score_adj
+sudo choom -p $PID -n -500                        # 降低被選中的機率（-1000 至 1000）
+</code></pre>
+<p>unit 中的對應設定與重啟策略：</p>
+<pre><code class="language-ini">[Service]
+OOMScoreAdjust=-500
+OOMPolicy=stop           # cgroup 內任一程序被 OOM kill 時停止整個服務
+Restart=on-failure
+RestartSec=5s
+StartLimitIntervalSec=300
+StartLimitBurst=5        # 5 分鐘內重啟超過 5 次即進入 failed，避免無限重啟迴圈
+TimeoutStopSec=30s       # 逾時後 systemd 送 SIGKILL
+</code></pre>
+<p><code>預期結果：</code> 人為 <code>kill -9</code> 主程序後，服務於 <code>RestartSec</code> 後自動回來；連續失敗時
+最終進入 <code>failed</code> 而非無限重啟，<code>systemctl reset-failed &lt;unit&gt;</code> 可清除計數。</p>
+<h2 id="步驟-6-step-6驗證">步驟 6 (Step 6)：驗證</h2>
+<pre><code class="language-bash">systemd-cgls                                  # cgroup 樹狀圖，確認程序歸屬正確的 unit
+systemd-cgtop -m --order=memory
+systemctl show myapp -p MainPID,NRestarts,MemoryCurrent,TasksCurrent
+journalctl -u myapp --since '10 min ago' -p warning
+</code></pre>
+<p><code>預期結果：</code> 所有子程序都在該 service 的 cgroup 下（沒有逃逸的孤兒）；
+<code>NRestarts</code> 在穩定期不增加。</p>
+<h2 id="常見錯誤-common-mistakes">常見錯誤 (Common Mistakes)</h2>
+<ul>
+<li>用 <code>nohup ... &amp;</code> 跑正式服務，重開機後消失、無日誌、無資源限制。</li>
+<li>遇到卡住直接 <code>kill -9</code>，掩蓋了 <code>D</code> 狀態背後的 I/O 或鎖問題。</li>
+<li>在 <code>/etc/security/limits.conf</code> 調 <code>nofile</code> 卻期待 systemd 服務生效。</li>
+<li>設了 <code>MemoryMax</code> 但沒設 <code>Restart</code> 與 <code>StartLimit*</code>，服務進入重啟風暴。</li>
+<li>只看 <code>top</code> 的 <code>%MEM</code>，忽略共享記憶體造成的重複計算；應以 cgroup 的
+  <code>memory.current</code> 為準。</li>
+</ul>
+    </article>
+    <footer>Research / linux</footer>
+  </main>
+</body>
+</html>

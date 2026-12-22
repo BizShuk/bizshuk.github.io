@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2026-07-26 — 可追溯來源的 PTY 擴展性教學" />
+  <title>2026-07-26 — 可追溯來源的 PTY 擴展性教學 | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/memory/2026-07-26-source-grounded-pty-scaling.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>2026-07-26 — 可追溯來源的 PTY 擴展性教學</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#outcome">Outcome</a></li><li><a href="#selected-gap">Selected Gap</a></li><li><a href="#invalidated-assumptions">Invalidated Assumptions</a></li><li><a href="#verification-evidence">Verification Evidence</a><ul><li><a href="#文件與連結">文件與連結</a></li><li><a href="#source-identity">Source identity</a></li><li><a href="#source-constructs">Source constructs</a></li></ul></li><li><a href="#canonical-owners">Canonical Owners</a></li><li><a href="#remaining-hypothesis">Remaining Hypothesis</a></li></ul>
+      </details>
+<h1 id="2026-07-26-可追溯來源的-pty-擴展性教學">2026-07-26 — 可追溯來源的 PTY 擴展性教學</h1>
+<h2 id="outcome">Outcome</h2>
+<p>本輪把五個本地 PTY source snapshots 整理成一致的學習路徑，並新增高負載／大量連線
+architecture：</p>
+<pre><code class="language-text">pty/README.md
+└── docs/
+    ├── terminology.md
+    ├── pty-libraries.md
+    ├── specs/&lt;module&gt;-concepts.md
+    ├── specs/2026-07-26-high-load-high-connections.md
+    └── &lt;module&gt;/README.md
+</code></pre>
+<p>每個 module 現在都有：</p>
+<ul>
+<li>snapshot identity。</li>
+<li>目的／操作／預期結果的閱讀步驟。</li>
+<li>public abstraction 與 core data flow。</li>
+<li>runtime source coverage。</li>
+<li><code>Source fact</code>、<code>Design inference</code>、<code>Benchmark required</code> 的 scale interpretation。</li>
+</ul>
+<h2 id="selected-gap">Selected Gap</h2>
+<p>原文件已列出多個 per-PTY cost，但把四個責任混在一起：</p>
+<ul>
+<li>PTY transport。</li>
+<li>terminal emulator。</li>
+<li>PTY session lifecycle。</li>
+<li>client connection／fan-out。</li>
+</ul>
+<p>修正後使用：</p>
+<ul>
+<li><code>N</code>：PTY sessions。</li>
+<li><code>M</code>：client connections。</li>
+<li><code>F</code>：attached clients per session。</li>
+<li><code>B</code>：aggregate PTY output bytes。</li>
+</ul>
+<p>完整 owner 是
+<a href="../specs/2026-07-26-high-load-high-connections.html"><code>高負載與大量連線的 PTY 架構</code></a>。</p>
+<h2 id="invalidated-assumptions">Invalidated Assumptions</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>舊假設</th>
+<th>Source evidence</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PTY library 等於完整 terminal emulator</td>
+<td><code>node-pty</code>、<code>ruspty</code>、<code>portable-pty</code> 的 active path 都是 PTY I/O／lifecycle；沒有 screen grid／scrollback contract</td>
+<td><code>Invalidated</code>；driver、emulator、connection service 分層。</td>
+</tr>
+<tr>
+<td>有 Tokio／async 就自然適合高連線</td>
+<td><code>node-rust-pty</code> 有 blocking channel send、sync platform I/O、duplicate read loops、per-session clones 與 unbounded output buffers</td>
+<td><code>Invalidated</code>；以 actual hot path 和 N/M/F/B benchmark 判斷。</td>
+</tr>
+<tr>
+<td><code>portable-pty</code> 必然每 PTY 一條 reader thread</td>
+<td>examples 使用 threads，但 Unix trait 暴露 <code>as_raw_fd()</code>，caller 可自行接 reactor</td>
+<td><code>Invalidated</code>；threading 是 integration choice，不是 trait invariant。</td>
+</tr>
+<tr>
+<td>父 <code>research</code> repo commit 可以當成 <code>portable-pty</code> upstream commit</td>
+<td>目錄沒有 nested <code>.git</code>；<code>git -C</code> 會向上解析到父 repo</td>
+<td><code>Invalidated</code>；只記 <code>version = 0.9.0</code> 與 <code>commit unknown</code>。</td>
+</tr>
+<tr>
+<td><code>node-rust-pty</code> bounded channel 滿了會立即失敗</td>
+<td>async methods 使用 <code>crossbeam Sender::send()</code></td>
+<td><code>Invalidated</code>；queue 滿時會 blocking，result timeout 不涵蓋 blocked send。</td>
+</tr>
+<tr>
+<td>slow <code>get-pty-output</code> callback 會可靠觸發 idle timeout</td>
+<td>callback 是 blocking TSFN，reader 可繼續寫入 unbounded mpsc；main thread 暫時不執行 <code>recv_timeout</code></td>
+<td><code>Invalidated</code>；slow callback 可能轉成 queue accumulation。</td>
+</tr>
+<tr>
+<td>可以從 source 推出固定 PTY 容量或記憶體數字</td>
+<td>本 workspace 沒有相同 OS／hardware／workload benchmark</td>
+<td><code>Invalidated</code>；固定 capacity numbers 從 stable docs 移除。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="verification-evidence">Verification Evidence</h2>
+<h3 id="文件與連結">文件與連結</h3>
+<ul>
+<li>掃描 root <code>README.md</code> 與 <code>pty/</code> 下的 Markdown files：共 <code>18</code> 個。</li>
+<li>解析 <code>242</code> 個 local Markdown links：<code>broken=0</code>。</li>
+<li>所有 Markdown code fences 成對：<code>odd_fence_files=0</code>。</li>
+<li>禁止格式掃描：未使用粗體 Markdown、absolute local link 或 file URI。</li>
+<li>五份 concepts 與五份 source analyses 都有 <code>步驟 1</code>、<code>目的</code>、<code>操作</code>、<code>預期結果</code>。</li>
+<li>high-load spec 已包含 N/M/F、bounded buffering、process reaping 與壓測矩陣。</li>
+</ul>
+<h3 id="source-identity">Source identity</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>驗證結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>microsoft-node-pty</code></td>
+<td><code>10155669a0df</code>，nested git status clean</td>
+</tr>
+<tr>
+<td><code>replit-ruspty</code></td>
+<td><code>d1c2c8b09538</code>，nested git status clean</td>
+</tr>
+<tr>
+<td><code>portable-pty</code></td>
+<td>no nested git，<code>version = 0.9.0</code>，14 files</td>
+</tr>
+<tr>
+<td><code>node-rust-pty</code></td>
+<td><code>a142016fc296</code>，nested git status clean</td>
+</tr>
+<tr>
+<td><code>get-pty-output</code></td>
+<td><code>b03239e26f21</code>，nested git status clean</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>portable-pty</code> 的 14 files 均未比本輪 plan file 新；其他四個 nested repos 的
+<code>git status --short</code> 沒有輸出。本輪未修改 <code>tmp/external/*</code>。</p>
+<h3 id="source-constructs">Source constructs</h3>
+<ul>
+<li><code>microsoft-node-pty</code>：命中 <code>tty.ReadStream</code>、<code>CustomWriteStream</code>、native
+  <code>std::thread</code> waiter 與 Windows <code>Worker</code>。</li>
+<li><code>replit-ruspty</code>：命中 <code>set_nonblocking</code>、native waiter、blocking TSFN、
+  <code>Buffer.concat</code> 與 <code>indexOf</code>。</li>
+<li><code>portable-pty</code>：命中 <code>try_clone_reader</code>、<code>as_raw_fd</code> 與 examples 的 reader threads。</li>
+<li><code>node-rust-pty</code>：命中 <code>bounded::&lt;PtyCommand&gt;(100)</code>、<code>worker_threads(4)</code>、
+  multiple <code>read_and_dispatch</code> paths 與 per-session <code>clone</code>。</li>
+<li><code>get-pty-output</code>：命中 outer／reader <code>thread::spawn</code>、<code>BufReader</code>、mpsc、
+  <code>recv_timeout</code>、<code>join</code> 與 <code>child.wait</code>。</li>
+</ul>
+<h2 id="canonical-owners">Canonical Owners</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Knowledge</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>術語</td>
+<td><a href="../terminology.html"><code>docs/terminology.md</code></a></td>
+</tr>
+<tr>
+<td>單一 module abstraction</td>
+<td><code>docs/specs/</code> 的 module concepts</td>
+</tr>
+<tr>
+<td>單一 module hot path</td>
+<td><a href="../README.html"><code>docs/&lt;module&gt;/README.md</code></a></td>
+</tr>
+<tr>
+<td>跨 module high-load design</td>
+<td><a href="../specs/2026-07-26-high-load-high-connections.html"><code>high-load-high-connections.md</code></a></td>
+</tr>
+<tr>
+<td>選型比較</td>
+<td><a href="../pty-libraries.html"><code>docs/pty-libraries.md</code></a></td>
+</tr>
+<tr>
+<td>Snapshot identity</td>
+<td><code>tmp/INDEX.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="remaining-hypothesis">Remaining Hypothesis</h2>
+<p>實際 capacity 仍是 <code>Benchmark required</code>。下一個獨立週期若要推進，應先選定一個 target
+OS、driver、shell、N/M/F/B workload 與 queue policy，再建立相同條件的 benchmark harness；
+本輪不把未執行的 benchmark 寫成穩定知識。</p>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="2026-07-25 — get-pty-output 概念 (Concepts)" />
+  <title>2026-07-25 — get-pty-output 概念 (Concepts) | Research</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* pkg/research/pty/docs/specs/2026-07-25-get-pty-output-concepts.html - research document */
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5c6b76;
+    --line: #e6e2d8;
+    --header: #f3f1eb;
+    --code-bg: #f3f1eb;
+    --link: #1a5f8a;
+    --link-hover: #0f3f5c;
+    --accent: #c45c26;
+    --ok: #256d4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 2rem 1.25rem 3.5rem;
+    font-family: "Montserrat", "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.8;
+}
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 8px 24px rgba(31, 41, 51, 0.05);
+}
+
+@media (max-width: 640px) {
+    body { padding: 0; }
+    main { border: 0; border-radius: 0; box-shadow: none; padding: 1rem 0.85rem 2.25rem; }
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; color: var(--muted); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 500; }
+.breadcrumb .sep { color: #b0b8c0; }
+.breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+h1, h2, h3, h4 {
+    font-family: "Noto Serif TC", "Noto Sans TC", serif;
+    color: var(--ink);
+}
+h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 1rem; }
+h2 { font-size: 1.32rem; line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; margin-top: 2.2rem; }
+h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.6rem; }
+h4 { font-size: 1rem; font-weight: 600; margin-top: 1.3rem; }
+
+p { margin: 0.9rem 0; }
+ul, ol { margin: 0.9rem 0; padding-left: 1.5rem; }
+li { margin: 0.3rem 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+code, pre { font-family: "JetBrains Mono", monospace; }
+code { font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: 0.86rem; }
+
+blockquote { margin: 1.2rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #faf8f3; }
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.6; }
+th, td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--header); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.toc { margin: 0 0 1.8rem; padding: 0.8rem 1rem; background: #faf8f3; border: 1px solid var(--line); border-radius: 10px; }
+.toc summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.toc .toc { margin: 0.6rem 0 0; padding: 0; background: none; border: 0; }
+.toc ul { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.toc li { margin: 0.15rem 0; font-size: 0.94rem; }
+
+.chapter-list { padding-left: 1.4rem; }
+.chapter-list li { margin: 0.45rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../../../../../index.html">Portfolio</a>
+      <span class="sep">/</span>
+      <a href="../../../index.html">research</a>
+      <span class="sep">/</span>
+      <a href="../../index.html">pty</a>
+      <span class="sep">/</span>
+      <strong>2026-07-25 — get-pty-output 概念 (Concepts)</strong>
+      </nav>
+    </header>
+    <article class="doc">
+      <details class="toc">
+        <summary>目錄</summary>
+        <ul><li><a href="#閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</a><ul><li><a href="#步驟-1-step-1-先確認-api-類型">步驟 1 (Step 1) — 先確認 API 類型</a></li><li><a href="#步驟-2-step-2-追-line-oriented-pipeline">步驟 2 (Step 2) — 追 line-oriented pipeline</a></li><li><a href="#步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</a></li></ul></li><li><a href="#公開抽象-public-abstraction">公開抽象 (Public abstraction)</a></li><li><a href="#效能策略-performance-strategies">效能策略 (Performance strategies)</a></li><li><a href="#高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</a></li><li><a href="#出處-sources">出處 (Sources)</a></li></ul>
+      </details>
+<h1 id="2026-07-25-get-pty-output-概念-concepts">2026-07-25 — get-pty-output 概念 (Concepts)</h1>
+<p>本檔抽出 <a href="../get-pty-output/README.html"><code>get-pty-output</code> source analysis</a>
+中的高階概念，不含逐檔原始碼分析。術語定義以
+<a href="../terminology.html"><code>docs/terminology.md</code></a> 為準。</p>
+<p>Snapshot：<code>HEAD = b03239e26f21</code>。本檔分析本地 snapshot，不代表 upstream 最新狀態。</p>
+<h2 id="閱讀步驟-learning-steps">閱讀步驟 (Learning Steps)</h2>
+<h3 id="步驟-1-step-1-先確認-api-類型">步驟 1 (Step 1) — 先確認 API 類型</h3>
+<ul>
+<li>目的：排除「interactive PTY session library」的錯誤期待。</li>
+<li>操作：從 <a href="../../tmp/external/get-pty-output/index.d.ts"><code>index.d.ts</code></a> 與
+  <a href="../../tmp/external/get-pty-output/src/exec.rs#L11"><code>exec.rs</code></a> 看 <code>exec/execSync</code>。</li>
+<li>預期結果：API 只回傳一次性 output；沒有 stdin、resize、attach 或 session lifecycle。</li>
+</ul>
+<h3 id="步驟-2-step-2-追-line-oriented-pipeline">步驟 2 (Step 2) — 追 line-oriented pipeline</h3>
+<ul>
+<li>目的：理解為何它適合短命令、但不適合高吞吐互動 stream。</li>
+<li>操作：追 <a href="../../tmp/external/get-pty-output/src/unix.rs#L17"><code>unix::spawn_cmd</code></a> 的
+  <code>BufReader::lines()</code>、unbounded mpsc、idle timeout、blocking TSFN 與 output join。</li>
+<li>預期結果：每次 async exec 有 outer thread + reader thread，資料粒度是 line，不是 raw chunk。</li>
+</ul>
+<h3 id="步驟-3-step-3-判斷-scale-boundary">步驟 3 (Step 3) — 判斷 scale boundary</h3>
+<ul>
+<li>目的：避免把 command concurrency 當成 connection concurrency。</li>
+<li>操作：把每 invocation 的 PTY、child、threads 與 unbounded output accumulation 對照
+  <a href="2026-07-26-high-load-high-connections.html">共同容量模型</a>。</li>
+<li>預期結果：保留它做 CI／彩色命令擷取；需要 interactive session 時改選真正 PTY driver。</li>
+</ul>
+<h2 id="公開抽象-public-abstraction">公開抽象 (Public abstraction)</h2>
+<p><code>與其他 4 個完全不同</code>：不是 session library，而是 <code>child_process.exec</code> 的 PTY 替代品。</p>
+<pre><code class="language-ts">import { exec, execSync, Options, ReturnType } from 'get-pty-output';
+
+await exec('npm test', {
+  cwd: '...',
+  timeout: 30,         // seconds, default 10
+  idleTimeout: 5,      // Unix only, default 5
+  purify: true,        // 移除部分 ANSI 還原 cursor
+  onData: line =&gt; ..., // optional, one line at a time
+});
+// { output: string, truncated: boolean }
+</code></pre>
+<p>注意：<code>沒有 stdin、沒有 resize、沒有 kill 介面</code>，只是一次性命令執行與輸出擷取。</p>
+<h2 id="效能策略-performance-strategies">效能策略 (Performance strategies)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>機制</th>
+<th>出處</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BufReader::lines()</code> 緩衝</td>
+<td>累積整行才推一次 callback</td>
+<td><code>exec.rs</code> reader thread</td>
+</tr>
+<tr>
+<td>Purify regex</td>
+<td>移除 clear-line / cursor 控制,保留 SGR 顏色碼</td>
+<td><code>exec.rs</code> <code>transform_output</code></td>
+</tr>
+<tr>
+<td>Promise 化</td>
+<td><code>index.js</code> 把 N-API callback 包成 Promise</td>
+<td><code>index.js</code></td>
+</tr>
+<tr>
+<td>Idle timeout</td>
+<td>Unix 上 N 秒沒新行就殺 child</td>
+<td><code>exec.rs</code></td>
+</tr>
+<tr>
+<td>預編譯平台套件</td>
+<td>npm 上有 darwin-arm64/linux-x64-gnu 等 prebuilt</td>
+<td><code>npm/*/package.json</code></td>
+</tr>
+<tr>
+<td><code>mimalloc</code> allocator (x86_64 non-musl)</td>
+<td>source 選用替代 allocator；實際 throughput 影響未在本 workspace 量測</td>
+<td><code>Cargo.toml</code></td>
+</tr>
+<tr>
+<td><code>shellwords::split</code></td>
+<td>不依賴 shell,避免 shell injection</td>
+<td><code>exec.rs</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="高負載瓶頸-high-load-bottleneck">高負載瓶頸 (High-load bottleneck)</h2>
+<ol>
+<li><code>每個 async 呼叫 2 個 native threads + 1 PTY + 1 child process</code> — 不是 session，
+   所以大量連線不在設計目標；<code>execSync</code> 則在 caller thread 執行 outer loop。</li>
+<li><code>Unbounded std::sync::mpsc</code> — reader 每行送一次；main thread 若被 callback 或 transform
+   拖慢，queue 沒有容量上限。</li>
+<li><code>BufReader::lines()</code> 等 newline — 長時間沒有 newline 時，單一 line buffer 可持續成長，
+   且 binary／interactive chunk 無法及時交付。</li>
+<li><code>無 onData 時累積全部 output</code> — <code>Vec&lt;String&gt;</code> + <code>join("\n")</code> + regex transform，
+   memory 隨 command output 成長。</li>
+<li><code>TSFN Blocking</code> — main native thread 等 JS callback；reader thread 仍可往 unbounded mpsc
+   送 lines，slow JS 會把壓力轉成 native queue accumulation。</li>
+<li><code>Total timeout 不殺 child</code> — elapsed check 只在 reader 完成一行後執行；到時只送
+   <code>Done(true)</code>，main path 接著 <code>child.wait()</code>，child 不退出仍可能阻塞。</li>
+<li><code>PTY 固定 24x80</code> — <code>openpty(24, 80)</code>，caller 不能調整。</li>
+<li><code>Windows 路徑 disabled</code> — <code>src/lib.rs</code> 與 <code>exec.rs</code> 對 Windows 模組的引用是註解掉的；
+   <code>Cargo.toml</code> 也沒列 <code>conpty</code>,目前實際上是 Unix-only 編譯狀態。</li>
+</ol>
+<blockquote>
+<p>瓶頸結論：這個函式庫不是多 session driver。它是「跑一次命令並抓彩色輸出」的
+line-oriented helper，適合 bounded command output；不適合 server-side PTY mux。
+互動式 session 應改用 <code>microsoft/node-pty</code>、<code>replit/ruspty</code> 或 <code>portable-pty</code>，
+再由應用層補大量連線架構。</p>
+</blockquote>
+<h2 id="出處-sources">出處 (Sources)</h2>
+<ul>
+<li><code>pty/tmp/external/get-pty-output/src/{lib.rs, exec.rs, common.rs, unix.rs, windows.rs}</code></li>
+<li><code>pty/tmp/external/get-pty-output/{index.js, index.d.ts, lib.js, lib.d.ts, sample.js}</code></li>
+<li><code>pty/tmp/external/get-pty-output/{package.json, Cargo.toml, README.md}</code></li>
+<li><code>pty/tmp/external/get-pty-output/__test__/*.ts</code></li>
+<li>詳細逐檔分析見 <code>pty/docs/get-pty-output/README.md</code></li>
+</ul>
+    </article>
+    <footer>Research / pty</footer>
+  </main>
+</body>
+</html>
