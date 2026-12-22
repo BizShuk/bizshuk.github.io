@@ -663,6 +663,8 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       --ok-bg: #eaf4ec;
       --warn: #8a5a00;
       --warn-bg: #fef6dc;
+      --term-bg: #fef6dc;
+      --term-ink: #000000;
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -717,8 +719,8 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     .cx-item {{ display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }}
     .cx-label {{ font-weight: 600; color: var(--muted); }}
     .cx-item code {{
-      background: var(--warn-bg);
-      color: var(--ink);
+      background: var(--term-bg);
+      color: var(--term-ink);
       font-weight: 700;
     }}
     article h2 {{
@@ -738,8 +740,8 @@ def build_html(qdir: Path) -> tuple[str, dict]:
     article ul, article ol {{ padding-left: 1.4rem; margin: 0.5rem 0; }}
     article li {{ margin: 0.3rem 0; }}
     article mark {{
-      background: var(--warn-bg);
-      color: var(--ink);
+      background: var(--term-bg);
+      color: var(--term-ink);
       padding: 0.05rem 0.28rem;
       border-radius: 4px;
     }}
@@ -754,16 +756,15 @@ def build_html(qdir: Path) -> tuple[str, dict]:
       font-weight: 700;
     }}
     article .mnemonic-section code {{
-      background: rgba(255, 255, 255, 0.6);
       font-weight: 700;
     }}
     code {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.88em;
-      background: var(--code-bg);
+      background: var(--term-bg);
       padding: 0.1rem 0.35rem;
       border-radius: 4px;
-      color: var(--ink);
+      color: var(--term-ink);
     }}
     pre {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1797,6 +1798,8 @@ def build_reference_page(
       --ok-bg: #eaf4ec;
       --warn: #8a5a00;
       --warn-bg: #fef6dc;
+      --term-bg: #fef6dc;
+      --term-ink: #000000;
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -1897,12 +1900,21 @@ def build_reference_page(
     .def-meta div {{ margin: 0.2rem 0; }}
     .muted-note {{ color: var(--ink); font-size: 0.86rem; }}
     .def-section > p strong, .def-section mark {{
-      background: var(--warn-bg);
-      color: var(--ink);
+      background: var(--term-bg);
+      color: var(--term-ink);
       padding: 0.05rem 0.28rem;
       border-radius: 4px;
       font-weight: 700;
     }}
+    code {{
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88em;
+      background: var(--term-bg);
+      color: var(--term-ink);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }}
+    pre code {{ background: none; padding: 0; color: inherit; }}
     .table-wrap {{ overflow-x: auto; margin-top: 0.75rem; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 0.86rem; }}
     th, td {{ padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }}
