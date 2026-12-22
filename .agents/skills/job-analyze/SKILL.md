@@ -1,6 +1,6 @@
 ---
 name: job-analyze
-description: Use when a job URL or job description is pasted, linked, or fetched and should be recorded, scored against the resume, and analyzed for role value, opportunities, and roadmap - triggers on "note this JD", "evaluate this job", "analyze this job", "job-analyze", "這個職缺適合嗎", "這個職缺值得嗎", "匹配度", "幫我評估這份 JD", "分析這個角色", "職涯路線圖", "roadmap for this role", on re-scoring existing JD files after Resume.html changes, and on any write into pkg/resume/jd/.
+description: Use when a job URL or job description is pasted, linked, or fetched and should be recorded, scored against the resume, and analyzed for role value, opportunities, and roadmap - triggers on "note this JD", "evaluate this job", "analyze this job", "job-analyze", "這個職缺適合嗎", "這個職缺值得嗎", "匹配度", "幫我評估這份 JD", "分析這個角色", "職涯路線圖", "roadmap for this role", "cover letter", "coverletter", "求職信", "客製化履歷", "tailor resume for this job", "customize resume", on re-scoring existing JD files after Resume.html changes, and on any write into pkg/resume/jd/.
 metadata:
     source: https://github.com/BizShuk/bizshuk.github.io
 ---
@@ -28,8 +28,9 @@ metadata:
 | `完整分析` (預設) | 貼上 URL 或 JD, 問值不值得, 要機會或路線圖 | 全部 |
 | `只建檔評分` | 明說只記錄, 或 `Resume.html` 更新後重算既有檔案分數 | 跳過步驟 5-7 |
 | `只分析不建檔` | 明說不要寫入職缺庫 | 跳過步驟 2-4, 8, 9; 三個分析區塊直接輸出在對話 |
+| `客製化` | 要求針對某份 JD 寫 cover letter 或客製化履歷 | JD 未入庫先跑 `只建檔評分`, 再依 `Customize` 章節 |
 
-`不適用`: 撰寫求職信 (屬 `coverletter`), 面試題庫, 履歷改寫本身 (那些屬 `docs/interview/` 與 `Resume.html` 的職責).
+`不適用`: 面試題庫 (屬 `docs/interview/`), 主履歷改寫 (屬 `Resume.html`, 客製化版本`不得`回寫主稿).
 
 ## Non-Negotiables
 
@@ -124,6 +125,69 @@ metadata:
 
 `1-3 年` 階段附一張 Mermaid 路徑圖, 標出`現在 → 本職缺 → 下一步 (最多兩條分支)`.
 
+## Customize
+
+針對`一份已入庫的 JD` 產出客製化的 cover letter 與履歷. 兩者都是`JD 要求 -> 履歷證據`的對位, 事實與 JD 檔的`我的對位敘事`, `缺口分析`一致.
+
+### JD Gate
+
+使用者必須明確給出 JD: 貼上全文, 可抓到全文的 URL, 或 `pkg/resume/jd/` 下能唯一對應的檔案 (`公司 + 職稱`對應多檔時列出候選並停止). 沒有就只回覆以下訊息並停止, 不寫通用信, 不自行挑 JD:
+
+```text
+JD 未提供, 已停止產出客製化文件.
+請提供下列任一: JD 全文, 職缺 URL, 或 pkg/resume/jd/ 下的檔案路徑.
+```
+
+### Output
+
+檔案放在 JD 旁, 與 JD 同 stem, 不加日期; 重做時就地覆蓋:
+
+| 產出 | 原稿 | 成品 |
+| --- | --- | --- |
+| Cover letter | `jd/<company>/<stem>.coverletter.html` | `<stem>.coverletter.pdf` (1 頁) |
+| 客製化履歷 | `jd/<company>/<stem>.resume.html` | `<stem>.resume.pdf` (2 頁) |
+
+PDF 一律以腳本輸出 (在 repo 根目錄執行), 超過頁數上限時退出碼 `2`, 回去刪減內容, 不縮邊界或字級:
+
+```bash
+.agents/skills/job-analyze/scripts/print_pdf.sh pkg/resume/jd/<company>/<stem>.coverletter.html   # 上限 1 頁
+.agents/skills/job-analyze/scripts/print_pdf.sh pkg/resume/jd/<company>/<stem>.resume.html        # 上限 2 頁
+```
+
+### 事實規則
+
+- `事實來源`: [Resume.html](../../../pkg/resume/Resume.html) 為主; [pkg/projects/](../../../pkg/projects/) 專案頁可補細節, 但 Resume.html 沒有的經歷在回覆中標 `⚠️ 待確認: 不在 Resume.html`, 讓使用者決定是否補進主稿.
+- `不宣稱缺口`: JD 的核心要求履歷沒有覆蓋時, 不把 JD 用詞寫進經歷, 不把`使用過`升級成`開發過`. 以`概念對應`講可轉移能力: `我的實作 -> 對應到 JD 的哪個概念`.
+- `不混用機制`: 兩套獨立機制 (例: 設定驅動的 feature toggle 與依用戶狀態的 routing tag) 分開寫並點出差異, 不合併成一個看似更大的成果. 關係不明時標 `推論`.
+- `不承諾未完成的事`: 尚未完成的作品, 自學計畫不寫進信或履歷.
+- `不寫空泛收尾`: 不寫`期待把經驗帶到貴公司`一類願景段; 信可以在技能段後直接署名.
+- `連結`: 給外部讀者的連結一律用 `https://bizshuk.github.io/...` 絕對網址; 本機相對路徑在 PDF 內失效. 信件標頭只放 email, 電話, LinkedIn, 不放作品集網址.
+
+### Cover Letter
+
+1. `草稿先在對話`: 預設先出中文草稿, 使用者確認後才寫英文 HTML. 草稿與定稿都走上方事實規則.
+2. `結構`:
+
+   | 段落 | 內容 |
+   | --- | --- |
+   | 開場 | 應徵職位與團隊; 引 JD 最關鍵的一句篩選條件, 一句定位 |
+   | 證據清單 | 3-4 點, 每點 `JD 要求 -> 我的實作 (數字) -> 對應到 JD 的概念` |
+   | 缺口 | 直接說明沒做過的核心要求 (`To be clear about the gaps`), 不附補救承諾 |
+   | 其他技能 | 語言, 雲端, 證照, 與 JD 次要條件對齊 |
+   | 署名 | `Regards,` + 姓名 |
+
+3. `HTML`: 獨立列印頁 (pkg 規範中 cover letter 屬列印用豁免頁, 不套 `assets/css/`), 但仍需 `viewport`, `referrer` meta, `<style>` 首行 `/* pkg/resume/jd/<company>/<file>.html - print cover letter (A4, 1 page) */`, `:root { color-scheme: light; }`, `@page { size: A4; }`. 以庫內既有 `*.coverletter.html` 為版型參考. 未知的 job ID 或收件人寫 `Hiring Team`, 回覆中列為待補.
+
+### 客製化履歷
+
+1. `從主稿複製`: 以 Resume.html 為底建立 `<stem>.resume.html`, `不得`修改 Resume.html.
+2. `調整`: 摘要改寫成對準 JD 的定位, 並主動交代缺口 (例: `Istio experience is at the deployment and usage level`); Skills 表把 JD 核心能力列在最前 (可新增如 `Traffic management` 的分類列); 經歷內子彈依 JD 相關度重排, 低相關舊職壓成一行; 刪除與 JD 無關的段落.
+3. `樣式`: 沿用 `../../../../assets/css/article.css`, 另加 `@media print` 區塊 (A4, 去卡片背景, 縮字級與間距) 使 PDF 收在 2 頁.
+
+### 回覆使用者
+
+一行對位摘要 (哪幾條 JD 要求對到哪幾段經歷), 未覆蓋的核心要求, 不在 Resume.html 的事實清單, 以及 HTML 與 PDF 的絕對路徑和頁數.
+
 ## Archive Sweep
 
 每次建檔或重評分後都對整個職缺庫跑一次, 規則由腳本決定, 不要手算日期:
@@ -136,7 +200,7 @@ python3 ~/projects/product/bizshuk.github.io/.agents/skills/job-analyze/scripts/
 - `判準`: 符合以下任一條件即從 `jd/<company>/` 移到 `jd/archived/<company>/` (已在 git 追蹤的檔案用 `git mv`):
   1. `status` 為非成功終態 (`rejected`, `withdrawn`, `closed`), 立即封存 (不受 `3 個月` 限制)
   2. `created` (缺則 `fetched`) 早於今天往前推 `3 個月`, 且 `status` 非進行中 (`applied`, `screening`, `interviewing`, `offer`)
-- `伴隨檔 (companion)`: 與 JD 同 stem 的 `<stem>.coverletter-<date>.md` / `.pdf` 是指向 `assets/coverletter/` 同名檔的 symlink, 屬 `coverletter` skill, 不是 JD, 不計入檔數與排序總表; 腳本會在封存目錄重建 symlink.
+- `伴隨檔 (companion)`: 與 JD 同 stem 的 `<stem>.coverletter.*` 與 `<stem>.resume.*` 屬 `Customize` 產出, 不是 JD, 不計入檔數與排序總表; 腳本會隨 JD 一起移入封存目錄.
 - `SKIP no-date`: 沒有 front matter 日期的檔案 (且非終態) 不動, 在回覆中列出請使用者處理.
 - `進行中不封存`: `status` 為 `applied`, `screening`, `interviewing`, `offer` 的檔案由腳本跳過 (`SKIP active`), 因為進行中的流程仍需要它留在主表.
 - `移動後同步`:
@@ -153,4 +217,5 @@ python3 ~/projects/product/bizshuk.github.io/.agents/skills/job-analyze/scripts/
 - `路線圖只有投遞前`: 沒有 90 天與 1-3 年, 就無法回答`坐上去之後去哪`.
 - `只更新 JD 檔忘了索引`: 排序總表, 檔數, 蒐集日期, 缺口分析清單四處要同步.
 - `我的對位敘事寫成自誇`: 它的作用是`敘事順序`, 要明確指出先講哪句後講哪句, 以及哪個弱點必須主動處理而非迴避.
+- `客製化文件寫成通用版`: 信與履歷必須指回 JD 的具體要求; 沒有 JD 時停止.
 - `對話輸出整份分析`: 使用者要的是結論與檔案路徑, 不是在終端機滾動整頁.

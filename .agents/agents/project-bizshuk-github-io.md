@@ -28,7 +28,7 @@ skills: [agent-spec, inf-spec]
 負責:
 
 - 作品集靜態網站
-- 求職 skills (`job-analyze`, `coverletter`, `employment-research` 等 26 個)
+- 求職 skills (`job-analyze` (含 cover letter 與客製化履歷), `employment-research` 等 25 個)
 
 不負責:
 
@@ -71,7 +71,7 @@ Function agents:
 | `f-sre` | engineering | 監控, 告警, 部署可靠度 | planned |
 
 所需 skills: `agent-spec`, `inf-spec` (frontmatter 預載).
-專案 skills (`~/projects/product/bizshuk.github.io/.agents/skills/`, 需要時載入): `academic-cv-builder`, `application-form-filler`, `career-changer-translator`, `cold-email-writer`, `cover-letter-generator`, `coverletter`, `creative-portfolio-resume`, `employment-research`, `executive-resume-writer`, `interview-prep-generator`, `job-analyze`, `job-description-analyzer`, `job-discover`, `linkedin-profile-optimizer`, `offer-comparison-analyzer`, `portfolio-case-study-writer`, `reference-list-builder`, `resume-ats-optimizer`, `resume-bullet-writer`, `resume-formatter`, `resume-quantifier`, `resume-section-builder`, `resume-tailor`, `resume-version-manager`, `salary-negotiation-prep`, `tech-resume-optimizer`.
+專案 skills (`~/projects/product/bizshuk.github.io/.agents/skills/`, 需要時載入): `academic-cv-builder`, `application-form-filler`, `career-changer-translator`, `cold-email-writer`, `cover-letter-generator`, `creative-portfolio-resume`, `employment-research`, `executive-resume-writer`, `interview-prep-generator`, `job-analyze`, `job-description-analyzer`, `job-discover`, `linkedin-profile-optimizer`, `offer-comparison-analyzer`, `portfolio-case-study-writer`, `reference-list-builder`, `resume-ats-optimizer`, `resume-bullet-writer`, `resume-formatter`, `resume-quantifier`, `resume-section-builder`, `resume-tailor`, `resume-version-manager`, `salary-negotiation-prep`, `tech-resume-optimizer`.
 
 協作方式: 依 `agent-spec` skill 的協作規約; 本表未列的 agent 只要在同一個 session 被提到, 一樣組團產出單一結果.
 

@@ -9,17 +9,32 @@ description: Use when creating, updating, or reviewing any static HTML page unde
 
 ## 1. 靜態 HTML 與樣式規範 (HTML & CSS Contract)
 
-- **純靜態自足頁面**：HTML5 + inline CSS/JS，無前端框架與 bundler，可直接以 `file://` 與 GitHub Pages 開啟。
+- **純靜態頁面**：HTML5 + 共用樣式表 + inline JS，無前端框架與 bundler，可直接以 `file://` 與 GitHub Pages 開啟。
 - **必要 `<head>` 標籤**：
   - `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`
   - `<meta name="referrer" content="no-referrer" />`
-- **獨立 CSS tokens**：各頁面於 `:root` 各自維護 CSS variables（無共用全域樣式檔），`<style>` 首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬。**禁止**在 CSS `/* ... */` 註解中寫入星號萬用字元路徑（如 `pkg/*/*`），其中的 `*/` 會提早閉合註解並導致後續整段 `:root` 色票被瀏覽器丟棄。
-- **鎖定淺色模式**：非豁免頁面於 `:root` 宣告 `color-scheme: light;`；若頁面由外部生成器產出且內建深色主題開關，必須覆寫 `[data-theme=dark]`、`@media (prefers-color-scheme: dark)` 並將初始主題鎖為 `light`，避免系統深色模式套用黑底配深色 `--ink` 文字。
+- **共用樣式表 (Shared Stylesheets)**：頁面樣式一律重用 [assets/css/](../../../assets/css/)，以相對路徑 `<link rel="stylesheet" href="<../ 數量>assets/css/<file>.css" />` 引入，放在 Google Fonts 連結之後；`:root` 色票由樣式表宣告，頁面不再重複。依頁面類型挑選：
+
+    | 樣式表 | 適用頁面 |
+    | --- | --- |
+    | `article.css` | 一般文章 / 文件頁 (預設)：`pkg/resume/` (含 JD 檔), `pkg/projects/`, `pkg/articles/`, `pkg/playground/` 等 |
+    | `jd-company.css` | `pkg/resume/jd/<company>/index.html` 職缺評分表 |
+    | `career-ai-chapter.css` | `pkg/career-roadmap/ai/docs/<chapter>/index.html` |
+    | `coding-index.css` / `coding-question.css` / `coding-reference.css` | `pkg/coding/` 難度索引 / 題目頁 / 資料結構與參考頁 |
+    | `notes-book.css` / `notes-movie.css` / `notes-tech.css` | `pkg/notes/` 書 / 電影 / 技術筆記 |
+    | `skincare.css` | `pkg/skincare/` |
+    | `golang-syntax.css` | 疊加用：含 Go 程式碼高亮 (`.highlight`, `.go-hl`) 的頁面，與主樣式表並用 |
+
+    - **新增頁面**：先找同類型既有頁面沿用其樣式表；沒有對應類型時用 `article.css`。
+    - **頁面專屬樣式**：只在樣式表沒有涵蓋時，於頁面 `<style>` 補最小差異，首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬；不得在頁面內重新宣告整組 `:root` 色票或複製樣式表內容。
+    - **同類頁面 3 頁以上共用的新樣式**：加進對應樣式表或新增 `assets/css/<domain>-<type>.css` (首行 `/* assets/css/<file>.css - <purpose> */`)，不在各頁複製。
+    - **禁止**在 CSS `/* ... */` 註解中寫入星號萬用字元路徑（如 `pkg/*/*`），其中的 `*/` 會提早閉合註解並導致後續整段 `:root` 色票被瀏覽器丟棄。
+- **鎖定淺色模式**：非豁免頁面的 `color-scheme: light;` 由共用樣式表宣告 (樣式表缺少時補進樣式表，而非各頁)；若頁面由外部生成器產出且內建深色主題開關，必須覆寫 `[data-theme=dark]`、`@media (prefers-color-scheme: dark)` 並將初始主題鎖為 `light`，避免系統深色模式套用黑底配深色 `--ink` 文字。
 - **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
 
 ### 1.1 樣式參考 (Style References)
 
-新增、修改或審查頁面樣式時，依類別讀取 `references/<category>/<item>.md`：
+新增、修改或審查樣式時，依類別讀取 `references/<category>/<item>.md`；這些規格落地在 `assets/css/` 樣式表，修改共用樣式時改樣式表本身：
 
 | 類別 | 檔案 | 內容 |
 | --- | --- | --- |
@@ -112,5 +127,6 @@ description: Use when creating, updating, or reviewing any static HTML page unde
 ## 5. 交付前驗證 (Verification)
 
 1. 確認 HTML 標籤成對、無殘留未封閉元素，且不含 `<meta name="referrer" content="no-referrer">` 遺漏。
-2. 若含 inline `<script>`，執行 `node -e 'const fs=require("fs"); new Function(fs.readFileSync("<file>","utf8").match(/<script>([\s\S]*)<\/script>/)[1])'` 確認語法無誤。
-3. 瀏覽器開啟確認圖片 / SVG 載入、導覽連結可達，雙語頁需確認 `en` / `zh` / `both` 三模式顯示正常。
+2. 確認 `assets/css/` 樣式表的相對路徑可解析：`test -f "$(dirname <file>)/<href>"`。
+3. 若含 inline `<script>`，執行 `node -e 'const fs=require("fs"); new Function(fs.readFileSync("<file>","utf8").match(/<script>([\s\S]*)<\/script>/)[1])'` 確認語法無誤。
+4. 瀏覽器開啟確認圖片 / SVG 載入、導覽連結可達，雙語頁需確認 `en` / `zh` / `both` 三模式顯示正常。

@@ -57,7 +57,7 @@ bizshuk.github.io/
 
 ## 關鍵決策 (Key Decisions)
 
-- Decision 1: 不使用前端框架與 bundler, 根頁與各 `pkg/*` 子頁面保持獨立靜態 HTML/CSS/JS, 各自封裝樣式與腳本.
+- Decision 1: 不使用前端框架與 bundler, 根頁與各 `pkg/*` 子頁面保持獨立靜態 HTML, 樣式重用 `assets/css/` 共用樣式表, 腳本各自封裝.
 - Decision 2: `index.html` 直接透過原生 `fetch` 讀取 `data/gallery.json`; 若 `link` 為空字串則渲染為 `<div>` 裝飾卡片, 確保有連結與無連結卡片共用同一份資料 schema.
 - Decision 3: `data/gallery.json` 僅承載 `pkg/*` 站內連結與純圖片裝飾卡片; 外部社群連結集中於 `index.html` 的 `.external-links` 區塊.
 - Decision 4: 圖片資源一律存放本地 `assets/images/`, 避免依賴第三方圖床熱連結.
@@ -88,7 +88,7 @@ bizshuk.github.io/
 ## 慣例 (Conventions)
 
 - Naming: 檔名採 kebab-case (如 `gallery.json`, `uluwatu-dropin.jpg`); CSS class 採 kebab-case (`gallery-item`, `gallery-item-caption`, `external-links`).
-- CSS variables: 各頁面於 `:root` 各自維護 design tokens, 無共用樣式檔.
+- CSS: 頁面重用 `assets/css/*.css` 共用樣式表 (含 `:root` design tokens), 頁內 `<style>` 只補差異.
 - Error handling: `index.html` 的 `fetch` 錯誤僅輸出至瀏覽器 `console.error`.
 - Logging: 無後端 log, 僅瀏覽器 console.
 - Testing: 無自動化測試.

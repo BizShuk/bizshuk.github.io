@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """archive_stale.py - move JD files to jd/archived/<company>/ when in a non-successful final state or older than N months.
 
-Companion files that share the JD stem (<stem>.coverletter-<date>.md / .pdf symlinks, owned by the coverletter skill)
-are not JDs themselves; they move together with their JD so the pair stays aligned.
+JD files are pkg/resume/jd/<company>/<stem>.html with front matter inside <details class="frontmatter"><pre><code>.
+Companion files that share the JD stem (<stem>.coverletter.* and <stem>.resume.*, the job-analyze Customize output)
+are not JDs themselves; they move together with their JD so the set stays aligned.
 """
 import argparse
 import calendar
 import datetime
+import html
 import os
 import re
 import subprocess
@@ -17,7 +19,8 @@ JD_DIR = os.path.join(REPO, "pkg", "resume", "jd")
 DATE_KEYS = ("created", "fetched")
 ACTIVE_STATUSES = {"applied", "screening", "interviewing", "offer"}
 FINAL_NON_SUCCESS_STATUSES = {"rejected", "withdrawn", "closed"}
-COMPANION_MARK = ".coverletter-"
+COMPANION_MARKS = (".coverletter.", ".resume.")
+FRONT_MATTER_RE = re.compile(r'<details class="frontmatter">.*?<code>(.*?)</code>', re.S)
 
 
 def months_ago(today, months):
@@ -33,10 +36,10 @@ def months_ago(today, months):
 def front_matter_date(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    match = FRONT_MATTER_RE.search(text)
     if not match:
         return None, None, None
-    fields = dict(re.findall(r"^(\w+):\s*(.*)$", match.group(1), re.M))
+    fields = dict(re.findall(r"^(\w+):\s*(.*)$", html.unescape(match.group(1)), re.M))
     status = fields.get("status", "").strip().strip('"')
     for key in DATE_KEYS:
         value = fields.get(key, "").strip().strip('"')
@@ -61,16 +64,6 @@ def move(src, dst):
         os.rename(src, dst)
 
 
-def relink(src, dst):
-    """Recreate a companion symlink at dst so its relative target still resolves."""
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    target = os.path.realpath(src)
-    if is_tracked(src):
-        subprocess.run(["git", "-C", REPO, "rm", "-q", "--cached", src], check=True)
-    os.remove(src)
-    os.symlink(os.path.relpath(target, os.path.dirname(dst)), dst)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--months", type=int, default=3)
@@ -89,7 +82,9 @@ def main():
         if company in ("archive", "archived", "xingyun") or not os.path.isdir(company_dir):
             continue
         for name in sorted(os.listdir(company_dir)):
-            if not name.endswith(".md") or COMPANION_MARK in name:
+            if not name.endswith(".html") or name == "index.html" or name.startswith("_"):
+                continue
+            if any(mark in name for mark in COMPANION_MARKS):
                 continue
             src = os.path.join(company_dir, name)
             key, date, status = front_matter_date(src)
@@ -112,18 +107,15 @@ def main():
             print(f"ARCHIVE {reason}: {src} -> {dst}")
             if not args.dry_run:
                 move(src, dst)
-            stem = name[: -len(".md")]
+            stem = name[: -len(".html")]
             for companion_name in sorted(os.listdir(company_dir)):
-                if not companion_name.startswith(stem + COMPANION_MARK):
+                if not any(companion_name.startswith(stem + mark) for mark in COMPANION_MARKS):
                     continue
                 companion = os.path.join(company_dir, companion_name)
                 companion_dst = os.path.join(JD_DIR, "archived", company, companion_name)
                 print(f"ARCHIVE companion: {companion} -> {companion_dst}")
                 if not args.dry_run:
-                    if os.path.islink(companion):
-                        relink(companion, companion_dst)
-                    else:
-                        move(companion, companion_dst)
+                    move(companion, companion_dst)
         if not args.dry_run and os.path.isdir(company_dir) and not os.listdir(company_dir):
             os.rmdir(company_dir)
     return 0

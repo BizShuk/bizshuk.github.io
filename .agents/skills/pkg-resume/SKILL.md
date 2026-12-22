@@ -4,8 +4,8 @@ description: >
     Use when updating, building, or finding the resume showcase, Resume.html,
     PDF outputs, or navigating pkg/resume/ structure and index.html. For
     specialized tasks like JD analysis, cover letters, employment outcomes,
-    or resume tailoring, delegate to the dedicated special skills (job-analyze,
-    coverletter, employment-research, resume-*). Triggers on: "pkg/resume",
+    or resume tailoring, delegate to the dedicated special skills (job-analyze
+    for JD-specific cover letters and tailored resumes, employment-research, resume-*). Triggers on: "pkg/resume",
     "Resume.html", "Resume.md", "build-pdf", "更新履歷", "履歷首頁".
 ---
 
@@ -33,7 +33,6 @@ pkg/resume/
 ├── schedule.json       # 就業資料集更新排程
 ├── assets/             # Resume-ShukLiu.pdf (1頁版), Resume-ShukLiu-full.pdf (完整版), 截圖
 │   ├── resume/         # 特定版本履歷: Resume[-<company>]-<date>.{md,pdf}
-│   ├── coverletter/    # 特定版本求職信: <jd_stem>.coverletter-<date>.{md,pdf}
 │   └── reference/      # 特定版本推薦人清單: Reference[-<company>]-<date>.{md,pdf}
 ├── templates/          # PDF 版型 HTML 模板
 ├── scripts/            # build-pdf.sh 等產出腳本
@@ -49,7 +48,7 @@ pkg/resume/
 下列細分任務交給既有專用 skill 處理，本 skill 不重複覆寫其邏輯：
 
 - 職缺分析與追蹤：`job-analyze`、`job-discover`、`job-description-analyzer`
-- 求職信與冷信：`coverletter`、`cover-letter-generator`、`cold-email-writer`
+- 求職信與冷信：`job-analyze` (Customize: 針對 JD 的 cover letter 與客製化履歷, 存在 JD 旁)、`cover-letter-generator`、`cold-email-writer`
 - 履歷改寫與優化：`resume-tailor`、`resume-ats-optimizer`、`tech-resume-optimizer`、`resume-bullet-writer`、`resume-quantifier`、`resume-formatter`、`resume-section-builder`、`resume-version-manager`、`executive-resume-writer`、`academic-cv-builder`、`creative-portfolio-resume`
 - 就業資料集／面試／談薪：`employment-research`、`interview-prep-generator`、`offer-comparison-analyzer`、`salary-negotiation-prep`、`linkedin-profile-optimizer`、`application-form-filler`
 
