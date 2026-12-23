@@ -9,18 +9,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../assets/css/article.css" />
+  <link rel="stylesheet" href="../../assets/css/lang-switch.css" />
 </head>
-<body>
+<body class="lang-zh">
   <main>
-<h1>coding/ — 技術脈絡 (Technical Context)</h1>
-<p>本檔記錄 <code>coding/</code> 專案的技術結構、建置與驗證規範。</p>
-<h2>技術棧 (Tech Stack)</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+      <a href="index.html" style="font-size:0.88rem;"><span data-lang="zh">← 回到演算法題庫</span><span data-lang="en">← Back to Coding Questions</span></a>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="lang-btn active" data-set-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-set-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-set-lang="both">雙語</button>
+      </div>
+    </div>
+<h1><span data-lang="zh">coding/ — 技術脈絡</span><span data-lang="en">coding/ — Technical Context</span></h1>
+<p><span data-lang="zh">本檔記錄 <code>coding/</code> 專案的技術結構、建置與驗證規範.</span><span data-lang="en">This document records the technical layout, build, and verification conventions of the <code>coding/</code> project.</span></p>
+<h2><span data-lang="zh">技術棧</span><span data-lang="en">Tech Stack</span></h2>
 <ul>
-<li>語言：Go 1.22+</li>
-<li>標準庫：<code>container/heap</code>、<code>math</code>、<code>math/bits</code>、<code>testing</code></li>
-<li>零外部依賴 (Zero External Dependencies)</li>
+<li><span data-lang="zh">語言: Go 1.22+</span><span data-lang="en">Language: Go 1.22+</span></li>
+<li><span data-lang="zh">標準庫: <code>container/heap</code>, <code>math</code>, <code>math/bits</code>, <code>testing</code></span><span data-lang="en">Standard library: <code>container/heap</code>, <code>math</code>, <code>math/bits</code>, <code>testing</code></span></li>
+<li><span data-lang="zh">零外部依賴</span><span data-lang="en">Zero external dependencies</span></li>
 </ul>
-<h2>目錄結構 (Directory Layout)</h2>
+<h2><span data-lang="zh">目錄結構</span><span data-lang="en">Directory Layout</span></h2>
 <pre><code class="language-tree">coding/
 ├── README.md
 ├── AGENTS.md
@@ -54,35 +63,29 @@
 ├── data_structure/
 └── scripts/
 </code></pre>
-<h2>題目慣例 (Question Convention)</h2>
-<p>新增或改寫題目一律走 <code>pkg-coding</code> skill: 目錄為
-<code>&lt;level&gt;/&lt;tag&gt;/&lt;question&gt;/</code>, <code>tag</code> 採 <code>company</code> &gt; <code>platform</code> &gt; <code>general</code> 優先序, <code>level</code>
-永遠在最外層. 每題只建立 <code>index.html</code> 與對應 <code>.go</code> 檔, 不再建立題目 <code>README.md</code>: <code>index.html</code> 頂部 <code>.q-header</code> 左側放 <code>&lt;h1&gt;</code> 題名, 右側放 <code>.breadcrumb</code> 路徑列; <code>.q-meta</code> 左側放 <code>.badges</code> (<code>level</code>, 可選 <code>number</code>, <code>platform</code>, 可選 <code>company</code>), 右側放 <code>.complexity-bar</code> (<code>Time</code> / <code>Space</code> 演進如 <code>easy O(N x N) -&gt; hard O(N)</code>). <code>platform</code> 與 <code>company</code> 是兩個<code>互相獨立</code>欄位, 同題可同時存在 (例如 LRU Cache 同時有 <code>leetcode</code> 與 <code>meta</code>).
-<code>company</code> 白名單與獨立欄位規則見 <code>docs/terminology.md</code>. <code>level</code> 對映規則
-(平台原生 scale 與語意判斷) 見 <code>scripts/level-map.md</code>, 為單一來源. 每個資料結構元件一個 <code>.go</code>, entry 檔只做組合, 以 table-driven <code>_test.go</code> 驗證. 每題統一使用 <code>package main</code> 並包含 <code>main.go</code> 作為執行入口, 整合呼叫所有 example 函式, 支援透過 flag (預設 all, 可用 <code>-example=&lt;name&gt;</code> 或 <code>-run=&lt;name&gt;</code>) 執行特定範例. 每題另有一支 <code>example.go</code> 作為整合示例: 先直接呼叫各元件, 再呼叫 entry, 以 <code>// Output:</code> 區塊寫下預期輸出. 單一示例用 <code>example.go</code> 與 <code>Example_integration</code>; 同題有多個示例時, 一個流程一檔並以功能或編號作後綴 (<code>example_tsp.go</code>, <code>example_1.go</code>), 函式名同步. 檔名不帶 <code>_test</code> 後綴, 因此<code>不由 go test 執行</code>, 正確性仍由 <code>&lt;question&gt;_test.go</code> 負責. 函式參數與變數命名必須具備領域語意 (meaningful naming), 嚴禁使用 <code>n</code>, <code>c</code>, <code>x</code> 等無語意單字母命名 (nonsense naming). 題目拆解與架構圖表一律使用 Mermaid (<code>mermaid</code> 代碼塊) 生成, 禁止使用 ASCII art 或純文字圖示. 所有題目皆已遷至 <code>&lt;level&gt;/&lt;tag&gt;/&lt;question&gt;/</code> 子目錄結構, 並統一收斂為單檔 <code>index.html</code>.</p>
-<h2>測試指令 (Verification Commands)</h2>
-<pre><code class="language-bash"># 驗證所有測試案例
+<h2><span data-lang="zh">題目慣例</span><span data-lang="en">Question Convention</span></h2>
+<p><span data-lang="zh">新增或改寫題目一律走 <code>pkg-coding</code> skill: 目錄為 <code>&lt;level&gt;/&lt;tag&gt;/&lt;question&gt;/</code>, <code>tag</code> 採 <code>company</code> &gt; <code>platform</code> &gt; <code>general</code> 優先序, <code>level</code> 永遠在最外層. 每題只建立 <code>index.html</code> 與對應 <code>.go</code> 檔, 不再建立題目 <code>README.md</code>: <code>index.html</code> 頂部 <code>.q-header</code> 左側放 <code>&lt;h1&gt;</code> 題名, 右側放 <code>.breadcrumb</code> 路徑列; <code>.q-meta</code> 左側放 <code>.badges</code> (<code>level</code>, 可選 <code>number</code>, <code>platform</code>, 可選 <code>company</code>), 右側放 <code>.complexity-bar</code> (<code>Time</code> / <code>Space</code> 演進如 <code>easy O(N x N) -&gt; hard O(N)</code>). <code>platform</code> 與 <code>company</code> 是兩個<code>互相獨立</code>欄位, 同題可同時存在 (例如 LRU Cache 同時有 <code>leetcode</code> 與 <code>meta</code>). <code>company</code> 白名單與獨立欄位規則見 <code>docs/terminology.md</code>. <code>level</code> 對映規則 (平台原生 scale 與語意判斷) 見 <code>scripts/level-map.html</code>, 為單一來源. 每個資料結構元件一個 <code>.go</code>, 變數與函式命名必須具備領域語意 (meaningful naming), 嚴禁使用 <code>n</code>, <code>c</code>, <code>x</code> 等無語意單字母命名. 題目拆解與架構圖表一律使用 Mermaid (<code>mermaid</code> 代碼塊) 生成, 禁止使用 ASCII art.</span><span data-lang="en">New or reworked questions follow the <code>pkg-coding</code> skill: path is <code>&lt;level&gt;/&lt;tag&gt;/&lt;question&gt;/</code>, with <code>tag</code> resolved in order <code>company</code> &gt; <code>platform</code> &gt; <code>general</code> and <code>level</code> always first. Each question directory contains only <code>index.html</code> and its <code>.go</code> files (no <code>README.md</code>): <code>.q-header</code> puts <code>&lt;h1&gt;</code> on the left and <code>.breadcrumb</code> on the right; <code>.q-meta</code> puts <code>.badges</code> (<code>level</code>, optional <code>number</code>, <code>platform</code>, optional <code>company</code>) on the left and <code>.complexity-bar</code> (<code>Time</code> / <code>Space</code> progression such as <code>easy O(N x N) -&gt; hard O(N)</code>) on the right. <code>platform</code> and <code>company</code> are independent fields and can coexist (e.g. LRU Cache has both <code>leetcode</code> and <code>meta</code>). See <code>docs/terminology.md</code> for the company allowlist and <code>scripts/level-map.html</code> for canonical level mapping. Use one <code>.go</code> file per component with domain-meaningful identifiers (no single-letter nonsense names like <code>n</code>, <code>c</code>, <code>x</code>). Render all structural and architecture diagrams with Mermaid; never use ASCII art.</span></p>
+<h2><span data-lang="zh">測試指令</span><span data-lang="en">Verification Commands</span></h2>
+<pre><code class="language-bash"># 驗證所有測試案例 / Run all tests
 go test -v ./...
 
-# 編譯所有題目
+# 編譯所有題目 / Build all packages
 go build ./...
 
-# 靜態代碼分析
+# 靜態代碼分析 / Static analysis
 go vet ./...
 
-# 執行特定題目所有範例 (預設 all)
+# 執行特定題目所有範例 / Run a question's examples
 go run ./&lt;level&gt;/&lt;tag&gt;/&lt;question&gt;/...
-
-# 執行特定題目之特定範例
-go run ./&lt;level&gt;/&lt;tag&gt;/&lt;question&gt;/... -example=&lt;name&gt;
 </code></pre>
-<h2>套件慣例 (Package Convention)</h2>
-<p><code>data_structure/</code> 與 <code>algo/</code> 為 Go 套件, 走 <code>go test ./...</code>.</p>
+<h2><span data-lang="zh">套件慣例</span><span data-lang="en">Package Convention</span></h2>
+<p><span data-lang="zh"><code>data_structure/</code> 與 <code>algo/</code> 為 Go 套件, 走 <code>go test ./...</code>.</span><span data-lang="en"><code>data_structure/</code> and <code>algo/</code> are reusable Go packages verified with <code>go test ./...</code>.</span></p>
 <ul>
-<li><code>data_structure/</code>: 通用資料結構套件 (包含 <code>ListNode</code>, <code>DoublyLinkedList</code>, <code>PriorityQueue</code>, <code>MinHeap</code>, <code>MaxHeap</code>, <code>UnionFind</code>, <code>Trie</code>, <code>BinaryTrie</code>, <code>TreeLCA</code> 等), 題目引用時一律使用 <code>import ds "coding/data_structure"</code>.</li>
-<li><code>algo/</code>: 基礎演算法套件，包含 <code>graph/</code>（圖結構 <code>Graph</code>、<code>WeightedGraph</code>、廣度優先走訪 <code>BreadthFirstSearch</code>、深度優先走訪 <code>DepthFirstSearch</code>、Dijkstra 加權最短路徑 <code>Dijkstra</code>、Kahn 拓撲排序 <code>KahnTopologicalSort</code>、Kruskal 最小生成樹 <code>Kruskal</code>、Prim 最小生成樹 <code>Prim</code>、Borůvka 最小生成樹 <code>Boruvka</code>、最小生成森林與分割 <code>MinimumSpanningForest</code>、次小生成樹 <code>SecondMST</code>）、<code>search/</code>（二分搜尋 <code>BinarySearcher</code>、快速選擇 <code>QuickSelector</code>）、<code>sort/</code>（快速排序 <code>QuickSorter</code>、合併排序 <code>MergeSorter</code>、堆積排序 <code>HeapSorter</code>）、<code>stringalgo/</code>（KMP 搜尋 <code>KMPSearcher</code>、Rabin-Karp 滾動雜湊 <code>RabinKarpSearcher</code>）、<code>dp/</code>（背包問題 <code>KnapsackSolver</code>、最長公共子序列 <code>LongestCommonSubsequence</code>、最長遞增子序列 <code>LongestIncreasingSubsequence</code>）以及 <code>backtrack/</code>（排列 <code>PermutationGenerator</code>、組合 <code>CombinationGenerator</code>、子集 <code>SubsetGenerator</code>）。題目引用時使用 <code>import "coding/algo/&lt;domain&gt;"</code>.</li>
-<li><code>../career-roadmap/ai/docs/</code>: 純 Markdown AI 工程面試題庫 (鏡像 <code>pallavi-shekhar/ai-engineering-interview-questions-company-wise</code>), 不含任何 <code>.go</code> 檔. CI guard: <code>find ../career-roadmap/ai/docs -name "*.go"</code> 應為空. 任何對 <code>docs/</code> 內檔案的擴充, 一律遵循 <code>../career-roadmap/ai/docs/terminology.md</code> 的 frontmatter schema 與檔名規則. 重新匯入來源資料: <code>python3 scripts/import_ai_questions.py all</code>.</li>
+<li><span data-lang="zh"><code>data_structure/</code>: 通用資料結構套件 (包含 <code>ListNode</code>, <code>DoublyLinkedList</code>, <code>PriorityQueue</code>, <code>MinHeap</code>, <code>MaxHeap</code>, <code>UnionFind</code>, <code>Trie</code>, <code>BinaryTrie</code>, <code>TreeLCA</code> 等), 題目引用時一律使用 <code>import ds "coding/data_structure"</code>.</span><span data-lang="en"><code>data_structure/</code>: shared data structures (<code>ListNode</code>, <code>DoublyLinkedList</code>, <code>PriorityQueue</code>, <code>MinHeap</code>, <code>MaxHeap</code>, <code>UnionFind</code>, <code>Trie</code>, <code>BinaryTrie</code>, <code>TreeLCA</code>, etc.), imported via <code>import ds "coding/data_structure"</code>.</span></li>
+<li><span data-lang="zh"><code>algo/</code>: 基礎演算法套件, 包含 <code>graph/</code>, <code>search/</code>, <code>sort/</code>, <code>stringalgo/</code>, <code>dp/</code> 與 <code>backtrack/</code>. 題目引用時使用 <code>import "coding/algo/&lt;domain&gt;"</code>.</span><span data-lang="en"><code>algo/</code>: core algorithm packages including <code>graph/</code>, <code>search/</code>, <code>sort/</code>, <code>stringalgo/</code>, <code>dp/</code>, and <code>backtrack/</code>, imported via <code>import "coding/algo/&lt;domain&gt;"</code>.</span></li>
+<li><span data-lang="zh"><code>../career-roadmap/ai/docs/</code>: HTML AI 工程面試題庫, 不含任何 <code>.go</code> 檔. 重新匯入來源資料: <code>python3 scripts/import_ai_questions.py all</code>.</span><span data-lang="en"><code>../career-roadmap/ai/docs/</code>: HTML AI engineering interview question bank containing no <code>.go</code> files. Re-import via <code>python3 scripts/import_ai_questions.py all</code>.</span></li>
 </ul>
   </main>
+  <script src="../../assets/js/lang-switch.js" defer></script>
 </body>
 </html>

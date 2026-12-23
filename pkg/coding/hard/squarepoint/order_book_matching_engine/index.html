@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Order Book / Matching Engine — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/coding-question.css" />
+  <link rel="stylesheet" href="../../../../../assets/css/golang-syntax.css" />
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>Order Book / Matching Engine</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">hard</a>
+        <span class="sep">/</span>
+        <span>squarepoint</span>
+        <span class="sep">/</span>
+        <strong>order_book_matching_engine</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges"><span class="badge badge-level badge-hard">HARD</span><span class="badge badge-meta">general</span><span class="badge badge-company">squarepoint</span></div>
+      <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(N) scan -&gt; hard Add O(log N) / Cancel O(1) / BBO O(1) amort.</code></div><div class="cx-item"><span class="cx-label">Space</span><code>O(N) active (+ lazy-cancelled until popped)</code></div></div>
+    </div>
+
+    <article id="readme-content">
+      <p>Squarepoint Capital high-priority interview question, medium-hard, Design / Heap / Hash Map. Business analogy: the core continuous-trading matching engine inside an equity, FX, or crypto exchange (or internal crossing network) that pairs resting liquidity (<strong>makers</strong>) with incoming orders (<strong>takers</strong>) under strict <strong>Price-Time Priority (FIFO)</strong> and publishes the real-time <strong>BBO (Best Bid and Offer)</strong>.</p>
+
+      <h2>Problem</h2>
+      <p>Implement a single-symbol limit <strong>Order Book</strong> and matching engine supporting three operations: <code>AddOrder</code>, <code>CancelOrder</code>, and <code>GetBBO</code>. Every incoming limit order must immediately match against crossing resting orders on the opposite side in strict price-time priority, record every fill at the <strong>resting maker's price</strong>, and rest any unfilled remainder in the book.</p>
+
+      <h3>Conditions</h3>
+      <ul>
+        <li><strong>Sides &amp; Crossing Rule:</strong>
+          <ul>
+            <li>A <code>Buy</code> limit order at price <code>P</code> crosses resting <code>Sell</code> orders (asks) whose price satisfies <code>ask.Price &lt;= P</code>, starting from the lowest ask price.</li>
+            <li>A <code>Sell</code> limit order at price <code>P</code> crosses resting <code>Buy</code> orders (bids) whose price satisfies <code>bid.Price &gt;= P</code>, starting from the highest bid price.</li>
+          </ul>
+        </li>
+        <li><strong>Price-Time Priority (FIFO):</strong> Better price always matches first (highest bid, lowest ask). At the exact same price level, the order that arrived earlier (smaller monotonic <code>Seq</code>) matches first.</li>
+        <li><strong>Execution Price Rule:</strong> Every trade executes at the <strong>resting maker's price</strong> (never the incoming taker's limit price).</li>
+        <li><strong>Partial &amp; Full Fills:</strong> Each match fills <code>min(remainingTakerQty, maker.Qty)</code>. If a maker reaches <code>Qty == 0</code>, it is removed from both the active lookup map and the heap. If the taker still has <code>remaining &gt; 0</code> after exhausting crossing liquidity, the remainder rests in its own side's heap with a fresh <code>Seq</code>.</li>
+        <li><strong>Lazy Cancellation:</strong> <code>CancelOrder(id)</code> cancels an active resting order and returns <code>true</code>. Cancelling an unknown, already-filled, or already-cancelled order is a no-op returning <code>false</code>.</li>
+        <li><strong>Non-positive Quantity:</strong> Calling <code>AddOrder</code> with <code>qty &lt;= 0</code> immediately returns <code>nil</code> without mutating the book.</li>
+      </ul>
+
+      <h3>Flow</h3>
+      <ol>
+        <li><strong>Validate &amp; Match (<code>AddOrder</code>):</strong> If <code>qty &lt;= 0</code>, return <code>nil</code>. Select the opposite heap (<code>asks</code> for <code>Buy</code>, <code>bids</code> for <code>Sell</code>).</li>
+        <li><strong>Prune Dead Heap Tops (<code>cleanTop</code>):</strong> Before inspecting the best resting order, repeatedly pop any entry with <code>Cancelled == true</code> or <code>Qty &lt;= 0</code>.</li>
+        <li><strong>Loop While Crossing:</strong> While <code>remaining &gt; 0</code> and the opposite heap is non-empty and its top crosses the taker's limit price:
+          <ul>
+            <li>Compute <code>fill = min(remaining, maker.Qty)</code> and decrement both <code>maker.Qty</code> and <code>remaining</code>.</li>
+            <li>Append <code>Trade{MakerID: maker.ID, TakerID: id, Price: maker.Price, Qty: fill}</code>.</li>
+            <li>If <code>maker.Qty == 0</code>, delete <code>maker.ID</code> from <code>orders</code> and pop the maker from the heap.</li>
+          </ul>
+        </li>
+        <li><strong>Rest Unfilled Remainder:</strong> If <code>remaining &gt; 0</code>, increment <code>ob.seq</code>, allocate a new <code>*Order</code>, store it in <code>ob.orders[id]</code>, and push it onto the taker's own heap (<code>bids</code> or <code>asks</code>).</li>
+        <li><strong>Cancel (<code>CancelOrder</code>):</strong> Look up <code>id</code> in <code>orders</code>. If absent, return <code>false</code>. Otherwise mark <code>order.Cancelled = true</code>, delete <code>id</code> from <code>orders</code>, and return <code>true</code>.</li>
+        <li><strong>Query Top of Book (<code>GetBBO</code>):</strong> Call <code>cleanTop</code> on both <code>bids</code> and <code>asks</code>; return the top price and presence boolean for each side.</li>
+      </ol>
+
+      <h3>What It Looks For</h3>
+      <ul>
+        <li><code>AddOrder(id int, side Side, price, qty int) []Trade</code> — returns the ordered slice of executed <code>Trade</code> fills (each carrying <code>MakerID</code>, <code>TakerID</code>, <code>Price</code>, <code>Qty</code>).</li>
+        <li><code>CancelOrder(id int) bool</code> — returns <code>true</code> if an active resting order was cancelled, <code>false</code> otherwise.</li>
+        <li><code>GetBBO() (bestBid int, hasBid bool, bestAsk int, hasAsk bool)</code> — returns the live best bid/ask prices after pruning dead orders, with <code>hasBid</code>/<code>hasAsk</code> set to <code>false</code> when a side is empty.</li>
+      </ul>
+
+      
+
+      <h3>Constraints</h3>
+      <ul>
+        <li>Single symbol; all prices and quantities are positive integers (orders with <code>qty &lt;= 0</code> are ignored).</li>
+        <li>Order IDs are assumed unique for active resting orders.</li>
+        <li><code>seq</code> is a <code>uint64</code> monotonic counter incremented on each newly rested order (never reused).</li>
+        <li>Single-threaded matching engine (mirrors real exchange matching threads that avoid lock contention).</li>
+      </ul>
+
+      <h3>Worked Example</h3>
+      <p><strong>Scenario A — Price-Time Priority Sweep (from <code>TestOrderBookPriceTimePriorityFIFO</code>):</strong></p>
+      <ol>
+        <li><code>AddOrder(10, Buy, 100, 30)</code> &rarr; rests in <code>bids</code> with <code>seq=1</code>. No trade.</li>
+        <li><code>AddOrder(20, Buy, 100, 50)</code> &rarr; rests in <code>bids</code> with <code>seq=2</code>. No trade.</li>
+        <li><code>AddOrder(30, Buy, 101, 20)</code> &rarr; rests in <code>bids</code> with <code>seq=3</code>. Best bid is now <code>101</code>.</li>
+        <li><code>AddOrder(40, Sell, 100, 60)</code> &rarr; sweeps <code>bids</code> while <code>bid.Price &gt;= 100</code>:</li>
+      </ol>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Heap Top (Maker)</th><th>Why Chosen</th><th><code>fill</code></th><th>Trade Emitted</th><th>Taker <code>remaining</code></th><th>Book Mutation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><code>#30 (px=101, qty=20, seq=3)</code></td>
+            <td>Highest price (<code>101 &gt; 100</code>)</td>
+            <td><code>20</code></td>
+            <td><code>{Maker:30, Taker:40, Price:101, Qty:20}</code></td>
+            <td><code>40</code></td>
+            <td>Delete <code>#30</code> from <code>orders</code> &amp; pop <code>bids</code></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><code>#10 (px=100, qty=30, seq=1)</code></td>
+            <td>Same price <code>100</code>, earlier <code>seq=1 &lt; 2</code></td>
+            <td><code>30</code></td>
+            <td><code>{Maker:10, Taker:40, Price:100, Qty:30}</code></td>
+            <td><code>10</code></td>
+            <td>Delete <code>#10</code> from <code>orders</code> &amp; pop <code>bids</code></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><code>#20 (px=100, qty=50, seq=2)</code></td>
+            <td>Remaining bid at <code>100</code></td>
+            <td><code>10</code></td>
+            <td><code>{Maker:20, Taker:40, Price:100, Qty:10}</code></td>
+            <td><code>0</code></td>
+            <td><code>#20.Qty</code> becomes <code>40</code>, stays on top of <code>bids</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Final state: <code>GetBBO()</code> returns <code>bestBid=100, hasBid=true, bestAsk=0, hasAsk=false</code>.</p>
+
+      <p><strong>Scenario B — Crossing Maker Price &amp; Lazy Cancel (from <code>main.go</code> / <code>Example_integration</code>):</strong></p>
+      <div class="mermaid-wrap"><pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant OB as OrderBook
+    participant Bids as bids (Max-Heap)
+    participant Asks as asks (Min-Heap)
+    participant Map as orders map
+
+    C-&gt;&gt;OB: AddOrder(1, Buy, 50, 100)
+    OB-&gt;&gt;Bids: Push #1 (px=50, qty=100, seq=1)
+    OB-&gt;&gt;Map: orders[1] = #1
+    C-&gt;&gt;OB: AddOrder(2, Sell, 49, 40)
+    OB-&gt;&gt;Bids: cleanTop() -&gt; #1 (50 &gt;= 49)
+    Note over OB: Trade at MAKER price 50 (not 49), qty=40&lt;br/&gt;#1.Qty = 60 stays resting
+    C-&gt;&gt;OB: AddOrder(3, Sell, 52, 25)
+    OB-&gt;&gt;Asks: Push #3 (px=52, qty=25, seq=2)
+    OB-&gt;&gt;Map: orders[3] = #3
+    C-&gt;&gt;OB: GetBBO()
+    OB--&gt;&gt;C: bid=50(true), ask=52(true)
+    C-&gt;&gt;OB: CancelOrder(3)
+    OB-&gt;&gt;Map: #3.Cancelled = true, delete(orders, 3)
+    C-&gt;&gt;OB: GetBBO()
+    OB-&gt;&gt;Asks: cleanTop() pops cancelled #3
+    OB--&gt;&gt;C: bid=50(true), ask=0(false)</pre></div>
+
+      <img alt="Problem Diagram" src="problem.svg" />
+
+      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <blockquote>
+        <p><strong>口訣:</strong> 買賣各一顆 Heap (<code>bids</code> Max-Heap, <code>asks</code> Min-Heap) 加單調 <code>seq</code> 實現 FIFO; <code>CancelOrder</code> 只做 <code>orders[id].Cancelled = true</code> 的 <code>O(1)</code> Lazy Deletion, 等浮到頂端才由 <code>cleanTop</code> 剔除; 成交價永遠取 resting <strong>maker</strong> 的價格.</p>
+      </blockquote>
+
+      </section><section class="sig-studio" id="sig-studio">
+      <div class="sig-header">
+        <div class="sig-title-row">
+          <strong>Function &amp; Parameters</strong>
+          <select class="sig-func-select" id="sig-func-select" aria-label="Select function"><option value="0">NewOrderBook</option><option value="1">AddOrder</option><option value="2">CancelOrder</option><option value="3">GetBBO</option></select>
+        </div>
+        <div class="lang-pills" id="lang-pills">
+          <button type="button" class="lang-pill on" data-lang="go">Go</button>
+          <button type="button" class="lang-pill" data-lang="python">Python</button>
+          <button type="button" class="lang-pill" data-lang="js">JS</button>
+          <button type="button" class="lang-pill" data-lang="java">Java</button>
+        </div>
+      </div>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
+      </div>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
+      </div>
+    </section><h2>Data Structures</h2>
+      <table>
+        <thead>
+          <tr><th>Structure</th><th>What It Stores</th><th>Why It Fits</th><th>Key Operation Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>bids orderHeap</code> (Max-Heap)</td>
+            <td>Resting <code>Buy</code> orders ordered by <code>(Price desc, Seq asc)</code></td>
+            <td>Best bid (highest price, earliest arrival) is always at index <code>0</code> for matching and BBO</td>
+            <td><code>Push</code> / <code>Pop</code>: <code>O(log N)</code>, Peek: <code>O(1)</code></td>
+          </tr>
+          <tr>
+            <td><code>asks orderHeap</code> (Min-Heap)</td>
+            <td>Resting <code>Sell</code> orders ordered by <code>(Price asc, Seq asc)</code></td>
+            <td>Best ask (lowest price, earliest arrival) is always at index <code>0</code> for matching and BBO</td>
+            <td><code>Push</code> / <code>Pop</code>: <code>O(log N)</code>, Peek: <code>O(1)</code></td>
+          </tr>
+          <tr>
+            <td><code>orders map[int]*Order</code></td>
+            <td>Active resting order ID &rarr; pointer to heap-stored <code>*Order</code></td>
+            <td>Enables instant cancel flag mutation without searching the heap</td>
+            <td>Lookup / Insert / Delete: <code>O(1)</code> avg</td>
+          </tr>
+          <tr>
+            <td><code>seq uint64</code></td>
+            <td>Monotonically increasing arrival counter</td>
+            <td>Guarantees strict FIFO tie-breaking when two orders share the exact same price</td>
+            <td>Increment: <code>O(1)</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Interview Design vs. Exchange Production Design</h3>
+      <table>
+        <thead>
+          <tr><th>Design</th><th>Core Structures</th><th>Complexity &amp; Trade-offs</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OA / Interview Version (This Implementation)</strong></td>
+            <td>Dual Heaps (<code>bids</code> / <code>asks</code>) + <code>orders map[int]*Order</code> + <code>seq</code></td>
+            <td>Compact, easy to prove correct, <code>O(1)</code> cancel. Trade-off: cancelled orders linger in memory until they reach heap top; no L2 per-price aggregated volume query.</td>
+          </tr>
+          <tr>
+            <td><strong>Production Exchange Version</strong></td>
+            <td>Price-ordered map (Red-Black Tree / B-Tree / flat tick array) + per-price Doubly Linked List + <code>orders map</code></td>
+            <td>True <code>O(1)</code> physical unlink on cancel, native <code>ModifyOrder</code> (preserving or losing queue priority), and instant L2 price-level volume aggregation.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Solving Direction</h2>
+      <ul>
+        <li><strong>Why Naive Slice Scan TLEs:</strong> Storing orders in a flat slice requires <code>O(N)</code> scanning per match and <code>O(N)</code> lookup per cancel; under high order flow (<code>Q</code> operations), worst-case becomes <code>O(Q * N)</code>.</li>
+        <li><strong>Dual Heaps + Total Order Invariant:</strong> Separating <code>bids</code> and <code>asks</code> with <code>isBid</code> lets both sides share a single <code>orderHeap</code> implementation implementing Go's <code>container/heap</code> interface. Ordering by <code>(Price, Seq)</code> establishes a <strong>strict total order</strong> matching Price-Time Priority.</li>
+        <li><strong>Pointer Sharing for Lazy Deletion:</strong> Because <code>orders map[int]*Order</code> and the heap store the <strong>exact same <code>*Order</code> pointer</strong>, mutating <code>order.Cancelled = true</code> in <code>O(1)</code> is immediately visible when that order later bubbles to the heap root.</li>
+        <li><strong>Amortized Pruning (<code>cleanTop</code>):</strong> Each order is pushed onto a heap at most once and popped at most once (either fully filled or lazily cleaned). Across <code>M</code> operations, total heap pops are bounded by total pushes, keeping <code>GetBBO</code> <strong><code>O(1)</code> amortized</strong>.</li>
+        <li><strong>Maker-Price Invariant:</strong> Always emit <code>Price: maker.Price</code>. In continuous double auctions, the resting order provides liquidity and defines the execution price; the taker receives price improvement if their limit price was more aggressive.</li>
+        <li><strong>Memory Hygiene Follow-up (Interview Talking Point):</strong> If a workload submits 99% cancels deep away from BBO, dead orders can accumulate in the heap. Mitigation: periodically rebuild a heap when <code>deadCount &gt; activeCount</code>, or upgrade to a B-Tree/TreeMap + Doubly Linked List per price level.</li>
+      </ul>
+
+      <h2>Sub-problems</h2>
+      <ol>
+        <li><strong>Order Representation (<code>order.go</code>, <code>Side</code> &amp; <code>Order</code>):</strong> Define order side (<code>Buy</code>/<code>Sell</code>), price, remaining quantity, monotonic <code>Seq</code>, and lazy <code>Cancelled</code> flag (<code>O(1)</code>).</li>
+        <li><strong>Execution Record (<code>trade.go</code>, <code>Trade</code>):</strong> Immutable fill record pairing <code>MakerID</code> and <code>TakerID</code> at the resting maker's price (<code>O(1)</code>).</li>
+        <li><strong>Price-Time Priority Queue (<code>order_heap.go</code>, <code>orderHeap</code>):</strong> Implement <code>heap.Interface</code> parameterized by <code>isBid</code> so bids maximize price and asks minimize price, both breaking ties by ascending <code>Seq</code> (<code>O(log N)</code> push/pop).</li>
+        <li><strong>Dead-Order Pruning (<code>order_book.go</code>, <code>(*OrderBook).cleanTop</code>):</strong> Lazily evict any order at heap index <code>0</code> with <code>Cancelled == true</code> or <code>Qty &lt;= 0</code> before matching or reading BBO (<code>O(1)</code> amortized per order).</li>
+        <li><strong>Cross-Side Matching &amp; Resting (<code>order_book.go</code>, <code>(*OrderBook).AddOrder</code>):</strong> Loop against the opposite heap while crossing, compute partial/full fills at maker price, remove fully filled makers from <code>orders</code> and heap, and rest any remaining quantity with a new <code>seq</code> (<code>O(log N)</code> per fill/rest).</li>
+        <li><strong>O(1) Lazy Cancellation (<code>order_book.go</code>, <code>(*OrderBook).CancelOrder</code>):</strong> Flip <code>Cancelled = true</code> via <code>orders[id]</code> and delete the ID from <code>orders</code> so double-cancels return <code>false</code> (<code>O(1)</code>).</li>
+        <li><strong>Live Top-of-Book Query (<code>order_book.go</code>, <code>(*OrderBook).GetBBO</code>):</strong> Prune both heap tops and return <code>(bestBid, hasBid, bestAsk, hasAsk)</code> (<code>O(1)</code> amortized).</li>
+      </ol>
+
+      <h2>Composition</h2>
+      <p>Each struct lives in its own file: <code>order.go</code> (<code>Order</code>, <code>Side</code>), <code>trade.go</code> (<code>Trade</code>), <code>order_heap.go</code> (<code>orderHeap</code>), and <code>order_book.go</code> (<code>OrderBook</code>). <code>OrderBook</code> owns both heaps, the active order index, and the sequence counter. The two heaps never communicate directly; <code>AddOrder</code> coordinates cross-side matching, while <code>CancelOrder</code> and <code>GetBBO</code> keep the map and heap tops consistent.</p>
+      <div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Client["Client / Caller"] --&gt; Add["AddOrder(id, side, px, qty)"]
+    Client --&gt; Cancel["CancelOrder(id)"]
+    Client --&gt; BBO["GetBBO()"]
+
+    subgraph OrderBook["OrderBook (order_book.go)"]
+        Clean["cleanTop(h)"]
+        Bids["bids: orderHeap (order_heap.go)&lt;br/&gt;Max-Heap: Price desc, Seq asc"]
+        Asks["asks: orderHeap (order_heap.go)&lt;br/&gt;Min-Heap: Price asc, Seq asc"]
+        Map["orders: map[int]*Order (order.go)&lt;br/&gt;Active ID Lookup"]
+        Seq["seq: uint64&lt;br/&gt;Monotonic FIFO Clock"]
+    end
+
+    Trades["[]Trade (trade.go)"]
+
+    Add --&gt; Clean
+    Add --&gt; Bids
+    Add --&gt; Asks
+    Add --&gt; Map
+    Add --&gt; Seq
+    Add --&gt; Trades
+    Cancel --&gt; Map
+    BBO --&gt; Clean
+    Clean --&gt; Bids
+    Clean --&gt; Asks
+    Map -.-&gt;|"shared *Order ptr"| Bids
+    Map -.-&gt;|"shared *Order ptr"| Asks</pre></div>
+      <p><strong>Variant swaps:</strong></p>
+      <ul>
+        <li><strong>Market Orders:</strong> Pass <code>price = math.MaxInt</code> for Buy or <code>price = 0</code> for Sell, and skip the resting block (IOC behavior).</li>
+        <li><strong>IOC / FOK (Time-in-Force):</strong> For IOC, skip pushing <code>remaining &gt; 0</code> to the heap. For FOK, pre-scan/check available crossing liquidity before mutating state (or snapshot/rollback).</li>
+        <li><strong>L2 Aggregated Depth / ModifyOrder:</strong> Replace <code>orderHeap</code> with a price-sorted map (Red-Black Tree / B-Tree) pointing to a per-price doubly linked list of <code>*Order</code> plus a cached <code>totalQty</code> field on each price level.</li>
+      </ul>
+
+      <h2>Edge Cases</h2>
+      <ul>
+        <li><strong>Taker vs. Maker Price Trap:</strong> A <code>Sell @ 49</code> hitting a resting <code>Buy @ 50</code> must trade at <strong><code>50</code></strong>, never <code>49</code>.</li>
+        <li><strong>Stale / Ghost BBO:</strong> Calling <code>GetBBO()</code> without <code>cleanTop</code> on both heaps can return a cancelled or zero-qty order as the best bid/ask.</li>
+        <li><strong>Partial Fill Housekeeping:</strong> When a maker is only partially filled, decrement <code>maker.Qty</code> in place and keep it on top of the heap and inside <code>orders</code> (so it can still match later or be cancelled).</li>
+        <li><strong>Full Fill Housekeeping:</strong> When <code>maker.Qty == 0</code>, delete <code>maker.ID</code> from <code>orders</code> so a later <code>CancelOrder(maker.ID)</code> correctly returns <code>false</code>.</li>
+        <li><strong>Double Cancel / Unknown Cancel:</strong> Calling <code>CancelOrder</code> twice on the same ID or on a nonexistent ID returns <code>false</code> without panicking.</li>
+        <li><strong>Cancel Before Match:</strong> Cancelled resting orders sitting between active prices must be skipped transparently by <code>cleanTop</code> when higher-priority orders are cleared.</li>
+        <li><strong>Empty Side(s):</strong> When no active bids or asks remain, <code>GetBBO()</code> returns <code>hasBid=false</code> / <code>hasAsk=false</code> (never panics on empty heap).</li>
+        <li><strong>Non-positive Quantity:</strong> <code>AddOrder</code> with <code>qty &lt;= 0</code> returns <code>nil</code> immediately and does not increment <code>seq</code> or touch <code>orders</code>.</li>
+      </ul>
+
+      <h2>Related Problems</h2>
+      <ul>
+        <li>LeetCode 1801 &mdash; <em>Number of Orders in the Backlog</em> (simplified dual-heap matching without cancel or FIFO order IDs)</li>
+        <li>LeetCode 146 &mdash; <em>LRU Cache</em> (same <code>map + doubly linked list</code> pattern used by production L2 order books for <code>O(1)</code> mid-list deletion)</li>
+        <li>LeetCode 355 &mdash; <em>Design Twitter</em> (monotonic sequence counter + heap k-way merge)</li>
+      </ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">order.go</button><button type="button" class="code-tab" data-tab="file-1">order_book.go</button><button type="button" class="code-tab" data-tab="file-2">order_heap.go</button><button type="button" class="code-tab" data-tab="file-3">trade.go</button><button type="button" class="code-tab" data-tab="file-4">main.go</button><button type="button" class="code-tab" data-tab="file-5">order_book_test.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">order.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// Side represents the direction of a limit order.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">Side</span><span class="w"> </span><span class="kt">int</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="nx">Buy</span><span class="w"> </span><span class="nx">Side</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">iota</span>
+<span class="w">	</span><span class="nx">Sell</span>
+<span class="p">)</span>
+
+<span class="c1">// Order [Order Representation] represents a resting limit order in the order book.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">Order</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">ID</span><span class="w">        </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">Side</span><span class="w">      </span><span class="nx">Side</span>
+<span class="w">	</span><span class="nx">Price</span><span class="w">     </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">Qty</span><span class="w">       </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">Seq</span><span class="w">       </span><span class="kt">uint64</span><span class="w"> </span><span class="c1">// monotonic arrival sequence for strict FIFO tie-breaking</span>
+<span class="w">	</span><span class="nx">Cancelled</span><span class="w"> </span><span class="kt">bool</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">order_book.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;container/heap&quot;</span>
+
+<span class="c1">// OrderBook [Dual Heaps + Lazy Deletion + Price-Time Priority] implements a</span>
+<span class="c1">// single-symbol limit order matching engine.</span>
+<span class="c1">//</span>
+<span class="c1">// Time:</span>
+<span class="c1">//   - AddOrder: O(log n) amortized per resting order / fill</span>
+<span class="c1">//   - CancelOrder: O(1) via hash map lookup + lazy deletion</span>
+<span class="c1">//   - GetBBO: O(1) amortized (prunes dead orders only when they reach the top)</span>
+<span class="c1">//</span>
+<span class="c1">// Space: O(n) active orders (plus cancelled orders until popped from heap top).</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">OrderBook</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">bids</span><span class="w">   </span><span class="nx">orderHeap</span>
+<span class="w">	</span><span class="nx">asks</span><span class="w">   </span><span class="nx">orderHeap</span>
+<span class="w">	</span><span class="nx">orders</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="o">*</span><span class="nx">Order</span>
+<span class="w">	</span><span class="nx">seq</span><span class="w">    </span><span class="kt">uint64</span>
+<span class="p">}</span>
+
+<span class="c1">// NewOrderBook constructs an empty OrderBook.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewOrderBook</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="nx">OrderBook</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">OrderBook</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">bids</span><span class="p">:</span><span class="w">   </span><span class="nx">orderHeap</span><span class="p">{</span><span class="nx">isBid</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+<span class="w">		</span><span class="nx">asks</span><span class="p">:</span><span class="w">   </span><span class="nx">orderHeap</span><span class="p">{</span><span class="nx">isBid</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">		</span><span class="nx">orders</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">int</span><span class="p">]</span><span class="o">*</span><span class="nx">Order</span><span class="p">),</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// cleanTop [Dead-Order Pruning] pops cancelled or zero-quantity orders from heap top.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">ob</span><span class="w"> </span><span class="o">*</span><span class="nx">OrderBook</span><span class="p">)</span><span class="w"> </span><span class="nx">cleanTop</span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">orderHeap</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">top</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">top</span><span class="p">.</span><span class="nx">Cancelled</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">top</span><span class="p">.</span><span class="nx">Qty</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// AddOrder [Cross-Side Matching &amp; Resting] matches an incoming limit order against</span>
+<span class="c1">// the opposite side using price-time priority and rests any unfilled quantity.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">ob</span><span class="w"> </span><span class="o">*</span><span class="nx">OrderBook</span><span class="p">)</span><span class="w"> </span><span class="nx">AddOrder</span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">side</span><span class="w"> </span><span class="nx">Side</span><span class="p">,</span><span class="w"> </span><span class="nx">price</span><span class="p">,</span><span class="w"> </span><span class="nx">qty</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">Trade</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">qty</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">trades</span><span class="w"> </span><span class="p">[]</span><span class="nx">Trade</span>
+<span class="w">	</span><span class="nx">remaining</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">qty</span>
+
+<span class="w">	</span><span class="c1">// [Cross-Side Matching]</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">Buy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">remaining</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">ob</span><span class="p">.</span><span class="nx">cleanTop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">)</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Price</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">price</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="k">break</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">maker</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="w">			</span><span class="nx">fill</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">remaining</span><span class="p">,</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">Qty</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">maker</span><span class="p">.</span><span class="nx">Qty</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="nx">fill</span>
+<span class="w">			</span><span class="nx">remaining</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="nx">fill</span>
+<span class="w">			</span><span class="nx">trades</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">trades</span><span class="p">,</span><span class="w"> </span><span class="nx">Trade</span><span class="p">{</span>
+<span class="w">				</span><span class="nx">MakerID</span><span class="p">:</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">ID</span><span class="p">,</span>
+<span class="w">				</span><span class="nx">TakerID</span><span class="p">:</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span>
+<span class="w">				</span><span class="nx">Price</span><span class="p">:</span><span class="w">   </span><span class="nx">maker</span><span class="p">.</span><span class="nx">Price</span><span class="p">,</span><span class="w"> </span><span class="c1">// resting maker price</span>
+<span class="w">				</span><span class="nx">Qty</span><span class="p">:</span><span class="w">     </span><span class="nx">fill</span><span class="p">,</span>
+<span class="w">			</span><span class="p">})</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">Qty</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nb">delete</span><span class="p">(</span><span class="nx">ob</span><span class="p">.</span><span class="nx">orders</span><span class="p">,</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">ID</span><span class="p">)</span>
+<span class="w">				</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">remaining</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">ob</span><span class="p">.</span><span class="nx">cleanTop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">)</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Price</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">price</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="k">break</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">maker</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="w">			</span><span class="nx">fill</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">remaining</span><span class="p">,</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">Qty</span><span class="p">)</span>
+<span class="w">			</span><span class="nx">maker</span><span class="p">.</span><span class="nx">Qty</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="nx">fill</span>
+<span class="w">			</span><span class="nx">remaining</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="nx">fill</span>
+<span class="w">			</span><span class="nx">trades</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">trades</span><span class="p">,</span><span class="w"> </span><span class="nx">Trade</span><span class="p">{</span>
+<span class="w">				</span><span class="nx">MakerID</span><span class="p">:</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">ID</span><span class="p">,</span>
+<span class="w">				</span><span class="nx">TakerID</span><span class="p">:</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span>
+<span class="w">				</span><span class="nx">Price</span><span class="p">:</span><span class="w">   </span><span class="nx">maker</span><span class="p">.</span><span class="nx">Price</span><span class="p">,</span><span class="w"> </span><span class="c1">// resting maker price</span>
+<span class="w">				</span><span class="nx">Qty</span><span class="p">:</span><span class="w">     </span><span class="nx">fill</span><span class="p">,</span>
+<span class="w">			</span><span class="p">})</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">Qty</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nb">delete</span><span class="p">(</span><span class="nx">ob</span><span class="p">.</span><span class="nx">orders</span><span class="p">,</span><span class="w"> </span><span class="nx">maker</span><span class="p">.</span><span class="nx">ID</span><span class="p">)</span>
+<span class="w">				</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Rest Unfilled Remainder]</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">remaining</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">ob</span><span class="p">.</span><span class="nx">seq</span><span class="o">++</span>
+<span class="w">		</span><span class="nx">order</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">Order</span><span class="p">{</span>
+<span class="w">			</span><span class="nx">ID</span><span class="p">:</span><span class="w">    </span><span class="nx">id</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">Side</span><span class="p">:</span><span class="w">  </span><span class="nx">side</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">Price</span><span class="p">:</span><span class="w"> </span><span class="nx">price</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">Qty</span><span class="p">:</span><span class="w">   </span><span class="nx">remaining</span><span class="p">,</span>
+<span class="w">			</span><span class="nx">Seq</span><span class="p">:</span><span class="w">   </span><span class="nx">ob</span><span class="p">.</span><span class="nx">seq</span><span class="p">,</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="nx">ob</span><span class="p">.</span><span class="nx">orders</span><span class="p">[</span><span class="nx">id</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">order</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">Buy</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">,</span><span class="w"> </span><span class="nx">order</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">,</span><span class="w"> </span><span class="nx">order</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">trades</span>
+<span class="p">}</span>
+
+<span class="c1">// CancelOrder [Lazy Cancellation] cancels a resting order in O(1) via lazy deletion.</span>
+<span class="c1">// Returns false if the order is unknown or already filled/cancelled.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">ob</span><span class="w"> </span><span class="o">*</span><span class="nx">OrderBook</span><span class="p">)</span><span class="w"> </span><span class="nx">CancelOrder</span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">order</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">orders</span><span class="p">[</span><span class="nx">id</span><span class="p">]</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">ok</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">order</span><span class="p">.</span><span class="nx">Cancelled</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="nb">delete</span><span class="p">(</span><span class="nx">ob</span><span class="p">.</span><span class="nx">orders</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">)</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+
+<span class="c1">// GetBBO [Live Top-of-Book Query] returns the Best Bid and Offer prices after</span>
+<span class="c1">// pruning dead orders on top.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">ob</span><span class="w"> </span><span class="o">*</span><span class="nx">OrderBook</span><span class="p">)</span><span class="w"> </span><span class="nx">GetBBO</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="nx">bestBid</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="nx">bestAsk</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">cleanTop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">cleanTop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">bestBid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">bids</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Price</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">bestAsk</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">asks</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Price</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">order_heap.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// orderHeap [Price-Time Priority Queue] orders resting orders by best price first</span>
+<span class="c1">// (Max-Heap for bids, Min-Heap for asks) and earliest Seq first (FIFO) on price ties.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">orderHeap</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">items</span><span class="w"> </span><span class="p">[]</span><span class="o">*</span><span class="nx">Order</span>
+<span class="w">	</span><span class="nx">isBid</span><span class="w"> </span><span class="kt">bool</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">orderHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">orderHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Less</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">isBid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="c1">// bids: highest price first (Max-Heap)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="c1">// asks: lowest price first (Min-Heap)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Seq</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Seq</span><span class="w"> </span><span class="c1">// price-time priority: earliest arrival first (FIFO)</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">orderHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Swap</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">orderHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">.(</span><span class="o">*</span><span class="nx">Order</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">orderHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Pop</span><span class="p">()</span><span class="w"> </span><span class="kt">any</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">old</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span>
+<span class="w">	</span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">old</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="nx">h</span><span class="p">.</span><span class="nx">items</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">old</span><span class="p">[:</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">x</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">trade.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// Trade [Execution Record] records an executed fill between a resting maker order</span>
+<span class="c1">// and an incoming taker.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">Trade</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">MakerID</span><span class="w"> </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">TakerID</span><span class="w"> </span><span class="kt">int</span>
+<span class="w">	</span><span class="nx">Price</span><span class="w">   </span><span class="kt">int</span><span class="w"> </span><span class="c1">// always executed at the resting (maker) order&#39;s price</span>
+<span class="w">	</span><span class="nx">Qty</span><span class="w">     </span><span class="kt">int</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates price-time priority matching, cancellation, and BBO.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">ob</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewOrderBook</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">Buy</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">trades</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">49</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">52</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">GetBBO</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;Trades: %+v\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trades</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;BBO before cancel: bid=%d(%v) ask=%d(%v)\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="p">)</span>
+
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">CancelOrder</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">GetBBO</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">&quot;BBO after cancel:  bid=%d(%v) ask=%d(%v)\n&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-5"><div class="code-toolbar"><span class="code-filename">order_book_test.go</span><button type="button" class="copy-btn" data-copy-target="file-5">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;testing&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestOrderBookCrossAndBBO</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">ob</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewOrderBook</span><span class="p">()</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">trades</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">Buy</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">trades</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;expected no trades, got %+v&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trades</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">trades</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">49</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">trades</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Price</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Qty</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">40</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">MakerID</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;unexpected trade: %+v&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trades</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">52</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">GetBBO</span><span class="p">()</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">hasBid</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">bid</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">!</span><span class="nx">hasAsk</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">ask</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">52</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;unexpected BBO: bid=%d(%v) ask=%d(%v)&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">ob</span><span class="p">.</span><span class="nx">CancelOrder</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;expected cancel of order 3 to succeed&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">CancelOrder</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;expected second cancel of order 3 to return false&quot;</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">GetBBO</span><span class="p">()</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">hasBid</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">bid</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">hasAsk</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;unexpected BBO after cancel: bid=%d(%v) ask=%d(%v)&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">bid</span><span class="p">,</span><span class="w"> </span><span class="nx">hasBid</span><span class="p">,</span><span class="w"> </span><span class="nx">ask</span><span class="p">,</span><span class="w"> </span><span class="nx">hasAsk</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestOrderBookPriceTimePriorityFIFO</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">ob</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewOrderBook</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nx">Buy</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nx">Buy</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nx">Buy</span><span class="p">,</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+
+<span class="w">	</span><span class="c1">// Incoming sell sweeps best price (101) first, then FIFO at 100 (order 10 before 20).</span>
+<span class="w">	</span><span class="nx">trades</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">trades</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;expected 3 fills, got %+v&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trades</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">want</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="nx">Trade</span><span class="p">{</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">MakerID</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nx">TakerID</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="nx">Price</span><span class="p">:</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="nx">Qty</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">MakerID</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nx">TakerID</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="nx">Price</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="nx">Qty</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">MakerID</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nx">TakerID</span><span class="p">:</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="nx">Price</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="nx">Qty</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">},</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">want</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;trade[%d] = %+v, want %+v&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">want</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestOrderBookCancelBeforeMatch</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">ob</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewOrderBook</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nx">Sell</span><span class="p">,</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">ob</span><span class="p">.</span><span class="nx">CancelOrder</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="w">	</span><span class="nx">trades</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ob</span><span class="p">.</span><span class="nx">AddOrder</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nx">Buy</span><span class="p">,</span><span class="w"> </span><span class="mi">105</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">trades</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">MakerID</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Price</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">101</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">trades</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">Qty</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;cancelled order should be skipped, got %+v&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">trades</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const SIGS = [{"name": "NewOrderBook", "pyName": "new_order_book", "jsName": "newOrderBook", "javaName": "newOrderBook", "recv": "", "params": [], "typeDefs": {"go": "// Predefined structure:\ntype OrderBook struct {\n\t\n}", "python": "# Predefined structure:\nclass OrderBook:\n    pass", "js": "// Predefined structure:\nclass OrderBook {\n  \n}", "java": "// Predefined structure:\nclass OrderBook {\n    \n}"}, "signatures": {"go": "func NewOrderBook() *OrderBook", "python": "def new_order_book() -> Optional[OrderBook]:", "js": "function newOrderBook()", "java": "public OrderBook newOrderBook()"}}, {"name": "AddOrder", "pyName": "add_order", "jsName": "addOrder", "javaName": "addOrder", "recv": "ob *OrderBook", "params": [{"name": "id", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}, {"name": "side", "goType": "Side", "pyType": "Side", "jsType": "Side", "javaType": "Side", "placeholder": "Side(0)", "placeholders": {"go": "Side(0)", "python": "0", "js": "0", "java": "0"}}, {"name": "price", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}, {"name": "qty", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "// Predefined structures:\ntype Side int\n\ntype Trade struct {\n\tMakerID int\n\tTakerID int\n\tPrice int\n\tQty int\n}\n\ntype OrderBook struct {\n\t\n}", "python": "# Predefined structures:\nSide = int\n\nclass Trade:\n    def __init__(self, maker_id: int = 0, taker_id: int = 0, price: int = 0, qty: int = 0):\n        self.maker_id = maker_id\n        self.taker_id = taker_id\n        self.price = price\n        self.qty = qty\n\nclass OrderBook:\n    pass", "js": "// Predefined structures:\n// Side: number\n\nclass Trade {\n  constructor(makerID = 0, takerID = 0, price = 0, qty = 0) {\n    this.makerID = makerID;\n    this.takerID = takerID;\n    this.price = price;\n    this.qty = qty;\n  }\n}\n\nclass OrderBook {\n  \n}", "java": "// Predefined structures:\n// Side: int\n\nclass Trade {\n    int makerID;\n    int takerID;\n    int price;\n    int qty;\n    Trade() {}\n    Trade(int makerID, int takerID, int price, int qty) {\n        this.makerID = makerID;\n        this.takerID = takerID;\n        this.price = price;\n        this.qty = qty;\n    }\n}\n\nclass OrderBook {\n    \n}"}, "signatures": {"go": "func (ob *OrderBook) AddOrder(id int, side Side, price, qty int) []Trade", "python": "def add_order(self, id: int, side: Side, price: int, qty: int) -> list[Trade]:", "js": "function addOrder(id, side, price, qty)", "java": "public Trade[] addOrder(int id, Side side, int price, int qty)"}}, {"name": "CancelOrder", "pyName": "cancel_order", "jsName": "cancelOrder", "javaName": "cancelOrder", "recv": "ob *OrderBook", "params": [{"name": "id", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "type OrderBook struct {\n\t\n}", "python": "class OrderBook:\n    pass", "js": "class OrderBook {\n  \n}", "java": "class OrderBook {\n    \n}"}, "signatures": {"go": "func (ob *OrderBook) CancelOrder(id int) bool", "python": "def cancel_order(self, id: int) -> bool:", "js": "function cancelOrder(id)", "java": "public boolean cancelOrder(int id)"}}, {"name": "GetBBO", "pyName": "get_bbo", "jsName": "getBBO", "javaName": "getBBO", "recv": "ob *OrderBook", "params": [], "typeDefs": {"go": "type OrderBook struct {\n\t\n}", "python": "class OrderBook:\n    pass", "js": "class OrderBook {\n  \n}", "java": "class OrderBook {\n    \n}"}, "signatures": {"go": "func (ob *OrderBook) GetBBO() (bestBid int, hasBid bool, bestAsk int, hasAsk bool)", "python": "def get_bbo(self) -> tuple[int, bool, int, bool]:", "js": "function getBBO()", "java": "public int getBBO()"}}];
+      let lang = 'go';
+      let funcIdx = 0;
+      const codeDrafts = {};
+
+      const langPills = document.getElementById('lang-pills');
+      const funcSel = document.getElementById('sig-func-select');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
+
+      function toSnake(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      }
+      function toCamel(s) {
+        return s ? s[0].toLowerCase() + s.slice(1) : s;
+      }
+      function paramNameForLang(p) {
+        if (lang === 'python') return toSnake(p.name);
+        if (lang === 'js' || lang === 'java') return toCamel(p.name);
+        return p.name;
+      }
+      function defaultStub(sig, l) {
+        const header = sig.signatures[l] || sig.signatures.go;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
+      }
+
+      function renderStudio() {
+        const sig = SIGS[funcIdx];
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
+          : 'No parameters';
+      }
+
+      funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      langPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        lang = btn.dataset.lang;
+        langPills.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        renderStudio();
+      });
+
+      if (funcSel) {
+        funcSel.addEventListener('change', () => {
+          funcIdx = Number(funcSel.value) || 0;
+          renderStudio();
+        });
+      }
+
+      resetFuncBtn.addEventListener('click', () => {
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      });
+
+      copyFuncBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => { copyFuncBtn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+
+      renderStudio();
+    })();
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+  <script src="../../../../../assets/js/textarea-tab.js" defer></script>
+</body>
+</html>

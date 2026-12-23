@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Number of Ways to Build Sturdy Brick Wall — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/coding-question.css" />
+  <link rel="stylesheet" href="../../../../../assets/css/golang-syntax.css" />
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>Number of Ways to Build Sturdy Brick Wall</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>squarepoint</span>
+        <span class="sep">/</span>
+        <strong>sturdy_brick_wall</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges"><span class="badge badge-level badge-medium">MEDIUM</span><span class="badge badge-num">LC-2184</span><span class="badge badge-meta">leetcode</span><span class="badge badge-company">squarepoint</span></div>
+      <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>easy O(m^height) -&gt; hard O(m^2 + height * m^2)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>O(m^2)</code></div></div>
+    </div>
+
+    <article id="readme-content">
+      <p>LeetCode 2184, medium, Bitmask DP / Backtracking. <a href="https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/">https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/</a>. Business analogy: scheduling <code>height</code> consecutive time slots (or network packets) partitioned into fixed-size chunks where no two adjacent layers may trigger a synchronized boundary/maintenance cutoff at the same internal timestamp.</p>
+
+      <h2>Problem</h2>
+      <p>You are given integers <code>height</code>, <code>width</code>, and a slice of distinct positive brick widths <code>bricks</code> (every brick has height <code>1</code> and unlimited supply). Build a wall of size <code>height &times; width</code> where no two adjacent rows share an internal vertical seam, and return the total number of valid walls modulo <code>10^9 + 7</code>.</p>
+
+      <h3>Conditions</h3>
+      <ul>
+        <li>Every row must have total brick width exactly equal to <code>width</code>; bricks may be reused any number of times in any order (<code>[1, 2]</code> and <code>[2, 1]</code> are distinct rows).</li>
+        <li>Internal vertical seams occur at cumulative positions <code>1, 2, ..., width - 1</code>.</li>
+        <li>Outer wall borders at positions <code>0</code> and <code>width</code> are <strong>excluded</strong> from the seam constraint.</li>
+        <li>Two adjacent rows <code>r</code> and <code>r - 1</code> are compatible if and only if their internal seam sets are disjoint: <code>(maskA &amp; maskB) == 0</code>.</li>
+        <li>All arithmetic is computed modulo <code>10^9 + 7</code> (<code>brickWallMod = 1_000_000_007</code>).</li>
+      </ul>
+
+      <h3>Flow</h3>
+      <ol>
+        <li>Enumerate every valid single-row arrangement whose sum equals <code>width</code> via DFS (<code>buildRowMasks</code>), encoding internal seams at positions <code>1..width-1</code> as bits <code>0..width-2</code> in an integer bitmask.</li>
+        <li>Let <code>m = len(masks)</code>. If <code>m == 0</code>, return <code>0</code>. If <code>height == 1</code>, return <code>m % mod</code> (no adjacent rows exist).</li>
+        <li>Precompute the adjacency compatibility list <code>compat[i]</code> containing all row indices <code>j</code> where <code>(masks[i] &amp; masks[j]) == 0</code>.</li>
+        <li>Initialize <code>dp[i] = 1</code> for row <code>1</code>. For each row <code>r = 2..height</code>, compute <code>next[i] = sum(dp[prev] for prev in compat[i]) % mod</code>, then swap <code>dp</code> and <code>next</code>.</li>
+        <li>Sum all entries in the final <code>dp</code> slice modulo <code>10^9 + 7</code>.</li>
+      </ol>
+
+      <h3>What It Looks For</h3>
+      <ul>
+        <li>Return the <strong>count</strong> of sturdy <code>height &times; width</code> walls modulo <code>10^9 + 7</code>.</li>
+        <li>Return <code>0</code> if no valid single row can be formed from <code>bricks</code> to match <code>width</code>.</li>
+        <li>For the single-row sub-problem (<code>height == 1</code>), <code>CountSingleRow</code> computes the exact count in <code>O(width * len(bricks))</code> without enumerating bitmasks.</li>
+      </ul>
+
+      
+
+      <h3>Constraints</h3>
+      <ul>
+        <li><code>1 &lt;= height &lt;= 100</code></li>
+        <li><code>1 &lt;= width &lt;= 10</code> (so bitmasks fit comfortably in <code>9</code> bits!)</li>
+        <li><code>1 &lt;= len(bricks) &lt;= 10</code>, all values distinct and in <code>[1, 10]</code></li>
+        <li>Output is taken modulo <code>10^9 + 7</code>.</li>
+      </ul>
+
+      <h3>Worked Example</h3>
+      <p>Trace <code>height = 2, width = 3, bricks = [1, 2]</code>:</p>
+      <ol>
+        <li><strong>Step 1 &mdash; DFS enumerate valid rows (<code>buildRowMasks</code>):</strong>
+          <ul>
+            <li><code>[1, 1, 1]</code>: internal seams at <code>pos = 1, 2</code> &rarr; <code>mask = (1 &lt;&lt; 0) | (1 &lt;&lt; 1) = 0b11</code> (<code>3</code>)</li>
+            <li><code>[1, 2]</code>: internal seam at <code>pos = 1</code> &rarr; <code>mask = (1 &lt;&lt; 0) = 0b01</code> (<code>1</code>)</li>
+            <li><code>[2, 1]</code>: internal seam at <code>pos = 2</code> &rarr; <code>mask = (1 &lt;&lt; 1) = 0b10</code> (<code>2</code>)</li>
+          </ul>
+          So <code>masks = [3, 1, 2]</code> (<code>m = 3</code>).
+        </li>
+        <li><strong>Step 2 &mdash; Build compatibility graph (<code>(maskA &amp; maskB) == 0</code>):</strong></li>
+      </ol>
+      <table>
+        <thead>
+          <tr><th>Row Mask</th><th><code>0b11</code> (<code>[1,1,1]</code>)</th><th><code>0b01</code> (<code>[1,2]</code>)</th><th><code>0b10</code> (<code>[2,1]</code>)</th><th><code>compat[i]</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0b11</code> (idx <code>0</code>)</td><td><code>11 &amp; 11 = 11</code> &#10007;</td><td><code>11 &amp; 01 = 01</code> &#10007;</td><td><code>11 &amp; 10 = 10</code> &#10007;</td><td><code>[]</code></td></tr>
+          <tr><td><code>0b01</code> (idx <code>1</code>)</td><td><code>01 &amp; 11 = 01</code> &#10007;</td><td><code>01 &amp; 01 = 01</code> &#10007;</td><td><code>01 &amp; 10 = 00</code> &#10003;</td><td><code>[2]</code></td></tr>
+          <tr><td><code>0b10</code> (idx <code>2</code>)</td><td><code>10 &amp; 11 = 10</code> &#10007;</td><td><code>10 &amp; 01 = 00</code> &#10003;</td><td><code>10 &amp; 10 = 10</code> &#10007;</td><td><code>[1]</code></td></tr>
+        </tbody>
+      </table>
+      <ol start="3">
+        <li><strong>Step 3 &mdash; Row-by-Row DP:</strong>
+          <ul>
+            <li>Row <code>1</code>: <code>dp = [1, 1, 1]</code> (total = <code>3</code>, matches <code>CountSingleRow(3, [1,2]) = 3</code>)</li>
+            <li>Row <code>2</code>: <code>next[0] = 0</code>, <code>next[1] = dp[2] = 1</code>, <code>next[2] = dp[1] = 1</code> &rarr; <code>dp = [0, 1, 1]</code></li>
+            <li>Sum = <code>0 + 1 + 1 = 2</code>.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    subgraph Row1["Row 1 (dp = 1 each)"]
+        R1A["idx 0: [1,1,1]&lt;br/&gt;mask 11₂"]
+        R1B["idx 1: [1,2]&lt;br/&gt;mask 01₂"]
+        R1C["idx 2: [2,1]&lt;br/&gt;mask 10₂"]
+    end
+    subgraph Row2["Row 2 (compatible transitions)"]
+        R2A["idx 0: sum = 0"]
+        R2B["idx 1: sum = 1"]
+        R2C["idx 2: sum = 1"]
+    end
+    R1B -->|"01 &amp; 10 == 0"| R2C
+    R1C -->|"10 &amp; 01 == 0"| R2B
+    R2A --> Total["Total = 2"]
+    R2B --> Total
+    R2C --> Total</pre></div>
+
+      <img alt="Problem Diagram" src="problem.svg" />
+
+      <section class="mnemonic-section"><h2>解題口訣</h2>
+      <blockquote>
+        <p><strong>口訣:</strong> <strong>1. DFS 轉 Bitmask</strong>（只有 <code>nextPos &lt; width</code> 記縫） &rarr; <strong>2. 相容表</strong>（<code>(maskA &amp; maskB) == 0</code>） &rarr; <strong>3. Row-by-Row DP</strong>（rolling array 取模累加）; 若只問 <code>height == 1</code>, 直接用 Ordered Coin Change DP（<code>LC-377</code>）.</p>
+      </blockquote>
+
+      </section><section class="sig-studio" id="sig-studio">
+      <div class="sig-header">
+        <div class="sig-title-row">
+          <strong>Function &amp; Parameters</strong>
+          
+        </div>
+        <div class="lang-pills" id="lang-pills">
+          <button type="button" class="lang-pill on" data-lang="go">Go</button>
+          <button type="button" class="lang-pill" data-lang="python">Python</button>
+          <button type="button" class="lang-pill" data-lang="js">JS</button>
+          <button type="button" class="lang-pill" data-lang="java">Java</button>
+        </div>
+      </div>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
+      </div>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
+      </div>
+    </section><h2>Data Structures</h2>
+      <table>
+        <thead>
+          <tr><th>Structure</th><th>What It Stores</th><th>Why It Fits</th><th>Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>masks []int</code></td>
+            <td>Bitmask of internal vertical seams for every valid single-row arrangement (bits <code>0..width-2</code>)</td>
+            <td>With <code>width &lt;= 10</code>, each row fits in a 9-bit integer, making adjacency conflict checks a single CPU bitwise AND</td>
+            <td><code>O(m)</code> space, <code>O(1)</code> check</td>
+          </tr>
+          <tr>
+            <td><code>compat [][]int</code></td>
+            <td>Adjacency list of compatible previous-row indices for each mask <code>i</code></td>
+            <td>Precomputing once avoids repeating <code>O(m^2)</code> bitwise checks on every row <code>2..height</code></td>
+            <td><code>O(m^2)</code> build &amp; worst-case space</td>
+          </tr>
+          <tr>
+            <td><code>dp, next []int</code></td>
+            <td>Rolling DP arrays holding the count of sturdy walls of current height ending with mask <code>i</code></td>
+            <td>Transitions depend only on row <code>r - 1</code>, reducing DP memory from <code>O(height * m)</code> to <code>O(m)</code></td>
+            <td><code>O(m)</code> space</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Solving Direction</h2>
+      <ul>
+        <li><strong>Bitmask Compression:</strong> A row's concrete brick widths do not matter to adjacent rows &mdash; only where its internal vertical seams sit. Encoding seam positions <code>1..width-1</code> as bits converts row compatibility into <strong><code>(maskA &amp; maskB) == 0</code></strong>.</li>
+        <li><strong>Two-Stage Separation:</strong> Separate <strong>state enumeration</strong> (<code>buildRowMasks</code>) from <strong>transition counting</strong> (<code>compat</code> + rolling DP). Why? Even when <code>height = 100</code>, there are only <code>m</code> distinct seam patterns (for <code>width &lt;= 10</code>, <code>m &lt;= 2^9 = 512</code>), turning an <code>O(m^height)</code> brute force into <strong><code>O(m^2 + height * m^2)</code></strong>.</li>
+        <li><strong>Sparse Compatibility Speedup:</strong> Precomputing <code>compat[i]</code> as an adjacency list rather than scanning all <code>j</code> during DP skips incompatible pairs entirely, which drastically reduces inner-loop iterations when bricks are small.</li>
+        <li><strong>Fast Subtraction Modulo:</strong> Inside the hot DP loop, adding values already in <code>[0, mod)</code> only ever overflows by at most <code>mod</code>, so <code>if sum &gt;= brickWallMod { sum -= brickWallMod }</code> avoids expensive integer division.</li>
+        <li><strong>Ordered Coin Change Shortcut (<code>CountSingleRow</code>):</strong> When <code>height == 1</code>, there is no seam conflict constraint, so we do not need bitmasks at all &mdash; <code>dp[w] += dp[w - b]</code> (outer loop <code>w</code>, inner loop <code>b</code>) mirrors <em>LC-377 Combination Sum IV</em> and runs in <code>O(width * len(bricks))</code>.</li>
+      </ul>
+
+      <h2>Sub-problems</h2>
+      <ol>
+        <li><strong>Single-Row Seam Enumeration (<code>buildRowMasks</code>):</strong> DFS/backtracking over cumulative position <code>pos</code>; when <code>nextPos &lt; width</code>, set bit <code>nextPos - 1</code>. Outer edge <code>nextPos == width</code> never sets a bit (<code>O(m)</code> outputs).</li>
+        <li><strong>Compatibility Graph Precomputation (<code>BuildWall</code>):</strong> Check every pair <code>(masks[i], masks[j])</code> with <code>(masks[i] &amp; masks[j]) == 0</code> and append <code>j</code> to <code>compat[i]</code> (<code>O(m^2)</code>).</li>
+        <li><strong>Rolling Row-by-Row DP (<code>BuildWall</code>):</strong> Seed <code>dp[i] = 1</code> for row 1, then iterate <code>r = 2..height</code> summing <code>dp[prev]</code> across <code>compat[i]</code> modulo <code>10^9 + 7</code> (<code>O(height * m^2)</code>).</li>
+        <li><strong>Single-Row Shortcut (<code>CountSingleRow</code>):</strong> Ordered 1D knapsack counting permutations of <code>bricks</code> summing to <code>width</code> (<code>O(width * len(bricks))</code>).</li>
+      </ol>
+
+      <h2>Composition</h2>
+      <p>The entry point <code>BuildWall</code> orchestrates all three phases sequentially inside <code>sturdy_brick_wall.go</code>, while <code>CountSingleRow</code> stands alongside it as a specialized <code>height == 1</code> fast path. <code>main.go</code> invokes both via <code>Example_integration()</code>.</p>
+      <div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    Input["Input:&lt;br/&gt;(height, width, bricks)"] --> DFS["buildRowMasks&lt;br/&gt;DFS -&gt; seam bitmasks"]
+    DFS --> Guard{"m == 0 or&lt;br/&gt;height == 1?"}
+    Guard -->|"m == 0"| Zero["return 0"]
+    Guard -->|"height == 1"| Single["return m % mod"]
+    Guard -->|"height &gt;= 2"| Compat["Precompute compat[i]&lt;br/&gt;(maskA &amp; maskB) == 0"]
+    Compat --> DP["Rolling Row-by-Row DP&lt;br/&gt;rows 2..height"]
+    DP --> Ans["Sum dp mod 10^9+7"]
+    Input -.->|"height == 1 shortcut"| Coin["CountSingleRow&lt;br/&gt;LC-377 1D DP"]</pre></div>
+      <p><strong>Variant swap:</strong> When <code>height</code> is huge (e.g. <code>10^9</code>) while <code>width</code> stays small (<code>&lt;= 10</code>), replace the rolling DP loop with <strong>matrix exponentiation</strong> <code>T^(height - 1)</code> on the <code>m &times; m</code> binary compatibility matrix for <code>O(m^3 log height)</code>.</p>
+
+      <h2>Edge Cases</h2>
+      <ul>
+        <li><strong>Impossible single row (<code>m == 0</code>):</strong> <code>height = 1, width = 1, bricks = [5]</code> &rarr; <code>buildRowMasks</code> returns empty slice, <code>BuildWall</code> returns <code>0</code>.</li>
+        <li><strong>Single row wall (<code>height == 1</code>):</strong> No adjacent row exists, so even rows with many seams are valid; returns <code>len(masks) % brickWallMod</code> (equals <code>CountSingleRow</code>).</li>
+        <li><strong>Zero-seam full-width brick (<code>mask == 0</code>):</strong> <code>height = 3, width = 3, bricks = [3]</code> &rarr; <code>masks = [0]</code>; since <code>(0 &amp; 0) == 0</code>, the full-width brick is compatible with itself and returns <code>1</code>.</li>
+        <li><strong>Outer right wall edge excluded:</strong> Setting a bit when <code>nextPos == width</code> would falsely mark every row as conflicting with every other row; the guard <code>if nextPos &lt; width</code> prevents that bug.</li>
+        <li><strong>Strict alternation across odd height:</strong> <code>height = 3, width = 3, bricks = [1, 2]</code> &rarr; row 1 has <code>[1,1,1], [1,2], [2,1]</code>, row 2 keeps only <code>[1,2]</code> and <code>[2,1]</code>, row 3 alternates back &rarr; returns <code>2</code>.</li>
+      </ul>
+
+      <h2>Related Problems</h2>
+      <ul>
+        <li>LeetCode 377 &mdash; <em>Combination Sum IV</em> (identical ordered DP used in <code>CountSingleRow</code>)</li>
+        <li>LeetCode 554 &mdash; <em>Brick Wall</em> (counts vertical line intersections across a given fixed wall)</li>
+        <li>LeetCode 1411 &mdash; <em>Number of Ways to Paint N &times; 3 Grid</em> (same row-state compatibility DP pattern)</li>
+      </ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">sturdy_brick_wall.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">sturdy_brick_wall.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">brickWallMod</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="nx">_000_000_007</span>
+
+<span class="c1">// BuildWall [Bitmask + Row-by-Row DP] returns the number of ways to build a</span>
+<span class="c1">// sturdy brick wall of dimensions height x width using bricks of unlimited</span>
+<span class="c1">// supply, modulo 10^9+7. No two adjacent rows may share an internal seam.</span>
+<span class="c1">//</span>
+<span class="c1">// Approach:</span>
+<span class="c1">//  1. Enumerate all valid single-row internal seam bitmasks via DFS.</span>
+<span class="c1">//  2. Precompute adjacency compatibility: (masks[i] &amp; masks[j]) == 0.</span>
+<span class="c1">//  3. Roll row-by-row DP from row 1 to height.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(maskCount^2 + height * maskCount^2), Space: O(maskCount^2).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">BuildWall</span><span class="p">(</span><span class="nx">height</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">width</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">bricks</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="c1">// [Single-Row Seam Enumeration]</span>
+<span class="w">	</span><span class="nx">masks</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">buildRowMasks</span><span class="p">(</span><span class="nx">width</span><span class="p">,</span><span class="w"> </span><span class="nx">bricks</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">maskCount</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">masks</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">maskCount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">height</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">maskCount</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">brickWallMod</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Compatibility Graph Precomputation]</span>
+<span class="w">	</span><span class="nx">compat</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">maskCount</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rowIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">rowIdx</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">maskCount</span><span class="p">;</span><span class="w"> </span><span class="nx">rowIdx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">prevIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">prevIdx</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">maskCount</span><span class="p">;</span><span class="w"> </span><span class="nx">prevIdx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">masks</span><span class="p">[</span><span class="nx">rowIdx</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="nx">masks</span><span class="p">[</span><span class="nx">prevIdx</span><span class="p">])</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">compat</span><span class="p">[</span><span class="nx">rowIdx</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">compat</span><span class="p">[</span><span class="nx">rowIdx</span><span class="p">],</span><span class="w"> </span><span class="nx">prevIdx</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="c1">// [Rolling Row-by-Row DP]</span>
+<span class="w">	</span><span class="nx">dp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">maskCount</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">rowIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dp</span><span class="p">[</span><span class="nx">rowIdx</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">next</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">maskCount</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">height</span><span class="p">;</span><span class="w"> </span><span class="nx">row</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">rowIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">rowIdx</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">maskCount</span><span class="p">;</span><span class="w"> </span><span class="nx">rowIdx</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">sum</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">			</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">prevIdx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">compat</span><span class="p">[</span><span class="nx">rowIdx</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">prevIdx</span><span class="p">]</span>
+<span class="w">				</span><span class="k">if</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">brickWallMod</span><span class="w"> </span><span class="p">{</span>
+<span class="w">					</span><span class="nx">sum</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="nx">brickWallMod</span>
+<span class="w">				</span><span class="p">}</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">next</span><span class="p">[</span><span class="nx">rowIdx</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">sum</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="nx">dp</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">next</span><span class="p">,</span><span class="w"> </span><span class="nx">dp</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">totalWays</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">totalWays</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="nx">totalWays</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">count</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">brickWallMod</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">totalWays</span>
+<span class="p">}</span>
+
+<span class="c1">// buildRowMasks [Single-Row Seam Enumeration] uses DFS/backtracking to generate</span>
+<span class="c1">// all valid single-row layouts encoded as bitmasks of internal vertical seams</span>
+<span class="c1">// (positions 1..width-1). Outer borders 0 and width are intentionally excluded.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">buildRowMasks</span><span class="p">(</span><span class="nx">width</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">bricks</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">masks</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">dfs</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">pos</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">dfs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">pos</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">pos</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">width</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">masks</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">masks</span><span class="p">,</span><span class="w"> </span><span class="nx">mask</span><span class="p">)</span>
+<span class="w">			</span><span class="k">return</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">brickWidth</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">bricks</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">nextPos</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">brickWidth</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">nextPos</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">width</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="k">continue</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">nextMask</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">mask</span>
+<span class="w">			</span><span class="c1">// Only internal seams (1..width-1) matter; nextPos == width is the right outer boundary.</span>
+<span class="w">			</span><span class="c1">// Map seam position p to bit (p - 1) so bit 0..(width-2) represent all internal seams.</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">nextPos</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">width</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">nextMask</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="nx">nextPos</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">dfs</span><span class="p">(</span><span class="nx">nextPos</span><span class="p">,</span><span class="w"> </span><span class="nx">nextMask</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">dfs</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">masks</span>
+<span class="p">}</span>
+
+<span class="c1">// CountSingleRow [Ordered Coin Change DP] counts valid single-row (height == 1)</span>
+<span class="c1">// brick arrangements summing to width, where order matters (LC-377 pattern).</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(width * len(bricks)), Space: O(width).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">CountSingleRow</span><span class="p">(</span><span class="nx">width</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">bricks</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">dp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">width</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">curWidth</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">curWidth</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">width</span><span class="p">;</span><span class="w"> </span><span class="nx">curWidth</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">brickWidth</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">bricks</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">curWidth</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">brickWidth</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dp</span><span class="p">[</span><span class="nx">curWidth</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="nx">dp</span><span class="p">[</span><span class="nx">curWidth</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">curWidth</span><span class="o">-</span><span class="nx">brickWidth</span><span class="p">])</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">brickWallMod</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">width</span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates Bitmask + Row-by-Row DP on Sturdy Brick Wall (LC-2184).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;h=2, w=3, [1,2]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">BuildWall</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;h=1, w=1, [5]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">BuildWall</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;h=1, w=3, [1,2]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">BuildWall</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;h=3, w=3, [3]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">BuildWall</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">3</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;h=3, w=3, [1,2]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">BuildWall</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;single row w=3, [1,2]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">CountSingleRow</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;single row w=4, [1,2]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">CountSingleRow</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;single row w=1, [5]:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">CountSingleRow</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">}))</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// h=2, w=3, [1,2]: 2</span>
+<span class="w">	</span><span class="c1">// h=1, w=1, [5]: 0</span>
+<span class="w">	</span><span class="c1">// h=1, w=3, [1,2]: 3</span>
+<span class="w">	</span><span class="c1">// h=3, w=3, [3]: 1</span>
+<span class="w">	</span><span class="c1">// h=3, w=3, [1,2]: 2</span>
+<span class="w">	</span><span class="c1">// single row w=3, [1,2]: 3</span>
+<span class="w">	</span><span class="c1">// single row w=4, [1,2]: 5</span>
+<span class="w">	</span><span class="c1">// single row w=1, [5]: 0</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const SIGS = [{"name": "BuildWall", "pyName": "build_wall", "jsName": "buildWall", "javaName": "buildWall", "recv": "", "params": [{"name": "height", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}, {"name": "width", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}, {"name": "bricks", "goType": "[]int", "pyType": "list[int]", "jsType": "number[]", "javaType": "int[]", "placeholder": "[1, 2, 3]", "placeholders": {"go": "[1, 2, 3]", "python": "[1, 2, 3]", "js": "[1, 2, 3]", "java": "new int[]{1, 2, 3}"}}], "typeDefs": {}, "signatures": {"go": "func BuildWall(height int, width int, bricks []int) int", "python": "def build_wall(height: int, width: int, bricks: list[int]) -> int:", "js": "function buildWall(height, width, bricks)", "java": "public int buildWall(int height, int width, int[] bricks)"}}];
+      let lang = 'go';
+      let funcIdx = 0;
+      const codeDrafts = {};
+
+      const langPills = document.getElementById('lang-pills');
+      const funcSel = document.getElementById('sig-func-select');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
+
+      function toSnake(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      }
+      function toCamel(s) {
+        return s ? s[0].toLowerCase() + s.slice(1) : s;
+      }
+      function paramNameForLang(p) {
+        if (lang === 'python') return toSnake(p.name);
+        if (lang === 'js' || lang === 'java') return toCamel(p.name);
+        return p.name;
+      }
+      function defaultStub(sig, l) {
+        const header = sig.signatures[l] || sig.signatures.go;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
+      }
+
+      function renderStudio() {
+        const sig = SIGS[funcIdx];
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
+          : 'No parameters';
+      }
+
+      funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      langPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        lang = btn.dataset.lang;
+        langPills.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        renderStudio();
+      });
+
+      if (funcSel) {
+        funcSel.addEventListener('change', () => {
+          funcIdx = Number(funcSel.value) || 0;
+          renderStudio();
+        });
+      }
+
+      resetFuncBtn.addEventListener('click', () => {
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      });
+
+      copyFuncBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => { copyFuncBtn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+
+      renderStudio();
+    })();
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+  <script src="../../../../../assets/js/textarea-tab.js" defer></script>
+</body>
+</html>

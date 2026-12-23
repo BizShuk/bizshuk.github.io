@@ -769,39 +769,61 @@ def classify_ds_algo(qdir: Path, title: str, article_html: str) -> tuple[list[st
     return ds_list, algo_list
 
 
+def bi(zh: str, en: str) -> str:
+    return f'<span data-lang="zh">{html.escape(zh)}</span><span data-lang="en">{html.escape(en)}</span>'
+
+
+def bi_raw(zh_html: str, en_html: str) -> str:
+    return f'<span data-lang="zh">{zh_html}</span><span data-lang="en">{en_html}</span>'
+
+
+LANG_SWITCH_HTML = (
+    '<div class="lang-switch" role="group" aria-label="Language switch">'
+    '<button type="button" class="lang-btn active" data-set-lang="zh">中文</button>'
+    '<button type="button" class="lang-btn" data-set-lang="en">EN</button>'
+    '<button type="button" class="lang-btn" data-set-lang="both">雙語</button>'
+    '</div>'
+)
+
+
 def build_root_index(records: list[dict], fixed_level: str | None = None) -> str:
+    level_zh = {"easy": "簡單", "medium": "中等", "hard": "困難"}
     if fixed_level:
         filtered_records = [
             {**r, "href": r["href"].split("/", 1)[1]}
             for r in records
             if r["level"] == fixed_level
         ]
-        page_title = f"Coding Questions ({fixed_level.title()}) — Shuk Liu"
-        heading = f"Coding Questions — {fixed_level.title()}"
+        page_title = f"演算法題庫 ({level_zh.get(fixed_level, fixed_level.title())}) — Shuk Liu"
+        heading_html = bi(
+            f"演算法題庫 — {level_zh.get(fixed_level, fixed_level.title())}",
+            f"Coding Questions — {fixed_level.title()}",
+        )
         favicon_href = "../../../assets/images/profile/shuk-profile.jpg"
         level_nav_html = (
             '<div class="level-filter">'
-            '<a class="level-link" href="../index.html">All</a>'
+            f'<a class="level-link" href="../index.html">{bi("全部", "All")}</a>'
             + "".join(
-                f'<a class="level-link{" on" if lvl == fixed_level else ""}" href="../{lvl}/index.html">{lvl.title()}</a>'
+                f'<a class="level-link{" on" if lvl == fixed_level else ""}" href="../{lvl}/index.html">{bi(level_zh[lvl], lvl.title())}</a>'
                 for lvl in LEVELS
             )
             + "</div>"
         )
     else:
         filtered_records = records
-        page_title = "Coding Questions — Shuk Liu"
-        heading = "Coding Questions"
+        page_title = "演算法題庫 — Shuk Liu"
+        heading_html = bi("演算法題庫", "Coding Questions")
         favicon_href = "../../assets/images/profile/shuk-profile.jpg"
         level_nav_html = (
             '<div class="level-filter" id="level-filter">'
-            '<button type="button" class="on" data-level="all">All</button>'
-            '<button type="button" data-level="easy">Easy</button>'
-            '<button type="button" data-level="medium">Medium</button>'
-            '<button type="button" data-level="hard">Hard</button>'
+            f'<button type="button" class="on" data-level="all">{bi("全部", "All")}</button>'
+            f'<button type="button" data-level="easy">{bi("簡單", "Easy")}</button>'
+            f'<button type="button" data-level="medium">{bi("中等", "Medium")}</button>'
+            f'<button type="button" data-level="hard">{bi("困難", "Hard")}</button>'
             "</div>"
         )
 
+    asset_root = favicon_href.split("assets/")[0]
     data_json = json.dumps(filtered_records, ensure_ascii=False)
     base_prefix = "../" if fixed_level else ""
     if fixed_level:
@@ -820,9 +842,10 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
         )
     nav_html = (
         f'<div class="nav-links">'
-        f'<a class="pill-link" href="{base_prefix}data_structure/index.html">Data Structures</a>'
-        f'<a class="pill-link" href="{base_prefix}algo/index.html">Algorithms</a>'
-        f'<a class="pill-link" href="{base_prefix}language/golang.html">Go Cheatsheet</a>'
+        f'<a class="pill-link" href="{base_prefix}data_structure/index.html">{bi("資料結構", "Data Structures")}</a>'
+        f'<a class="pill-link" href="{base_prefix}algo/index.html">{bi("演算法", "Algorithms")}</a>'
+        f'<a class="pill-link" href="{base_prefix}language/golang.html">{bi("Go 速查表", "Go Cheatsheet")}</a>'
+        f"{LANG_SWITCH_HTML}"
         f"</div>"
     )
     ds_hrefs_json = json.dumps({k: get_ds_href(k, base_prefix) for k in DS_CATALOG}, ensure_ascii=False)
@@ -839,12 +862,13 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{favicon_href.split('assets/')[0]}assets/css/coding-index.css" />
+  <link rel="stylesheet" href="{asset_root}assets/css/coding-index.css" />
+  <link rel="stylesheet" href="{asset_root}assets/css/lang-switch.css" />
 </head>
-<body>
+<body class="lang-zh">
   <main>
     <header class="q-header">
-      <h1>{html.escape(heading)}</h1>
+      <h1>{heading_html}</h1>
       <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb_html}</nav>
     </header>
     <div class="q-meta">
@@ -854,23 +878,23 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
     <div class="filters">
       {level_nav_html}
-      <input type="search" class="filter-input" id="search-filter" placeholder="Filter by title, LC#, company, DS/algo..." aria-label="Filter questions by keyword" />
+      <input type="search" class="filter-input" id="search-filter" placeholder="搜尋題名, LC#, 公司, DS/algo..." aria-label="Filter questions by keyword" />
       <select class="filter-select" id="company-filter" aria-label="Filter by company">
-        <option value="all">All companies</option>
+        <option value="all">所有公司</option>
       </select>
       <select class="filter-select" id="ds-filter" aria-label="Filter by data structure">
-        <option value="all">All data structures</option>
+        <option value="all">所有資料結構</option>
       </select>
       <select class="filter-select" id="algo-filter" aria-label="Filter by algorithm">
-        <option value="all">All algorithms</option>
+        <option value="all">所有演算法</option>
       </select>
       <select class="filter-select" id="status-filter" aria-label="Filter by status">
-        <option value="all">All status</option>
-        <option value="empty">Empty</option>
-        <option value="checked">Checked</option>
-        <option value="classic">Classic</option>
+        <option value="all">所有狀態</option>
+        <option value="empty">未標記</option>
+        <option value="checked">已練習</option>
+        <option value="classic">經典題</option>
       </select>
-      <button type="button" class="reset-btn" id="reset-btn">Reset</button>
+      <button type="button" class="reset-btn" id="reset-btn">{bi("重設", "Reset")}</button>
     </div>
 
     <div class="table-wrap">
@@ -878,10 +902,10 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
         <thead>
           <tr>
             <th></th>
-            <th>Level</th>
-            <th>Question</th>
-            <th>Companies</th>
-            <th>DS / Algo</th>
+            <th>{bi("難度", "Level")}</th>
+            <th>{bi("題目", "Question")}</th>
+            <th>{bi("公司", "Companies")}</th>
+            <th>{bi("資料結構 / 演算法", "DS / Algo")}</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -889,6 +913,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
     </div>
   </main>
 
+  <script src="{asset_root}assets/js/lang-switch.js" defer></script>
   <script>
     const QUESTIONS = {data_json};
     const DS_HREFS = {ds_hrefs_json};
@@ -912,6 +937,47 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
     const resetBtn = document.getElementById('reset-btn');
     const tbody = document.getElementById('tbody');
     const countEl = document.getElementById('count');
+
+    const UI_TEXT = {{
+      zh: {{
+        searchPlaceholder: '搜尋題名, LC#, 公司, DS/algo...',
+        companyAll: '所有公司',
+        dsAll: '所有資料結構',
+        algoAll: '所有演算法',
+        status: {{ all: '所有狀態', empty: '未標記', checked: '已練習', classic: '經典題' }},
+      }},
+      en: {{
+        searchPlaceholder: 'Filter by title, LC#, company, DS/algo...',
+        companyAll: 'All companies',
+        dsAll: 'All data structures',
+        algoAll: 'All algorithms',
+        status: {{ all: 'All status', empty: 'Empty', checked: 'Checked', classic: 'Classic' }},
+      }},
+      both: {{
+        searchPlaceholder: '搜尋 / Filter: title, LC#, company, DS/algo...',
+        companyAll: '所有公司 / All companies',
+        dsAll: '所有資料結構 / All DS',
+        algoAll: '所有演算法 / All algos',
+        status: {{ all: '所有狀態 / All', empty: '未標記 / Empty', checked: '已練習 / Checked', classic: '經典題 / Classic' }},
+      }},
+    }};
+
+    function currentLang() {{
+      if (document.body.classList.contains('lang-en')) return 'en';
+      if (document.body.classList.contains('lang-both')) return 'both';
+      return 'zh';
+    }}
+
+    function syncFilterLabels() {{
+      const t = UI_TEXT[currentLang()] || UI_TEXT.zh;
+      searchInput.placeholder = t.searchPlaceholder;
+      if (companySel.options[0]) companySel.options[0].textContent = t.companyAll;
+      if (dsSel.options[0]) dsSel.options[0].textContent = t.dsAll;
+      if (algoSel.options[0]) algoSel.options[0].textContent = t.algoAll;
+      Array.from(statusSel.options).forEach((opt) => {{
+        if (t.status[opt.value]) opt.textContent = t.status[opt.value];
+      }});
+    }}
 
     const STATUS_ORDER = ['empty', 'checked', 'classic'];
     const STATUS_ICON = {{ empty: '', checked: '✓', classic: '★' }};
@@ -975,10 +1041,10 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
         return true;
       }});
 
-      countEl.textContent = `Showing ${{filtered.length}} / ${{QUESTIONS.length}}`;
+      countEl.innerHTML = `<span data-lang="zh">顯示 ${{filtered.length}} / ${{QUESTIONS.length}} 題</span><span data-lang="en">Showing ${{filtered.length}} / ${{QUESTIONS.length}}</span>`;
 
       if (filtered.length === 0) {{
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">No matching questions.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty"><span data-lang="zh">找不到符合條件的題目.</span><span data-lang="en">No matching questions.</span></td></tr>';
         return;
       }}
 
@@ -1065,6 +1131,12 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
       render();
     }});
 
+    document.addEventListener('langchange', () => {{
+      syncFilterLabels();
+      render();
+    }});
+
+    syncFilterLabels();
     render();
   </script>
 </body>
@@ -1074,7 +1146,7 @@ def build_root_index(records: list[dict], fixed_level: str | None = None) -> str
 
 def render_question_table(questions: list[dict], href_prefix: str) -> str:
     if not questions:
-        return '<p class="muted-note">No tagged questions in this category yet.</p>'
+        return f'<p class="muted-note">{bi("此分類尚無已標記的題目.", "No tagged questions in this category yet.")}</p>'
     rows = []
     for q in questions:
         lvl = html.escape(q["level"])
@@ -1094,7 +1166,7 @@ def render_question_table(questions: list[dict], href_prefix: str) -> str:
         )
     return (
         '<div class="table-wrap q-table-wrap"><table>'
-        "<thead><tr><th></th><th>Level</th><th>Question</th><th>Companies</th></tr></thead>"
+        f"<thead><tr><th></th><th>{bi('難度', 'Level')}</th><th>{bi('題目', 'Question')}</th><th>{bi('公司', 'Companies')}</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody>"
         "</table></div>"
     )
@@ -1108,18 +1180,21 @@ def build_reference_page(
     jump_links: list[tuple[str, str]],
     sections_html: str,
     extra_nav_html: str = "",
+    title_zh: str = "",
+    subtitle_zh: str = "",
 ) -> str:
+    asset_root = favicon_href.split("assets/")[0]
     jumps = "".join(
-        f'<a class="pill-link" href="#{html.escape(slug)}">{html.escape(label)}</a>'
+        f'<a class="pill-link" href="#{html.escape(slug)}">{label}</a>'
         for slug, label in jump_links
     )
     has_tables = "q-table-wrap" in sections_html
     level_bar_html = (
         '<div class="ref-level-bar" id="ref-level-filter">'
-        '<button type="button" class="on" data-level="all">All</button>'
-        '<button type="button" data-level="easy">Easy</button>'
-        '<button type="button" data-level="medium">Medium</button>'
-        '<button type="button" data-level="hard">Hard</button>'
+        f'<button type="button" class="on" data-level="all">{bi("全部", "All")}</button>'
+        f'<button type="button" data-level="easy">{bi("簡單", "Easy")}</button>'
+        f'<button type="button" data-level="medium">{bi("中等", "Medium")}</button>'
+        f'<button type="button" data-level="hard">{bi("困難", "Hard")}</button>'
         "</div>"
         if has_tables
         else ""
@@ -1176,8 +1251,10 @@ def build_reference_page(
           const sec = wrap.closest('.def-section');
           const badge = sec ? sec.querySelector('.badge-count') : null;
           if (badge) {
-            if (!badge.dataset.total) badge.dataset.total = badge.textContent;
-            badge.textContent = lvl === 'all' ? badge.dataset.total : `${visible} / ${rows.length}`;
+            if (!badge.dataset.totalHtml) badge.dataset.totalHtml = badge.innerHTML;
+            badge.innerHTML = lvl === 'all'
+              ? badge.dataset.totalHtml
+              : `<span data-lang="zh">${visible} / ${rows.length}</span><span data-lang="en">${visible} / ${rows.length}</span>`;
           }
         });
       });
@@ -1187,34 +1264,40 @@ def build_reference_page(
         else ""
     )
 
+    h1_html = bi(title_zh, title) if title_zh else html.escape(title)
+    sub_html = bi(subtitle_zh, subtitle) if subtitle_zh else html.escape(subtitle)
+    nav_with_lang = f"{extra_nav_html}{LANG_SWITCH_HTML}"
+
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>{html.escape(title)} — Coding Practice</title>
+  <title>{html.escape(title_zh or title)} — Coding Practice</title>
   <link rel="icon" type="image/jpeg" href="{favicon_href}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{favicon_href.split('assets/')[0]}assets/css/coding-reference.css" />
-  <link rel="stylesheet" href="{favicon_href.split('assets/')[0]}assets/css/golang-syntax.css" />
+  <link rel="stylesheet" href="{asset_root}assets/css/coding-reference.css" />
+  <link rel="stylesheet" href="{asset_root}assets/css/golang-syntax.css" />
+  <link rel="stylesheet" href="{asset_root}assets/css/lang-switch.css" />
 </head>
-<body>
+<body class="lang-zh">
   <main>
     <header class="q-header">
-      <h1>{html.escape(title)}</h1>
+      <h1>{h1_html}</h1>
       <nav class="breadcrumb" aria-label="Breadcrumb">{breadcrumb_html}</nav>
     </header>
-    <p class="subtitle">{html.escape(subtitle)}</p>
+    <p class="subtitle">{sub_html}</p>
     <div class="q-meta">
       {f'<div class="jump-bar">{jumps}</div>' if jumps else ''}
-      <div class="nav-links">{extra_nav_html}</div>
+      <div class="nav-links">{nav_with_lang}</div>
     </div>
     {level_bar_html}
     {sections_html}
   </main>
+  <script src="{asset_root}assets/js/lang-switch.js" defer></script>
   {CODE_TAB_JS}{level_filter_js}
 </body>
 </html>
@@ -1228,12 +1311,13 @@ def build_data_structure_index(records: list[dict]) -> str:
         folder = info["folder"]
         q_count = sum(1 for q in records if name in q["ds"])
         go_count = len(list((ds_root / folder).glob("*.go"))) if (ds_root / folder).is_dir() else 0
-        meta = f"{q_count} questions" + (f" · {go_count} Go files" if go_count else "")
+        meta_en = f"{q_count} questions" + (f" · {go_count} Go files" if go_count else "")
+        meta_zh = f"{q_count} 題" + (f" · {go_count} 個 Go 檔" if go_count else "")
         cards.append(
             f'<a class="domain-card" href="{html.escape(folder)}/index.html">'
-            f"<h3>{html.escape(name)}</h3>"
-            f'<p>{html.escape(info["summary"])}</p>'
-            f'<div class="domain-meta">{meta}</div>'
+            f'<h3>{bi(info.get("title_zh", name), name)}</h3>'
+            f'<p>{bi(info.get("summary_zh", info["summary"]), info["summary"])}</p>'
+            f'<div class="domain-meta">{bi(meta_zh, meta_en)}</div>'
             f"</a>"
         )
 
@@ -1244,10 +1328,15 @@ def build_data_structure_index(records: list[dict]) -> str:
         '<span class="sep">/</span>'
         "<strong>data_structure</strong>"
     )
-    nav = '<a class="pill-link" href="../index.html">All Questions</a><a class="pill-link" href="../algo/index.html">Algorithms</a>'
+    nav = (
+        f'<a class="pill-link" href="../index.html">{bi("所有題目", "All Questions")}</a>'
+        f'<a class="pill-link" href="../algo/index.html">{bi("演算法", "Algorithms")}</a>'
+    )
     return build_reference_page(
         title="Data Structures",
+        title_zh="資料結構 (Data Structures)",
         subtitle="Data structure packages under data_structure/, concepts, and matching coding questions.",
+        subtitle_zh="data_structure/ 底下的資料結構套件, 核心概念與對應題目.",
         breadcrumb_html=breadcrumb,
         favicon_href="../../../assets/images/profile/shuk-profile.jpg",
         jump_links=[],
@@ -1263,26 +1352,26 @@ def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
     matching = [q for q in records if name in q["ds"]]
     go_files = sorted(p for p in folder_dir.glob("*.go") if p.is_file()) if folder_dir.is_dir() else []
 
-    jump_links = [("questions", f"Questions ({len(matching)})")]
+    jump_links = [("questions", bi(f"題目 ({len(matching)})", f"Questions ({len(matching)})"))]
     if go_files:
-        jump_links.append(("go-impl", "Go Implementations"))
+        jump_links.append(("go-impl", bi("Go 實作", "Go Implementations")))
 
     sections = [
         f'<section class="def-section" id="overview">'
         f'<div class="def-meta">'
-        f'<div><strong>Complexity:</strong> <code>{html.escape(info["complexity"])}</code></div>'
-        f'<div><strong>When to use:</strong> {html.escape(info["when"])}</div>'
+        f'<div><strong>{bi("複雜度:", "Complexity:")}</strong> <code>{bi(info.get("complexity_zh", info["complexity"]), info["complexity"])}</code></div>'
+        f'<div><strong>{bi("適用時機:", "When to use:")}</strong> {bi(info.get("when_zh", info["when"]), info["when"])}</div>'
         f"</div>"
         f"</section>"
         f'<section class="def-section" id="questions">'
-        f'<h2>Questions <span class="badge badge-count">{len(matching)}</span></h2>'
+        f'<h2>{bi("對應題目", "Questions")} <span class="badge badge-count">{len(matching)}</span></h2>'
         f"{render_question_table(matching, '../../')}"
         f"</section>"
     ]
     if go_files:
         sections.append(
             f'<section class="def-section" id="go-impl">'
-            f'<h2>Go Reference Implementations (<code>data_structure/{html.escape(folder)}</code>)</h2>'
+            f'<h2>{bi("Go 參考實作", "Go Reference Implementations")} (<code>data_structure/{html.escape(folder)}</code>)</h2>'
             f'{render_go_tabs(go_files, prefix=f"ds-{folder}", heading="")}'
             f"</section>"
         )
@@ -1296,10 +1385,16 @@ def build_data_structure_folder_index(name: str, records: list[dict]) -> str:
         '<span class="sep">/</span>'
         f"<strong>{html.escape(folder)}</strong>"
     )
-    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Data Structures</a><a class="pill-link" href="../../algo/index.html">Algorithms</a>'
+    nav = (
+        f'<a class="pill-link" href="../../index.html">{bi("所有題目", "All Questions")}</a>'
+        f'<a class="pill-link" href="../index.html">{bi("所有資料結構", "All Data Structures")}</a>'
+        f'<a class="pill-link" href="../../algo/index.html">{bi("演算法", "Algorithms")}</a>'
+    )
     return build_reference_page(
         title=name,
+        title_zh=info.get("title_zh", name),
         subtitle=info["summary"],
+        subtitle_zh=info.get("summary_zh", info["summary"]),
         breadcrumb_html=breadcrumb,
         favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=jump_links,
@@ -1312,8 +1407,8 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
     info = ALGO_DOMAIN_CATALOG[domain]
     domain_dir = CODING_ROOT / "algo" / domain
     algos = info["algos"]
-    jump_links = [(a["slug"], name) for name, a in algos.items()]
-    jump_links.append(("go-impl", "Go Implementations"))
+    jump_links = [(a["slug"], bi(a.get("title_zh", name), name)) for name, a in algos.items()]
+    jump_links.append(("go-impl", bi("Go 實作", "Go Implementations")))
 
     sections = []
     for name, ainfo in algos.items():
@@ -1321,8 +1416,8 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
         matching = [q for q in records if name in q["algo"]]
         sections.append(
             f'<section class="def-section" id="{html.escape(slug)}">'
-            f'<h2>{html.escape(name)} <span class="badge badge-count">{len(matching)} questions</span></h2>'
-            f'<p>{html.escape(ainfo["summary"])}</p>'
+            f'<h2>{bi(ainfo.get("title_zh", name), name)} <span class="badge badge-count">{bi(f"{len(matching)} 題", f"{len(matching)} questions")}</span></h2>'
+            f'<p>{bi(ainfo.get("summary_zh", ainfo["summary"]), ainfo["summary"])}</p>'
             f"{render_question_table(matching, '../../')}"
             f"</section>"
         )
@@ -1331,7 +1426,7 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
     if go_files:
         sections.append(
             f'<section class="def-section" id="go-impl">'
-            f'<h2>Go Reference Implementations (<code>algo/{html.escape(domain)}</code>)</h2>'
+            f'<h2>{bi("Go 參考實作", "Go Reference Implementations")} (<code>algo/{html.escape(domain)}</code>)</h2>'
             f'{render_go_tabs(go_files, prefix=f"algo-{domain}", heading="")}'
             f"</section>"
         )
@@ -1345,10 +1440,16 @@ def build_algo_domain_index(domain: str, records: list[dict]) -> str:
         '<span class="sep">/</span>'
         f"<strong>{html.escape(domain)}</strong>"
     )
-    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
+    nav = (
+        f'<a class="pill-link" href="../../index.html">{bi("所有題目", "All Questions")}</a>'
+        f'<a class="pill-link" href="../index.html">{bi("所有演算法", "All Algos")}</a>'
+        f'<a class="pill-link" href="../../data_structure/index.html">{bi("資料結構", "Data Structures")}</a>'
+    )
     return build_reference_page(
         title=info["title"],
+        title_zh=info.get("title_zh", info["title"]),
         subtitle=f'{info["summary"]} Typical complexity: {info["complexity"]}.',
+        subtitle_zh=f'{info.get("summary_zh", info["summary"])} 常見複雜度: {info.get("complexity_zh", info["complexity"])}.',
         breadcrumb_html=breadcrumb,
         favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=jump_links,
@@ -1365,9 +1466,9 @@ def build_algo_root_index(records: list[dict]) -> str:
         go_count = len(list((CODING_ROOT / "algo" / domain).glob("*.go")))
         cards.append(
             f'<a class="domain-card" href="{html.escape(domain)}/index.html">'
-            f'<h3>{html.escape(info["title"])}</h3>'
-            f'<p>{html.escape(info["summary"])}</p>'
-            f'<div class="domain-meta">{q_count} questions · {go_count} Go files</div>'
+            f'<h3>{bi(info.get("title_zh", info["title"]), info["title"])}</h3>'
+            f'<p>{bi(info.get("summary_zh", info["summary"]), info["summary"])}</p>'
+            f'<div class="domain-meta">{bi(f"{q_count} 題 · {go_count} 個 Go 檔", f"{q_count} questions · {go_count} Go files")}</div>'
             f"</a>"
         )
     for name, ginfo in GENERAL_ALGOS.items():
@@ -1375,9 +1476,9 @@ def build_algo_root_index(records: list[dict]) -> str:
         q_count = sum(1 for q in records if name in q["algo"])
         cards.append(
             f'<a class="domain-card" href="{html.escape(folder)}/index.html">'
-            f"<h3>{html.escape(name)}</h3>"
-            f'<p>{html.escape(ginfo["summary"])}</p>'
-            f'<div class="domain-meta">{q_count} questions</div>'
+            f'<h3>{bi(ginfo.get("title_zh", name), name)}</h3>'
+            f'<p>{bi(ginfo.get("summary_zh", ginfo["summary"]), ginfo["summary"])}</p>'
+            f'<div class="domain-meta">{bi(f"{q_count} 題", f"{q_count} questions")}</div>'
             f"</a>"
         )
 
@@ -1388,10 +1489,15 @@ def build_algo_root_index(records: list[dict]) -> str:
         '<span class="sep">/</span>'
         "<strong>algo</strong>"
     )
-    nav = '<a class="pill-link" href="../index.html">All Questions</a><a class="pill-link" href="../data_structure/index.html">Data Structures</a>'
+    nav = (
+        f'<a class="pill-link" href="../index.html">{bi("所有題目", "All Questions")}</a>'
+        f'<a class="pill-link" href="../data_structure/index.html">{bi("資料結構", "Data Structures")}</a>'
+    )
     return build_reference_page(
         title="Algorithms",
+        title_zh="演算法 (Algorithms)",
         subtitle="Algorithm packages and problem-solving patterns under algo/, with matching coding questions.",
+        subtitle_zh="algo/ 底下的演算法套件與解題模式, 並整理對應題目.",
         breadcrumb_html=breadcrumb,
         favicon_href="../../../assets/images/profile/shuk-profile.jpg",
         jump_links=[],
@@ -1406,7 +1512,7 @@ def build_general_algo_folder_index(name: str, records: list[dict]) -> str:
     matching = [q for q in records if name in q["algo"]]
     sections = (
         f'<section class="def-section" id="questions">'
-        f'<h2>Questions <span class="badge badge-count">{len(matching)}</span></h2>'
+        f'<h2>{bi("對應題目", "Questions")} <span class="badge badge-count">{len(matching)}</span></h2>'
         f'{render_question_table(matching, "../../")}'
         f"</section>"
     )
@@ -1419,10 +1525,16 @@ def build_general_algo_folder_index(name: str, records: list[dict]) -> str:
         '<span class="sep">/</span>'
         f"<strong>{html.escape(folder)}</strong>"
     )
-    nav = '<a class="pill-link" href="../../index.html">All Questions</a><a class="pill-link" href="../index.html">All Algos</a><a class="pill-link" href="../../data_structure/index.html">Data Structures</a>'
+    nav = (
+        f'<a class="pill-link" href="../../index.html">{bi("所有題目", "All Questions")}</a>'
+        f'<a class="pill-link" href="../index.html">{bi("所有演算法", "All Algos")}</a>'
+        f'<a class="pill-link" href="../../data_structure/index.html">{bi("資料結構", "Data Structures")}</a>'
+    )
     return build_reference_page(
         title=name,
+        title_zh=ginfo.get("title_zh", name),
         subtitle=ginfo["summary"],
+        subtitle_zh=ginfo.get("summary_zh", ginfo["summary"]),
         breadcrumb_html=breadcrumb,
         favicon_href="../../../../assets/images/profile/shuk-profile.jpg",
         jump_links=[],

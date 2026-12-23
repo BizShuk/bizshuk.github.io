@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Distinct Subsequences — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/coding-question.css" />
+  <link rel="stylesheet" href="../../../../../assets/css/golang-syntax.css" />
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>Distinct Subsequences</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">hard</a>
+        <span class="sep">/</span>
+        <span>squarepoint</span>
+        <span class="sep">/</span>
+        <strong>distinct_subsequences</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges"><span class="badge badge-level badge-hard">HARD</span><span class="badge badge-num">LC-115</span><span class="badge badge-meta">leetcode</span><span class="badge badge-company">squarepoint</span></div>
+      <div class="complexity-bar"><div class="cx-item"><span class="cx-label">Time</span><code>O(m·n)</code></div><div class="cx-item"><span class="cx-label">Space</span><code>O(n) (1D) / O(m·n) (2D)</code></div></div>
+    </div>
+
+    <article id="readme-content">
+      <h2>Problem</h2>
+      <p>Given two strings <code>s</code> and <code>t</code>, return the number of <strong>distinct subsequences</strong> of <code>s</code> that equal <code>t</code>. A subsequence is formed by deleting zero or more characters without changing the relative order of the remaining characters.</p>
+      <ul>
+        <li><strong>Example 1:</strong> <code>s = "rabbbit"</code>, <code>t = "rabbit"</code> → <code>3</code></li>
+        <li><strong>Example 2:</strong> <code>s = "babgbag"</code>, <code>t = "bag"</code> → <code>5</code></li>
+        <li><strong>Constraints:</strong> <code>1 &lt;= s.length, t.length &lt;= 1000</code>, English letters.</li>
+      </ul>
+
+      
+        <section class="mnemonic-section"><h2>解題口訣（2D String DP &amp; 1D 倒序壓縮）</h2>
+        <blockquote>
+          <p><strong>口訣：</strong><strong><code>[0] ""</code> 預設 <code>1</code></strong>；遇到相等字元 =「<strong>用它 + 跳過它</strong>」（<code>dp[i-1][j-1] + dp[i-1][j]</code>）；不相等 =「<strong>只能跳過它</strong>」（<code>dp[i-1][j]</code>）。</p>
+        </blockquote>
+        <p>壓成一維 rolling slice 時，同樣先設 <code>dp[0] = 1</code>，內層 <code>j</code> 務必<strong>由右往左倒序更新</strong>，才能保證讀取到的 <code>dp[j-1]</code> 仍然是上一列（<code>i-1</code>）的值。</p>
+      
+
+      
+
+      </section><section class="sig-studio" id="sig-studio">
+      <div class="sig-header">
+        <div class="sig-title-row">
+          <strong>Function &amp; Parameters</strong>
+          <select class="sig-func-select" id="sig-func-select" aria-label="Select function"><option value="0">NumDistinct2D</option><option value="1">NumDistinct1D</option></select>
+        </div>
+        <div class="lang-pills" id="lang-pills">
+          <button type="button" class="lang-pill on" data-lang="go">Go</button>
+          <button type="button" class="lang-pill" data-lang="python">Python</button>
+          <button type="button" class="lang-pill" data-lang="js">JS</button>
+          <button type="button" class="lang-pill" data-lang="java">Java</button>
+        </div>
+      </div>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
+      </div>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
+      </div>
+    </section><h2>Data Structures</h2>
+      <table>
+        <thead>
+          <tr><th>Structure</th><th>Stores</th><th>Why it fits</th><th>Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>dp [][]int</code> (2D)</td>
+            <td><code>dp[i][j]</code> = 用 <code>s[:i]</code> 湊出 <code>t[:j]</code> 的不同子序列數</td>
+            <td>狀態轉移最直覺，適合面試先寫出來確認正確性</td>
+            <td><code>O(m·n)</code> time / space</td>
+          </tr>
+          <tr>
+            <td><code>dp []int</code> (1D)</td>
+            <td>目前列 <code>dp[j]</code> = 湊出 <code>t[:j]</code> 的方法數</td>
+            <td>每列只依賴上一列的 <code>[j]</code> 與 <code>[j-1]</code>，倒序更新省空間</td>
+            <td><code>O(m·n)</code> time / <code>O(n)</code> space</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Solving Direction (Base Cases &amp; Transition)</h2>
+      <ul>
+        <li><strong>Base case 1 (<code>dp[i][0] = 1</code>):</strong> 任何前綴 <code>s[:i]</code> 湊出空字串 <code>""</code> 都剛好有 <strong>1 種</strong>方法（全部刪除）。</li>
+        <li><strong>Base case 2 (<code>dp[0][j] = 0</code> for <code>j &ge; 1</code>):</strong> 空字串 <code>""</code> 永遠無法湊出非空目標 <code>t[:j]</code>。</li>
+        <li><strong>Transition:</strong>
+          <ul>
+            <li>若 <code>s[i-1] == t[j-1]</code>：<code>dp[i][j] = dp[i-1][j-1] + dp[i-1][j]</code></li>
+            <li>否則：<code>dp[i][j] = dp[i-1][j]</code></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="callout-note">
+        <strong>1D Rolling DP 的關鍵陷阱：為什麼內層 <code>j</code> 必須由右往左？</strong>
+        <p>如果由左往右（<code>j = 1 → n</code>），更新 <code>dp[j]</code> 時用到的 <code>dp[j-1]</code> 已經被本輪（第 <code>i</code> 列）覆蓋，會變成「同一個 <code>s[i-1]</code> 重複配對兩次」（類似無限背包問題）。倒序（<code>j = n → 1</code>）才能保證 <code>dp[j-1]</code> 還是第 <code>i-1</code> 列的舊值。</p>
+      </div>
+
+      <h2>Trace 1 (Short &amp; Clear): <code>s = "rbabbrabb"</code>, <code>t = "rab"</code> → <code>8</code></h2>
+      <p>這個短測資同時涵蓋了「順序不對的雜訊字元（<code>i=2</code> 的 <code>'b'</code>）」與「後面重新出現 <code>'r'</code> 後累加乘倍」的兩種核心現象：</p>
+      <table>
+        <thead>
+          <tr><th><code>i \ j</code></th><th><code>0 ("")</code></th><th><code>1 ('r')</code></th><th><code>2 ('a')</code></th><th><code>3 ('b')</code></th><th>Transition Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0 ("")</code></td><td>1</td><td>0</td><td>0</td><td>0</td><td>Base case</td></tr>
+          <tr><td><code>1 ('r')</code></td><td>1</td><td class="hi">1</td><td>0</td><td>0</td><td><code>1</code> 個 <code>"r"</code></td></tr>
+          <tr><td><code>2 ('b')</code></td><td>1</td><td>1</td><td>0</td><td class="zero-note">0</td><td>還沒出現 <code>"ra"</code>，這顆 <code>'b'</code> 貢獻 <code>0</code></td></tr>
+          <tr><td><code>3 ('a')</code></td><td>1</td><td>1</td><td class="hi">1</td><td>0</td><td><code>1</code> 個 <code>"ra"</code></td></tr>
+          <tr><td><code>4 ('b')</code></td><td>1</td><td>1</td><td>1</td><td class="hi">1</td><td><code>1</code> 個 <code>"rab"</code></td></tr>
+          <tr><td><code>5 ('b')</code></td><td>1</td><td>1</td><td>1</td><td class="hi">2</td><td><code>1 + 1 = 2</code> 個 <code>"rab"</code></td></tr>
+          <tr><td><code>6 ('r')</code></td><td>1</td><td class="hi">2</td><td>1</td><td>2</td><td><code>1 + 1 = 2</code> 個 <code>"r"</code></td></tr>
+          <tr><td><code>7 ('a')</code></td><td>1</td><td>2</td><td class="hi">3</td><td>2</td><td><code>2 + 1 = 3</code> 個 <code>"ra"</code>（可配前面兩個 <code>'r'</code>）</td></tr>
+          <tr><td><code>8 ('b')</code></td><td>1</td><td>2</td><td>3</td><td class="hi">5</td><td><code>3 + 2 = 5</code> 個 <code>"rab"</code></td></tr>
+          <tr><td><code>9 ('b')</code></td><td>1</td><td>2</td><td>3</td><td class="hi">8</td><td><code>3 + 5 = 8</code> 個 <code>"rab"</code></td></tr>
+        </tbody>
+      </table>
+      <p><strong>組合驗算：</strong><code>i=3</code> 的 <code>'a'</code> 有 1 個左側 <code>'r'</code> × 4 個右側 <code>'b'</code> = 4；<code>i=7</code> 的 <code>'a'</code> 有 2 個左側 <code>'r'</code> × 2 個右側 <code>'b'</code> = 4；合計 <strong>4 + 4 = 8</strong>。</p>
+
+      <h2>Trace 2 (LeetCode Example 1): <code>s = "rabbbit"</code>, <code>t = "rabbit"</code> → <code>3</code></h2>
+      <table>
+        <thead>
+          <tr><th><code>i \ j</code></th><th><code>0 ("")</code></th><th><code>1 ('r')</code></th><th><code>2 ('a')</code></th><th><code>3 ('b')</code></th><th><code>4 ('b')</code></th><th><code>5 ('i')</code></th><th><code>6 ('t')</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0 ("")</code></td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td><code>1 ('r')</code></td><td>1</td><td class="hi">1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td><code>2 ('a')</code></td><td>1</td><td>1</td><td class="hi">1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td><code>3 ('b')</code></td><td>1</td><td>1</td><td>1</td><td class="hi">1</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td><code>4 ('b')</code></td><td>1</td><td>1</td><td>1</td><td class="hi">2</td><td class="hi">1</td><td>0</td><td>0</td></tr>
+          <tr><td><code>5 ('b')</code></td><td>1</td><td>1</td><td>1</td><td class="hi">3</td><td class="hi">3</td><td>0</td><td>0</td></tr>
+          <tr><td><code>6 ('i')</code></td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td class="hi">3</td><td>0</td></tr>
+          <tr><td><code>7 ('t')</code></td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td><td class="hi">3</td></tr>
+        </tbody>
+      </table>
+      <p>第 3–5 列的 3 顆 <code>'b'</code> 在 <code>j=4</code>（目標為兩個 <code>'b'</code>）恰好產生 <strong>C(3, 2) = 3</strong> 種組合，最後由 <code>'i'</code> 與 <code>'t'</code> 原封不動往右帶出 <code>dp[7][6] = 3</code>。</p>
+
+      <h2>Edge Cases</h2>
+      <ul>
+        <li><code>len(t) == 0</code>：直接回傳 <code>1</code>（空子序列唯一）。</li>
+        <li><code>len(s) &lt; len(t)</code>：直接回傳 <code>0</code>（長度不足不可能湊出）。</li>
+        <li><strong>順序不符的提前字元</strong>（如 <code>"rbabbbit"</code> vs <code>"rabbit"</code>）：因為前置狀態 <code>dp[i-1][j-1]</code> 為 <code>0</code>，提早出現的 <code>'b'</code> 自動加 <code>0</code>，完全不影響結果。</li>
+        <li><strong>大數提醒：</strong>LeetCode 保證答案在 32-bit int 範圍內，若在自訂大測資下可能溢位，應配合取模或 <code>uint64</code>。</li>
+      </ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">distinct_subsequences.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button><button type="button" class="code-tab" data-tab="file-2">distinct_subsequences_test.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">distinct_subsequences.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// NumDistinct2D [2D String DP] returns the number of distinct subsequences of s</span>
+<span class="c1">// that equal t.</span>
+<span class="c1">//</span>
+<span class="c1">// State definition:</span>
+<span class="c1">//   - dp[i][j] = number of ways to form t[:j] using a subsequence of s[:i].</span>
+<span class="c1">//   - Base cases: dp[i][0] = 1 (empty target can always be formed by deleting all),</span>
+<span class="c1">//     dp[0][j] = 0 for j &gt;= 1.</span>
+<span class="c1">//   - Transition:</span>
+<span class="c1">//       * If s[i-1] == t[j-1]: dp[i][j] = dp[i-1][j-1] (use) + dp[i-1][j] (skip)</span>
+<span class="c1">//       * Else:                dp[i][j] = dp[i-1][j] (skip)</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(len(s) * len(t)), Space: O(len(s) * len(t)).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NumDistinct2D</span><span class="p">(</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">m</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">s</span><span class="p">),</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">t</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">dp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([][]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">dp</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">m</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">n</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">][</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">j</span><span class="p">]</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">s</span><span class="p">[</span><span class="nx">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">t</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="p">][</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">m</span><span class="p">][</span><span class="nx">n</span><span class="p">]</span>
+<span class="p">}</span>
+
+<span class="c1">// NumDistinct1D [1D Rolling DP] compresses the 2D table into a single slice</span>
+<span class="c1">// dp[0..len(t)] by iterating j from right to left so dp[j-1] still holds the</span>
+<span class="c1">// value from the previous row (i-1).</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(len(s) * len(t)), Space: O(len(t)).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NumDistinct1D</span><span class="p">(</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">m</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">s</span><span class="p">),</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">t</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">dp</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">dp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">m</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">n</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">j</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">s</span><span class="p">[</span><span class="nx">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">t</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">dp</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">j</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">dp</span><span class="p">[</span><span class="nx">n</span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates 2D and 1D DP on Distinct Subsequences (LC-115).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;rabbbit / rabbit:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NumDistinct2D</span><span class="p">(</span><span class="s">&quot;rabbbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rabbit&quot;</span><span class="p">),</span><span class="w"> </span><span class="nx">NumDistinct1D</span><span class="p">(</span><span class="s">&quot;rabbbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rabbit&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;rbabbbit / rabbit:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NumDistinct2D</span><span class="p">(</span><span class="s">&quot;rbabbbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rabbit&quot;</span><span class="p">),</span><span class="w"> </span><span class="nx">NumDistinct1D</span><span class="p">(</span><span class="s">&quot;rbabbbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rabbit&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;rbabbrabb / rab:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NumDistinct2D</span><span class="p">(</span><span class="s">&quot;rbabbrabb&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rab&quot;</span><span class="p">),</span><span class="w"> </span><span class="nx">NumDistinct1D</span><span class="p">(</span><span class="s">&quot;rbabbrabb&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rab&quot;</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;babgbag / bag:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">NumDistinct2D</span><span class="p">(</span><span class="s">&quot;babgbag&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;bag&quot;</span><span class="p">),</span><span class="w"> </span><span class="nx">NumDistinct1D</span><span class="p">(</span><span class="s">&quot;babgbag&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;bag&quot;</span><span class="p">))</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// rabbbit / rabbit: 3 3</span>
+<span class="w">	</span><span class="c1">// rbabbbit / rabbit: 3 3</span>
+<span class="w">	</span><span class="c1">// rbabbrabb / rab: 8 8</span>
+<span class="w">	</span><span class="c1">// babgbag / bag: 5 5</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">distinct_subsequences_test.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;testing&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestNumDistinct</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">tests</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">name</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">s</span><span class="w">    </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">tgt</span><span class="w">  </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">want</span><span class="w"> </span><span class="kt">int</span>
+<span class="w">	</span><span class="p">}{</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;leetcode example 1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rabbbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rabbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;leetcode example 2&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;babgbag&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;bag&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;out-of-order early b ignored&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rbabbbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rabbit&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;short trace rbabbrabb rab&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rbabbrabb&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;rab&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;empty target&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;abc&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;s shorter than t&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ab&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;abc&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;no match&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">s</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;aaaa&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tgt</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">tests</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NumDistinct2D</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">tgt</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;NumDistinct2D(%q, %q) = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">tgt</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NumDistinct1D</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">tgt</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;NumDistinct1D(%q, %q) = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">s</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">tgt</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">})</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const SIGS = [{"name": "NumDistinct2D", "pyName": "num_distinct2_d", "jsName": "numDistinct2D", "javaName": "numDistinct2D", "recv": "", "params": [{"name": "s", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}, {"name": "t", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}], "typeDefs": {}, "signatures": {"go": "func NumDistinct2D(s, t string) int", "python": "def num_distinct2_d(s: str, t: str) -> int:", "js": "function numDistinct2D(s, t)", "java": "public int numDistinct2D(String s, String t)"}}, {"name": "NumDistinct1D", "pyName": "num_distinct1_d", "jsName": "numDistinct1D", "javaName": "numDistinct1D", "recv": "", "params": [{"name": "s", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}, {"name": "t", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}], "typeDefs": {}, "signatures": {"go": "func NumDistinct1D(s, t string) int", "python": "def num_distinct1_d(s: str, t: str) -> int:", "js": "function numDistinct1D(s, t)", "java": "public int numDistinct1D(String s, String t)"}}];
+      let lang = 'go';
+      let funcIdx = 0;
+      const codeDrafts = {};
+
+      const langPills = document.getElementById('lang-pills');
+      const funcSel = document.getElementById('sig-func-select');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
+
+      function toSnake(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      }
+      function toCamel(s) {
+        return s ? s[0].toLowerCase() + s.slice(1) : s;
+      }
+      function paramNameForLang(p) {
+        if (lang === 'python') return toSnake(p.name);
+        if (lang === 'js' || lang === 'java') return toCamel(p.name);
+        return p.name;
+      }
+      function defaultStub(sig, l) {
+        const header = sig.signatures[l] || sig.signatures.go;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
+      }
+
+      function renderStudio() {
+        const sig = SIGS[funcIdx];
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
+          : 'No parameters';
+      }
+
+      funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      langPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        lang = btn.dataset.lang;
+        langPills.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        renderStudio();
+      });
+
+      if (funcSel) {
+        funcSel.addEventListener('change', () => {
+          funcIdx = Number(funcSel.value) || 0;
+          renderStudio();
+        });
+      }
+
+      resetFuncBtn.addEventListener('click', () => {
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      });
+
+      copyFuncBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => { copyFuncBtn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+
+      renderStudio();
+    })();
+  </script>
+  <script src="../../../../../assets/js/textarea-tab.js" defer></script>
+</body>
+</html>

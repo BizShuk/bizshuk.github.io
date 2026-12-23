@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>In-Memory Data Pipeline Parsing — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/coding-question.css" />
+  <link rel="stylesheet" href="../../../../../assets/css/golang-syntax.css" />
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>In-Memory Data Pipeline Parsing</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>squarepoint</span>
+        <span class="sep">/</span>
+        <strong>in_memory_data_pipeline</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges"><span class="badge badge-level badge-medium">MEDIUM</span><span class="badge badge-num">OA · #20/20</span><span class="badge badge-company">squarepoint</span></div>
+      
+    </div>
+
+    <article id="readme-content">
+      <h2>Problem</h2>
+      <p>Given a raw multi-line CSV string in memory (no <code>pandas</code> or external data libraries—use stdlib <code>csv</code> / <code>io.StringIO</code> in Python or <code>encoding/csv</code> / <code>strings.NewReader</code> in Go), parse trade records, skip invalid rows, aggregate total notional value (<code>price * qty</code>) per <code>symbol</code>, and return the <strong>Top-K</strong> symbols with deterministic tie-breaking.</p>
+      <ul>
+        <li><strong>Schema:</strong> <code>timestamp,symbol,price,qty,side</code></li>
+        <li><strong>Cleaning rules:</strong> Skip header (including duplicates), blank lines, wrong column counts, empty <code>symbol</code>, non-numeric / non-finite / non-positive <code>price</code> or <code>qty</code>. Trim whitespace and uppercase <code>symbol</code>.</li>
+        <li><strong>Ranking:</strong> <code>total_notional</code> <strong>descending</strong>, then <code>symbol</code> <strong>ascending</strong> (alphabetical tie-breaker).</li>
+        <li><strong>Easy Prerequisite:</strong> <code>LC-1636 Sort Array by Increasing Frequency</code> (Group-By + multi-key tie-break comparator).</li>
+      </ul>
+
+      <section class="mnemonic-section"><h2>解題口訣（Stdlib Stream → Clean → Group-By → Top-K）</h2>
+        <blockquote>
+          <p><strong>口訣：流、清、聚、排</strong> —— 用標準庫串流讀（<code>StringIO</code> / <code>strings.NewReader</code>）→ 逐列嚴格清洗跳過壞資料 → <code>map[symbol]total</code> 聚合 → 雙鍵排序（<code>total DESC, symbol ASC</code>）或大小為 <code>K</code> 的 <strong>Min-Heap</strong> 取 Top-K。</p>
+        </blockquote>
+        <p>在 Go 裡面記得設 <code>r.FieldsPerRecord = -1</code>，才不會遇到一列欄位數不對就直接中斷整個檔案。</p>
+      
+
+      
+
+      </section><section class="sig-studio" id="sig-studio">
+      <div class="sig-header">
+        <div class="sig-title-row">
+          <strong>Function &amp; Parameters</strong>
+          <select class="sig-func-select" id="sig-func-select" aria-label="Select function"><option value="0">NewModelFile</option><option value="1">ParseRow</option><option value="2">Notional</option><option value="3">TopKNotionalHeap</option><option value="4">TopKNotionalSort</option></select>
+        </div>
+        <div class="lang-pills" id="lang-pills">
+          <button type="button" class="lang-pill on" data-lang="go">Go</button>
+          <button type="button" class="lang-pill" data-lang="python">Python</button>
+          <button type="button" class="lang-pill" data-lang="js">JS</button>
+          <button type="button" class="lang-pill" data-lang="java">Java</button>
+        </div>
+      </div>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
+      </div>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
+      </div>
+    </section><h2>Approach Comparison</h2>
+      <table>
+        <thead>
+          <tr><th>Approach</th><th>核心概念</th><th>Time</th><th>Space</th><th>適用情境</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Streaming Parse + Full Sort</strong></td>
+            <td>串流讀完聚合到 <code>map</code>，再用 <code>sort.Slice</code> 依 <code>(total DESC, symbol ASC)</code> 排序取前 <code>K</code></td>
+            <td><code>O(N + G log G)</code></td>
+            <td><code>O(G)</code></td>
+            <td>寫法最簡潔，<code>G</code> 不大時（OA 首選）</td>
+          </tr>
+          <tr>
+            <td><strong>Streaming Parse + Min-Heap Top-K</strong></td>
+            <td>維護大小 <code>K</code> 的 <strong>Min-Heap</strong>，堆頂永遠放目前最弱的候選人，強者替換堆頂</td>
+            <td><code>O(N + G log K)</code></td>
+            <td><code>O(G + K)</code></td>
+            <td><code>K &lt;&lt; G</code>（例如從百萬檔標的中挑 Top 10）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Trace（Example CSV, <code>K = 2</code>）</h2>
+      <table>
+        <thead>
+          <tr><th>Row</th><th>Symbol</th><th>Price × Qty</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>AAPL</code> (trimmed + upper)</td><td><code>190.5 × 10 = 1905.0</code></td><td class="hi">Valid</td></tr>
+          <tr><td>2</td><td><code>MSFT</code></td><td><code>400 × bad_qty</code></td><td>Skip (parse error)</td></tr>
+          <tr><td>3</td><td><code>AAPL</code></td><td><code>190.0 × 10 = 1900.0</code></td><td class="hi">Valid (sum = 3805.0)</td></tr>
+          <tr><td>4</td><td><code>GOOG</code></td><td><code>190.25 × 20 = 3805.0</code></td><td class="hi">Valid (sum = 3805.0)</td></tr>
+          <tr><td>5</td><td><code>TSLA</code></td><td><code>-5 × 10</code></td><td>Skip (non-positive)</td></tr>
+        </tbody>
+      </table>
+      <p>平手時依 <code>symbol</code> 字典序升冪：<code>[{AAPL 3805} {GOOG 3805}]</code>。</p>
+
+      <h2>Edge Cases</h2>
+      <ul>
+        <li><strong><code>FieldsPerRecord = -1</code>（Go）：</strong>預設值會讓任何欄位數不同的壞列觸發錯誤並中斷整個串流。</li>
+        <li><strong><code>NaN</code> / <code>Inf</code> 防護：</strong><code>strconv.ParseFloat("NaN", 64)</code> 與 <code>"Inf"</code> <strong>不會回傳 error</strong>，必須顯式檢查 <code>math.IsNaN</code> 與 <code>math.IsInf</code>。</li>
+        <li><strong>Min-Heap Tie-Break 方向：</strong>堆頂要放「最弱」的（<code>total</code> 較小，或 <code>total</code> 相等但 <code>symbol</code> 字典序<strong>較大</strong>），這樣新進來同總額但字典序較小的 symbol 才能擠掉堆頂。</li>
+        <li><strong><code>K &lt;= 0</code> 或 <code>K &gt; len(groups)</code>：</strong>前者回空切片，後者回全部有效群組。</li>
+        <li><strong>浮點誤差：</strong>若題目價格固定小數位數（例如 cents / ticks），轉成 <code>int64</code> 整數運算可以完全避免 <code>float64</code> 誤差造成的假平手或漏平手。</li>
+      </ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">model_file.go</button><button type="button" class="code-tab" data-tab="file-1">row.go</button><button type="button" class="code-tab" data-tab="file-2">symbolnotional.go</button><button type="button" class="code-tab" data-tab="file-3">topk_heap.go</button><button type="button" class="code-tab" data-tab="file-4">topk_sort.go</button><button type="button" class="code-tab" data-tab="file-5">utils.go</button><button type="button" class="code-tab" data-tab="file-6">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">model_file.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="s">&quot;encoding/csv&quot;</span>
+<span class="w">	</span><span class="s">&quot;io&quot;</span>
+<span class="w">	</span><span class="s">&quot;strings&quot;</span>
+<span class="p">)</span>
+
+<span class="c1">// ModelFile is a parsed trade CSV: its column header, its valid rows, and</span>
+<span class="c1">// those rows merged per symbol.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">ModelFile</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Header</span><span class="w">  </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="c1">// column names; nil when the CSV has no header</span>
+<span class="w">	</span><span class="nx">Rows</span><span class="w">    </span><span class="p">[]</span><span class="nx">Row</span>
+<span class="w">	</span><span class="nx">Symbols</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="c1">// merged rows, keyed by symbol</span>
+<span class="p">}</span>
+
+<span class="c1">// NewModelFile is the file-level parser: it builds a ModelFile by passing every</span>
+<span class="c1">// record of rawCSV to ParseRow.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewModelFile</span><span class="p">(</span><span class="nx">rawCSV</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="nx">ModelFile</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">file</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">ModelFile</span><span class="p">{</span><span class="nx">Symbols</span><span class="p">:</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">SymbolNotional</span><span class="p">)}</span>
+<span class="w">	</span><span class="nx">r</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">csv</span><span class="p">.</span><span class="nx">NewReader</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">NewReader</span><span class="p">(</span><span class="nx">rawCSV</span><span class="p">))</span>
+<span class="w">	</span><span class="c1">// Allow variable field counts per line so malformed rows can be skipped</span>
+<span class="w">	</span><span class="c1">// without aborting the entire file.</span>
+<span class="w">	</span><span class="nx">r</span><span class="p">.</span><span class="nx">FieldsPerRecord</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
+<span class="w">	</span><span class="c1">// Ignore leading whitespace before quoted fields (e.g. `, &quot; spy &quot;,`).</span>
+<span class="w">	</span><span class="nx">r</span><span class="p">.</span><span class="nx">TrimLeadingSpace</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">rec</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Read</span><span class="p">()</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nx">io</span><span class="p">.</span><span class="nx">EOF</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">file</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="c1">// Skip unparseable CSV lines (e.g., stray unclosed quotes).</span>
+<span class="w">			</span><span class="k">continue</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="nx">file</span><span class="p">.</span><span class="nx">ParseRow</span><span class="p">(</span><span class="nx">rec</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// isHeaderRecord reports whether a record matches the CSV header schema.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="w"> </span><span class="o">*</span><span class="nx">ModelFile</span><span class="p">)</span><span class="w"> </span><span class="nx">isHeaderRecord</span><span class="p">(</span><span class="nx">rec</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">rec</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">EqualFold</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span><span class="w"> </span><span class="s">&quot;timestamp&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">		</span><span class="nx">strings</span><span class="p">.</span><span class="nx">EqualFold</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span><span class="w"> </span><span class="s">&quot;symbol&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">		</span><span class="nx">strings</span><span class="p">.</span><span class="nx">EqualFold</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span><span class="w"> </span><span class="s">&quot;price&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">		</span><span class="nx">strings</span><span class="p">.</span><span class="nx">EqualFold</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">3</span><span class="p">]),</span><span class="w"> </span><span class="s">&quot;qty&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">		</span><span class="nx">strings</span><span class="p">.</span><span class="nx">EqualFold</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">4</span><span class="p">]),</span><span class="w"> </span><span class="s">&quot;side&quot;</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">// ParseRow is the row-level parser: it converts one CSV record into a Row,</span>
+<span class="c1">// appends it to Rows, merges it into Symbols, and reports whether it was added. A header record is</span>
+<span class="c1">// stored in Header; blank and malformed records are skipped.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="w"> </span><span class="o">*</span><span class="nx">ModelFile</span><span class="p">)</span><span class="w"> </span><span class="nx">ParseRow</span><span class="p">(</span><span class="nx">rec</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">isHeaderRecord</span><span class="p">(</span><span class="nx">rec</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">f</span><span class="p">.</span><span class="nx">Header</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">trimFields</span><span class="p">(</span><span class="nx">rec</span><span class="p">)</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">rec</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">isBlankRecord</span><span class="p">(</span><span class="nx">rec</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">symbol</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">ToUpper</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">symbol</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">price</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parsePositive</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">ok</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">qty</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parsePositive</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">!</span><span class="nx">ok</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">row</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">Row</span><span class="p">{</span>
+<span class="w">		</span><span class="nx">Timestamp</span><span class="p">:</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<span class="w">		</span><span class="nx">Symbol</span><span class="p">:</span><span class="w">    </span><span class="nx">symbol</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">Price</span><span class="p">:</span><span class="w">     </span><span class="nx">price</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">Qty</span><span class="p">:</span><span class="w">       </span><span class="nx">qty</span><span class="p">,</span>
+<span class="w">		</span><span class="nx">Side</span><span class="p">:</span><span class="w">      </span><span class="nx">strings</span><span class="p">.</span><span class="nx">ToUpper</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">rec</span><span class="p">[</span><span class="mi">4</span><span class="p">])),</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">f</span><span class="p">.</span><span class="nx">Rows</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">f</span><span class="p">.</span><span class="nx">Rows</span><span class="p">,</span><span class="w"> </span><span class="nx">row</span><span class="p">)</span>
+
+<span class="w">	</span><span class="nx">merged</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">Symbols</span><span class="p">[</span><span class="nx">symbol</span><span class="p">]</span>
+<span class="w">	</span><span class="nx">merged</span><span class="p">.</span><span class="nx">Symbol</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">symbol</span>
+<span class="w">	</span><span class="nx">merged</span><span class="p">.</span><span class="nx">Total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">row</span><span class="p">.</span><span class="nx">Notional</span><span class="p">()</span>
+<span class="w">	</span><span class="nx">f</span><span class="p">.</span><span class="nx">Symbols</span><span class="p">[</span><span class="nx">symbol</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">merged</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">row.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// Row is one valid trade record: timestamp,symbol,price,qty,side.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">Row</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Timestamp</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">	</span><span class="nx">Symbol</span><span class="w">    </span><span class="kt">string</span>
+<span class="w">	</span><span class="nx">Price</span><span class="w">     </span><span class="kt">float64</span>
+<span class="w">	</span><span class="nx">Qty</span><span class="w">       </span><span class="kt">float64</span>
+<span class="w">	</span><span class="nx">Side</span><span class="w">      </span><span class="kt">string</span>
+<span class="p">}</span>
+
+<span class="c1">// Notional returns the traded value of the row.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="nx">Row</span><span class="p">)</span><span class="w"> </span><span class="nx">Notional</span><span class="p">()</span><span class="w"> </span><span class="kt">float64</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Qty</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">symbolnotional.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// SymbolNotional represents an aggregated notional total for a trading symbol.</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Symbol</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">	</span><span class="nx">Total</span><span class="w">  </span><span class="kt">float64</span>
+<span class="p">}</span>
+
+<span class="c1">// betterThan reports whether a should rank before b:</span>
+<span class="c1">// higher Total first; on tie, lexicographically smaller Symbol first.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">betterThan</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><span class="nx">SymbolNotional</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Total</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Total</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Total</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Total</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">Symbol</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">Symbol</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">topk_heap.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;container/heap&quot;</span>
+
+<span class="c1">// worstFirstHeap is a min-heap where the weakest candidate in the current top-K</span>
+<span class="c1">// sits at index 0 (lowest Total, or equal Total with largest Symbol).</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">worstFirstHeap</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">worstFirstHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w">           </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">worstFirstHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Less</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">betterThan</span><span class="p">(</span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">worstFirstHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Swap</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">worstFirstHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">.(</span><span class="nx">SymbolNotional</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">worstFirstHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Pop</span><span class="p">()</span><span class="w"> </span><span class="kt">any</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">old</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span>
+<span class="w">	</span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">old</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">old</span><span class="p">[:</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">item</span>
+<span class="p">}</span>
+
+<span class="c1">// TopKNotionalHeap [Streaming Parse + Group-By + Min-Heap Top-K] maintains a</span>
+<span class="c1">// bounded heap of size k so selection stays O(G log K) when k &lt;&lt; G.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(N + G log K), Space: O(N + G + K).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">TopKNotionalHeap</span><span class="p">(</span><span class="nx">rawCSV</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">selectTopK</span><span class="p">(</span><span class="nx">rawCSV</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">symbols</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">SymbolNotional</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="nx">worstFirstHeap</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Init</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">)</span>
+
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">cand</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">symbols</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">cand</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">betterThan</span><span class="p">(</span><span class="nx">cand</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">)</span>
+<span class="w">				</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">cand</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="nx">res</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">SymbolNotional</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Len</span><span class="p">())</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">res</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">).(</span><span class="nx">SymbolNotional</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">res</span>
+<span class="w">	</span><span class="p">})</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">topk_sort.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;sort&quot;</span>
+
+<span class="c1">// TopKNotionalSort [Streaming Parse + Group-By + Full Sort] returns the top k</span>
+<span class="c1">// symbols ranked by total notional descending, then symbol ascending.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(N + G log G), Space: O(N + G), where N is input size and G is distinct symbols.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">TopKNotionalSort</span><span class="p">(</span><span class="nx">rawCSV</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">selectTopK</span><span class="p">(</span><span class="nx">rawCSV</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">symbols</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">SymbolNotional</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">items</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="nx">SymbolNotional</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">symbols</span><span class="p">))</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">symbols</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">items</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">items</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+
+<span class="w">		</span><span class="nx">sort</span><span class="p">.</span><span class="nx">Slice</span><span class="p">(</span><span class="nx">items</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">betterThan</span><span class="p">(</span><span class="nx">items</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">items</span><span class="p">[</span><span class="nx">j</span><span class="p">])</span>
+<span class="w">		</span><span class="p">})</span>
+
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">items</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="nx">items</span><span class="p">[:</span><span class="nx">k</span><span class="p">]</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nx">items</span>
+<span class="w">	</span><span class="p">})</span>
+<span class="p">}</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">selectTopK</span><span class="p">(</span><span class="nx">rawCSV</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">rank</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="nx">SymbolNotional</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="p">{}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">symbols</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewModelFile</span><span class="p">(</span><span class="nx">rawCSV</span><span class="p">).</span><span class="nx">Symbols</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">symbols</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">[]</span><span class="nx">SymbolNotional</span><span class="p">{}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">rank</span><span class="p">(</span><span class="nx">symbols</span><span class="p">,</span><span class="w"> </span><span class="nx">k</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-5"><div class="code-toolbar"><span class="code-filename">utils.go</span><button type="button" class="copy-btn" data-copy-target="file-5">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">	</span><span class="s">&quot;math&quot;</span>
+<span class="w">	</span><span class="s">&quot;strconv&quot;</span>
+<span class="w">	</span><span class="s">&quot;strings&quot;</span>
+<span class="p">)</span>
+
+<span class="c1">// isBlankRecord reports whether all fields in a CSV record are empty or whitespace.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">isBlankRecord</span><span class="p">(</span><span class="nx">rec</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">field</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">rec</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">field</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+
+<span class="c1">// trimFields returns a copy of rec with surrounding whitespace removed.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">trimFields</span><span class="p">(</span><span class="nx">rec</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">out</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">rec</span><span class="p">))</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">field</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">rec</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">out</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">field</span><span class="p">)</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">out</span>
+<span class="p">}</span>
+
+<span class="c1">// parsePositive parses a finite number greater than zero.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">parsePositive</span><span class="p">(</span><span class="nx">field</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">float64</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">v</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">strconv</span><span class="p">.</span><span class="nx">ParseFloat</span><span class="p">(</span><span class="nx">strings</span><span class="p">.</span><span class="nx">TrimSpace</span><span class="p">(</span><span class="nx">field</span><span class="p">),</span><span class="w"> </span><span class="mi">64</span><span class="p">)</span>
+<span class="w">	</span><span class="c1">// ParseFloat accepts &quot;NaN&quot; and &quot;Inf&quot; without returning an error.</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">IsNaN</span><span class="p">(</span><span class="nx">v</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nx">IsInf</span><span class="p">(</span><span class="nx">v</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">v</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-6"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-6">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates streaming CSV parsing, grouping, tie-breaking, and Top-K selection.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">raw</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="s">`timestamp,symbol,price,qty,side</span>
+<span class="s">2026-12-23T09:00:01Z, aapl ,190.5,10,BUY</span>
+<span class="s">2026-12-23T09:00:02Z,MSFT,400,bad_qty,SELL</span>
+<span class="s">2026-12-23T09:00:03Z,AAPL,190.0,10,SELL</span>
+<span class="s">2026-12-23T09:00:04Z,GOOG,190.25,20,BUY</span>
+<span class="s">2026-12-23T09:00:05Z,tsla,-5,10,BUY`</span>
+
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Sort Top-2:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">TopKNotionalSort</span><span class="p">(</span><span class="nx">raw</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;Heap Top-2:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">TopKNotionalHeap</span><span class="p">(</span><span class="nx">raw</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// Sort Top-2: [{AAPL 3805} {GOOG 3805}]</span>
+<span class="w">	</span><span class="c1">// Heap Top-2: [{AAPL 3805} {GOOG 3805}]</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const SIGS = [{"name": "NewModelFile", "pyName": "new_model_file", "jsName": "newModelFile", "javaName": "newModelFile", "recv": "", "params": [{"name": "rawCSV", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}], "typeDefs": {"go": "// Predefined structures:\ntype Row struct {\n\tTimestamp string\n\tSymbol string\n\tPrice float64\n\tQty float64\n\tSide string\n}\n\ntype ModelFile struct {\n\tHeader []string\n\tRows []Row\n\tSymbols map[string]SymbolNotional\n}", "python": "# Predefined structures:\nclass Row:\n    def __init__(self, timestamp: str = \"example\", symbol: str = \"example\", price: float = 0.0, qty: float = 0.0, side: str = \"example\"):\n        self.timestamp = timestamp\n        self.symbol = symbol\n        self.price = price\n        self.qty = qty\n        self.side = side\n\nclass ModelFile:\n    def __init__(self, header: list[str] = None, rows: list[Row] = None, symbols: dict[str, SymbolNotional] = None):\n        self.header = header\n        self.rows = rows\n        self.symbols = symbols", "js": "// Predefined structures:\nclass Row {\n  constructor(timestamp = \"example\", symbol = \"example\", price = 0.0, qty = 0.0, side = \"example\") {\n    this.timestamp = timestamp;\n    this.symbol = symbol;\n    this.price = price;\n    this.qty = qty;\n    this.side = side;\n  }\n}\n\nclass ModelFile {\n  constructor(header = [], rows = [], symbols = {}) {\n    this.header = header;\n    this.rows = rows;\n    this.symbols = symbols;\n  }\n}", "java": "// Predefined structures:\nclass Row {\n    String timestamp;\n    String symbol;\n    double price;\n    double qty;\n    String side;\n    Row() {}\n    Row(String timestamp, String symbol, double price, double qty, String side) {\n        this.timestamp = timestamp;\n        this.symbol = symbol;\n        this.price = price;\n        this.qty = qty;\n        this.side = side;\n    }\n}\n\nclass ModelFile {\n    String[] header;\n    Row[] rows;\n    Map<String, SymbolNotional> symbols;\n    ModelFile() {}\n    ModelFile(String[] header, Row[] rows, Map<String, SymbolNotional> symbols) {\n        this.header = header;\n        this.rows = rows;\n        this.symbols = symbols;\n    }\n}"}, "signatures": {"go": "func NewModelFile(rawCSV string) ModelFile", "python": "def new_model_file(raw_csv: str) -> ModelFile:", "js": "function newModelFile(rawCSV)", "java": "public ModelFile newModelFile(String rawCSV)"}}, {"name": "ParseRow", "pyName": "parse_row", "jsName": "parseRow", "javaName": "parseRow", "recv": "f *ModelFile", "params": [{"name": "rec", "goType": "[]string", "pyType": "list[str]", "jsType": "string[]", "javaType": "String[]", "placeholder": "[\"a\", \"b\"]", "placeholders": {"go": "[\"a\", \"b\"]", "python": "[\"a\", \"b\"]", "js": "[\"a\", \"b\"]", "java": "new String[]{\"a\", \"b\"}"}}], "typeDefs": {"go": "type ModelFile struct {\n\t\n}", "python": "class ModelFile:\n    pass", "js": "class ModelFile {\n  \n}", "java": "class ModelFile {\n    \n}"}, "signatures": {"go": "func (f *ModelFile) ParseRow(rec []string) bool", "python": "def parse_row(self, rec: list[str]) -> bool:", "js": "function parseRow(rec)", "java": "public boolean parseRow(String[] rec)"}}, {"name": "Notional", "pyName": "notional", "jsName": "notional", "javaName": "notional", "recv": "r Row", "params": [], "typeDefs": {"go": "type Row struct {\n\t\n}", "python": "class Row:\n    pass", "js": "class Row {\n  \n}", "java": "class Row {\n    \n}"}, "signatures": {"go": "func (r Row) Notional() float64", "python": "def notional(self) -> float:", "js": "function notional()", "java": "public double notional()"}}, {"name": "TopKNotionalHeap", "pyName": "top_k_notional_heap", "jsName": "topKNotionalHeap", "javaName": "topKNotionalHeap", "recv": "", "params": [{"name": "rawCSV", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}, {"name": "k", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "// Predefined structure:\ntype SymbolNotional struct {\n\tSymbol string\n\tTotal float64\n}", "python": "# Predefined structure:\nclass SymbolNotional:\n    def __init__(self, symbol: str = \"example\", total: float = 0.0):\n        self.symbol = symbol\n        self.total = total", "js": "// Predefined structure:\nclass SymbolNotional {\n  constructor(symbol = \"example\", total = 0.0) {\n    this.symbol = symbol;\n    this.total = total;\n  }\n}", "java": "// Predefined structure:\nclass SymbolNotional {\n    String symbol;\n    double total;\n    SymbolNotional() {}\n    SymbolNotional(String symbol, double total) {\n        this.symbol = symbol;\n        this.total = total;\n    }\n}"}, "signatures": {"go": "func TopKNotionalHeap(rawCSV string, k int) []SymbolNotional", "python": "def top_k_notional_heap(raw_csv: str, k: int) -> list[SymbolNotional]:", "js": "function topKNotionalHeap(rawCSV, k)", "java": "public SymbolNotional[] topKNotionalHeap(String rawCSV, int k)"}}, {"name": "TopKNotionalSort", "pyName": "top_k_notional_sort", "jsName": "topKNotionalSort", "javaName": "topKNotionalSort", "recv": "", "params": [{"name": "rawCSV", "goType": "string", "pyType": "str", "jsType": "string", "javaType": "String", "placeholder": "\"example\"", "placeholders": {"go": "\"example\"", "python": "\"example\"", "js": "\"example\"", "java": "\"example\""}}, {"name": "k", "goType": "int", "pyType": "int", "jsType": "number", "javaType": "int", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {"go": "// Predefined structure:\ntype SymbolNotional struct {\n\tSymbol string\n\tTotal float64\n}", "python": "# Predefined structure:\nclass SymbolNotional:\n    def __init__(self, symbol: str = \"example\", total: float = 0.0):\n        self.symbol = symbol\n        self.total = total", "js": "// Predefined structure:\nclass SymbolNotional {\n  constructor(symbol = \"example\", total = 0.0) {\n    this.symbol = symbol;\n    this.total = total;\n  }\n}", "java": "// Predefined structure:\nclass SymbolNotional {\n    String symbol;\n    double total;\n    SymbolNotional() {}\n    SymbolNotional(String symbol, double total) {\n        this.symbol = symbol;\n        this.total = total;\n    }\n}"}, "signatures": {"go": "func TopKNotionalSort(rawCSV string, k int) []SymbolNotional", "python": "def top_k_notional_sort(raw_csv: str, k: int) -> list[SymbolNotional]:", "js": "function topKNotionalSort(rawCSV, k)", "java": "public SymbolNotional[] topKNotionalSort(String rawCSV, int k)"}}];
+      let lang = 'go';
+      let funcIdx = 0;
+      const codeDrafts = {};
+
+      const langPills = document.getElementById('lang-pills');
+      const funcSel = document.getElementById('sig-func-select');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
+
+      function toSnake(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      }
+      function toCamel(s) {
+        return s ? s[0].toLowerCase() + s.slice(1) : s;
+      }
+      function paramNameForLang(p) {
+        if (lang === 'python') return toSnake(p.name);
+        if (lang === 'js' || lang === 'java') return toCamel(p.name);
+        return p.name;
+      }
+      function defaultStub(sig, l) {
+        const header = sig.signatures[l] || sig.signatures.go;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
+      }
+
+      function renderStudio() {
+        const sig = SIGS[funcIdx];
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
+          : 'No parameters';
+      }
+
+      funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      langPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        lang = btn.dataset.lang;
+        langPills.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        renderStudio();
+      });
+
+      if (funcSel) {
+        funcSel.addEventListener('change', () => {
+          funcIdx = Number(funcSel.value) || 0;
+          renderStudio();
+        });
+      }
+
+      resetFuncBtn.addEventListener('click', () => {
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      });
+
+      copyFuncBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => { copyFuncBtn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+
+      renderStudio();
+    })();
+  </script>
+  <script src="../../../../../assets/js/textarea-tab.js" defer></script>
+</body>
+</html>

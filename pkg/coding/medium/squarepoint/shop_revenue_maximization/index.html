@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Shop Revenue Maximization — Coding Practice</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/coding-question.css" />
+  <link rel="stylesheet" href="../../../../../assets/css/golang-syntax.css" />
+</head>
+<body>
+  <main>
+    <header class="q-header">
+      <h1>Shop Revenue Maximization</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/index.html">Portfolio</a>
+        <span class="sep">/</span>
+        <a href="../../../index.html">coding</a>
+        <span class="sep">/</span>
+        <a href="../../index.html">medium</a>
+        <span class="sep">/</span>
+        <span>squarepoint</span>
+        <span class="sep">/</span>
+        <strong>shop_revenue_maximization</strong>
+      </nav>
+    </header>
+
+    <div class="q-meta">
+      <div class="badges"><span class="badge badge-level badge-medium">MEDIUM</span><span class="badge badge-num">LC-1648 pattern</span><span class="badge badge-company">squarepoint</span></div>
+      
+    </div>
+
+    <article id="readme-content">
+      <h2>Problem</h2>
+      <p>A shop has <code>n</code> item types with inventory counts <code>quantity[i]</code>. There are <code>m</code> customers, each buying <strong>1 unit</strong> of any available item. The selling price equals that item's <strong>current remaining quantity</strong> (after each sale, its remaining count decreases by <code>1</code>). Return the <strong>maximum total revenue</strong> after serving all <code>m</code> customers.</p>
+      <ul>
+        <li><strong>Example 1:</strong> <code>quantity = [2, 3, 5]</code>, <code>m = 4</code> → <code>15</code> (sell <code>5 + 4 + 3 + 3</code>)</li>
+        <li><strong>Example 2:</strong> <code>quantity = [1, 2, 4]</code>, <code>m = 4</code> → <code>11</code> (sell <code>4 + 3 + 2 + 2</code>)</li>
+        <li><strong>Constraints:</strong> <code>1 &lt;= n &lt;= 10^5</code>, <code>1 &lt;= quantity[i] &lt;= 10^5</code> (or up to <code>10^9</code> in LC-1648), <code>1 &lt;= m &lt;= sum(quantity)</code>.</li>
+      </ul>
+
+      
+        <section class="mnemonic-section"><h2>解題口訣（Binary Search on Threshold <code>T</code>）</h2>
+        <blockquote>
+          <p><strong>口訣：找 <code>max sum &lt;= M</code></strong> —— 題目只給顧客數 <code>M</code>，沒給價格門檻 <code>T</code>；用 Binary Search <strong>反推最低切刀高度 <code>T</code></strong>，使得「所有嚴格高於 <code>T</code> 的總賣出件數」<strong><code>&lt;= M</code></strong>（不超過 <code>M</code> 下的最大總件數）。</p>
+        </blockquote>
+        <p>找到 <code>T</code> 後：<strong>① 最後一次 <code>O(n)</code> 迴圈用梯形公式收割所有 <code>&gt; T</code> 的件數</strong> → <strong>② 剩下的缺口 <code>(M - sold) × T</code> 全部補價格 <code>T</code>。</strong></p>
+      
+
+      
+
+      </section><section class="sig-studio" id="sig-studio">
+      <div class="sig-header">
+        <div class="sig-title-row">
+          <strong>Function &amp; Parameters</strong>
+          <select class="sig-func-select" id="sig-func-select" aria-label="Select function"><option value="0">MaxRevenueBinarySearch</option><option value="1">MaxRevenueHeap</option></select>
+        </div>
+        <div class="lang-pills" id="lang-pills">
+          <button type="button" class="lang-pill on" data-lang="go">Go</button>
+          <button type="button" class="lang-pill" data-lang="python">Python</button>
+          <button type="button" class="lang-pill" data-lang="js">JS</button>
+          <button type="button" class="lang-pill" data-lang="java">Java</button>
+        </div>
+      </div>
+
+      <div class="func-field">
+        <div class="field-toolbar">
+          <span class="field-label">Function</span>
+          <div class="field-actions">
+            <button type="button" class="copy-btn" id="reset-func-btn">Reset</button>
+            <button type="button" class="copy-btn" id="copy-func-btn">Copy</button>
+          </div>
+        </div>
+        <textarea id="func-editor" rows="25" spellcheck="false"></textarea>
+      </div>
+
+      <div class="io-grid">
+        <label class="io-field">
+          <span class="field-label">Input</span>
+          <textarea id="io-input" rows="2" spellcheck="false"></textarea>
+        </label>
+        <label class="io-field">
+          <span class="field-label">Output</span>
+          <textarea id="io-output" rows="2" spellcheck="false" placeholder="Expected output"></textarea>
+        </label>
+      </div>
+    </section><h2>Approach Comparison</h2>
+      <table>
+        <thead>
+          <tr><th>Approach</th><th>核心概念</th><th>Time</th><th>Space</th><th>適用情境</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Binary Search on <code>T</code> + Trapezoid Sum</strong></td>
+            <td>把「展開排序取後 <code>m</code> 大」改成不分配記憶體的二分搜門檻 <code>T</code>，單次加總</td>
+            <td><code>O(n log maxQ)</code></td>
+            <td><code>O(1)</code></td>
+            <td><strong>首選</strong>（<code>m</code> 高達 <code>10^9</code> 依然只要約 30 輪）</td>
+          </tr>
+          <tr>
+            <td><strong>Max-Heap (Greedy)</strong></td>
+            <td>每次彈出目前最大庫存賣 1 件，再把 <code>q - 1</code> 塞回堆裡</td>
+            <td><code>O(n + m log n)</code></td>
+            <td><code>O(n)</code></td>
+            <td><code>m</code> 小（<code>&lt;= 10^5</code>）時好寫、直覺</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>核心觀念拆解</h2>
+      <h3>1. 什麼是 <code>T</code>？（水平切刀高度）</h3>
+      <p>把 <code>quantity = [2, 3, 5]</code> 想像成三疊高度分別為 <code>2, 3, 5</code> 的積木。<strong>題目只給你顧客數 <code>M</code>，沒有給你 <code>T</code></strong>——所以我們用 Binary Search 在 <code>[0, max(quantity)]</code> 之間「猜」出最低的一刀 <code>T</code>：</p>
+      <ul>
+        <li><strong>高於 <code>T</code></strong>（價錢 <code>q, q-1, ..., T+1</code>）：<strong>全部賣光</strong>。</li>
+        <li><strong>等於 <code>T</code></strong>（價錢 <code>T</code>）：<strong>只賣缺口 <code>M - sold</code> 件</strong>。</li>
+        <li><strong>低於 <code>T</code></strong>：<strong>完全不賣</strong>。</li>
+      </ul>
+      <p>每切一刀 <code>mid</code> 時<strong>不需要算金額</strong>，只要掃一次 <code>quantity</code> 算嚴格 <code>&gt; mid</code> 的總件數 <code>countAbove += max(0, q - mid)</code> 去跟 <code>M</code> 比大小：</p>
+      <ul>
+        <li><code>countAbove &lt;= M</code> → 沒超過 <code>M</code>，記錄並試著切更低（<code>hi = mid</code>）。</li>
+        <li><code>countAbove &gt; M</code> → 超過 <code>M</code>（切太低了），必須把刀抬高（<code>lo = mid + 1</code>）。</li>
+      </ul>
+
+      <div class="callout-note">
+        <strong>為什麼可以用梯形公式？梯形不是單斜率的直線嗎？</strong>
+        <p>沒錯！而且這個公式是對<strong>「單一品類 <code>q</code>」個別套用</strong>，不是套在整個陣列上。對單一品類 <code>q</code> 而言，每次賣 1 件價格就<strong>固定減 1</strong>（<code>q, q-1, ..., T+1</code>），公差固定為 <code>-1</code>，就是一條斜率 <code>-1</code> 的標準等差級數（梯形）：</p>
+        <p><code>rev += (首項 + 末項) × 項數 / 2 = (q + T + 1) × (q - T) / 2</code></p>
+        <p>例如 <code>q = 5, T = 2</code>：實際賣 <code>5 + 4 + 3 = 12</code>；套公式 <code>(5 + 2 + 1) × (5 - 2) / 2 = 12</code>。</p>
+      </div>
+
+      <h2>Trace: <code>quantity = [2, 3, 5]</code>（比較 <code>M = 4</code> 與 <code>M = 5</code>）</h2>
+      <ul>
+        <li><code>T = 3</code> → <code>countAbove = 0 + 0 + 2 = 2</code> 件</li>
+        <li><code>T = 2</code> → <code>countAbove = 0 + 1 + 3 = 4</code> 件 *(價錢 <code>3</code> 與 <code>5, 4, 3</code>)*</li>
+        <li><code>T = 1</code> → <code>countAbove = 1 + 2 + 4 = 7</code> 件</li>
+      </ul>
+      <table>
+        <thead>
+          <tr><th>顧客數 <code>M</code></th><th>最小合法 <code>T</code></th><th>高於 <code>T</code>（梯形加總）</th><th>缺口補賣 <code>(M - sold) × T</code></th><th>總收益</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>M = 4</code></td>
+            <td class="hi"><code>2</code></td>
+            <td><code>sold = 4</code>, <code>rev = 3 + 12 = 15</code></td>
+            <td><code>0 × 2 = 0</code></td>
+            <td class="hi"><code>15</code></td>
+          </tr>
+          <tr>
+            <td><code>M = 5</code></td>
+            <td class="hi"><code>2</code></td>
+            <td><code>sold = 4</code>, <code>rev = 15</code></td>
+            <td><code>1 × 2 = 2</code> *(補拿 1 件價錢 <code>2</code>)*</td>
+            <td class="hi"><code>17</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Edge Cases</h2>
+      <ul>
+        <li><strong>溢位（Overflow）：</strong>務必全程使用 <code>int64</code>（<code>q * q / 2</code> 單項就可能爆 <code>int32</code>）。</li>
+        <li><strong>嚴格 <code>&gt; mid</code> 而非 <code>&gt;= mid</code>：</strong>二分搜內用嚴格 <code>&gt; mid</code> 找 <code>countAbove &lt;= M</code> 的最小 <code>T</code>，才能確保高於 <code>T</code> 的部分不超賣、剩餘缺口全部統一單價 <code>T</code>，最不易寫出 off-by-one。</li>
+        <li><strong><code>m &lt;= 0</code> 或空陣列：</strong>直接回傳 <code>0</code>。</li>
+        <li><strong>賣完所有存貨（<code>m == sum(quantity)</code>）：</strong>二分搜收斂在 <code>T = 0</code>，梯形公式直接把全部 <code>q*(q+1)/2</code> 加總。</li>
+      </ul>
+    </article>
+
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">shop_revenue_maximization.go</button><button type="button" class="code-tab" data-tab="file-1">main.go</button><button type="button" class="code-tab" data-tab="file-2">shop_revenue_maximization_test.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">shop_revenue_maximization.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;container/heap&quot;</span>
+
+<span class="c1">// MaxRevenueBinarySearch [Binary Search on Answer + Trapezoid Sum] returns the</span>
+<span class="c1">// maximum revenue from serving m customers when each sale of item i yields its</span>
+<span class="c1">// current remaining quantity (which then decrements by 1).</span>
+<span class="c1">//</span>
+<span class="c1">// Core invariant:</span>
+<span class="c1">//   - Binary search finds the smallest cutting threshold T in [0, max(quantity)]</span>
+<span class="c1">//     such that countAbove(T) = sum(max(0, q - T)) &lt;= m.</span>
+<span class="c1">//   - Every unit strictly above T is sold: for each item q &gt; T, its prices form</span>
+<span class="c1">//     an arithmetic progression q, q-1, ..., T+1 whose sum is (q+T+1)*(q-T)/2.</span>
+<span class="c1">//   - Any remaining (m - sold) sales must all occur at price T.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(n log maxQ), Space: O(1).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">MaxRevenueBinarySearch</span><span class="p">(</span><span class="nx">quantity</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="kt">int64</span><span class="p">)</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">quantity</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">maxQ</span><span class="w"> </span><span class="kt">int64</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">quantity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">q</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">maxQ</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">maxQ</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">q</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">lo</span><span class="p">,</span><span class="w"> </span><span class="nx">hi</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">maxQ</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">lo</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">hi</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">mid</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lo</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="nx">hi</span><span class="o">-</span><span class="nx">lo</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span>
+<span class="w">		</span><span class="kd">var</span><span class="w"> </span><span class="nx">countAbove</span><span class="w"> </span><span class="kt">int64</span>
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">quantity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">q</span><span class="p">)</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">mid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">countAbove</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">q</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">mid</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">countAbove</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">hi</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">mid</span>
+<span class="w">		</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">lo</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">mid</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">t</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">lo</span>
+
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">rev</span><span class="p">,</span><span class="w"> </span><span class="nx">sold</span><span class="w"> </span><span class="kt">int64</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">quantity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">qv</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">q</span><span class="p">)</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">qv</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">cnt</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">qv</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">t</span>
+<span class="w">			</span><span class="nx">sold</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">cnt</span>
+<span class="w">			</span><span class="nx">rev</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="nx">qv</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">cnt</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">sold</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">rev</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="nx">m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">sold</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">t</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">rev</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">intMaxHeap</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">intMaxHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w">           </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">intMaxHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Less</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="nx">intMaxHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Swap</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="nx">j</span><span class="w"> </span><span class="kt">int</span><span class="p">)</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">j</span><span class="p">],</span><span class="w"> </span><span class="nx">h</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">intMaxHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Push</span><span class="p">(</span><span class="nx">x</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="o">*</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">.(</span><span class="kt">int</span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><span class="o">*</span><span class="nx">intMaxHeap</span><span class="p">)</span><span class="w"> </span><span class="nx">Pop</span><span class="p">()</span><span class="w"> </span><span class="kt">any</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">old</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">*</span><span class="nx">h</span>
+<span class="w">	</span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">old</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">old</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="o">*</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">old</span><span class="p">[:</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">x</span>
+<span class="p">}</span>
+
+<span class="c1">// MaxRevenueHeap [Max-Heap / Greedy] repeatedly pops the item with the highest</span>
+<span class="c1">// remaining quantity, sells 1 unit, and pushes q-1 back if positive.</span>
+<span class="c1">// Clear and intuitive when m is small; prefer MaxRevenueBinarySearch for large m.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(n + m log n), Space: O(n).</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">MaxRevenueHeap</span><span class="p">(</span><span class="nx">quantity</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="kt">int64</span><span class="p">)</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">quantity</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">h</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="nx">intMaxHeap</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">quantity</span><span class="p">))</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">quantity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">h</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Init</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">)</span>
+
+<span class="w">	</span><span class="kd">var</span><span class="w"> </span><span class="nx">rev</span><span class="w"> </span><span class="kt">int64</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">m</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">Len</span><span class="p">()</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">top</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">heap</span><span class="p">.</span><span class="nx">Pop</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">).(</span><span class="kt">int</span><span class="p">)</span>
+<span class="w">		</span><span class="nx">rev</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">int64</span><span class="p">(</span><span class="nx">top</span><span class="p">)</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="nx">top</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">heap</span><span class="p">.</span><span class="nx">Push</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">top</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="w">		</span><span class="p">}</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">rev</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">Example_integration</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="c1">// Example_integration demonstrates Binary Search on Answer and Max-Heap on Shop Revenue Maximization.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">Example_integration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[2,3,5], m=4:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">MaxRevenueBinarySearch</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="nx">MaxRevenueHeap</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="mi">4</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[2,3,5], m=5:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">MaxRevenueBinarySearch</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="nx">MaxRevenueHeap</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span>
+<span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nx">Println</span><span class="p">(</span><span class="s">&quot;[1,2,4], m=4:&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">MaxRevenueBinarySearch</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">},</span><span class="w"> </span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="nx">MaxRevenueHeap</span><span class="p">([]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">},</span><span class="w"> </span><span class="mi">4</span><span class="p">))</span>
+
+<span class="w">	</span><span class="c1">// Output:</span>
+<span class="w">	</span><span class="c1">// [2,3,5], m=4: 15 15</span>
+<span class="w">	</span><span class="c1">// [2,3,5], m=5: 17 17</span>
+<span class="w">	</span><span class="c1">// [1,2,4], m=4: 11 11</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">shop_revenue_maximization_test.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;testing&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestMaxRevenue</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">tests</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">name</span><span class="w">     </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">quantity</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="w">		</span><span class="nx">m</span><span class="w">        </span><span class="kt">int64</span>
+<span class="w">		</span><span class="nx">want</span><span class="w">     </span><span class="kt">int64</span>
+<span class="w">	</span><span class="p">}{</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;exact cut m=4&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">m</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;partial T layer m=5&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">m</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;example [1,2,4] m=4&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">},</span><span class="w"> </span><span class="nx">m</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">11</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;sell entire inventory&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">m</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">24</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;single item partial&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">m</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;zero customers&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">m</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">tests</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">MaxRevenueBinarySearch</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">quantity</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">m</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;MaxRevenueBinarySearch(%v, %d) = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">quantity</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">m</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">MaxRevenueHeap</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">quantity</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">m</span><span class="p">);</span><span class="w"> </span><span class="nx">got</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;MaxRevenueHeap(%v, %d) = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">quantity</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">m</span><span class="p">,</span><span class="w"> </span><span class="nx">got</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">})</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div></div></div></section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.code-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-target');
+        const panel = document.getElementById(id);
+        const pre = panel ? panel.querySelector('pre') : null;
+        if (!pre) return;
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const SIGS = [{"name": "MaxRevenueBinarySearch", "pyName": "max_revenue_binary_search", "jsName": "maxRevenueBinarySearch", "javaName": "maxRevenueBinarySearch", "recv": "", "params": [{"name": "quantity", "goType": "[]int", "pyType": "list[int]", "jsType": "number[]", "javaType": "int[]", "placeholder": "[1, 2, 3]", "placeholders": {"go": "[1, 2, 3]", "python": "[1, 2, 3]", "js": "[1, 2, 3]", "java": "new int[]{1, 2, 3}"}}, {"name": "m", "goType": "int64", "pyType": "int", "jsType": "number", "javaType": "long", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {}, "signatures": {"go": "func MaxRevenueBinarySearch(quantity []int, m int64) int64", "python": "def max_revenue_binary_search(quantity: list[int], m: int) -> int:", "js": "function maxRevenueBinarySearch(quantity, m)", "java": "public long maxRevenueBinarySearch(int[] quantity, long m)"}}, {"name": "MaxRevenueHeap", "pyName": "max_revenue_heap", "jsName": "maxRevenueHeap", "javaName": "maxRevenueHeap", "recv": "", "params": [{"name": "quantity", "goType": "[]int", "pyType": "list[int]", "jsType": "number[]", "javaType": "int[]", "placeholder": "[1, 2, 3]", "placeholders": {"go": "[1, 2, 3]", "python": "[1, 2, 3]", "js": "[1, 2, 3]", "java": "new int[]{1, 2, 3}"}}, {"name": "m", "goType": "int64", "pyType": "int", "jsType": "number", "javaType": "long", "placeholder": "0", "placeholders": {"go": "0", "python": "0", "js": "0", "java": "0"}}], "typeDefs": {}, "signatures": {"go": "func MaxRevenueHeap(quantity []int, m int64) int64", "python": "def max_revenue_heap(quantity: list[int], m: int) -> int:", "js": "function maxRevenueHeap(quantity, m)", "java": "public long maxRevenueHeap(int[] quantity, long m)"}}];
+      let lang = 'go';
+      let funcIdx = 0;
+      const codeDrafts = {};
+
+      const langPills = document.getElementById('lang-pills');
+      const funcSel = document.getElementById('sig-func-select');
+      const funcEditor = document.getElementById('func-editor');
+      const ioInput = document.getElementById('io-input');
+      const copyFuncBtn = document.getElementById('copy-func-btn');
+      const resetFuncBtn = document.getElementById('reset-func-btn');
+
+      function toSnake(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      }
+      function toCamel(s) {
+        return s ? s[0].toLowerCase() + s.slice(1) : s;
+      }
+      function paramNameForLang(p) {
+        if (lang === 'python') return toSnake(p.name);
+        if (lang === 'js' || lang === 'java') return toCamel(p.name);
+        return p.name;
+      }
+      function defaultStub(sig, l) {
+        const header = sig.signatures[l] || sig.signatures.go;
+        const typePrefix = (sig.typeDefs && sig.typeDefs[l]) ? `${sig.typeDefs[l]}\n\n` : '';
+        if (l === 'python') return `${typePrefix}${header}\n    pass`;
+        if (l === 'go') return `${typePrefix}${header} {\n\t\n}`;
+        if (l === 'js') return `${typePrefix}${header} {\n  \n}`;
+        return `${typePrefix}${header} {\n    \n}`;
+      }
+
+      function renderStudio() {
+        const sig = SIGS[funcIdx];
+        const key = funcIdx + ':' + lang;
+        funcEditor.value = codeDrafts[key] ?? defaultStub(sig, lang);
+        ioInput.placeholder = sig.params.length
+          ? sig.params.map((p) => `${paramNameForLang(p)} = ${(p.placeholders && p.placeholders[lang]) || p.placeholder}`).join(', ')
+          : 'No parameters';
+      }
+
+      funcEditor.addEventListener('input', () => {
+        codeDrafts[funcIdx + ':' + lang] = funcEditor.value;
+      });
+
+      langPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        lang = btn.dataset.lang;
+        langPills.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+        renderStudio();
+      });
+
+      if (funcSel) {
+        funcSel.addEventListener('change', () => {
+          funcIdx = Number(funcSel.value) || 0;
+          renderStudio();
+        });
+      }
+
+      resetFuncBtn.addEventListener('click', () => {
+        delete codeDrafts[funcIdx + ':' + lang];
+        renderStudio();
+      });
+
+      copyFuncBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(funcEditor.value);
+          const orig = copyFuncBtn.textContent;
+          copyFuncBtn.textContent = 'Copied!';
+          setTimeout(() => { copyFuncBtn.textContent = orig; }, 1400);
+        } catch (_) {}
+      });
+
+      renderStudio();
+    })();
+  </script>
+  <script src="../../../../../assets/js/textarea-tab.js" defer></script>
+</body>
+</html>
