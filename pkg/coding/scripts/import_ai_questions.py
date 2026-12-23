@@ -2,12 +2,12 @@
 """
 Import AI engineering interview questions from
 https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise
-into pkg/ai/ as content-addressed Markdown files.
+into pkg/career-roadmap/ai/docs/ as content-addressed HTML pages.
 
 Subcommands:
-  download  Fetch raw README at pinned commit, snapshot to pkg/ai/_import/.
-  parse     Read snapshot, emit pkg/ai/_import/questions.jsonl.
-  write     Generate pkg/ai/<topic>/*.md + per-topic README.
+  download  Fetch raw README at pinned commit, snapshot to docs/_import/.
+  parse     Read snapshot, emit docs/_import/questions.jsonl.
+  write     Add new <topic>/*.html pages, then refresh by-company, terminology and indexes.
   verify    Structural + content integrity checks.
   all       download + parse + write + verify in one shot.
 
@@ -34,6 +34,10 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
+
+import yaml
+
+from ai_question_page import parse_question_page, render_page
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PKG_AI = REPO_ROOT.parent / "career-roadmap" / "ai" / "docs"
@@ -517,7 +521,8 @@ def build_file_records(records: list[dict]) -> list[FileRecord]:
 
 
 def write_files(records: list[FileRecord], source_sha256: str) -> list[Path]:
-    """Write all per-question files + per-topic READMEs. Returns list of paths."""
+    """Write pages for new questions. Existing pages are kept, since they may hold
+    hand-written answers. Returns the paths written."""
     today = dt.date.today().isoformat()
     source_url = SOURCE_REPO_URL
     paths: list[Path] = []
@@ -533,66 +538,15 @@ def write_files(records: list[FileRecord], source_sha256: str) -> list[Path]:
     for topic_slug, frs in by_topic.items():
         topic_dir = PKG_AI / topic_slug
         topic_dir.mkdir(parents=True, exist_ok=True)
-        # Sort within: most-asked first, then alphabetical.
-        frs.sort(key=lambda f: (-len(f.asks), f.slug))
-
         for fr in frs:
-            filename = f"{fr.slug}-{fr.sha6}.md"
-            file_path = topic_dir / filename
+            file_path = topic_dir / f"{fr.slug}-{fr.sha6}.html"
+            if file_path.exists():
+                continue
             content = render_question_file(fr, source_sha256, today, source_url)
             file_path.write_text(content, encoding="utf-8")
             paths.append(file_path)
 
-        # Per-topic README.
-        readme = topic_dir / "README.md"
-        readme.write_text(render_topic_readme(topic_slug, frs, source_sha256, today, source_url), encoding="utf-8")
-        paths.append(readme)
-
     return paths
-
-
-def _yaml_load(block: str) -> dict:
-    """Minimal YAML loader for the simple schema we emit.
-
-    Supports: scalar key/value (string, int, quoted string), and inline list
-    `[a, b, "c d"]`. We only ever emit scalar values plus a single inline list,
-    so this is enough for round-tripping our own frontmatter.
-    """
-    out: dict = {}
-    for raw in block.splitlines():
-        line = raw.rstrip()
-        if not line or line.startswith("#"):
-            continue
-        m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*):\s*(.*?)\s*$", line)
-        if not m:
-            raise ValueError(f"unparseable YAML line: {raw!r}")
-        key, rest = m.group(1), m.group(2)
-        if rest == "":
-            out[key] = None
-            continue
-        # Inline list?
-        if rest.startswith("[") and rest.endswith("]"):
-            inner = rest[1:-1].strip()
-            items: list = []
-            if inner:
-                # Split on `, ` but respect quoted commas.
-                for tok in re.findall(r'"[^"]*"|[^,]+', inner):
-                    tok = tok.strip()
-                    if not tok:
-                        continue
-                    if tok.startswith('"') and tok.endswith('"'):
-                        items.append(tok[1:-1].replace('\\"', '"'))
-                    else:
-                        items.append(tok)
-            out[key] = items
-            continue
-        # Quoted string?
-        if rest.startswith('"') and rest.endswith('"'):
-            out[key] = rest[1:-1].replace('\\"', '"')
-            continue
-        # Bareword / number.
-        out[key] = rest
-    return out
 
 
 def yaml_quote(s: str) -> str:
@@ -615,8 +569,7 @@ def render_question_file(fr: FileRecord, source_sha256: str, today: str, source_
 
     source_section = "; ".join(sorted({app["topic_heading"] for app in fr.appearances}))
 
-    front = [
-        "---",
+    frontmatter = "\n".join([
         f"id: {fr.topic}-{fr.slug}-{fr.sha6}",
         f"topic: {fr.topic}",
         f"title: {yaml_quote(fr.title)}",
@@ -627,8 +580,8 @@ def render_question_file(fr: FileRecord, source_sha256: str, today: str, source_
         f"source_commit: {SOURCE_COMMIT}",
         f"source_sha256: {source_sha256}",
         f"source_synced_at: {today}",
-        "---",
-        "",
+    ])
+    front = [
         f"# {fr.title}",
         "",
         "## Question",
@@ -660,35 +613,9 @@ def render_question_file(fr: FileRecord, source_sha256: str, today: str, source_
     front.append("")
     front.append(f"- {SOURCE_PAGE_URL}")
     front.append(f"- Raw permalink: {source_url}")
-    front.append(f"- Local snapshot: `pkg/ai/_import/source_README.{SOURCE_COMMIT}.md` line {fr.first_line}-{fr.last_line}")
+    front.append(f"- Local snapshot: `pkg/career-roadmap/ai/docs/_import/source_README.{SOURCE_COMMIT}.md` line {fr.first_line}-{fr.last_line}")
     front.append("")
-    return "\n".join(front)
-
-
-def render_topic_readme(topic_slug: str, frs: list[FileRecord], source_sha256: str, today: str, source_url: str) -> str:
-    heading = TOPIC_HEADING_BY_DIR[topic_slug]
-    rows = []
-    for fr in frs:
-        filename = f"{fr.slug}-{fr.sha6}.md"
-        asks_display = ", ".join(c for c in fr.asks) or "—"
-        title = fr.title.replace("|", "\\|")
-        rows.append(f"| [{title}]({filename}) | {asks_display} |")
-    table = "\n".join(rows) if rows else "_(no questions parsed for this topic yet)_"
-
-    return (
-        "---\n"
-        f"topic: {topic_slug}\n"
-        f"question_count: {len(frs)}\n"
-        f"source_commit: {SOURCE_COMMIT}\n"
-        f"source_synced_at: {today}\n"
-        "---\n"
-        "\n"
-        f"# {heading}\n"
-        "\n"
-        "| Question | Asked at |\n"
-        "| --- | --- |\n"
-        f"{table}\n"
-    )
+    return render_page(fr.title, "\n".join(front), "../../../../../", frontmatter)
 
 
 TOPIC_CHINESE: dict[str, str] = {
@@ -708,58 +635,7 @@ TOPIC_CHINESE: dict[str, str] = {
 }
 
 
-def render_master_readme(records: list[FileRecord], source_sha256: str, today: str, source_url: str) -> str:
-    by_topic: dict[str, list[FileRecord]] = defaultdict(list)
-    for fr in records:
-        by_topic[fr.topic].append(fr)
-
-    rows = []
-    rows_zh = []
-    total = 0
-    for idx, (slug, heading) in enumerate(TOPICS, start=1):
-        n = len(by_topic.get(slug, []))
-        total += n
-        # Companies that appear in this topic.
-        companies = sorted({c for fr in by_topic.get(slug, []) for c in fr.asks})
-        company_cell = ", ".join(companies) if companies else "—"
-        rows.append(f"| {idx} | [{heading}]({slug}/README.md) | {n} | {company_cell} |")
-        rows_zh.append(f"| {idx} | [{heading}]({slug}/README.md) | {TOPIC_CHINESE.get(slug, '')} |")
-
-    return (
-        "---\n"
-        f"total_topics: 13\n"
-        f"total_questions: {total}\n"
-        f"source_repo: pallavi-shekhar/ai-engineering-interview-questions-company-wise\n"
-        f"source_commit: {SOURCE_COMMIT}\n"
-        f"source_sha256: {source_sha256}\n"
-        f"source_synced_at: {today}\n"
-        "---\n"
-        "\n"
-        "# AI Engineering Interview Questions\n"
-        "\n"
-        f"Mirror of [{SOURCE_PAGE_URL}]({SOURCE_PAGE_URL}) at commit `{SOURCE_COMMIT[:10]}`.\n"
-        "\n"
-        "## Topics / 主題\n"
-        "\n"
-        "| # | Topic / 主題 | Questions | Companies |\n"
-        "| --- | --- | --- | --- |\n"
-        f"{chr(10).join(rows)}\n"
-        "\n"
-        "## 主題中文說明 / Topic Summaries in Chinese\n"
-        "\n"
-        "| # | Topic / 主題 | 中文說明 |\n"
-        "| --- | --- | --- |\n"
-        f"{chr(10).join(rows_zh)}\n"
-        "\n"
-        "## Navigation\n"
-        "\n"
-        "- [`by-company.md`](by-company.md) — reverse index: which companies ask in which topics\n"
-        "- [`terminology.md`](terminology.md) — frontmatter schema, slug rules, source attribution\n"
-        f"- Source: [{SOURCE_PAGE_URL}]({SOURCE_PAGE_URL})\n"
-    )
-
-
-def render_by_company(records: list[FileRecord], source_sha256: str, today: str, source_url: str) -> str:
+def render_by_company(records: list[FileRecord], today: str) -> str:
     by_company: dict[str, set[str]] = defaultdict(set)
     by_company_count: dict[str, int] = defaultdict(int)
     for fr in records:
@@ -772,49 +648,49 @@ def render_by_company(records: list[FileRecord], source_sha256: str, today: str,
     rows = []
     for slug, topics in sorted(by_company.items(), key=lambda kv: -kv[0].count("a")):
         topic_links = ", ".join(
-            f"[{TOPIC_HEADING_BY_DIR[t]}]({t}/README.md)" for t in sorted(topics)
+            f"[{TOPIC_HEADING_BY_DIR[t]}]({t}/index.html)" for t in sorted(topics)
         )
         rows.append(f"| {slug} | {by_company_count[slug]} | {topic_links} |")
 
-    return (
-        "---\n"
+    frontmatter = (
         f"total_companies: {len(by_company)}\n"
         f"source_commit: {SOURCE_COMMIT}\n"
-        f"source_synced_at: {today}\n"
-        "---\n"
-        "\n"
+        f"source_synced_at: {today}"
+    )
+    body = (
         "# By Company\n"
         "\n"
-        f"Reverse index: which companies ask questions in which topics. Generated from `pkg/ai/<topic>/*.md` frontmatter `asked_at`.\n"
+        f"Reverse index: which companies ask questions in which topics. Generated from `<topic>/*.html` frontmatter `asked_at`.\n"
         "\n"
         "| Company | Question count | Topics |\n"
         "| --- | --- | --- |\n"
         f"{chr(10).join(rows) if rows else '_(no company data parsed yet)_'}\n"
     )
+    return render_page("By Company", body, "../../../../", frontmatter)
 
 
 def render_terminology() -> str:
-    return (
-        "# Terminology — `pkg/ai/`\n"
+    body = (
+        "# Terminology — `pkg/career-roadmap/ai/docs/`\n"
         "\n"
         "Frontmatter schema and naming rules for the AI engineering interview question mirror.\n"
         "\n"
         "## File layout\n"
         "\n"
         "```\n"
-        "pkg/ai/\n"
-        "├── README.md                  master index\n"
-        "├── by-company.md              reverse company→topic index\n"
-        "├── terminology.md             this file\n"
+        "pkg/career-roadmap/ai/docs/\n"
+        "├── index.html                 master index\n"
+        "├── by-company.html            reverse company→topic index\n"
+        "├── terminology.html           this file\n"
         "├── <topic-slug>/              13 topic directories\n"
-        "│   ├── README.md              per-topic index\n"
-        "│   └── <slug>-<sha1[6]>.md    one file per question\n"
+        "│   ├── index.html             per-topic index\n"
+        "│   └── <slug>-<sha1[6]>.html  one file per question\n"
         "└── _import/                   audit trail (frozen snapshot, parse log)\n"
         "```\n"
         "\n"
         "## Filename\n"
         "\n"
-        "`<slug>-<sha1[6]>.md` where:\n"
+        "`<slug>-<sha1[6]>.html` where:\n"
         "\n"
         "- `<slug>` = kebab-case from the question's first meaningful clause, max 6 tokens, stopwords stripped (`explain`, `what is`, `how do you`, etc.)\n"
         "- `<sha1[6]>` = first 6 hex chars of `sha1(question_text)`; guarantees uniqueness even when two questions share a slug\n"
@@ -856,10 +732,11 @@ def render_terminology() -> str:
         "\n"
         f"- Source repo: <{SOURCE_PAGE_URL}>\n"
         f"- Pinned commit: `{SOURCE_COMMIT}`\n"
-        "- Local snapshot: `pkg/ai/_import/source_README.<sha>.md`\n"
+        "- Local snapshot: `_import/source_README.<sha>.md`\n"
         "\n"
-        "Re-import via `python3 scripts/import_ai_questions.py all`.\n"
+        "Re-import via `python3 pkg/coding/scripts/import_ai_questions.py all`.\n"
     )
+    return render_page("Terminology — pkg/career-roadmap/ai/docs/", body, "../../../../")
 
 
 def verify() -> int:
@@ -875,79 +752,47 @@ def verify() -> int:
         print("\n".join(issues))
         return 1
 
-    files: list[Path] = sorted((PKG_AI).rglob("*.md"))
-    files = [p for p in files if "_import" not in p.parts]
-    # Question files live one level deep under a topic dir. Meta files
-    # (master README, by-company.md, terminology.md) live directly under
-    # pkg/ai/ and follow a different schema (or none).
-    topic_dirs_set = set(d.name for d in (PKG_AI).iterdir() if d.is_dir() and d.name in TOPIC_SLUGS)
-    question_files = [
-        p for p in files
-        if p.parent.name in topic_dirs_set and p.name != "README.md"
-    ]
-    meta_files = [p for p in files if p.parent == PKG_AI]
-
     # 1. Topic count = 13.
-    topic_dirs = [d for d in (PKG_AI).iterdir() if d.is_dir() and d.name in TOPIC_SLUGS]
+    topic_dirs = [d for d in PKG_AI.iterdir() if d.is_dir() and d.name in TOPIC_SLUGS]
+    question_files = sorted(
+        p for d in topic_dirs for p in d.glob("*.html") if p.name != "index.html"
+    )
     if len(topic_dirs) != 13:
         issues.append(f"expected 13 topic dirs, got {len(topic_dirs)}: {[d.name for d in topic_dirs]}")
 
-    # 2. No Go files under pkg/ai/.
+    # 2. No Go files under docs/.
     go_files = list(PKG_AI.rglob("*.go"))
     if go_files:
-        issues.append(f"pkg/ai/ must contain no .go files; found: {[str(g) for g in go_files]}")
+        issues.append(f"{PKG_AI} must contain no .go files; found: {[str(g) for g in go_files]}")
 
     # 3. Each question file has parseable YAML frontmatter.
     ids: set[str] = set()
     asked_at_total = 0
     frontmatter_failures = 0
     for qf in question_files:
-        text = qf.read_text(encoding="utf-8")
-        if not text.startswith("---\n"):
-            issues.append(f"{qf.relative_to(REPO_ROOT)}: missing frontmatter")
-            frontmatter_failures += 1
-            continue
         try:
-            end = text.index("\n---\n", 4)
-            fm_block = text[4:end]
-        except ValueError:
-            issues.append(f"{qf.relative_to(REPO_ROOT)}: unterminated frontmatter")
-            frontmatter_failures += 1
-            continue
-        try:
-            fm = _yaml_load(fm_block)
-        except Exception as e:
-            issues.append(f"{qf.relative_to(REPO_ROOT)}: YAML parse error: {e}")
+            fm, _ = parse_question_page(qf)
+        except (ValueError, yaml.YAMLError) as e:
+            issues.append(f"{qf.relative_to(PKG_AI)}: {e}")
             frontmatter_failures += 1
             continue
         for key in ("id", "topic", "title", "asked_at", "source_url",
                     "source_line", "source_commit", "source_sha256", "source_synced_at"):
             if key not in fm:
-                issues.append(f"{qf.relative_to(REPO_ROOT)}: missing frontmatter key '{key}'")
+                issues.append(f"{qf.relative_to(PKG_AI)}: missing frontmatter key '{key}'")
         if fm.get("id") in ids:
-            issues.append(f"{qf.relative_to(REPO_ROOT)}: duplicate id '{fm.get('id')}'")
+            issues.append(f"{qf.relative_to(PKG_AI)}: duplicate id '{fm.get('id')}'")
         ids.add(fm.get("id", ""))
         if isinstance(fm.get("asked_at"), list):
             asked_at_total += len(fm["asked_at"])
 
-    # 4. Topic README question_count matches directory.
+    # 4. Topic index lists every question page.
     for d in topic_dirs:
-        readme = d / "README.md"
-        if not readme.exists():
-            issues.append(f"{d.relative_to(REPO_ROOT)}: missing README.md")
-            continue
-        text = readme.read_text(encoding="utf-8")
-        try:
-            end = text.index("\n---\n", 4)
-            fm_block = text[4:end]
-            fm = _yaml_load(fm_block)
-            declared = int(fm.get("question_count", -1))
-        except Exception as e:
-            issues.append(f"{d.relative_to(REPO_ROOT)}: README frontmatter error: {e}")
-            continue
-        actual = len([p for p in d.iterdir() if p.suffix == ".md" and p.name != "README.md"])
-        if declared != actual:
-            issues.append(f"{d.relative_to(REPO_ROOT)}: question_count {declared} != {actual} on disk")
+        index = d / "index.html"
+        listed = index.read_text(encoding="utf-8").count('class="q-item"') if index.exists() else 0
+        actual = sum(1 for p in question_files if p.parent == d)
+        if listed != actual:
+            issues.append(f"{d.name}/index.html: lists {listed} questions, {actual} on disk")
 
     log_lines = [
         f"verify: snapshot={snapshot.name}",
@@ -976,7 +821,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("download", help="fetch source README")
     sub.add_parser("parse", help="parse snapshot → questions.jsonl")
-    sub.add_parser("write", help="write per-question files + per-topic READMEs + master + by-company + terminology")
+    sub.add_parser("write", help="add new question pages, then refresh by-company, terminology and indexes")
     sub.add_parser("verify", help="run integrity checks")
     sub.add_parser("all", help="download + parse + write + verify")
     args = parser.parse_args()
@@ -996,12 +841,14 @@ def main() -> int:
         records = load_jsonl(IMPORT_DIR / "questions.jsonl")
         file_records = build_file_records(records)
         written = write_files(file_records, source_sha256)
-        # Master + by-company + terminology.
         today = dt.date.today().isoformat()
-        (PKG_AI / "README.md").write_text(render_master_readme(file_records, source_sha256, today, SOURCE_REPO_URL), encoding="utf-8")
-        (PKG_AI / "by-company.md").write_text(render_by_company(file_records, source_sha256, today, SOURCE_REPO_URL), encoding="utf-8")
-        (PKG_AI / "terminology.md").write_text(render_terminology(), encoding="utf-8")
-        print(f"[write] {len(written)} files; {len(file_records)} question records")
+        (PKG_AI / "by-company.html").write_text(render_by_company(file_records, today), encoding="utf-8")
+        (PKG_AI / "terminology.html").write_text(render_terminology(), encoding="utf-8")
+        # Imported here because ai_index_builder reads the topic catalog from this module.
+        from ai_index_builder import generate_ai_indexes
+
+        chapters, total = generate_ai_indexes()
+        print(f"[write] {len(written)} new pages; {len(file_records)} source questions; index: {chapters} chapters, {total} questions")
     if args.cmd == "verify":
         return verify()
     if args.cmd == "all":

@@ -539,3 +539,31 @@ def extract_signatures(readme_body: str, qdir: Path | None = None) -> list[dict]
         if sigs:
             break
     return sigs
+
+
+def extract_signatures_from_go_files(qdir: Path) -> list[dict]:
+    """Extract exported top-level function/method signatures directly from qdir/*.go."""
+    lines: list[str] = []
+    for go_file in sorted(qdir.glob("*.go")):
+        if go_file.name == "main.go" or go_file.name.endswith("_test.go"):
+            continue
+        for raw_line in go_file.read_text(encoding="utf-8").splitlines():
+            if not raw_line.startswith("func "):
+                continue
+            sig_line = raw_line.split("{", 1)[0].strip()
+            fm = FUNC_RE.match(sig_line)
+            if not fm:
+                continue
+            recv, name, _, _ = fm.groups()
+            if not name or not name[0].isupper():
+                continue
+            if name.startswith(("Test", "Benchmark", "Example", "Fuzz")):
+                continue
+            if recv:
+                recv_type = _strip_type_modifiers(recv.split()[-1])
+                if not recv_type or not recv_type[0].isupper():
+                    continue
+            lines.append(sig_line)
+    if not lines:
+        return []
+    return extract_signatures(f"```go\n" + "\n".join(lines) + "\n```", qdir)

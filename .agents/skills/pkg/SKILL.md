@@ -25,11 +25,17 @@ description: Use when creating, updating, or reviewing any static HTML page unde
     | `skincare.css` | `pkg/skincare/` |
     | `golang-syntax.css` | 疊加用：含 Go 程式碼高亮 (`.highlight`, `.go-hl`) 的頁面，與主樣式表並用 |
 
-    - **新增頁面**：先找同類型既有頁面沿用其樣式表；沒有對應類型時用 `article.css`。
-    - **頁面專屬樣式**：只在樣式表沒有涵蓋時，於頁面 `<style>` 補最小差異，首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬；不得在頁面內重新宣告整組 `:root` 色票或複製樣式表內容。
-    - **同類頁面 3 頁以上共用的新樣式**：加進對應樣式表或新增 `assets/css/<domain>-<type>.css` (首行 `/* assets/css/<file>.css - <purpose> */`)，不在各頁複製。
-    - **禁止**在 CSS `/* ... */` 註解中寫入星號萬用字元路徑（如 `pkg/*/*`），其中的 `*/` 會提早閉合註解並導致後續整段 `:root` 色票被瀏覽器丟棄。
+  - **新增頁面**：先找同類型既有頁面沿用其樣式表；沒有對應類型時用 `article.css`。
+  - **頁面專屬樣式**：只在樣式表沒有涵蓋時，於頁面 `<style>` 補最小差異，首行以 `/* pkg/<domain>/<file>.html - <purpose> */` 標註歸屬；不得在頁面內重新宣告整組 `:root` 色票或複製樣式表內容。
+  - **同類頁面 3 頁以上共用的新樣式**：加進對應樣式表或新增 `assets/css/<domain>-<type>.css` (首行 `/* assets/css/<file>.css - <purpose> */`)，不在各頁複製。
+  - **禁止**在 CSS `/* ... */` 註解中寫入星號萬用字元路徑（如 `pkg/*/*`），其中的 `*/` 會提早閉合註解並導致後續整段 `:root` 色票被瀏覽器丟棄。
 - **鎖定淺色模式**：非豁免頁面的 `color-scheme: light;` 由共用樣式表宣告 (樣式表缺少時補進樣式表，而非各頁)；若頁面由外部生成器產出且內建深色主題開關，必須覆寫 `[data-theme=dark]`、`@media (prefers-color-scheme: dark)` 並將初始主題鎖為 `light`，避免系統深色模式套用黑底配深色 `--ink` 文字。
+- **共用腳本 (Shared Scripts)**：跨頁共用行為放在 [assets/js/](../../../assets/js/)，以相對路徑 `<script src="<../ 數量>assets/js/<file>.js" defer></script>` 引入，不在各頁複製 inline 邏輯。
+
+    | 腳本 | 適用情境 |
+    | --- | --- |
+    | `textarea-tab.js` | 含 `<textarea>` 的頁面：按 `Tab` 插入 4 個空白、`Shift+Tab` 反向退縮最多 4 個空白 (支援單行與多行選取，並觸發 `input` 事件；略過 `readonly` / `disabled` 與已有 `preventDefault()` 的頁面專屬處理) |
+
 - **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
 
 ### 1.1 樣式參考 (Style References)
