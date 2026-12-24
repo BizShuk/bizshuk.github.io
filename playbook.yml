@@ -1,0 +1,26 @@
+---
+# bizshuk 在 liva 的部署宣告. 容器定義由 service_* 變數經 inf 的 docker_service role 產生.
+#   --tags deploy          git pull -> config sync -> build + push -> recreate
+#   --tags config          只推設定
+#   --tags restart         同 image 同容器重啟
+#   --tags destroy         移除容器, 設定與資料保留
+# 名字與路由 (nginx, mDNS, tunnel) 手寫在 inf/hosts/liva, 所以這裡沒有 domain role.
+- name: Manage bizshuk on liva
+  hosts: liva
+  vars:
+    service_name: bizshuk
+    service_config_name: bizshuk.github.io   # 設定目錄沿用 repo 名
+    docker_compose_render: true
+    compose_file: "{{ docker_compose_render_dir }}/bizshuk.yml"
+    service_build_context: "{{ ansible_facts['env']['HOME'] }}/projects/product/bizshuk.github.io"
+    service_env_file: false
+    service_ports:
+      - "8329:8329"
+  roles:
+    - role: git_sync
+      vars:
+        git_repo_dir: "{{ service_build_context }}"
+      tags: [deploy]
+    - role: config_sync
+      tags: [deploy, config]
+    - role: docker_service         # --tags deploy / restart / destroy 由 role 自己選

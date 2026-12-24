@@ -18,7 +18,9 @@ bizshuk.github.io/
 ├── AGENTS.md
 ├── README.todo
 ├── assets/                 # 本地圖片與靜態資源
-├── config/                 # nginx 設定參考
+├── Dockerfile · .dockerignore  # 容器映像; .dockerignore 決定哪些檔案進網站
+├── playbook.yml · ansible.cfg  # liva 部署宣告 (service 名 bizshuk)
+├── config/                 # 容器的 nginx 設定
 ├── data/
 │   ├── gallery.json        # 作品集卡片資料來源
 │   └── params.json         # legacy metadata (未使用)
@@ -81,7 +83,7 @@ bizshuk.github.io/
 專案標準操作腳本定義於 `package.json`:
 
 - Build: `pnpm run build:pdf` (重新產出履歷 PDF; 其餘靜態頁面無建置步驟)
-- Deploy: 透過 GitHub Pages 直接託管靜態頁面 (無本機 dev server)
+- Deploy: `pnpm run deploy` 部署 `bizshuk` 容器到 liva (:8329, 設定目錄 `~/.config/bizshuk.github.io/`); push master 時由 pre-push hook 自動執行. GitHub Pages 另外直接託管同一份靜態頁面
 - Test: 未偵測到自動化測試設定 (Not detected)
 - Setup: `pnpm run run:setup` (執行 `scripts/run.sh` 建立本機設定目錄)
 
