@@ -137,6 +137,30 @@
 <li>組合 <span class="math-inline">$k$</span> 的極差 = 第 <span class="math-inline">$k$</span> 小 (0-indexed) 到第 <span class="math-inline">$k$</span> 大 (由前 4 大遞增排列取索引 <span class="math-inline">$k$</span>) 的差.</li>
 <li><span class="math-inline">$N \le 4$</span> 時全部改成同一值, 答案 0. 只需要前 4 小與前 4 大, 單遍掃描即可達成 <span class="math-inline">$O(N)$</span>, 不必整體排序.</li>
 </ol>
+<h3>Approach 1: 單趟掃描 (<code>SinglePassCollector</code>)</h3>
+<img alt="SinglePassCollector: 逐值更新最小 4 個與最大 4 個, 4 種方案得到 5" src="single_pass_collector.svg" />
+<ul>
+<li>修改一個值可以讓它等於任何留下的值, 效果等同<strong>移除</strong>它.</li>
+<li>最多移除 3 個, 新的最小值與最大值一定在最小 4 個與最大 4 個之中.</li>
+<li>例: 移除 <code>0, 1</code> 與 <code>14</code> 後剩 <code>5</code> 到 <code>10</code>, 振幅為 <code>5</code>.</li>
+</ul>
+<h3>Approach 2: 排序 (<code>SortingCollector</code>)</h3>
+<img alt="SortingCollector: 排序後 4 種保留範圍的振幅 6 6 5 8, 答案 5" src="sorting_collector.svg" />
+<ul>
+<li>排序後留下的值一定是連續一段, 只有 4 種移除方式.</li>
+<li>例: 4 種方式的振幅是 <code>6, 6, 5, 8</code>, 取最小的 <code>5</code>.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>SinglePassCollector</code></th><th><code>SortingCollector</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Time</td><td><code>O(N)</code></td><td><code>O(N log N)</code></td></tr>
+<tr><td>保存的資料</td><td>兩個長度 4 的陣列</td><td>排序後的整個陣列</td></tr>
+<tr><td>適用時機</td><td>資料量大或逐筆讀入</td><td>程式碼最短, 容易核對</td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>收集邊界值</strong>: <code>BoundaryCollector</code> 介面 (<code>boundary_collector.go</code>), 回傳遞增的前 4 小與前 4 大.<ul>

@@ -152,6 +152,32 @@
   3. Combine: if both <code>leftResult</code> and <code>rightResult</code> are non-nil, <code>root</code> is LCA. If only one is non-nil, propagate that non-nil result upwards.</li>
 <li><strong>Parent map approach:</strong> traverse tree building child-to-parent pointers. Record all ancestors of <span class="math-inline">$p$</span> in a visited set. Walk ancestors of <span class="math-inline">$q$</span>; the first node in the visited set is LCA.</li>
 </ul>
+<h3>Approach 1: Parent Map (<code>ParentMapFinder</code>)</h3>
+<img alt="ParentMapFinder: parents from BFS, marked ancestors of 6, walk up from 4, result 5" src="parent_map_finder.svg" />
+<ul>
+<li>BFS stores the parent of each node and stops when both nodes are known.</li>
+<li>All ancestors of <code>p</code> are marked, including <code>p</code> itself.</li>
+<li>Example: walking up from <code>4</code> passes <code>2</code> and reaches the marked node <code>5</code>.</li>
+</ul>
+<h3>Approach 2: Post-Order Recursion (<code>PostOrderFinder</code>)</h3>
+<img alt="PostOrderFinder: return values of six calls, node 5 gets a result from both sides" src="post_order_finder.svg" />
+<ul>
+<li>A call returns <code>p</code> or <code>q</code> when it meets one, otherwise the result of its subtrees.</li>
+<li>If both sides return a node, <code>p</code> and <code>q</code> lie on different sides and the current node is the LCA.</li>
+<li>Example: node <code>5</code> receives <code>6</code> and <code>4</code>. Its result is passed up unchanged.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>ParentMapFinder</code></th><th><code>PostOrderFinder</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Direction</td><td>Up from <code>p</code> and <code>q</code></td><td>Results return from the leaves</td></tr>
+<tr><td>Extra space</td><td><code>O(N)</code> map and queue</td><td><code>O(H)</code> call stack</td></tr>
+<tr><td>Very deep tree</td><td>No recursion</td><td>Deep recursion</td></tr>
+<tr><td>Nodes read</td><td>Can stop early</td><td>Skips only the subtrees below <code>p</code> and <code>q</code></td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li>Tree node serialization &amp; pointer lookup -&gt; <code>tree_codec.go</code> (<code>TreeFromSlice</code>, <code>FindNodeByVal</code>), <span class="math-inline">$O(N)$</span>.</li>

@@ -135,6 +135,30 @@
 <li><code>crossOrder</code> 成立時, 前後狀態相反即可: <code>keep &lt;- swap</code>, <code>swap &lt;- keep + 1</code>.</li>
 <li>兩者同時成立必須取 <code>min</code>, 不能只走其中一條; 暴力枚舉 <span class="math-inline">$2^N$</span> 種交換組合在 <span class="math-inline">$N = 10^5$</span> 必定 TLE.</li>
 </ol>
+<h3>Approach 1: 雙狀態 DP (<code>SwapStateDP</code>)</h3>
+<img alt="SwapStateDP: 每個 index 的 keep 與 swap 成本, 最後 min(1, 2) = 1" src="swap_state_dp.svg" />
+<ul>
+<li>每個位置只需要兩個成本: <code>keep</code> (這格不交換) 與 <code>swap</code> (這格交換).</li>
+<li><code>straight</code> 成立時沿用相同狀態; <code>crossed</code> 成立時前一格必須是相反狀態.</li>
+<li>例: index <code>3</code> 只有 <code>crossed</code> 成立, 所以 <code>swap = 舊 keep + 1 = 1</code>.</li>
+</ul>
+<h3>Approach 2: 窮舉 (<code>ExhaustiveSwapSolver</code>)</h3>
+<img alt="ExhaustiveSwapSolver: 16 個 mask 的交換結果, 最少交換 1 次" src="exhaustive_swap_solver.svg" />
+<ul>
+<li>每個 mask 代表一組要交換的 index, 逐一檢查兩個序列是否遞增.</li>
+<li>例: 只交換 index <code>3</code> 得到 <code>1 3 5 7</code> 與 <code>1 2 3 4</code>, 需要 <code>1</code> 次.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>SwapStateDP</code></th><th><code>ExhaustiveSwapSolver</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Time</td><td><code>O(N)</code></td><td><code>O(N x 2^N)</code></td></tr>
+<tr><td>Space</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>適用時機</td><td>正式解法</td><td>小輸入的對照答案</td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>相鄰合法性判定</strong>: <code>PairTransition</code> (<code>pair_transition.go</code>), 由兩個相鄰位置算出 <code>inOrder</code> / <code>crossOrder</code>, <span class="math-inline">$O(1)$</span>.</li>

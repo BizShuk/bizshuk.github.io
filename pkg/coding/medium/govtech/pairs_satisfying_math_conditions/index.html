@@ -138,6 +138,31 @@
 <li>For modular sums, <code>(a + b) % D == 0</code> depends only on <code>a % D</code> and <code>b % D</code>, enabling <span class="math-inline">$O(N)$</span> complement counting.</li>
 <li>For <code>|a - b| + |a + b|</code>, the algebraic identity <code>|a - b| + |a + b| = 2 * max(|a|, |b|)</code> turns a 2D condition into a 1D threshold on sorted magnitudes.</li>
 </ul>
+<h3>Approach 1: Remainder Counts (<code>ModuloPairCounter</code>)</h3>
+<img alt="ModuloPairCounter: remainder counts after each number, 5 pairs" src="modulo_pair_counter.svg" />
+<ul>
+<li>A sum is divisible by <code>d</code> when the two remainders add up to <code>0</code> or <code>d</code>.</li>
+<li>For each number, add how many earlier numbers have the matching remainder, then count the number itself.</li>
+<li>Example: <code>5</code> has remainder <code>2</code> and finds <code>1</code> and <code>4</code>, which gives two new pairs.</li>
+</ul>
+<h3>Approach 2: Sort by Absolute Value (<code>InequalityPairCounter</code>)</h3>
+<img alt="InequalityPairCounter: sorted absolute values and the indexes that are added, 6 pairs" src="inequality_pair_counter.svg" />
+<ul>
+<li><code>|a - b| + |a + b|</code> equals <code>2 x max(|a|, |b|)</code>, so only the larger absolute value matters.</li>
+<li>After sorting, the value at index <code>i</code> is the larger one in exactly <code>i</code> pairs.</li>
+<li>Example: <code>1, 3, 4</code> at indexes <code>1, 2, 3</code> are within <code>8 / 2 = 4</code>, so the result is <code>1 + 2 + 3 = 6</code>.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>ModuloPairCounter</code></th><th><code>InequalityPairCounter</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Condition</td><td><code>(a + b) % d == 0</code></td><td><code>|a - b| + |a + b| &lt;= limit</code></td></tr>
+<tr><td>Key idea</td><td>Count remainders</td><td>Sort absolute values</td></tr>
+<tr><td>Time</td><td><code>O(N)</code></td><td><code>O(N log N)</code></td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li>Modular complement hash counter -&gt; <code>modulo_pair_counter.go</code> (<code>ModuloPairCounter</code>), <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(\min(N, \text{divisor}))$</span> space.</li>

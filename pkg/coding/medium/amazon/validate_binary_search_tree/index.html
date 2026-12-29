@@ -155,6 +155,32 @@
 <li><strong>Boundary approach:</strong> pass pointer to minimum allowable bound and maximum allowable bound down the recursive stack. Root starts with <span class="math-inline">$(-\infty, +\infty)$</span>.</li>
 <li><strong>In-order approach:</strong> a valid BST's in-order traversal is strictly monotonically increasing. If <code>current.Val &lt;= previous.Val</code>, invalid immediately.</li>
 </ul>
+<h3>Approach 1: Pass a Range Down (<code>BoundaryValidator</code>)</h3>
+<img alt="BoundaryValidator: allowed range for nodes 5, 3, 8 and 4, node 4 is outside (5, 8), result false" src="boundary_validator.svg" />
+<ul>
+<li>Every node must lie strictly inside <code>(lowerBound, upperBound)</code>.</li>
+<li>Going left replaces the upper bound with the node value, going right replaces the lower bound.</li>
+<li>Example: <code>4</code> is smaller than its parent <code>8</code>, but the root requires every value on the right to be above <code>5</code>.</li>
+</ul>
+<h3>Approach 2: In-Order Walk (<code>InOrderValidator</code>)</h3>
+<img alt="InOrderValidator: visits 3, 5 and 4 and compares each with the previous value, result false" src="in_order_validator.svg" />
+<ul>
+<li>An in-order walk of a valid BST gives strictly increasing values.</li>
+<li>Only the previous value is needed for the check, so no list of values is built.</li>
+<li>Example: after <code>5</code> comes <code>4</code>, so the walk stops and returns <code>false</code>.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>BoundaryValidator</code></th><th><code>InOrderValidator</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Checks</td><td>Node against a range from its ancestors</td><td>Node against the previous value</td></tr>
+<tr><td>State passed on</td><td>Two bounds per call</td><td>One previous value</td></tr>
+<tr><td>First error in the example</td><td>Fourth node checked</td><td>Third node checked</td></tr>
+<tr><td>Time</td><td><code>O(N)</code></td><td><code>O(N)</code></td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li>Tree node serialization -&gt; <code>tree_codec.go</code> (<code>TreeFromSlice</code>, <code>TreeToSlice</code>), <span class="math-inline">$O(N)$</span>.</li>

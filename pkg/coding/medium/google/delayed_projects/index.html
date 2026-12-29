@@ -146,6 +146,32 @@
 <li><strong>多源圖遍歷（Multi-Source BFS / DFS）</strong>：將所有合法的 <code>initialDelayed</code> 專案同時標記為已造訪並作為起點，沿 <code>B -&gt; A</code> 邊擴散至所有可達節點，最後排序回傳。</li>
 <li><strong>為何暴力法 TLE</strong>：若對每個專案各自執行可達性檢查，最壞時間複雜度達 <span class="math-inline">$O(V \cdot (V + E))$</span>；多源單遍遍歷僅需 <span class="math-inline">$O(V + E)$</span>。</li>
 </ol>
+<h3>Approach 1: BFS (<code>BFSPropagator</code>)</h3>
+<img alt="BFSPropagator: queue 與已延遲集合逐步擴大, 結果 A B C D E" src="bfs_propagator.svg" />
+<ul>
+<li>延遲的專案進入 queue, 取出後把等待它的專案標記為延遲.</li>
+<li><strong>放入 queue 時</strong>就標記, 同一專案不會進入兩次.</li>
+<li>例: 發現順序是 <code>A, B, D, C, E</code>, 先處理完直接受影響的專案.</li>
+</ul>
+<h3>Approach 2: DFS (<code>DFSPropagator</code>)</h3>
+<img alt="DFSPropagator: call stack 與已延遲集合逐步擴大, 結果 A B C D E" src="dfs_propagator.svg" />
+<ul>
+<li>沿著一條相依鏈走到底, 再回頭處理下一條.</li>
+<li>例: 發現順序是 <code>A, B, C, D, E</code>, <code>A-B-C</code> 走完才輪到 <code>D</code>.</li>
+<li>兩種做法最後都排序, 所以輸出相同.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>BFSPropagator</code></th><th><code>DFSPropagator</code></th></tr>
+</thead>
+<tbody>
+<tr><td>走訪順序</td><td>由近到遠</td><td>一條鏈走到底</td></tr>
+<tr><td>暫存</td><td>queue</td><td>call stack</td></tr>
+<tr><td>很長的相依鏈</td><td>queue 維持很小</td><td>遞迴深度等於鏈長</td></tr>
+<tr><td>Time (排序前)</td><td><code>O(V + E)</code></td><td><code>O(V + E)</code></td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>建構順向依賴圖</strong>：由 <code>DependencyGraphBuilder</code>（<code>dependency_graph.go</code>）將 <code>projects</code> 與 <code>dependencies</code> 轉為 <code>graph.Graph[string]</code>，複雜度 <span class="math-inline">$O(V + E)$</span>。</li>

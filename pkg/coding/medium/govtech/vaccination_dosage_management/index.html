@@ -147,6 +147,13 @@
 <li>Dirty inputs (nil pointers, future dates, same-day duplicates, unsorted arrays, insufficient intervals) cause naive counters (<code>len(records) &gt;= 2</code>) to fail silently.</li>
 <li>Separating <code>RecordValidator</code> (data hygiene) from <code>RegimenPolicy</code> (clinical rules) keeps each invariant testable and easy to extend when new brands or age rules are introduced.</li>
 </ul>
+<h3>Approach: Clean, Then Count (<code>RecordValidator + RegimenPolicy</code>)</h3>
+<img alt="RecordValidator + RegimenPolicy: six raw records cleaned to three dates, then two accepted doses" src="regimen_policy.svg" />
+<ul>
+<li><code>RecordValidator</code> drops blank brands, bad dates and second records of the same day, and sorts by date.</li>
+<li><code>RegimenPolicy</code> accepts a dose only if it is at least 21 days after the last <strong>accepted</strong> dose.</li>
+<li>Example: <code>06-15</code> comes after 14 days and is rejected. <code>06-25</code> is 24 days after <code>06-01</code> and completes the regimen.</li>
+</ul>
 <h2>Sub-problems</h2>
 <ol>
 <li>Defensive record parsing, date bounds, deduplication, and chronological sorting -&gt; <code>record_validator.go</code> (<code>RecordValidator</code>), <span class="math-inline">$O(R \log R)$</span> time, <span class="math-inline">$O(R)$</span> space.</li>

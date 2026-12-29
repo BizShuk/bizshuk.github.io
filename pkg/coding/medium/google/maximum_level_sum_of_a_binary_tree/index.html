@@ -132,6 +132,31 @@
 <li><strong>負數與平局不變量</strong>：由於節點值可為負數，<code>maxSum</code> 必須初始化為 <code>math.MinInt</code>（不可為 <code>0</code>）；比較時採用嚴格大於 <code>currentSum &gt; maxSum</code>，確保總和相同時保留較小層級編號。</li>
 <li><strong>為何暴力法低效</strong>：若先計算樹高 <span class="math-inline">$H$</span> 再對每一層重複從根節點搜尋，最壞時間複雜度達 <span class="math-inline">$O(N \cdot H)$</span>；單遍 BFS / DFS 皆只需 <span class="math-inline">$O(N)$</span>。</li>
 </ol>
+<h3>Approach 1: BFS (<code>BFSLevelFinder</code>)</h3>
+<img alt="BFSLevelFinder: 每一層的 queue 與總和, 第 2 層總和 7 最大" src="bfs_level_finder.svg" />
+<ul>
+<li>每一輪開始時的 queue 長度就是該層節點數, 一輪算完一層的總和.</li>
+<li>總和必須<strong>嚴格大於</strong>目前最大值才更新, 所以同分時保留較小的層數.</li>
+<li>例: 三層總和是 <code>1, 7, -1</code>, 答案是第 <code>2</code> 層.</li>
+</ul>
+<h3>Approach 2: DFS (<code>DFSLevelFinder</code>)</h3>
+<img alt="DFSLevelFinder: 每次拜訪把節點值加到對應深度的總和, 第 2 層總和 7 最大" src="dfs_level_finder.svg" />
+<ul>
+<li>以深度當作 <code>levelSums</code> 的 index, 走到節點就加進去.</li>
+<li>同一層的節點分散在不同時間拜訪, 所以走完整棵樹才能比較.</li>
+<li>例: 第 <code>2</code> 層先加左邊的 <code>7</code>, 最後才加右邊的 <code>0</code>.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>BFSLevelFinder</code></th><th><code>DFSLevelFinder</code></th></tr>
+</thead>
+<tbody>
+<tr><td>總和完成時間</td><td>每層結束時</td><td>整棵樹走完</td></tr>
+<tr><td>額外空間</td><td><code>O(最寬一層的節點數)</code></td><td><code>O(樹高)</code></td></tr>
+<tr><td>適合的樹</td><td>很深的樹</td><td>很寬的樹</td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>層總和策略介面</strong>：由 <code>LevelSumFinder</code>（<code>level_sum_finder.go</code>）抽象最大層級總和查詢策略。</li>

@@ -161,6 +161,13 @@
   <li>If a full cycle finds <strong>no available open center</strong>, trigger a synchronized <strong>cluster reset</strong> on all open centers (<code>ResetAllOpenCenters</code>) and retry the allocation.</li>
   <li>On <code>"CLOSURE j"</code>, permanently deactivate center <code>j</code> so future scans and resets skip it.</li>
 </ul>
+<h3>Approach: Circular Pointer (<code>CycleRouter</code>)</h3>
+<img alt="CycleRouter: room and processed packages after five packages and one closure, busiest center 2" src="cycle_router.svg" />
+<ul>
+<li>The search starts at the pointer and takes the first open center with room.</li>
+<li>When no center has room, all open centers are reset and the search runs again.</li>
+<li>Example: center <code>0</code> is closed and is not reset. The last package goes to center <code>2</code>, which ties with center <code>1</code> and wins because its index is higher.</li>
+</ul>
 <h2>Sub-problems</h2>
 <ol>
   <li><strong>Center State Lifecycle</strong> (<code>center_node.go</code>, <code>ProcessingCenter</code>): manage capacity depletion, reset, processed counter, and closure status. Time <code>O(1)</code>, Space <code>O(1)</code>.</li>
