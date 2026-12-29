@@ -46,7 +46,7 @@ pkg/coding/
 ## 建立與更新流程 (Create / Update)
 
 1. 修改共用套件（`data_structure/`、`algo/`）或題目後，在 `pkg/coding/` 執行 `go test -v ./...`、`go build ./...`、`go vet ./...` 驗證。
-2. 變數與函式命名須具領域語意，禁止無意義單字母；圖表一律使用 Mermaid，禁止 ASCII art。
+2. 變數與函式命名須具領域語意，禁止無意義單字母；題目與解法步驟圖使用 SVG，結構與元件關係圖使用 Mermaid（見 [Diagram Standards](#diagram-standards-svg--mermaid)），禁止 ASCII art。
 3. 新增或調整題目與套件後，同步更新 [pkg/coding/index.html](../../../pkg/coding/index.html)。
 
 ## 解題流程 (Solving a Question)
@@ -109,7 +109,7 @@ Each question's `index.html` uses two compact top rows (generated and maintained
 | `<h2>Problem</h2>` | Problem description spelling out **Conditions**, **Flow**, and **What It Looks For**, followed by `<h3>Signature</h3>` (`<pre><code class="language-go">...</code></pre>` with domain-meaningful parameter names — `generate_question_index.py` converts it to the interactive `Function & Parameters` studio), **Constraints**, **Worked Example** (step-by-step flow trace + Mermaid diagram for visual inputs or state transitions), and a **Problem SVG** (`<img alt="Problem Diagram" src="problem.svg" />` or `<div class="svg-wrap"><svg>...</svg></div>`) at the end of `Problem` right before `解題口訣` |
 | `<h2>解題口訣</h2>` | 1-2 句濃縮核心不變量與操作步驟的記憶口訣, 以 `<blockquote><p><strong>...</strong></p></blockquote>` 呈現; 位於 `Problem` 之下、`Function & Parameters` 與 `Data Structures` 之上 (`generate_question_index.py` wraps it in `<section class="mnemonic-section">`) |
 | `<h2>Data Structures</h2>` | `<table>`: structure, what it stores, why it fits the sub-problems, cost of the operation it serves |
-| `<h2>Solving Direction</h2>` | 3-6 bullets of high-level abstraction: the invariant to keep, the greedy/DP/graph idea tying sub-problems and data structures together, why naive TLEs (use `<strong>...</strong>` on key terms for shallow-yellow highlight) |
+| `<h2>Solving Direction</h2>` | 3-6 bullets of high-level abstraction: the invariant to keep, the greedy/DP/graph idea tying sub-problems and data structures together, why naive TLEs (use `<strong>...</strong>` on key terms for shallow-yellow highlight). Then one `<h3>` per solution with its **Solution SVG** (`<component>.svg`) and 2-4 bullets explaining it; two or more solutions end with a comparison table |
 | `<h2>Sub-problems</h2>` | `<ol>` numbered list: each small sub-problem, the component (file + type) that solves it, and its complexity |
 | `<h2>Composition</h2>` | How the entry point wires the components; Mermaid flowchart showing component interaction; which component to swap for a variant |
 | `<h2>Edge Cases</h2>` | `<ul>` bullets of boundary and degenerate cases to handle |
@@ -129,10 +129,15 @@ Write the `<h2>Problem</h2>` body so a reader can immediately grasp the mechanic
 #### Diagram Standards (SVG & Mermaid)
 
 - **Problem Visual (`<h2>Problem</h2>`, right before `<h2>解題口訣</h2>`)**: Every question must include a clean **SVG** illustrating the problem mechanics, inputs, and target output (saved as `problem.svg` in the question directory and linked via `<img alt="Problem Diagram" src="problem.svg" />`, or embedded inside `<div class="svg-wrap"><svg>...</svg></div>`).
-- **Flow & Architecture Diagrams (Mermaid)**: Structural walkthroughs (**Worked Example** in `Problem`, or `Solving Direction`) and component wiring (`Composition`) must be rendered inside `<div class="mermaid-wrap"><pre class="mermaid">...</pre></div>`. **Never use ASCII art or plain-text drawings.**
+- **Solution Visual (`<h2>Solving Direction</h2>`, under the solution's `<h3>`)**: Every solution must include one **SVG** named after the `.go` file that implements it (`two_pointer_scanner.go` → `two_pointer_scanner.svg`), linked via `<img alt="<what the steps show and the result>" src="<component>.svg" />`. Helper components (e.g. `boundary.go`) do not need one.
+  - Draw a **concrete example** step by step: each frame shows the current state (pointers, window, stack, DP cells, ...), the decision taken, and the running result; the last frame shows the final answer.
+  - Pick a small input that exercises every branch of the solution, and use the same input for all solutions of a question so they can be compared.
+  - Take the values from an actual run of the algorithm, never by hand. A signature → structure → output box template does not count as a solution visual.
+  - Reference: [`hard/leetcode/trapping_rain_water`](../../../pkg/coding/hard/leetcode/trapping_rain_water/index.html).
+- **Structure & Architecture Diagrams (Mermaid)**: Structural walkthroughs (**Worked Example** in `Problem`) and component wiring (`Composition`) must be rendered inside `<div class="mermaid-wrap"><pre class="mermaid">...</pre></div>`. **Never use ASCII art or plain-text drawings.**
 
 - **When to generate a Mermaid diagram**:
-    1. **Structural / State Walkthrough** (`Problem` Worked Example or `Solving Direction`): trees, graphs, linked lists, tries, interval timelines, network flows, or DP state machines (`graph TD`, `flowchart LR`, `stateDiagram-v2`).
+    1. **Structural / State Walkthrough** (`Problem` Worked Example): trees, graphs, linked lists, tries, interval timelines, network flows, or DP state machines (`graph TD`, `flowchart LR`, `stateDiagram-v2`).
     2. **Component Architecture & Composition** (`Composition`): illustrating how the top-level question struct wires and delegates to lower-level component structs (`flowchart TD` or `flowchart LR`).
 - **Syntax rules**:
   - Always quote node labels containing brackets, parentheses, colons, or type definitions to prevent syntax errors (e.g., `N1["Node 1 (val = 1)"]`, `Map["map[int]*node"]`). Escape HTML entities inside `<pre class="mermaid">` (`&quot;`, `&lt;`, `&gt;`, `&amp;`).
@@ -194,6 +199,9 @@ Write this structure in `<level>/<tag>/<question>/index.html` first; `generate_q
       <table>...</table>
       <h2>Solving Direction</h2>
       <ul>...</ul>
+      <h3>Approach 1: Name (<code>Component</code>)</h3>
+      <img alt="Component: what the steps show and the result" src="component.svg" />
+      <ul>...</ul>
       <h2>Sub-problems</h2>
       <ol>...</ol>
       <h2>Composition</h2>
@@ -211,7 +219,8 @@ Write this structure in `<level>/<tag>/<question>/index.html` first; `generate_q
 ```tree
 <level>/<tag>/<question>/
 ├── index.html             # standalone question page + breakdown (no README.md)
-├── problem.svg            # optional visual SVG illustrating the problem
+├── problem.svg            # required: problem mechanics, input and target output
+├── <component>.svg        # required per solution: step-by-step states on a concrete example
 ├── <component_a>.go       # one type / one responsibility, e.g. dlist.go
 ├── <component_b>.go       # e.g. trie.go, heap.go, union_find.go
 └── main.go                # merged integration example + runnable CLI entry point (go run .)
@@ -330,7 +339,8 @@ flowchart LR
 | Confusing source platform with company | They are independent badges (`badge-meta` vs `badge-company`); folder tag resolves `company` → `platform` → `general` |
 | Putting breadcrumb above `<h1>` or complexity in a separate box | Place `.breadcrumb` on the right side of `<h1>` inside `.q-header`, and `.complexity-bar` on the right side of `.badges` inside `.q-meta` |
 | Missing complexity fields in `.q-meta` | Include `Time` and `Space` with progression stages (`easy ... -> hard ...`) inside `.complexity-bar` |
-| ASCII art or text drawings instead of Mermaid | Always use Mermaid (`flowchart`, `graph`, `stateDiagram-v2`) inside `<div class="mermaid-wrap"><pre class="mermaid">` |
+| ASCII art or text drawings | Use SVG for problem and solution-step visuals, Mermaid (`flowchart`, `graph`, `stateDiagram-v2`) inside `<div class="mermaid-wrap"><pre class="mermaid">` for structure and wiring |
+| Missing solution SVG, or a box template with no steps | Add `<component>.svg` per solution under its `<h3>` in `Solving Direction`, tracing a concrete example to the final answer |
 | Missing Mermaid diagram in visual problem or composition | Include a Mermaid diagram in `Problem` Worked Example for structure/tree/graph/flow and in `Composition` for component wiring |
 | Vague `<h2>Problem</h2>` description (missing rules, flow, or goal) | Explicitly state **Conditions**, **Flow**, and **What It Looks For**, and trace the flow step-by-step in Worked Example |
 | Wrong section order after `<h2>Problem</h2>` | Follow the exact order: `Problem` → `解題口訣` → `Data Structures` → `Solving Direction` → `Sub-problems` → `Composition` → `Edge Cases` → `Related Problems` |
