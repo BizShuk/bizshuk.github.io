@@ -25,7 +25,7 @@ pkg/playground/
 ├── index.html          # 沙盒套件與檔案總覽頁
 ├── go.mod              # module playground
 ├── main.go             # package main，整合呼叫各 package Example 函式
-└── <topic>/            # 既有: graph, heap, slice, quest
+└── <topic>/            # 既有: graph, heap, slice, pipeline, quest
     ├── *.go            # package <topic>，純 Go 實作與 Example* 函式
     └── *.html          # (選用) 題目或設計說明，如 quest/server_process.html
 ```
