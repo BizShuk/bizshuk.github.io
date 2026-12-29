@@ -754,6 +754,8 @@ def _extract_focus_text(qdir: Path, title: str, article_html: str) -> str:
     plain = html.unescape(re.sub(r"<[^>]+>", " ", trimmed))
     sections = [title, plain]
     for gf in qdir.glob("*.go"):
+        if gf.name.endswith("_test.go"):
+            continue
         sections.append(gf.read_text(encoding="utf-8"))
     return (qdir.name + "\n" + "\n".join(sections)).lower()
 

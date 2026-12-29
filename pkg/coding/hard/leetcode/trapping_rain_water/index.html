@@ -106,6 +106,12 @@
 <td><code>O(1)</code> per bar</td>
 </tr>
 <tr>
+<td><code>PrefixSuffixMax</code> (<code>leftMax</code> + <code>rightMax</code> arrays)</td>
+<td>tallest bar on each side of every index, the bar itself included</td>
+<td>both walls of any bar become a lookup instead of a scan</td>
+<td><code>O(n)</code> time, <code>O(n)</code> space</td>
+</tr>
+<tr>
 <td><code>TwoPointerScanner</code> (two indices + two <code>Boundary</code>)</td>
 <td>the unsettled window <code>[left, right]</code></td>
 <td>the side with the lower boundary is already fully determined</td>
@@ -119,10 +125,59 @@
 <li>If <code>leftMax &lt;= rightMax</code>, the bar at <code>left</code> is capped by <code>leftMax</code>: some bar on the right is at least that tall, so the unknown middle cannot lower the level. Settle <code>left</code> and move inward; symmetric for the right.</li>
 <li><strong>Naive</strong>: scan both directions for every bar, <code>O(n^2)</code> and TLE at <code>n = 10^5</code>. Prefix/suffix max arrays are <code>O(n)</code> but <code>O(n)</code> memory; two pointers drop the arrays.</li>
 </ul>
+<p>Both diagrams use <code>heights = [4, 1, 3, 0, 5, 2, 3]</code>, answer <code>9</code>.</p>
+<h3>Approach 1: Prefix / Suffix Max (<code>PrefixSuffixMax</code>)</h3>
+<img alt="PrefixSuffixMax: the leftMax pass, the rightMax pass, then min(leftMax, rightMax) minus height for each bar, total 9" src="prefix_suffix_max.svg" />
+<ul>
+<li><strong>Pass 1</strong> fills <code>leftMax</code> from left to right; <strong>pass 2</strong> fills <code>rightMax</code> from right to left. Each entry only needs its neighbour and the current bar.</li>
+<li><strong>Pass 3</strong> adds <code>min(leftMax[i], rightMax[i]) - heights[i]</code>. Both arrays include bar <code>i</code>, so the level is at least <code>heights[i]</code> and the water is never negative.</li>
+<li>Example: bar 3 has walls <code>4</code> and <code>5</code>, so it holds <code>min(4, 5) - 0 = 4</code>.</li>
+</ul>
+<h3>Approach 2: Two Pointers (<code>TwoPointerScanner</code>)</h3>
+<img alt="TwoPointerScanner: seven steps, each settling the bar on the side with the lower wall, total 9" src="two_pointer_scanner.svg" />
+<ul>
+<li>Each step compares the two walls, current bars included. The <strong>lower wall</strong> decides which bar to settle, and only that pointer moves.</li>
+<li><strong>Why it is safe:</strong> in step 4 the left wall is <code>4</code> and the right side already has a <code>5</code>. The true <code>rightMax</code> of bar 1 is therefore at least <code>5</code>, so <code>min</code> is <code>4</code> whatever the unseen bars are.</li>
+<li><code>Absorb</code> raises the wall first, then returns <code>level - height</code>, so a new tallest bar holds <code>0</code>.</li>
+<li>On a tie both walls give the same level, so either side works; the code takes the left.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>PrefixSuffixMax</code></th>
+<th><code>TwoPointerScanner</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Knows about each bar</td>
+<td>both exact walls</td>
+<td>the lower wall only, which is enough</td>
+</tr>
+<tr>
+<td>Passes over the input</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Time / Space</td>
+<td><code>O(n)</code> / <code>O(n)</code></td>
+<td><code>O(n)</code> / <code>O(1)</code></td>
+</tr>
+<tr>
+<td>Choose it when</td>
+<td>you want the simplest proof, or need the water at any index later</td>
+<td>you only need the total and want constant memory</td>
+</tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li>Track the water level of one side and report the water above a bar -&gt; <a href="boundary.go">boundary.go</a> <code>Boundary</code>, <code>O(1)</code> per bar.</li>
 <li>Decide which side is settled and walk inward until the window closes -&gt; <a href="two_pointer_scanner.go">two_pointer_scanner.go</a> <code>TwoPointerScanner</code>, <code>O(n)</code> total.</li>
+<li>Alternative to the walk: precompute both walls of every bar -&gt; <a href="prefix_suffix_max.go">prefix_suffix_max.go</a> <code>PrefixSuffixMax</code>, <code>O(n)</code> time and space.</li>
 <li>Expose the judge API -&gt; <a href="two_pointer_scanner.go">two_pointer_scanner.go</a> <code>Trap</code>.</li>
 </ol>
 <h2>Composition</h2>
@@ -144,7 +199,7 @@
 </ul>
     </article>
 
-    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">boundary.go</button><button type="button" class="code-tab" data-tab="file-1">two_pointer_scanner.go</button><button type="button" class="code-tab" data-tab="file-2">main.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">boundary.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+    <section class="source-section"><h2>Go Implementation &amp; Tests</h2><div class="code-tabs"><button type="button" class="code-tab active" data-tab="file-0">boundary.go</button><button type="button" class="code-tab" data-tab="file-1">prefix_suffix_max.go</button><button type="button" class="code-tab" data-tab="file-2">two_pointer_scanner.go</button><button type="button" class="code-tab" data-tab="file-3">main.go</button><button type="button" class="code-tab" data-tab="file-4">trapping_rain_water_test.go</button></div><div class="code-panels"><div class="code-panel active" id="file-0"><div class="code-toolbar"><span class="code-filename">boundary.go</span><button type="button" class="copy-btn" data-copy-target="file-0">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="c1">// Boundary [Boundary Water Level] is the water level on one side: the tallest bar seen so far.</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">Boundary</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
@@ -169,7 +224,48 @@
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">boundary</span><span class="p">.</span><span class="nx">level</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">height</span>
 <span class="p">}</span>
 </pre></div>
-</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">two_pointer_scanner.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+</div></div><div class="code-panel" id="file-1"><div class="code-toolbar"><span class="code-filename">prefix_suffix_max.go</span><button type="button" class="copy-btn" data-copy-target="file-1">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="c1">// PrefixSuffixMax [Prefix/Suffix Maximum Arrays] precomputes the tallest bar</span>
+<span class="c1">// to the left and right of each index (inclusive) to settle trapped water in O(n) time.</span>
+<span class="c1">//</span>
+<span class="c1">// Time: O(n), Space: O(n).</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">PrefixSuffixMax</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">heights</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="p">}</span>
+
+<span class="c1">// NewPrefixSuffixMax returns a prefix/suffix-max water calculator over heights.</span>
+<span class="kd">func</span><span class="w"> </span><span class="nx">NewPrefixSuffixMax</span><span class="p">(</span><span class="nx">heights</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="nx">PrefixSuffixMax</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">PrefixSuffixMax</span><span class="p">{</span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="nx">heights</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Total [Prefix/Suffix Maximum Arrays] returns the total trapped rainwater.</span>
+<span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">calc</span><span class="w"> </span><span class="o">*</span><span class="nx">PrefixSuffixMax</span><span class="p">)</span><span class="w"> </span><span class="nx">Total</span><span class="p">()</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">n</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="nx">calc</span><span class="p">.</span><span class="nx">heights</span><span class="p">)</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">leftMax</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">leftMax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">calc</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">n</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">leftMax</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nx">leftMax</span><span class="p">[</span><span class="nx">i</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nx">calc</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">rightMax</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nb">make</span><span class="p">([]</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="nx">n</span><span class="p">)</span>
+<span class="w">	</span><span class="nx">rightMax</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">calc</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="nx">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">--</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">rightMax</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nx">rightMax</span><span class="p">[</span><span class="nx">i</span><span class="o">+</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nx">calc</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="nx">water</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="p">&lt;</span><span class="w"> </span><span class="nx">n</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">water</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nx">leftMax</span><span class="p">[</span><span class="nx">i</span><span class="p">],</span><span class="w"> </span><span class="nx">rightMax</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">calc</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span>
+<span class="w">	</span><span class="p">}</span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nx">water</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">two_pointer_scanner.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="c1">// TwoPointerScanner [Two-Pointer Water Settlement] settles bars from both ends toward the middle,</span>
 <span class="c1">// always taking the side whose boundary is lower.</span>
@@ -206,7 +302,7 @@
 <span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">left</span><span class="p">.</span><span class="nx">Level</span><span class="p">(),</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="nx">leftIndex</span><span class="p">])</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nx">scanner</span><span class="p">.</span><span class="nx">right</span><span class="p">.</span><span class="nx">Level</span><span class="p">(),</span><span class="w"> </span><span class="nx">scanner</span><span class="p">.</span><span class="nx">heights</span><span class="p">[</span><span class="nx">rightIndex</span><span class="p">])</span>
 <span class="p">}</span>
 </pre></div>
-</div></div><div class="code-panel" id="file-2"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-2">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+</div></div><div class="code-panel" id="file-3"><div class="code-toolbar"><span class="code-filename">main.go</span><button type="button" class="copy-btn" data-copy-target="file-3">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="s">&quot;fmt&quot;</span>
 
@@ -232,6 +328,41 @@
 <span class="w">	</span><span class="c1">// absorb 0 -&gt; water 1, level 1</span>
 <span class="w">	</span><span class="c1">// absorb 2 -&gt; water 0, level 2</span>
 <span class="w">	</span><span class="c1">// TwoPointerScanner.Total: 6</span>
+<span class="p">}</span>
+</pre></div>
+</div></div><div class="code-panel" id="file-4"><div class="code-toolbar"><span class="code-filename">trapping_rain_water_test.go</span><button type="button" class="copy-btn" data-copy-target="file-4">Copy</button></div><div class="code-body"><div class="highlight"><pre><span></span><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="s">&quot;testing&quot;</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">TestTrappingRainWater</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nx">tests</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">name</span><span class="w">    </span><span class="kt">string</span>
+<span class="w">		</span><span class="nx">heights</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span>
+<span class="w">		</span><span class="nx">want</span><span class="w">    </span><span class="kt">int</span>
+<span class="w">	</span><span class="p">}{</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;leetcode example 1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;leetcode example 2&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;empty&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;single bar&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;two bars&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;flat&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;strictly increasing&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;strictly decreasing&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">		</span><span class="p">{</span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;single valley&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">heights</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span><span class="w"> </span><span class="nx">want</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">},</span>
+<span class="w">	</span><span class="p">}</span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">tests</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">t</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nx">gotTwoPtr</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewTwoPointerScanner</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">heights</span><span class="p">).</span><span class="nx">Total</span><span class="p">()</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">gotTwoPtr</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;TwoPointerScanner.Total() = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">gotTwoPtr</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">			</span><span class="nx">gotPrefixSuffix</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewPrefixSuffixMax</span><span class="p">(</span><span class="nx">tc</span><span class="p">.</span><span class="nx">heights</span><span class="p">).</span><span class="nx">Total</span><span class="p">()</span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="nx">gotPrefixSuffix</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="w"> </span><span class="p">{</span>
+<span class="w">				</span><span class="nx">t</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">&quot;PrefixSuffixMax.Total() = %d, want %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">gotPrefixSuffix</span><span class="p">,</span><span class="w"> </span><span class="nx">tc</span><span class="p">.</span><span class="nx">want</span><span class="p">)</span>
+<span class="w">			</span><span class="p">}</span>
+<span class="w">		</span><span class="p">})</span>
+<span class="w">	</span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
 </div></div></div></section>
