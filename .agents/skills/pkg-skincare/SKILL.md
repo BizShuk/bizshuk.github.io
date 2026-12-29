@@ -8,7 +8,7 @@ description: >
     lip color), and medical aesthetics (laser, subcision, injectables,
     peels). Keeps one HTML file per product, procedure, ingredient,
     concept, or treatment plan under pkg/skincare/ (products/<category>/,
-    medical-aesthetics/, ingredients/, concepts/, plans/) with an overall
+    makeup/, medical-aesthetics/, ingredients/, concepts/, plans/) with an overall
     summary + comparison in pkg/skincare/index.html and searchable index
     in pkg/skincare/index.html. Triggers on: "skincare", "makeup", "medical
     aesthetics", "保養品", "護膚", "彩妝", "化妝品", "醫美", "雷射", "皮秒",
@@ -40,7 +40,9 @@ pkg/skincare/
 ├── concepts/
 │   ├── routine.html                 # 保養流程框架: 每日步驟, 一週輪替, 防踩雷規則 (不指定產品)
 │   ├── skin-questionnaire.html      # 膚況問卷: 選項題, 答案寫回 README 膚況檔案
-│   └── <concept>.html               # 機制與技巧知識: 代謝週期, UV 與防曬, 凹疤處理, 彩妝選購與上妝
+│   └── <concept>.html               # 皮膚與醫美觀念: 代謝週期, UV 與防曬, 凹疤處理, 皮質醇
+├── makeup/
+│   └── <guide>.html                 # 彩妝與眼妝教學: 部位畫法, 臉型/眼型微調, 防暈補救, 選購與工具
 ├── ingredients/
 │   └── <ingredient>.html            # 成分百科 (INCI 小寫 kebab-case, 同家族合併)
 ├── plans/
@@ -134,7 +136,8 @@ pkg/skincare/
 | 產品成分, 功能, 用法, 使用心得 | `pkg/skincare/products/<category>/<brand>_<product_name>.html` |
 | 療程原理, 適應症, 恢復期, 術前術後禁忌, 每次療程紀錄 | `pkg/skincare/medical-aesthetics/<procedure>.html` |
 | 成分定義, 作用, 濃度, 注意事項 | `pkg/skincare/ingredients/<ingredient>.html` (檔名為 INCI 小寫 kebab-case, 同家族合併, 例如 `retinoids.html`) |
-| 機制與技巧知識 (皮膚生理, 光生物學, 療程邏輯, 彩妝選購與上妝手法) | `pkg/skincare/concepts/<concept>.html` |
+| 機制與知識 (皮膚生理, 光生物學, 療程邏輯) | `pkg/skincare/concepts/<concept>.html` |
+| 彩妝與眼妝教學 (部位畫法, 臉型/眼型微調, 防暈補救, 選購與上妝手法) | `pkg/skincare/makeup/<guide>.html` |
 | 診所治療計劃, 報價對照與交叉驗證 | `pkg/skincare/plans/<plan>.html` |
 | 保養流程框架 (步驟類型, 一週輪替) | `pkg/skincare/concepts/routine.html` |
 | 膚況, 現行 routine 的具體產品, 跨產品比較, 成分對照, 衝突規則 | `pkg/skincare/index.html` |
@@ -146,9 +149,10 @@ README 只放摘要與連結, 細節一律寫在產品檔; 產品檔改了, 同�
 
 - 所有頁面皆為獨立靜態 HTML (`lang="zh-Hant"`, `<meta name="referrer" content="no-referrer">`), 使用相同的 warm-paper editorial CSS 與圖片燈箱 (`lightbox`) 腳本; 非 `index.html` 子頁的 `<footer>` 標註 `created time: YYYY-MM-DD`.
 - `products/<category>/` 使用 [assets/template/product.html](assets/template/product.html); `medical-aesthetics/` 使用 [assets/template/procedure.html](assets/template/procedure.html).
-- `ingredients/`, `concepts/`, `plans/` 沿用同套 HTML 外殼 (層級較 `products/` 少一層, favicon 與 `Portfolio` 連結為 `../../../`, `Skincare` 連結為 `../index.html`, 頂列只放 breadcrumb 不放右側 pill 連結, `.doc-meta` badge 分別為 `Ingredients (成分百科)`, `Concepts (皮膚與實戰觀念)`, `Plans (診所治療計劃)`).
+- `ingredients/`, `concepts/`, `makeup/`, `plans/` 沿用同套 HTML 外殼 (層級較 `products/` 少一層, favicon 與 `Portfolio` 連結為 `../../../`, `Skincare` 連結為 `../index.html`, 頂列只放 breadcrumb 不放右側 pill 連結, `.doc-meta` badge 分別為 `Ingredients (成分百科)`, `Concepts (皮膚與實戰觀念)`, `Makeup Guides (彩妝與眼妝教學)`, `Plans (診所治療計劃)`).
 - 更新 `pkg/skincare/index.html` 時同步維護（各區依建立日期由新到舊排序，不在 `index.html` 頁面上顯示日期）:
   - 產品 / 成分 / 療程: inline `<script>` 內的 `docs` JSON 陣列 (`rel_html`, `cat`, `title`, `status`, `summary`, `thumb`, `created`), `#cat-filters` 按鈕數量, `#status-filters` 按鈕數量, 以及 `<footer>` 總數.
+  - 彩妝教學 (`makeup/`): `Makeup Guides` 的 `.doc-grid` 卡片（附 `data-created="YYYY-MM-DD"`）與標題徽章數量, 以及 `<footer>`.
   - 觀念 (`concepts/`): `Concepts & Guides` 的 `.doc-grid` 卡片（附 `data-created="YYYY-MM-DD"`）與標題徽章數量, 以及 `<footer>`.
   - 治療計劃 (`plans/`): `Treatment Plans` 表格列（附 `data-created="YYYY-MM-DD"`）與標題徽章數量, 以及 `<footer>`.
 
