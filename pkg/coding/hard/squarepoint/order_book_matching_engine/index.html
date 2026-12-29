@@ -260,6 +260,13 @@
         <li><strong>Maker-Price Invariant:</strong> Always emit <code>Price: maker.Price</code>. In continuous double auctions, the resting order provides liquidity and defines the execution price; the taker receives price improvement if their limit price was more aggressive.</li>
         <li><strong>Memory Hygiene Follow-up (Interview Talking Point):</strong> If a workload submits 99% cancels deep away from BBO, dead orders can accumulate in the heap. Mitigation: periodically rebuild a heap when <code>deadCount &gt; activeCount</code>, or upgrade to a B-Tree/TreeMap + Doubly Linked List per price level.</li>
       </ul>
+<h3>Approach: Two Heaps + Lazy Cancel (<code>OrderBook</code>)</h3>
+<img alt="OrderBook: bids and asks after six events, best bid 53 and no ask" src="order_book.svg" />
+<ul>
+<li>An incoming order trades with the top of the opposite heap while the prices cross; the rest is stored on its own side.</li>
+<li><code>CancelOrder</code> only sets a flag. The dead order is removed when it reaches the top of the heap.</li>
+<li>Example: buy <code>#5</code> first prunes the cancelled <code>#3</code>, then trades <code>10</code> with <code>#4</code> and rests with <code>5</code>.</li>
+</ul>
 
       <h2>Sub-problems</h2>
       <ol>

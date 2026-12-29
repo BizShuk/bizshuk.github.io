@@ -126,6 +126,32 @@
         <strong>1D Rolling DP 的關鍵陷阱：為什麼內層 <code>j</code> 必須由右往左？</strong>
         <p>如果由左往右（<code>j = 1 → n</code>），更新 <code>dp[j]</code> 時用到的 <code>dp[j-1]</code> 已經被本輪（第 <code>i</code> 列）覆蓋，會變成「同一個 <code>s[i-1]</code> 重複配對兩次」（類似無限背包問題）。倒序（<code>j = n → 1</code>）才能保證 <code>dp[j-1]</code> 還是第 <code>i-1</code> 列的舊值。</p>
       </div>
+<h3>Approach 1: 2D DP (<code>NumDistinct2D</code>)</h3>
+<img alt="NumDistinct2D: DP table filled in three stages for babgbag and bag, result 5" src="num_distinct_2d.svg" />
+<ul>
+<li>字母相同時有兩種選擇: 使用它 (左上角) 或跳過它 (正上方), 兩者相加.</li>
+<li>字母不同時只能跳過, 直接複製正上方的值.</li>
+<li>例: 最後一個 <code>g</code> 計算 <code>4 + 1 = 5</code>.</li>
+</ul>
+<h3>Approach 2: 1D Rolling DP (<code>NumDistinct1D</code>)</h3>
+<img alt="NumDistinct1D: the single dp row after each letter of babgbag, result 5" src="num_distinct_1d.svg" />
+<ul>
+<li>每一列只需要上一列, 所以用一個陣列就足夠.</li>
+<li><code>j</code> 由右往左更新, 讀到的 <code>dp[j-1]</code> 仍是上一列的舊值.</li>
+<li>每一步的陣列都等於 2D 表格的對應列.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>NumDistinct2D</code></th><th><code>NumDistinct1D</code></th></tr>
+</thead>
+<tbody>
+<tr><td>保留的資料</td><td>整張表</td><td>一列</td></tr>
+<tr><td>Time</td><td><code>O(m x n)</code></td><td><code>O(m x n)</code></td></tr>
+<tr><td>Space</td><td><code>O(m x n)</code></td><td><code>O(n)</code></td></tr>
+<tr><td>適用時機</td><td>需要回看中間結果或除錯</td><td>只需要答案</td></tr>
+</tbody>
+</table>
 
       <h2>Trace 1 (Short &amp; Clear): <code>s = "rbabbrabb"</code>, <code>t = "rab"</code> → <code>8</code></h2>
       <p>這個短測資同時涵蓋了「順序不對的雜訊字元（<code>i=2</code> 的 <code>'b'</code>）」與「後面重新出現 <code>'r'</code> 後累加乘倍」的兩種核心現象：</p>

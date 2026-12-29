@@ -240,6 +240,36 @@
   <li><strong>Prim MST</strong> computes all MST edge weights, sorts them, and takes the <code>(V - k)</code>-th smallest edge.</li>
   <li><strong>Binary Search + Connectivity</strong> (DSU, Discrete weights, or BFS) searches the smallest cap <code>C</code> such that keeping edges with weight <code>&lt;= C</code> leaves <code>&lt;= k</code> components.</li>
 </ul>
+<h3>Approach 1: Kruskal Greedy (<code>KruskalGreedyPartitioner</code>)</h3>
+<img alt="KruskalGreedyPartitioner: three unions from the cheapest edge, answer 20" src="kruskal_greedy_partitioner.svg" />
+<ul>
+<li>Union edges in ascending order. An edge inside one region changes nothing and is skipped.</li>
+<li>The edge that brings the count down to <code>maxRegions</code> is the answer.</li>
+</ul>
+<h3>Approach 2: Prim + Heaviest Edge Cut (<code>PrimMSTPartitioner</code>)</h3>
+<img alt="PrimMSTPartitioner: tree grown from node 0, then the heaviest edge is cut, answer 20" src="prim_mst_partitioner.svg" />
+<ul>
+<li>Build the whole minimum spanning forest first, then sort its edges.</li>
+<li>Keeping <code>n - k</code> tree edges leaves <code>k</code> regions, so the answer is at index <code>n - k - 1</code>.</li>
+</ul>
+<h3>Approach 3: Binary Search + DSU (<code>BinarySearchDSUPartitioner</code>)</h3>
+<img alt="BinarySearchDSUPartitioner: six caps tested, answer 20" src="binary_search_dsu_partitioner.svg" />
+<ul>
+<li>A larger cap never creates more regions, so the smallest valid cap can be found by binary search.</li>
+<li>Every check builds a new DSU from the edges within the cap.</li>
+</ul>
+<h3>Approach 4: Binary Search + BFS (<code>BinarySearchBFSPartitioner</code>)</h3>
+<img alt="BinarySearchBFSPartitioner: six caps tested with BFS visit orders, answer 20" src="binary_search_bfs_partitioner.svg" />
+<ul>
+<li>The same caps are tested. Only the way of counting regions changes.</li>
+<li>Every BFS start on an unvisited node adds one region.</li>
+</ul>
+<h3>Approach 5: Binary Search over Unique Latencies (<code>DiscreteBinarySearchPartitioner</code>)</h3>
+<img alt="DiscreteBinarySearchPartitioner: three latencies tested, answer 20" src="discrete_binary_search_partitioner.svg" />
+<ul>
+<li>The region count can change only at an edge latency, so other caps are not worth testing.</li>
+<li>Example: <code>3</code> checks here, against <code>6</code> when every integer is a candidate.</li>
+</ul>
 <h3>Major Differences Between Algorithms</h3>
 
 <p>The five solvers under this package attack the minimax latency problem with fundamentally different directions, search spaces, and connectivity subsystems:</p>

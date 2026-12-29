@@ -136,6 +136,13 @@
 <li><strong>三維狀態空間與支配性剪枝</strong>：在 BFS 中，同一座標 <code>(row, col)</code> 可能因剩餘消除次數不同而需要重新造訪；但因為 BFS 步數單調遞增，只要先前已經用 <code>&gt;= nextRem</code> 的剩餘次數到達過該格，後續任何以更少或相等剩餘次數到達的狀態都必然被支配（Dominated），可直接剪枝。</li>
 <li><strong>為何普通 2D BFS / 回溯會失敗</strong>：普通 2D <code>visited[row][col]</code> 會阻擋「繞近路但消耗較多消除次數」與「繞遠路但保留較多消除次數」兩種互斥權衡；而純 DFS 回溯在 <span class="math-inline">$40 \times 40$</span> 網格上有 <span class="math-inline">$O(4^{M \cdot N})$</span> 的指數爆炸。</li>
 </ol>
+<h3>Approach: 帶剩餘次數的 BFS (<code>ObstacleBFSSolver</code>)</h3>
+<img alt="ObstacleBFSSolver: grid of best breaks left for steps 0 to 6, shortest path 6" src="obstacle_bfs_solver.svg" />
+<ul>
+<li>State 是 <code>(row, col, 剩餘消除次數)</code>, BFS 每一層代表多走一步, 所以第一次碰到終點就是最短路.</li>
+<li>每格只記錄看過的最大剩餘次數. 新路徑的剩餘次數沒有更多時, 不可能更好, 直接剪掉.</li>
+<li>例: 第 <code>5</code> 步時 <code>(2, 1)</code> 由 <code>0</code> 更新為 <code>1</code>, 因為晚到的路徑還保留一次消除機會.</li>
+</ul>
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>網格狀態與四向移動</strong>：由 <code>GridState</code> 與 <code>GridNavigator</code>（<code>grid_state.go</code>）封裝座標邊界檢查與下一步狀態計算。</li>

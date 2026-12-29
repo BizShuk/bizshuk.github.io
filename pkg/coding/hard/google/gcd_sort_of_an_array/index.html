@@ -138,6 +138,32 @@
 <li>排序副本逐位比對 <code>Find(nums[i]) == Find(sorted[i])</code>, 任一位置不同分量即無解.</li>
 <li>兩兩求 GCD 要 <span class="math-inline">$O(N^2 \log M)$</span>, <span class="math-inline">$N = 3 \times 10^4$</span> 時約 <span class="math-inline">$10^{10}$</span> 次運算, 必定 TLE.</li>
 </ol>
+<h3>Approach 1: 質因數 Union-Find (<code>GCDSortSolver</code>)</h3>
+<img alt="GCDSortSolver: prime factor table, one union step per value, then the group check for each position, result true" src="gcd_sort_of_an_array.svg" />
+<ul>
+<li>Sieve 先算出每個數的最小質因數 (<code>spf</code>), 拆解一個值只需要反覆除以 <code>spf</code>.</li>
+<li>每個值與自己的質因數 union, 共享質因數的值就會落在同一組, 不需要兩兩比較.</li>
+<li>例: <code>15</code> 同時連到 <code>3</code> 和 <code>5</code>, 把 <code>{10, 5}</code> 與 <code>{9, 3}</code> 併成一組, 所以位置 <code>0</code> 的 <code>10</code> 能換成 <code>3</code>.</li>
+</ul>
+<h3>Approach 2: 兩兩 GCD (<code>PairwiseGCDChecker</code>)</h3>
+<img alt="PairwiseGCDChecker: gcd matrix, unions of the pairs above 1, then sorting inside the group, result true" src="pairwise_gcd_checker.svg" />
+<ul>
+<li>計算每一對的 GCD, 大於 <code>1</code> 就 union 兩個位置.</li>
+<li>把每一組的值排序後放回該組的位置, 若整個陣列已排序即為 <code>true</code>.</li>
+<li>只適合小輸入, 用途是驗證快速版本的答案.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>GCDSortSolver</code></th><th><code>PairwiseGCDChecker</code></th></tr>
+</thead>
+<tbody>
+<tr><td>連接方式</td><td>值與質因數</td><td>每一對值</td></tr>
+<tr><td><code>N = 5</code> 的工作量</td><td>每個值分解 1 次</td><td>10 次 GCD</td></tr>
+<tr><td><code>N = 3 x 10^4</code> 的工作量</td><td>每個值分解 1 次</td><td>約 4.5 億次 GCD</td></tr>
+<tr><td>適用時機</td><td>正式解法</td><td>小輸入的對照答案</td></tr>
+</tbody>
+</table>
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>質因數分解</strong>: <code>SmallestPrimeFactorSieve</code> (<code>smallest_prime_factor_sieve.go</code>), 建 SPF 表並回傳某值的相異質因數, 建表 <span class="math-inline">$O(M \log \log M)$</span>, 單次分解 <span class="math-inline">$O(\log v)$</span>.</li>

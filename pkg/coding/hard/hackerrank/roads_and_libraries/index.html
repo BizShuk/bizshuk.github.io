@@ -205,6 +205,29 @@
 <li>Otherwise, each <strong>connected component of size <code>s</code></strong> should have <strong>1 library and <code>s - 1</code> roads</strong>.</li>
 <li>Use <code>int64</code> for cost calculations to prevent overflow on large city counts and prices.</li>
 </ul>
+<h3>Approach 1: 先比較價格 (<code>RoadsAndLibraries</code>)</h3>
+<img alt="RoadsAndLibraries: early return when libraries are cheaper, otherwise BFS per group, costs 12 and 14" src="roads_and_libraries.svg" />
+<ul>
+<li>圖書館不比道路貴時, 直接回傳 <code>cityCount x costLib</code>, 不需要走訪圖.</li>
+<li>否則每個連通分量蓋 <code>1</code> 座圖書館, 再修 <code>size - 1</code> 條路.</li>
+</ul>
+<h3>Approach 2: 每個分量各自比較 (<code>RoadsAndLibrariesDynamic</code>)</h3>
+<img alt="RoadsAndLibrariesDynamic: both options computed for every group, costs 12 and 14" src="roads_and_libraries_dynamic.svg" />
+<ul>
+<li>BFS 找出分量大小後, 同時計算 <code>size x costLib</code> 與 <code>costLib + (size - 1) x costRoad</code>, 取較小者.</li>
+<li>兩者的差是 <code>(size - 1) x (costLib - costRoad)</code>, 所以每個分量的贏家都相同, 答案與第一種解法一致.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>RoadsAndLibraries</code></th><th><code>RoadsAndLibrariesDynamic</code></th></tr>
+</thead>
+<tbody>
+<tr><td>比較價格的次數</td><td>1 次</td><td>每個分量 1 次</td></tr>
+<tr><td>圖書館較便宜時</td><td>立即回傳</td><td>仍要完整 BFS</td></tr>
+<tr><td>適用時機</td><td>所有分量共用同一組價格</td><td>各分量的價格不同時較容易擴充</td></tr>
+</tbody>
+</table>
 <h3>6. 最優解核心推導與數學證明 (Mathematical Justification)</h3>
 <h4>情況一：<span class="math-inline">$c_{lib} \le c_{road}$</span></h4>
 <p>假設某個連通分量有 <span class="math-inline">$k$</span> 座城市，若使用修路連通方式，需蓋至少 1 座圖書館並修復 <span class="math-inline">$k - 1$</span> 條路：

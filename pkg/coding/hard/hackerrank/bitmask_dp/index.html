@@ -158,6 +158,31 @@
 <li>Encode the visited/assigned set as an integer <strong>bitmask</strong> of length <code>N</code>.</li>
 <li>Transition by turning on one unset bit at a time: <code>nextMask = mask | (1 &lt;&lt; next)</code>.</li>
 </ul>
+<h3>Approach 1: TSP (<code>TSP</code>)</h3>
+<img alt="TSP: dp states for 2, 3 and 4 visited cities and the return to city 0, shortest tour 80" src="tsp.svg" />
+<ul>
+<li>State 是 <code>(mask, 目前城市)</code>, 每次加入一座未拜訪的城市.</li>
+<li>相同 mask 且相同終點的路線, 後續選擇完全一樣, 所以只保留較便宜的一條.</li>
+<li>所有城市都拜訪後再加上回到城市 <code>0</code> 的距離: <code>70 + 10 = 80</code>.</li>
+</ul>
+<h3>Approach 2: 任務指派 (<code>MinCostAssignment</code>)</h3>
+<img alt="MinCostAssignment: best cost for every set of used jobs after each worker, minimum cost 9" src="min_cost_assignment.svg" />
+<ul>
+<li>mask 記錄已被選走的工作, mask 中 <code>1</code> 的個數就是下一位 worker 的編號.</li>
+<li>例: <code>011</code> 可由 <code>9 + 4</code> 或 <code>2 + 6</code> 到達, 保留 <code>8</code>.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>TSP</code></th><th><code>MinCostAssignment</code></th></tr>
+</thead>
+<tbody>
+<tr><td>State</td><td><code>dp[mask][目前城市]</code></td><td><code>dp[mask]</code></td></tr>
+<tr><td>為何不同</td><td>下一步的距離取決於目前城市</td><td>成本只取決於 worker 編號, 可由 mask 算出</td></tr>
+<tr><td>收尾</td><td>加上回到起點的距離</td><td>直接讀取全滿的 mask</td></tr>
+<tr><td>Time</td><td><code>O(N^2 x 2^N)</code></td><td><code>O(N x 2^N)</code></td></tr>
+</tbody>
+</table>
 <h3>5. 為什麼暴力排列會引發宇宙級運算崩潰？(Factorial Explosion)</h3>
 <ul>
 <li><strong>暴力枚舉全排列 (<span class="math-inline">$O(n!)$</span>)</strong>：<ul>

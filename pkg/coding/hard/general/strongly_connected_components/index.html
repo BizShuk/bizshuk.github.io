@@ -114,6 +114,14 @@
 <li>Build the <strong>condensed <code>ComponentDAG</code></strong> where each super-node carries aggregated task duration.</li>
 <li>Run <strong>Kahn's topological BFS</strong> over the DAG to compute earliest finish times and total schedule span.</li>
 </ul>
+<h3>Approach: Tarjan + Kahn (<code>ScheduleTasksWithCycles</code>)</h3>
+<img alt="Tarjan disc and low tables with the stack at each SCC, then the condensed DAG and Kahn batches, total duration 15" src="strongly_connected_components.svg" />
+<ul>
+<li><code>low</code> 是從該節點能回到的最早 stack 節點. 當 <code>low == disc</code>, 該節點是 SCC 的根, 從它到 stack 頂端全部 pop 成一組.</li>
+<li>例: 節點 <code>4</code> 有邊回到 <code>3</code>, 所以 <code>low = 4</code>, 等到回到節點 <code>3</code> 時兩者一起 pop.</li>
+<li>縮點後沒有環, Kahn 每一輪取出所有 in-degree 為 <code>0</code> 的單位, 就是可平行執行的一批.</li>
+<li>完成時間取 <code>max(parents) + time</code>; <code>{6}</code> 要等 <code>{3,4}</code> 的 <code>12</code>, 所以總工期是 <code>15</code>.</li>
+</ul>
 <h3>3. 架構設計：為什麼是 DFS + BFS？</h3>
 <h4>職責分工</h4>
 <ol>
