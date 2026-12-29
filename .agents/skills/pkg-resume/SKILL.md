@@ -2,7 +2,8 @@
 name: resume
 description: >
     Use when updating, building, or finding the resume showcase, Resume.html,
-    PDF outputs, or navigating pkg/resume/ structure and index.html. For
+    PDF outputs, navigating pkg/resume/ structure and index.html, or deciding
+    how a cover letter should introduce the candidate (angle, story, opening). For
     specialized tasks like JD analysis, cover letters, employment outcomes,
     or resume tailoring, delegate to the dedicated special skills (job-analyze
     for JD-specific cover letters and tailored resumes, employment-research, resume-*). Triggers on: "pkg/resume",
@@ -68,3 +69,49 @@ pkg/resume/
 3. `無對應`: 連概念都對不上 -> 明寫缺口與補法, 不得硬湊.
 
 格式為一張表 `JD 要求 | 對應類型 (直接 / 概念 / 無) | 我的經驗 | 講法重點`, 表後接敘事順序與必須主動處理的弱點. 概念對應一律標 `概念`, 不得寫成用過該工具.
+
+## Cover Letter 寫法 (Cover Letter Writing)
+
+本節是 cover letter `內容寫法`的單一來源. JD Gate, 事實規則, 檔案位置與 PDF 輸出依 [job-analyze](../job-analyze/SKILL.md) 的 `Customize`.
+
+履歷回答`做過什麼`, cover letter 回答`怎麼看問題`. 信不是縮短版履歷, 也不是 JD 逐條對照表; 逐條對照留在 JD 檔的 `我的對位敘事`, JD 在信裡只用來`選故事`.
+
+### 主線
+
+`把大家忍受的一次性問題, 變成可重複使用的系統`. 每封信用同一條主線, 依 JD 換故事:
+
+| 時期 | 原本的問題 | 變成什麼 | 適合的 JD |
+| --- | --- | --- | --- |
+| 中央大學 | 電子書搜尋受限於圖書館系統 | 自建搜尋, 省下 $20,000+ | 開場用, 強調主動性 |
+| TSMC | GPU 任務沒有排程, 卡死靠人工處理 | 自動遞補的 GPU job scheduler | AI platform, MLOps, infra |
+| ByteDance | 有期限的 EU 錢包資料遷移 | 2 條業務線採用的通用流程 | 支付, 資料, 合規, 分散式系統 |
+| 現在 | 各家 AI model 介面不同 | 統一介面的 Agent SDK | AI engineer, agent, 開發者工具 |
+
+數字與事實以 [Resume.html](../../../pkg/resume/Resume.html) 為準, 主稿更新時同步本表. [autobiography.html](../../../pkg/resume/docs/autobiography.html) 可提供語氣與素材, 但只出現在自傳的事實 (例: 電子書搜尋是`沒有人指派`) 要先請使用者確認.
+
+### 步驟
+
+1. 從 JD 找出對方`最痛的一個問題`, 寫成一句話. 這是推論, 信中用 `seems` 一類語氣, 不寫成事實.
+2. 從上表選`一個`最接近的故事當主體, 最多再加一個短故事當開場.
+3. 依下表寫信, 正文以 250-350 個英文字為目標, 限 1 頁.
+
+| 段落 | 內容 |
+| --- | --- |
+| 開場 | 一個具體場景或觀點, 帶出主線 |
+| 故事 | 當時的問題 -> 判斷與取捨 -> 結果 (最多 2 個數字) |
+| 連結 | 這個經驗如何對應對方的問題, 以及為什麼是這家公司 |
+| 缺口 | 只在缺少 JD 核心要求時寫, 1-2 句直說, 不附補救承諾 |
+| 署名 | `Regards,` + 姓名 |
+
+### 避免
+
+- 開場寫年資, 職稱或 `I am writing to apply for`.
+- 列技能清單, 證照或逐條 `JD 要求 -> 經驗`; 這些留給履歷.
+- 把 team lead 經驗寫成 people management. 可寫 team routines 與 mentoring, 不宣稱 performance review.
+- 同一封信放超過一個個人素材 (Motel 6, 衝浪). 只有能帶出工作方式時才用, 例如跨文化團隊用 Motel 6.
+
+### 交稿前檢查
+
+- 換掉公司名後整封信仍成立 -> `連結`段不夠具體, 重寫.
+- 刪掉後讀者仍能從履歷得知同樣內容的句子 -> 刪除, 或補上當時的判斷.
+- 每個數字都能在 Resume.html 找到.
