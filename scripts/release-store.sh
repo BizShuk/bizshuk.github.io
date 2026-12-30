@@ -17,6 +17,7 @@ APPS=(
   "tally:tally"
   "golive:golive"
   "learnvocab:learnvocab"
+  "keypoint:keypoint"
 )
 
 SELECTED_APPS=("${APPS[@]}")
