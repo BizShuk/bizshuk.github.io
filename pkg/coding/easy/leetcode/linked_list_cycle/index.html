@@ -127,6 +127,33 @@
 <li><strong>Invariant for Floyd:</strong> <code>fast</code> is always at an even step, <code>slow</code> at half of it; check <code>fast</code> and <code>fast.Next</code> before advancing, so the walk never dereferences <code>nil</code>.</li>
 <li>Naive "walk up to <code>n+1</code> steps" needs <code>n</code>, which the judge never gives; comparing values instead of pointers is wrong because values repeat.</li>
 </ul>
+<h3>Approach 1: Visited Set (<code>VisitedSetDetector</code>)</h3>
+<img alt="VisitedSetDetector: nodes seen in visits 1 to 5, node 2 is reached twice" src="visited_set_detector.svg" />
+<ul>
+<li>Store each visited node and stop at the first node that is already stored.</li>
+<li>Compare node <strong>pointers</strong>, because different nodes can hold the same value.</li>
+<li>Example: the fifth visit reaches node <code>2</code> again.</li>
+</ul>
+<h3>Approach 2: Two Pointers (<code>FloydDetector</code>)</h3>
+<img alt="FloydDetector: slow and fast positions in steps 1 to 3, both meet at node -4" src="floyd_detector.svg" />
+<ul>
+<li><code>slow</code> moves one node and <code>fast</code> moves two nodes per step.</li>
+<li>With a cycle they meet. Without a cycle <code>fast</code> reaches the end.</li>
+<li>Example: both pointers are at node <code>-4</code> after <code>3</code> steps.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>VisitedSetDetector</code></th><th><code>FloydDetector</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Time</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
+<tr><td>Extra space</td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>Stops at</td><td>The first repeated node, which is the cycle start</td><td>Any node inside the cycle</td></tr>
+<tr><td>Good for</td><td>Finding the cycle start directly</td><td>Constant memory</td></tr>
+</tbody>
+</table>
+
 <h2>Sub-problems</h2>
 <ol>
 <li>Turn <code>(values, pos)</code> into linked nodes with the tail joined to index <code>pos</code> -&gt; <code>list_builder.go</code> (<code>ListBuilder.Append</code>, <code>ListBuilder.Build</code>), <code>O(n)</code>.</li>

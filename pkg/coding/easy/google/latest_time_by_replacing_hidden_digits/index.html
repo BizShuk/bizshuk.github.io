@@ -130,6 +130,33 @@
 <li><strong>分鐘兩位互相獨立:</strong> 十位上限 <code>5</code>, 個位上限 <code>9</code>.</li>
 <li>暴力枚舉 1440 個時間由晚到早比對樣式也能過, 但貪心是 <span class="math-inline">$O(1)$</span> 且不必掃描.</li>
 </ol>
+<h3>Approach 1: Greedy 逐位填值 (<code>GreedyTimeResolver</code>)</h3>
+<img alt="GreedyTimeResolver: 逐位填入 ?4:??, 結果 14:59, 並列出其他小時組合" src="latest_time_by_replacing_hidden_digits.svg" />
+<ul>
+<li><code>HourFiller</code> 先填小時, <code>MinuteFiller</code> 再填分鐘, 每一位都填合法的<strong>最大值</strong>.</li>
+<li>小時個位已知且 <code>&gt;= 4</code> 時, 十位只能填 <code>1</code>; 其他情況填 <code>2</code>.</li>
+<li>例: <code>?4:??</code> 的十位填 <code>1</code>, 分鐘填 <code>59</code>, 得到 <code>14:59</code>.</li>
+</ul>
+<h3>Approach 2: 由晚到早枚舉 (<code>EnumeratingResolver</code>)</h3>
+<img alt="EnumeratingResolver: 從 23:59 倒數比對 ?4:??, 第 541 個候選 14:59 符合" src="enumerating_resolver.svg" />
+<ul>
+<li>從 <code>23:59</code> 開始倒數, 逐一比對已知的數字.</li>
+<li>第一個符合的時間就是<strong>最晚</strong>的時間.</li>
+<li>例: <code>?4:??</code> 比對到第 <code>541</code> 個候選才找到 <code>14:59</code>.</li>
+</ul>
+<h3>Comparison</h3>
+<table>
+<thead>
+<tr><th></th><th><code>GreedyTimeResolver</code></th><th><code>EnumeratingResolver</code></th></tr>
+</thead>
+<tbody>
+<tr><td>時間</td><td><code>O(1)</code>, 最多填 4 位</td><td>最多 <code>1440</code> 個候選</td></tr>
+<tr><td>空間</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>小時規則</td><td>需要自己推導</td><td>不需要, 直接比對</td></tr>
+<tr><td>適合</td><td>正式解法</td><td>驗證 greedy 的結果</td></tr>
+</tbody>
+</table>
+
 <h2>Sub-problems</h2>
 <ol>
 <li><strong>小時填值</strong>: <code>HourFiller</code> (<code>hour_filler.go</code>), 依彼此約束填小時十位與個位, <span class="math-inline">$O(1)$</span>.</li>
