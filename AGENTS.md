@@ -33,10 +33,12 @@ bizshuk.github.io/
 │   ├── release-store.sh    # 同步上游 appstore/ 至 pkg/copyright/
 │   └── run.sh              # 本機設定前置作業 (run:setup)
 └── pkg/
+    ├── index.html          # 逐項加入的閱讀清單 (未列入作品集卡片)
     ├── architecture/       # 互動式系統架構圖檢視器
     ├── articles/           # 經典文章頁面集合
     ├── career-roadmap/     # 職涯路線圖與領域指南
     ├── coding/             # 演算法題庫與 Go 共用套件
+    ├── conversation/       # 文字 Podcast: 對話主題與討論問題
     ├── copyright/          # App Store 政策頁目錄
     ├── notes/              # 個人筆記與外部摘要索引
     ├── playground/         # Go 演算法與資料結構實驗沙盒

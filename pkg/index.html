@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="逐項加入的閱讀清單." />
+  <title>Reading Index — Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/article.css" />
+  <style>
+    /* pkg/index.html - read state & unread filter */
+    #reading-list { list-style: none; padding: 0; }
+    #reading-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+    .read-toggle { float: right; color: var(--muted); font-size: 0.8rem; cursor: pointer; }
+    .read-toggle input { vertical-align: middle; cursor: pointer; }
+    .is-read, .is-read a, .is-read .read-toggle { color: #b4bac0; }
+    .is-read input { accent-color: #b4bac0; }
+    #reading-list:not(.show-all) .is-read { display: none; }
+    #toggle-all { padding: 0.3rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--link); font: inherit; font-size: 0.8rem; cursor: pointer; }
+    #all-read { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="../index.html">Portfolio</a></nav>
+    <h1>Reading Index</h1>
+    <button id="toggle-all" type="button">顯示全部</button>
+    <ul id="reading-list">
+      <li>
+        <label class="read-toggle"><input type="checkbox" aria-label="已讀: AI 角色影片製作教學" /> 已讀</label>
+        <a href="notes/tech/video/ai-character-video/index.html">AI 角色影片製作教學 (AI Character Video Guide)</a><br />從一個不存在的角色開始, 做出一支 26 秒, 5 個鏡頭, 有台詞與環境音的短片.
+      </li>
+      <li>
+        <label class="read-toggle"><input type="checkbox" aria-label="已讀: How to Describe Someone" /> 已讀</label>
+        <a href="notes/english/how-to-describe-someone.html">How to Describe Someone (如何描述一個人)</a><br />描述人格特質與性格的英文短文, 附七組主題詞彙表.
+      </li>
+      <li>
+        <label class="read-toggle"><input type="checkbox" aria-label="已讀: 旅行風格: 把行程排滿, 還是走到哪算哪?" /> 已讀</label>
+        <a href="conversation/topics/002-travel-styles.html">旅行風格: 把行程排滿, 還是走到哪算哪? (Travel Styles)</a><br />聊旅行節奏的對話主題, 附 4 個開場問題與 3 個延伸方向.
+      </li>
+      <li>
+        <label class="read-toggle"><input type="checkbox" aria-label="已讀: 療癒系食物 vs. 犒賞系食物" /> 已讀</label>
+        <a href="conversation/topics/003-comfort-vs-celebration-food.html">療癒系食物 vs. 犒賞系食物 (Comfort Food vs. Celebration Food)</a><br />聊療癒與慶祝時想吃什麼的對話主題, 附 4 個開場問題與 3 個延伸方向.
+      </li>
+      <li>
+        <label class="read-toggle"><input type="checkbox" aria-label="已讀: 聊天準則" /> 已讀</label>
+        <a href="conversation/topics/004-conversation-principles.html">聊天準則 (Conversation Principles)</a><br />從開場, 節奏, 懸念到邀約, 四個讓對話自然展開的準則.
+      </li>
+      <li>
+        <label class="read-toggle"><input type="checkbox" aria-label="已讀: 怎麼好奇地聊天, 又知道何時該深入?" /> 已讀</label>
+        <a href="conversation/topics/005-curiosity-and-depth.html">怎麼好奇地聊天, 又知道何時該深入? (Curiosity and Depth)</a><br />好奇心有切入角度, 深入有判斷點, 留白有上限: 一套從破冰走到深度談話的節奏.
+      </li>
+    </ul>
+    <p id="all-read" hidden>全部讀完了.</p>
+  </main>
+  <script>
+    (function () {
+      // Read checkbox per item, persisted in localStorage keyed by href
+      var READ_KEY = "pkg-read";
+      var readMap = {};
+      try {
+        readMap = JSON.parse(localStorage.getItem(READ_KEY) || "{}");
+      } catch (err) {
+        readMap = {};
+      }
+      var list = document.getElementById("reading-list");
+      var toggle = document.getElementById("toggle-all");
+      var allRead = document.getElementById("all-read");
+
+      // Default view shows unread items only; the button switches to all items
+      function refresh() {
+        var showAll = list.classList.contains("show-all");
+        toggle.textContent = showAll ? "只看未讀" : "顯示全部 (" + list.children.length + ")";
+        allRead.hidden = showAll || !!list.querySelector("li:not(.is-read)");
+      }
+      toggle.addEventListener("click", function () {
+        list.classList.toggle("show-all");
+        refresh();
+      });
+
+      list.querySelectorAll("li").forEach(function (item) {
+        var id = item.querySelector("a").getAttribute("href");
+        var box = item.querySelector(".read-toggle input");
+        box.checked = !!readMap[id] || box.defaultChecked;
+        item.classList.toggle("is-read", box.checked);
+        box.addEventListener("change", function () {
+          if (box.checked) readMap[id] = true;
+          else delete readMap[id];
+          item.classList.toggle("is-read", box.checked);
+          localStorage.setItem(READ_KEY, JSON.stringify(readMap));
+          refresh();
+        });
+      });
+      refresh();
+    })();
+  </script>
+</body>
+</html>
