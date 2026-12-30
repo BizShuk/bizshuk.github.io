@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>01 設備與模型 (Equipment &amp; Models) — AI 角色影片教學 | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/notes-tech.css" />
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>ai-character-video</span>
+        <span class="sep">/</span>
+        <span>01-equipment-and-models</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="index.html">返回本教學總覽</a>
+        <a class="pill-link" href="02-character-setup.html">02 →</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>01 設備與模型 (Equipment &amp; Models)</h1>
+<p>這一章只做一個決定: 用雲端 API, 還是自己跑開源權重. 規格與價格查證日期為 2026-12-30.</p>
+<h2>建議</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>你的情況</th><th>選擇</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>第一次做, 或只有筆電</td><td>雲端 <code>MiniMax-H3</code>, 走 <a href="05-end-to-end-pipeline.html">05</a></td><td>不需要 GPU. 參考圖, 草稿, 正式各做一版約 US$2.88</td></tr>
+<tr><td>要大量生成, 要改模型, 或素材不能上傳</td><td>開源 <code>MiniMax-H3</code> 權重 + 24GB 以上 GPU, 走 <a href="06-open-source-route.html">06</a></td><td>同一份劇本可沿用, 代價是環境與等待時間</td></tr>
+<tr><td>只想在 Mac 上試試看</td><td><code>Wan2.2-TI2V-5B</code> + ComfyUI</td><td>只用來熟悉操作. 沒有聲音, 也沒有多張角色參考圖</td></tr>
+</tbody>
+</table></div>
+<h2>設備</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>工作</th><th>最低需求</th><th>依據</th></tr></thead>
+<tbody>
+<tr><td>劇本, 剪接, 檢查</td><td>任何能跑 <code>python3</code> 與 <code>ffmpeg</code> 的電腦</td><td>本教學在 16GB 的 Apple M4 上跑過剪接</td></tr>
+<tr><td>雲端生成</td><td>網路與 API key</td><td><a href="https://platform.minimax.io/docs/api-reference/video-generation-v2-create" target="_blank" rel="noopener">H3 影片 API</a></td></tr>
+<tr><td>開源 H3, 單張消費級顯示卡</td><td>24GB VRAM. 權重放在主記憶體再分批送進 GPU, int8 約需 75GB 主記憶體</td><td><a href="https://huggingface.co/docs/diffusers/main/en/api/pipelines/minimax_h3" target="_blank" rel="noopener">Diffusers 的 H3 說明</a>, <a href="https://docs.sglang.io/cookbook/diffusion/MiniMax/MiniMax-H3" target="_blank" rel="noopener">SGLang 的 4090 配方</a></td></tr>
+<tr><td>開源 <code>Wan2.2-TI2V-5B</code></td><td>官方程式 24GB VRAM; ComfyUI 自動分批載入時 8GB 可用</td><td><a href="https://github.com/Wan-Video/Wan2.2" target="_blank" rel="noopener">Wan2.2 README</a>, <a href="https://docs.comfy.org/tutorials/video/wan/wan2_2" target="_blank" rel="noopener">ComfyUI Wan2.2</a></td></tr>
+</tbody>
+</table></div>
+<blockquote><p>16GB 的 Mac 為什麼不跑 H3: ComfyUI 版最小的 H3 主模型 16GB, 文字編碼器再加 15.7GB, 光這兩個檔案就超過全部記憶體. ComfyUI 支援 Apple Silicon, 所以 Wan 5B (主模型 10GB, 文字編碼器 6.7GB, VAE 1.4GB) 理論上可以嘗試, 但會大量換頁, 速度未知 (<code>推論</code>, 未實測).</p></blockquote>
+<h2>雲端模型</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>角色參考</th><th>台詞與聲音</th><th>單次長度</th><th>牌價 (每秒輸出)</th><th>全片一版 (26 秒)</th></tr></thead>
+<tbody>
+<tr><td><code>MiniMax-H3</code> (主線)</td><td>9 張圖, 3 段影片, 3 段聲音, 合計最多 12 個檔案</td><td>原生聲音, 可指定聲音樣本. 中文在穩定支援的 11 種語言內</td><td>4-15 秒</td><td>768P US$0.08, 2K US$0.13</td><td>US$2.08</td></tr>
+<tr><td><code>MiniMax-H3-Lite</code> (草稿)</td><td>同上</td><td>同上</td><td>4-15 秒</td><td>480P US$0.025, 768P US$0.04</td><td>US$0.65</td></tr>
+<tr><td><code>Kling 4.0</code></td><td>最多 15 個參考素材, 可把角色存成 Element 並綁定聲音</td><td>支援中文與聲音複製</td><td>3-30 秒</td><td>720p US$0.157, 1080p US$0.235</td><td>US$4.08</td></tr>
+<tr><td><code>Gemini Omni 1.2 Flash</code></td><td>6 張圖</td><td>有原生聲音, 不能上傳聲音樣本. 官方只完整支援英文</td><td>3-15 秒</td><td>720p 約 US$0.07</td><td>US$1.81</td></tr>
+</tbody>
+</table></div>
+<p>來源: <a href="https://platform.minimax.io/docs/guides/pricing-paygo" target="_blank" rel="noopener">MiniMax 價格頁</a>, <a href="https://platform.minimax.io/docs/api-reference/video-generation-v2-create" target="_blank" rel="noopener">H3 影片 API</a>, <a href="https://kling.ai/document-api/pricing/base/video" target="_blank" rel="noopener">Kling 價格</a>, <a href="https://kling.ai/document-api/api/usage-guide/kling-4-0" target="_blank" rel="noopener">Kling 4.0 手冊</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Gemini 價格</a>, <a href="https://ai.google.dev/gemini-api/docs/omni" target="_blank" rel="noopener">Gemini Omni 文件</a>.</p>
+<blockquote><p>舊教學常推薦的 Veo 3.1 不要再接: Gemini API 上的 Veo 3.1 preview 已在 2026-10-22 關閉, 官方要求改用 Gemini Omni 或企業平台版本 (<a href="https://ai.google.dev/gemini-api/docs/veo" target="_blank" rel="noopener">公告</a>).</p></blockquote>
+<p>怎麼選: 有中文台詞又要固定聲音, 用 H3 或 Kling 4.0. 單鏡要超過 15 秒, 用 Kling 4.0. 沒有台詞且想省錢, 可以試 Omni.</p>
+<h2>開源模型</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>適合</th><th>下載大小</th><th>授權重點</th></tr></thead>
+<tbody>
+<tr><td><code>MiniMax-H3</code> Ref2VA</td><td>本教學的角色短片: 多張參考圖 + 聲音</td><td>ComfyUI 量化版主要檔案約 40GB</td><td>自訂授權. 美國, 歐盟, 英國, 南韓不在授權範圍, 輸出也不得在這些地區使用; 商用須標示 MiniMax H3, 年營收超過 2,000 萬美元需另外取得授權</td></tr>
+<tr><td><code>LTX-2.5</code> 22B</td><td>一次生成多鏡頭, 含聲音</td><td>int8 主模型 21.5GB + 文字編碼器 15.4GB</td><td>年營收 1,000 萬美元以上需付費授權. 下載前要在 Hugging Face 同意條款</td></tr>
+<tr><td><code>Wan2.2-Animate-14B</code></td><td>用一段真人動作影片驅動角色圖</td><td>72.4GB</td><td>Apache 2.0</td></tr>
+<tr><td><code>Wan2.2-S2V-14B</code></td><td>用一張圖加一段錄音生成說話畫面</td><td>49.1GB, 官方程式要 80GB VRAM</td><td>Apache 2.0</td></tr>
+<tr><td><code>Wan2.2-TI2V-5B</code></td><td>便宜的無聲測試鏡頭, 720p 24fps</td><td>34.2GB (官方), 約 18GB (ComfyUI 版)</td><td>Apache 2.0</td></tr>
+</tbody>
+</table></div>
+<p>來源: <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3" target="_blank" rel="noopener">MiniMax-H3 model card</a>, <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE" target="_blank" rel="noopener">H3 LICENSE</a>, <a href="https://docs.comfy.org/tutorials/video/minimax/minimax-h3" target="_blank" rel="noopener">ComfyUI 的 H3 說明</a>, <a href="https://huggingface.co/Lightricks/LTX-2.5" target="_blank" rel="noopener">LTX-2.5</a>, <a href="https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x" target="_blank" rel="noopener">LTX-2.x LICENSE</a>, <a href="https://github.com/Wan-Video/Wan2.2" target="_blank" rel="noopener">Wan2.2 README</a>.</p>
+<blockquote><p>H3 的地區限制寫在開源權重的授權裡, 影響開源路線. 雲端 API 適用平台自己的服務條款, 本教學沒有查證該條款, 商用前請自行確認.</p></blockquote>
+<h2>對嘴工具什麼時候才需要</h2>
+<p>H3 與 Kling 會直接生成有嘴型的台詞, 主線不需要對嘴. 只有兩種情況要另外處理: 用無聲模型生成了畫面, 或成片後要換台詞.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>工具</th><th>VRAM</th><th>授權</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/bytedance/LatentSync" target="_blank" rel="noopener">LatentSync 1.6</a></td><td>18GB (1.5 版為 8GB)</td><td>程式 Apache 2.0, 1.6 權重 openrail++</td></tr>
+<tr><td><a href="https://github.com/TMElyralab/MuseTalk" target="_blank" rel="noopener">MuseTalk 1.5</a></td><td>官方測過 4GB 的 RTX 3050 Ti, 8 秒影片約 5 分鐘</td><td>程式與權重 MIT. 官方提醒訓練資料 HDTF 的商用條件要自行確認</td></tr>
+<tr><td>Kling Lip Sync</td><td>雲端</td><td>每 5 秒 US$0.07</td></tr>
+</tbody>
+</table></div>
+<h2>這一章做完你會有</h2>
+<ul>
+<li>決定好的路線.</li>
+<li>雲端路線: 一把 <a href="https://platform.minimax.io" target="_blank" rel="noopener">MiniMax 平台</a> 的 Pay-as-you-go API key, 帳戶餘額建議先放 US$10 以內.</li>
+<li>本機裝好 <code>ffmpeg</code>: macOS 用 <code>brew install ffmpeg</code>.</li>
+</ul>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/ai-character-video/01-equipment-and-models.html</code> · created time: 2026-12-30</span>
+      <a href="index.html">本教學總覽</a>
+    </footer>
+  </main>
+</body>
+</html>

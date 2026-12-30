@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>AI 角色影片製作教學 (AI Character Video Guide) | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/notes-tech.css" />
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>ai-character-video</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="01-equipment-and-models.html">開始: 01 →</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>AI 角色影片製作教學 (AI Character Video Guide)</h1>
+<p>從一個不存在的角色開始, 做出一支 26 秒, 5 個鏡頭, 有台詞與環境音的短片. 照章節做, 每一章的輸出就是下一章的輸入.</p>
+<h2>先看結論</h2>
+<ul>
+<li>最短路線是雲端: 一般筆電, 一把 MiniMax API key, <code>ffmpeg</code>, 加上本教學附的 <a href="kit/make_short.py">make_short.py</a> 與 <a href="kit/story.json">story.json</a>. 參考圖, 草稿與正式版各做一輪, 牌價合計約 US$2.88.</li>
+<li>選 <code>MiniMax-H3</code> 當主線, 因為它一次吃角色圖, 動作影片和聲音樣本, 直接輸出含台詞的影片, 不必另外做配音與對嘴. 它同時開放權重, 所以同一份劇本可以換到開源路線.</li>
+<li>角色一致靠的是固定的參考圖, 不是把長相寫進 prompt. 動作自然靠的是把動作拆成接觸點與順序.</li>
+<li>16GB 記憶體的 Mac 適合寫劇本, 剪接與檢查, 不適合在本機生成這支片. 依據見 <a href="01-equipment-and-models.html">01</a>.</li>
+</ul>
+<h2>章節</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>章</th><th>做什麼</th><th>輸入</th><th>輸出</th></tr></thead>
+<tbody>
+<tr><td><a href="01-equipment-and-models.html">01 設備與模型</a></td><td>選路線, 估成本, 看授權</td><td>預算與手上的電腦</td><td>選定的模型與 API key</td></tr>
+<tr><td><a href="02-character-setup.html">02 角色與場景</a></td><td>定角色, 生成參考圖</td><td>角色文字設定</td><td><code>refs/*.jpg</code> 共 6 張</td></tr>
+<tr><td><a href="03-motion-speech-action.html">03 走路, 日常操作, 說話, 行動</a></td><td>把動作寫成模型能執行的步驟</td><td>分鏡</td><td><code>story.json</code> 的 5 個鏡頭</td></tr>
+<tr><td><a href="04-consistency.html">04 保持一致性</a></td><td>鎖臉, 衣服, 場景, 聲音, 銜接</td><td>參考圖與草稿</td><td>通過檢查的鏡頭與聲音樣本</td></tr>
+<tr><td><a href="05-end-to-end-pipeline.html">05 從頭到成片</a></td><td>照順序執行 7 個步驟</td><td><code>story.json</code>, API key</td><td><code>out/final/short.mp4</code></td></tr>
+<tr><td><a href="06-open-source-route.html">06 開源路線</a></td><td>改用自己租的 GPU 生成</td><td>同一份 <code>story.json</code></td><td>同一個 <code>takes/</code> 資料夾</td></tr>
+<tr><td><a href="07-lora.html">07 LoRA</a></td><td>選用: 下載現成 LoRA, 或訓練自己的角色</td><td><code>refs/</code> 與 12 段素材</td><td><code>loras/*.safetensors</code></td></tr>
+</tbody>
+</table></div>
+<h2>示範短片: 她剛走</h2>
+<p>角色是虛構的林小夏, 26 歲, 黑色中長髮, 左耳上方一支銀色髮夾, 米白針織外套, 深藍牛仔褲, 白帆布鞋. 配角是咖啡店店員阿哲.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>鏡頭</th><th>秒</th><th>練習的能力</th><th>內容</th></tr></thead>
+<tbody>
+<tr><td><code>01_walk</code></td><td>5</td><td>走路</td><td>雨天巷子裡朝鏡頭走來, 轉頭看向咖啡店</td></tr>
+<tr><td><code>02_cup</code></td><td>5</td><td>日常操作</td><td>在櫃檯用右手拿起杯子</td></tr>
+<tr><td><code>03_ask</code></td><td>5</td><td>說話</td><td>"不好意思, 我遲到了. 她還在嗎?"</td></tr>
+<tr><td><code>04_reply</code></td><td>6</td><td>雙人互動</td><td>阿哲指向門口: "她剛走, 往車站那邊."</td></tr>
+<tr><td><code>05_run</code></td><td>5</td><td>行動</td><td>轉身, 跑出店門. 從 <code>04_reply</code> 最後一格接續</td></tr>
+</tbody>
+</table></div>
+<h2>整體流程</h2>
+<ol>
+<li>角色文字變成參考圖 <code>refs/</code>, 動作步驟寫進 <code>story.json</code>. 需要時加上自己拍的動作 <code>motion/</code>.</li>
+<li>用便宜的草稿檔位拍完整支片, 看 <code>review.html</code>, 改 prompt, 重拍壞掉的鏡頭.</li>
+<li>從草稿挑出喜歡的聲音, 存成 <code>refs/voice_*.wav</code>.</li>
+<li>用正式檔位重拍, 每鏡挑一版.</li>
+<li>剪接成 <code>out/final/short.mp4</code>.</li>
+</ol>
+<h2>哪些跑過, 哪些沒有</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>項目</th><th>狀態 (2026-12-30)</th></tr></thead>
+<tbody>
+<tr><td><code>make_short.py</code> 全部指令</td><td>已跑完. 對象是依官方 API 文件寫的本機模擬伺服器, 不是真的 API. 包含限流重試, 中斷後續跑, 動作參考影片與配樂</td></tr>
+<tr><td>剪接, 接續用的最後一格, 檢查頁</td><td>已用測試影像跑完, 成片 25.96 秒, 1280x720, 24fps, 含聲音</td></tr>
+<tr><td><code>train_lora.py</code> 全部指令</td><td>已對本機模擬伺服器跑完. 沒有真的訓練過 LoRA</td></tr>
+<tr><td>真實生成與 prompt 效果</td><td><code>未出片實測</code>. 沒有呼叫付費 API, 第一次執行請先用草稿檔位</td></tr>
+<tr><td>模型規格, 價格, 授權</td><td>2026-12-30 查自各官方頁面, 連結附在各章. 沒有官方依據的判斷標 <code>推論</code></td></tr>
+</tbody>
+</table></div>
+<h2>相關筆記</h2>
+<ul>
+<li><a href="../video-use.html">video-use</a>, <a href="../ffmpeg-skill.html">ffmpeg-skill</a>: 剪接階段的其他工具.</li>
+<li><a href="../../service/generative-media/voicestudio.html">voicestudio</a>: 想自己準備聲音樣本時使用.</li>
+<li><a href="../../tool/colab-instance-specs.html">Google Colab 規格表</a>: 開源路線挑 GPU 時對照.</li>
+</ul>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/ai-character-video/index.html</code> · created time: 2026-12-30</span>
+      <a href="../../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+</body>
+</html>

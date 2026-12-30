@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>07 LoRA: 現成清單與訓練 (Ready-made LoRAs &amp; Training) — AI 角色影片教學 | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/notes-tech.css" />
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>ai-character-video</span>
+        <span class="sep">/</span>
+        <span>07-lora</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="index.html">返回本教學總覽</a>
+        <a class="pill-link" href="06-open-source-route.html">← 06</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>07 LoRA: 現成清單與訓練 (Ready-made LoRAs &amp; Training)</h1>
+<p>LoRA 是外掛在模型上的小型權重, 用來補一種能力: 固定一張臉, 一種運鏡, 一種動作風格, 或加快生成. 本章先列可以直接下載的, 再用 12 段素材訓練林小夏的 LoRA.</p>
+<h2>先看結論</h2>
+<ul>
+<li>LoRA 只能配它訓練時用的底模. H3 的 LoRA 不能用在 Wan 或 LTX. H3 內部還分 <code>fl2va</code> (首尾幀) 與 <code>ref2va</code> (參考圖), 下載前要對上.</li>
+<li>處理順序: 先用 <a href="04-consistency.html">04</a> 的參考圖, 再試現成的 Character Swap, 角色仍然漂移才自己訓練.</li>
+<li>自己訓練一輪約 US$8.59: 12 段素材 US$3.84, 檢查 US$0.50, 訓練 400 步 US$2.00, 比較 US$2.25. 不需要自己的 GPU.</li>
+<li><a href="05-end-to-end-pipeline.html">05</a> 用的 MiniMax 官方影片 API 沒有載入 LoRA 的參數. LoRA 要用在 <a href="06-open-source-route.html">06</a> 的 ComfyUI, 或 fal 這類託管服務.</li>
+</ul>
+<h2>先分清楚兩種 "步"</h2>
+<p>"8 步版本" 和 "訓練 400 步" 的步是兩件事.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>生成步數 (inference steps)</th><th>訓練步數 (training steps)</th></tr></thead>
+<tbody>
+<tr><td>什麼時候發生</td><td>每次生成影片</td><td>訓練 LoRA 時, 訓練完就結束</td></tr>
+<tr><td>一步做什麼</td><td>把滿是雜訊的畫面清乾淨一點</td><td>看一段素材, 把 LoRA 微調一次</td></tr>
+<tr><td>常見數字</td><td>一般 20 到 29 步, 加速版 4 或 8 步</td><td>本章 400 步</td></tr>
+<tr><td>數字變大</td><td>生成變慢, 細節通常較好</td><td>費用變高, 太多會死背素材 (overfitting)</td></tr>
+</tbody>
+</table></div>
+<h3>4 步和 8 步版本是什麼</h3>
+<p>模型從一團雜訊開始, 分很多步把畫面清出來. 加速 LoRA 讓模型學會用更少的步數走到接近的結果. <a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo" target="_blank" rel="noopener">H3 Turbo</a> 的說明頁拿原版 29 步和自己的 8 步相比.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>設定</th><th>計算量 (<code>推論</code>, 以每步耗時相同計算)</th><th>適合</th></tr></thead>
+<tbody>
+<tr><td>原版, 約 29 步</td><td>1</td><td>正式版</td></tr>
+<tr><td>8 步版本</td><td>約 1/4</td><td>草稿, 或品質夠用時的正式版</td></tr>
+<tr><td>4 步版本</td><td>約 1/7</td><td>只看構圖和動作</td></tr>
+</tbody>
+</table></div>
+<p>4 步和 8 步是兩個不同的檔案. 載入哪一個, 取樣器的步數就要設成同一個數字. 步數少的代價是細節, 例如下表的武打 LoRA 就註明低步數會偏模糊.</p>
+<h3>12 段, 400 步是什麼意思</h3>
+<p>12 段是教材數量, 400 步是練習次數. 每一步只看一段素材, 所以 400 / 12, 每段大約被看 33 次. 這組數字來自 <a href="https://unsloth.ai/docs/models/minimax-h3/fine-tune-minimax-h3" target="_blank" rel="noopener">Unsloth 教學</a>: 12 段各約 1 秒的影片, 每步約 4 秒, 訓練 27 分鐘, 加上準備 9 分鐘, 共 36 分鐘.</p>
+<p>所以步數要跟著素材量走. 公開紀錄的換算如下:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>紀錄</th><th>素材</th><th>步數</th><th>每段被看幾次</th></tr></thead>
+<tbody>
+<tr><td><a href="https://unsloth.ai/docs/models/minimax-h3/fine-tune-minimax-h3" target="_blank" rel="noopener">Unsloth 教學</a>, 動畫風格</td><td>12 段</td><td>400</td><td>約 33</td></tr>
+<tr><td><a href="https://fal.ai/learn/devs/how-to-train-a-lora-for-minimax-h3" target="_blank" rel="noopener">fal 訓練指南</a>, 真人質感, 小素材組的最佳</td><td>53 段</td><td>1,500</td><td>約 28</td></tr>
+<tr><td><a href="https://fal.ai/learn/devs/how-to-train-a-lora-for-minimax-h3" target="_blank" rel="noopener">fal 訓練指南</a>, 同一組素材練過頭</td><td>53 段</td><td>5,000</td><td>約 94</td></tr>
+<tr><td><a href="https://fal.ai/learn/devs/how-to-train-a-lora-for-minimax-h3" target="_blank" rel="noopener">fal 訓練指南</a>, 大素材組的最佳</td><td>176 段</td><td>5,000 (學習率減半)</td><td>約 28</td></tr>
+<tr><td><a href="https://huggingface.co/pablodawson/MiniMax-H3-360-Orbit-LoRA" target="_blank" rel="noopener">360 Orbit</a>, 單一運鏡</td><td>28 段</td><td>3,000 (學習率減半)</td><td>約 107</td></tr>
+</tbody>
+</table></div>
+<p>起點用 <code>素材段數 x 30</code>, 再用比較結果決定加減. 這是由上表整理的 <code>推論</code>, 沒有一個通用答案: 360 Orbit 只學一種運鏡, 次數就高出很多.</p>
+<h2>已經訓練好的 LoRA</h2>
+<p>以下都是 MiniMax-H3 用的. 2026-12-30 從 Hugging Face 的熱門清單挑選, 用法取自各自的說明頁.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>用途</th><th>LoRA</th><th>底模</th><th>用法</th></tr></thead>
+<tbody>
+<tr><td>把影片中的人換成你的角色</td><td><a href="https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA" target="_blank" rel="noopener">Character Swap V1.5</a></td><td><code>ref2va</code></td><td><code>&lt;Video 1&gt;</code> 放表演影片, <code>&lt;Picture 1&gt;</code> 放角色圖, 強度 1.0. 作者標示為實驗性質</td></tr>
+<tr><td>真人質感</td><td><a href="https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA" target="_blank" rel="noopener">Realism People</a></td><td>文字, 圖片, 參考圖都可用</td><td>prompt 開頭加 <code>r34l1sm</code>, 強度 1.0, 想淡一點用 0.6 到 0.8</td></tr>
+<tr><td>加速</td><td><a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo" target="_blank" rel="noopener">H3 Turbo</a></td><td>兩種都有</td><td>檔名含 <code>fl2v</code> 或 <code>ref2v</code>, <code>4step</code> 或 <code>8step</code>. ComfyUI 選含 <code>comfyui</code> 的檔案</td></tr>
+<tr><td>運鏡</td><td><a href="https://huggingface.co/Jojocodex/minimax-h3-Camera-Motion-lora" target="_blank" rel="noopener">Camera Motion</a></td><td>說明頁未區分</td><td>prompt 開頭加 <code>camera motion</code>, 強度 0.8 到 1.0. 附 55 條可直接複製的 prompt</td></tr>
+<tr><td>時間凍結的環繞鏡頭</td><td><a href="https://huggingface.co/pablodawson/MiniMax-H3-360-Orbit-LoRA" target="_blank" rel="noopener">360 Orbit</a></td><td><code>fl2va</code></td><td>首幀與尾幀放同一張圖, prompt 照抄說明頁, 28 步</td></tr>
+<tr><td>2D 動畫或黏土定格的動作節奏</td><td><a href="https://huggingface.co/kentskooking/MiniMax-H3-Motion-LoRAs" target="_blank" rel="noopener">Motion LoRAs</a></td><td>多數是 <code>fl2va</code></td><td>prompt 開頭加 <code>Anim2D, </code> 或 <code>StopMot, </code>, 逗號與空格要保留</td></tr>
+<tr><td>武打</td><td><a href="https://huggingface.co/Jojocodex/wushu-action-v7-minimax-h3-fl2va-ref2va-lora" target="_blank" rel="noopener">Wushu Action</a></td><td><code>fl2va</code> 未剪枝版</td><td>觸發詞 <code>wushu_action</code>, 25 步, 強度 0.8 到 1.0. 作者說還不滿意, 會再訓練</td></tr>
+<tr><td>物體碰撞與掉落</td><td><a href="https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora" target="_blank" rel="noopener">Spatial &amp; Physics</a></td><td>說明頁未區分</td><td>強度先用 0.3 到 0.5. 作者標示仍在測試</td></tr>
+</tbody>
+</table></div>
+<p>清單裡沒看到專做走路或日常操作的 LoRA. 這類動作仍用 <a href="03-motion-speech-action.html">03</a> 的動作步驟與動作參考影片.</p>
+<h3>其他底模</h3>
+<ul>
+<li>LTX-2.5: <a href="https://huggingface.co/Lightricks" target="_blank" rel="noopener">Lightricks 官方系列</a>, 包含慢動作控制, 去背 (Alpha-Gen), SDR 轉 HDR, 上色等. 用途依名稱判斷 (<code>推論</code>).</li>
+<li>Wan2.2: <a href="https://huggingface.co/lightx2v/Wan2.2-Distill-Loras" target="_blank" rel="noopener">Distill LoRAs</a> 用於加速 (依名稱判斷, <code>推論</code>), <a href="https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora" target="_blank" rel="noopener">Orbit Shot</a> 用於環繞鏡頭, 觸發詞 <code>orbit 360</code>.</li>
+</ul>
+<h3>怎麼載入</h3>
+<ol>
+<li>ComfyUI: 檔案放進 <code>models/loras/</code>, 在模型載入節點與取樣器之間插入 <code>Load LoRA</code>, 填強度. CFG 維持 1.</li>
+<li>fal: 用 <a href="https://fal.ai/models/minimax/h3/text-to-video/lora" target="_blank" rel="noopener">文字</a>, <a href="https://fal.ai/models/minimax/h3/image-to-video/lora" target="_blank" rel="noopener">圖片</a> 或 <a href="https://fal.ai/models/minimax/h3/reference-to-video/lora" target="_blank" rel="noopener">參考圖</a> 的 LoRA 端點, 在 <code>loras</code> 填檔案網址與強度. 768P 每秒 US$0.075. 解析度預設是 2K, 每秒 US$0.1625, 要自己改成 768P.</li>
+<li>一次先加一個, 確認有效再疊第二個.</li>
+</ol>
+<h2>訓練林小夏的 LoRA</h2>
+<p>先完成 <a href="02-character-setup.html">02</a>, 手上要有 <code>refs/</code> 的角色圖. 另外需要 <a href="https://fal.ai" target="_blank" rel="noopener">fal</a> 的 API key 與 <code>ffmpeg</code>.</p>
+<h3>步驟 1: 產生 12 段素材</h3>
+<p>素材直接用前面的工具生成. <a href="kit/lora/story.json">lora/story.json</a> 已寫好 12 個鏡頭: 正面, 左右側面, 回頭, 近景到全身, 走路, 坐下, 喝水, 寫字, 下樓梯, 大笑, 擔心. 每段的地點與光線都不同, 這樣 LoRA 學到的才是人, 不是場景.</p>
+<pre><code class="language-sh"># 在 05 建立的工作資料夾裡執行
+mkdir lora &amp;&amp; cd lora
+curl -O https://bizshuk.github.io/pkg/notes/tech/video/ai-character-video/kit/lora/story.json
+curl -O https://bizshuk.github.io/pkg/notes/tech/video/ai-character-video/kit/lora/train_lora.py
+cp -r ../refs refs
+
+python3 ../make_short.py plan      # 看成本. 參考圖沿用, 不會再收費
+python3 ../make_short.py shoot     # 12 段, 約 US$3.84
+python3 ../make_short.py cut       # 只為了產生檢查頁
+open out/final/review.html
+</code></pre>
+<p>逐段檢查臉, 髮夾位置, 手指和動作速度. LoRA 會把錯誤一起學進去, 所以壞的要重拍: <code>python3 ../make_short.py shoot 07_drink --takes 2</code>, 再到 <code>story.json</code> 為該鏡頭加上 <code>&quot;pick&quot;: {&quot;final&quot;: 2}</code>.</p>
+<blockquote><p>改用自己拍的或別人的影片時: 3 到 15 秒, 24fps, 要有聲音, 而且要有使用權. 真人臉孔要先取得本人同意. 慢動作素材要先調回正常速度, 不然角色會一直慢動作.</p></blockquote>
+<h3>步驟 2: 寫字幕並打包</h3>
+<pre><code class="language-sh">python3 train_lora.py pack
+</code></pre>
+<p>它把 12 段統一成 1280x704, 24fps, 每段配一個同名字幕檔, 壓成 <code>dataset.zip</code>. 字幕長這樣:</p>
+<blockquote><p>lxx_girl, medium shot at a kitchen table, she lifts a white mug with her right hand, takes one sip and puts it down, morning light, static camera. Sound: ceramic mug touching wood.</p></blockquote>
+<ul>
+<li><code>lxx_girl</code> 是觸發詞, 一個平常不會出現的字. 之後 prompt 寫它, 模型就畫林小夏.</li>
+<li>寫會變的東西: 動作, 地點, 光線, 鏡頭, 聲音.</li>
+<li>不寫固定的東西: 臉, 頭髮, 髮夾, 衣服. 沒寫到的共同點會被歸給觸發詞 (<a href="https://github.com/kohya-ss/musubi-tuner/blob/main/docs/minimax_h3.md" target="_blank" rel="noopener">musubi-tuner 文件</a> 的角色訓練也要求字幕不寫外觀).</li>
+<li>12 段都穿同一套衣服, 所以衣服也會被記住. 想要能換裝, 就讓一半素材穿別的衣服, 並把衣服寫進字幕.</li>
+</ul>
+<h3>步驟 3: 先花 US$0.50 檢查</h3>
+<pre><code class="language-sh">pip install fal-client
+export FAL_KEY="你的 key"
+python3 train_lora.py train --steps 100
+</code></pre>
+<p>100 步是 fal 的最低計費, 這次的 LoRA 不拿來用. 要看的是 <code>loras/lxx_girl_100_dataset.zip</code>: 裡面是 fal 實際拿去訓練的片段, 確認臉沒有被裁掉, 字幕有對上.</p>
+<h3>步驟 4: 正式訓練</h3>
+<pre><code class="language-sh">python3 train_lora.py train --steps 400
+</code></pre>
+<p>12 段 x 30 約等於 400 步, 牌價 US$2.00. 其他設定是 rank 16 (LoRA 的容量), 學習率 0.0002. fal 的 2,000 步約需 1.5 小時, 400 步的時間未知. 中途關掉終端機沒關係, 重跑同一行會接著等同一個工作, 不會重複付費. 完成後會得到 <code>loras/lxx_girl_400.safetensors</code>.</p>
+<h3>步驟 5: 開與關各生成一次</h3>
+<pre><code class="language-sh">python3 train_lora.py compare --steps 400
+open compare/400_1.mp4
+</code></pre>
+<p>它用 3 個素材裡沒有的場景, 同一個 prompt 與 seed, 各生成一次關閉與開啟 LoRA 的版本, 左右並排. 左邊應該是隨機的女性, 右邊應該每支都是林小夏.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>看到什麼</th><th>可能原因</th><th>怎麼改</th></tr></thead>
+<tbody>
+<tr><td>左右差不多</td><td>練太少, 或 prompt 少了觸發詞</td><td>改跑 <code>--steps 800</code>, 再比較一次</td></tr>
+<tr><td>右邊的背景老是像素材</td><td>練過頭</td><td>強度降到 0.6 到 0.8, 或改跑 <code>--steps 250</code></td></tr>
+<tr><td>臉對, 側面不對</td><td>側面素材太少</td><td>補 3 到 5 段側面, 重新 <code>pack</code> 與 <code>train</code></td></tr>
+<tr><td>動作變慢</td><td>素材含慢動作</td><td>換掉該段, 重新訓練</td></tr>
+</tbody>
+</table></div>
+<p>"怎麼改" 的步數是 <code>推論</code>. 換素材後若用同樣步數重訓, 要先刪掉 <code>loras/</code> 與 <code>compare/</code> 裡同樣步數的檔案, 否則會看到舊結果.</p>
+<h3>步驟 6: 放回短片</h3>
+<p>這一步回到上一層的工作資料夾 (<code>cd ..</code>) 進行.</p>
+<ol>
+<li>ComfyUI: 把檔案放進 <code>models/loras/</code>, 在 <a href="06-open-source-route.html">06</a> 的 R2V 工作流程插入 <code>Load LoRA</code>, 強度 1.0.</li>
+<li>fal: 開啟 <a href="https://fal.ai/models/minimax/h3/reference-to-video/lora" target="_blank" rel="noopener">參考圖 LoRA 端點</a>, 上傳 LoRA 與參考圖. prompt 用 <code>python3 make_short.py prompt 01_walk</code> 印出, 再把 <code>&lt;Picture 1&gt;</code> 改成 <code>Image 1</code>.</li>
+<li>兩種都要在 prompt 最前面加 <code>lxx_girl, </code>, 並保留參考圖.</li>
+<li>影片存成 <code>takes/final/01_walk_1.mp4</code>, 執行 <code>python3 make_short.py cut</code>.</li>
+</ol>
+<p>這個 LoRA 是用文字生影片的訓練器做的, 用在參考圖模式的效果 <code>未出片實測</code>. fal 用同一系列訓練器做的 Realism People 標示三種模式都能用.</p>
+<h2>其他訓練方式</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>工具</th><th>適合</th><th>已知條件</th></tr></thead>
+<tbody>
+<tr><td><a href="https://fal.ai/learn/devs/how-to-train-a-lora-for-minimax-h3" target="_blank" rel="noopener">fal 訓練指南</a></td><td>沒有 GPU</td><td>每步: 文字生影片 US$0.005, 圖生影片 US$0.01, 參考圖 US$0.015. 至少 10 段影片, 不收純圖片</td></tr>
+<tr><td><a href="https://unsloth.ai/docs/models/minimax-h3/fine-tune-minimax-h3" target="_blank" rel="noopener">Unsloth 教學</a></td><td>有大 VRAM 的 GPU, 想用圖形介面</td><td>上面的 12 段, 400 步範例, 截圖顯示 VRAM 高峰 49.7GB</td></tr>
+<tr><td><a href="https://github.com/kohya-ss/musubi-tuner/blob/main/docs/minimax_h3.md" target="_blank" rel="noopener">musubi-tuner 文件</a></td><td>手上只有角色圖片</td><td>用 <code>subject_ref</code> 做法, 建議從 500 步, 學習率 0.0003 開始. 圖片訓練屬實驗功能, VRAM 需求未標明</td></tr>
+<tr><td><a href="https://github.com/ostris/ai-toolkit" target="_blank" rel="noopener">AI Toolkit</a></td><td>還要訓練 Wan2.2 或 LTX-2.5</td><td>360 Orbit 用它在一張 A100 80GB 訓練 3,000 步, 花 10 小時 24 分</td></tr>
+</tbody>
+</table></div>
+<blockquote><p>自己架設訓練時, 公開的 H3 權重是蒸餾過的 (把強化 prompt 的 CFG 計算壓進模型), 直接訓練會越練越壞. 要加上工具提供的 training adapter 或 guidance loss, 詳見 <a href="https://github.com/kohya-ss/musubi-tuner/blob/main/docs/minimax_h3.md" target="_blank" rel="noopener">musubi-tuner 文件</a>.</p></blockquote>
+<h2>授權</h2>
+<ul>
+<li>上表的 LoRA 多數沿用 H3 授權, 而 H3 授權排除美國, 歐盟, 英國與南韓 (<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE" target="_blank" rel="noopener">H3 LICENSE</a>). 下載前仍要看各 LoRA 自己的授權.</li>
+<li>同一份授權規定, H3 的輸出不得用來改進其他 AI 模型, H3 與其衍生模型除外. 所以 H3 生成的素材可以訓練 H3 的 LoRA, 不能拿去訓練 Wan 或 LTX.</li>
+<li>MiniMax 雲端 API 另有服務條款, 本文沒有讀到內容. 用 API 生成的影片當素材前, 請先自行確認.</li>
+</ul>
+<h2>驗證狀態</h2>
+<ul>
+<li><code>train_lora.py</code> 的 <code>pack</code>, <code>train</code>, <code>compare</code>, 中斷後續跑, 以及用 <code>make_short.py</code> 產生 12 段素材, 已在 2026-12-30 對本機模擬伺服器跑完. 送出的參數依 fal 公開的規格檢查過.</li>
+<li>真的訓練, 角色像不像, 以及表中任何一個 LoRA 的效果: <code>未出片實測</code>.</li>
+</ul>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/ai-character-video/07-lora.html</code> · created time: 2026-12-30</span>
+      <a href="index.html">本教學總覽</a>
+    </footer>
+  </main>
+</body>
+</html>

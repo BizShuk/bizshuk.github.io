@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>04 保持一致性 (Consistency) — AI 角色影片教學 | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/notes-tech.css" />
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>ai-character-video</span>
+        <span class="sep">/</span>
+        <span>04-consistency</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="index.html">返回本教學總覽</a>
+        <a class="pill-link" href="03-motion-speech-action.html">← 03</a>
+        <a class="pill-link" href="05-end-to-end-pipeline.html">05 →</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>04 保持一致性 (Consistency)</h1>
+<p>一致性分成五層, 每一層用不同的東西鎖住. 先看草稿找出哪一層壞了, 再只改那一層.</p>
+<h2>五層各靠什麼</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>層</th><th>用什麼鎖</th><th>在 story.json 的位置</th></tr></thead>
+<tbody>
+<tr><td>臉</td><td><code>xiaxia_front</code> 每鏡都放, 側臉鏡頭再加 <code>xiaxia_side</code></td><td>鏡頭的 <code>images</code></td></tr>
+<tr><td>服裝</td><td><code>xiaxia_full</code>. 換裝就另做一張全身圖, 不要只改文字</td><td>鏡頭的 <code>images</code></td></tr>
+<tr><td>場景</td><td>同一地點永遠用同一張場景圖, prompt 裡的左右方向一致</td><td>鏡頭的 <code>images</code></td></tr>
+<tr><td>聲音</td><td>每個角色一段 2 到 15 秒的聲音樣本, 只取音色</td><td><code>voices</code></td></tr>
+<tr><td>銜接</td><td>把上一鏡的最後一格當成下一鏡的第一格</td><td><code>start_from</code></td></tr>
+<tr><td>整體風格</td><td>光線, 鏡頭感, 不要字幕與配樂, 全片共用一段文字</td><td>最外層的 <code>style</code></td></tr>
+</tbody>
+</table></div>
+<p>腳本會照順序把參考圖編號, 在 prompt 開頭寫清楚每張的用途, 你不用自己數. 用 <code>python3 make_short.py prompt 05_run</code> 可以看到實際送出的內容:</p>
+<pre><code class="language-text">&lt;Picture 1&gt; shows Lin Xiaxia from the front: her face, hair, silver clip and cream cardigan.
+&lt;Picture 2&gt; shows Lin Xiaxia's full outfit and body proportions: cream cardigan, dark blue straight jeans, white canvas sneakers.
+&lt;Picture 3&gt; shows A-Zhe, the cafe clerk: his face, short hair, round glasses and dark green apron.
+&lt;Picture 4&gt; shows the cafe interior: wooden counter on the left, glass door on the right.
+&lt;Picture 5&gt; is the first frame of [Shot 1]. Continue from exactly this pose, position, framing and light.
+</code></pre>
+<h2>銜接: 最後一格加角色圖一起給</h2>
+<p>常見做法是只把上一鏡的最後一格當首幀. 問題是每接一次, 臉的誤差就累積一次.</p>
+<p>H3 的 API 有兩種互斥模式: 首尾幀模式 (<code>first_frame</code> / <code>last_frame</code>) 與參考模式 (<code>reference_image</code>), 不能混用. 但官方提示詞指南允許在參考模式中, 指定某張參考圖就是第一格. 所以這裡用參考模式, 同時送角色圖和最後一格, 位置接得上, 臉也有標準可對 (<a href="https://platform.minimax.io/docs/api-reference/video-generation-v2-create" target="_blank" rel="noopener">H3 影片 API</a>, <a href="https://github.com/MiniMax-AI/MiniMax-H3/tree/main/skills/h3-prompt-writing" target="_blank" rel="noopener">H3 官方提示詞指南</a>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>情況</th><th>做法</th></tr></thead>
+<tbody>
+<tr><td>同一時間, 同一地點, 動作延續</td><td><code>start_from</code> 指向前一鏡</td></tr>
+<tr><td>換地點, 換時間, 換景別</td><td>不要接, 直接切. 靠角色圖與場景圖維持一致</td></tr>
+<tr><td>連續接了 3 鏡以上</td><td>插入一個不接續的特寫或場景鏡頭, 讓臉重新從角色圖開始 (<code>推論</code>)</td></tr>
+</tbody>
+</table></div>
+<p>剪接時, 接續鏡頭的第一格與前一鏡的最後一格重複, 腳本會自動丟掉一格, 避免停頓.</p>
+<h2>聲音: 從草稿裡挑一個, 然後固定</h2>
+<ol>
+<li>草稿檔位生成 <code>03_ask</code> 與 <code>04_reply</code>, 聽聲音. 不喜歡就多生幾版.</li>
+<li>把喜歡的那一版存成樣本. <code>03_ask</code> 只有小夏說話, <code>04_reply</code> 只有阿哲說話, 所以各自乾淨.</li>
+<li>之後的鏡頭會自動附上樣本, 並註明只用音色, 不用內容.</li>
+</ol>
+<pre><code class="language-sh">python3 make_short.py voice 03_ask   xiaxia --draft
+python3 make_short.py voice 04_reply azhe   --draft
+</code></pre>
+<h2>怎麼檢查</h2>
+<p>剪接指令會產生 <code>out/draft/review.html</code>. 每個鏡頭一列: 左邊是參考圖, 右邊是第一格, 中間, 最後一格. 直接橫著比.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>看哪裡</th><th>通過條件</th></tr></thead>
+<tbody>
+<tr><td>臉</td><td>痣在右眼下, 臉型與 <code>xiaxia_front</code> 相同, 三格都是</td></tr>
+<tr><td>髮夾</td><td>在她的左耳上方. 出現在另一側代表畫面被鏡像</td></tr>
+<tr><td>服裝</td><td>外套, 褲子, 鞋子的顏色與款式不變</td></tr>
+<tr><td>手</td><td>五指分明, 拿東西的手沒有中途換邊</td></tr>
+<tr><td>場景</td><td>櫃檯在左, 門在右, 燈光顏色一致</td></tr>
+<tr><td>接縫</td><td><code>04_reply</code> 的 last 與 <code>05_run</code> 的 first 幾乎相同</td></tr>
+<tr><td>聲音</td><td>閉上眼聽完整支片, 小夏只有一種聲音</td></tr>
+</tbody>
+</table></div>
+<h2>壞了改哪裡</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>症狀</th><th>先做</th><th>還是不行</th></tr></thead>
+<tbody>
+<tr><td>只有一鏡的臉不像</td><td>同一個 prompt 再生一版</td><td>加側面參考圖, 景別拉近</td></tr>
+<tr><td>每一鏡都不太像</td><td>參考圖本身不一致, 回 <a href="02-character-setup.html">02</a> 重做</td><td>減少同時出現的角色</td></tr>
+<tr><td>衣服細節一直變</td><td>改成素色, 少配件</td><td>給服裝單獨一張參考圖</td></tr>
+<tr><td>兩個角色長相混在一起</td><td>讓兩人的髮型, 眼鏡, 衣服顏色差很多</td><td>拆成兩個單人鏡頭</td></tr>
+<tr><td>接縫跳一下</td><td>確認 <code>start_from</code> 與 <code>pick</code> 指到同一版</td><td>在兩鏡之間插入別的鏡頭</td></tr>
+</tbody>
+</table></div>
+<blockquote><p>換掉前一鏡的 <code>pick</code> 之後, 所有 <code>start_from</code> 它的鏡頭都要重拍, 因為起點變了.</p></blockquote>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/ai-character-video/04-consistency.html</code> · created time: 2026-12-30</span>
+      <a href="index.html">本教學總覽</a>
+    </footer>
+  </main>
+</body>
+</html>

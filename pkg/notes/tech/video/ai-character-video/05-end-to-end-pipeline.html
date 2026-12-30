@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>05 從頭到成片: 雲端路線 (End to End) — AI 角色影片教學 | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/notes-tech.css" />
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>ai-character-video</span>
+        <span class="sep">/</span>
+        <span>05-end-to-end-pipeline</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="index.html">返回本教學總覽</a>
+        <a class="pill-link" href="04-consistency.html">← 04</a>
+        <a class="pill-link" href="06-open-source-route.html">06 →</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>05 從頭到成片: 雲端路線 (End to End)</h1>
+<p>照順序做 7 個步驟, 從空資料夾到 <code>out/final/short.mp4</code>. 生成影片的部分使用真實 API 會產生費用, 每次扣款前腳本都會先問你.</p>
+<h2>步驟 1: 準備資料夾</h2>
+<pre><code class="language-sh">brew install ffmpeg            # macOS; 需要 ffmpeg, ffprobe, python3
+mkdir my-short &amp;&amp; cd my-short
+curl -O https://bizshuk.github.io/pkg/notes/tech/video/ai-character-video/kit/make_short.py
+curl -O https://bizshuk.github.io/pkg/notes/tech/video/ai-character-video/kit/story.json
+export MINIMAX_API_KEY=你的金鑰   # platform.minimax.io 的 Pay-as-you-go key
+python3 make_short.py plan
+</code></pre>
+<p><code>plan</code> 不連網, 應該看到:</p>
+<pre><code class="language-text">6 reference images  $0.15
+5 shots, 26 seconds
+  one take of every shot, draft MiniMax-H3-Lite 480P: $0.65
+  one take of every shot, final MiniMax-H3 768P: $2.08
+</code></pre>
+<p>金額用 <code>story.json</code> 裡的牌價計算, 牌價來自 <a href="https://platform.minimax.io/docs/guides/pricing-paygo" target="_blank" rel="noopener">MiniMax 價格頁</a> (2026-12-30). 官方調價時要自己改 <code>usd_per_second</code>.</p>
+<h2>步驟 2: 生成參考圖</h2>
+<pre><code class="language-sh">python3 make_short.py images
+</code></pre>
+<p>檢查 <code>refs/</code> 的 6 張圖, 標準在 <a href="02-character-setup.html">02 的定稿檢查</a>. 沒過就刪掉重做, 過了才往下.</p>
+<h2>步驟 3: 用草稿檔位拍一輪</h2>
+<pre><code class="language-sh">python3 make_short.py shoot --draft
+python3 make_short.py cut   --draft
+open out/draft/review.html
+</code></pre>
+<p>這時你已經有一支完整的低解析度短片. 先看故事通不通, 節奏對不對, 再看動作.</p>
+<h2>步驟 4: 改劇本, 只重拍壞掉的鏡頭</h2>
+<ol>
+<li>照 <a href="03-motion-speech-action.html">03</a> 的表格修改 <code>story.json</code> 裡那個鏡頭的 <code>prompt</code>.</li>
+<li>多生一版: <code>python3 make_short.py shoot 02_cup --draft --takes 2</code>. <code>--takes 2</code> 的意思是總共要有 2 版, 已經有的不會重做.</li>
+<li>在該鏡頭加上 <code>&quot;pick&quot;: { &quot;draft&quot;: 2 }</code>, 再執行 <code>cut --draft</code>.</li>
+</ol>
+<p>重複到 5 個鏡頭都說得通. 草稿檔位的 5 秒鏡頭一版約 US$0.13.</p>
+<h2>步驟 5: 固定聲音</h2>
+<pre><code class="language-sh">python3 make_short.py voice 03_ask   xiaxia --draft
+python3 make_short.py voice 04_reply azhe   --draft
+</code></pre>
+<h2>步驟 6: 正式檔位</h2>
+<pre><code class="language-sh">python3 make_short.py shoot --takes 2
+</code></pre>
+<p>5 個鏡頭各兩版, 約 US$4.16. 正式檔位是另一個模型重新生成, 不會和草稿一模一樣, 所以值得多一版來挑.</p>
+<p><code>05_run</code> 接在 <code>04_reply</code> 後面, 預設接第 1 版. 如果你最後選了 <code>04_reply</code> 的第 2 版, 設定 <code>&quot;pick&quot;: { &quot;final&quot;: 2 }</code>, 再把 <code>05_run</code> 多生一版.</p>
+<h2>步驟 7: 剪接</h2>
+<pre><code class="language-sh">python3 make_short.py cut
+open out/final/review.html
+</code></pre>
+<ul>
+<li>依 <code>pick</code> 串起 5 個鏡頭, 統一成 1280x720, 24fps.</li>
+<li>接續鏡頭丟掉重複的一格, 每個切點的聲音做極短的淡入淡出.</li>
+<li>有 <code>refs/music.mp3</code> 就加入配樂, 有人說話時自動壓低. 配樂要全片一首, 不要讓每個鏡頭各自生成.</li>
+<li>整體響度調到 -14 LUFS.</li>
+</ul>
+<p>用 <a href="04-consistency.html">04 的檢查表</a> 看過一遍, 就完成了.</p>
+<h2>總共花多少</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>項目</th><th>最少</th><th>建議</th></tr></thead>
+<tbody>
+<tr><td>參考圖 6 張</td><td>US$0.15</td><td>US$0.15</td></tr>
+<tr><td>草稿</td><td>1 版 US$0.65</td><td>2 版 US$1.30</td></tr>
+<tr><td>正式 768P</td><td>1 版 US$2.08</td><td>2 版 US$4.16</td></tr>
+<tr><td>合計</td><td>US$2.88</td><td>US$5.61</td></tr>
+</tbody>
+</table></div>
+<p>每張圖與每秒的牌價見 <a href="https://platform.minimax.io/docs/guides/pricing-paygo" target="_blank" rel="noopener">MiniMax 價格頁</a>. 未含稅, 也未含重做參考圖. 想升到 2K, 官方有把 768P 成品重製成 2K 的 API, 輸出每秒 US$0.05, 輸入素材另計, 腳本沒有接.</p>
+<h2>資料夾長這樣</h2>
+<pre><code class="language-text">my-short/
+├── make_short.py
+├── story.json                 劇本, 唯一需要手改的檔案
+├── refs/                      參考圖, 聲音樣本, music.mp3
+├── motion/                    (選配) 自己拍的動作
+├── takes/draft|final/         01_walk_1.mp4, 01_walk_2.mp4 ... 與任務編號 .json
+└── out/draft|final/           short.mp4, review.html
+</code></pre>
+<h2>出錯時</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>訊息或狀況</th><th>處理</th></tr></thead>
+<tbody>
+<tr><td>中途關掉終端機</td><td>重跑同一個指令. 已送出的任務會繼續等結果, 不會再付一次</td></tr>
+<tr><td><code>HTTP 401</code></td><td><code>MINIMAX_API_KEY</code> 錯誤或沒有 export</td></tr>
+<tr><td><code>HTTP 402</code></td><td>餘額不足. 儲值後重跑</td></tr>
+<tr><td><code>HTTP 422</code></td><td>內容審查沒過. 修改 prompt 或參考圖</td></tr>
+<tr><td><code>invalid task_id</code></td><td>官方只保留 7 天內的任務. 刪掉 <code>takes/</code> 裡對應的 <code>.json</code> 再重拍</td></tr>
+<tr><td><code>request is ... MB</code></td><td>參考檔案太大. 圖片用 jpg, 動作影片縮到 720p</td></tr>
+</tbody>
+</table></div>
+<h2>這支腳本測過什麼</h2>
+<p>2026-12-30 用一個依官方文件格式寫的本機模擬伺服器跑完步驟 1 到 7, 沒有呼叫真實 API.</p>
+<ul>
+<li>6 張參考圖, 草稿 6 版, 正式 10 版, 兩次剪接全部成功. 成片 25.96 秒 (26 秒減去接續鏡頭丟掉的一格).</li>
+<li>第一次請求被限流, 自動重試成功.</li>
+<li>送出任務後強制中斷, 重跑後只下載結果, 影片請求總數維持 1 次.</li>
+<li>動作參考影片與配樂都能一起剪進成片.</li>
+<li>還沒驗證: 真實模型的畫面品質, 生成時間, 以及官方服務的實際行為是否與文件完全一致.</li>
+</ul>
+<p>下一步: 想把生成搬到自己的 GPU, 看 <a href="06-open-source-route.html">06 開源路線</a>.</p>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/ai-character-video/05-end-to-end-pipeline.html</code> · created time: 2026-12-30</span>
+      <a href="index.html">本教學總覽</a>
+    </footer>
+  </main>
+</body>
+</html>

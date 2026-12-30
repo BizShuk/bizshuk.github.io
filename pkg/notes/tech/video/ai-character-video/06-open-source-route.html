@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>06 開源路線 (Open-weight Route) — AI 角色影片教學 | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../../assets/css/notes-tech.css" />
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>ai-character-video</span>
+        <span class="sep">/</span>
+        <span>06-open-source-route</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="index.html">返回本教學總覽</a>
+        <a class="pill-link" href="05-end-to-end-pipeline.html">← 05</a>
+        <a class="pill-link" href="07-lora.html">07 →</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+<h1>06 開源路線 (Open-weight Route)</h1>
+<p>劇本, 參考圖, 剪接都沿用, 只把 <code>shoot</code> 這一步換成自己的 GPU. 接點只有一個: 把生成的影片存成 <code>takes/final/&lt;鏡頭&gt;_&lt;版本&gt;.mp4</code>.</p>
+<blockquote><p>先看授權. H3 的開源授權排除美國, 歐盟, 英國與南韓, 輸出也不得在這些地區使用, 商用另有標示與營收條件 (<a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE" target="_blank" rel="noopener">H3 LICENSE</a>). 不符合就改用下方 Apache 2.0 的 Wan.</p></blockquote>
+<h2>需要什麼機器</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>設定</th><th>需求</th><th>依據</th></tr></thead>
+<tbody>
+<tr><td>建議起點</td><td>NVIDIA 24GB VRAM, 主記憶體 64GB 以上, 硬碟空 100GB</td><td><code>推論</code>, 由下面兩列推得</td></tr>
+<tr><td>ComfyUI 量化版檔案</td><td>主模型 21GB, 文字編碼器 15.7GB, 影像 VAE 2.8GB, 聲音 VAE 0.6GB, 另加 LoRA</td><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3" target="_blank" rel="noopener">Comfy-Org/MiniMax-H3</a></td></tr>
+<tr><td>SGLang 單張 RTX 4090</td><td>GPU 用量高峰約 18GB, 模型逐層從主記憶體送入. 官方配方是文字生影片, 不是角色參考</td><td><a href="https://docs.sglang.io/cookbook/diffusion/MiniMax/MiniMax-H3" target="_blank" rel="noopener">SGLang 配方</a></td></tr>
+<tr><td>官方 SGLang 部署範例</td><td>4 張 GPU</td><td><a href="https://huggingface.co/MiniMaxAI/MiniMax-H3" target="_blank" rel="noopener">MiniMax-H3 model card</a></td></tr>
+</tbody>
+</table></div>
+<p>沒有顯示卡就租. Colab 的 L4 有 24GB VRAM 與約 53GB 主記憶體, A100 有 40GB 或 80GB, 時薪見 <a href="../../tool/colab-instance-specs.html">Colab 規格表</a>. 不想裝環境可以用 Comfy Cloud 跑同一份工作流程, 官方說明其輸出已含商用授權 (<a href="https://docs.comfy.org/tutorials/video/minimax/minimax-h3" target="_blank" rel="noopener">ComfyUI 的 H3 說明</a>).</p>
+<h2>步驟 1: 前半段在自己的電腦做</h2>
+<p>照 <a href="02-character-setup.html">02</a> 準備好 <code>refs/</code>. 圖可以用任何工具做, 只要檔名是 <code>refs/&lt;id&gt;.jpg</code>. 這樣整條路線都不需要雲端影片 API.</p>
+<h2>步驟 2: 在 GPU 機器裝 ComfyUI</h2>
+<ol>
+<li>依 <a href="https://docs.comfy.org/installation/system_requirements" target="_blank" rel="noopener">ComfyUI 安裝說明</a> 安裝, 版本 0.30.0 以上.</li>
+<li>開啟 Template Library, 選 Video, 找 <code>MiniMax H3 R2V</code>. R2V 就是用參考素材生成影片.</li>
+<li>依跳出的視窗下載模型. R2V 要用檔名含 <code>ref2va</code> 的主模型, <code>fl2va</code> 是首尾幀用的, 不能互換.</li>
+</ol>
+<h2>步驟 3: 一次拍一個鏡頭</h2>
+<pre><code class="language-sh">python3 make_short.py prompt 01_walk
+</code></pre>
+<p>它會印出完整 prompt 與參考檔案的順序:</p>
+<pre><code class="language-text">Reference files, in upload order:
+  reference_image  refs/xiaxia_front.jpg
+  reference_image  refs/xiaxia_full.jpg
+  reference_image  refs/alley.jpg
+</code></pre>
+<ol>
+<li>在 R2V 節點依序放入圖片. <code>ref_image_0</code> 對應 <code>&lt;Picture 1&gt;</code>, <code>ref_image_1</code> 對應 <code>&lt;Picture 2&gt;</code>.</li>
+<li>聲音樣本接到 <code>ref_audio</code>, 並確認 <code>audio_vae</code> 有接上.</li>
+<li>貼上 prompt, <code>duration</code> 填該鏡頭的秒數, 比例 16:9. 實際長度會進位, 5 秒會輸出約 5.17 秒, <code>cut</code> 會照實際長度剪.</li>
+<li>步數 (每次生成時清除雜訊的次數, 見 <a href="07-lora.html">07</a>) 用 20 到 25. 4 步的 turbo 模式較快, 但角色與聲音的參考效果較弱, 只適合試動作.</li>
+<li>存成 <code>takes/final/01_walk_1.mp4</code>.</li>
+</ol>
+<p>動作參考影片要先轉成 24fps, ComfyUI 會直接當成 24fps 讀取. 以上節點與限制見 <a href="https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native" target="_blank" rel="noopener">ComfyUI H3 工作流程</a>.</p>
+<blockquote><p>官方雲端多了一個改寫 prompt 的步驟 (<code>H3-Context-IR</code>), 沒有開源, 官方說它對品質很關鍵. 開源路線請用 <a href="https://github.com/MiniMax-AI/MiniMax-H3/tree/main/skills/h3-prompt-writing" target="_blank" rel="noopener">H3 官方提示詞指南</a> 把 prompt 改寫成六段格式, 任何能讀檔案的 AI agent 都能照著改.</p></blockquote>
+<h2>步驟 4: 接續鏡頭</h2>
+<p>先拍完 <code>04_reply</code> 並放進 <code>takes/final/</code>, 再執行 <code>python3 make_short.py prompt 05_run</code>. 它會自動擷取最後一格, 存成 <code>takes/final/04_reply_1_last.jpg</code>, 並列為第 5 張參考圖.</p>
+<h2>步驟 5: 剪接</h2>
+<pre><code class="language-sh">python3 make_short.py cut
+open out/final/review.html
+</code></pre>
+<p><code>cut</code> 不連網也不需要 API key. 影片尺寸, 幀率不同或沒有聲音軌都能處理, 它會統一規格並補上靜音.</p>
+<h2>換成 Wan2.2 (Apache 2.0)</h2>
+<p>Wan 沒有一個模型能同時吃角色圖, 動作和聲音, 要依鏡頭換工具:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>鏡頭</th><th>模型</th><th>輸入</th><th>官方程式的 VRAM</th></tr></thead>
+<tbody>
+<tr><td>走路, 行動</td><td><code>Wan2.2-Animate-14B</code></td><td>自己拍的動作影片 + <code>xiaxia_full</code></td><td>未標明</td></tr>
+<tr><td>日常操作</td><td><code>Wan2.2-I2V-A14B</code></td><td>一張起始畫面 + prompt</td><td>80GB</td></tr>
+<tr><td>說話</td><td><code>Wan2.2-S2V-14B</code></td><td>一張起始畫面 + 台詞錄音</td><td>80GB</td></tr>
+<tr><td>便宜測試</td><td><code>Wan2.2-TI2V-5B</code></td><td>一張起始畫面 + prompt</td><td>24GB</td></tr>
+</tbody>
+</table></div>
+<pre><code class="language-sh"># Wan2.2-TI2V-5B 官方指令, 需要 24GB VRAM
+git clone https://github.com/Wan-Video/Wan2.2.git &amp;&amp; cd Wan2.2
+pip install -r requirements.txt
+hf download Wan-AI/Wan2.2-TI2V-5B --local-dir ./Wan2.2-TI2V-5B
+python generate.py --task ti2v-5B --size 1280*704 --ckpt_dir ./Wan2.2-TI2V-5B \
+  --offload_model True --convert_model_dtype --t5_cpu \
+  --image start_frame.jpg --prompt "..."
+</code></pre>
+<p>起始畫面要自己先合成: 用圖片編輯把角色放進場景, 例如把 <code>xiaxia_full</code> 與 <code>cafe</code> 一起當輸入. 除了 S2V, 輸出沒有聲音, 台詞與環境音要另外處理. 來源: <a href="https://github.com/Wan-Video/Wan2.2" target="_blank" rel="noopener">Wan2.2 README</a>.</p>
+<h2>驗證狀態</h2>
+<ul>
+<li>本章沒有在 GPU 上實跑. 步驟來自官方文件, 查證日期 2026-12-30.</li>
+<li>已實測的是接點: <code>prompt</code> 的輸出, 最後一格擷取, 以及 <code>cut</code> 讀取 <code>takes/</code> 的影片.</li>
+</ul>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/ai-character-video/06-open-source-route.html</code> · created time: 2026-12-30</span>
+      <a href="index.html">本教學總覽</a>
+    </footer>
+  </main>
+</body>
+</html>
