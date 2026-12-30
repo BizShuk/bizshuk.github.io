@@ -36,6 +36,7 @@ bizshuk.github.io/
     ├── index.html          # 逐項加入的閱讀清單 (未列入作品集卡片)
     ├── architecture/       # 互動式系統架構圖檢視器
     ├── articles/           # 經典文章頁面集合
+    ├── blog/               # 原創個人部落格 (強制中英逐行雙語)
     ├── career-roadmap/     # 職涯路線圖與領域指南
     ├── coding/             # 演算法題庫與 Go 共用套件
     ├── conversation/       # 文字 Podcast: 對話主題與討論問題
@@ -76,7 +77,7 @@ bizshuk.github.io/
 | 個人作品集 (Personal Portfolio) | `index.html`, `data/gallery.json` | `index.html` inline `<script>` 的 `DOMContentLoaded` |
 | 履歷展示 (Resume Showcase) | `pkg/resume/`, `pkg/projects/` | `pkg/resume/index.html`, `pkg/projects/index.html`, `pkg/resume/scripts/build-pdf.sh` |
 | 衝浪與生活 (Surf & Lifestyle) | `pkg/surf/`, `pkg/skincare/` | `pkg/surf/index.html`, `pkg/skincare/index.html` |
-| 技術內容與筆記 (Engineering & Notes) | `pkg/career-roadmap/`, `pkg/coding/`, `pkg/playground/`, `pkg/architecture/`, `pkg/articles/`, `pkg/notes/` | 各子目錄 `index.html` |
+| 技術內容與筆記 (Engineering & Notes) | `pkg/career-roadmap/`, `pkg/coding/`, `pkg/playground/`, `pkg/architecture/`, `pkg/articles/`, `pkg/blog/`, `pkg/notes/` | 各子目錄 `index.html` |
 | App Store 政策頁 (App Store Policy Pages) | `pkg/copyright/` | `pkg/copyright/index.html`, `scripts/release-store.sh` |
 | 根網域入口 (Shuks Root Domain) | `pkg/shuks/` | `pkg/shuks/index.html`, `pkg/shuks/privacy.html` |
 
