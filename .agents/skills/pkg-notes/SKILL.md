@@ -73,7 +73,7 @@ pkg/notes/
 3. 蒐集基本 metadata 與原始內容 (見下方取證方式).
 4. 撰寫 HTML 筆記:
     - **評估型 (`Evaluation Brief`)**: 從視角表挑 3-5 個`對使用者決策最有影響`的視角 -> 每個視角深挖證據 (原始碼 `path:line`, 文件段落, API 數值, 實測輸出) -> 先寫完各視角與明細再回頭寫結論先行的 `摘要`.
-    - **閱讀型 (`Reading Brief`)**: 整理 `Brief and link` (完整連結與內容簡介), `Keypoints` (結構化重點條列) 與 `References` (完整連結清單); 若為純片單/書單等清單型內容, 可精簡為標題 + 說明 + 項目清單.
+    - **閱讀型 (`Reading Brief`)**: 整理 `Brief` (顯示於 `.summary-box`)、`Metadata` (折疊於 `<details class="meta-details">`)、`Keypoints` (結構化重點條列) 與 `References` (完整連結清單); 若為純片單/書單等清單型內容, 可精簡為標題 + 說明 + 項目清單.
     - 產出格式一律為**獨立單檔 `.html`** (沿用 `pkg/notes/` 既有暖紙色系與結構, 見下方 HTML 頁面規範): 含 `<meta name="referrer" content="no-referrer" />`, topbar 麵包屑與返回 `index.html` 連結, 語意化 HTML (`h1`/`h2`/`h3`, `table`, `pre code`, `ul`/`ol`, `blockquote`), 以及對應相對路徑的 favicon (`assets/images/profile/shuk-profile.jpg`).
 5. 若同 category 或 sub-category 已有同類筆記, 在相關參考互相以相對 `.html` 連結指向彼此, 並在摘要點出與它們的差異.
 6. 同步更新 `pkg/notes/index.html` 的 `<script id="notes-data" type="application/json">` (新增或更新該筆條目的 `path`, `title`, `summary`, `url`, `category`, `subcat`, `created`)，依 `created` 由新到舊排序，且不在 `index.html` 頁面上顯示日期。
@@ -114,19 +114,38 @@ pkg/notes/
 - `.topbar` 包含麵包屑 (`Notes / <top> / <cat> / [<subcat> /] <entity>`) 與導覽按鈕 (`返回 Notes 總覽` 連到 `<rel>/index.html`, 若有來源 URL 附 `來源 ↗`). `<footer>` 第一個 `<span>` 附上 `· created time: YYYY-MM-DD` (依檔案建立日).
 - `<article class="note-content">` 內依下述兩種模板結構撰寫語意化 HTML (`<h1>`, `<h2>`, `<h3>`, `<table>`, `<ul>`, `<pre><code>` 等), `<` / `>` 等佔位符必須轉義為 `&lt;` / `&gt;`.
 
+- **Brief 與 Metadata 分離 (硬性規範)**:
+  - `Brief` 一律直接顯示於 `<div class="summary-box">`, 不得與 metadata 混在同一張表格或清單.
+  - `Metadata` (Source, URL, Local Audio, Media ID, Author, License, Stats, Type, Noted 等) 一律包在預設折疊的 `<details class="meta-details"><summary>Metadata</summary>...</details>` (不加 `open`).
+  - 樣式由 `assets/css/notes-tech.css` (技術 / 一般筆記), `notes-book.css` (書單筆記), `notes-movie.css` (電影筆記) 提供, 頁面不重複宣告整組 `:root` 與 `.meta-details` CSS.
+
 #### 模板 A: 評估型 (Evaluation Brief) 內容結構
 
+```html
+<h1>&lt;Entity Name&gt;</h1>
+
+<div class="summary-box">
+  <p><strong>Brief</strong>: &lt;一句話定位: 它為誰解決什麼問題&gt;</p>
+</div>
+
+<details class="meta-details">
+  <summary>Metadata</summary>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>欄位</th><th>值</th></tr></thead>
+      <tbody>
+        <tr><td>Source</td><td>&lt;URL 或本機路徑&gt;</td></tr>
+        <tr><td>Type</td><td><code>project</code> / <code>link</code> / <code>skill</code></td></tr>
+        <tr><td>Author / License</td><td>&lt;作者&gt; / &lt;License, 無則寫 未知&gt;</td></tr>
+        <tr><td>Stats</td><td>&lt;stars, forks, last commit, latest release&gt; (&lt;YYYY-MM-DD&gt; via &lt;方法&gt;)</td></tr>
+        <tr><td>Noted</td><td>&lt;YYYY-MM-DD&gt;</td></tr>
+      </tbody>
+    </table>
+  </div>
+</details>
+```
+
 ```text
-# <Entity Name>
-
-| 欄位 | 值 |
-| Source | <URL 或本機路徑> |
-| Type | `project` / `link` / `skill` |
-| Author / License | <作者> / <License, 無則寫 未知> |
-| Stats | <stars, forks, last commit, latest release> (<YYYY-MM-DD> via <方法>) |
-| Noted | <YYYY-MM-DD> |
-| Brief | <一句話定位: 它為誰解決什麼問題> |
-
 ## 摘要 (Summary)
 <3-5 行結論先行: 它是什麼, 最大優勢, 最大限制, 適用 / 不適用情境, 建議 `採用` / `觀望` / `不採用` 並附一句理由>
 
@@ -151,13 +170,31 @@ pkg/notes/
 
 適用於文章, 部落格, 社群貼文, 單檔程式碼範例或影片摘要:
 
+```html
+<h1>&lt;Title（作者 / 來源）&gt;</h1>
+
+<h2>Brief</h2>
+<div class="summary-box">
+  <p>&lt;2-4 行說清楚文章背景, 核心主張與適用讀者; 若遇 paywall/防爬改用公開官方文件還原, 需在此註明&gt;</p>
+</div>
+
+<details class="meta-details">
+  <summary>Metadata</summary>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>欄位</th><th>值</th></tr></thead>
+      <tbody>
+        <tr><td>作者 / 來源</td><td>&lt;作者或來源平台&gt;</td></tr>
+        <tr><td>Source URL</td><td>&lt;完整連結&gt;</td></tr>
+        <tr><td>Type</td><td><code>reading brief</code></td></tr>
+        <tr><td>Noted</td><td>&lt;YYYY-MM-DD&gt;</td></tr>
+      </tbody>
+    </table>
+  </div>
+</details>
+```
+
 ```text
-# <Title（作者 / 來源）>
-
-## Brief and link
-- 完整連結: <URL>
-- 內容簡介: <2-4 行說清楚文章背景, 核心主張與適用讀者; 若遇 paywall/防爬改用公開官方文件還原, 需在此註明>
-
 ## Keypoints
 - <重點主題 1>: <具體重點與機制說明>
 - <重點主題 2>:

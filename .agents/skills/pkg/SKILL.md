@@ -39,6 +39,10 @@ description: Use when creating, updating, or reviewing any static HTML page unde
     | `textarea-tab.js` | 含 `<textarea>` 的頁面：按 `Tab` 插入 4 個空白、`Shift+Tab` 反向退縮最多 4 個空白 (支援單行與多行選取，並觸發 `input` 事件；略過 `readonly` / `disabled` 與已有 `preventDefault()` 的頁面專屬處理) |
 
 - **外部連結**：一律加上 `target="_blank" rel="noopener noreferrer"`。
+- **Brief 與 Metadata 分離規範**：頁面同時包含 `Brief`（摘要／定位）與 `Metadata`（來源、作者、授權、統計數據、收錄日期、Media ID 等後設資訊）時，必須將兩者拆開：
+  - `Brief` 預設直接顯示於 `.summary-box`（見 [summary-box.md](references/callout/summary-box.md)），不放進 metadata 表格或清單。
+  - `Metadata` 預設折疊於 `<details class="meta-details"><summary>Metadata</summary>...</details>`（不加 `open` 屬性），內部可承載 `table`、`ul` 或 `p`（既有以 `<details class="frontmatter">` 折疊 YAML/key-value 的頁面如 `pkg/career-roadmap/ai/docs/` 維持相同原則）。
+  - 樣式定義於共用樣式表（如 `notes-tech.css`、`notes-book.css`、`notes-movie.css`），新增領域需要時補進對應共用樣式表，不在各頁重複複製。
 
 ### 1.1 樣式參考 (Style References)
 
