@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="用同一支衝浪片實測 bitrate, 像素, fps, 秒數, PPI 與檔案大小的關係." />
+  <title>bitrate, 像素, fps, 檔案大小與 PPI | Notes | Shuk Liu</title>
+  <link rel="icon" type="image/jpeg" href="../../../../assets/images/profile/shuk-profile.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../../assets/css/notes-tech.css" />
+  <style>
+    /* pkg/notes/tech/video/bitrate-pixels-fps.html - comparison figures */
+    .note-content img { max-width: 100%; height: auto; }
+    .shot-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin: 0.6rem 0 1rem;
+    }
+    .shot-grid figure { flex: 1 1 0; min-width: 0; margin: 0; }
+    .shot-grid img, .frame img {
+      width: 100%;
+      display: block;
+      background: #111;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+    .pixels img { image-rendering: pixelated; }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(18, 24, 30, 0.84);
+      padding: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.65rem;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      background: #111;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox img.pixelated { image-rendering: pixelated; }
+    .lightbox-cap {
+      color: #f3f1eb;
+      font-size: 0.85rem;
+      text-align: center;
+      max-width: 48rem;
+    }
+    .shot-grid figcaption, .frame figcaption {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 0.35rem;
+    }
+    .frame { margin: 0.6rem 0 1rem; }
+    .frame img { border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">Notes</a>
+        <span class="sep">/</span>
+        <span>tech</span>
+        <span class="sep">/</span>
+        <span>video</span>
+        <span class="sep">/</span>
+        <span>bitrate, 像素, fps</span>
+      </nav>
+      <div class="nav-links">
+        <a class="pill-link" href="../../index.html">返回 Notes 總覽</a>
+        <a class="pill-link" href="../../../../index.html">Portfolio</a>
+      </div>
+    </header>
+
+    <article class="note-content">
+      <h1>bitrate, 像素, fps, 檔案大小與 PPI</h1>
+
+      <div class="summary-box">
+        <p><strong>Brief</strong>: 檔案有多大, 幾乎只看 <code>bitrate × 秒數</code>. 像素和 <code>fps</code> 不直接改大小, 它們決定這些 bit 要分給多少格, 所以同一個 <code>Mbps</code> 底下, 像素愈多或 <code>fps</code> 愈高, 每一格愈容易糊. <code>PPI</code> 是像素落到多寬的實體表面, 檔案裡沒有這個數. 下面每一組截圖都來自同一支 30.5 秒的直向衝浪片, 同一幀, 一次只改一個變數.</p>
+      </div>
+
+      <details class="meta-details">
+        <summary>Metadata</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>欄位</th><th>值</th></tr></thead>
+            <tbody>
+              <tr><td>Source</td><td><code>/Users/shuk/Downloads/surfing_clip-1128.mov</code></td></tr>
+              <tr><td>Type</td><td><code>measurement note</code></td></tr>
+              <tr><td>Probe</td><td><code>ffprobe</code> / <code>ffmpeg</code> 7, 2027-01-01</td></tr>
+              <tr><td>比較編碼</td><td><code>libx264 -preset veryfast</code>, <code>yuv420p</code>, 無音訊, GOP 1 秒. 先把 HLG BT.2020 用 Hable tonemap 成 BT.709, 每支都同一條濾鏡</td></tr>
+              <tr><td>截圖時間</td><td>從 18.5 秒快轉進去, 取輸出的第 1.0 秒那一幀</td></tr>
+              <tr><td>Noted</td><td>2027-01-01</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h2>這支片本身</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>欄位</th><th>值</th></tr></thead>
+          <tbody>
+            <tr><td>影像</td><td>HEVC Main 10, <code>yuv420p10le</code>, HLG, 2160 x 3840, 1828 幀</td></tr>
+            <tr><td>fps</td><td>60.021 (1828 / 30.456 秒)</td></tr>
+            <tr><td>影像 bitrate</td><td>43.891 Mbps</td></tr>
+            <tr><td>音訊</td><td>AAC LC, 44.1 kHz, stereo, 0.126 Mbps</td></tr>
+            <tr><td>整個檔</td><td>44.025 Mbps, 167,603,628 bytes (167.6 MB, 159.8 MiB)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Finder 顯示約 160 MB, 是因為它用 MiB (1024). 167,603,628 / 1024 / 1024 = 159.8 MiB.</p>
+
+      <figure class="frame">
+        <img src="../../../../assets/images/notes/bitrate-pixels-fps/context.jpg" alt="衝浪畫面, 左上橘框是招牌裁切, 浪面上的藍框是浪花裁切" />
+        <figcaption>橘框是招牌, 用來看 bitrate, 像素和 PPI. 藍框是浪花, 用來看固定 bitrate 時 fps 把 bit 攤薄. 這張是 1080 x 1920, 實測 25.27 Mbps 那一幀, 縮到寬 540.</figcaption>
+      </figure>
+
+      <h2>檔案大小只認 bitrate 和秒數</h2>
+      <pre><code>bytes = bitrate_bps x seconds / 8
+MB    = bytes / 1,000,000
+MiB   = bytes / 1024 / 1024</code></pre>
+      <p>用這支片的容器 bitrate 回推, 和真實大小只差 4 bytes (ffprobe 把 bitrate 收成整數 bps):</p>
+      <pre><code>44,025,105 x 30.456009 / 8 = 167,603,624
+檔案實測                     167,603,628</code></pre>
+      <p>拆開來看, 影像 167.09 MB, 音訊 0.48 MB, 容器約 30 KB. 音訊照同一條式子加進去就好: <code>0.126 Mbps x 30.456 / 8</code>.</p>
+      <p>像素, fps, PPI 都沒有出現在這條式子裡. 它們要嘛改變 bitrate (你為了維持畫質而把 Mbps 拉高), 要嘛在 bitrate 被你按住的時候, 改變每一格分到的 bit.</p>
+
+      <h2>每一格分到多少</h2>
+      <pre><code>bpp = video_bitrate_bps / (width x height x fps)</code></pre>
+      <p><code>bpp</code> 是每一幀, 每一個像素, 平均能花幾個 bit. 低於大約 0.03, 平的色塊會裂成方塊, 字會糊掉. 這支原片是 0.088 bpp, 但是 HEVC 10-bit, 不能拿來和下面的 H.264 8-bit 直接比畫質. 下面每一組比較的 codec 都相同.</p>
+      <p>未壓縮的資訊量用 4:2:0 10-bit 算是每像素 15 bits, 不是硬碟上某種 raw 排列:</p>
+      <pre><code>2160 x 3840 x 15/8 x 1828 = 28,429,056,000 bytes (28.43 GB)
+實際影像 167.09 MB, 大約壓了 170 倍</code></pre>
+
+      <h2>只改 bitrate</h2>
+      <p>1080 x 1920, 30 fps, 2.0 秒, 無音訊. 指令寫的是目標 bitrate, x264 <code>veryfast</code> 在 2 秒的浪面上沒有貼住, 所以圖說用的是實測值. 檔案大小跟實測走, 不跟你打的那個數字走. 招牌裁切是編碼像素最近鄰放大 2 倍, 用來看見方塊, 不是播放器的縮放.</p>
+      <div class="shot-grid pixels">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-0p4.png" alt="0.47 Mbps 時 EXIT 招牌糊成方塊" />
+          <figcaption>目標 0.4 Mbps, 實測 0.47. 117,475 bytes. bpp 0.007. EXIT 讀不出來.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-1p5.png" alt="1.83 Mbps 時 EXIT 勉強可辨" />
+          <figcaption>目標 1.5, 實測 1.83 Mbps. 456,643 bytes. bpp 0.029. 字還在, 邊緣破.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-8.png" alt="9.93 Mbps 時 EXIT 可讀" />
+          <figcaption>目標 8, 實測 9.93 Mbps. 2,483,551 bytes. bpp 0.160. EXIT 可讀.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-20.png" alt="25.27 Mbps 時招牌最清楚" />
+          <figcaption>目標 20, 實測 25.27 Mbps. 6,318,683 bytes. bpp 0.406.</figcaption>
+        </figure>
+      </div>
+      <p>0.47 到 9.93 Mbps 差很多. 9.93 和 25.27 在這塊靜止招牌上幾乎一樣 (兩張圖的平均像素差 1.3). 多出來的 bit 主要去救會動的浪, 不是再把 EXIT 刻得更尖. 檔案仍然從 2.48 MB 長到 6.32 MB, 因為秒數和實測 bitrate 都在式子裡.</p>
+      <p>整幀縮到寬 480 時, 低 bitrate 的方塊會出現在浪上, 不必先去放大招牌:</p>
+      <div class="shot-grid">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-0p4-full.jpg" alt="0.47 Mbps 的整幀, 浪面有明顯方塊" />
+          <figcaption>0.47 Mbps, 整幀.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-1p5-full.jpg" alt="1.83 Mbps 的整幀" />
+          <figcaption>1.83 Mbps, 整幀.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-8-full.jpg" alt="9.93 Mbps 的整幀" />
+          <figcaption>9.93 Mbps, 整幀.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/br-20-full.jpg" alt="25.27 Mbps 的整幀" />
+          <figcaption>25.27 Mbps, 整幀.</figcaption>
+        </figure>
+      </div>
+
+      <h2>只改像素</h2>
+      <p>目標都是 8 Mbps, 30 fps, 2 秒. 實測落在 9.74 到 10.44 Mbps, 檔案都在 2.43 到 2.61 MB. 像素數差 16 倍 (540 x 960 對 2160 x 3840), 檔案大小幾乎沒變. 變的是 bpp, 以及你把同一塊招牌放大到同一尺寸時看不看得到像素格. 下面全部最近鄰放到 480 x 360.</p>
+      <div class="shot-grid pixels">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/res-540.png" alt="540 x 960 在約 10 Mbps 下的像素格" />
+          <figcaption>540 x 960. 9.74 Mbps. bpp 0.626. 一格源像素在圖上是 4 x 4.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/res-720.png" alt="720 x 1280 的像素格" />
+          <figcaption>720 x 1280. 10.44 Mbps. bpp 0.377. 一格是 3 x 3.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/res-1080.png" alt="1080 x 1920 的像素格" />
+          <figcaption>1080 x 1920. 9.93 Mbps. bpp 0.160. 一格是 2 x 2.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/res-2160.png" alt="2160 x 3840 在約 10 Mbps 下, 像素細但較軟" />
+          <figcaption>2160 x 3840. 10.09 Mbps. bpp 0.041. 一格是 1 x 1, 字比較軟.</figcaption>
+        </figure>
+      </div>
+      <p>若要把 4K 的 bpp 拉回和 1080p 那張一樣 (0.16), bitrate 要跟著像素數乘 4, 目標 32 Mbps. 實測 39.50 Mbps, 9,875,295 bytes, bpp 0.159. 檔案變成約 4 倍, 像素格維持 1 x 1.</p>
+      <div class="shot-grid pixels">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/res-2160.png" alt="4K 在 10 Mbps" />
+          <figcaption>4K, 10.09 Mbps, bpp 0.041.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/res-2160-32.png" alt="4K 在 39.5 Mbps, bpp 對齊 1080p" />
+          <figcaption>4K, 39.50 Mbps, bpp 0.159. 和上面那張 1080p 的 bpp 相同, 格比較細.</figcaption>
+        </figure>
+      </div>
+      <p>要維持 bpp 不變, <code>bitrate</code> 必須正比於 <code>寬 x 高 x fps</code>. 只把解析度拉高, 又把 Mbps 留在原地, 檔案不會變大, 畫面會變差.</p>
+
+      <h2>只改 fps</h2>
+      <p>fps 有兩種算法, 結果相反.</p>
+      <h3>bitrate 按住</h3>
+      <p>1080 x 1920, 目標 4 Mbps, 2 秒. 三個檔都在 1.13 到 1.23 MB. fps 從 15 到 60, 檔案沒有變 4 倍. 每一幀的 bpp 從 0.152 掉到 0.036. 招牌幾乎不動, 編碼器用很少的 bit 就能留住它, 所以招牌看不出來. 浪面會:</p>
+      <div class="shot-grid pixels">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/fps-cbr-15.png" alt="4.7 Mbps, 15 fps 的浪花" />
+          <figcaption>15 fps. 實測 4.72 Mbps. bpp 0.152. 1,180,896 bytes. 浪緣還在.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/fps-cbr-30.png" alt="4.9 Mbps, 30 fps 的浪花" />
+          <figcaption>30 fps. 實測 4.92 Mbps. bpp 0.079. 1,229,540 bytes.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/fps-cbr-60.png" alt="4.5 Mbps, 60 fps 的浪花較糊" />
+          <figcaption>60 fps. 實測 4.53 Mbps. bpp 0.036. 1,132,945 bytes. 浪緣被抹平.</figcaption>
+        </figure>
+      </div>
+      <h3>畫質按住</h3>
+      <p>同一解析度, CRF 20, 不設 bitrate 上限. 幀數變成 4 倍時, 檔案只變成 1.37 倍, 因為相鄰幀很像, 編碼器不用把每一幀都重寫一次. bpp 仍然從 0.294 降到 0.101, 所以 CRF 不是把每一幀的 bit 鎖死.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>fps</th><th>實測 Mbps</th><th>bytes</th><th>bpp</th></tr></thead>
+          <tbody>
+            <tr><td>15</td><td>9.16</td><td>2,289,708</td><td>0.294</td></tr>
+            <tr><td>30</td><td>11.06</td><td>2,764,581</td><td>0.178</td></tr>
+            <tr><td>60</td><td>12.51</td><td>3,128,629</td><td>0.101</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>時間軸不一樣. 下面每條是同一段 0.133 秒, 每格 1/60 秒, 取自 CRF 20 那三支. 15 fps 的播放器會把同一張握 4 格才換, 30 fps 兩格一換, 60 fps 每格都是新的. 相鄰格若是同一張, 像素差是 0. 15 fps 換格的那一下平均差 7.2, 60 fps 每一格的平均差約 5.0.</p>
+      <div class="shot-grid">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/fps-strip-15.png" alt="15 fps 在 0.133 秒內只有兩張不同的畫面" />
+          <figcaption>15 fps. 前四格同一張, 後四格才換成下一張.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/fps-strip-30.png" alt="30 fps 兩格一換" />
+          <figcaption>30 fps. 兩格一換.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/fps-strip-60.png" alt="60 fps 每一格都不同" />
+          <figcaption>60 fps. 每一格都不同.</figcaption>
+        </figure>
+      </div>
+
+      <h2>只改秒數</h2>
+      <p>1080 x 1920, 30 fps, 目標 8 Mbps, 從同一點開始取 1, 2, 5, 10 秒. 每一列的 <code>bytes</code> 都等於該列自己的實測 bitrate 乘秒數除以 8, 誤差 0 或 0.4 byte. 列和列之間不是乾淨的倍數, 因為短片的實測 bitrate 比較高: 1 秒那支是 10.23 Mbps, 10 秒那支才落到 8.13 Mbps. 10 秒檔是 1 秒檔的 7.96 倍, 不是 10 倍.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>秒數</th><th>實測 Mbps</th><th>bytes</th><th>若鎖在 8.13 Mbps 會是</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>10.23</td><td>1,278,073</td><td>1,016,808</td></tr>
+            <tr><td>2</td><td>9.93</td><td>2,483,551</td><td>2,033,615</td></tr>
+            <tr><td>5</td><td>8.61</td><td>5,380,806</td><td>5,084,038</td></tr>
+            <tr><td>10</td><td>8.13</td><td>10,168,075</td><td>10,168,075</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>秒數會等比放大檔案, 前提是 bitrate 真的沒變. 把同一個目標數字套到很短的片子上, 實測常常偏高.</p>
+
+      <h2>PPI 不在檔案裡</h2>
+      <pre><code>PPI = 水平像素 / 實體寬度 (inch)</code></pre>
+      <p>影片容器不存 PPI. 同一批像素, 印得愈寬或投影得愈大, PPI 愈低, 你就愈容易看見格子. 下面三張都是 480 x 360 的圖, 內容都是那塊招牌. 若它們都被印成 2.0 inch 寬:</p>
+      <div class="shot-grid pixels">
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/ppi-240.png" alt="480 像素印成 2 inch, 240 PPI" />
+          <figcaption>480 個真像素. 480 / 2.0 = 240 PPI.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/ppi-80.png" alt="160 像素放大到同一尺寸, 80 PPI" />
+          <figcaption>先縮到 160 像素再最近鄰拉回. 160 / 2.0 = 80 PPI.</figcaption>
+        </figure>
+        <figure>
+          <img src="../../../../assets/images/notes/bitrate-pixels-fps/ppi-40.png" alt="80 像素放大到同一尺寸, 40 PPI" />
+          <figcaption>先縮到 80 像素再拉回. 80 / 2.0 = 40 PPI. EXIT 開始裂開.</figcaption>
+        </figure>
+      </div>
+      <p>這三張圖的檔案大小差在像素數, 不在 PPI 這個標籤. 你無法只改 PPI 而不改像素或顯示尺寸.</p>
+      <p>螢幕還有第二個上限: 面板自己的 PPI. 算出來的 "片子 PPI" 高過面板時, 多出來的像素會被縮小吃掉, 除非你裁切或換更大的表面.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>表面</th><th>怎麼鋪這支 2160 x 3840</th><th>片子 PPI</th><th>你實際看得到的</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>iPhone 15 Pro</td>
+              <td>面板 1179 x 2556, 460 ppi, 寬 2.563 inch (Apple SP903). 直向以寬度鋪滿.</td>
+              <td>2160 / 2.563 = 843</td>
+              <td>面板只有 460 ppi, 2160 被縮到 1179. 改放 1080 寬的版本是 421 ppi, 反而接近面板.</td>
+            </tr>
+            <tr>
+              <td>13.6 inch MacBook Air</td>
+              <td>2560 x 1664, 224 ppi (Apple 規格). 直向以螢幕高度 7.429 inch 鋪滿, 畫面寬 4.179 inch.</td>
+              <td>2160 / 4.179 = 517</td>
+              <td>面板 224 ppi. 多出來的源像素在這顆螢幕上看不到.</td>
+            </tr>
+            <tr>
+              <td>55 inch, 16:9, 4K</td>
+              <td>由對角線算出寬 47.94 inch, 高 26.96 inch, 面板 80.1 ppi. 這是幾何, 不是某一台的實測. 直向以高度鋪滿, 畫面寬 15.17 inch.</td>
+              <td>2160 / 15.17 = 142</td>
+              <td>仍高過 80 ppi 的面板, 會被縮小. 若把 1080 寬的橫向畫面拉滿 47.94 inch, 只剩 22.5 ppi.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>要先決定哪一個</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>你改的</th><th>檔案大小</th><th>單幀</th><th>動作</th></tr></thead>
+          <tbody>
+            <tr><td>bitrate</td><td>正比</td><td>變, 低 bpp 先糊在高頻 (字, 浪)</td><td>不變</td></tr>
+            <tr><td>秒數</td><td>正比, 但實測 bitrate 要真的不變</td><td>不變</td><td>不變</td></tr>
+            <tr><td>像素, bitrate 按住</td><td>幾乎不變</td><td>變, bpp 被像素數稀釋</td><td>不變</td></tr>
+            <tr><td>fps, bitrate 按住</td><td>幾乎不變</td><td>動的地方變糊</td><td>變順</td></tr>
+            <tr><td>fps, CRF 按住</td><td>變大, 但遠不到幀數的倍數</td><td>大致維持, bpp 仍會掉</td><td>變順</td></tr>
+            <tr><td>PPI</td><td>不變</td><td>像素不變. 表面變大才看得到格子</td><td>不變</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>一個由公式推出, 沒有再壓一次的例子: 想要 bpp 0.10, 1080 x 1920, 30 fps.</p>
+      <pre><code>bitrate = 0.10 x 1080 x 1920 x 30 = 6.22 Mbps
+10 秒影像 = 6.22 x 10 / 8 = 7.78 MB
+再加 128 kbps 音訊 = 0.16 MB</code></pre>
+      <p>4K60 要同一個 bpp, bitrate 乘上 <code>(2160/1080) x (3840/1920) x (60/30) = 8</code>, 變成 49.8 Mbps. 這支原片的 43.9 Mbps 就在這個量級, 只是它用的是 HEVC 而不是這裡的 H.264.</p>
+
+      <h2>相關參考</h2>
+      <ul>
+        <li><a href="ffmpeg-skill.html">ffmpeg-skill</a>, 本機剪輯與量測用的工具筆記</li>
+        <li>iPhone 15 Pro 螢幕: <a href="https://support.apple.com/kb/SP903" target="_blank" rel="noopener noreferrer">Apple SP903</a>, 2556 x 1179, 460 ppi</li>
+        <li>13.6 inch MacBook Air: <a href="https://www.apple.com/macbook-air-13-and-15-m2/specs/" target="_blank" rel="noopener noreferrer">Apple 規格頁</a> (2027-01-01 讀到 2560 x 1664, 224 ppi)</li>
+      </ul>
+    </article>
+
+    <footer>
+      <span><code>pkg/notes/tech/video/bitrate-pixels-fps.html</code> · created time: 2027-01-01</span>
+      <a href="../../index.html">Notes 目錄</a>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" alt="" />
+    <div class="lightbox-cap" id="lightbox-cap"></div>
+  </div>
+  <script>
+    (function () {
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lightbox-img");
+      const lbCap = document.getElementById("lightbox-cap");
+      document.querySelectorAll(".shot-grid img, .frame img").forEach((img) => {
+        img.addEventListener("click", () => {
+          const cap = img.closest("figure") && img.closest("figure").querySelector("figcaption");
+          lbImg.src = img.currentSrc || img.src;
+          lbImg.alt = img.alt || "";
+          lbImg.classList.toggle("pixelated", !!img.closest(".pixels"));
+          lbCap.textContent = cap ? cap.textContent : (img.alt || "");
+          lb.classList.add("open");
+          lb.setAttribute("aria-hidden", "false");
+        });
+      });
+      function closeLb() {
+        lb.classList.remove("open");
+        lb.setAttribute("aria-hidden", "true");
+        lbImg.removeAttribute("src");
+      }
+      lb.addEventListener("click", closeLb);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lb.classList.contains("open")) closeLb();
+      });
+    })();
+  </script>
+</body>
+</html>
