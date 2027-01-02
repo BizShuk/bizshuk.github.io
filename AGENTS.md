@@ -39,7 +39,7 @@ bizshuk.github.io/
     ├── blog/               # 原創個人部落格 (強制中英逐行雙語)
     ├── career-roadmap/     # 職涯路線圖與領域指南
     ├── coding/             # 演算法題庫與 Go 共用套件
-    ├── conversation/       # 文字 Podcast: 對話主題與討論問題
+    ├── talk/               # 文字 Podcast: 對話主題與討論問題
     ├── copyright/          # App Store 政策頁目錄
     ├── notes/              # 個人筆記與外部摘要索引
     ├── playground/         # Go 演算法與資料結構實驗沙盒

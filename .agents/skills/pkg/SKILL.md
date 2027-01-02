@@ -24,7 +24,7 @@ description: Use when creating, updating, or reviewing any static HTML page unde
     | `notes-book.css` / `notes-movie.css` / `notes-tech.css` | `pkg/notes/` 書 / 電影 / 技術筆記 |
     | `notes-ml.css` | 疊加用：`pkg/notes/tech/ml/` 演算法筆記，與 `notes-tech.css` 並用 |
     | `skincare.css` | `pkg/skincare/` |
-    | `conversation-episode.css` | 疊加用：`pkg/conversation/topics/` 單集頁，與 `article.css` 並用 |
+    | `talk-episode.css` | 疊加用：`pkg/talk/topics/` 單集頁，與 `article.css` 並用 |
     | `blog-post.css` | 疊加用：`pkg/blog/posts/` 單篇文章頁，與 `article.css`、`lang-switch.css` 並用 |
     | `golang-syntax.css` | 疊加用：含 Go 程式碼高亮 (`.highlight`, `.go-hl`) 的頁面，與主樣式表並用 |
 

@@ -6,7 +6,7 @@ description: >
     "write a blog", "new blog post", "個人部落格", "原創文章", "新增部落格",
     "寫一篇 blog". Do NOT use for archived external essays (pkg/articles/),
     notes or tool evaluations (pkg/notes/), text-podcast episodes
-    (pkg/conversation/), or social media drafts (.post.md).
+    (pkg/talk/), or social media drafts (.post.md).
 ---
 
 # Blog (`pkg/blog/`)
@@ -30,7 +30,7 @@ description: >
 | `pkg/blog/` (本 skill) | Shuk 撰寫的原創部落格文章, 強制中英逐行雙語 |
 | `pkg/articles/` (`pkg-articles`) | 外部經典長文的完整翻譯與收藏, 須附 `PRIMARY` 來源 |
 | `pkg/notes/` (`pkg-notes`) | 閱讀摘要, 外部專案與工具評估, 片單 / 清單 |
-| `pkg/conversation/` (`pkg-conversation`) | 文字 Podcast 對話主題與討論問題 |
+| `pkg/talk/` (`pkg-talk`) | 文字 Podcast 對話主題與討論問題 |
 | `.post.md` (`post`) | 從既有頁面改寫出的社群貼文或 Substack / Medium 草稿 |
 
 ## 資料夾與檔案格式 (Folder & File Format)
